@@ -42,6 +42,17 @@ version that reached `main`, newest first:
   `## <version>` heading for the new version.
 - The date is the day the PR is opened. Fix it when the merge falls on a later day.
 
+## Merging
+
+Every change goes through an issue and a PR that closes it, so `main` reads as a list of
+changes. A PR lands as one commit on `main`:
+
+- **Squash** by default (`gh pr merge <n> --squash`). `.claude/ship-plan.md` has `Merge: squash`.
+- **Rebase** when the PR has exactly one commit (`gh pr merge <n> --rebase`), which keeps
+  that commit's message.
+
+Merge commits are turned off in the repo settings. PRs up to #43 landed as merge commits.
+
 ## Tags and releases
 
 On every push to `main`, `.github/workflows/release.yml` runs `scripts/release-tags.mjs`. For
@@ -79,8 +90,9 @@ When a skill does worse after an update:
 A rollback is a new, higher version. Installed copies only move up, so never lower a version,
 move a tag or delete a release.
 
-- **A whole PR:** on a new branch, `git revert -m 1 <merge commit>` (the commit the PR's
-  changelog line links to). Then raise the patch version and add the changelog line
+- **A whole PR:** on a new branch, `git revert <commit>`, the commit the PR landed as
+  (the PR's changelog line links to it; for a PR up to #43, a merge commit, use
+  `git revert -m 1 <merge commit>`). Then raise the patch version and add the changelog line
   `Reverted: <what> (#<pr>), regression #<issue>, introduced in <version>`.
 - **Part of one:** restore only the files that got worse from the last good tag, e.g.
   `git checkout ai-skills-v0.20.0 -- skills/ship-plan/phase-close.md`, then bump and log as above.
