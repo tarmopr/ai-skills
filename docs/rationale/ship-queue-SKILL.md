@@ -45,6 +45,7 @@ Incidents and reasons moved out of skills/ship-queue/SKILL.md to keep it short. 
 ## Runner or session
 
 - "With no flag the argument is read exactly as if this section did not exist."
+- `--profile` reaches each child only when the user gave it, kept in the ledger so a resume without it still passes it: a config level passed as a flag would pin it and switch the child's downshift off.
 
 ## Red flags
 

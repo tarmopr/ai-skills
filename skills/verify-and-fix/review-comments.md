@@ -49,17 +49,17 @@ Record each reply as `Replied: <key> — <fixed in <sha> | answered | follow-up 
 *Comment* after the replies. Under `ship-plan`, skip it: ship-plan posts it.
 
 **`--comments` mode** (how `ship-plan` calls this skill while a PR waits for
-review): the PR's comments are the only new findings. Run this section and section 5 on
-them, then the gates. Run a review round only when a fix changes behaviour, and
-then only on the fix commits (`git diff <commit before the fixes>..HEAD`), not
+review): the PR's comments are the only new findings. Apply profiles.md *Downshift* once at the start of the call; that level's levers apply to its comments. Run this section and section 5 on
+them, then the gates. Run a review round only when **Re-review of fixes** calls
+for one (at `thorough`, when a fix changes behaviour), and then only on the fix commits (`git diff <commit before the fixes>..HEAD`), not
 the whole branch. It runs as a delta round
 (section 4, *Round 2 and later*), every agent at its `Review round` or `Wording review` row, never
-`Final review`; the 200-line and `## Risk paths` tests apply to the fix diff,
-and a full panel reviews the fix diff, not the branch. A red PR check is a finding
+`Final review`; the **Round 2+ panel** tests apply to the fix diff,
+and a full panel it calls for reviews the fix diff, not the branch. A red PR check is a finding
 in this mode too. The round count starts at 1 on each call. **Clean in this
 mode:** every gate passed, every comment has a reply and none graded "needs
-the user" is undecided, and the fix-diff round, if one ran, found no Critical
-or Important issue.
+the user" is undecided, and the fix-diff round, if one ran, found no finding
+that blocks (**Blocks the loop**).
 
 ## Review reply
 
@@ -71,6 +71,7 @@ words, quoting code where it settles the point. Fixed replies name the commit.
 | Fixed | `Fixed in <short sha>: <what changed, one line>. Test: <test name>.` |
 | Suggestion, out of scope | `Agreed, but outside this PR's scope. Noted as a follow-up<: <KEY-n> comment>.` |
 | Follow-up while approved | `Good point. The PR is approved, and a push now would dismiss that approval, so I've noted it as a follow-up<: <KEY-n> comment>.` |
+| Follow-up | `Good point. I've noted it as a follow-up<: <KEY-n> comment>.` |
 | Question | `<the answer>, see <path:line>: <quoted line>.` |
 | Not valid | `I don't think this applies: <path:line> <quoted code> <why>. Happy to change it if I've missed something.` |
 | Needs the user | `This needs a decision from the author: <the question>. I've raised it with them.` |

@@ -93,7 +93,7 @@ Automated: <new or changed tests, with file paths>.
 Gates: <from verify's gate table: all pass / exceptions>.
 
 ### Review
-Simplify pass: <`<short sha>`, <n> edits | no changes>. <n> review rounds. Fixed: <count and one line each, with commits>. Rulings: <list or "None">.
+Simplify pass: <`<short sha>`, <n> edits | no changes | skipped>. <n> review rounds. Fixed: <count and one line each, with commits>. Rulings: <list or "None">.
 ```
 
 ## Issue comment: done

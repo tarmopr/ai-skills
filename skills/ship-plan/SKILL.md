@@ -1,7 +1,7 @@
 ---
 name: ship-plan
 description: Use when a written implementation plan exists and the user wants it carried, unsupervised, all the way to a merged PR on a green base branch in a GitHub, GitHub Enterprise or Azure DevOps repo that tracks work in Jira, in Linear, in GitHub Issues or in no tracker (config .claude/ship-plan.md) — "ship the plan", "ship this", "implement and merge", "take this plan to the base branch". Also use to resume such a run after a context compaction.
-argument-hint: '[plan file path, or issue key] [--runner | --session]'
+argument-hint: '[plan file path, or issue key] [--runner | --session] [--profile <level>]'
 allowed-tools:
   - Bash(printenv SHIP_QUEUE_PARENT)
   - Bash(printenv SHIP_RUNNER)
@@ -346,14 +346,16 @@ A run started by ship-queue as its child session follows different rules
 
 ## Runner or session
 
-**Flags:** `--runner` and `--session` are flags only as whole words at the start
-or end of the argument (`docs/plan.md --runner`, `--session 1A, 2B`); read the
-argument without them. Elsewhere, or inside a word, they are text. A flag is
-never the plan path, the issue key or answers.
+**Flags:** `--runner`, `--session` and `--profile <level>` (two words: the flag,
+then its level) are flags only as whole words at the start or end of the
+argument (`docs/plan.md --runner`, `--session 1A, 2B`, `docs/plan.md --profile fast`);
+read the argument without them. Elsewhere, or inside a word, they are text. A
+flag or its level is never the plan path, the issue key or answers.
 
+- **`--profile <level>`:** pins the review depth ([profiles.md](profiles.md)); section 0 resolves the level once.
 - **`--session`, or a runner child:** session mode, whatever `Mode:` says. Another ship skill passes `--session` when it invokes this one from its run (ship-issue's I6 and its I0 resume row); a session-mode answer line carries it.
-- **Otherwise, with `## Runner` `Mode: runner` or `--runner`:** the ship runner runs the phases and this session only watches and relays: follow [runner-session.md](runner-session.md) with `start plan <path>`, `<path>` the plan file (the argument; with an issue key or no argument, the `Plan:` of the open ledger the run resumes, section 0, step 2). With no plan file (an issue key with no open ledger, its description the plan; a resumed ledger whose `Plan:` names none), stay in session mode and say so in one line.
-- **Every nested ship skill** this run invokes (verify-and-fix in sections 4 and 4R and in red-base.md's fix-forward) gets `--session`: it runs inside this run, never as its own runner.
+- **Otherwise, with `## Runner` `Mode: runner` or `--runner`:** the ship runner runs the phases and this session only watches and relays: follow [runner-session.md](runner-session.md) with `start plan <path>` (and `--profile <level>` when given), `<path>` the plan file (the argument; with an issue key or no argument, the `Plan:` of the open ledger the run resumes, section 0, step 2). With no plan file (an issue key with no open ledger, its description the plan; a resumed ledger whose `Plan:` names none), stay in session mode and say so in one line.
+- **Every nested ship skill** this run invokes (verify-and-fix in sections 4 and 4R and in red-base.md's fix-forward) gets `--session`: it runs inside this run, never as its own runner. It gets `--profile <level>` only when the ledger's `Profile:` line says `flag`: a config or default level is never passed on (that would pin it and switch its downshift off).
 
 ## Red flags
 

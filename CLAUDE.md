@@ -56,6 +56,7 @@ After the merge: run `./scripts/update-plugin.sh` when a plugin version changed.
 - `hosts/{github,azure-devops}.md`, `trackers/{jira,linear,github}.md`, `notifiers/slack.md`: one `##` section per named operation. Skills say "the host's *X*" and never call host commands directly. A new host or tracker must provide every operation heading the checker lists.
 - `runner-child.md` and each ship skill's `modes.md`: the queued and runner child rules. SKILL.md keeps only the mode headings and their conditional reads, so a normal run never loads them.
 - `config-format.md`: the format of the per-repo `.claude/ship-plan.md` (`## Repo`, `## Gates`, `## Models`, `## Allowed`, `## Runner`, `## Logs`, …). `## Allowed` is a closed list that only a person edits.
+- `profiles.md`: every lever of the `Profile:` review depth (`fast | balanced | thorough`), read by `verify-and-fix` and by `ship-plan`'s implement phase; `ship-issue` and `ship-queue` only pass `--profile` on.
 - Repo overrides at `.claude/ship-plan/<skill>/<file>.md` are read right after the shared file of the same name. An override may add steps or make a rule stricter. It may never widen what a run may do.
 
 **Hot path vs. rationale.** Skill text is compacted. The incidents and reasons behind each rule live in `docs/rationale/<skill>-SKILL.md`. Read the rationale when you change a rule, and keep the reasons there, not in `SKILL.md`. Rewording can drop phrases the checker needs, so run the shape check after any wording change.

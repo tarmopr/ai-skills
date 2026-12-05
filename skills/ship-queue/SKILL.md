@@ -1,7 +1,7 @@
 ---
 name: ship-queue
 description: Use when the user wants every sub-issue of a parent issue shipped with ship-issue, one after another, unsupervised — "ship all sub-issues of PROJ-123", "queue these issues", "run ship-issue for each sub-issue", "ship the whole epic in order". Also use to resume such a queue after a context compaction.
-argument-hint: '<parent key> [show order] [keys…] [KEY: answers…] [--runner]'
+argument-hint: '<parent key> [show order] [keys…] [KEY: answers…] [--runner] [--profile <level>]'
 allowed-tools:
   - Bash(git status)
   - Bash(git status --porcelain)
@@ -68,6 +68,7 @@ summary names it.
 - Bare keys after it: the order (Q1 step 1).
 - `show order`, or the same meaning ("confirm order", "let me see the order first"): show the order, wait for an OK.
 - `<key>: <text>`, up to the next `<key>:` or the end: answers for that sub-issue's waiting question batch (Resume).
+- `--runner`, `--profile <level>`: flags (*Runner or session*).
 
 ## What invoking this skill authorizes
 
@@ -91,6 +92,7 @@ itself (ship-plan does that).
 Then one line per event:
 
 - `Order: <keys>` and `Order source: <argument|parent|analysis>`;
+- `Profile: <level> (flag)`, only when the argument has `--profile <level>` that differs from the last `Profile:` line; the last one counts;
 - `Depends: <key> on <key> — <evidence quoted>`, one per hard dependency;
 - `Ruling: <decision> — <evidence quoted> — <cost if wrong>` and `Asked: <question> — <answer, or "pending">`, as ship-plan writes them;
 - `Current: <KEY> started <time>` before each sub-issue's run;
@@ -226,7 +228,7 @@ session, fresh context and own model, so this session stays small.
    Invoke the ai-skills:<skill> skill with the Skill tool, with the arguments "<arguments>". You are a ship-queue child run: nobody is watching; follow the skill's Queued mode.
    ```
 
-   `<skill>`: `ship-issue` (or `ship-plan`); `<arguments>`: what this skill would pass, answers copied exactly. Never put arguments on the command line (a backtick or `$(` would run).
+   `<skill>`: `ship-issue` (or `ship-plan`); `<arguments>`: what this skill would pass, answers copied exactly, then `--profile <level>` only while the ledger has a `Profile:` line (a config or default level is never passed on). Never put arguments on the command line (a backtick or `$(` would run).
 2. Start it from the queue's checkout with `run_in_background`:
 
    ```bash
@@ -259,9 +261,10 @@ writes a handoff.
 
 ## Runner or session
 
-With `## Runner` `Mode: runner`, or a `--runner` flag, the ship runner runs the phases; this session only watches and relays: after Q0 and Q1, follow [../ship-plan/runner-session.md](../ship-plan/runner-session.md) with `start queue …`. Otherwise ignore this section.
+With `## Runner` `Mode: runner`, or a `--runner` flag, the ship runner runs the phases; this session only watches and relays: after Q0 and Q1, follow [../ship-plan/runner-session.md](../ship-plan/runner-session.md) with `start queue …` (with `--profile <level>` when the ledger has a `Profile:` line). Otherwise ignore this section, except the flags.
 
-- **`--runner` is a flag only as a whole word at the start or end of the argument** (`BILL-800 --runner`); read the argument without it. Elsewhere, or inside a word (e.g. in a `<KEY>: <answers>` part), it is text. It is never the parent key, a sub-issue key, `show order` or answers.
+- **`--runner` and `--profile <level>` (two words: the flag, then its level) are flags only as whole words at the start or end of the argument** (`BILL-800 --runner`, `BILL-800 --profile fast`); read the argument without them. Elsewhere, or inside a word (e.g. in a `<KEY>: <answers>` part), they are text. A flag or its level is never the parent key, a sub-issue key, `show order` or answers.
+- **`--profile <level>`:** the review depth of each sub-issue's run ([profiles.md](../ship-plan/profiles.md)); the queue itself does not use it. It goes in the ledger's `Profile:` line and on to each child (*Child sessions*).
 
 ## Red flags
 

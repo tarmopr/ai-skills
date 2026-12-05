@@ -497,7 +497,8 @@ const plural = (n) => `${n} question${n === 1 ? '' : 's'}`;
 
 // Run the issue's phases until it is done, waiting, blocked or cut off.
 // ctx: { root, dir, models: {[row]: {model, effort}}, mode, env, skill = 'ship-issue',
-//        args = item.key, chunkSize = 5, tailMs = 5000, idleMs?, ledgers?: LedgerOpts, save?(item),
+//        args = item.key, profile? (appended to every child's skill arguments as --profile <p>),
+//        chunkSize = 5, tailMs = 5000, idleMs?, ledgers?: LedgerOpts, save?(item),
 //        beforeEnd?(item), answersDir?, logs?: the log store logStore fixed at start }.
 // A child that fails on a usage limit cuts the item off (the run stops); any other child failure
 // blocks it with the error's first 300 characters. ctx.stop is set (and the event ends "; run
@@ -513,7 +514,8 @@ export async function runIssue(ctx, item) {
   const { root, dir } = ctx;
   const key = item.key;
   const skill = ctx.skill ?? 'ship-issue';
-  const args = ctx.args ?? key;
+  const withProfile = (a) => (ctx.profile ? `${a} --profile ${ctx.profile}` : a);
+  const args = withProfile(ctx.args ?? key);
   // only a name in the store, this item's (state.json, which names it, is a child's to edit)
   if (item.answersFile && !answersNamed(key, item.answersFile)) throw new Error(`answers file ${item.answersFile} is not one of ${key}'s in the store`);
   let answers = item.answersFile ? readAnswers(join(ctx.answersDir ?? dir, item.answersFile)) : null;
@@ -555,7 +557,7 @@ export async function runIssue(ctx, item) {
     // would only hand over to ship-plan, so the child starts ship-plan itself (its Runner mode finds
     // the run by the issue key) and skips loading ship-issue
     const direct = skill === 'ship-issue' && before.planIssue === key && DIRECT_PHASES.has(phase);
-    const prompt = phasePrompt({ skill: direct ? 'ship-plan' : skill, args: direct ? '--session' : args, phase, chunk, answers });
+    const prompt = phasePrompt({ skill: direct ? 'ship-plan' : skill, args: direct ? withProfile('--session') : args, phase, chunk, answers });
     const resume = answers ? item.sessions.filter((s) => s.phase === phase).at(-1)?.sessionId ?? null : null;
     item.phase = phase;
     item.status = 'running';
