@@ -15,6 +15,8 @@ Incidents and reasons moved out of skills/verify-and-fix/SKILL.md to keep it sho
 ## 1. Setup
 
 - `origin/HEAD` missing is common in a fresh clone.
+- `--profile fast`: `fast` does not start with `--`, so the old "first word not starting with `--`" rule took it as the base branch. The word after `--profile` is its value.
+- The profile is resolved once at setup and written in the ledger, so a resumed run and a later reader see which level ran and where it came from. Every number it moves lives in `../ship-plan/profiles.md` (reasons: `ship-plan-profiles.md`), so tuning a level is one edit; this skill names levers, never their values. `thorough` is the rules this skill had before profiles.
 - A draft lives in the repo, not in a scratch note: it is what the next run reads.
 - Asking in the middle of the loop costs the user a second interruption.
 
@@ -31,6 +33,12 @@ Incidents and reasons moved out of skills/verify-and-fix/SKILL.md to keep it sho
 - Copied code: finding a duplicated block after the push costs a CI round and a question.
 - Other copies of the same source: two PRs each added a log capture sink to the same module's tests under different names, and neither saw the other.
 - Reviewers never run gates in the working tree: gates hold fixed resources, and a second run collides with the first.
+- Profiles: the review loop cascades (each fix gets a review round, which finds more), so the panel, the re-review of fixes and the round cap are levers. The level is measured again at each round's start, so a diff that grows past the downshift threshold goes back up.
+- The `Reviewed:` line records the level, so a run can be judged afterwards against one at another level.
+- A delta review always keeps `code-reviewer` and the security review, whatever `## Profile` sets: a review without them can let a fix that leaks data merge.
+- A fix of a Critical or security finding always gets a delta review: a bad fix of one must not merge unreviewed. The one after the cap round does not count against the cap, or a cap of 1 could never review its fix.
+- `repro:` at `fast` and `balanced`: a reviewer's Important finding often describes a state no caller reaches. Asking for the input that reaches it lets the session apply **Blocks the loop** mechanically instead of re-grading.
+- A small diff's round 1 `code-reviewer` takes `Review round` at every level: the 200-line test is about the model, not the panel, so `fast`'s reduced panel on a large diff still gets the `Final review` model.
 
 ## 4b. PR review comments
 
@@ -39,17 +47,22 @@ Incidents and reasons moved out of skills/verify-and-fix/SKILL.md to keep it sho
 ## 5. Triage and fix
 
 - The same code a third time: its design is producing the findings.
+- **Blocks the loop** only decides which graded findings stop the loop; it never re-grades one. An Important finding that does not block is kept in the report with its grade, so nothing is lost, only deferred.
+- A PR-comment Suggestion the **Suggestions** lever leaves unfixed still gets a reply (every comment is answered at every level), the follow-up kind with no push. An approver's own request stays their condition at every level: not fixing it blocks the merge.
+- A round of only behaviour-keeping suggestions reruns the gates, not a review round, at every level: a rename or a comment does not change what the code does.
 - `git add -A` sweeps in logs and drafts.
 
 ## 6. When to stop and ask
 
-- Round 5 still has Critical or Important findings: the design is likely wrong, and more patching will not help.
+- Round 5 still has Critical or Important findings: the design is likely wrong, and more patching will not help. That is still the rule at `thorough`.
+- At `fast` and `balanced`, a lower cap that ended `not clean` on any finding would block nearly every push. So the cap round's blocking findings are fixed and gated, the loop ends, and what remains goes in the report as follow-ups with `clean`; a Critical left is still `not clean`.
 
 ## 7. Report
 
 - The plugin's dispatch hook reads the last ledger line (`Done: …`) as "this run has ended". Under ship-plan it also reads the ship-plan ledger of the same folder name: `Phase: done` there ends this run too. A `Review:` line appended after `Done:` once the PR was merged had kept a finished run live for six hours (2026-11-10).
 - A third-party flow without test credentials is the usual case for the Not tested section.
 - A check the reader cannot see was skipped is worse than a failing one.
+- The profile line (level, source, rounds of the cap, follow-ups left) and the level `Ruling:` lines show how deep the run reviewed: the default `balanced` is lighter than the old rules, and the reader must be able to see it. The three status forms do not change.
 
 ## 8. Self-improvement
 

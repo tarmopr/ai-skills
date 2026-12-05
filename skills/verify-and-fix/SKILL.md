@@ -1,7 +1,7 @@
 ---
 name: verify-and-fix
 description: Use when a branch or PR on GitHub, GitHub Enterprise or Azure DevOps must be brought to merge-ready without supervision, or when asked to "verify", "review and fix", "get CI green", "triage the PR comments" or "address the reviewer comments", in a repo configured for ship-plan (.claude/ship-plan.md). Also use to resume such a loop after a context compaction.
-argument-hint: '[base branch name, default the config''s Base branch] [--comments] [--runner | --session]'
+argument-hint: '[base branch name, default the config''s Base branch] [--comments] [--runner | --session] [--profile <level>]'
 allowed-tools:
   - Bash(printenv SHIP_RUNNER)
   - Bash(printenv SHIP_RUNNER_KEY)
@@ -59,7 +59,7 @@ allowed-tools:
 
 Run the loop yourself until it is clean: **every gate green, every UI scenario
 passing, every PR review comment answered, AND a review round (security
-included) that finds no Critical or Important issue.** Rounds are not progress
+included) after which no finding that blocks the loop is left.** Rounds are not progress
 reports; never stop between them to ask whether to go on.
 
 **Before round 1, read the repo's `.claude/ship-plan.md`
@@ -72,22 +72,23 @@ The config is the only source of commands.
 1. Setup: ledger, config, blockers.md, prerequisites.
 2. Gates: run all, read every tail. Any red: fix it, test first, rerun the gates.
 3. All green: UI scenarios, driven in Chrome. Any failing: go to 6.
-4. All pass: a review round, agents and security (round 1 the whole diff, later rounds the fixes).
+4. All pass: a review round, agents and security (round 1 the whole diff; later rounds the fixes, when **Re-review of fixes** calls for one).
 5. Fetch new PR review comments (review-comments.md).
-6. A Critical or Important finding, a failing scenario, or a comment unanswered: triage, fix each with a failing test, commit the round, back to 2. Otherwise: report.
+6. A finding that blocks (**Blocks the loop**), a failing scenario, or a comment unanswered: triage, fix each with a failing test, commit the round, back to 2, unless the **Review round cap** ends the loop (section 6). Otherwise: report.
 
-A fix goes back through the gates **and** a fresh review round: fixes cause regressions.
+A fix goes back through the gates **and** the review **Re-review of fixes** calls for: fixes cause regressions.
 
 ## 1. Setup
 
 - **Host and tracker:** resolve `Host:` and `Tracker:` per [config-format.md](../ship-plan/config-format.md) (absent: `Host:` from the `origin` remote; `Tracker:` from `## Jira`, `## Linear` or `## GitHub Issues`). Read `../ship-plan/hosts/<host>.md` (`github.md` or `azure-devops.md`). A host operation below is the section of that name in that file; a tracker operation, the section of that name in `../ship-plan/trackers/<tracker>.md` (`jira.md`, `linear.md` or `github.md`), read where referenced.
 - **Ledger:** `mkdir -p .superpowers/verify-and-fix/<branch>` (here and below, each `/` in the branch name written as `-`), then `ledger.md` there. Append `.superpowers/` to `.git/info/exclude` if missing; never edit the repo's `.gitignore`. One line per round: gate results, graded findings, fixes with commits, every `Ruling:`. After a compaction, trust the ledger and `git log` over memory.
-- **Base:** `<base>` is a branch name: the first word of `$ARGUMENTS` not starting with `--` (never `--comments`, `--session` or `--runner`), else the config's `Base branch:`, else the host's *Default branch*. Run `git fetch origin <base> --quiet` first; every diff below compares `origin/<base>...HEAD`. If `git rev-parse --verify --quiet origin/HEAD` prints nothing, run `git remote set-head origin --auto` (local metadata only): `security-review` diffs against `origin/HEAD`.
+- **Base:** `<base>` is a branch name: the first word of `$ARGUMENTS` not starting with `--` and not the word after `--profile` (never `--comments`, `--session`, `--runner` or a `--profile` level), else the config's `Base branch:`, else the host's *Default branch*. Run `git fetch origin <base> --quiet` first; every diff below compares `origin/<base>...HEAD`. If `git rev-parse --verify --quiet origin/HEAD` prints nothing, run `git remote set-head origin --auto` (local metadata only): `security-review` diffs against `origin/HEAD`.
 - **Config:**
   - Read `.claude/ship-plan.md` by its reading rules: headings match case-insensitively; one matching no known section is **unknown**: its rows never run, and the report names it.
   - Then this skill's repo override files, `.claude/ship-plan/verify-and-fix/<file>.md`, as each shared file is read ([Repo override files](../ship-plan/config-format.md#repo-override-files)).
   - **No config:** draft one ([config-drafting.md](../ship-plan/config-drafting.md)) into `.claude/ship-plan.md` (the repo, not a scratch note), top of the question batch, with each gate's source. **Run no gate until the user confirms it;** review meanwhile. Run on its own, leave the draft uncommitted and say so; under `ship-plan`, ship-plan commits it once confirmed.
   - The config is the single gate list. A check that agent instructions or a Makefile name but the config lacks does not run: add it to the config (section 8).
+- **Profile:** **read [profiles.md](../ship-plan/profiles.md)** and resolve the level by its *Resolving the level*; write `Profile: <level> (<flag|config|default>), downshift <on|off>` in the ledger. A lever named in bold below takes the value of the level in force, `## Profile` rows applied.
 - **Ask now, in one message, for everything only the user can provide** (hosted sign-ins, secrets the config names, the draft config), then carry on with what does not wait on them.
 - **Prerequisites:** run `## Prerequisites` rows in order, awaiting each "Ready when"; background rows with `run_in_background`, stopped with TaskStop when the loop ends.
 
@@ -121,13 +122,15 @@ user can see or trigger the change: the scenarios go in the report's
 
 ## 4. Review round
 
+**Each round's level:** at its start, apply profiles.md *Downshift* (each change of level a `Ruling:`); the round runs that level's levers.
+
 Launch the reviews in parallel. Pass each agent the `model` and
 `effort` of its `## Models` row ([format](../ship-plan/config-format.md))
 explicitly:
 
-- round 1's `code-reviewer`: `Final review` (default `opus`, `xhigh`); not in `--comments` mode ([review-comments.md](review-comments.md)), and a **small diff** (round 1 below) takes `Review round`;
+- round 1's `code-reviewer`: `Final review` (default: **Model defaults**); not in `--comments` mode ([review-comments.md](review-comments.md)), and a small diff (the **Round 1 panel** lever's test, at every level) takes `Review round`;
 - `comment-analyzer` and `type-design-analyzer`, every round: `Wording review` (default `sonnet`, `high`);
-- every other agent, every round: `Review round` (default `opus`, `high`).
+- every other agent, every round: `Review round` (default: **Model defaults**).
 
 **The full panel:**
 
@@ -136,20 +139,18 @@ explicitly:
 - the agents from the config's `## Reviewers by path` whose globs the diff touches;
 - the security review (below).
 
-**Round 1:** scope `git diff origin/<base>...HEAD`. A **small diff**
-(`git diff --shortstat origin/<base>...HEAD` at most 200 lines inserted plus
-deleted, no file matching `## Risk paths`) gets `code-reviewer`, the
-`## Reviewers by path` agents and the security review; any other, the full panel.
+**Round 1:** scope `git diff origin/<base>...HEAD`; the agents of **Round 1 panel**.
 
-**Round 2 and later:** scope `git diff <the last Reviewed: sha>..HEAD` (the
-fixes since): `code-reviewer`, the security review, and the agent whose finding
-each fix addressed. Tell each to read the whole files the delta touches, not only hunks, and give it the previous round's findings and fixes. The full panel
-on `git diff origin/<base>...HEAD` instead, every round, when the delta has
-over 200 lines inserted plus deleted outside test files and docs (a
-comment-only hunk counts zero) or the branch's diff (`origin/<base>...HEAD`)
-touches `## Risk paths`.
+**Round 2 and later**, only when **Re-review of fixes** calls for one: scope
+`git diff <the last Reviewed: sha>..HEAD` (the fixes since); the agents of
+**Round 2+ panel**, or its full panel on `git diff origin/<base>...HEAD` when
+it says so. Tell each to read the whole files the delta touches, not only hunks, and give it the previous round's findings and fixes.
+A delta review always runs at least `code-reviewer` and the security review,
+whatever `## Profile` sets. **A fix of a Critical or security finding** always
+gets one, at every level; one after the cap round (`fast`, `balanced`) does not
+count against the **Review round cap**.
 
-After each round, write `Reviewed: <HEAD sha> — round <n>, <full|delta>, <the agents>` in the ledger.
+After each round, write `Reviewed: <HEAD sha> — round <n>, <full|delta>, <level>, <the agents>` in the ledger.
 
 **Security, every round:** run the `security-review` skill from the checkout under review. If the session's working directory is another repository, do that review yourself against this checklist, marked "self-review". Also check yourself:
   - **Authorization:** every new endpoint, route, handler or RPC checks its caller as its siblings do. Quote the sibling.
@@ -182,7 +183,7 @@ follow-up named in the report.
 
 Give each reviewer the ledger's `Ruling:` lines, telling it not to raise those settled questions again.
 
-**Every reviewer's prompt asks for findings only:** one line each (file:line, grade, what, why), at most 25 lines, and no summary of the diff.
+**Every reviewer's prompt asks for findings only:** one line each (file:line, grade, what, why), at most 25 lines, and no summary of the diff. At `fast` and `balanced` it also requires each Important finding to carry `repro:` (one line: the input, request or steps that reach it on the normal path).
 
 **Tell every reviewer, in its prompt: never run a gate or test command in this
 working tree, and never edit it** (a second gate run collides with the first). To
@@ -191,8 +192,8 @@ prove a test fails, it uses its own scratch worktree, then removes it.
 **A reviewer agent or the `security-review` skill unavailable:** do its review
 yourself against the same checklist, marked "self-review" in ledger and report.
 
-**A round is one review round.** Fixing a gate failure does not start one; the
-round-5 limit in section 6 counts these.
+**A round is one review round.** Fixing a gate failure does not start one, nor
+does a gates-only re-review; the **Review round cap** in section 6 counts these.
 
 ## 4b. PR review comments
 
@@ -205,14 +206,14 @@ Grade each finding by what a user would get if it shipped, not by the reviewer's
 
 | Grade | Action |
 |---|---|
-| Critical, Important | Fix this round: a reproducing test, watch it fail, then fix. Important includes anything a user sees wrongly: raw error text, a refused write that reads as saved, missing or untranslated text, silently dropped data. |
-| Suggestion | Fix if it keeps behaviour and stays in scope; else list it in the report. **A PR comment from a non-approver while the PR has approvals:** reply that it is a follow-up ("Follow-up while approved" reply), don't push: a push can dismiss approvals. **An approver's own request** is their condition: fix, push, re-request them. One they mark non-blocking ("non-blocking", "nit", "optional") is not: reply "Follow-up while approved", don't push. |
+| Critical, Important | One that blocks (**Blocks the loop**): fix this round: a reproducing test, watch it fail, then fix. One that does not: list it in the report as a follow-up, grade kept. Important includes anything a user sees wrongly: raw error text, a refused write that reads as saved, missing or untranslated text, silently dropped data. |
+| Suggestion | Fix it or list it in the report, as **Suggestions** says. **A PR comment that lever leaves unfixed (`fast`, `balanced`), or one from a non-approver while the PR has approvals:** reply that it is a follow-up ("Follow-up while approved" reply, its approval clause only when approved), don't push: a push can dismiss approvals. **An approver's own request** is their condition: fix, push, re-request them. One they mark non-blocking ("non-blocking", "nit", "optional") is not: reply "Follow-up while approved", don't push. |
 | Question (PR comment) | A request for information: answer, quoting the code. One proposing a change ("why not use the existing helper?") is a Suggestion: make it if it fits, else say why. |
 | Not a real issue | A `Ruling:` quoting the code that proves it; without a quote, it is a finding. A PR comment also gets a reply with that quote. |
 | Needs the user (PR comment) | A product decision, widened access, money, or beyond the spec (section 6). Reply that it needs the author's decision; stop on it as section 6 says. |
 | Outside the diff | List it in the report; do not widen the branch. A PR comment also gets a reply naming it a follow-up. |
 
-A round whose only fixes are behaviour-keeping suggestions (a rename, a comment, dead code) reruns the gates, not a review round. Every other fix gets both.
+A round whose only fixes are behaviour-keeping suggestions (a rename, a comment, dead code) reruns the gates, not a review round, at every level. Every other fix gets the gates and the review **Re-review of fixes** calls for.
 
 **The same code a third time.** When a round from round 3 on has a Critical or
 Important finding in a file two earlier rounds' fix commits already changed
@@ -248,7 +249,7 @@ Only these stop the loop:
   conflict and the spec does not settle it.
 - **A fix whose test still fails** after one root-cause attempt
   (superpowers:systematic-debugging). Report what you tried.
-- **Round 5 still has Critical or Important findings.**
+- **The cap round still has a finding that blocks** (**Review round cap**). At `thorough`, that stops the loop. At `fast` and `balanced`, by profiles.md *Round cap*: fix the cap round's blocking findings, test first, rerun the gates, and end; a Critical left is `not clean`, any other finding left goes in the report as a follow-up and the status stays `clean`.
 
 A failing gate is not a reason to stop; it is the loop's input.
 
@@ -258,8 +259,9 @@ answer, then end with the report, what is pending at its top.
 ## 7. Report
 
 **What "clean" means.** Clean: every gate passed, every scenario passed, every PR
-review comment has a reply, and the last review round found no Critical or
-Important issue. Scenarios that could not run locally (config or environment
+review comment has a reply, and no finding that blocks is left: the last review
+round found none, or its fixes passed the gates and the review **Re-review of
+fixes** called for (or the cap ended the loop as section 6 says). Scenarios that could not run locally (config or environment
 could not provide them) and were deferred:
 **"clean before merge; N scenarios pending"**, naming them; never call that
 clean. Anything else: **"not clean: <reason>"**. The status line uses exactly one of these three forms.
@@ -270,7 +272,7 @@ ends (also in `--comments` mode).
 **Everything not tested gets its own section at the end of the report**: the
 scenarios, what was missing, and whether the user declined to provide it.
 
-Keep it short: the gate table (pass / fail / skipped / not run, with the
+Keep it short: the line `Profile: <level> (<source>); rounds <n> of <cap>; <n> findings left as follow-ups` with the level's `Ruling:` lines, the Follow-ups (each with its grade), the gate table (pass / fail / skipped / not run, with the
 reason), the scenario table from `scenarios.md` with the GIF paths, rounds run,
 fixes with commits, the PR review items (author, grade, result, reply) when
 there is a PR, every `Ruling:`, suggestions listed rather than fixed, blockers
@@ -299,7 +301,7 @@ product PR. **When run on its own, read [lessons.md](lessons.md).**
 and flags); neither is ever the base branch.
 
 - **`--session`, or a runner child:** session mode, whatever `Mode:` says (ship-plan passes `--session`: this loop then runs inside ship-plan's run).
-- **Otherwise, with `## Runner` `Mode: runner` or `--runner`:** the ship runner runs the phases and this session only watches and relays. **When the runner runs the phases, read [../ship-plan/runner-session.md](../ship-plan/runner-session.md).** Follow it with `start verify <the checked-out branch>`; when this skill got arguments (its base branch, `--comments`; not `--runner` or `--session`), add `-- <those arguments>`, each single-quoted: the runner passes them to its verify-and-fix child.
+- **Otherwise, with `## Runner` `Mode: runner` or `--runner`:** the ship runner runs the phases and this session only watches and relays. **When the runner runs the phases, read [../ship-plan/runner-session.md](../ship-plan/runner-session.md).** Follow it with `start verify <the checked-out branch>`; when this skill got arguments (its base branch, `--comments`, `--profile <level>`; not `--runner` or `--session`), add `-- <those arguments>`, each single-quoted: the runner passes them to its verify-and-fix child.
 
 ## Red flags
 
@@ -311,13 +313,13 @@ and flags); neither is ever the base branch.
 | "The reviewer is wrong, I'll ignore it" | Reply with quoted evidence. Every comment gets an answer. |
 | "I'll resolve their thread so the PR can merge" | Only a bot reviewer's threads, as the host names them. A person resolves their own. |
 | "It's approved, one more suggestion won't hurt" | A push can dismiss the approval: reply "follow-up" to a suggestion, unless it is an approver's own request not marked non-blocking: fix that one. |
-| "That was fixed last round" | A fix gets a fresh review. |
+| "That was fixed last round" | A fix gets the review **Re-review of fixes** calls for; a Critical or security fix always gets one. |
 | "I'll note the blocker later" | Write it now. |
 | "The unit tests pass, so the flow works" | Drive it in Chrome. |
 | "The user can click through it faster" | Drive it yourself. |
 | "The toast said saved" | Check the network response and reload. A toast over a 403 is a failure. |
 | "It's not security-sensitive" | Run the security review anyway. Tenancy leaks look like ordinary queries. |
-| "I'll keep looping until it's perfect" | Stop at clean gates plus a clean review round, or at round 5. |
+| "I'll keep looping until it's perfect" | Stop at clean gates with no finding that blocks (**Blocks the loop**), or at the **Review round cap**. |
 | "One more patch to the same parser" | Third round of findings in one file: redesign it once (section 5). |
 | "The repo obviously uses this tool" | Only configured gates run. Propose it as a config change. |
 | "I'll keep the gate list in a scratch note" | Draft `.claude/ship-plan.md`, ask once, run no gate until confirmed. |

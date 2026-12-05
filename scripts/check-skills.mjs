@@ -187,7 +187,9 @@ const PHRASES = {
   'ship-plan/phase-verify.md': ['no PR CI for this diff'],
   'ship-plan/phase-merge.md': ['read [red-base.md](red-base.md)', '## 6b. Validate the deploy'],
   'verify-and-fix/SKILL.md': ['`jira.md`, `linear.md` or `github.md`', 'closing keyword', 'read [review-comments.md](review-comments.md)', '.claude/ship-plan/verify-and-fix/',
-    ...SKILL_RUNNER, 'Done: <HEAD sha>'],
+    ...SKILL_RUNNER, 'Done: <HEAD sha>',
+    // Effort profiles (2026-12-05).
+    '[profiles.md](../ship-plan/profiles.md)', '--profile', 'repro:'],
   'ship-issue/phase-spec.md': ['jira, linear, github or none', 'as file names write it'],
   'ship-issue/SKILL.md': [...SKILL_RUNNER, 'read [worktree.md](worktree.md)', '.claude/ship-plan/ship-issue/',
     'started by ship-queue as its child session', 'printenv SHIP_QUEUE_PARENT'],
