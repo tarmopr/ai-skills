@@ -12,7 +12,7 @@ bold, as **Review round cap**, and read its value here for the effective level.
 3. Else `balanced`.
 
 - An unknown value is `balanced`, and the report names it.
-- Nested ship skills pass the flag along as they pass `--session`: `ship-queue` to `ship-issue` to `ship-plan` to `verify-and-fix`. The runner's `start` takes `--profile <p>`, keeps it in `state.json` and adds it to every child's arguments.
+- Nested ship skills pass the flag along as they pass `--session`: `ship-queue` to `ship-issue` to `ship-plan` to `verify-and-fix`. The runner's `start` takes `--profile <p>` and adds it to every child's arguments; it does not keep it, so a rerun repeats it.
 - A repo override file may name a stricter profile; that counts as the config's `Profile:`.
 - The config's `## Profile` lever rows replace that lever's value at every level, downshifted ones included.
 - The ledger records it once at setup: `Profile: <level> (<flag|config|default>), downshift <on|off>`.

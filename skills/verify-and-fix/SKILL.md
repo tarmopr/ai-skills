@@ -297,8 +297,8 @@ product PR. **When run on its own, read [lessons.md](lessons.md).**
 
 ## Runner or session
 
-`--runner`, `--session` and `--profile <level>` may stand anywhere among the
-arguments (only a branch and flags); none, nor the level, is ever the base branch.
+`--runner`, `--session` and `--profile <level>` are whole words at the start or
+end of the arguments (`--profile` then its level); none, nor the level, is ever the base branch.
 
 - **`--session`, or a runner child:** session mode, whatever `Mode:` says (ship-plan passes `--session`: this loop then runs inside ship-plan's run).
 - **Otherwise, with `## Runner` `Mode: runner` or `--runner`:** the ship runner runs the phases and this session only watches and relays. **When the runner runs the phases, read [../ship-plan/runner-session.md](../ship-plan/runner-session.md).** Follow it with `start verify <the checked-out branch>`; when this skill got arguments (its base branch, `--comments`, `--profile <level>`; not `--runner` or `--session`), add `-- <those arguments>`, each single-quoted: the runner passes them to its verify-and-fix child.
