@@ -37,6 +37,16 @@ Any change under a plugin's `skills/**` or `hooks/**` must raise `version` in th
 
 The PR that raises a version also adds a `## <version> - <date>` section to that plugin's `CHANGELOG.md` (root, or `plugins/symbol-rename/CHANGELOG.md`); the same gate checks it. On merge, `.github/workflows/release.yml` (`scripts/release-tags.mjs`) tags `<plugin>-v<version>` and makes a release from that section. A rollback is a revert plus a higher version, never a lowered one. Ideas and regressions are GitHub issues (`Tracker: github`). The whole process: `docs/releases.md`.
 
+## Pull requests
+
+Every change has a GitHub issue that records what was implemented and in which version. The PR body says `Closes #<n>`, and the `CHANGELOG.md` line links the PR and the issue.
+
+After `gh pr create`, do these without asking. They are the user's standing request:
+- Turn on Auto-fix for the PR, and GitHub auto-merge: `gh pr merge <n> --auto --squash --delete-branch`, or `--rebase` for a PR of exactly one commit (`docs/releases.md`). GitHub merges once `test` passes and no review thread is open: `main` requires conversation resolution.
+- Triage every review comment: fix it, or reply with why not. Then resolve the thread. A failing check or a merge conflict: fix it and push. Merge `main` in; never rebase or force-push.
+
+After the merge: run `./scripts/update-plugin.sh` when a plugin version changed.
+
 ## Architecture
 
 **Skill chain.** `ship-queue` runs `ship-issue` once per sub-issue. `ship-issue` writes the spec and plan, then runs `ship-plan`. `ship-plan` implements the plan, then runs `verify-and-fix` and merges. `handoff` and `continue-handoff` save and resume session state. `retro` turns a session's lessons into proposed edits.
