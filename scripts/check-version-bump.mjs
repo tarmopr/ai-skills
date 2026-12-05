@@ -4,6 +4,7 @@
 // installed copies never update. Any other change to plugin.json may keep the version but never
 // lower it below where the branch started (the merge base). A plugin the base branch doesn't have
 // yet needs only a valid version (a plugin moved to a new folder counts as new). With no .claude-plugin/marketplace.json, the repo root is the one plugin.
+// A version raised above the base branch's needs a `## <version>` section in the plugin's CHANGELOG.md (docs/releases.md).
 // Usage: node scripts/check-version-bump.mjs [base ref, default origin/main]   (from anywhere in the repo)
 // Exit: 0 pass, 1 bump missing or version lowered, 2 could not check (missing ref, unreadable
 // or invalid plugin.json or marketplace.json, a failed git command).
@@ -37,6 +38,11 @@ const higher = (a, b) => {
   for (let i = 0; i < 3; i++) if (a[i] !== b[i]) return a[i] > b[i];
   return false;
 };
+// The plugin's CHANGELOG.md at HEAD has a `## <version>` heading (followed by the end of the line or a space).
+function logged(file, v) {
+  const text = git('show', `HEAD:${file}`) ?? '';
+  return new RegExp(`^## ${v.replace(/\./g, '\\.')}(?:[ \\t]|$)`, 'm').test(text);
+}
 
 // Each plugin's folder, from the marketplace at a ref: `.` for the repo root, else e.g. `plugins/<name>`.
 function pluginDirs(ref) {
@@ -59,6 +65,8 @@ const errors = [];
 for (const dir of new Set([...pluginDirs(base), ...pluginDirs('HEAD')])) {
   const at = (p) => (dir === '.' ? p : `${dir}/${p}`);
   const MANIFEST = at('.claude-plugin/plugin.json');
+  const CHANGELOG = at('CHANGELOG.md');
+  const needLog = (v) => { if (!logged(CHANGELOG, v)) errors.push(`${CHANGELOG}: add a "## ${v}" section for the new version`); };
   const watched = `${at('skills/')} or ${at('hooks/')}`;
   const changed = git('diff', '--name-only', `${base}...HEAD`, '--', at('skills'), at('hooks'));
   const manifest = git('diff', '--name-only', `${base}...HEAD`, '--', MANIFEST);
@@ -78,7 +86,10 @@ for (const dir of new Set([...pluginDirs(base), ...pluginDirs('HEAD')])) {
     if (!fork) stop(2, `no merge base of ${base} and HEAD`);
     const start = exists(fork, MANIFEST) ? version(fork, MANIFEST) : null;
     if (start && higher(start.parts, now.parts)) errors.push(`${MANIFEST}: version ${now.text} is lower than ${name}'s ${start.text}`);
-    else console.log(`no change under ${watched}: no bump needed (version ${now.text})`);
+    else {
+      console.log(`no change under ${watched}: no bump needed (version ${now.text})`);
+      if (higher(now.parts, was.parts)) needLog(now.text);
+    }
     continue;
   }
   if (!higher(now.parts, was.parts)) {
@@ -88,5 +99,6 @@ for (const dir of new Set([...pluginDirs(base), ...pluginDirs('HEAD')])) {
     continue;
   }
   console.log(`${MANIFEST}: version bumped: ${was.text} -> ${now.text}`);
+  needLog(now.text);
 }
 if (errors.length) stop(1, errors.join('\n'));

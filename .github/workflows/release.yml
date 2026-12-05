@@ -1,0 +1,31 @@
+name: Release
+
+# Tags and releases each plugin's version once it reaches main (scripts/release-tags.mjs,
+# docs/releases.md). A push that raised no version finds every release made already and does nothing.
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: release
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Tag and release new versions
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/release-tags.mjs

@@ -95,7 +95,7 @@ the installed copy under `~/.claude/plugins/cache/` is replaced on every update.
   for a rename skill. Never add a copy or a symlink to
   `~/.claude/skills/`: with the plugin installed, every skill would load twice.
 - **Publish a change:** commit on a branch, open a PR, and bump `version` in the changed plugin's manifest
-  (`.claude-plugin/plugin.json`, or `plugins/symbol-rename/.claude-plugin/plugin.json`) so installed copies get the update. Once it is merged, run
+  (`.claude-plugin/plugin.json`, or `plugins/symbol-rename/.claude-plugin/plugin.json`) so installed copies get the update. Add its `## <version>` section to the plugin's `CHANGELOG.md` ([docs/releases.md](docs/releases.md)). Once it is merged, run
   `./scripts/update-plugin.sh` (marketplace update, then plugin update), then `/reload-plugins` in each running
   Claude Code session (new sessions load it on their own).
 - **Check before pushing:** `claude plugin validate .` and `claude plugin validate plugins/symbol-rename`
