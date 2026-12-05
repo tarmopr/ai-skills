@@ -19,7 +19,7 @@ a missed entry costs a rediscovery.
 
 Why `Used:` records `ok` or `failed`: agents copy what a retrieved memory says, so a wrong
 entry repeats its error on every similar task ("experience-following", Xiong et al., ACL 2026,
-arXiv 2505.16067). Bumping `Seen` on every use kept a misleading entry alive longest.
+arXiv 2505.16067). Before outcomes, a misleading entry looked as used as a helpful one and lived as long; `Seen` still counts every use (the problem recurred), and the `failed` mark and delete-on-second-failure are what end a wrong entry.
 
 Why the current state wins over an entry: coding agents followed a stale instruction file
 over the code in 90.1% of choices, and Claude Code noticed the conflict in 79 of 80 runs yet
