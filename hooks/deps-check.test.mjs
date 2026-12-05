@@ -172,8 +172,13 @@ test('hook: an unwritable data dir still prints the report and exits 0', noWin, 
 
 const HOOKS = JSON.parse(readFileSync(new URL('./hooks.json', import.meta.url), 'utf8'));
 const COMMAND = HOOKS.hooks.SessionStart.flatMap((e) => e.hooks).map((h) => h.command).find((c) => c?.includes('deps-check.mjs'));
-// /bin for cat, as in any real session; it holds none of the checked tools.
-const sh = (env) => spawnSync('/bin/sh', ['-c', COMMAND], { env: { ...env, PATH: `${env.PATH}${delimiter}/bin` }, encoding: 'utf8', input: '{}' });
+// The command needs cat. Give it cat alone, through its own dir: /bin on Linux is /usr/bin,
+// which can hold real gh, jq or az and hide the stubs' gaps.
+function sh(env) {
+  const catDir = mkdtempSync(join(tmpdir(), 'deps-check-cat-'));
+  symlinkSync('/bin/cat', join(catDir, 'cat'));
+  return spawnSync('/bin/sh', ['-c', COMMAND], { env: { ...env, PATH: `${env.PATH}${delimiter}${catDir}` }, encoding: 'utf8', input: '{}' });
+}
 
 test('hooks.json: a stamp equal to the plugin root starts no Node and prints nothing', noWin, () => {
   assert.ok(COMMAND, 'no SessionStart hook runs deps-check.mjs');
