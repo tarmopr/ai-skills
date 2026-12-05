@@ -241,6 +241,103 @@ test('start issue <KEY> --small: the ship-issue child gets "<KEY> --small" as it
   assert.match(bad.stderr, /unexpected argument "--big"/);
 });
 
+test('start issue <KEY> --profile <p>: the ship-issue child gets "<KEY> --profile <p>", after --small too; a direct ship-plan phase gets it on --session', () => {
+  const run = (key, flags) => {
+    const root = repo();
+    put(root, issueLedger(key), [issueFirst(key).replace('Phase: I6', 'Phase: I2')]);
+    const log = join(root, 'p.json');
+    const when = `"${[key, ...flags].join(' ')}"`;
+    const spec = { FAKE_CLAUDE: 'ok:RUNNER: done', FAKE_CLAUDE_LOG: log, FAKE_CLAUDE_LEDGER_APPEND: ops([{ when, file: issueLedger(key), firstLine: issueFirst(key) },
+      { when, file: planLedger(key), firstLine: planFirst(key, 'done') }]) };
+    const r = cli(root, ['start', 'issue', key, ...flags], spec);
+    assert.equal(r.status, 0, r.stderr);
+    return JSON.parse(readFileSync(log, 'utf8')).stdin;
+  };
+  assert.match(run('S-1', ['--profile', 'fast']), /with the arguments "S-1 --profile fast"/);
+  assert.match(run('S-2', ['--small', '--profile', 'fast']), /with the arguments "S-2 --small --profile fast"/);
+
+  // the verify child of an issue ship-plan holds starts ship-plan itself, on --session
+  const root = repo();
+  atVerify(root, 'S-3');
+  const log = join(root, 'd.json');
+  const r = cli(root, ['start', 'issue', 'S-3', '--profile', 'thorough'], { ...ships('S-3'), FAKE_CLAUDE_LOG: log });
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(JSON.parse(readFileSync(log, 'utf8')).stdin, /ai-skills:ship-plan skill with the Skill tool, with the arguments "--session --profile thorough"/);
+});
+
+test('start issue --profile <bad>: exit 2 naming fast, balanced and thorough; no child starts', () => {
+  const root = repo();
+  atVerify(root, 'S-1');
+  const log = join(root, 'b.json');
+  for (const args of [['--profile', 'loose'], ['--profile'], ['--small', '--profile', 'loose']]) {
+    const r = cli(root, ['start', 'issue', 'S-1', ...args], { ...ships('S-1'), FAKE_CLAUDE_LOG: log });
+    assert.equal(r.status, 2, args.join(' '));
+    assert.match(r.stderr, /--profile must be one of fast, balanced, thorough/);
+  }
+  assert.equal(existsSync(log), false);
+  assert.equal(existsSync(runDir(root, 'issue', 'S-1')), false);
+});
+
+test('start plan <path> --profile <p>: the ship-plan child gets "<path> --profile <p>"', () => {
+  const root = repo();
+  put(root, 'docs/plan.md', ['# Plan', '### Task 1: a']);
+  commit(root);
+  const log = join(root, 'pp.json');
+  const r = cli(root, ['start', 'plan', 'docs/plan.md', '--profile', 'balanced'], {
+    FAKE_CLAUDE: 'ok:RUNNER: done', FAKE_CLAUDE_LOG: log,
+    FAKE_CLAUDE_LEDGER_APPEND: ops([{ file: '.superpowers/ship-plan/feat-x/ledger.md', firstLine: 'Phase: done | Plan: docs/plan.md | Branch: feat/x' }]),
+  });
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(JSON.parse(readFileSync(log, 'utf8')).stdin, /with the arguments "docs\/plan\.md --profile balanced"\./);
+});
+
+test('start queue <PARENT> <KEYS> --profile <p>: every item\'s child gets "<KEY> --profile <p>", with or without --deps', () => {
+  const run = (extra) => {
+    const root = repo();
+    const logs = {};
+    const byKeyEnv = {};
+    for (const key of ['Q-1', 'Q-2']) {
+      put(root, issueLedger(key), [issueFirst(key).replace('Phase: I6', 'Phase: I2')]);
+      logs[key] = join(root, `${key}.json`);
+      const when = `"${key} --profile fast"`;
+      byKeyEnv[key] = { FAKE_CLAUDE: 'ok:RUNNER: done', FAKE_CLAUDE_LOG: logs[key], FAKE_CLAUDE_LEDGER_APPEND: ops([{ when, file: issueLedger(key), firstLine: issueFirst(key) },
+        { when, file: planLedger(key), firstLine: planFirst(key, 'done') }]) };
+    }
+    const r = cli(root, ['start', 'queue', 'P-1', 'Q-1,Q-2', ...extra, '--profile', 'fast'], { FAKE_CLAUDE_BY_KEY: JSON.stringify(byKeyEnv) });
+    assert.equal(r.status, 0, r.stderr);
+    for (const key of ['Q-1', 'Q-2']) assert.match(JSON.parse(readFileSync(logs[key], 'utf8')).stdin, new RegExp(`with the arguments "${key} --profile fast"`));
+    return readState(runDir(root, 'queue', 'P-1'));
+  };
+  assert.deepEqual(run([]).items.map((i) => [i.key, i.status]), [['Q-1', 'done'], ['Q-2', 'done']]);
+  assert.deepEqual(run(['--deps', 'Q-2:Q-1']).items.map((i) => [i.key, i.deps, i.status]), [['Q-1', [], 'done'], ['Q-2', ['Q-1'], 'done']]);
+});
+
+test('start issue <KEY> --profile <p> again after a failed child: the rerun\'s child gets the profile too', () => {
+  const root = repo();
+  put(root, issueLedger('R-1'), [issueFirst('R-1').replace('Phase: I6', 'Phase: I2')]);
+  const log = join(root, 'r.json');
+  const first = cli(root, ['start', 'issue', 'R-1', '--profile', 'fast'], { FAKE_CLAUDE: 'error', FAKE_CLAUDE_LOG: log });
+  assert.notEqual(readState(runDir(root, 'issue', 'R-1')).items[0].status, 'done', first.stdout);
+  rmSync(log, { force: true });
+  const spec = { FAKE_CLAUDE: 'ok:RUNNER: done', FAKE_CLAUDE_LOG: log, FAKE_CLAUDE_LEDGER_APPEND: ops([{ file: issueLedger('R-1'), firstLine: issueFirst('R-1') },
+    { file: planLedger('R-1'), firstLine: planFirst('R-1', 'done') }]) };
+  const again = cli(root, ['start', 'issue', 'R-1', '--profile', 'fast'], spec);
+  assert.equal(again.status, 0, again.stderr);
+  assert.match(JSON.parse(readFileSync(log, 'utf8')).stdin, /with the arguments "R-1 --profile fast"/);
+});
+
+test('start verify <branch> -- --profile fast: the flag reaches verify-and-fix', () => {
+  const root = repo();
+  git(root, 'switch', '-q', '-c', 'feat/pv');
+  const vf = '.superpowers/verify-and-fix/feat-pv/ledger.md';
+  const log = join(root, 'pv.json');
+  const r = cli(root, ['start', 'verify', 'feat/pv', '--', '--profile', 'fast'], {
+    FAKE_CLAUDE: 'ok:RUNNER: done', FAKE_CLAUDE_LOG: log, FAKE_CLAUDE_LEDGER_APPEND: ops([{ file: vf, append: ['Done: abc — clean'] }]),
+  });
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(JSON.parse(readFileSync(log, 'utf8')).stdin, /verify-and-fix skill with the Skill tool, with the arguments "--profile fast"\./);
+});
+
 test('start issue waiting: picks up answers file and resumes with --resume <sessionId>', async () => {
   const root = repo();
   atVerify(root, 'W-1');
