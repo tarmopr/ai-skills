@@ -4,6 +4,10 @@ Every version of the `ai-skills` plugin that reached `main`, newest first.
 The format, the tags and how to roll a change back are in
 [docs/releases.md](docs/releases.md).
 
+## 0.23.0 - 2026-12-05
+
+- Effort profiles `fast | balanced | thorough` set how deep the implement stage and verify-and-fix review; the default `balanced` is lighter than before, and `--profile thorough`, or `Profile: thorough` with `Downshift: off` and no `## Profile` lever rows, keeps exactly the old depth (issue [#46](https://github.com/tarmopr/ai-skills/issues/46))
+
 ## 0.22.0 - 2026-12-05
 
 - Report missing tools and plugins once after install or update ([#48](https://github.com/tarmopr/ai-skills/pull/48), issue [#47](https://github.com/tarmopr/ai-skills/issues/47))

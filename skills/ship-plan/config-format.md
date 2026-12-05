@@ -69,8 +69,8 @@ defaults below, and every lever as profiles.md gives it.
 
 | Field | Meaning | Default |
 |---|---|---|
-| `Downshift:` | `on` runs a small diff one level lower; `off` never does | `on` |
-| `Downshift lines:` | The most lines, inserted plus deleted outside test files and docs, a small diff has. `0` turns downshift off. Not a whole number: unknown, and the default applies. | 50 |
+| `Downshift:` | `on` runs a small diff one level lower; `off` never does. Any other value: unknown, the default applies, and the report names it. | `on` |
+| `Downshift lines:` | The most lines, inserted plus deleted outside test files and docs, a small diff has. `0` turns downshift off. Not a whole number: unknown, the default applies, and the report names it. | 50 |
 
 ```markdown
 | Lever | Value |
@@ -336,9 +336,9 @@ start runs on Opus at high effort.
 | `Implementer (complex)` | `ship-plan` section 2: a task tagged `Tier: complex` | `opus`, `high` |
 | `Escalation` | `ship-plan` section 2: fix rounds 4–5, a stuck implementer | `opus`, `high` |
 | `Task review` | `ship-plan` section 2: each task's spec and quality reviewers | `sonnet`, `high` |
-| `Final review` | `verify-and-fix` section 4: review round 1's `code-reviewer`, the run's whole-branch review; a small diff's takes `Review round` | `opus`, `xhigh` |
+| `Final review` | `verify-and-fix` section 4: review round 1's `code-reviewer`, the run's whole-branch review; a small diff's takes `Review round` | by profile ([profiles.md](profiles.md) **Model defaults**); `thorough`: `opus`, `xhigh` |
 | `Simplify` | `ship-plan` section 2b: the simplify pass over the whole diff | `sonnet`, `high` |
-| `Review round` | `verify-and-fix` section 4: every other review agent, every round | `opus`, `high` |
+| `Review round` | `verify-and-fix` section 4: every other review agent, every round | by profile (**Model defaults**); `thorough`: `opus`, `high` |
 | `Wording review` | `verify-and-fix` section 4: `comment-analyzer` and `type-design-analyzer`, every round | `sonnet`, `high` |
 | `Research` | `ship-issue`, `ship-plan`, `verify-and-fix`: an `Explore` agent the session sends to read code or logs; `ship-plan` section 8's log writer | `sonnet`, `medium` |
 | `Queue run` | `ship-queue` Q2: each sub-issue's child session | `opus`, `high` |

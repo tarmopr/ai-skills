@@ -21,6 +21,8 @@ bold, as **Review round cap**, and read its value here for the effective level.
 
 Applies only when the level did not come from `--profile`, `## Profile`
 `Downshift:` is not `off`, and `Downshift lines:` (default 50) is not `0`.
+A `Downshift:` other than `on` or `off`, or a `Downshift lines:` that is not a
+whole number, is unknown: its default applies, and the report names it.
 
 **The rule.** A diff is small when it has at most `Downshift lines:` lines
 inserted plus deleted outside test files and docs (a comment-only hunk counts
@@ -53,6 +55,8 @@ the task or `simplify` when it is one:
 - **Model defaults** moves only the default of a `## Models` row the config leaves out. A row the repo sets is never changed by a profile, whatever its value. Rows not named keep their config-format.md defaults at every level.
 - **`repro:`.** At `fast` and `balanced`, every reviewer prompt requires each Important finding to carry `repro:`: the input, request or steps that reach it on the normal path, in one line. The session applies **Blocks the loop** mechanically: an Important finding with no `repro:`, or whose `repro:` needs a state the spec rules out, does not block and goes to the report. It is not re-graded. At `thorough` the field is not required.
 - **Grading does not change.** Findings are graded by what a user would get. **Blocks the loop** only decides which graded findings stop the loop. A finding that exposes data or lets a role do more than it should is Critical at every level.
+- **Suggestions** covers the review agents' findings. A PR review comment is triaged by `verify-and-fix` section 5 and answered as its review-comments.md says; an approver's own request not marked non-blocking is fixed at every level.
+- **A delta review** always runs at least `code-reviewer` and the security review, whatever `## Profile` rows set.
 - **A fix of a Critical or security finding** always gets a delta review (`code-reviewer` and the security review) before the loop can end clean, at every level.
 - **`## Profile` lever rows** take a level name as their value (`fast`, `balanced` or `thorough`): the lever takes that column. Any other value, or a lever name not in this table, is unknown: not applied, and the report names it.
 
