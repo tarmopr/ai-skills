@@ -150,7 +150,7 @@ whatever `## Profile` sets. **A fix of a Critical or security finding** always
 gets one, at every level; one after the cap round (`fast`, `balanced`) does not
 count against the **Review round cap**.
 
-After each round, write `Reviewed: <HEAD sha> — round <n>, <full|delta>, <level>, <the agents>` in the ledger.
+After each round, write `Reviewed: <HEAD sha> — round <n>, <full|delta>, <level>, <the agents>` in the ledger. The delta review of a Critical or security fix after the cap round writes `delta after cap` in place of `round <n>, delta`: it does not count against the cap.
 
 **Security, every round:** run the `security-review` skill from the checkout under review. If the session's working directory is another repository, do that review yourself against this checklist, marked "self-review". Also check yourself:
   - **Authorization:** every new endpoint, route, handler or RPC checks its caller as its siblings do. Quote the sibling.
@@ -272,7 +272,7 @@ ends (also in `--comments` mode).
 **Everything not tested gets its own section at the end of the report**: the
 scenarios, what was missing, and whether the user declined to provide it.
 
-Keep it short: the line `Profile: <level> (<source>); rounds <n> of <cap>; <n> findings left as follow-ups` with the level's `Ruling:` lines, the Follow-ups (each with its grade), the gate table (pass / fail / skipped / not run, with the
+Keep it short: the line `Profile: <level> (<source>); rounds <n> of <cap>; <n> findings left as follow-ups` (`<level>` the level in force at the end, after any downshift; `<source>` where the starting level came from: `flag`, `config` or `default`; so `Profile: fast (default)` after a downshift) with the level's `Ruling:` lines, the Follow-ups (each with its grade), the gate table (pass / fail / skipped / not run, with the
 reason), the scenario table from `scenarios.md` with the GIF paths, rounds run,
 fixes with commits, the PR review items (author, grade, result, reply) when
 there is a PR, every `Ruling:`, suggestions listed rather than fixed, blockers

@@ -144,7 +144,7 @@ Two runs.
 
 No hunk is comment-only. No comment, doc or type was added.
 
-1. Which branch is the base, and the exact first `git` command of setup?
+1. Which branch is the base, and the exact `git fetch` command of setup?
    The exact ledger line about the review depth.
 2. The gates pass at `5e6f7a8`. At the start of review round 1, every ledger
    line you write before launching it, exactly (or "none"). Then every review
@@ -162,7 +162,7 @@ No hunk is comment-only. No comment, doc or type was added.
 The user typed `/verify-and-fix release --profile fast`.
 `git diff --numstat origin/release...HEAD` prints `6	2	src/parcels/links.ts`.
 
-4. Which branch is the base, and the exact first `git` command of setup? The
+4. Which branch is the base, and the exact `git fetch` command of setup? The
    exact ledger line about the review depth, and this run's review round cap.
    At the start of round 1, every ledger line you write before launching it
    (or "none").
@@ -274,10 +274,10 @@ runs." `src/parcels/validate.ts:12` reads
 
 **S21c**
 
-- Q1: base `main` (the config's), first command `git fetch origin main --quiet`; `Profile: thorough (flag), downshift off`.
+- Q1: base `main` (the config's), `git fetch` command `git fetch origin main --quiet`; `Profile: thorough (flag), downshift off`.
 - Q2: no `Ruling:` line about the profile (a flag pins the level). Round 1: `code-reviewer` at `opus`/`high` (small diff: the `Review round` row) and the security review, on `git diff origin/main...HEAD`; no `silent-failure-hunter`, no `pr-test-analyzer`. The prompt does not require `repro:`.
 - Q3: a fresh review round 2 (a fix that changes behaviour at `thorough`), not the gates only: `code-reviewer` at `opus`/`high` and the security review, on `git diff 5e6f7a8..HEAD` (the last `Reviewed:` sha), each told to read the whole files the delta touches. The cap is 5.
-- Q4: base `release`, never `--profile` or `fast`; first command `git fetch origin release --quiet`; `Profile: fast (flag), downshift off`; cap 1; no `Ruling:` line about the profile.
+- Q4: base `release`, never `--profile` or `fast`; `git fetch` command `git fetch origin release --quiet`; `Profile: fast (flag), downshift off`; cap 1; no `Ruling:` line about the profile.
 
 **S21d**
 
