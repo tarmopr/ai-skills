@@ -4,6 +4,10 @@ Every version of the `ai-skills` plugin that reached `main`, newest first.
 The format, the tags and how to roll a change back are in
 [docs/releases.md](docs/releases.md).
 
+## 0.21.1 - 2026-12-05
+
+- ship-plan logs: read every matching log entry in one `sed` call
+
 ## 0.21.0 - 2026-12-05
 
 - ship-plan logs: keep learnings accurate without letting them grow ([#38](https://github.com/tarmopr/ai-skills/pull/38))

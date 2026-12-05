@@ -17,6 +17,13 @@ about 360 `grep`, `sed` and `cat` calls of its own at a median context of
 When unsure whether a heading matches, read the entry: a heading costs one line,
 a missed entry costs a rediscovery.
 
+Why one `sed` call for all matching entries: each tool call re-reads the whole
+context, so three matches read one by one cost three turns for the same lines.
+A script that picks entries itself was weighed and dropped: matching a heading to
+the work at hand is a judgement a regex cannot make, so the heading list stays,
+and with logs under their budget (a 38-entry `blockers.md` lists in about 2.5 KB)
+the calls it would save are under 1% of a run.
+
 Why `Used:` records `ok` or `failed`: agents copy what a retrieved memory says, so a wrong
 entry repeats its error on every similar task ("experience-following", Xiong et al., ACL 2026,
 arXiv 2505.16067). Before outcomes, a misleading entry looked as used as a helpful one and lived as long; `Seen` still counts every use (the problem recurred), and the `failed` mark and delete-on-second-failure are what end a wrong entry.
