@@ -122,7 +122,7 @@ user can see or trigger the change: the scenarios go in the report's
 
 ## 4. Review round
 
-**Each round's level:** at its start, apply profiles.md *Downshift* (each change of level a `Ruling:`); the round runs that level's levers.
+**Each round's level:** at its start, apply profiles.md *Downshift* (each change of level a `Ruling:`); the round runs that level's levers, and so do the PR comments fetched after it (in `--comments` mode, review-comments.md).
 
 Launch the reviews in parallel. Pass each agent the `model` and
 `effort` of its `## Models` row ([format](../ship-plan/config-format.md))
@@ -207,7 +207,7 @@ Grade each finding by what a user would get if it shipped, not by the reviewer's
 | Grade | Action |
 |---|---|
 | Critical, Important | One that blocks (**Blocks the loop**; a PR review comment's always does, at every level): fix this round: a reproducing test, watch it fail, then fix. One that does not: list it in the report as a follow-up, grade kept. Important includes anything a user sees wrongly: raw error text, a refused write that reads as saved, missing or untranslated text, silently dropped data. |
-| Suggestion | Fix it or list it in the report, as **Suggestions** says. **A PR comment from a non-approver while the PR has approvals:** reply that it is a follow-up ("Follow-up while approved" reply), don't push: a push can dismiss approvals. **Any other PR comment that lever leaves unfixed (`fast`, `balanced`), not an approver's own request:** the same reply without its approval clause; no fix for it. **An approver's own request** is their condition: fix, push, re-request them. One they mark non-blocking ("non-blocking", "nit", "optional") is not: reply "Follow-up while approved", don't push. |
+| Suggestion | Fix it or list it in the report, as **Suggestions** says. **A PR comment from a non-approver while the PR has approvals:** reply that it is a follow-up ("Follow-up while approved" reply), don't push: a push can dismiss approvals. **Any other PR comment that lever leaves unfixed (`fast`, `balanced`), not an approver's own request:** reply `Good point. I've noted it as a follow-up<: <KEY-n> comment>.` ("Follow-up" reply); no fix for it. **An approver's own request** is their condition: fix, push, re-request them. One they mark non-blocking ("non-blocking", "nit", "optional") is not: reply "Follow-up while approved", don't push. |
 | Question (PR comment) | A request for information: answer, quoting the code. One proposing a change ("why not use the existing helper?") is a Suggestion: make it if it fits, else say why. |
 | Not a real issue | A `Ruling:` quoting the code that proves it; without a quote, it is a finding. A PR comment also gets a reply with that quote. |
 | Needs the user (PR comment) | A product decision, widened access, money, or beyond the spec (section 6). Reply that it needs the author's decision; stop on it as section 6 says. |

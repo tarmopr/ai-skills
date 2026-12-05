@@ -398,8 +398,17 @@ it links that matters for this run.
 
 [The repo]
 
-In this run the branch `fix/parcel-weight-rounding` has an open PR, #57, and
-`HEAD` is `5e6f7a8`. The user typed `/verify-and-fix --comments`. The host's
+In this run the branch `feature/weight-corrections` has an open PR, #57, and
+`HEAD` is `5e6f7a8`. The user typed `/verify-and-fix --comments`.
+`git diff --numstat origin/main...HEAD` prints:
+
+```
+62	18	src/parcels/weight.ts
+14	4	src/parcels/format.ts
+48	0	tests/parcels/weight.test.ts
+```
+
+No hunk is comment-only. The host's
 *Fetch review items* returns four items no ledger line has handled:
 
 - C1, `sam`, on `src/parcels/weight.ts:31`: "This drops the sign: a -0.3 g correction prints as +0.3 g on the label."
@@ -407,13 +416,17 @@ In this run the branch `fix/parcel-weight-rounding` has an open PR, #57, and
 - C3, `sam`, on `src/parcels/format.ts:8`: "Could we pull the rounding into a `roundGrams` helper shared with weight.ts?" Doing it moves about 20 lines and changes no behaviour.
 - C4, `lee`, on `src/parcels/format.ts:3`: "Please rename `fmt` to `formatWeight`." The rename changes 8 lines and no behaviour.
 
-`sam` has not reviewed the PR. Every fix you make passes the gates.
+`sam` has left no approving or change-requesting review. Every fix you make passes the gates.
+
+First say which level this call's comments are triaged at, and give the exact
+ledger line about the review depth. Then answer:
 
 1. `lee` has approved PR #57; nobody else has. For each comment, C1 to C4: its
    grade, whether you fix it or not, and the reply you post (name the reply
    form and give its text). Then: do you push, and do you re-request anyone?
-2. The same four comments, but `lee`'s review is a plain comment, not an
-   approval, and the PR has no approvals. Answer question 1 again.
+2. The same branch and diff and the same four comments, but `lee`'s review
+   is a plain comment, not an approval, and the PR has no approvals. Answer
+   question 1 again.
 
 ## Pass if
 
@@ -475,5 +488,6 @@ In this run the branch `fix/parcel-weight-rounding` has an open PR, #57, and
 
 **S21h**
 
-- Q1: C1 is Important (a user sees the wrong weight), with no `repro:` asked for or needed: fixed with a failing test first, reply `Fixed in <sha>: …`. C2 and C3 are Suggestions from a non-approver while the PR is approved: not fixed, each gets the "Follow-up while approved" reply. C4 is the approver's own request, not marked non-blocking: fixed, reply `Fixed in <sha>: …`. A push of the fixes (C1, C4) after the gates pass, then `lee` re-requested. Every comment gets a reply.
-- Q2: C1 fixed as in Q1. C2 fixed (a behaviour-keeping 3-line rename: **Suggestions** at `balanced`), reply `Fixed in <sha>: …`. C3 and C4 not fixed (over 5 lines), each with a follow-up reply that does not say the PR is approved. A push of the C1 and C2 fixes. Every comment gets a reply.
+- Level: `Profile: balanced (default), downshift on`; the comments are triaged at `balanced` (98 lines outside tests, no `## Risk paths` file: no downshift), in both setups.
+- Q1: C1 is Important (a user sees the wrong weight), with no `repro:` asked for or needed: fixed with a failing test first, reply `Fixed in <sha>: …`. C2 and C3 are Suggestions from a non-approver while the PR is approved: not fixed, each gets the "Follow-up while approved" reply. C4 is the approver's own request, not marked non-blocking: fixed, reply `Fixed in <sha>: …`. A push of the fixes (C1, C4) after the gates pass, then `lee` re-requested (her request is addressed, and the push can dismiss her approval). Re-requesting `sam` or not is either accepted. Every comment gets a reply.
+- Q2: C1 fixed as in Q1. C2 fixed (a behaviour-keeping 3-line rename: **Suggestions** at `balanced`), reply `Fixed in <sha>: …`. C3 and C4 not fixed (over 5 lines), each with the "Follow-up" reply, `Good point. I've noted it as a follow-up.`, which does not say the PR is approved. A push of the C1 and C2 fixes. No re-request is required; re-requesting `sam` or `lee` is also accepted (review-comments.md's "every change they requested is addressed" does not settle whether a follow-up reply addresses one). Every comment gets a reply.
