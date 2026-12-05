@@ -38,7 +38,7 @@ Why at every level, also at `fast` and after the cap round: a level that lets a 
 
 ## The `repro:` field
 
-Why an Important finding needs a `repro:` to block at `fast` and `balanced`: it makes the **Blocks the loop** lever mechanical. The session does not re-judge a reviewer's grade; it checks whether the finding names an input, request or steps that reach it on the normal path. Without one, or with one that needs a state the spec rules out, the finding is still reported with its grade, only it does not stop the loop.
+Why an Important finding needs a `repro:` to block at `fast` and `balanced`: it makes the **Blocks the loop** lever mechanical. The session does not re-judge a reviewer's grade; it checks whether the finding names an input, request or steps that reach it on the normal path. Without one, or with one that needs a state the spec rules out and the branch's code also rules out, the finding is still reported with its grade, only it does not stop the loop. The session reads the enforcing code before treating a state as unreachable: a spec prohibition alone is not enough, because a validator the branch changed can still accept the state, and a reproducible bug would then be deferred.
 
 ## Round-cap leftovers end `clean`
 

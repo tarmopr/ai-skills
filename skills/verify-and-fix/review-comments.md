@@ -58,8 +58,9 @@ the whole branch. It runs as a delta round
 and a full panel it calls for reviews the fix diff, not the branch. A red PR check is a finding
 in this mode too. The round count starts at 1 on each call. **Clean in this
 mode:** every gate passed, every comment has a reply and none graded "needs
-the user" is undecided, and the fix-diff round, if one ran, found no finding
-that blocks (**Blocks the loop**).
+the user" is undecided, and no finding that blocks is left, as section 7 defines it: the fix-diff
+round, if one ran, found none, or its fixes passed the gates and **Re-review of
+fixes** called for no further review (or the cap ended the loop as section 6 says).
 
 ## Review reply
 
