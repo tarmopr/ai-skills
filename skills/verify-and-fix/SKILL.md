@@ -178,7 +178,7 @@ members, configuration keys):
 
 Repeat after each merge of the base branch into this one: a copy from a PR that
 merged first arrives there. A second copy is a Suggestion (Important when it
-crosses the duplication threshold): fixed here when it keeps behaviour, else a
+crosses the duplication threshold): fixed here as **Suggestions** says, else a
 follow-up named in the report.
 
 Give each reviewer the ledger's `Ruling:` lines, telling it not to raise those settled questions again.
@@ -207,7 +207,7 @@ Grade each finding by what a user would get if it shipped, not by the reviewer's
 | Grade | Action |
 |---|---|
 | Critical, Important | One that blocks (**Blocks the loop**): fix this round: a reproducing test, watch it fail, then fix. One that does not: list it in the report as a follow-up, grade kept. Important includes anything a user sees wrongly: raw error text, a refused write that reads as saved, missing or untranslated text, silently dropped data. |
-| Suggestion | Fix it or list it in the report, as **Suggestions** says. **A PR comment that lever leaves unfixed (`fast`, `balanced`), or one from a non-approver while the PR has approvals:** reply that it is a follow-up ("Follow-up while approved" reply, its approval clause only when approved), don't push: a push can dismiss approvals. **An approver's own request** is their condition: fix, push, re-request them. One they mark non-blocking ("non-blocking", "nit", "optional") is not: reply "Follow-up while approved", don't push. |
+| Suggestion | Fix it or list it in the report, as **Suggestions** says. **A PR comment that lever leaves unfixed (`fast`, `balanced`; not an approver's own request), or one from a non-approver while the PR has approvals:** reply that it is a follow-up ("Follow-up while approved" reply, its approval clause only when approved), don't push: a push can dismiss approvals. **An approver's own request** is their condition: fix, push, re-request them. One they mark non-blocking ("non-blocking", "nit", "optional") is not: reply "Follow-up while approved", don't push. |
 | Question (PR comment) | A request for information: answer, quoting the code. One proposing a change ("why not use the existing helper?") is a Suggestion: make it if it fits, else say why. |
 | Not a real issue | A `Ruling:` quoting the code that proves it; without a quote, it is a finding. A PR comment also gets a reply with that quote. |
 | Needs the user (PR comment) | A product decision, widened access, money, or beyond the spec (section 6). Reply that it needs the author's decision; stop on it as section 6 says. |
@@ -249,7 +249,7 @@ Only these stop the loop:
   conflict and the spec does not settle it.
 - **A fix whose test still fails** after one root-cause attempt
   (superpowers:systematic-debugging). Report what you tried.
-- **The cap round still has a finding that blocks** (**Review round cap**). At `thorough`, that stops the loop. At `fast` and `balanced`, by profiles.md *Round cap*: fix the cap round's blocking findings, test first, rerun the gates, and end; a Critical left is `not clean`, any other finding left goes in the report as a follow-up and the status stays `clean`.
+- **The cap round still has a finding that blocks** (**Review round cap**). At `thorough`, that stops the loop: `not clean`. At `fast` and `balanced`, by profiles.md *Round cap*: fix the cap round's blocking findings, test first, rerun the gates (a Critical or security fix also gets its one uncounted delta review), and end; a Critical left is `not clean`, any other finding left goes in the report as a follow-up and the status is `clean` if the rest of section 7 holds.
 
 A failing gate is not a reason to stop; it is the loop's input.
 
@@ -261,7 +261,7 @@ answer, then end with the report, what is pending at its top.
 **What "clean" means.** Clean: every gate passed, every scenario passed, every PR
 review comment has a reply, and no finding that blocks is left: the last review
 round found none, or its fixes passed the gates and the review **Re-review of
-fixes** called for (or the cap ended the loop as section 6 says). Scenarios that could not run locally (config or environment
+fixes** called for (or, at `fast` and `balanced`, the cap ended the loop as section 6 says). Scenarios that could not run locally (config or environment
 could not provide them) and were deferred:
 **"clean before merge; N scenarios pending"**, naming them; never call that
 clean. Anything else: **"not clean: <reason>"**. The status line uses exactly one of these three forms.
@@ -297,8 +297,8 @@ product PR. **When run on its own, read [lessons.md](lessons.md).**
 
 ## Runner or session
 
-`--runner` and `--session` may stand anywhere among the arguments (only a branch
-and flags); neither is ever the base branch.
+`--runner`, `--session` and `--profile <level>` may stand anywhere among the
+arguments (only a branch and flags); none, nor the level, is ever the base branch.
 
 - **`--session`, or a runner child:** session mode, whatever `Mode:` says (ship-plan passes `--session`: this loop then runs inside ship-plan's run).
 - **Otherwise, with `## Runner` `Mode: runner` or `--runner`:** the ship runner runs the phases and this session only watches and relays. **When the runner runs the phases, read [../ship-plan/runner-session.md](../ship-plan/runner-session.md).** Follow it with `start verify <the checked-out branch>`; when this skill got arguments (its base branch, `--comments`, `--profile <level>`; not `--runner` or `--session`), add `-- <those arguments>`, each single-quoted: the runner passes them to its verify-and-fix child.
