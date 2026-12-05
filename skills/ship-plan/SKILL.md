@@ -262,7 +262,7 @@ read them by index:
 1. **List the headings:** `grep -n '^##' <log>`. Each `###` heading is one entry's
    symptom (blockers) or question (interruptions). Read a log under 8 KB in full.
 2. **Read the entries that match,** each from its heading to the next `###`
-   (`sed -n '<from>,<to>p'`): every entry whose heading names the tool, gate, host,
+   (all of them in one call: `sed -n '<from>,<to>p;<from>,<to>p' <log>`): every entry whose heading names the tool, gate, host,
    tracker, error or question at hand, and every entry the config or an override file
    names (`## Gates` notes, [repo override files](config-format.md#repo-override-files)).
    Unsure whether a heading matches: read the entry.
