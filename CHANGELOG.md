@@ -6,7 +6,7 @@ The format, the tags and how to roll a change back are in
 
 ## 0.22.0 - 2026-12-05
 
-- Report missing tools and plugins once after install or update (issue [#47](https://github.com/tarmopr/ai-skills/issues/47))
+- Report missing tools and plugins once after install or update ([#48](https://github.com/tarmopr/ai-skills/pull/48), issue [#47](https://github.com/tarmopr/ai-skills/issues/47))
 
 ## 0.21.1 - 2026-12-05
 
