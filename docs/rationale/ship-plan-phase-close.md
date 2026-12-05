@@ -28,6 +28,12 @@ Why a `failed` entry is corrected once and deleted on a second failure: a wrong 
 
 Why a fix is logged only once it worked: memory papers gain most from a quality check before an entry is added (Xiong et al., arXiv 2505.16067); an untried fix written as known is the error the next run would propagate.
 
+Why an old-format entry converts at `2×`: it recurred before counts were kept; at `1×` the first run after the update would delete every one older than 30 days.
+
+Why the refused-command and post-merge CI entries skip the "fix worked" check: their `Fix:` is a rule for the next run (put the line in the batch; check what CI does), not a command this run could try.
+
+Why section 8 runs after step 6's drop: the standing answers that drop applies are `Used:` lines, and upkeep only sees the lines already in the ledger.
+
 Why `1×` entries expire after 30 days: "would likely happen again" is a guess at write time. An entry no run has met again since is probably a one-off; recurrence, not the first sighting, is what earns the 90-day keep (the probation and deferred-consolidation designs in the 2026 agent-memory surveys).
 
 Why misses are recorded: pruning has a cost too. A problem the logs held but the run solved from scratch means a heading that did not match or an entry deleted too early; widening the heading or restoring the entry fixes the next run, and the count in the report is the only sign the logs are too small or badly keyed.
