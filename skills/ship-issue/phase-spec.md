@@ -6,7 +6,7 @@ Sections I0–I3 of [ship-issue](SKILL.md). Everything in SKILL.md applies here.
 
 **Under `## Logs` `Location: local`,** when the store holds no log, copy the tracked logs into it first, as [`## Logs`](../ship-plan/config-format.md#-logs) says.
 
-**Read the argument first,** without a `--runner`, `--session` or `--small` flag at its start or end (SKILL.md's "Runner or session"; the same words inside the text are text):
+**Read the argument first,** without a `--runner`, `--session`, `--small` or `--profile <level>` flag at its start or end (SKILL.md's "Runner or session"; the same words inside the text are text):
 
 - **Its first word names an existing `.superpowers/ship-issue/<dir>/`** (an issue key as file names write it, so GitHub Issues' `#<n>` names `<n>/`; or with no issue the slug) in this checkout or one `git worktree list` shows: this is a resume, and the rest of the argument is answers. Record each as `Asked: … — <answer>` and a `Ruling: user <date>`, then continue from the ledger's first line.
 - **An issue key** (the tracker's *Issue keys*): that is the issue.
@@ -20,7 +20,7 @@ With a key, take the first matching row. The issue's status comes from the track
 | Issue in status category Done (done, canceled, duplicate) | Stop and report. Ship nothing. |
 | **A live run:** a ship-plan or ship-issue ledger for it, in any checkout (`git worktree list` shows them), changed in the last 30 minutes (`stat -f %Sm <ledger>` on macOS, `stat -c %y <ledger>` on Linux), or in the last 2 hours with a last line saying it is waiting (a sleep, a CI watch). **Not live:** a ship-issue ledger whose last line is `Waiting: batch …` and this run brings the answers | Stop and report: another session holds it. Older than that: resume, and write a `Lesson:`. |
 | The issue's branch is checked out where this session cannot work: a worktree-isolated session, with the branch in the main checkout | Stop and report: "resume with `/ship-issue <KEY-n>` from a session in `<that checkout>`". |
-| A ship-plan ledger for the issue's branch, or an open PR for the issue (the host's *Find open PRs*: by search for `<KEY-n>`; with no issue, the branch's own PR) | Invoke ship-plan **with no argument** but `--session` (I6), or with the user's answers and `--session` if this run was started with some. It resumes from its own ledger. |
+| A ship-plan ledger for the issue's branch, or an open PR for the issue (the host's *Find open PRs*: by search for `<KEY-n>`; with no issue, the branch's own PR) | Invoke ship-plan **with no argument** but `--session` (and I6's `--profile <level>`), or with the user's answers and those flags if this run was started with some. It resumes from its own ledger. |
 | A committed plan for the issue, and the issue description already holds its `## Plan` | I6 |
 | A committed plan, the issue not yet updated | I5 → I6 |
 | This skill's ledger: its last `Stage:` line is `Stage: plan done <path> — combined with spec (small)`, that plan not yet committed (a `small` run cut off before I4) | I3 if the spec holds a `[pending Q<n>` marker or a batch waits, else I4 |

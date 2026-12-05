@@ -8,6 +8,8 @@ The skill held no dated incidents or incident tags; what moved here are reasons 
 
 Why `--session` is always passed: "this run already is a session-mode run, or a runner child, so it never hands over to a new runner midway, whatever `## Runner` `Mode:` says."
 
+Why `--profile` is passed only when the user gave it, and kept in the ledger: a level ship-plan resolves from the config can downshift a small diff, and passing it as a flag would pin it. The ledger line carries the user's flag across the I3 answer line and a compaction, which come without it.
+
 ## Queued mode (ship-queue)
 
 On who waits for a queued run: "The queue started this run and waits for it to end; nobody is watching it."
