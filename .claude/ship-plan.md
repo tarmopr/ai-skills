@@ -20,3 +20,6 @@
 
 ## CI
 - Workflow: ci.yml
+
+## Slack
+- Channel: none
