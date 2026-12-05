@@ -2,9 +2,11 @@
 // Isolated: scratch dirs, stub binaries, a PATH holding only the stub dir. Never the real ~/.claude.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, writeFileSync, chmodSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { mkdtempSync, mkdirSync, writeFileSync, chmodSync, readFileSync, existsSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { delimiter, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { onPath, findMissing, formatReport } from './deps-check.mjs';
 
 const scratch = (p = 'deps-check-') => mkdtempSync(join(tmpdir(), p));
@@ -89,4 +91,79 @@ test('formatReport: per-platform install commands, enable, could-not-check and t
   assert.match(formatReport(found, 'win32', '/x/deps-checked'), /winget install --id GitHub\.cli/);
   const unchecked = formatReport(findMissing(probe({ plugins: null })), 'linux', '/s');
   assert.match(unchecked, /- superpowers — .*Could not check/);
+});
+
+// ---- the hook script, run as Claude Code runs it
+
+const SCRIPT = fileURLToPath(new URL('./deps-check.mjs', import.meta.url));
+const ENABLED = JSON.stringify([
+  { id: 'superpowers@claude-plugins-official', enabled: true },
+  { id: 'pr-review-toolkit@claude-plugins-official', enabled: false, projectEnabled: true },
+]);
+const noWin = { skip: process.platform === 'win32' };
+
+// A scratch world: stub bin dir with the named CLIs, plugin data and root dirs.
+function world({ clis = ['gh', 'az', 'jq', 'claude'], claude = `#!/bin/sh\necho '${ENABLED}'\n` } = {}) {
+  const home = scratch();
+  const bin = join(home, 'bin'); mkdirSync(bin);
+  for (const c of clis) exe(bin, c, c === 'claude' ? claude : undefined);
+  const env = { PATH: bin, HOME: home, CLAUDE_PLUGIN_DATA: join(home, 'data'), CLAUDE_PLUGIN_ROOT: join(home, 'root') };
+  return { home, env, stamp: join(env.CLAUDE_PLUGIN_DATA, 'deps-checked') };
+}
+
+const run = (env) => spawnSync(process.execPath, [SCRIPT], { env, encoding: 'utf8', input: '{}' });
+const report = (r) => JSON.parse(r.stdout);
+
+test('hook: everything present prints nothing and writes the stamp', noWin, () => {
+  const w = world();
+  const r = run(w.env);
+  assert.equal(r.status, 0);
+  assert.equal(r.stdout, '');
+  assert.equal(readFileSync(w.stamp, 'utf8'), w.env.CLAUDE_PLUGIN_ROOT);
+});
+
+test('hook: a missing jq gives one JSON report for the user and Claude, and the stamp', noWin, () => {
+  const w = world({ clis: ['gh', 'az', 'claude'] });
+  const r = run(w.env);
+  assert.equal(r.status, 0);
+  const out = report(r);
+  assert.match(out.systemMessage, /- jq — ship-queue/);
+  assert.equal(out.hookSpecificOutput.hookEventName, 'SessionStart');
+  assert.match(out.hookSpecificOutput.additionalContext, /needs their go-ahead\.$/);
+  assert.ok(existsSync(w.stamp));
+});
+
+test('hook: no claude CLI reports the plugins as not checked, never as missing', noWin, () => {
+  const w = world({ clis: ['gh', 'az', 'jq'] });
+  const msg = report(run(w.env)).systemMessage;
+  assert.match(msg, /- claude — /);
+  assert.match(msg, /- superpowers — .*Could not check/);
+  assert.match(msg, /- pr-review-toolkit — .*Could not check/);
+  assert.doesNotMatch(msg, /claude plugin install/);
+});
+
+test('hook: a failing or non-JSON plugin list counts as not checked', noWin, () => {
+  for (const claude of ['#!/bin/sh\nexit 1\n', '#!/bin/sh\necho not json\n']) {
+    const w = world({ claude });
+    const msg = report(run(w.env)).systemMessage;
+    assert.match(msg, /- superpowers — .*Could not check/);
+    assert.doesNotMatch(msg, /claude plugin install/);
+    assert.ok(existsSync(w.stamp));
+  }
+});
+
+test('hook: no CLAUDE_PLUGIN_DATA prints nothing and writes no stamp', noWin, () => {
+  const w = world({ clis: [] });
+  const r = run({ ...w.env, CLAUDE_PLUGIN_DATA: '' });
+  assert.equal(r.status, 0);
+  assert.equal(r.stdout, '');
+  assert.deepEqual(readdirSync(w.home), ['bin']);
+});
+
+test('hook: an unwritable data dir still prints the report and exits 0', noWin, () => {
+  const w = world({ clis: ['gh', 'az', 'claude'] });
+  const file = join(w.home, 'a-file'); writeFileSync(file, '');
+  const r = run({ ...w.env, CLAUDE_PLUGIN_DATA: join(file, 'data') });
+  assert.equal(r.status, 0);
+  assert.match(report(r).systemMessage, /- jq — /);
 });

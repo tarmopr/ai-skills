@@ -3,8 +3,10 @@
 // report the CLIs and plugins the ship skills use that are missing, with install commands.
 // Detect and report only; never installs. hooks.json runs it only when the stamp in
 // ${CLAUDE_PLUGIN_DATA} differs from ${CLAUDE_PLUGIN_ROOT}. Any failure exits 0 silently.
-import { statSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { mkdirSync, statSync, writeFileSync } from 'node:fs';
 import { delimiter, join } from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 const GH = 'see https://github.com/cli/cli/blob/trunk/docs/install_linux.md';
 const AZ = 'see https://learn.microsoft.com/cli/azure/install-azure-cli-linux';
@@ -78,4 +80,52 @@ export function formatReport(found, platform, stampFile) {
     ...lines,
     `To run this check again, delete ${stampFile} and start a new session.`,
   ].join('\n');
+}
+
+/** Parse `claude plugin list --json` into name → enabled, or null when it can't be read. */
+function readPlugins(claudePath) {
+  if (!claudePath) return null;
+  const r = spawnSync(claudePath, ['plugin', 'list', '--json'], { timeout: 15000, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+  if (r.status !== 0) return null;
+  let list;
+  try { list = JSON.parse(r.stdout); } catch { return null; }
+  if (!Array.isArray(list)) return null;
+  const plugins = new Map();
+  for (const p of list) {
+    const name = String(p?.id ?? '').split('@')[0];
+    if (name) plugins.set(name, plugins.get(name) || Boolean(p.enabled || p.projectEnabled));
+  }
+  return plugins;
+}
+
+function main() {
+  const { CLAUDE_PLUGIN_DATA: data, CLAUDE_PLUGIN_ROOT: root, PATH: pathValue } = process.env;
+  if (!data || !root) return;
+  const where = (cmd) => onPath(cmd, pathValue, process.platform);
+  const found = findMissing({
+    has: (cmd) => where(cmd) !== null,
+    azDevopsExt: () => spawnSync(where('az'), ['extension', 'show', '--name', 'azure-devops'], { timeout: 15000, stdio: 'ignore' }).status === 0,
+    plugins: () => readPlugins(where('claude')),
+  });
+  const stampFile = join(data, 'deps-checked');
+  if (found.length) {
+    const text = formatReport(found, process.platform, stampFile);
+    process.stdout.write(JSON.stringify({
+      systemMessage: text,
+      hookSpecificOutput: {
+        hookEventName: 'SessionStart',
+        additionalContext: `${text}\nThe user has not asked to install these; installing needs their go-ahead.`,
+      },
+    }));
+  }
+  try {
+    mkdirSync(data, { recursive: true });
+    writeFileSync(stampFile, root);
+  } catch {
+    // report once more next session rather than fail the session start
+  }
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  try { main(); } catch { /* never block a session start */ }
 }
