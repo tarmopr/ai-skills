@@ -22,6 +22,7 @@ function write(dir, file, text) {
   writeFileSync(join(dir, file), text);
 }
 const manifest = (version, extra = '') => `{\n  "name": "p",${extra}\n  "version": "${version}"\n}\n`;
+const changelog = (...versions) => `# Changelog\n\n${versions.map((v) => `## ${v} - 2026-01-01\n\n- change\n`).join('\n')}`;
 
 // A repo with `main` at version 1.2.3 and a branch `b` checked out from it.
 function repo() {
@@ -52,7 +53,7 @@ test('no change under skills/ or hooks/: passes without a bump', () => {
 
 test('skills/ changed and the version raised: passes', () => {
   const dir = repo();
-  commit(dir, { 'skills/a/SKILL.md': 'b\n', '.claude-plugin/plugin.json': manifest('1.2.10') });
+  commit(dir, { 'skills/a/SKILL.md': 'b\n', '.claude-plugin/plugin.json': manifest('1.2.10'), 'CHANGELOG.md': changelog('1.2.10', '1.2.3') });
   const r = run(dir);
   assert.equal(r.status, 0, r.stdout + r.stderr);
   assert.match(r.stdout, /1\.2\.3 -> 1\.2\.10/);
@@ -107,7 +108,7 @@ test('an unparseable version: fails', () => {
 test('a minor or major bump that resets the lower parts: passes', () => {
   for (const version of ['1.3.0', '2.0.0']) {
     const dir = repo();
-    commit(dir, { 'skills/a/SKILL.md': 'b\n', '.claude-plugin/plugin.json': manifest(version) });
+    commit(dir, { 'skills/a/SKILL.md': 'b\n', '.claude-plugin/plugin.json': manifest(version), 'CHANGELOG.md': changelog(version) });
     const r = run(dir);
     assert.equal(r.status, 0, `${version}: ${r.stderr}`);
   }
@@ -199,7 +200,7 @@ test('a nested plugin changed: its own manifest must be bumped, not the root one
   assert.equal(r.status, 1, r.stdout);
   assert.match(r.stderr, /^plugins\/q\/skills\/ or plugins\/q\/hooks\/ changed: bump version in plugins\/q\/\.claude-plugin\/plugin\.json \(must be higher than main's 0\.1\.0\)$/m);
   dir = twoPlugins();
-  commit(dir, { 'plugins/q/skills/r/SKILL.md': 's\n', 'plugins/q/.claude-plugin/plugin.json': manifest('0.1.1') });
+  commit(dir, { 'plugins/q/skills/r/SKILL.md': 's\n', 'plugins/q/.claude-plugin/plugin.json': manifest('0.1.1'), 'plugins/q/CHANGELOG.md': changelog('0.1.1') });
   r = run(dir);
   assert.equal(r.status, 0, r.stderr);
   assert.match(r.stdout, /plugins\/q\/\.claude-plugin\/plugin\.json: version bumped: 0\.1\.0 -> 0\.1\.1/);
@@ -208,7 +209,7 @@ test('a nested plugin changed: its own manifest must be bumped, not the root one
 
 test('both plugins changed and only one bumped: fails naming the other', () => {
   const dir = twoPlugins();
-  commit(dir, { 'skills/a/SKILL.md': 'b\n', 'plugins/q/skills/r/SKILL.md': 's\n', 'plugins/q/.claude-plugin/plugin.json': manifest('0.2.0') });
+  commit(dir, { 'skills/a/SKILL.md': 'b\n', 'plugins/q/skills/r/SKILL.md': 's\n', 'plugins/q/.claude-plugin/plugin.json': manifest('0.2.0'), 'plugins/q/CHANGELOG.md': changelog('0.2.0') });
   const r = run(dir);
   assert.equal(r.status, 1, r.stdout);
   assert.match(r.stderr, /^skills\/ or hooks\/ changed: bump version in \.claude-plugin\/plugin\.json/m);
@@ -266,4 +267,43 @@ test('a marketplace that is not JSON or has no plugins list: could not check (ex
     assert.equal(r.status, 2, text);
     assert.match(r.stderr, re);
   }
+});
+
+test('a bump with no CHANGELOG.md, or without a section for the new version: fails', () => {
+  let dir = repo();
+  commit(dir, { 'skills/a/SKILL.md': 'b\n', '.claude-plugin/plugin.json': manifest('1.2.4') });
+  let r = run(dir);
+  assert.equal(r.status, 1, r.stdout);
+  assert.match(r.stderr, /^CHANGELOG\.md: add a "## 1\.2\.4" section for the new version$/m);
+  for (const text of [changelog('1.2.3'), changelog('1.2.40'), '# Changelog\n\n- 1.2.4 is mentioned but has no heading\n', '### 1.2.4\n']) {
+    dir = repo();
+    commit(dir, { 'skills/a/SKILL.md': 'b\n', '.claude-plugin/plugin.json': manifest('1.2.4'), 'CHANGELOG.md': text });
+    r = run(dir);
+    assert.equal(r.status, 1, JSON.stringify(text));
+    assert.match(r.stderr, /CHANGELOG\.md: add a "## 1\.2\.4" section/);
+  }
+});
+
+test('a version bump with only plugin.json changed also needs its changelog section', () => {
+  const dir = repo();
+  commit(dir, { '.claude-plugin/plugin.json': manifest('1.3.0') });
+  const r = run(dir);
+  assert.equal(r.status, 1, r.stdout);
+  assert.match(r.stderr, /CHANGELOG\.md: add a "## 1\.3\.0" section/);
+});
+
+test('a nested plugin reads its own CHANGELOG.md, not the root one', () => {
+  const dir = twoPlugins();
+  commit(dir, { 'plugins/q/skills/r/SKILL.md': 's\n', 'plugins/q/.claude-plugin/plugin.json': manifest('0.1.1'), 'CHANGELOG.md': changelog('0.1.1') });
+  const r = run(dir);
+  assert.equal(r.status, 1, r.stdout);
+  assert.match(r.stderr, /^plugins\/q\/CHANGELOG\.md: add a "## 0\.1\.1" section/m);
+});
+
+test('a version bump that fails the bump rule reports no changelog error on top', () => {
+  const dir = repo();
+  commit(dir, { 'skills/a/SKILL.md': 'b\n', '.claude-plugin/plugin.json': manifest('1.2.2') });
+  const r = run(dir);
+  assert.equal(r.status, 1);
+  assert.doesNotMatch(r.stderr, /CHANGELOG/);
 });

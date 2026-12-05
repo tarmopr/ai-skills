@@ -1,0 +1,212 @@
+# Changelog: ai-skills
+
+Every version of the `ai-skills` plugin that reached `main`, newest first.
+The format, the tags and how to roll a change back are in
+[docs/releases.md](docs/releases.md).
+
+## 0.21.0 - 2026-12-05
+
+- ship-plan logs: keep learnings accurate without letting them grow ([#38](https://github.com/tarmopr/ai-skills/pull/38))
+
+## 0.20.0 - 2026-12-03
+
+- refactor: leaner ship skills, wave 2 ([#33](https://github.com/tarmopr/ai-skills/pull/33))
+
+## 0.19.0 - 2026-11-18
+
+- Move ts-rename and csharp-rename into their own symbol-rename plugin ([#36](https://github.com/tarmopr/ai-skills/pull/36))
+
+## 0.18.1 - 2026-11-18
+
+- ts-rename: review suggestions on the per-line error pairing ([#35](https://github.com/tarmopr/ai-skills/pull/35))
+
+## 0.18.0 - 2026-11-17
+
+- Add ts-rename and csharp-rename skills ([#34](https://github.com/tarmopr/ai-skills/pull/34))
+
+## 0.17.1 - 2026-11-11
+
+- fix(ship-plan): apply standing answers before asking the close-out batch ([#32](https://github.com/tarmopr/ai-skills/pull/32))
+
+## 0.17.0 - 2026-11-10
+
+- refactor: leaner ship skills, wave 1 (no behaviour change) ([#31](https://github.com/tarmopr/ai-skills/pull/31))
+
+## 0.16.9 - 2026-11-10
+
+- agent-dispatch hook simplified
+
+## 0.16.8 - 2026-11-10
+
+- agent-dispatch hook: a verify-and-fix run ends with its ship-plan run; a ship-issue run whose checkout is gone has ended
+
+## 0.16.7 - 2026-11-10
+
+- agent-dispatch hook looks only in the session's own checkout
+
+## 0.16.6 - 2026-11-10
+
+- ship-plan: find open runs in every worktree on resume
+
+## 0.16.5 - 2026-11-10
+
+- ship-plan: re-poll docs and lessons PRs before the report; spec notes what shipped
+
+## 0.16.4 - 2026-11-09
+
+- gh search host, Blocks link direction, stage file tails
+
+## 0.16.3 - 2026-11-07
+
+- ci: tests and skill shape check on every PR ([#30](https://github.com/tarmopr/ai-skills/pull/30))
+
+## 0.16.2 - 2026-11-07
+
+- fix(ship-queue): resume re-derives deps; queue rerun --deps replace each key's deps ([#29](https://github.com/tarmopr/ai-skills/pull/29))
+
+## 0.16.1 - 2026-11-06
+
+- fix(skills): every Agent dispatch passes model and effort ([#28](https://github.com/tarmopr/ai-skills/pull/28))
+
+## 0.16.0 - 2026-11-05
+
+- refactor(skills): compact hot-path skill text ([#27](https://github.com/tarmopr/ai-skills/pull/27))
+
+## 0.15.0 - 2026-11-05
+
+- feat(runner): cost and minutes per phase ([#26](https://github.com/tarmopr/ai-skills/pull/26))
+
+## 0.14.0 - 2026-11-05
+
+- feat(ship-issue): smaller artifacts ([#25](https://github.com/tarmopr/ai-skills/pull/25))
+
+## 0.13.0 - 2026-11-05
+
+- feat(runner): ship-plan child from implement on; cheaper verify for small issues ([#24](https://github.com/tarmopr/ai-skills/pull/24))
+
+## 0.12.0 - 2026-11-05
+
+- feat(ship-issue): --small flag; small Spec stage skips brainstorming ([#23](https://github.com/tarmopr/ai-skills/pull/23))
+
+## 0.11.0 - 2026-11-05
+
+- feat(ship-issue): faster small issues and queues — light spec with combined plan, proportionate designs, runner network retry and spec-first queues ([#22](https://github.com/tarmopr/ai-skills/pull/22))
+
+## 0.10.2 - 2026-11-04
+
+- verify-and-fix: lighter later rounds, gate reruns by fixed paths, Wording review role ([#21](https://github.com/tarmopr/ai-skills/pull/21))
+
+## 0.10.1 - 2026-11-04
+
+- fix(runner): find the ship-plan ledger without ship-issue's field; per-child turns and minutes ([#20](https://github.com/tarmopr/ai-skills/pull/20))
+
+## 0.10.0 - 2026-11-03
+
+- feat: opt-in ship runner (headless phase children) and phase-file split ([#15](https://github.com/tarmopr/ai-skills/pull/15))
+
+## 0.9.0 - 2026-11-02
+
+- feat: token wave 1 — model routing, sized reviews, queue child sessions ([#14](https://github.com/tarmopr/ai-skills/pull/14))
+
+## 0.8.1 - 2026-11-02
+
+- fix(ship-plan): retry a recorded refusal once before using its fix ([#13](https://github.com/tarmopr/ai-skills/pull/13))
+
+## 0.8.0 - 2026-11-02
+
+- feat: ship-queue skill ([#12](https://github.com/tarmopr/ai-skills/pull/12))
+
+## 0.7.1 - 2026-11-01
+
+- fix: GitHub Issues tracker minors; neutral C4 example ([#11](https://github.com/tarmopr/ai-skills/pull/11))
+
+## 0.7.0 - 2026-11-01
+
+- feat: GitHub Issues as a tracker ([#10](https://github.com/tarmopr/ai-skills/pull/10))
+
+## 0.6.3 - 2026-10-28
+
+- Plan stage greps a claim about existing code before writing it
+
+## 0.6.2 - 2026-10-27
+
+- Rerun a transient deploy failure once on opted-in environments
+
+## 0.6.1 - 2026-10-26
+
+- Non-blocking approver notes, code-owner wording, poll red flag
+
+## 0.6.0 - 2026-10-26
+
+- ship-plan closes the plan's batch tickets with the run issue
+
+## 0.5.6 - 2026-10-25
+
+- fix: implementer dispatches carry the plan's Global Constraints ([#9](https://github.com/tarmopr/ai-skills/pull/9))
+
+## 0.5.5 - 2026-10-25
+
+- fix: pre-flight ledger lines wait for the branch; Jira tool shapes from the schema ([#8](https://github.com/tarmopr/ai-skills/pull/8))
+
+## 0.5.4 - 2026-10-25
+
+- S11 pins the non-fast-forward rule; ship-plan adopts an Update-branch race ([#7](https://github.com/tarmopr/ai-skills/pull/7))
+
+## 0.5.3 - 2026-10-25
+
+- Parked follow-ups; verify-and-fix pushes name the branch ([#6](https://github.com/tarmopr/ai-skills/pull/6))
+
+## 0.5.2 - 2026-10-25
+
+- Review rule unreadable on a free private repo; security-review from the checkout ([#5](https://github.com/tarmopr/ai-skills/pull/5))
+
+## 0.5.1 - 2026-10-25
+
+- Old evidence path is not a log; /reload-plugins instead of restart ([#4](https://github.com/tarmopr/ai-skills/pull/4))
+
+## 0.5.0 - 2026-10-25
+
+- Repo override files, ## Allowed, and the missing loop behaviors ([#3](https://github.com/tarmopr/ai-skills/pull/3))
+
+## 0.4.0 - 2026-10-24
+
+- Tool-neutral ship skills: GitHub, GHE or Azure DevOps with Jira, Linear or no tracker ([#1](https://github.com/tarmopr/ai-skills/pull/1))
+
+## 0.3.6 - 2026-10-24
+
+- ship-issue, ship-plan: learnings from a shipped issue
+
+## 0.3.5 - 2026-10-23
+
+- ship-issue, ship-plan: learnings from a shipped issue
+
+## 0.3.4 - 2026-10-23
+
+- ship-plan: learnings from a retro
+
+## 0.3.3 - 2026-10-23
+
+- retro skill: turn a session's learnings into tool changes
+
+## 0.3.2 - 2026-10-23
+
+- Pass --hostname to gh api, honour the Slack unfurl standing answer, check post-merge workflows before Done
+
+## 0.3.1 - 2026-10-23
+
+- Check commit trailers before each task review, and prove more spec claims
+
+## 0.3.0 - 2026-10-22
+
+- Subagent model routing: spec and plan run as stage subagents, implementer model per task tier
+- Check dependencies, claims and acceptance commands before the spec
+- Check generated files and copied code before the PR; simplify the whole branch before verify
+- Hold the spec for a docs PR; report the skills each ship-issue stage called
+
+## 0.2.0 - 2026-10-15
+
+- ship-issue, ship-plan and verify-and-fix skills
+
+## 0.1.0 - 2026-10-15
+
+- ship, verify, handoff and continue-handoff skills as a plugin
