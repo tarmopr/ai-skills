@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, mkdirSync, writeFileSync, chmodSync, readFileSync, existsSync, readdirSync, copyFileSync, symlinkSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, chmodSync, readFileSync, existsSync, readdirSync, copyFileSync, symlinkSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { delimiter, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -173,7 +173,7 @@ test('hook: an unwritable data dir still prints the report and exits 0', noWin, 
 const HOOKS = JSON.parse(readFileSync(new URL('./hooks.json', import.meta.url), 'utf8'));
 const COMMAND = HOOKS.hooks.SessionStart.flatMap((e) => e.hooks).map((h) => h.command).find((c) => c?.includes('deps-check.mjs'));
 // /bin for cat, as in any real session; it holds none of the checked tools.
-const sh = (env) => spawnSync('/bin/bash', ['-c', COMMAND], { env: { ...env, PATH: `${env.PATH}${delimiter}/bin` }, encoding: 'utf8', input: '{}' });
+const sh = (env) => spawnSync('/bin/sh', ['-c', COMMAND], { env: { ...env, PATH: `${env.PATH}${delimiter}/bin` }, encoding: 'utf8', input: '{}' });
 
 test('hooks.json: a stamp equal to the plugin root starts no Node and prints nothing', noWin, () => {
   assert.ok(COMMAND, 'no SessionStart hook runs deps-check.mjs');
@@ -197,4 +197,53 @@ test('hooks.json: without a stamp the check runs and reports', noWin, () => {
   const r = sh({ ...w.env, PATH: `${w.env.PATH}${delimiter}${nodeBin}` });
   assert.equal(r.status, 0);
   assert.match(JSON.parse(r.stdout).systemMessage, /- jq — /);
+});
+
+// ---- final-review fixes
+
+test('onPath: on win32 skips the extensionless sh script and finds tool.cmd', () => {
+  const d = scratch();
+  exe(d, 'tool');
+  const cmd = exe(d, 'tool.cmd');
+  assert.equal(onPath('tool', d, 'win32'), cmd);
+});
+
+test('findMissing: an az extension probe that could not run is unchecked, not missing', () => {
+  const found = findMissing(probe({ ext: null }));
+  assert.equal(stateOf(found, 'azure-devops'), 'unchecked');
+  assert.match(formatReport(found, 'darwin', '/s'), /- azure-devops — .*Could not check/);
+  assert.doesNotMatch(formatReport(found, 'darwin', '/s'), /az extension add/);
+});
+
+test('hook: hanging az and claude time out fast, report unchecked and still stamp', noWin, () => {
+  const hang = '#!/bin/sh\n/bin/sleep 5\n';
+  const w = world({ claude: hang });
+  exe(join(w.home, 'bin'), 'az', hang);
+  const t0 = Date.now();
+  const r = run({ ...w.env, DEPS_CHECK_TIMEOUT_MS: '300' });
+  assert.ok(Date.now() - t0 < 3000, `took ${Date.now() - t0} ms`);
+  const msg = report(r).systemMessage;
+  assert.match(msg, /- azure-devops — .*Could not check/);
+  assert.match(msg, /- superpowers — .*Could not check/);
+  assert.ok(existsSync(w.stamp));
+});
+
+test('hook: after an update, only newly missing items are reported', noWin, () => {
+  const w = world({ clis: ['gh', 'claude'] });
+  assert.match(report(run(w.env)).systemMessage, /- az — /);
+  const next = { ...w.env, CLAUDE_PLUGIN_ROOT: join(w.home, 'root-2') };
+  const again = run(next);
+  assert.equal(again.stdout, '', 'az reported again after an update');
+  assert.equal(readFileSync(w.stamp, 'utf8'), next.CLAUDE_PLUGIN_ROOT);
+  rmSync(join(w.home, 'bin', 'gh'));
+  const msg = report(run({ ...next, CLAUDE_PLUGIN_ROOT: join(w.home, 'root-3') })).systemMessage;
+  assert.match(msg, /- gh — /);
+  assert.doesNotMatch(msg, /- az — /);
+});
+
+test('hook: a ship runner child neither reports nor stamps', noWin, () => {
+  const w = world({ clis: [] });
+  const r = run({ ...w.env, SHIP_RUNNER: '1' });
+  assert.equal(r.stdout, '');
+  assert.ok(!existsSync(w.stamp));
 });

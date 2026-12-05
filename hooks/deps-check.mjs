@@ -4,7 +4,7 @@
 // Detect and report only; never installs. hooks.json runs it only when the stamp in
 // ${CLAUDE_PLUGIN_DATA} differs from ${CLAUDE_PLUGIN_ROOT}. Any failure exits 0 silently.
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, realpathSync, statSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, realpathSync, statSync, writeFileSync } from 'node:fs';
 import { delimiter, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
@@ -35,7 +35,8 @@ const isFile = (p) => { try { return statSync(p).isFile(); } catch { return fals
 
 /** Absolute path of `cmd` on `pathValue`, or null. No subprocess. */
 export function onPath(cmd, pathValue, platform) {
-  const exts = platform === 'win32' ? ['', '.exe', '.cmd', '.bat'] : [''];
+  // On Windows an extensionless file is an sh script spawnSync can't run.
+  const exts = platform === 'win32' ? ['.exe', '.cmd', '.bat'] : [''];
   for (const dir of (pathValue || '').split(delimiter)) {
     if (!dir) continue;
     for (const ext of exts) {
@@ -46,7 +47,10 @@ export function onPath(cmd, pathValue, platform) {
   return null;
 }
 
-/** Items that are missing, disabled (plugins) or could not be checked (plugins without a plugin list). */
+/**
+ * Items that are missing, disabled (plugins) or unchecked (a probe that could not run).
+ * probe.azDevopsExt() returns true, false, or null when `az` could not answer.
+ */
 export function findMissing(probe) {
   const found = [];
   const hasAz = probe.has('az');
@@ -56,7 +60,10 @@ export function findMissing(probe) {
     if (req.kind === 'cli') {
       if (!probe.has(req.name)) found.push({ req, state: 'missing' });
     } else if (req.kind === 'az-ext') {
-      if (hasAz && !probe.azDevopsExt()) found.push({ req, state: 'missing' });
+      if (!hasAz) continue;
+      const ext = probe.azDevopsExt();
+      if (ext === null) found.push({ req, state: 'unchecked' });
+      else if (!ext) found.push({ req, state: 'missing' });
     } else {
       if (!pluginsRead) { plugins = probe.plugins(); pluginsRead = true; }
       if (plugins === null) found.push({ req, state: 'unchecked' });
@@ -71,22 +78,41 @@ export function findMissing(probe) {
 export function formatReport(found, platform, stampFile) {
   const lines = found.map(({ req, state }) => {
     const head = `- ${req.name} — ${req.purpose}.`;
-    if (state === 'unchecked') return `${head} Could not check: the claude CLI is not available.`;
+    if (state === 'unchecked') {
+      const how = req.kind === 'az-ext' ? '`az extension show` did not answer' : 'needs a working `claude plugin list`';
+      return `${head} Could not check: ${how}.`;
+    }
     if (state === 'disabled') return `${head} Installed but disabled. Enable: ${req.enable}`;
     return `${head} Install: ${req.install[platform] ?? req.install.any ?? req.install.linux}`;
   });
   return [
     'ai-skills: missing tools or plugins (checked once after install or update):',
     ...lines,
-    `To run this check again, delete ${stampFile} and start a new session.`,
+    `Shown once per item. To see it again, delete ${stampFile} and ${missingFile(stampFile)} and start a new session.`,
   ].join('\n');
+}
+
+const missingFile = (stampFile) => join(stampFile, '..', 'deps-missing.json');
+const TIMEOUT = Number(process.env.DEPS_CHECK_TIMEOUT_MS) || 5000;
+
+/** Run a probe; .cmd/.bat on Windows need a shell. */
+function probeRun(file, args, opts) {
+  const shell = process.platform === 'win32' && /\.(cmd|bat)$/i.test(file);
+  return spawnSync(shell ? `"${file}"` : file, args, { timeout: TIMEOUT, shell, ...opts });
+}
+
+/** true, false, or null when az could not answer (timeout, spawn error, signal). */
+function azDevopsExt(azPath) {
+  const r = probeRun(azPath, ['extension', 'show', '--name', 'azure-devops'], { stdio: 'ignore' });
+  if (r.error || r.signal || r.status === null) return null;
+  return r.status === 0;
 }
 
 /** Parse `claude plugin list --json` into name → enabled, or null when it can't be read. */
 function readPlugins(claudePath) {
   if (!claudePath) return null;
-  const r = spawnSync(claudePath, ['plugin', 'list', '--json'], { timeout: 15000, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
-  if (r.status !== 0) return null;
+  const r = probeRun(claudePath, ['plugin', 'list', '--json'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+  if (r.error || r.status !== 0) return null;
   let list;
   try { list = JSON.parse(r.stdout); } catch { return null; }
   if (!Array.isArray(list)) return null;
@@ -100,16 +126,22 @@ function readPlugins(claudePath) {
 
 function main() {
   const { CLAUDE_PLUGIN_DATA: data, CLAUDE_PLUGIN_ROOT: root, PATH: pathValue } = process.env;
-  if (!data || !root) return;
+  // A ship runner child: its context is headless, so the one-time report would be lost there.
+  if (!data || !root || process.env.SHIP_RUNNER) return;
   const where = (cmd) => onPath(cmd, pathValue, process.platform);
   const found = findMissing({
     has: (cmd) => where(cmd) !== null,
-    azDevopsExt: () => spawnSync(where('az'), ['extension', 'show', '--name', 'azure-devops'], { timeout: 15000, stdio: 'ignore' }).status === 0,
+    azDevopsExt: () => azDevopsExt(where('az')),
     plugins: () => readPlugins(where('claude')),
   });
   const stampFile = join(data, 'deps-checked');
-  if (found.length) {
-    const text = formatReport(found, process.platform, stampFile);
+  // Report only what was not already missing at the last check, so an unused tool
+  // (az for a GitHub-only user) is not reported again on every update.
+  let before = [];
+  try { before = JSON.parse(readFileSync(missingFile(stampFile), 'utf8')); } catch { /* first check */ }
+  const fresh = found.filter((f) => !before.includes(f.req.id));
+  if (fresh.length) {
+    const text = formatReport(fresh, process.platform, stampFile);
     process.stdout.write(JSON.stringify({
       systemMessage: text,
       hookSpecificOutput: {
@@ -120,6 +152,7 @@ function main() {
   }
   try {
     mkdirSync(data, { recursive: true });
+    writeFileSync(missingFile(stampFile), JSON.stringify(found.map((f) => f.req.id)));
     writeFileSync(stampFile, root);
   } catch {
     // report once more next session rather than fail the session start
