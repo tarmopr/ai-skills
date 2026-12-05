@@ -4,7 +4,7 @@
 - Host: github
 - Tracker: github
 - Base branch: main
-- Merge: merge
+- Merge: squash
 
 ## GitHub Issues
 - Start label: in-progress
