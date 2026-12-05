@@ -1,7 +1,7 @@
 ---
 name: ship-issue
 description: Use when the user wants an issue, or a problem described in words, taken all the way from idea to a merged PR on a green base branch without supervision, including the design, spec and plan — "ship PROJ-123 end to end", "from issue to merge", "brainstorm, plan and ship this". Also use to resume such a run after a context compaction.
-argument-hint: '[issue key | a description of the problem] [answers to a parked batch] [--small] [--runner | --session]'
+argument-hint: '[issue key | a description of the problem] [answers to a parked batch] [--small] [--runner | --session] [--profile <level>]'
 allowed-tools:
   - Bash(printenv SHIP_QUEUE_PARENT)
   - Bash(printenv SHIP_RUNNER)
@@ -153,6 +153,7 @@ Below it, one line per event, in ship-plan's formats (its section 3):
 - `Lesson: <what> — <the step that would have caught it>`, only for something a skill, prompt or repo file should change (a check that found nothing changed, "open PRs unchanged", is no lesson)
 - `Used: <log path> <heading> — ok|failed` (path under `<logs>`, e.g. `Used: ship-issue/interruptions.md <heading> — ok`), per log entry applied, as ship-plan's [Reading the logs](../ship-plan/SKILL.md#reading-the-logs) says
 - `Size: <small|standard> — <reason>`, by I1; a raised size adds a second one
+- `Profile: <level> (flag)`, only when the argument has `--profile <level>` that differs from the last `Profile:` line ("Runner or session"); the last one counts. Held until the first ledger write, like the earlier rulings
 - `Stage: <spec|plan> <new|revise> dispatched <date>` before a dispatch; `Stage: <spec|plan> done <path> — skills: <its Skills: line>` once its report is copied in
 - when the batch is sent, as last line: `Waiting: batch of <n>, sent <date>; heads: #<pr> <sha>, …`, with the head of every open PR the issue depends on (a resume checks whether one moved)
 
@@ -191,7 +192,8 @@ named ship-plan section is in the phase file [ship-plan's index](../ship-plan/SK
 
 Check the plan's `From ship-issue` block matches this ledger; update it (and its
 commit) if lines were added since I4. Then invoke **ship-plan** through the
-Skill tool **with the absolute plan file path**, not the issue key, and `--session`:
+Skill tool **with the absolute plan file path**, not the issue key, and `--session`
+(then `--profile <level>` when this ledger has a `Profile:` line, never otherwise):
 
 ```
 ship-plan <checkout>/docs/superpowers/plans/<yyyy-mm-dd>-<KEY-n>-<slug>.md --session
@@ -235,14 +237,16 @@ A run started by ship-queue as its child session follows different rules
 
 ## Runner or session
 
-**Flags:** `--runner`, `--session` and `--small` are flags only as whole words at
-the start or end of the argument (`--session BILL-7 1A, 2B`, `BILL-7 --small --runner`);
+**Flags:** `--runner`, `--session`, `--small` and `--profile <level>` (two words:
+the flag, then its level) are flags only as whole words at the start or end of
+the argument (`--session BILL-7 1A, 2B`, `BILL-7 --small --runner`, `BILL-7 --profile fast`);
 read the argument without them (I0). Elsewhere, or inside a word, they are text.
-A flag is never the issue key, slug, description or answers.
+A flag or its level is never the issue key, slug, description or answers.
 
 - **`--small`:** the user sizes the issue `small` (I1 says how): the light Spec stage writes spec and plan in one dispatch.
+- **`--profile <level>`:** the review depth ([profiles.md](../ship-plan/profiles.md)); this skill's own stages ignore it. Write the ledger's `Profile:` line, and pass `--profile <level>` to ship-plan wherever this run invokes it (I6, I0's resume row) only while that line exists. With no flag, pass none: ship-plan resolves its own level and can downshift.
 - **`--session`, or a runner child:** session mode, whatever `Mode:` says. A session-mode run's answer line (I3) carries `--session`.
-- **Otherwise, with `## Runner` `Mode: runner` or `--runner`:** the ship runner runs the phases; this session only watches and relays: follow [../ship-plan/runner-session.md](../ship-plan/runner-session.md) with `start issue <KEY>` (an issue key, or the slug of an existing no-issue ledger; with `--small`, `start issue '<KEY>' --small`). A run from a description alone (no key yet, or `Tracker: none` with no ledger yet) stays in session mode throughout: I6 (and I0's resume row) pass `--session` to ship-plan, and I3's answer line carries `--session`.
+- **Otherwise, with `## Runner` `Mode: runner` or `--runner`:** the ship runner runs the phases; this session only watches and relays: follow [../ship-plan/runner-session.md](../ship-plan/runner-session.md) with `start issue <KEY>` (an issue key, or the slug of an existing no-issue ledger; with `--small`, `start issue '<KEY>' --small`; with `--profile <level>`, that last). A run from a description alone (no key yet, or `Tracker: none` with no ledger yet) stays in session mode throughout: I6 (and I0's resume row) pass `--session` to ship-plan, and I3's answer line carries `--session`.
 
 ## Red flags
 

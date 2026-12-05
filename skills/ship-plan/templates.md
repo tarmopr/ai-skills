@@ -29,7 +29,7 @@ Source: `<plan path>` · Spec: `<spec path, or "none">`
 
 Scenarios (<n> run, <n> passed): <one line each, or "None: no UI testing configured">
 
-Simplify pass: <`<short sha>`, <n> edits | no changes>
+Simplify pass: <`<short sha>`, <n> edits | no changes | skipped>
 
 ## Decisions made without the user
 - <Ruling> — cost if wrong: <…>

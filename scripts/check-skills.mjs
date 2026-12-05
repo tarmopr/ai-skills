@@ -71,7 +71,12 @@ const FILES = {
     '### `## UI testing`', '### `## CI`', '### `## After merge`', '### `## Jira`',
     '### `## Linear`', '### `## GitHub Issues`', '### `## Slack`', '### `## Evidence`', '### `## Worktree`',
     '### `## Models`', '### `## Never do`',
+    // Effort profiles (2026-12-05).
+    '### `## Profile`',
   ],
+  // Effort profiles (2026-12-05): every lever and its value per level, in one file.
+  'ship-plan/profiles.md': ['## Resolving the level', '## Downshift', '## Levers', '## Round cap',
+    '## What no level changes'],
   'ship-plan/config-drafting.md': ['## Drafting a missing config', '## Examples'],
   // Lean wave 1 (2026-11-10): queued and runner mode text moved out of the SKILL.md files.
   'ship-plan/runner-child.md': ['## Is this a runner child', '## Questions and answers', '## Ledger lines',
@@ -168,6 +173,8 @@ const PHRASES = {
     '## 6b. Validate the deploy', '.claude/ship-plan/ship-plan/',
     // Ship runner (2026-11-03): the phrases of moved sections are pinned in their phase files below.
     ...SKILL_RUNNER, 'started by ship-queue as its child session', 'printenv SHIP_QUEUE_PARENT',
+    // Effort profiles (2026-12-05): the flag, passed on only when given.
+    '--profile <level>',
   ],
   'ship-plan/runner-child.md': RUNNER_PHRASES,
   'ship-plan/modes.md': ['Progress: task <n> done', 'Phase: 4R', 'git log <base>..HEAD --oneline',
@@ -178,20 +185,29 @@ const PHRASES = {
   'ship-issue/modes.md': ['/ship-queue <parent> <KEY>: <answers>', 'never `AskUserQuestion`', 'started by ship-queue as its child session', 'Phase: I6'],
   'verify-and-fix/modes.md': ['`kind` `verify`', 'Done:'],
   'ship-plan/phase-implement.md': ['read [templates-issue.md](templates-issue.md)', 'read [notifiers/slack.md](notifiers/slack.md)',
-    'jira, linear, github or none', 'closing keyword'],
-  'ship-plan/phase-verify.md': ['no PR CI for this diff'],
+    'jira, linear, github or none', 'closing keyword',
+    // Effort profiles (2026-12-05): resolved once at pre-flight, levers per task and for the simplify pass.
+    '[profiles.md](profiles.md)', '**Task review**', '**Simplify pass**', 'git diff <BASE>..HEAD'],
+  'ship-plan/phase-verify.md': ['no PR CI for this diff', '--profile <level>'],
   'ship-plan/phase-merge.md': ['read [red-base.md](red-base.md)', '## 6b. Validate the deploy'],
   'verify-and-fix/SKILL.md': ['`jira.md`, `linear.md` or `github.md`', 'closing keyword', 'read [review-comments.md](review-comments.md)', '.claude/ship-plan/verify-and-fix/',
-    ...SKILL_RUNNER, 'Done: <HEAD sha>'],
+    ...SKILL_RUNNER, 'Done: <HEAD sha>',
+    // Effort profiles (2026-12-05).
+    '[profiles.md](../ship-plan/profiles.md)', '--profile', 'repro:'],
   'ship-issue/phase-spec.md': ['jira, linear, github or none', 'as file names write it'],
   'ship-issue/SKILL.md': [...SKILL_RUNNER, 'read [worktree.md](worktree.md)', '.claude/ship-plan/ship-issue/',
-    'started by ship-queue as its child session', 'printenv SHIP_QUEUE_PARENT'],
+    'started by ship-queue as its child session', 'printenv SHIP_QUEUE_PARENT',
+    // Effort profiles (2026-12-05).
+    '--profile <level>'],
   'ship-plan/config-format.md': [
     'A missing `.github/` folder', 'Tracker:', 'Host:', 'read [config-drafting.md](config-drafting.md)',
     // Repo overrides and `## Allowed`: the override layout, the closed list, the loosening rule, the new fields.
     '## Repo override files', '### `## Allowed`', 'Merge that deploys to:', 'Sign in on Hosted URL: test users',
     '## Loosening changes', 'Merge deploys to:', 'Hosted URL:',
+    // Effort profiles (2026-12-05).
+    'Profile:', 'Downshift lines:',
   ],
+  'ship-plan/profiles.md': ['--profile', 'Downshift lines:', 'repro:', '**Blocks the loop**'],
   'ship-plan/templates-issue.md': ['Which tracker does this repo use?', 'No tracker (the PR is the record)', '"GitHub Issues"', 'gh issue list -R <Repo> --state all --limit 1', 'prefixed with `<host>/`'],
   'ship-queue/SKILL.md': ['show order', 'not in this queue', 'waits for <KEY>', 'base branch red',
     'Current: <KEY> started', 'Result: <KEY>', '/ship-queue <parent> <KEY>: <answers>',
@@ -199,7 +215,9 @@ const PHRASES = {
     // Final review fixes (2026-11-02).
     'Summary: posted <time>', 'Stopped: <reason>', '`done, questions pending`', 'Lessons branch:', 'every checkout `git worktree list` shows', 'Outcome: Base branch red',
     // Token wave 1 (2026-11-02): child sessions.
-    '## Child sessions', 'SHIP_QUEUE_PARENT', '`cut off`', 'Cost: <KEY> run <n>', 'not started: session limit'],
+    '## Child sessions', 'SHIP_QUEUE_PARENT', '`cut off`', 'Cost: <KEY> run <n>', 'not started: session limit',
+    // Effort profiles (2026-12-05).
+    '--profile <level>'],
   'ship-issue/worktree.md': ['The ship-queue worktree'],
   'ship-plan/notifiers/slack.md': ['Merged reaction:', 'thread_ts', 'Slack: re-review', 'Slack: merged reaction'],
   'ship-plan/hosts/github.md': ['--hostname', 'contains("/issues/<n>)")'],

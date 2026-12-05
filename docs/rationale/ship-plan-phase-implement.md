@@ -12,6 +12,8 @@ Why an open run in another checkout is never worked on by switching this checkou
 
 Why a plan is never picked without an argument: a `/loop` left running after a run finished would start shipping something nobody asked for.
 
+Why the profile is resolved once and kept in the ledger: a resume (an answer line, a compaction, a runner child) often comes without the flag, and a run that started pinned must not fall back to the config level halfway. Why `--profile` goes on to `verify-and-fix` only when the ledger says `flag`: passing a level resolved from the config would pin it there and switch that loop's downshift off.
+
 ## 1. Tracker and branch
 
 Why the key is written as the tracker's *Issue keys* says: the integration links the branch, its commits and its PR to the issue by that key.
@@ -41,6 +43,8 @@ Why "copy them exactly; do not substitute your own model name": implementers giv
 Why the `git rebase -x … --trailer` fix: it replaces a wrong trailer, leaves a right one as it is, and changes only this task's commits. A pushed wrong trailer stays because fixing it needs a force-push, which this skill never does.
 
 Why `model` and `effort` are never left out: an omitted model inherits this session's.
+
+Why each task's review is sized on its own diff: a two-line task and a 300-line task of one plan need different review depth, and the branch diff grows with each task. `Tier: complex` never downshifts because its tag already says depth pays. At `fast` the per-task review and the simplify pass are skipped because `verify-and-fix`'s round 1 reviews the whole branch anyway. Implementers are never told the profile, so it cannot change what they build, only who reviews it.
 
 ## 2b. Simplify
 

@@ -2,9 +2,11 @@
 // The ship runner's CLI. Run from the checkout:
 //   node runner.mjs start [--permission-mode auto|acceptEdits|dontAsk|bypassPermissions] <run>, <run> one of:
 //   (bypassPermissions only with SHIP_RUNNER_ALLOW_BYPASS=1 in the runner's env; never passed to children)
-//   node runner.mjs start issue <KEY> [--small]   (--small reaches each child's ship-issue arguments)
-//   node runner.mjs start queue <PARENT> <KEY>,<KEY>… [--deps <KEY>:<DEP>,…]   (<KEY> waits for <DEP>)
-//   node runner.mjs start plan <path>          ship-plan from implement
+//   node runner.mjs start issue <KEY> [--small] [--profile <p>]   (--small reaches each child's ship-issue arguments)
+//   node runner.mjs start queue <PARENT> <KEY>,<KEY>… [--deps <KEY>:<DEP>,…] [--profile <p>]   (<KEY> waits for <DEP>)
+//   node runner.mjs start plan <path> [--profile <p>]   ship-plan from implement
+//   --profile <p> (fast, balanced or thorough), last on an issue, queue or plan run: appended to every
+//   child's skill arguments (a rerun must repeat it). verify takes it after --: start verify <branch> -- --profile fast
 //   node runner.mjs start verify <branch> [-- <args>]   verify-and-fix alone, on the checked-out
 //                                              branch; <args> (base branch, --comments) passed to it
 // <PARENT> and <branch>: letters, digits, . _ / # -. A rerun never widens the first start's permission mode (a flag may narrow it).
@@ -345,9 +347,27 @@ const newItem = (key, deps = []) => ({ key, phase: null, status: 'queued', reaso
 // becomes '-', and what precedes the first letter or digit is dropped (else: fallback).
 const asKey = (name, fallback) => name.replace(/[^A-Za-z0-9._-]/g, '-').replace(/^[^A-Za-z0-9]+/, '') || fallback;
 
-// Parse `start …` arguments: { kind, id, items, skill, args } or an error string. Issue and queue
-// keys must be issue keys (KEY), exit 2 otherwise.
-function parseStart(root, [what, ...a]) {
+const PROFILES = ['fast', 'balanced', 'thorough'];
+
+// Take a trailing `--profile <value>` off an argument list: { rest, profile } (profile undefined
+// without the flag), or an error string for a missing or unknown value.
+function takeProfile(a) {
+  const at = a.indexOf('--profile');
+  if (at === -1) return { rest: a };
+  const value = a[at + 1];
+  if (at < a.length - 2) return { rest: a }; // not trailing: the positional parsing refuses it
+  if (!PROFILES.includes(value)) return `start: --profile must be one of ${PROFILES.join(', ')}${value ? ` (not "${value}")` : ''}`;
+  return { rest: a.slice(0, at), profile: value };
+}
+
+// Parse `start …` arguments: { kind, id, items, skill, args, profile } or an error string. Issue and
+// queue keys must be issue keys (KEY), exit 2 otherwise.
+function parseStart(root, [what, ...all]) {
+  // verify's own arguments follow `--`, whatever they hold
+  const taken = what === 'verify' ? { rest: all } : takeProfile(all);
+  if (typeof taken === 'string') return taken;
+  const { rest: a, profile } = taken;
+  const withProfile = (run) => ({ ...run, ...(profile ? { profile } : {}) });
   if (!a[0]) return `start ${what ?? ''}: missing argument`;
   const notKey = (k) => `start ${what}: "${k}" is not an issue key (letters, digits, . _ -, an optional leading #)`;
   const extra = (from) => (a.length > from ? `start ${what}: unexpected argument "${a[from]}"` : null);
@@ -355,7 +375,7 @@ function parseStart(root, [what, ...a]) {
     if (!KEY.test(a[0])) return notKey(a[0]);
     const small = a[1] === '--small';
     if (extra(small ? 2 : 1)) return extra(small ? 2 : 1);
-    return { kind: 'issue', id: a[0], items: [newItem(a[0])], skill: 'ship-issue', ...(small ? { args: `${a[0]} --small` } : {}) };
+    return withProfile({ kind: 'issue', id: a[0], items: [newItem(a[0])], skill: 'ship-issue', ...(small ? { args: `${a[0]} --small` } : {}) });
   }
   const notId = (id) => `start ${what}: "${id}" holds a character other than letters, digits, . _ / # -`;
   if (what === 'queue') {
@@ -377,7 +397,7 @@ function parseStart(root, [what, ...a]) {
       if (k === d) return `start queue: --deps ${pair}: a key cannot wait for itself`;
       if (!deps[k].includes(d)) deps[k].push(d);
     }
-    return { kind: 'queue', id: a[0], items: keys.map((k) => newItem(k, deps[k])), skill: 'ship-issue' };
+    return withProfile({ kind: 'queue', id: a[0], items: keys.map((k) => newItem(k, deps[k])), skill: 'ship-issue' });
   }
   if (what === 'plan') {
     if (extra(1)) return extra(1);
@@ -385,7 +405,7 @@ function parseStart(root, [what, ...a]) {
     // session's commands in single quotes
     if (/["'\x00-\x1f\x7f]/.test(a[0])) return 'start plan: the path holds a quote or a control character';
     if (!existsSync(resolve(root, a[0]))) return `start plan: no plan at ${a[0]}`;
-    return { kind: 'plan', id: a[0], items: [newItem(asKey(basename(a[0]).replace(/\.md$/, ''), 'plan'))], skill: 'ship-plan', args: a[0] };
+    return withProfile({ kind: 'plan', id: a[0], items: [newItem(asKey(basename(a[0]).replace(/\.md$/, ''), 'plan'))], skill: 'ship-plan', args: a[0] });
   }
   if (what === 'verify') {
     if (!RUN_ID.test(a[0])) return notId(a[0]);
@@ -703,7 +723,7 @@ async function runLocked({ root, dir, run, cfg, base: baseInfo, mode, modeFrom, 
     if (logs?.why) emit(dir, slug, '-', 'progress', `log store not granted: ${logs.why}`);
     const base = {
       root, dir, models: cfg.models, mode, env: {}, chunkSize: cfg.chunkSize, idleMs: cfg.idleMinutes * 60000, logs: logs?.store ? logs : null,
-      skill: run.skill, args: run.args, save, answersDir: store,
+      skill: run.skill, args: run.args, profile: run.profile, save, answersDir: store,
     };
     const pollMs = Number(process.env.SHIP_RUNNER_POLL_MS) || 30000;
     let ran = false; // a queue item has run in this start

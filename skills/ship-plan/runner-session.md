@@ -26,10 +26,12 @@ Run from the checkout, with the Bash tool and `run_in_background`:
 
 | Run | Command |
 |---|---|
-| one issue | `<runner> start issue '<KEY>' --permission-mode <m>`, with `--small` after the key when ship-issue got `--small` |
-| a queue | `<runner> start queue '<PARENT>' '<KEY>,<KEY>…' --deps '<KEY>:<DEP>,…' --permission-mode <m>` |
-| a plan | `<runner> start plan '<path>' --permission-mode <m>` |
-| verify | `<runner> start verify '<branch>' --permission-mode <m> [-- <args>]` (the checkout must be on `<branch>`; `<args>`: verify-and-fix's own arguments, its base branch and `--comments`, each single-quoted) |
+| one issue | `<runner> start issue '<KEY>' --permission-mode <m>`, with `--small` after the key when ship-issue got `--small`, then `--profile <level>` when it got that |
+| a queue | `<runner> start queue '<PARENT>' '<KEY>,<KEY>…' --deps '<KEY>:<DEP>,…' --permission-mode <m>`, with `--profile <level>` after the `--deps` pairs (else the keys) when ship-queue got it |
+| a plan | `<runner> start plan '<path>' --permission-mode <m>`, with `--profile <level>` after the path when ship-plan got it |
+| verify | `<runner> start verify '<branch>' --permission-mode <m> [-- <args>]` (the checkout must be on `<branch>`; `<args>`: verify-and-fix's own arguments, its base branch, `--comments` and `--profile <level>`, each single-quoted) |
+
+- **`--profile <level>`** goes in only when the skill got the flag (a level from the config is never passed). The runner adds it to every child's arguments but does not keep it (`state.json` has no profile): **every rerun of `start` repeats it**, or its children start without it (ship-issue and ship-plan still pin the level their ledger's `Profile: … (flag)` line holds).
 
 - **Quote every key, list and path** in single quotes, as above: GitHub Issues' `#<n>` unquoted starts a shell comment (`'#<n>'`). Never write an id holding a `'` into a command: tell the user and start nothing.
 - **This session's own git** (status, switch, fetch, merge) runs as `env -u SHIP_RUNNER_ALLOW_BYPASS git -c core.fsmonitor=false -c core.hooksPath=/dev/null <command>`, written `<git> <command>` below.

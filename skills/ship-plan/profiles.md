@@ -1,0 +1,88 @@
+# Profiles: how deep review goes
+
+One setting, `fast`, `balanced` or `thorough`, sets how deep the implement
+stage and `verify-and-fix` review. Every number it moves is here. A profile
+changes review depth only, never what a run may do. Skills name a lever in
+bold, as **Review round cap**, and read its value here for the effective level.
+
+## Resolving the level
+
+1. `--profile <fast|balanced|thorough>`, a whole word at the start or end of the skill's arguments, like `--session`. It **pins** the level: no downshift.
+2. Else `Profile:` in `## Repo` of `.claude/ship-plan.md` ([config-format.md](config-format.md)).
+3. Else `balanced`.
+
+- An unknown value is `balanced`, and the report names it.
+- Nested ship skills pass the flag along as they pass `--session`: `ship-queue` to `ship-issue` to `ship-plan` to `verify-and-fix`. The runner's `start` takes `--profile <p>` and adds it to every child's arguments; it does not keep it, so a rerun repeats it.
+- A repo override file may name a stricter profile; that counts as the config's `Profile:`.
+- The config's `## Profile` lever rows replace that lever's value at every level, downshifted ones included.
+- The ledger records it once at setup: `Profile: <level> (<flag|config|default>), downshift <on|off>`.
+
+## Downshift
+
+Applies only when the level did not come from `--profile`, `## Profile`
+`Downshift:` is not `off`, and `Downshift lines:` (default 50) is not `0`.
+A `Downshift:` other than `on` or `off`, or a `Downshift lines:` that is not a
+whole number, is unknown: its default applies, and the report names it.
+
+**The rule.** A diff is small when it has at most `Downshift lines:` lines
+inserted plus deleted outside test files and docs (a comment-only hunk counts
+zero) and no file matching `## Risk paths`. A small diff runs **one level
+lower**: `thorough` becomes `balanced`, `balanced` becomes `fast`, `fast` stays
+`fast`.
+
+- **`verify-and-fix`, each review round:** measured at the start of every round on `git diff origin/<base>...HEAD`. Measured again each round, so a diff that grows past the threshold goes back up. A round's cap and levers are those of the level in force when it starts. Rounds already run count toward the new level's cap: a run that used 3 rounds and downshifts to `fast` ends.
+- **Implement, per task:** after the implementer reports and before its **Task review** is dispatched, on `git diff <BASE>..HEAD` (`<BASE>` the commit recorded before the dispatch). A task tagged `Tier: complex` never downshifts. A re-dispatched or escalated task is measured again on its new diff. Implementers are never given the profile: the session resolves it and picks the reviewers.
+- **Implement, Simplify pass:** measured once, on `git diff origin/<base>...HEAD`.
+
+Each change of effective level, down or back up, is a `Ruling:` line, naming
+the task or `simplify` when it is one:
+`Ruling: profile balanced → fast — <n> lines, no risk paths — none`.
+
+## Levers
+
+| Lever | fast | balanced | thorough (today's rules) |
+|---|---|---|---|
+| **Blocks the loop** | Critical | Critical, and an Important finding whose `repro:` reaches it on the normal path | Critical and Important |
+| **Review round cap** | 1 | 3 | 5 |
+| **Round 1 panel** | `code-reviewer`, the security review, the `## Reviewers by path` agents | as `thorough` | a small diff (`git diff --shortstat origin/<base>...HEAD` at most 200 lines inserted plus deleted, no `## Risk paths` file): `code-reviewer`, the `## Reviewers by path` agents and the security review; else the full panel |
+| **Round 2+ panel** | none: see **Re-review of fixes** | `code-reviewer` and the security review on the delta; the full panel on the whole diff only when the branch touches `## Risk paths` | `code-reviewer`, the security review and the agent whose finding each fix addressed, on the delta; the full panel on the whole diff when the delta has over 200 lines outside test files and docs (a comment-only hunk counts zero) or the branch touches `## Risk paths` |
+| **Re-review of fixes** | a delta review (`code-reviewer` and the security review, once) only when a fix addresses a Critical or security finding; else the gates only | a delta review only when the round's fixes have over 30 lines outside test files and docs, touch `## Risk paths`, or address a Critical or security finding; else the gates only | every fix gets the gates and a fresh review round, except a round whose only fixes are behaviour-keeping suggestions: the gates only |
+| **Suggestions** | listed in the report, never fixed | fixed only when behaviour-keeping and at most 5 lines (a rename, a comment, dead code); else listed | fixed when behaviour-keeping and in scope; else listed |
+| **Task review** (implement, per task) | none; `verify-and-fix` is the review | one reviewer per task, spec compliance and quality in one dispatch | a spec reviewer and a quality reviewer per task |
+| **Simplify pass** (implement) | skipped | runs | runs |
+| **Model defaults** | `Final review` = `opus`, `high`; `Review round` = `sonnet`, `high` | `Final review` = `opus`, `high`; `Review round` = `opus`, `high` | `Final review` = `opus`, `xhigh`; `Review round` = `opus`, `high` |
+
+- **Model defaults** moves only the default of a `## Models` row the config leaves out. A row the repo sets is never changed by a profile, whatever its value. Rows not named keep their config-format.md defaults at every level.
+- **`repro:`.** Whenever **Blocks the loop** takes its `fast` or `balanced` value, every reviewer prompt requires each Important finding to carry `repro:`: the input, request or steps that reach it on the normal path, in one line. The session applies **Blocks the loop** mechanically: an Important finding with no `repro:`, or whose `repro:` needs a state that the spec rules out and the code on the branch also rules out (the session reads the code that enforces it; a rule in the spec alone does not make a state unreachable), does not block and goes to the report. It is not re-graded. At its `thorough` value the field is not required.
+- **Grading does not change.** Findings are graded by what a user would get. **Blocks the loop** only decides which graded findings stop the loop. A finding that exposes data or lets a role do more than it should is Critical at every level.
+- **PR review comments.** **Blocks the loop** and `repro:` apply only to the review agents' findings. A PR review comment is triaged as `verify-and-fix` section 5 says, graded from its words and the code, with no `repro:`; one graded Critical or Important is always fixed. A Suggestion or nit follows **Suggestions**, unfixed ones getting a follow-up reply; an approver's own request not marked non-blocking is fixed, and a non-approver's while the PR has approvals is a follow-up, at every level.
+- **A delta review** always runs at least `code-reviewer` and the security review, whatever `## Profile` rows set.
+- **A fix of a Critical or security finding** always gets a delta review (`code-reviewer` and the security review) before the loop can end clean, at every level.
+- **`## Profile` lever rows** take a level name as their value (`fast`, `balanced` or `thorough`): the lever takes that column. Any other value, or a lever name not in this table, is unknown: not applied, and the report names it.
+
+## Round cap
+
+**Review round cap** counts review rounds (`verify-and-fix` section 4).
+
+**At `fast` and `balanced`:** the cap round's blocking findings are fixed as
+usual, test first, the gates rerun, and the loop ends. The delta review a
+Critical or security fix needs still runs, and does not count against the cap;
+any other fix there is checked by the gates alone. Then:
+
+- **A Critical finding left** (not fixed, or raised by that delta review): `not clean: <reason>`.
+- **Otherwise:** the remaining findings go in the report under Follow-ups with their grades, and the status is `clean`. The report's profile line names their count.
+
+**At `thorough`:** today's rule: a round 5 with a Critical or Important finding
+ends `not clean`.
+
+The report's three status forms do not change.
+
+## What no level changes
+
+- What a run may do: `## Allowed`, `## Never do`, the host and tracker operations, each skill's authorization list.
+- Which gates and UI scenarios run, and the full-`Command` rerun of each gate before a push and before ending clean.
+- The security review: it runs in every round that runs a review, at every level. No `## Profile` row removes it.
+- The third-time redesign rule, "never weaken or delete a test", and the `Ruling:` handling.
+- A `## Models` row the repo sets.
+- Every PR review comment gets an answer.
+- The spec, plan, merge and close phases, and PR review (4R) except a Suggestion's fix (**PR review comments** above).
