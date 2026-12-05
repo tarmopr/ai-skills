@@ -71,7 +71,12 @@ const FILES = {
     '### `## UI testing`', '### `## CI`', '### `## After merge`', '### `## Jira`',
     '### `## Linear`', '### `## GitHub Issues`', '### `## Slack`', '### `## Evidence`', '### `## Worktree`',
     '### `## Models`', '### `## Never do`',
+    // Effort profiles (2026-12-05).
+    '### `## Profile`',
   ],
+  // Effort profiles (2026-12-05): every lever and its value per level, in one file.
+  'ship-plan/profiles.md': ['## Resolving the level', '## Downshift', '## Levers', '## Round cap',
+    '## What no level changes'],
   'ship-plan/config-drafting.md': ['## Drafting a missing config', '## Examples'],
   // Lean wave 1 (2026-11-10): queued and runner mode text moved out of the SKILL.md files.
   'ship-plan/runner-child.md': ['## Is this a runner child', '## Questions and answers', '## Ledger lines',
@@ -191,7 +196,10 @@ const PHRASES = {
     // Repo overrides and `## Allowed`: the override layout, the closed list, the loosening rule, the new fields.
     '## Repo override files', '### `## Allowed`', 'Merge that deploys to:', 'Sign in on Hosted URL: test users',
     '## Loosening changes', 'Merge deploys to:', 'Hosted URL:',
+    // Effort profiles (2026-12-05).
+    'Profile:', 'Downshift lines:',
   ],
+  'ship-plan/profiles.md': ['--profile', 'Downshift lines:', 'repro:', '**Blocks the loop**'],
   'ship-plan/templates-issue.md': ['Which tracker does this repo use?', 'No tracker (the PR is the record)', '"GitHub Issues"', 'gh issue list -R <Repo> --state all --limit 1', 'prefixed with `<host>/`'],
   'ship-queue/SKILL.md': ['show order', 'not in this queue', 'waits for <KEY>', 'base branch red',
     'Current: <KEY> started', 'Result: <KEY>', '/ship-queue <parent> <KEY>: <answers>',

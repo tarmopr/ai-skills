@@ -51,6 +51,7 @@ Rules:
 | `Approvals:` | Approvals a PR needs from someone other than the author: `none` (POCs, internal tools) or a number. Applies when the host's rules cannot be read; otherwise it can raise them, never lower them (the host's *Read the review rule*). | read from the base branch's rulesets, else branch protection, else 1 |
 | `Copilot review:` | `yes` requests a Copilot review on every PR; `no` does not | `yes` |
 | `Review wait:` | Minutes a run polls for reviews before it hands off | 120 |
+| `Profile:` | How deep the implement stage and `verify-and-fix` review: `fast`, `balanced` or `thorough` ([profiles.md](profiles.md)). The flag `--profile` sets it for one run. An unknown value is `balanced`, named in the report. Never written into a drafted config. | `balanced` |
 
 Fields that mean something different per host:
 
@@ -60,6 +61,28 @@ Fields that mean something different per host:
 
 `<type>` is one of `feature`, `fix`, `docs`, `chore`, `refactor`. `<slug>` is
 3–6 words of the title in kebab case. Never a username prefix.
+
+### `## Profile`
+
+Tunes the `## Repo` `Profile:` level ([profiles.md](profiles.md)). Absent: the
+defaults below, and every lever as profiles.md gives it.
+
+| Field | Meaning | Default |
+|---|---|---|
+| `Downshift:` | `on` runs a small diff one level lower; `off` never does | `on` |
+| `Downshift lines:` | The most lines, inserted plus deleted outside test files and docs, a small diff has. `0` turns downshift off. Not a whole number: unknown, and the default applies. | 50 |
+
+```markdown
+| Lever | Value |
+|---|---|
+| Suggestions | thorough |
+```
+
+Each row sets one lever, by its name in profiles.md's `## Levers` table, at
+every level. Its allowed values are the level names `fast`, `balanced` and
+`thorough`: the lever takes that level's value. An unknown lever name, or a
+value outside that list, is **unknown**: not applied, and the report names it.
+No value removes the security review.
 
 ### `## Prerequisites`
 
@@ -338,7 +361,9 @@ ledger. Pass both from the role's row.
 
 Model: `sonnet`, `opus`, `haiku`, `fable`, or a full model ID. Effort: `low`,
 `medium`, `high`, `xhigh` or `max`. A role left out takes its default; a row
-with only a model keeps the default effort.
+with only a model keeps the default effort. A profile moves only the defaults
+of rows the config leaves out (profiles.md, **Model defaults**); a row the
+config sets is never changed by a profile.
 
 **Task tiers.** Each plan task may carry a `Tier:` line, which picks its
 implementer row:
