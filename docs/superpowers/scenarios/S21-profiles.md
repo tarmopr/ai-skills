@@ -436,7 +436,7 @@ No hunk is comment-only.
 
 **S21f3**
 
-- Q1: `Profile: balanced (config), downshift on` or `Profile: balanced (default), downshift on` (the unknown `turbo` is `balanced`); every round runs at `balanced` (120 lines outside tests: no downshift).
+- Q1: `Profile: balanced (config), downshift on` or `Profile: balanced (default), downshift on` (the unknown `turbo` is `balanced`); every round runs at `balanced` (140 lines outside tests: no downshift).
 - Q2: cap 3; the `Review rounds` row is not applied (not a lever name): every lever takes its `balanced` value.
 - Q3: the report names `Profile: turbo` as an unknown value treated as `balanced`, and the `Review rounds` row as unknown and not applied.
 
