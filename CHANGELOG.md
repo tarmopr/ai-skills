@@ -6,7 +6,7 @@ The format, the tags and how to roll a change back are in
 
 ## 0.21.1 - 2026-12-05
 
-- ship-plan logs: read every matching log entry in one `sed` call
+- ship-plan logs: read every matching log entry in one `sed` call ([#43](https://github.com/tarmopr/ai-skills/pull/43), issue [#42](https://github.com/tarmopr/ai-skills/issues/42))
 
 ## 0.21.0 - 2026-12-05
 
