@@ -37,7 +37,7 @@ Incidents and reasons moved out of skills/verify-and-fix/SKILL.md to keep it sho
 - The `Reviewed:` line records the level, so a run can be judged afterwards against one at another level.
 - A delta review always keeps `code-reviewer` and the security review, whatever `## Profile` sets: a review without them can let a fix that leaks data merge.
 - A fix of a Critical or security finding always gets a delta review: a bad fix of one must not merge unreviewed. The one after the cap round does not count against the cap, or a cap of 1 could never review its fix.
-- `repro:` at `fast` and `balanced`: a reviewer's Important finding often describes a state no caller reaches. Asking for the input that reaches it lets the session apply **Blocks the loop** mechanically instead of re-grading.
+- `repro:` whenever **Blocks the loop** takes its `fast` or `balanced` value (not by level: a `## Profile` row can set it under another level, and without `repro:` no Important could block): a reviewer's Important finding often describes a state no caller reaches. Asking for the input that reaches it lets the session apply **Blocks the loop** mechanically instead of re-grading.
 - A small diff's round 1 `code-reviewer` takes `Review round` at every level: the 200-line test is about the model, not the panel, so `fast`'s reduced panel on a large diff still gets the `Final review` model.
 
 ## 4b. PR review comments
@@ -48,7 +48,7 @@ Incidents and reasons moved out of skills/verify-and-fix/SKILL.md to keep it sho
 
 - The same code a third time: its design is producing the findings.
 - **Blocks the loop** only decides which graded findings stop the loop; it never re-grades one. An Important finding that does not block is kept in the report with its grade, so nothing is lost, only deferred.
-- A PR-comment Suggestion the **Suggestions** lever leaves unfixed still gets a reply (every comment is answered at every level), the follow-up kind with no push. An approver's own request stays their condition at every level: not fixing it blocks the merge.
+- A PR review comment is graded and fixed as at `thorough`, at every level: a person's comment carries no `repro:`, so under the levers their Important comment could never block, would become a follow-up with no reply form, and the PR could stall in 4R.
 - A round of only behaviour-keeping suggestions reruns the gates, not a review round, at every level: a rename or a comment does not change what the code does.
 - `git add -A` sweeps in logs and drafts.
 

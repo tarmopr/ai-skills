@@ -6,7 +6,7 @@ The format, the tags and how to roll a change back are in
 
 ## 0.23.0 - 2026-12-05
 
-- Effort profiles `fast | balanced | thorough` set how deep the implement stage and verify-and-fix review; the default `balanced` is lighter than before, and `--profile thorough`, or `Profile: thorough` with `Downshift: off` and no `## Profile` lever rows, keeps exactly the old depth (issue [#46](https://github.com/tarmopr/ai-skills/issues/46))
+- Effort profiles `fast | balanced | thorough` set how deep the implement stage and verify-and-fix review; the default `balanced` is lighter than before, and with no `## Profile` lever rows, `--profile thorough`, or `Profile: thorough` with `Downshift: off`, keeps exactly the old depth (issue [#46](https://github.com/tarmopr/ai-skills/issues/46))
 
 ## 0.22.0 - 2026-12-05
 
