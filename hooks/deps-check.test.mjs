@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, mkdirSync, writeFileSync, chmodSync, readFileSync, existsSync, readdirSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, chmodSync, readFileSync, existsSync, readdirSync, copyFileSync, symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { delimiter, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -166,4 +166,35 @@ test('hook: an unwritable data dir still prints the report and exits 0', noWin, 
   const r = run({ ...w.env, CLAUDE_PLUGIN_DATA: join(file, 'data') });
   assert.equal(r.status, 0);
   assert.match(report(r).systemMessage, /- jq — /);
+});
+
+// ---- the hooks.json command: the stamp test that keeps Node from starting
+
+const HOOKS = JSON.parse(readFileSync(new URL('./hooks.json', import.meta.url), 'utf8'));
+const COMMAND = HOOKS.hooks.SessionStart.flatMap((e) => e.hooks).map((h) => h.command).find((c) => c?.includes('deps-check.mjs'));
+// /bin for cat, as in any real session; it holds none of the checked tools.
+const sh = (env) => spawnSync('/bin/bash', ['-c', COMMAND], { env: { ...env, PATH: `${env.PATH}${delimiter}/bin` }, encoding: 'utf8', input: '{}' });
+
+test('hooks.json: a stamp equal to the plugin root starts no Node and prints nothing', noWin, () => {
+  assert.ok(COMMAND, 'no SessionStart hook runs deps-check.mjs');
+  const w = world({ clis: [] });
+  mkdirSync(w.env.CLAUDE_PLUGIN_DATA);
+  writeFileSync(w.stamp, w.env.CLAUDE_PLUGIN_ROOT);
+  // The root has no hooks/deps-check.mjs (and PATH has no node): starting Node would fail.
+  const r = sh(w.env);
+  assert.equal(r.status, 0);
+  assert.equal(r.stdout, '');
+});
+
+test('hooks.json: without a stamp the check runs and reports', noWin, () => {
+  assert.ok(COMMAND, 'no SessionStart hook runs deps-check.mjs');
+  const w = world({ clis: ['gh', 'az', 'claude'] });
+  mkdirSync(join(w.env.CLAUDE_PLUGIN_ROOT, 'hooks'), { recursive: true });
+  copyFileSync(SCRIPT, join(w.env.CLAUDE_PLUGIN_ROOT, 'hooks', 'deps-check.mjs'));
+  // node alone in its own dir, so a real jq or gh next to the node binary can't leak in.
+  const nodeBin = join(w.home, 'nodebin'); mkdirSync(nodeBin);
+  symlinkSync(process.execPath, join(nodeBin, 'node'));
+  const r = sh({ ...w.env, PATH: `${w.env.PATH}${delimiter}${nodeBin}` });
+  assert.equal(r.status, 0);
+  assert.match(JSON.parse(r.stdout).systemMessage, /- jq — /);
 });

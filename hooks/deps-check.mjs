@@ -4,7 +4,7 @@
 // Detect and report only; never installs. hooks.json runs it only when the stamp in
 // ${CLAUDE_PLUGIN_DATA} differs from ${CLAUDE_PLUGIN_ROOT}. Any failure exits 0 silently.
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, statSync, writeFileSync } from 'node:fs';
+import { mkdirSync, realpathSync, statSync, writeFileSync } from 'node:fs';
 import { delimiter, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
@@ -126,6 +126,10 @@ function main() {
   }
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  try { main(); } catch { /* never block a session start */ }
+// Node resolves symlinks in import.meta.url but not in argv[1]: compare resolved paths,
+// or a plugin path through a symlink would never run the check.
+try {
+  if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) main();
+} catch {
+  // never block a session start
 }

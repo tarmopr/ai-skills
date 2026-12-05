@@ -8,6 +8,11 @@
             "type": "command",
             "command": "node \"${CLAUDE_PLUGIN_ROOT}/skills/handoff/scripts/session-start.mjs\"",
             "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "[ \"$(cat \"${CLAUDE_PLUGIN_DATA}/deps-checked\" 2>/dev/null)\" = \"${CLAUDE_PLUGIN_ROOT}\" ] || node \"${CLAUDE_PLUGIN_ROOT}/hooks/deps-check.mjs\"",
+            "timeout": 30
           }
         ]
       }

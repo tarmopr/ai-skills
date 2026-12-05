@@ -39,6 +39,26 @@ already done; with no arguments it installs `ai-skills` only.
 Skills are then available as `/ai-skills:ship-plan`, `/ai-skills:verify-and-fix`, `/symbol-rename:ts-rename` and so on. Get updates with
 `claude plugin marketplace update tarmopr`.
 
+## Requirements
+
+Always: `git` and `node`. The ship skills (ship-issue, ship-plan, ship-queue, verify-and-fix) also use:
+
+| Tool or plugin | What for |
+|---|---|
+| `gh` | GitHub repos and the GitHub Issues tracker |
+| `az` and its `azure-devops` extension | Azure DevOps repos only |
+| `jq` | ship-queue |
+| `claude` CLI | runner mode |
+| `superpowers` plugin | ship-issue and ship-plan (brainstorming, plans, debugging) |
+| `pr-review-toolkit` plugin | review agents in ship-plan and verify-and-fix |
+| Linear, Atlassian or Slack connector | only when the repo's `.claude/ship-plan.md` names that tracker or notifier |
+
+On the first session after an install or update, `ai-skills` checks the tools and plugins above (not the connectors)
+and lists any that are missing, with the command that installs each. It reports only; it never installs anything,
+and it stays silent until the next update. To run the check again, delete
+`~/.claude/plugins/data/ai-skills-tarmopr/deps-checked` and start a new session. The `symbol-rename` skills list their
+own requirements.
+
 ## Switching a repo to GitHub Issues
 
 Update the plugin first (`claude plugin marketplace update tarmopr`, then `/reload-plugins`). Then set

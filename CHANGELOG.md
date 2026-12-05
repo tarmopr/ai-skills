@@ -4,6 +4,10 @@ Every version of the `ai-skills` plugin that reached `main`, newest first.
 The format, the tags and how to roll a change back are in
 [docs/releases.md](docs/releases.md).
 
+## 0.22.0 - 2026-12-05
+
+- Report missing tools and plugins once after install or update (issue [#47](https://github.com/tarmopr/ai-skills/issues/47))
+
 ## 0.21.1 - 2026-12-05
 
 - ship-plan logs: read every matching log entry in one `sed` call ([#43](https://github.com/tarmopr/ai-skills/pull/43), issue [#42](https://github.com/tarmopr/ai-skills/issues/42))
