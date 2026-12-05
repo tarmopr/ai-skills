@@ -202,12 +202,12 @@ Otherwise this section does nothing.
 
 ## 5. Triage and fix
 
-Grade each finding by what a user would get if it shipped, not by the reviewer's label.
+Grade each finding by what a user would get if it shipped, not by the reviewer's label. A PR review comment is graded the same way, from its words and the code; it needs no `repro:`.
 
 | Grade | Action |
 |---|---|
 | Critical, Important | One that blocks (**Blocks the loop**; a PR review comment's always does, at every level): fix this round: a reproducing test, watch it fail, then fix. One that does not: list it in the report as a follow-up, grade kept. Important includes anything a user sees wrongly: raw error text, a refused write that reads as saved, missing or untranslated text, silently dropped data. |
-| Suggestion | Fix it or list it in the report, as **Suggestions** says; a PR review comment's, as at `thorough`: fix if it keeps behaviour and stays in scope, else list it. **A PR comment from a non-approver while the PR has approvals:** reply that it is a follow-up ("Follow-up while approved" reply), don't push: a push can dismiss approvals. **An approver's own request** is their condition: fix, push, re-request them. One they mark non-blocking ("non-blocking", "nit", "optional") is not: reply "Follow-up while approved", don't push. |
+| Suggestion | Fix it or list it in the report, as **Suggestions** says. **A PR comment from a non-approver while the PR has approvals:** reply that it is a follow-up ("Follow-up while approved" reply), don't push: a push can dismiss approvals. **Any other PR comment that lever leaves unfixed (`fast`, `balanced`), not an approver's own request:** the same reply without its approval clause; no fix for it. **An approver's own request** is their condition: fix, push, re-request them. One they mark non-blocking ("non-blocking", "nit", "optional") is not: reply "Follow-up while approved", don't push. |
 | Question (PR comment) | A request for information: answer, quoting the code. One proposing a change ("why not use the existing helper?") is a Suggestion: make it if it fits, else say why. |
 | Not a real issue | A `Ruling:` quoting the code that proves it; without a quote, it is a finding. A PR comment also gets a reply with that quote. |
 | Needs the user (PR comment) | A product decision, widened access, money, or beyond the spec (section 6). Reply that it needs the author's decision; stop on it as section 6 says. |

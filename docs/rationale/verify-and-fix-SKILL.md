@@ -48,7 +48,7 @@ Incidents and reasons moved out of skills/verify-and-fix/SKILL.md to keep it sho
 
 - The same code a third time: its design is producing the findings.
 - **Blocks the loop** only decides which graded findings stop the loop; it never re-grades one. An Important finding that does not block is kept in the report with its grade, so nothing is lost, only deferred.
-- A PR review comment is graded and fixed as at `thorough`, at every level: a person's comment carries no `repro:`, so under the levers their Important comment could never block, would become a follow-up with no reply form, and the PR could stall in 4R.
+- PR review comments are triaged by their own grade: a person's comment cannot carry `repro:`, so under **Blocks the loop** their Important comment could never block; an Important or Critical comment is always fixed. A nit costs a fix, a push and a re-review, so a Suggestion follows **Suggestions** like an agent's, and an unfixed one still gets a follow-up reply: every comment is answered at every level.
 - A round of only behaviour-keeping suggestions reruns the gates, not a review round, at every level: a rename or a comment does not change what the code does.
 - `git add -A` sweeps in logs and drafts.
 

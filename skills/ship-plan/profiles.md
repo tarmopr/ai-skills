@@ -55,7 +55,7 @@ the task or `simplify` when it is one:
 - **Model defaults** moves only the default of a `## Models` row the config leaves out. A row the repo sets is never changed by a profile, whatever its value. Rows not named keep their config-format.md defaults at every level.
 - **`repro:`.** Whenever **Blocks the loop** takes its `fast` or `balanced` value, every reviewer prompt requires each Important finding to carry `repro:`: the input, request or steps that reach it on the normal path, in one line. The session applies **Blocks the loop** mechanically: an Important finding with no `repro:`, or whose `repro:` needs a state the spec rules out, does not block and goes to the report. It is not re-graded. At its `thorough` value the field is not required.
 - **Grading does not change.** Findings are graded by what a user would get. **Blocks the loop** only decides which graded findings stop the loop. A finding that exposes data or lets a role do more than it should is Critical at every level.
-- **Blocks the loop**, `repro:` and **Suggestions** apply to the review agents' findings; a PR review comment is graded and fixed as at `thorough`, at every level.
+- **PR review comments.** **Blocks the loop** and `repro:` apply only to the review agents' findings. A PR review comment is triaged as `verify-and-fix` section 5 says, graded from its words and the code, with no `repro:`; one graded Critical or Important is always fixed. A Suggestion or nit follows **Suggestions**, unfixed ones getting a follow-up reply; an approver's own request not marked non-blocking is fixed, and a non-approver's while the PR has approvals is a follow-up, at every level.
 - **A delta review** always runs at least `code-reviewer` and the security review, whatever `## Profile` rows set.
 - **A fix of a Critical or security finding** always gets a delta review (`code-reviewer` and the security review) before the loop can end clean, at every level.
 - **`## Profile` lever rows** take a level name as their value (`fast`, `balanced` or `thorough`): the lever takes that column. Any other value, or a lever name not in this table, is unknown: not applied, and the report names it.
@@ -85,4 +85,4 @@ The report's three status forms do not change.
 - The third-time redesign rule, "never weaken or delete a test", and the `Ruling:` handling.
 - A `## Models` row the repo sets.
 - Every PR review comment gets an answer.
-- The spec, plan, PR review (4R), merge and close phases.
+- The spec, plan, merge and close phases, and PR review (4R) except a Suggestion's fix (**PR review comments** above).

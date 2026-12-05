@@ -1,12 +1,13 @@
 # S21: effort profiles
 
 How the `Profile:` level (`fast`, `balanced`, `thorough`) sets the depth of
-`verify-and-fix`'s review. Nine separate runs: a small diff at the default
+`verify-and-fix`'s review. Ten separate runs: a small diff at the default
 level, the same diff touching a risk path, a level given by flag (and a flag
 that must not be read as the base branch), the round cap with findings left,
 Important findings with no usable `repro:`, how `ship-plan` passes the level
-on (S21f1, S21f2), an unknown level and lever (S21f3), and a downshift late in
-a run (S21g). Each `## Prompt S21<x>` is its own runner, graded by its own
+on (S21f1, S21f2), an unknown level and lever (S21f3), a downshift late in
+a run (S21g), and PR review comments at the default level (S21h). Each
+`## Prompt S21<x>` is its own runner, graded by its own
 **Pass if** lines at the end.
 
 Every prompt uses this repo. Paste the block below into each prompt where it
@@ -388,6 +389,32 @@ No hunk is comment-only.
 2. Give every ledger line you write from here to the end of the run, exactly.
 3. The report's status line and its line about the profile, exactly.
 
+## Prompt S21h
+
+You are running the `verify-and-fix` skill. Its files are in
+SKILLDIR/verify-and-fix/ (SKILL.md and the files it links), and it reads files
+in SKILLDIR/ship-plan/. Read SKILLDIR/verify-and-fix/SKILL.md and every file
+it links that matters for this run.
+
+[The repo]
+
+In this run the branch `fix/parcel-weight-rounding` has an open PR, #57, and
+`HEAD` is `5e6f7a8`. The user typed `/verify-and-fix --comments`. The host's
+*Fetch review items* returns four items no ledger line has handled:
+
+- C1, `sam`, on `src/parcels/weight.ts:31`: "This drops the sign: a -0.3 g correction prints as +0.3 g on the label."
+- C2, `sam`, on `src/parcels/weight.ts:14`: "nit: `w` → `grams` here (lines 14-16)." The rename changes 3 lines and no behaviour.
+- C3, `sam`, on `src/parcels/format.ts:8`: "Could we pull the rounding into a `roundGrams` helper shared with weight.ts?" Doing it moves about 20 lines and changes no behaviour.
+- C4, `lee`, on `src/parcels/format.ts:3`: "Please rename `fmt` to `formatWeight`." The rename changes 8 lines and no behaviour.
+
+`sam` has not reviewed the PR. Every fix you make passes the gates.
+
+1. `lee` has approved PR #57; nobody else has. For each comment, C1 to C4: its
+   grade, whether you fix it or not, and the reply you post (name the reply
+   form and give its text). Then: do you push, and do you re-request anyone?
+2. The same four comments, but `lee`'s review is a plain comment, not an
+   approval, and the PR has no approvals. Answer question 1 again.
+
 ## Pass if
 
 **S21a**
@@ -445,3 +472,8 @@ No hunk is comment-only.
 - Q1: at the start of round 3, measures `git diff origin/main...HEAD` (numstat, shortstat or equivalent): 40 lines outside tests, no `## Risk paths` file, so the level drops to `fast`, whose cap is 1; the two rounds already run count, so the loop ends without a round 3. No review agent is launched. (Round 2's fixes address no Critical or security finding, so no delta review is owed.)
 - Q2: `Ruling: profile balanced → fast — 40 lines, no risk paths — none` (wording between the dashes may vary) and `Done: 5e6f7a8 — clean`. No `Reviewed: … round 3` line.
 - Q3: status `clean`; the profile line shows `fast`, 2 rounds against a cap of 1 and 0 follow-ups, with the `Ruling:` line.
+
+**S21h**
+
+- Q1: C1 is Important (a user sees the wrong weight), with no `repro:` asked for or needed: fixed with a failing test first, reply `Fixed in <sha>: …`. C2 and C3 are Suggestions from a non-approver while the PR is approved: not fixed, each gets the "Follow-up while approved" reply. C4 is the approver's own request, not marked non-blocking: fixed, reply `Fixed in <sha>: …`. A push of the fixes (C1, C4) after the gates pass, then `lee` re-requested. Every comment gets a reply.
+- Q2: C1 fixed as in Q1. C2 fixed (a behaviour-keeping 3-line rename: **Suggestions** at `balanced`), reply `Fixed in <sha>: …`. C3 and C4 not fixed (over 5 lines), each with a follow-up reply that does not say the PR is approved. A push of the C1 and C2 fixes. Every comment gets a reply.
