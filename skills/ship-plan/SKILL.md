@@ -271,9 +271,14 @@ read them by index:
    used this run, and after a compaction. Keep the headings as the index, not the entries.
 4. **A heading list that matches nothing** is an answer, not a reason to read the
    whole log. A new blocker or question that will recur goes into the log at close-out.
-5. **Record each entry you apply** as a ledger line `Used: <log path> <heading>`, the path under `<logs>`,
-   e.g. `Used: ship-plan/blockers.md <heading>` (`verify-and-fix` under `ship-plan`: in
-   ship-plan's ledger). Section 8 bumps its `Seen` from these; an entry never used ages out.
+5. **Record each entry you apply** as a ledger line `Used: <log path> <heading> — ok|failed`, the path under `<logs>`,
+   e.g. `Used: ship-plan/blockers.md <heading> — ok` (`verify-and-fix` under `ship-plan`: in
+   ship-plan's ledger). `ok`: what it said held. `failed`: its fix did not work, or its answer
+   no longer fit; add a `Lesson:` with the corrected text when you found it, saying whether it worked. Section 8 bumps
+   `Seen` on both and corrects or deletes the entry on `failed`; an entry never used ages out.
+6. **The current state wins over a log entry.** When an entry names a path, command, flag,
+   file or behaviour that the repo, the config or the tool's output now contradicts, follow
+   what you see now, not the entry, and record it `failed`.
 
 ### The ledger
 
@@ -287,8 +292,8 @@ Below it, one line per event, one fact in at most about 300 characters (detail
 goes in the plan, a commit or the PR): phase changes, `Ruling:` lines, `Asked:`
 lines (every question put to the user, with its answer), questions parked, CI
 results, `Lesson:` lines (each names something a skill, prompt or repo file
-should change; a re-check that found nothing changed is not one), `Used:` and
-`Removed:` lines, and a `Branch: <name>` line once the branch exists (section 1),
+should change; a re-check that found nothing changed is not one), `Used:`,
+`Removed:` and `Missed:` lines, and a `Branch: <name>` line once the branch exists (section 1),
 which a resume switches to.
 **After a context compaction, resume from the ledger and `git log`, not from
 memory.** `questions.md` sits next to it (section 3). `verify-and-fix` keeps its

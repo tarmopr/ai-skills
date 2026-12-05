@@ -17,6 +17,15 @@ about 360 `grep`, `sed` and `cat` calls of its own at a median context of
 When unsure whether a heading matches, read the entry: a heading costs one line,
 a missed entry costs a rediscovery.
 
+Why `Used:` records `ok` or `failed`: agents copy what a retrieved memory says, so a wrong
+entry repeats its error on every similar task ("experience-following", Xiong et al., ACL 2026,
+arXiv 2505.16067). Before outcomes, a misleading entry looked as used as a helpful one and lived as long; `Seen` still counts every use (the problem recurred), and the `failed` mark and delete-on-second-failure are what end a wrong entry.
+
+Why the current state wins over an entry: coding agents followed a stale instruction file
+over the code in 90.1% of choices, and Claude Code noticed the conflict in 79 of 80 runs yet
+still followed the file; one sentence giving the code precedence reversed it (arXiv
+2610.30571). A log entry arrives as an instruction, the code as tool output.
+
 ## Red flags
 
 "One background loop over the whole review window is simpler": Through a two-hour loop the user sees nothing and cannot ask.

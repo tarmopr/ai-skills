@@ -13,9 +13,10 @@ are proposed in the report instead, with exact text and target file; the report 
   ([phase-close.md](../ship-plan/phase-close.md)): list the headings first and
   update a matching entry (correct, extend, bump `Seen`), never a second; a new
   entry only for a problem that would recur, in [log-formats.md](../ship-plan/log-formats.md)'s
-  compact format; upkeep for the entries it touches (bump `Seen` on each `Used:`
-  line, merge, delete one fixed at the root); the 16 KB budget, compacting once
-  before adding when over. Upkeep and compaction run in one writer subagent at
+  compact format, its fix only once it worked; upkeep for the entries it touches
+  (bump `Seen` on each `Used:` line, correct or delete on `— failed`, merge,
+  delete one fixed at the root, widen a heading a miss shows), entry by entry and
+  never paraphrased; the 16 KB budget, compacting once before adding when over. Upkeep and compaction run in one writer subagent at
   the `Research` row, as there. A one-off stays in the ledger.
 - **A lesson only this repo needs** (a step, a fact, a failure path, a test
   value): write it into the matching override file
