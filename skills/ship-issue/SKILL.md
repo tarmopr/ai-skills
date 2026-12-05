@@ -151,7 +151,7 @@ Below it, one line per event, in ship-plan's formats (its section 3):
 - `Parked: <question> — <options, recommendation> — <what it blocks>`
 - `Asked: <question> — <answer, or "pending">`, for every question put to the user
 - `Lesson: <what> — <the step that would have caught it>`, only for something a skill, prompt or repo file should change (a check that found nothing changed, "open PRs unchanged", is no lesson)
-- `Used: <log path> <heading>` (path under `<logs>`, e.g. `Used: ship-issue/interruptions.md <heading>`), per log entry applied
+- `Used: <log path> <heading> — ok|failed` (path under `<logs>`, e.g. `Used: ship-issue/interruptions.md <heading> — ok`), per log entry applied, as ship-plan's [Reading the logs](../ship-plan/SKILL.md#reading-the-logs) says
 - `Size: <small|standard> — <reason>`, by I1; a raised size adds a second one
 - `Stage: <spec|plan> <new|revise> dispatched <date>` before a dispatch; `Stage: <spec|plan> done <path> — skills: <its Skills: line>` once its report is copied in
 - when the batch is sent, as last line: `Waiting: batch of <n>, sent <date>; heads: #<pr> <sha>, …`, with the head of every open PR the issue depends on (a resume checks whether one moved)

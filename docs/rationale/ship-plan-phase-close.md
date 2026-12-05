@@ -21,3 +21,13 @@ Why the shared skill files are never edited: every repo uses them, and they are 
 Why the lessons branch is pushed with `Answer: pending` before asking: so the lessons survive if the session ends.
 
 Why lessons stay in the ledger during the run: editing the log files on the feature branch mixes them into the product PR.
+
+Why upkeep and compaction never paraphrase: rewriting a memory file as a whole, round after round, erodes its specific details ("context collapse") and drifts toward generic advice ("brevity bias"); itemized entries changed one at a time keep them (ACE, ICLR 2026, arXiv 2510.04618). An exact error text is what the heading grep matches, and an exact command is what makes a fix reusable.
+
+Why a `failed` entry is corrected once and deleted on a second failure: a wrong entry is worse than none, because the next run follows it (see the rationale for `Used:` outcomes in ship-plan-SKILL.md); one correction from this run's `Lesson:` keeps an entry that only drifted.
+
+Why a fix is logged only once it worked: memory papers gain most from a quality check before an entry is added (Xiong et al., arXiv 2505.16067); an untried fix written as known is the error the next run would propagate.
+
+Why `1×` entries expire after 30 days: "would likely happen again" is a guess at write time. An entry no run has met again since is probably a one-off; recurrence, not the first sighting, is what earns the 90-day keep (the probation and deferred-consolidation designs in the 2026 agent-memory surveys).
+
+Why misses are recorded: pruning has a cost too. A problem the logs held but the run solved from scratch means a heading that did not match or an entry deleted too early; widening the heading or restoring the entry fixes the next run, and the count in the report is the only sign the logs are too small or badly keyed.
