@@ -6,7 +6,7 @@ The format, the tags and how to roll a change back are in
 
 ## 0.25.0 - 2026-12-06
 
-- OpenCode: the `pr-review-toolkit` agents and `/pr-review-toolkit:review-pr` are read from the Claude Code install at start-up, so the ship skills' review agents exist there and follow `claude plugin update`; the first-session report lists the plugin when it is missing
+- OpenCode: the `pr-review-toolkit` agents and `/pr-review-toolkit:review-pr` are read from the Claude Code install at start-up, so the ship skills' review agents exist there and follow `claude plugin update`; the first-session report lists the plugin when it is missing ([#56](https://github.com/tarmopr/ai-skills/pull/56), issue [#55](https://github.com/tarmopr/ai-skills/issues/55))
 
 ## 0.24.0 - 2026-12-06
 
