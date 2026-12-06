@@ -31,14 +31,16 @@ export const REQUIREMENTS = [
     install: plugin('pr-review-toolkit'), enable: 'claude plugin enable pr-review-toolkit@claude-plugins-official' },
 ];
 
-// What OpenCode reports: the CLIs, and superpowers as a loaded plugin. `claude` and the
-// pr-review-toolkit plugin have no OpenCode install, so they are not listed.
+// What OpenCode reports: the CLIs, superpowers as a loaded plugin, and the Claude Code plugin
+// pr-review-toolkit, whose agents the OpenCode plugin reads from that install. The `claude` CLI is not listed.
 export const OPENCODE_REQUIREMENTS = [
   ...REQUIREMENTS.filter((r) => r.kind !== 'plugin' && r.id !== 'claude'),
   { id: 'superpowers', kind: 'plugin', name: 'superpowers', purpose: 'ship-issue and ship-plan (brainstorming, plans, debugging)',
     install: { any: 'add "superpowers@git+https://github.com/obra/superpowers.git" to `plugins` in ~/.config/opencode/opencode.jsonc' },
     unchecked: 'the loaded plugin list could not be read',
     disabledNote: 'Configured but failed to load: see the opencode log.' },
+  { id: 'pr-review-toolkit', kind: 'plugin', name: 'pr-review-toolkit', purpose: 'review agents in ship-plan and verify-and-fix (read from the Claude Code install)',
+    install: plugin('pr-review-toolkit'), unchecked: 'the loaded plugin list could not be read' },
 ];
 
 const isFile = (p) => { try { return statSync(p).isFile(); } catch { return false; } };

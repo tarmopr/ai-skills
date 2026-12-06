@@ -4,12 +4,14 @@
 //   - SessionStart (handoffs)     -> a system part on a fresh session's model requests
 //   - SessionStart (deps-check)   -> the same, once after an install or update
 //   - PreToolUse on Agent         -> ctx.tool.hook('execute.before') on `subagent`
+//   - pr-review-toolkit           -> its agents and review-pr command, read from the Claude Code install (toolkit.js)
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { checkoutRoot, decideSubagent, liveShipRun } from '../hooks/agent-dispatch.mjs';
 import { azDevopsExt, findMissing, formatReport, onPath, OPENCODE_REQUIREMENTS } from '../hooks/deps-check.mjs';
 import { pendingHint } from '../skills/handoff/scripts/lib.mjs';
+import { commandPrompt, findToolkit, readAgents, readCommands, TOOLKIT } from './toolkit.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SKILLS = join(ROOT, 'skills');
@@ -18,7 +20,7 @@ export const OPENCODE_NOTES = `**OpenCode notes.** This skill was written for Cl
 - \`AskUserQuestion\` is the \`question\` tool.
 - The \`Skill\` tool, or a name like \`superpowers:brainstorming\` or \`ai-skills:ship-plan\`, is the \`skill\` tool with the bare id (\`brainstorming\`, \`ship-plan\`).
 - An \`Agent\` dispatch is the \`subagent\` tool: \`agent\` (\`general\` for a general-purpose agent), \`description\`, \`prompt\`. Pass \`model\` as \`provider/model\` or \`provider/model#variant\`; there is no \`effort\` field, the variant plays that role. Subagents always run in the background and report when idle; pass \`sessionID\` to continue one.
-- \`pr-review-toolkit:*\` agents do not exist here: dispatch \`general\` (or a project reviewer agent) with the same review brief.
+- \`pr-review-toolkit:<name>\` agents (a bare \`code-reviewer\` means \`pr-review-toolkit:code-reviewer\`) are \`subagent\` agents of the same name, present when the Claude Code plugin is installed. If \`subagent\` says the agent does not exist, dispatch \`general\` with the same review brief.
 - \`run_in_background\`, \`Monitor\` and \`PushNotification\` have no direct equivalent: run long commands with \`shell\` and \`background: true\`, and do not poll; you are told when they finish.
 - \`EnterWorktree\` is \`tools.opencode.worktree_create\` inside \`execute\`; \`ToolSearch\` is the \`search\` function inside \`execute\`.
 - Runner mode (\`--runner\`, \`Mode: runner\`) and \`ship-queue\` start \`claude -p\` children and need the \`claude\` CLI. In OpenCode use session mode, and \`ship-queue\` is not available.`;
@@ -82,7 +84,7 @@ export function pluginMap(list) {
 const HOW = 'the `continue-handoff` skill (mention `@continue-handoff`, or ask for a handoff by name)';
 
 export async function setup(ctx) {
-  if (!ctx?.skill?.transform || !ctx?.session?.hook || !ctx?.tool?.hook) return; // not a V2 host
+  if (!ctx?.skill?.transform || !ctx?.session?.hook || !ctx?.tool?.hook || !ctx?.agent?.transform || !ctx?.command?.transform) return; // not a V2 host
 
   const skills = readSkills();
   await ctx.skill.transform((editor) => {
@@ -94,6 +96,31 @@ export async function setup(ctx) {
       }
     }
   });
+
+  const toolkit = findToolkit();
+  if (toolkit) {
+    const onError = (m) => console.error(`[ai-skills] ${TOOLKIT}: skipped ${m}`);
+    const agents = readAgents(toolkit, onError);
+    const commands = readCommands(toolkit, onError);
+    await ctx.agent.transform((editor) => {
+      for (const { id, description, system } of agents) {
+        editor.update(id, (agent) => {
+          agent.description = description;
+          agent.mode = 'subagent';
+          agent.system = system;
+        });
+      }
+    });
+    await ctx.command.transform((editor) => {
+      for (const command of commands) {
+        editor.add({
+          name: command.name,
+          description: command.description,
+          execute: ({ sessionID, prompt, delivery }) => ctx.session.prompt({ ...prompt, sessionID, text: commandPrompt(command, prompt?.text), delivery }),
+        });
+      }
+    });
+  }
 
   await ctx.tool.hook('execute.before', (event) => {
     if (event.tool !== 'subagent') return;
@@ -115,6 +142,7 @@ export async function setup(ctx) {
       if (stamp.root === ROOT) return null;
       const listed = await ctx.plugin.list().catch(() => null); // { data: [...] }, empty while plugins are still loading
       const plugins = pluginMap(Array.isArray(listed) ? listed : listed?.data);
+      if (plugins && findToolkit() !== null) plugins.set(TOOLKIT, true); // absent stays absent: reported as missing
       const found = findMissing({
         has: (cmd) => onPath(cmd, process.env.PATH, process.platform) !== null,
         azDevopsExt: () => azDevopsExt(onPath('az', process.env.PATH, process.platform)),
