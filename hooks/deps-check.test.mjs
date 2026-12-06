@@ -7,7 +7,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, chmodSync, readFileSync, existsS
 import { tmpdir } from 'node:os';
 import { delimiter, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { onPath, findMissing, formatReport } from './deps-check.mjs';
+import { onPath, findMissing, formatReport, OPENCODE_REQUIREMENTS } from './deps-check.mjs';
 
 const scratch = (p = 'deps-check-') => mkdtempSync(join(tmpdir(), p));
 const ids = (found) => found.map((f) => f.req.id);
@@ -251,4 +251,27 @@ test('hook: a ship runner child neither reports nor stamps', noWin, () => {
   const r = run({ ...w.env, SHIP_RUNNER: '1' });
   assert.equal(r.stdout, '');
   assert.ok(!existsSync(w.stamp));
+});
+
+// ---- OpenCode requirements
+
+test('opencode requirements: the CLIs and superpowers; no claude CLI, no pr-review-toolkit', () => {
+  assert.deepEqual(OPENCODE_REQUIREMENTS.map((r) => r.id), ['gh', 'az', 'azure-devops', 'jq', 'superpowers']);
+});
+
+test('opencode requirements: superpowers missing, failed to load, or not readable', () => {
+  const run = (plugins) => findMissing(probe({ plugins }), OPENCODE_REQUIREMENTS);
+  assert.equal(stateOf(run(new Map()), 'superpowers'), 'missing');
+  assert.equal(stateOf(run(new Map([['superpowers', false]])), 'superpowers'), 'disabled');
+  assert.deepEqual(run(new Map([['superpowers', true]])), []);
+  assert.equal(stateOf(run(null), 'superpowers'), 'unchecked');
+});
+
+test('opencode report: its own install, failed-to-load and unchecked wording, and rerun line', () => {
+  const run = (plugins) => formatReport(findMissing(probe({ plugins }), OPENCODE_REQUIREMENTS), 'darwin', 's', 'Rerun: reset it.');
+  assert.match(run(new Map()), /- superpowers — .*Install: add "superpowers@git\+https:\/\/github\.com\/obra\/superpowers\.git" to `plugins`/);
+  assert.match(run(new Map([['superpowers', false]])), /failed to load: see the opencode log/);
+  assert.match(run(null), /the loaded plugin list could not be read/);
+  assert.match(run(new Map()), /Shown once per item\. Rerun: reset it\.$/);
+  assert.doesNotMatch(run(new Map()), /claude plugin/);
 });

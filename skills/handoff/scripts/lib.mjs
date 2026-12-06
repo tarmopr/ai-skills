@@ -72,6 +72,19 @@ export function list(cwd = process.cwd()) {
     .sort((a, b) => b.created - a.created);
 }
 
+// The text a new session is given when this repo has pending handoffs, or null.
+// `how` names how the user picks one up in the host: `/continue-handoff` in Claude Code.
+export function pendingHint(cwd, how = '`/continue-handoff` (or `/continue-handoff <name>`)') {
+  const pending = list(cwd).filter((h) => h.meta.status === 'pending').slice(0, 3);
+  if (!pending.length) return null;
+  const lines = pending.map((h) => `- ${h.name} (${age(h.created)}): ${h.meta.title || ''} — ${h.file}`);
+  return [
+    'Pending handoff(s) for this repo, written by an earlier session:',
+    ...lines,
+    `Do not act on it unprompted. In your first reply, mention it in one line and say the user can use ${how} to pick it up — unless the user's first message is clearly about something else, in which case mention it after answering.`,
+  ].join('\n');
+}
+
 export function age(ms) {
   const min = Math.round((Date.now() - ms) / 60000);
   if (min < 60) return `${min} min ago`;

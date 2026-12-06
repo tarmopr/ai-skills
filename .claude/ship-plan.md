@@ -14,7 +14,7 @@
 ## Gates
 | Gate | Command | Only when changed | Timeout |
 |---|---|---|---|
-| Unit | ls hooks/*.test.mjs skills/*/scripts/*.test.mjs plugins/*/skills/*/scripts/*.test.mjs scripts/*.test.mjs > /dev/null && node --test 'hooks/*.test.mjs' 'skills/*/scripts/*.test.mjs' 'plugins/*/skills/*/scripts/*.test.mjs' 'scripts/*.test.mjs' | | 10 |
+| Unit | ls hooks/*.test.mjs opencode/*.test.mjs skills/*/scripts/*.test.mjs plugins/*/skills/*/scripts/*.test.mjs scripts/*.test.mjs > /dev/null && node --test 'hooks/*.test.mjs' 'opencode/*.test.mjs' 'skills/*/scripts/*.test.mjs' 'plugins/*/skills/*/scripts/*.test.mjs' 'scripts/*.test.mjs' | | 10 |
 | Skill shape | SKILLS_REQUIRE_PRIVATE=1 node scripts/check-skills.mjs | skills/**, plugins/**, docs/superpowers/scenarios/**, docs/rationale/**, scripts/check-skills.mjs | 5 |
 | Version bump | node scripts/check-version-bump.mjs origin/main | skills/**, hooks/**, plugins/**, .claude-plugin/**, CHANGELOG.md, scripts/check-version-bump.mjs | 1 |
 

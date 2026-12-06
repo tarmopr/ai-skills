@@ -6,7 +6,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, utimesSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { decide, liveShipRun } from './agent-dispatch.mjs';
+import { decide, decideSubagent, liveShipRun } from './agent-dispatch.mjs';
 
 const now = Date.now();
 const fresh = () => mkdtempSync(join(tmpdir(), 'agent-dispatch-'));
@@ -266,4 +266,36 @@ test('hook: an internal error allows the call and says why on stderr', () => {
   assert.equal(r.status, 0);
   assert.equal(r.stdout, '');
   assert.match(r.stderr, /agent-dispatch: .*JSON/);
+});
+
+// ---- decideSubagent: OpenCode's `subagent` tool
+
+test('subagent: no live run allows a dispatch without model', () => {
+  assert.equal(decideSubagent({ prompt: 'x' }, scan(fresh())), null);
+});
+
+test('subagent: live run, no model: deny names the ledger, ## Models and the variant', () => {
+  const dir = fresh();
+  ledger(dir, 'ship-plan/feature-x', 'Phase: 2 | Plan: p | Issue: none');
+  const r = decideSubagent({ prompt: 'x', agent: 'general' }, scan(dir));
+  assert.match(r, /feature-x\/ledger\.md/);
+  assert.match(r, /## Models/);
+  assert.match(r, /provider\/model#variant/);
+});
+
+test('subagent: live run with a model, or a follow-up to an existing subagent: allow', () => {
+  const dir = fresh();
+  ledger(dir, 'ship-plan/feature-x', 'Phase: 2 | Plan: p | Issue: none');
+  assert.equal(decideSubagent({ model: 'anthropic/claude-sonnet-5-5#high' }, scan(dir)), null);
+  assert.equal(decideSubagent({ sessionID: 'ses_abc', prompt: 'continue' }, scan(dir)), null);
+});
+
+test('subagent: the live-run scan runs only when model and sessionID are both missing', () => {
+  let scans = 0;
+  const find = () => { scans += 1; return null; };
+  decideSubagent({ model: 'a/b' }, find);
+  decideSubagent({ sessionID: 'ses_x' }, find);
+  assert.equal(scans, 0);
+  decideSubagent({}, find);
+  assert.equal(scans, 1);
 });

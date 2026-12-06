@@ -1,0 +1,11 @@
+{
+  "name": "ai-skills",
+  "description": "ai-skills for OpenCode V2: the ship, handoff and retro skills, and the plugin's hooks. Claude Code uses .claude-plugin/ instead.",
+  "private": true,
+  "type": "module",
+  "main": "opencode/index.js",
+  "exports": {
+    ".": "./opencode/index.js"
+  },
+  "license": "MIT"
+}
