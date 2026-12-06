@@ -6,7 +6,7 @@ The format, the tags and how to roll a change back are in
 
 ## 0.24.0 - 2026-12-06
 
-- OpenCode V2 support: a plugin (`plugins: ["ai-skills@git+https://github.com/tarmopr/ai-skills.git"]`) registers the skills with notes mapping Claude Code tool names to OpenCode's, and ports the handoff notice, the dependency report and the dispatch check onto OpenCode's hooks; `ship-queue` and runner mode still need the `claude` CLI
+- OpenCode V2 support: a plugin (`plugins: ["ai-skills@git+https://github.com/tarmopr/ai-skills.git"]`) registers the skills with notes mapping Claude Code tool names to OpenCode's, and ports the handoff notice, the dependency report and the dispatch check onto OpenCode's hooks; `ship-queue` and runner mode still need the `claude` CLI ([#54](https://github.com/tarmopr/ai-skills/pull/54), issue [#53](https://github.com/tarmopr/ai-skills/issues/53))
 
 ## 0.23.0 - 2026-12-05
 
