@@ -56,12 +56,23 @@ checkout, which updates on `git pull`. Skills are loaded by id (`@ship-plan`, `@
 | :- | :- |
 | the skills | the same files; a note at the top of each maps `AskUserQuestion`, `Skill`, `Agent` and the rest to OpenCode's tools |
 | `SessionStart`: pending handoffs | added to the system text of a fresh top-level session |
-| `SessionStart`: missing tools report | the same, once per install or update; checks `gh`, `az`, `jq` and the `superpowers` plugin |
+| `SessionStart`: missing tools report | the same, once per install or update; checks `gh`, `az`, `jq`, the `superpowers` plugin and the Claude Code `pr-review-toolkit` plugin |
 | `PreToolUse` on `Agent` | refuses a `subagent` call without `model` while a ship run is live; `provider/model#variant` carries the effort |
+| `pr-review-toolkit` agents and `/pr-review-toolkit:review-pr` | the same names, read from your Claude Code install when OpenCode starts (see below) |
 
-Not available in OpenCode: `ship-queue` and runner mode (`--runner`), which start `claude -p` children, and the
-`pr-review-toolkit` review agents (`general` takes their place). OpenCode V1 is not supported. Handoffs are shared with
-Claude Code (`~/.claude/handoffs/`).
+**pr-review-toolkit.** The ship skills dispatch Anthropic's `pr-review-toolkit` agents by name. In OpenCode the plugin
+reads the Claude Code plugin's `agents/` and `commands/` from `~/.claude/plugins` (or `$CLAUDE_CONFIG_DIR`) at start-up
+and registers `pr-review-toolkit:<name>` subagents and the `/pr-review-toolkit:review-pr` command. Nothing is copied
+into this repo, so `claude plugin update pr-review-toolkit@claude-plugins-official` plus an OpenCode restart is the
+whole update. Without the Claude Code plugin the agents are absent and the first-session report says so; the skills then
+fall back to `general`. The toolkit's `model` and `color` fields are dropped (a subagent takes the caller's model), and
+each agent's description is cut to about 300 characters, since all descriptions ride along on every request.
+
+Not available in OpenCode: `ship-queue` and runner mode (`--runner`), which start `claude -p` children. OpenCode V1 is
+not supported. Handoffs are shared with Claude Code (`~/.claude/handoffs/`).
+
+Do not list both a git install and a local path of this repo in `plugins`: they share the id `ai-skills` and only one
+takes effect (in a test it was the git copy).
 
 ## Requirements
 

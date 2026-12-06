@@ -7,6 +7,8 @@ import { tmpdir } from 'node:os';
 import { delimiter, join } from 'node:path';
 import { handoffDir } from '../skills/handoff/scripts/lib.mjs';
 import plugin, { OPENCODE_NOTES, pluginMap, readSkills, setup, splitSkill } from './index.js';
+import { COMMAND_NOTE } from './toolkit.js';
+import { writeToolkit } from './test-helpers.mjs';
 
 const noWin = { skip: process.platform === 'win32' };
 const scratch = (p) => realpathSync(mkdtempSync(join(tmpdir(), `opencode-${p}-`)));
@@ -18,6 +20,15 @@ async function withEnv({ home, path }, fn) {
   try { return await fn(); } finally {
     for (const [k, v] of Object.entries(old)) if (v === undefined) delete process.env[k]; else process.env[k] = v;
   }
+}
+
+// A Claude Code config dir holding the toolkit, as `claude plugin install` leaves it.
+function claudeWithToolkit(home) {
+  const root = writeToolkit(join(home, '.claude', 'plugins', 'cache', 'claude-plugins-official', 'pr-review-toolkit', '1.0.1'), {
+    agents: { 'code-reviewer': '---\nname: code-reviewer\ndescription: Reviews code.\nmodel: opus\n---\nYou review.', 'silent-failure-hunter': '---\ndescription: Hunts.\n---\nYou hunt.' },
+    commands: { 'review-pr': '---\ndescription: PR review\n---\nAspects: "$ARGUMENTS"' },
+  });
+  return root;
 }
 
 // A stub dir with gh, az and jq that exit 0, in front of the real PATH (git is still needed).
@@ -38,13 +49,16 @@ function pendingHandoff(dir, name = 'p') {
 
 // A plugin context that records what setup registers.
 function fakeCtx({ directory, plugins = [], stored = new Map() } = {}) {
-  const ctx = { added: [], hooks: {}, stored };
+  const ctx = { added: [], agents: new Map(), commands: new Map(), prompts: [], hooks: {}, stored };
   Object.assign(ctx, {
     location: { directory },
     skill: { transform: async (cb) => cb({ add: (s) => ctx.added.push(s) }) },
     tool: { hook: async (name, cb) => { ctx.hooks[`tool.${name}`] = cb; } },
+    agent: { transform: async (cb) => cb({ update: (id, fn) => { const agent = {}; fn(agent); ctx.agents.set(id, agent); } }) },
+    command: { transform: async (cb) => cb({ add: (c) => ctx.commands.set(c.name, c) }) },
     session: {
       hook: async (name, cb) => { ctx.hooks[`session.${name}`] = cb; },
+      prompt: async (input) => { ctx.prompts.push(input); },
       get: async ({ sessionID }) => ({ id: sessionID, ...(sessionID.startsWith('child') ? { parentID: 'ses_parent' } : {}) }),
     },
     storage: { get: async (k) => stored.get(k), set: async (k, v) => { stored.set(k, v); } },
@@ -116,6 +130,25 @@ test('setup: registers every skill; one that fails to add does not stop the rest
   assert.equal(flaky.added.length, readSkills().length - 1);
 });
 
+test('toolkit: agents and the command are registered from the Claude Code install, nothing without it', async () => {
+  const home = scratch('home');
+  await withEnv({ home, path: process.env.PATH }, async () => {
+    const without = fakeCtx({ directory: scratch('proj') });
+    await setup(without);
+    assert.equal(without.agents.size + without.commands.size, 0);
+
+    claudeWithToolkit(home);
+    const ctx = fakeCtx({ directory: scratch('proj') });
+    await setup(ctx);
+    assert.deepEqual([...ctx.agents.keys()].sort(), ['pr-review-toolkit:code-reviewer', 'pr-review-toolkit:silent-failure-hunter']);
+    assert.deepEqual(ctx.agents.get('pr-review-toolkit:code-reviewer'), { description: 'Reviews code.', mode: 'subagent', system: 'You review.' });
+    const command = ctx.commands.get('pr-review-toolkit:review-pr');
+    assert.equal(command.description, 'PR review');
+    await command.execute({ sessionID: 'ses_1', prompt: { text: 'tests errors', files: [] }, delivery: 'queue' });
+    assert.deepEqual(ctx.prompts, [{ text: `${COMMAND_NOTE}\n\nAspects: "tests errors"`, files: [], sessionID: 'ses_1', delivery: 'queue' }]);
+  });
+});
+
 test('subagent hook: during a live ship run a dispatch needs model; other tools and runs are untouched', async () => {
   const dir = scratch('proj');
   const ctx = fakeCtx({ directory: dir });
@@ -169,7 +202,8 @@ test('deps notice: missing superpowers is reported to one session, once per inst
     await hook(first);
     assert.match(text(first), /ai-skills: missing tools or plugins/);
     assert.match(text(first), /- superpowers — /);
-    assert.doesNotMatch(text(first), /- (gh|jq|az|claude|pr-review-toolkit) — /);
+    assert.match(text(first), /- pr-review-toolkit — .*claude plugin install pr-review-toolkit/);
+    assert.doesNotMatch(text(first), /- (gh|jq|az|claude) — /);
     const again = contextEvent('ses_a');
     await hook(again);
     assert.equal(text(again), text(first));
@@ -177,12 +211,26 @@ test('deps notice: missing superpowers is reported to one session, once per inst
     const other = contextEvent('ses_b');
     await hook(other);
     assert.deepEqual(other.system, [], 'only one session carries the report');
-    assert.deepEqual(stored.get('deps').missing, ['superpowers']);
+    assert.deepEqual(stored.get('deps').missing, ['superpowers', 'pr-review-toolkit']);
 
     const restarted = fakeCtx({ directory: dir, stored });
     await setup(restarted);
     const event = contextEvent('ses_c');
     await restarted.hooks['session.context'](event);
     assert.deepEqual(event.system, [], 'same install, already reported');
+  });
+});
+
+test('deps notice: the toolkit is not reported once the Claude Code plugin is installed', noWin, async () => {
+  const home = scratch('home');
+  await withEnv({ home, path: stubPath() }, async () => {
+    claudeWithToolkit(home);
+    const ctx = fakeCtx({ directory: scratch('proj') });
+    await setup(ctx);
+    const event = contextEvent('ses_a');
+    await ctx.hooks['session.context'](event);
+    assert.match(text(event), /- superpowers — /);
+    assert.doesNotMatch(text(event), /pr-review-toolkit — /);
+    assert.deepEqual(ctx.stored.get('deps').missing, ['superpowers']);
   });
 });

@@ -255,15 +255,15 @@ test('hook: a ship runner child neither reports nor stamps', noWin, () => {
 
 // ---- OpenCode requirements
 
-test('opencode requirements: the CLIs and superpowers; no claude CLI, no pr-review-toolkit', () => {
-  assert.deepEqual(OPENCODE_REQUIREMENTS.map((r) => r.id), ['gh', 'az', 'azure-devops', 'jq', 'superpowers']);
+test('opencode requirements: the CLIs, superpowers and pr-review-toolkit; no claude CLI', () => {
+  assert.deepEqual(OPENCODE_REQUIREMENTS.map((r) => r.id), ['gh', 'az', 'azure-devops', 'jq', 'superpowers', 'pr-review-toolkit']);
 });
 
 test('opencode requirements: superpowers missing, failed to load, or not readable', () => {
   const run = (plugins) => findMissing(probe({ plugins }), OPENCODE_REQUIREMENTS);
   assert.equal(stateOf(run(new Map()), 'superpowers'), 'missing');
   assert.equal(stateOf(run(new Map([['superpowers', false]])), 'superpowers'), 'disabled');
-  assert.deepEqual(run(new Map([['superpowers', true]])), []);
+  assert.deepEqual(run(new Map([['superpowers', true], ['pr-review-toolkit', true]])), []);
   assert.equal(stateOf(run(null), 'superpowers'), 'unchecked');
 });
 
@@ -273,5 +273,7 @@ test('opencode report: its own install, failed-to-load and unchecked wording, an
   assert.match(run(new Map([['superpowers', false]])), /failed to load: see the opencode log/);
   assert.match(run(null), /the loaded plugin list could not be read/);
   assert.match(run(new Map()), /Shown once per item\. Rerun: reset it\.$/);
-  assert.doesNotMatch(run(new Map()), /claude plugin/);
+  const report = run(new Map());
+  assert.doesNotMatch(report.split('\n').find((l) => l.startsWith('- superpowers')), /claude plugin/);
+  assert.match(report, /- pr-review-toolkit — .*Install: claude plugin install pr-review-toolkit@claude-plugins-official/);
 });
