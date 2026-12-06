@@ -14,7 +14,7 @@ The repo is the source of truth. Installed copies come only through the marketpl
 
 ## Commands
 
-- Unit tests: `node --test 'hooks/*.test.mjs' 'skills/*/scripts/*.test.mjs' 'plugins/*/skills/*/scripts/*.test.mjs' 'scripts/*.test.mjs'`. With globs that match nothing, `node --test` passes with 0 tests, so the gate and CI run `ls` on the globs first.
+- Unit tests: `node --test 'hooks/*.test.mjs' 'opencode/*.test.mjs' 'skills/*/scripts/*.test.mjs' 'plugins/*/skills/*/scripts/*.test.mjs' 'scripts/*.test.mjs'`. With globs that match nothing, `node --test` passes with 0 tests, so the gate and CI run `ls` on the globs first.
 - Single test file: `node --test skills/ship-plan/scripts/runner-queue.test.mjs`. Filter by name with `--test-name-pattern='<regex>'`.
 - Skill shape check: `SKILLS_REQUIRE_PRIVATE=1 node scripts/check-skills.mjs [skill file …]`. For the files in its `FILES` table (the four ship skills, ship-queue to verify-and-fix), it pins:
   - required headings, including the `##` operation headings in `hosts/`, `trackers/` and `notifiers/`;
@@ -26,7 +26,7 @@ The repo is the source of truth. Installed copies come only through the marketpl
 - Version bump check: `node scripts/check-version-bump.mjs origin/main`. It also needs a changelog section for each raised version.
 - Release dry run: `node scripts/release-tags.mjs --dry-run` (the tags and notes the release workflow would create).
 - Plugin manifest check: `claude plugin validate .` and `claude plugin validate plugins/symbol-rename`. Its expected warnings: `CLAUDE.md` at the plugin root isn't loaded as context (intended, the file is for working on this repo), no icon, and local `.DS_Store` files (gitignored). Only errors block.
-- There are no dependencies and no `package.json`: the scripts use only Node built-in modules. Glob arguments to `node --test` need Node 21 or newer.
+- There are no dependencies: the scripts use only Node built-in modules. The root `package.json` exists only so OpenCode can install the repo as a plugin (`main` is `opencode/index.js`); it has no `version`, no scripts and no dependencies. Glob arguments to `node --test` need Node 21 or newer.
 - After a merge: run `./scripts/update-plugin.sh`, then `/reload-plugins` in running sessions.
 
 CI (`.github/workflows/ci.yml`, job `test`) runs the unit tests and the shape check on every PR and on every push to `main`. On a PR it also runs the version bump check. Branch protection on `main` requires the `test` check to pass before a merge. The same gates are listed in `.claude/ship-plan.md`, so the repo ships itself with its own `ship-plan` skill (`Host: github`, `Tracker: none`, `Workflow: ci.yml`).
@@ -70,6 +70,8 @@ After the merge: run `./scripts/update-plugin.sh` when a plugin version changed.
 
   So it never touches the real handoff dir, the real repo or the network. Keep new tests isolated the same way.
 - `PreToolUse` on `Agent` runs `hooks/agent-dispatch.mjs`. While a ship run is live, meaning there is a fresh, unfinished `.superpowers/{ship-plan,ship-issue,verify-and-fix,ship-queue}/*/ledger.md` or a live `.superpowers/ship-runner/*/state.json`, it refuses any non-fork Agent dispatch that lacks `model` or `effort`. Every dispatch in the ship skills must pass both, taken from the config's `## Models` rows. It looks only in the session's own checkout (`git rev-parse --show-toplevel` of the hook input's `cwd`, else the `cwd`), never in the repo's other worktrees: a live run in one worktree used to gate unrelated sessions in the others. The cost: a session working on a run in another checkout through `git -C` (ship-plan phase-implement step 2) is not gated.
+
+**OpenCode plugin** (`opencode/index.js`, V2 only; the root `package.json` points `main` at it): the same skills and hooks for OpenCode, with no code copied. It registers every `skills/*/SKILL.md` through `ctx.skill.transform`, prepends `OPENCODE_NOTES` (Claude tool names → OpenCode tools) and fills in `${CLAUDE_SKILL_DIR}`. It ports the three hooks onto shared code: pending handoffs and the dependency report go into the system text of a fresh top-level session's model requests (`pendingHint` in `skills/handoff/scripts/lib.mjs`, `OPENCODE_REQUIREMENTS` in `hooks/deps-check.mjs`; the stamp is `ctx.storage`, not `${CLAUDE_PLUGIN_DATA}`), and `decideSubagent` in `hooks/agent-dispatch.mjs` denies a `subagent` call without `model` while a ship run is live. `opencode/index.test.mjs` runs it against a fake context. Ship runner and `ship-queue` need `claude -p` and do not work there. Keep the plugin free of dependencies, and never put a second file in a `.opencode/plugins/` directory (OpenCode loads each as a plugin).
 
 **Ship runner** (`skills/ship-plan/scripts/runner*.mjs`, opt-in with `Mode: runner` or `--runner`): a Node CLI (`start | answer | status`) that runs each phase as a headless `claude -p` child. The split is `runner.mjs` (CLI), `runner-lib.mjs`, `runner-phases.mjs` (phases, network retries), `runner-queue.mjs` (queue order and deps, spec-all-first) and `runner-child.mjs`. The tests use `fake-claude.mjs` as a stand-in for `claude -p --output-format stream-json`; its behaviour comes from the `FAKE_CLAUDE` env var (`ok:<marker>`, `error`, `crash`, `hang`, …).
 

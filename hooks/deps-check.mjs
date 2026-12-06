@@ -31,6 +31,16 @@ export const REQUIREMENTS = [
     install: plugin('pr-review-toolkit'), enable: 'claude plugin enable pr-review-toolkit@claude-plugins-official' },
 ];
 
+// What OpenCode reports: the CLIs, and superpowers as a loaded plugin. `claude` and the
+// pr-review-toolkit plugin have no OpenCode install, so they are not listed.
+export const OPENCODE_REQUIREMENTS = [
+  ...REQUIREMENTS.filter((r) => r.kind !== 'plugin' && r.id !== 'claude'),
+  { id: 'superpowers', kind: 'plugin', name: 'superpowers', purpose: 'ship-issue and ship-plan (brainstorming, plans, debugging)',
+    install: { any: 'add "superpowers@git+https://github.com/obra/superpowers.git" to `plugins` in ~/.config/opencode/opencode.jsonc' },
+    unchecked: 'the loaded plugin list could not be read',
+    disabledNote: 'Configured but failed to load: see the opencode log.' },
+];
+
 const isFile = (p) => { try { return statSync(p).isFile(); } catch { return false; } };
 
 /** Absolute path of `cmd` on `pathValue`, or null. No subprocess. */
@@ -51,12 +61,12 @@ export function onPath(cmd, pathValue, platform) {
  * Items that are missing, disabled (plugins) or unchecked (a probe that could not run).
  * probe.azDevopsExt() returns true, false, or null when `az` could not answer.
  */
-export function findMissing(probe) {
+export function findMissing(probe, requirements = REQUIREMENTS) {
   const found = [];
   const hasAz = probe.has('az');
   let plugins;
   let pluginsRead = false;
-  for (const req of REQUIREMENTS) {
+  for (const req of requirements) {
     if (req.kind === 'cli') {
       if (!probe.has(req.name)) found.push({ req, state: 'missing' });
     } else if (req.kind === 'az-ext') {
@@ -75,20 +85,20 @@ export function findMissing(probe) {
 }
 
 /** The one message shown to the user and given to Claude. */
-export function formatReport(found, platform, stampFile) {
+export function formatReport(found, platform, stampFile, rerun = `To see it again, delete ${stampFile} and ${missingFile(stampFile)} and start a new session.`) {
   const lines = found.map(({ req, state }) => {
     const head = `- ${req.name} — ${req.purpose}.`;
     if (state === 'unchecked') {
-      const how = req.kind === 'az-ext' ? '`az extension show` did not answer' : 'needs a working `claude plugin list`';
+      const how = req.kind === 'az-ext' ? '`az extension show` did not answer' : req.unchecked ?? 'needs a working `claude plugin list`';
       return `${head} Could not check: ${how}.`;
     }
-    if (state === 'disabled') return `${head} Installed but disabled. Enable: ${req.enable}`;
+    if (state === 'disabled') return `${head} ${req.disabledNote ?? `Installed but disabled. Enable: ${req.enable}`}`;
     return `${head} Install: ${req.install[platform] ?? req.install.any ?? req.install.linux}`;
   });
   return [
     'ai-skills: missing tools or plugins (checked once after install or update):',
     ...lines,
-    `Shown once per item. To see it again, delete ${stampFile} and ${missingFile(stampFile)} and start a new session.`,
+    `Shown once per item. ${rerun}`,
   ].join('\n');
 }
 
@@ -102,7 +112,7 @@ function probeRun(file, args, opts) {
 }
 
 /** true, false, or null when az could not answer (timeout, spawn error, signal). */
-function azDevopsExt(azPath) {
+export function azDevopsExt(azPath) {
   const r = probeRun(azPath, ['extension', 'show', '--name', 'azure-devops'], { stdio: 'ignore' });
   if (r.error || r.signal || r.status === null) return null;
   return r.status === 0;

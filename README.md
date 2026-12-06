@@ -39,6 +39,30 @@ already done; with no arguments it installs `ai-skills` only.
 Skills are then available as `/ai-skills:ship-plan`, `/ai-skills:verify-and-fix`, `/symbol-rename:ts-rename` and so on. Get updates with
 `claude plugin marketplace update tarmopr`.
 
+## OpenCode
+
+OpenCode V2 (2.0.4 or later) loads this repo as one plugin. It registers the `ai-skills` skills (not `symbol-rename`)
+and ports the three Claude Code hooks. Add it to `~/.config/opencode/opencode.jsonc`:
+
+```jsonc
+{ "plugins": ["ai-skills@git+https://github.com/tarmopr/ai-skills.git#main"] }
+```
+
+A branch after `#` is checked on start-up and every 24 hours, and a newer commit is installed and reloaded; without
+it the plugin stays on the commit it first installed. From a clone, `"plugins": ["/path/to/ai-skills"]` loads the
+checkout, which updates on `git pull`. Skills are loaded by id (`@ship-plan`, `@handoff`), not as `/ai-skills:…` commands.
+
+| Claude Code | OpenCode |
+| :- | :- |
+| the skills | the same files; a note at the top of each maps `AskUserQuestion`, `Skill`, `Agent` and the rest to OpenCode's tools |
+| `SessionStart`: pending handoffs | added to the system text of a fresh top-level session |
+| `SessionStart`: missing tools report | the same, once per install or update; checks `gh`, `az`, `jq` and the `superpowers` plugin |
+| `PreToolUse` on `Agent` | refuses a `subagent` call without `model` while a ship run is live; `provider/model#variant` carries the effort |
+
+Not available in OpenCode: `ship-queue` and runner mode (`--runner`), which start `claude -p` children, and the
+`pr-review-toolkit` review agents (`general` takes their place). OpenCode V1 is not supported. Handoffs are shared with
+Claude Code (`~/.claude/handoffs/`).
+
 ## Requirements
 
 Always: `git` and `node`. The ship skills (ship-issue, ship-plan, ship-queue, verify-and-fix) also use:

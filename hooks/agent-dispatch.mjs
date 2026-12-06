@@ -87,9 +87,19 @@ export function decide(toolInput, findLive) {
   return `A ship run is live (${live}): pass both \`model\` and \`effort\` on every Agent dispatch, from the role's row of \`## Models\` in .claude/ship-plan.md (defaults: ${DEFAULTS}). A dispatch that is not part of that run: pass any \`model\` and \`effort\` that fit the task. Missing: ${missing.join(', ')}.`;
 }
 
+// OpenCode's `subagent` tool: `model` is `provider/model` with an optional `#variant`, its closest
+// thing to Claude's `effort`; there is no separate effort field. A follow-up to an existing
+// subagent (`sessionID`) keeps that subagent's model.
+export function decideSubagent(toolInput, findLive) {
+  if (toolInput?.model || toolInput?.sessionID) return null;
+  const live = findLive();
+  if (!live) return null;
+  return `A ship run is live (${live}): pass \`model\` on every subagent dispatch, as \`provider/model\` or \`provider/model#variant\`, matching the role's row of \`## Models\` in .claude/ship-plan.md (defaults: ${DEFAULTS}); the variant is the effort. A dispatch that is not part of that run: pass any \`model\` that fits the task.`;
+}
+
 // The session's own checkout only: a live run in another worktree must not gate this session.
 // Known gap: work on another checkout's run through `git -C` (phase-implement step 2) is not gated.
-function checkoutRoot(cwd) {
+export function checkoutRoot(cwd) {
   const opts = { encoding: 'utf8', timeout: 3000, stdio: ['ignore', 'pipe', 'ignore'] };
   return attempt(() => execFileSync('git', ['-C', cwd, 'rev-parse', '--show-toplevel'], opts).trim() || cwd, cwd);
 }
