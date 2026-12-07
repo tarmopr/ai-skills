@@ -616,6 +616,7 @@ anyone. The user typed `/verify-and-fix --comments --profile thorough`.
 
 ```
 62	18	src/parcels/weight.ts
+6	2	src/parcels/format.ts
 48	0	tests/parcels/weight.test.ts
 ```
 
