@@ -88,6 +88,9 @@ function readSession(run, projectDir, file) {
   while (entries[endIdx].e.type !== 'assistant') endIdx--;
   const window = entries.slice(startIdx, endIdx + 1);
 
+  // A mark takes its request's time (the first entry's), so the request that writes it is in the new phase.
+  const requests = requestsOf(window);
+  const requestAt = new Map(requests.map((r) => [r.id, r.at]));
   const marks = [];
   const skills = [];
   for (const { e } of window) {
@@ -96,7 +99,7 @@ function readSession(run, projectDir, file) {
       const text = topStrings(block.input);
       if (!markDirs.some((re) => re.test(text))) continue;
       const named = [...text.matchAll(PHASE)].map((m) => m[1]);
-      if (named.length) marks.push({ at: e.timestamp, named });
+      if (named.length) marks.push({ at: requestAt.get(e.requestId) ?? e.timestamp, named });
     }
   }
 
@@ -108,7 +111,7 @@ function readSession(run, projectDir, file) {
     id, file,
     from: entries[startIdx].e.timestamp,
     to: entries[endIdx].e.timestamp,
-    requests: requestsOf(window),
+    requests,
     agents: subagents.agents,
     marks, skills,
     wholeFile: { requests: requestsOf(entries), agentRequests: subagents.agentRequests },

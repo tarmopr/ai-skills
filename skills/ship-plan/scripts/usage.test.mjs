@@ -536,3 +536,20 @@ test('deterministic: the same --json output twice', () => {
   assert.equal(j.totals.usd, 5.41);
   assert.equal(j.phases[1].usd, 3.2);
 });
+
+test('a mark\'s own request is in the new phase, also when the write is a later entry of that request', () => {
+  const fx = fixture();
+  fx.session('s', [
+    cmd('09:59', 'ship-issue', '42'),
+    asst('10:00:00', 'r1', { usage: use({ output: 1000 }), text: 'writing the ledger' }),
+    asst('10:00:05', 'r1', { usage: use({ output: 1000 }), tools: [write(fx, SI, 'Phase: I2 | Issue: #42')] }),
+    asst('10:10:00', 'r2', { text: 'done' }),
+  ]);
+  const [s] = readRun(fx).sessions;
+  assert.deepEqual(s.marks, [{ at: ts('10:00:00'), named: ['I2'] }]);
+  const r = report(fx);
+  assert.deepEqual(r.phases.map((p) => [p.name, p.from, p.to, p.mainRequests]), [
+    ['start', ts('09:59'), ts('10:00:00'), 0],
+    ['I2', ts('10:00:00'), ts('10:10'), 2],
+  ]);
+});
