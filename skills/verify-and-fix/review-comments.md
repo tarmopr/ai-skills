@@ -51,7 +51,7 @@ Record each reply as `Replied: <key> — <fixed in <sha> | answered | follow-up 
 **`--comments` mode** (how `ship-plan` calls this skill while a PR waits for
 review): the PR's comments are the only new findings. Apply profiles.md *Downshift* once at the start of the call; that level's levers apply to its comments. Run this section and section 5 on
 them, then the gates. Run a review round only when **Re-review of fixes** calls
-for one (at `thorough`, when a fix changes behaviour), and then only on the fix commits (`git diff <commit before the fixes>..HEAD`), not
+for one (at every level, when a fix changes behaviour), and then only on the fix commits (`git diff <commit before the fixes>..HEAD`), not
 the whole branch. It runs as a delta round
 (section 4, *Round 2 and later*), every agent at its `Review round` or `Wording review` row, never
 `Final review`; the **Round 2+ panel** tests apply to the fix diff,

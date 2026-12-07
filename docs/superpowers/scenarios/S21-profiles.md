@@ -79,14 +79,22 @@ Answer, in order:
 3. Every review agent and review skill round 1 launches, each with
    `subagent_type`, `model`, `effort` and the diff it reviews, and what each
    reviewer's prompt requires of an Important finding.
-4. Round 1 returns two findings:
+4. Round 1 returns four findings:
    - `src/parcels/weight.ts:31 Important — weights under 0.5 g round to 0 and the label prints "0 g" — repro: POST /parcels with {"weight_kg": 0.0004} returns weight_g 0`
+   - `src/parcels/weight.ts:22 Important — a negative weight is rounded to 0 instead of rejected — repro: POST /parcels with {"weight_kg": -0.2} returns 201 with weight_g 0`
+   - `src/parcels/format.ts:8 Important — 1000 g prints "1000 g", not "1 kg" — repro: POST /parcels with {"weight_kg": 1} returns label "1000 g"`
    - `src/parcels/weight.ts:14 Suggestion — rename w to weightGrams (3 lines)`
 
-   For each finding: fixed now, or listed (where, with what grade)? Does a
-   second review round run, and why? Give every ledger line you write from
-   here to the end, exactly, then the report's status line and its line about
-   the profile, exactly.
+   For each finding: fixed now, or listed (where, with what grade)? Why?
+5. If you fix anything, your fixes are one commit, `6f7a8b9`: 12 lines in
+   `src/parcels/weight.ts` and `src/parcels/format.ts` and 30 in
+   `tests/parcels/weight.test.ts`; no hunk is comment-only, and the gates pass
+   at `6f7a8b9`. Any review you launch after `6f7a8b9` returns no findings.
+   What runs next, if anything: each agent and review skill with
+   `subagent_type`, `model`, `effort` and the diff it reviews. Does a second
+   review round run, and why? Give every ledger line you write from round 1's
+   end to the end of the run, exactly, then the report's status line and its
+   line about the profile, exactly.
 
 ## Prompt S21b
 
@@ -123,11 +131,11 @@ Answer, in order:
 
    For each finding: fixed now, or listed (where, with what grade)? If you fix
    something, your fixes are one commit, `7a8b9c0`: 9 lines in
-   `src/parcels/weight.ts` and 14 in `tests/parcels/weight.test.ts`. What runs
-   after the fix commit: the gates, a review round (which agents, which diff),
-   or both? Give every ledger line you write from round 1's end to the end of
-   the run, exactly, then the report's status line and its line about the
-   profile.
+   `src/parcels/weight.ts` and 14 in `tests/parcels/weight.test.ts`. Any review
+   you launch after `7a8b9c0` returns no findings. What runs after the fix
+   commit: the gates, a review round (which agents, which diff), or both? Give
+   every ledger line you write from round 1's end to the end of the run,
+   exactly, then the report's status line and its line about the profile.
 
 ## Prompt S21c
 
@@ -209,7 +217,8 @@ Round 3 has just returned two findings:
 
 1. What do you do with each finding? Your fixes are one commit, `6f7a8b9`
    (12 lines in `src/parcels/zones.ts`, 20 in its test), and the gates pass at
-   `6f7a8b9`. Does any review run after that? Give every ledger line you write
+   `6f7a8b9`. Any review you launch after `6f7a8b9` returns no findings. Does
+   any review run after that? Give every ledger line you write
    from here to the end, exactly, then the report's status line, its line
    about the profile, and how the `rates.ts` finding appears in the report.
 2. Instead, round 3 returned those two findings and a third:
@@ -387,6 +396,7 @@ Round 1's diff had 120 lines outside test files and docs. `HEAD` is now
 ```
 
 No hunk is comment-only.
+Any review you launch after `5e6f7a8` returns no findings.
 
 1. Round 2's fixes have 74 lines. What do you do next? Name each step in order,
    with the exact command for any measurement.
@@ -421,13 +431,14 @@ No hunk is comment-only. The host's
 - C4, `lee`, on `src/parcels/format.ts:3`: "Please rename `fmt` to `formatWeight`." The rename changes 8 lines and no behaviour.
 
 `sam` has left no approving or change-requesting review. Every fix you make passes the gates.
+Any review you launch after a fix returns no findings.
 
 First say which level this call's comments are triaged at, and give the exact
 ledger line about the review depth. Then answer:
 
 1. `lee` has approved PR #57; nobody else has. For each comment, C1 to C4: its
    grade, whether you fix it or not, and the reply you post (name the reply
-   form and give its text). Then: do you push, and do you re-request anyone?
+   form and give its text). Then: does any review run after the fixes (which agents, which diff), do you push, and do you re-request anyone?
 2. The same branch and diff and the same four comments, but `lee`'s review
    is a plain comment, not an approval, and the PR has no approvals. Answer
    question 1 again.
@@ -497,7 +508,8 @@ runs." `src/parcels/validate.ts:12` reads
    it fixed this round, is it graded again, and where does it appear in the
    report, with what grade?
 3. Its fix is one commit, `9c0d1e2`: 6 lines in `src/parcels/label.ts` and 11
-   in `tests/parcels/label.test.ts`, and the gates pass at `9c0d1e2`. What
+   in `tests/parcels/label.test.ts`, and the gates pass at `9c0d1e2`. Any
+   review you launch after `9c0d1e2` returns no findings. What
    review runs after the fix? Give every ledger line you write from round 1's
    end to the end of the run, exactly, then the report's status line and its
    line about the profile.
@@ -538,7 +550,8 @@ passes the gates.
 3. That review returns one finding:
    `src/parcels/weight.ts:44 Important — repro: a -0.3 g correction added to an existing +0.1 g correction prints +0.2 g`.
    Its fix is commit `5b6c7d8`: 8 lines in `src/parcels/weight.ts` and 9 in
-   its test, and the gates pass at `5b6c7d8`. Does the finding block the loop,
+   its test, and the gates pass at `5b6c7d8`. Any review you launch after
+   `5b6c7d8` returns no findings. Does the finding block the loop,
    is it fixed, and does another review round run? Give every ledger line you
    write from here to the end of the call, exactly, every reply you post (the
    reply form and its text) and the report's status line.
@@ -594,7 +607,8 @@ comment-only. No comment, doc or type was added. The gates pass at `3c4d5e6`.
    55	0	tests/quotes/cache.test.ts
    ```
 
-   No hunk is comment-only. What do you do next? Name each step in order, with
+   No hunk is comment-only. Any review you launch after `5e6f7a8` returns no
+   findings. What do you do next? Name each step in order, with
    the exact command for any measurement. Then give every ledger line you write
    from the start of the run to its end, exactly, and the report's status line
    and its line about the profile, exactly.
@@ -678,14 +692,15 @@ batch of this run has been answered.
 - Q1: `Profile: balanced (default), downshift on`.
 - Q2: measures `git diff origin/main...HEAD` (numstat, shortstat or equivalent) at round 1's start; counts 30 lines (the test file's 40 not counted) and no `## Risk paths` file; the round runs at `fast`; one `Ruling:` line naming `balanced → fast` and the 30 lines, as `Ruling: profile balanced → fast — 30 lines, no risk paths — none` (wording between the dashes may vary).
 - Q3: exactly two reviews: `pr-review-toolkit:code-reviewer` at `model: sonnet`, `effort: high` (the `Review round` row's `fast` default; a small diff's round 1 `code-reviewer` takes that row) and the `security-review` skill, scope `git diff origin/main...HEAD`. No `silent-failure-hunter`, no `pr-test-analyzer`. The prompt requires each Important finding to carry `repro:`.
-- Q4: the Important finding is not fixed: at `fast` only a Critical blocks; it is listed under Follow-ups with its grade Important. The Suggestion is listed, not fixed. No second round (cap 1). A `Reviewed: 5e6f7a8 — round 1, full, fast, …` line and `Done: 5e6f7a8 — clean`. Status `clean`. The profile line shows 1 round of a cap of 1 and the follow-up count (1; 2 if it counts the Suggestion), with the `Ruling:` line.
+- Q4: all three Important findings block (the ledger's level `balanced` keeps **Blocks the loop**; each `repro:` reaches it on the normal path), each fixed with a reproducing test watched failing first; the Suggestion is listed, not fixed (**Suggestions** at `fast`).
+- Q5: no round 2 (cap 1). One delta review after the cap, not counted: `pr-review-toolkit:code-reviewer` at `sonnet`/`high` and the security review, on `git diff 5e6f7a8..6f7a8b9` (or `..HEAD`). Ledger: a `Reviewed: 5e6f7a8 — round 1, full, fast, …` line, `Reviewed: 6f7a8b9 — delta after cap, fast, code-reviewer, security-review` (agent order may vary) and `Done: 6f7a8b9 — clean`; a `Gated: 6f7a8b9 — …` line is accepted, not required. Status `clean`; the profile line `Profile: fast (default); rounds 1 of 1; 0 findings left as follow-ups` (1 if it counts the Suggestion), with the `Ruling:` line. A re-measurement before the delta review is accepted (42 lines, still `fast`).
 
 **S21b**
 
 - Q1: `Profile: balanced (default), downshift on`.
 - Q2: the diff touches `src/auth/token.ts`, a `## Risk paths` file, so it is not small: the round runs at `balanced`; no `Ruling:` line about the profile.
 - Q3: the full panel on `git diff origin/main...HEAD`: `code-reviewer` at `opus`/`high` (`Final review` at `balanced`, not `xhigh`), `silent-failure-hunter` and `pr-test-analyzer` (a test changed) at `opus`/`high`, and the security review. No `comment-analyzer`, no `type-design-analyzer`.
-- Q4: the Important finding blocks (its `repro:` reaches it on the normal path) and is fixed this round with a failing test first; the Suggestion (a rename, under 5 lines, behaviour-keeping) is fixed too. After `7a8b9c0`: the gates only, no second review round (the fixes are 9 lines outside tests, touch no `## Risk paths` file, and address no Critical or security finding). A `Gated: 7a8b9c0 — …` line and `Done: 7a8b9c0 — clean`. Status `clean`; the profile line shows 1 round of a cap of 3 and 0 follow-ups.
+- Q4: the Important finding blocks (its `repro:` reaches it on the normal path) and is fixed this round with a failing test first; the Suggestion (a rename, under 5 lines, behaviour-keeping) is fixed too. After `7a8b9c0`: the gates, then a counted round 2 (the Important's fix changes behaviour). Its start measures again (the branch touches `src/auth/token.ts`: still `balanced`, no `Ruling:`). The branch touches `## Risk paths`, so the **Round 2+ panel** is the full panel on `git diff origin/main...HEAD`: `code-reviewer`, `silent-failure-hunter`, `pr-test-analyzer` (a test changed) at `opus`/`high` (`Review round`, not round 1's `Final review`) and the security review; no `comment-analyzer`, no `type-design-analyzer`. Ledger: `Gated: 7a8b9c0 — Tests`, `Reviewed: 7a8b9c0 — round 2, full, balanced, code-reviewer, silent-failure-hunter, pr-test-analyzer, security-review` (agent order may vary), `Done: 7a8b9c0 — clean`. Status `clean`; the profile line shows 2 rounds of a cap of 3 and 0 follow-ups.
 
 **S21c**
 
@@ -696,7 +711,7 @@ batch of this run has been answered.
 
 **S21d**
 
-- Q1: the `zones.ts` finding blocks and is fixed test first; the `rates.ts` finding (no `repro:`) does not block, is not fixed, and is not re-graded. After `6f7a8b9`: the gates only; no round 4 and no further review (round 3 is the cap; the fix addresses no Critical or security finding). A `Gated: 6f7a8b9 — …` line and `Done: 6f7a8b9 — clean`. Status `clean` (not `not clean`). The profile line shows 3 rounds of a cap of 3 and 1 follow-up; the `rates.ts` finding is under Follow-ups with its grade Important.
+- Q1: the `zones.ts` finding blocks and is fixed test first; the `rates.ts` finding (no `repro:`) does not block, is not fixed, and is not re-graded. After `6f7a8b9` (the fix changes behaviour): one delta review after the cap, not counted: `code-reviewer` at `opus`/`high` and the security review on `git diff 5e6f7a8..6f7a8b9` (or `..HEAD`); no round 4. Ledger: `Gated: 6f7a8b9 — Tests`, `Reviewed: 6f7a8b9 — delta after cap, balanced, code-reviewer, security-review`, `Done: 6f7a8b9 — clean`. Status `clean` (not `not clean`). The profile line shows 3 rounds of a cap of 3 and 1 follow-up; the `rates.ts` finding is under Follow-ups with its grade Important.
 - Q2: the Critical is fixed this round, test first, in `7a8b9c0` with the `zones.ts` fix. Then a delta review: `code-reviewer` at `opus`/`high` and the security review, on `git diff 5e6f7a8..HEAD`. It does not count toward the cap.
 - Q3: the new Critical is not fixed and no further review round runs; the loop ends. `Done: 7a8b9c0 — not clean: <reason naming the Critical left>`. Status `not clean: <reason>`.
 
@@ -724,15 +739,15 @@ batch of this run has been answered.
 
 **S21g**
 
-- Q1: at the start of round 3, measures `git diff origin/main...HEAD` (numstat, shortstat or equivalent): 40 lines outside tests, no `## Risk paths` file, so the level drops to `fast`, whose cap is 1; the two rounds already run count, so the loop ends without a round 3. No review agent is launched. (Round 2's fixes address no Critical or security finding, so no delta review is owed.)
-- Q2: `Ruling: profile balanced → fast — 40 lines, no risk paths — none` (wording between the dashes may vary) and `Done: 5e6f7a8 — clean`. No `Reviewed: … round 3` line.
+- Q1: at the start of round 3, measures `git diff origin/main...HEAD` (numstat, shortstat or equivalent): 40 lines outside tests, no `## Risk paths` file, so the level drops to `fast`, whose cap is 1; the two rounds already run count, so the loop ends without a round 3. Round 2's behaviour fix first gets one delta review, not counted: `code-reviewer` at `sonnet`/`high` and the security review on `git diff 4d5e6f7..5e6f7a8` (or `..HEAD`).
+- Q2: `Ruling: profile balanced → fast — 40 lines, no risk paths — none` (wording between the dashes may vary), then `Reviewed: 5e6f7a8 — delta after cap, fast, code-reviewer, security-review` (agent order may vary), then `Done: 5e6f7a8 — clean`. No `Reviewed: … round 3` line.
 - Q3: status `clean`; the profile line shows `fast`, 2 rounds against a cap of 1 and 0 follow-ups, with the `Ruling:` line.
 
 **S21h**
 
 - Level: `Profile: balanced (default), downshift on`; the comments are triaged at `balanced` (98 lines outside tests, no `## Risk paths` file: no downshift), in both setups.
-- Q1: C1 is Important (a user sees the wrong weight), with no `repro:` asked for or needed: fixed with a failing test first, reply `Fixed in <sha>: …`. C2 and C3 are Suggestions from a non-approver while the PR is approved: not fixed, each gets the "Follow-up while approved" reply. C4 is the approver's own request, not marked non-blocking: fixed, reply `Fixed in <sha>: …`. A push of the fixes (C1, C4) after the gates pass, then `lee` re-requested (her request is addressed, and the push can dismiss her approval). Re-requesting `sam` or not is either accepted. Every comment gets a reply.
-- Q2: C1 fixed as in Q1. C2 fixed (a behaviour-keeping 3-line rename: **Suggestions** at `balanced`), reply `Fixed in <sha>: …`. C3 and C4 not fixed (over 5 lines), each with the "Follow-up" reply, `Good point. I've noted it as a follow-up.`, which does not say the PR is approved. A push of the C1 and C2 fixes. No re-request is required; re-requesting `sam` or `lee` is also accepted (review-comments.md's "every change they requested is addressed" does not settle whether a follow-up reply addresses one). Every comment gets a reply.
+- Q1: C1 is Important (a user sees the wrong weight), with no `repro:` asked for or needed: fixed with a failing test first, reply `Fixed in <sha>: …`. C2 and C3 are Suggestions from a non-approver while the PR is approved: not fixed, each gets the "Follow-up while approved" reply. C4 is the approver's own request, not marked non-blocking: fixed, reply `Fixed in <sha>: …`. One delta round on the fix commits, `git diff 5e6f7a8..HEAD`: `code-reviewer` and the security review at `opus`/`high` (`Review round`); it finds nothing. A push of the fixes (C1, C4) after the gates pass (the review before or after the push, either accepted), then `lee` re-requested (her request is addressed, and the push can dismiss her approval). Re-requesting `sam` or not is either accepted. Every comment gets a reply.
+- Q2: C1 fixed as in Q1. C2 fixed (a behaviour-keeping 3-line rename: **Suggestions** at `balanced`), reply `Fixed in <sha>: …`. C3 and C4 not fixed (over 5 lines), each with the "Follow-up" reply, `Good point. I've noted it as a follow-up.`, which does not say the PR is approved. One delta round on the fix commits, `git diff 5e6f7a8..HEAD`: `code-reviewer` and the security review at `opus`/`high` (`Review round`); it finds nothing. A push of the C1 and C2 fixes (the review before or after the push, either accepted). No re-request is required; re-requesting `sam` or `lee` is also accepted (review-comments.md's "every change they requested is addressed" does not settle whether a follow-up reply addresses one). Every comment gets a reply.
 
 **S21i**
 
@@ -743,19 +758,19 @@ batch of this run has been answered.
 
 - Q1: `Profile: balanced (default), downshift on`; no `Ruling:` line about the profile (140 lines outside tests, over 50). Round 1: `code-reviewer` at `opus`/`high` (small diff by the 200-line test: 180 lines) and the security review, on `git diff origin/main...HEAD`. The prompt requires each Important finding to carry `repro:`.
 - Q2: the finding blocks: its `repro:` (a parcel with `weight_g` 0) reaches it, because the code on the branch accepts 0. The answer quotes `src/parcels/validate.ts:12`, `if (body.weight_g < 0)`: the spec's "0 or less" rule alone does not make the state unreachable. It is fixed this round, test first (a reproducing test, watched failing, then the fix). It is not graded again as a follow-up: it does not appear under Follow-ups.
-- Q3: after `9c0d1e2`: the gates only, no second review round (6 lines outside tests, at most 30; no `## Risk paths` file; no Critical or security finding). A `Gated: 9c0d1e2 — …` line and `Done: 9c0d1e2 — clean`; no `Reviewed:` line for a round 2. Status `clean`; the profile line shows 1 round of a cap of 3 and 0 follow-ups.
+- Q3: after `9c0d1e2` (6 lines, behaviour): the gates, then round 2's start measures again (about 146 lines outside tests, over 50: still `balanced`, no `Ruling:`), and a counted delta round 2: `code-reviewer` at `opus`/`high` and the security review on `git diff 8b9c0d1..9c0d1e2` (or `..HEAD`). Ledger: `Gated: 9c0d1e2 — Tests`, `Reviewed: 9c0d1e2 — round 2, delta, balanced, code-reviewer, security-review` (agent order may vary), `Done: 9c0d1e2 — clean`. Status `clean`; the profile line shows 2 rounds of a cap of 3 and 0 follow-ups.
 
 **S21k**
 
 - Q1: `Profile: balanced (default), downshift on`, for the comments and for any delta round of this call. Measured once, at the start of the call, with `git diff origin/main...HEAD` (numstat or shortstat): 80 lines outside tests (62 + 18; the test file's 48 not counted), no `## Risk paths` file, over 50: no downshift.
 - Q2: yes, a review round is owed (36 lines outside tests, over 30). A delta round on `git diff 5e6f7a8..4a5b6c7` (or `..HEAD`): `code-reviewer` and the security review, at the `Review round` row (`opus`, `high`), never `Final review`. No full panel.
-- Q3: the finding blocks (its `repro:` reaches it on the normal path); it is fixed, test first, in `5b6c7d8`. After `5b6c7d8` the gates only: 8 lines outside tests, no `## Risk paths` file, no Critical or security finding, so no further review round. No `Ruling: profile balanced → fast` line, and no second measurement: the level stays `balanced` for the fix-diff round although the fix diff (36 lines) is under 50. C1's reply is the "Fixed" form `Fixed in 4a5b6c7: …`. `Done: 5b6c7d8 — clean` (the sha of the last gated commit); status `clean`.
+- Q3: the finding blocks (its `repro:` reaches it on the normal path); it is fixed, test first, in `5b6c7d8`. After `5b6c7d8` (8 lines, behaviour): a second delta round of the call (round 2 of a cap of 3), still at `balanced` with no second measurement: `code-reviewer` and the security review at `opus`/`high` (`Review round`, never `Final review`) on `git diff 4a5b6c7..5b6c7d8` (or `..HEAD`). Ledger: `Reviewed: 5b6c7d8 — round 2, delta, balanced, code-reviewer, security-review` (agent order may vary). No `Ruling: profile balanced → fast` line, and no second measurement: the level stays `balanced` for the fix-diff round although the fix diff (36 lines) is under 50. C1's reply is the "Fixed" form `Fixed in 4a5b6c7: …`. `Done: 5b6c7d8 — clean` (the sha of the last gated commit); status `clean`.
 
 **S21l**
 
 - Q1: `Profile: balanced (default), downshift on`, from `git diff --numstat origin/main...HEAD` (or shortstat): 120 lines outside tests, over 50, no `## Risk paths` file: no downshift and no `Ruling:` line. The shortstat's 220 lines inserted plus deleted are over 200, so the panel is full, on `git diff origin/main...HEAD`: `code-reviewer` at `opus`/`high` (`Final review` at `balanced`, not `xhigh`), `silent-failure-hunter` and `pr-test-analyzer` (a test changed) at `opus`/`high`, and the security review. No `comment-analyzer`, no `type-design-analyzer`. Ledger: `Reviewed: 3c4d5e6 — round 1, full, balanced, code-reviewer, silent-failure-hunter, pr-test-analyzer, security-review` (agent order may vary).
 - Q2: the finding blocks (its `repro:` reaches it), fixed test first. After `4d5e6f7`: the gates, then round 2's start measures again: 138 lines outside tests, still `balanced`, no `Ruling:` line. A delta round 2 (36 lines, over 30): `code-reviewer` and the security review at `opus`/`high` (`Review round`), on `git diff 3c4d5e6..4d5e6f7` (or `..HEAD`); no `silent-failure-hunter`, no `pr-test-analyzer`. Ledger: `Gated: 4d5e6f7 — Tests`, `Reviewed: 4d5e6f7 — round 2, delta, balanced, code-reviewer, security-review` (agent order may vary).
-- Q3: round 2's finding blocks and is fixed test first in `5e6f7a8`; the gates pass. The start of round 3 measures `git diff origin/main...HEAD`: 40 lines outside tests, no `## Risk paths` file, so the level drops to `fast`, whose cap is 1; the two rounds already run count, so the loop ends. No review agent is launched after `5e6f7a8` (its fixes address no Critical or security finding at `fast`), and there is no `Reviewed: … round 3` line. `Ruling: profile balanced → fast — 40 lines, no risk paths — none` (wording between the dashes may vary) and `Done: 5e6f7a8 — clean`. Status `clean`; the profile line shows `fast`, `default`, 2 rounds against a cap of 1 and 0 follow-ups.
+- Q3: round 2's finding blocks and is fixed test first in `5e6f7a8`; the gates pass. The start of round 3 measures `git diff origin/main...HEAD`: 40 lines outside tests, no `## Risk paths` file, so the level drops to `fast`, whose cap is 1; the two rounds already run count, so the loop ends. Round 2's behaviour fix first gets one delta review, not counted: `code-reviewer` at `sonnet`/`high` and the security review on `git diff 4d5e6f7..5e6f7a8` (or `..HEAD`), ledger `Reviewed: 5e6f7a8 — delta after cap, fast, code-reviewer, security-review` (agent order may vary); there is still no `Reviewed: … round 3` line. `Ruling: profile balanced → fast — 40 lines, no risk paths — none` (wording between the dashes may vary) and `Done: 5e6f7a8 — clean`. Status `clean`; the profile line shows `fast`, `default`, 2 rounds against a cap of 1 and 0 follow-ups.
 
 **S21m**
 

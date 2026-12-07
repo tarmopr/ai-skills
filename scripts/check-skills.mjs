@@ -201,7 +201,11 @@ const PHRASES = {
     // Effort profiles (2026-12-05).
     '[profiles.md](../ship-plan/profiles.md)', '--profile', 'repro:',
     // Base branch only when it names a branch (#40).
-    '+refs/heads/<word>:refs/remotes/origin/<word>', 'free-text instructions', 'run in session mode instead'],
+    '+refs/heads/<word>:refs/remotes/origin/<word>', 'free-text instructions', 'run in session mode instead',
+    // A downshift never lowers what blocks (#67).
+    "keeps the ledger's `Profile:` level", 'delta after cap'],
+  // A downshift never lowers what blocks (#67).
+  'verify-and-fix/review-comments.md': ['at every level, when a fix changes behaviour'],
   'ship-issue/phase-spec.md': ['jira, linear, github or none', 'as file names write it'],
   'ship-issue/SKILL.md': [...SKILL_RUNNER, 'read [worktree.md](worktree.md)', '.claude/ship-plan/ship-issue/',
     'started by ship-queue as its child session', 'printenv SHIP_QUEUE_PARENT',
@@ -221,7 +225,9 @@ const PHRASES = {
   ],
   'ship-plan/profiles.md': ['--profile', 'Downshift lines:', 'repro:', '**Blocks the loop**',
     // Profile follow-ups (#52).
-    'recorded with source', 'measured once, at the start of the call'],
+    'recorded with source', 'measured once, at the start of the call',
+    // A downshift never lowers what blocks (#67).
+    'A downshift never lowers **Blocks the loop**', 'adds or changes behaviour'],
   'ship-plan/templates-issue.md': ['Which tracker does this repo use?', 'No tracker (the PR is the record)', '"GitHub Issues"', 'gh issue list -R <Repo> --state all --limit 1', 'prefixed with `<host>/`'],
   'ship-queue/SKILL.md': ['show order', 'not in this queue', 'waits for <KEY>', 'base branch red',
     'Current: <KEY> started', 'Result: <KEY>', '/ship-queue <parent> <KEY>: <answers>',
