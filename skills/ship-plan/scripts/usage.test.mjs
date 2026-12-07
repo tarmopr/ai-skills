@@ -5,7 +5,10 @@ import assert from 'node:assert/strict';
 import { mkdirSync, mkdtempSync, realpathSync, rmSync, unlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { projectDirs, projectSlug, readClaudeCode } from './usage-claude.mjs';
+import { aggregate, formatTokens, resolveRun, summaryLines } from './usage.mjs';
 
 const scratchDirs = [];
 after(() => { for (const d of scratchDirs) rmSync(d, { recursive: true, force: true }); });
@@ -326,4 +329,210 @@ test('whole file: every request of the file and of every subagent', () => {
   assert.deepEqual(ids(s.wholeFile.requests), ['p0', 'r1', 'r2']);
   assert.deepEqual(ids(s.wholeFile.agentRequests).sort(), ['a1', 'o1']);
   assert.deepEqual(s.agents.map((a) => a.toolUseId), ['toolu_in']);
+});
+
+// --- usage.mjs: run resolution, aggregation, summary lines and CLI ---
+
+const USAGE_JS = join(dirname(fileURLToPath(import.meta.url)), 'usage.mjs');
+const ENV = Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith('GIT_')));
+const cli = (fx, args) => spawnSync(process.execPath, [USAGE_JS, ...args], { cwd: fx.root, env: { ...ENV, HOME: fx.home }, encoding: 'utf8' });
+const SI_DIR = '.superpowers/ship-issue/42';
+const edit = (fx, rel, oldS, newS) => ({ name: 'Edit', input: { file_path: `${fx.root}/${rel}`, old_string: oldS, new_string: newS } });
+const report = (fx, run = fx.run) => aggregate(run, readClaudeCode(run, { home: fx.home }));
+
+test('resolveRun forms: absolute, relative, trailing slash, ledger.md and the ship-plan dir give one run', () => {
+  const fx = fixture();
+  const abs = join(fx.root, SI_DIR);
+  for (const arg of [abs, SI_DIR, `${abs}/`, `${SI_DIR}/`, `${abs}/ledger.md`, `${SI_DIR}/ledger.md`, join(fx.root, '.superpowers/ship-plan/fix-42-x')]) {
+    assert.deepEqual(resolveRun(arg, fx.root), fx.run, arg);
+  }
+});
+
+test('plan-only run: found by the plan path, no ship-issue dir', () => {
+  const fx = fixture();
+  const plan = `${fx.root}/docs/p.md`;
+  const rel = '.superpowers/ship-plan/feature-x/ledger.md';
+  fx.ledger(rel, `Phase: 4 | Plan: ${plan} | Issue: none | PR: | merge: | base run:`);
+  fx.session('s', [cmd('09:00', 'ship-plan', plan), asst('09:01', 'r1', { tools: [edit(fx, rel, 'Phase: 3 |', 'Phase: 4 |')] })]);
+  const run = resolveRun(join(fx.root, '.superpowers/ship-plan/feature-x'), fx.root);
+  assert.equal(run.key, null);
+  assert.equal(run.branchSlug, 'feature-x');
+  assert.equal(run.dirs.shipIssue, null);
+  const read = readClaudeCode(run, { home: fx.home });
+  assert.equal(read.sessions.length, 1);
+  assert.deepEqual(aggregate(run, read).run, {
+    key: null, branchSlug: 'feature-x', plan: 'p.md',
+    ledgerDirs: ['.superpowers/ship-plan/feature-x', '.superpowers/verify-and-fix/feature-x'],
+  });
+});
+
+test('exit 2: a dir without ledger.md, another ledger kind, no argument', () => {
+  const fx = fixture();
+  mkdirSync(join(fx.root, '.superpowers/ship-issue/43'), { recursive: true });
+  fx.ledger('.superpowers/other/x/ledger.md', 'Phase: 1 | Plan: x');
+  const r = cli(fx, [join(fx.root, '.superpowers/ship-issue/43')]);
+  assert.equal(r.status, 2);
+  assert.equal(r.stdout, '');
+  assert.equal(r.stderr, `Usage: not a ship-issue or ship-plan ledger dir: ${join(fx.root, '.superpowers/ship-issue/43')}\n`);
+  for (const args of [['.superpowers/other/x'], [], ['--json']]) {
+    const out = cli(fx, args);
+    assert.equal(out.status, 2, args.join(' '));
+    assert.equal(out.stdout, '');
+    assert.match(out.stderr, /^Usage: [^\n]*\n$/);
+  }
+  assert.equal(cli(fx, []).stderr, 'Usage: node usage.mjs <ledger dir | ledger.md> [--json]\n');
+});
+
+test('no session: exit 0 and the no-session line, also with --json', () => {
+  const fx = fixture();
+  mkdirSync(join(fx.home, '.claude', 'projects', projectSlug(fx.root)), { recursive: true });
+  const dir = join(fx.root, SI_DIR);
+  for (const extra of [[], ['--json']]) {
+    const r = cli(fx, [dir, ...extra]);
+    assert.equal(r.status, 0);
+    assert.equal(r.stderr, '');
+    assert.equal(r.stdout, `Usage: no Claude Code session found for ${dir} (searched 1 project dirs)\n`);
+  }
+});
+
+test('waits: a gap past the transcript cache lifetime, main and subagent; active subtracts main waits', () => {
+  const fx = fixture();
+  const file = fx.session('s', [
+    cmd('10:00', 'ship-issue', '42'),
+    asst('10:00', 'r1', { usage: use({ w1h: 1000 }), tools: [write(fx, SI), { id: 'toolu_w', name: 'Agent', input: {} }] }),
+    asst('10:50', 'r2', { usage: use({ cacheRead: 1000 }), text: 'a' }),
+    asst('12:00', 'r3', { usage: use({ w1h: 300000 }), text: 'b' }),
+  ]);
+  const agentFile = fx.agent('s', 'w', { toolUseId: 'toolu_w' }, [
+    asst('10:01', 'a1', { usage: use({ w5m: 1000 }) }),
+    asst('10:07', 'a2', { usage: use({ w5m: 40000 }) }),
+  ]);
+  const r = report(fx);
+  const pick = ({ file: f, line, from, to, minutes, lifetimeMin, rewriteTokens }) => ({ file: f, line, from, to, minutes, lifetimeMin, rewriteTokens });
+  assert.deepEqual(r.waits.map(pick), [
+    { file: agentFile, line: 2, from: ts('10:01'), to: ts('10:07'), minutes: 6, lifetimeMin: 5, rewriteTokens: 40000 },
+    { file, line: 4, from: ts('10:50'), to: ts('12:00'), minutes: 70, lifetimeMin: 60, rewriteTokens: 300000 },
+  ]);
+  assert.equal(r.totals.wallMin, 120);
+  assert.equal(r.totals.activeMin, r.totals.wallMin - 70);
+  assert.equal(r.sessions[0].cacheLifetimeMin, 60);
+});
+
+test('phases: latest named value, monotonic, carried over; subagents by dispatch time', () => {
+  const fx = fixture();
+  fx.session('s1', [
+    cmd('09:00', 'ship-issue', '42'),
+    asst('09:01', 'r1', { tools: [edit(fx, SP, 'Phase: 1 |', 'Phase: 2 |'), { id: 'toolu_p', name: 'Agent', input: {} }] }),
+    asst('09:10', 'r2', { tools: [edit(fx, SP, 'Phase: 4 |', 'Phase: 4R |')] }),
+    asst('09:20', 'r3', { tools: [write(fx, SP, 'Phase: 4 | loop')] }),
+    asst('09:30', 'r4', { text: 'after the loop back' }),
+  ]);
+  fx.agent('s1', 'p', { toolUseId: 'toolu_p', model: 'haiku' }, [asst('09:02', 'a1', { model: 'claude-haiku-5-5', usage: use({ output: 1000 }) })]);
+  fx.session('s2', [
+    cmd('10:00', 'continue-handoff', ''),
+    asst('10:01', 'r5', { tools: [read(fx, SP)] }),
+    asst('10:02', 'r6', { text: 'done' }),
+  ]);
+  const r = report(fx);
+  assert.deepEqual(r.phases.map((p) => p.name), ['start', '2', '4R']);
+  const [start, two, fourR] = r.phases;
+  assert.deepEqual([start.wallMin, start.mainRequests, start.subagents], [1, 0, 0]);
+  assert.deepEqual([two.from, two.to, two.wallMin, two.mainRequests, two.subagents], [ts('09:01'), ts('09:10'), 9, 1, 1]);
+  assert.deepEqual(Object.keys(two.byModel), ['claude-haiku-5-5', 'claude-sonnet-5-5']);
+  assert.deepEqual([fourR.from, fourR.to, fourR.wallMin, fourR.mainRequests], [ts('09:10'), ts('10:02'), 22, 5]);
+  assert.equal(r.agents[0].phase, '2');
+  assert.deepEqual(Object.keys(r), ['v', 'harness', 'run', 'prices', 'totals', 'sessions', 'phases', 'agents', 'skills', 'waits']);
+});
+
+test('cross-check and unpriced: the whole file priced beside cost-state; an unknown model is null', () => {
+  const fx = fixture();
+  fx.session('s', [
+    prompt('08:00', 'chat'),
+    asst('08:01', 'p0', { usage: use({ output: 1000000 }), text: 'before the run' }),
+    cmd('09:00', 'ship-issue', '42'),
+    asst('09:01', 'r1', { usage: use({ output: 1000000 }), tools: [write(fx, SI)] }),
+    asst('09:02', 'r2', { model: 'claude-mystery-1', usage: use({ output: 1000000 }), text: 'x' }),
+    costState(30),
+  ]);
+  const r = report(fx);
+  const [s] = r.sessions;
+  assert.equal(s.usd, 10);
+  assert.deepEqual(s.crossCheck, { transcriptUsd: 20, costStateUsd: 30 });
+  assert.equal(r.totals.byModel['claude-mystery-1'].usd, null);
+  assert.equal(r.totals.byModel['claude-mystery-1'].output, 1000000);
+  assert.deepEqual(r.totals.unpriced, ['claude-mystery-1']);
+  assert.equal(r.totals.usd, 10);
+  assert.equal(r.totals.requests, 2);
+});
+
+test('formatTokens: k above 999, M above 999999', () => {
+  assert.deepEqual([0, 999, 1000, 3000, 250000, 999999, 1000000, 2300000].map(formatTokens),
+    ['0', '999', '1.0k', '3.0k', '250.0k', '1000.0k', '1.00M', '2.30M']);
+});
+
+// The summary fixture: one session, one haiku subagent. Prices from the spec table:
+// sonnet r1 = 0.002 + 1.0 + 0.1 + 1.0 = 2.102, r2 = r3 = 1.102; haiku a1 = 0.5, a2 = 0.5 + 0.1.
+function summaryFixture(extra = []) {
+  const fx = fixture();
+  const big = { input: 1000, output: 100000, cacheRead: 1000000 };
+  const entries = [
+    cmd('09:59:00', 'ai-skills:ship-issue', '42'),
+    asst('10:00:00', 'r1', { usage: use({ ...big, w1h: 250000 }), tools: [write(fx, SI, 'Phase: I2 | Issue: #42'), { id: 'toolu_a1', name: 'Agent', input: {} }] }),
+    result('10:00:30'),
+    asst('10:10:00', 'r2', { usage: use(big), tools: [edit(fx, SP, 'Phase: 3 |', 'Phase: 4 |')] }),
+    asst('10:20:00', 'r3', { usage: use(big), text: 'report' }),
+    costState(5.52),
+  ];
+  fx.session('s1', [...entries, ...extra]);
+  fx.agent('s1', 'a1', { agentType: 'general-purpose', description: 'Implement', model: 'haiku', effort: 'low', toolUseId: 'toolu_a1' }, [
+    asst('10:01:00', 'a1r1', { model: 'claude-haiku-5-5', usage: use({ output: 1000000 }) }),
+    asst('10:02:00', 'a1r2', { model: 'claude-haiku-5-5', usage: use({ output: 1000000, w5m: 800000 }) }),
+  ]);
+  return fx;
+}
+
+test('summary lines: the five lines as text', () => {
+  const fx = summaryFixture();
+  const r = cli(fx, [join(fx.root, SI_DIR)]);
+  assert.equal(r.status, 0, r.stderr);
+  assert.equal(r.stdout, [
+    'Usage (Claude Code, API prices as a proxy): 21.0 min wall, 21.0 min active; 1 sessions, 3 main requests, 1 subagents; $5.41',
+    'Tokens: output 2.30M, cache read 3.00M, cache write 1h 250.0k / 5m 800.0k, input 3.0k',
+    'Phases: start 1.0 min $0.00; I2 10.0 min $3.20; 4 10.0 min $2.20',
+    'Waits past cache lifetime: none',
+    'Cross-check, whole sessions: transcripts $5.41, cost-state $5.52',
+  ].join('\n') + '\n');
+  const skipped = summaryFixture(['not json']);
+  const first = cli(skipped, [join(skipped.root, SI_DIR)]).stdout.split('\n')[0];
+  assert.ok(first.endsWith('$5.41 (1 lines skipped)'), first);
+});
+
+test('summary lines: waits counted, cost-state none', () => {
+  const fx = fixture();
+  fx.session('s', [
+    cmd('10:00', 'ship-issue', '42'),
+    asst('10:00', 'r1', { usage: use({ w5m: 10 }), tools: [write(fx, SI)] }),
+    asst('10:10', 'r2', { usage: use({ w5m: 1500 }), text: 'a' }),
+    asst('10:20', 'r3', { usage: use({ w5m: 2000 }), text: 'b' }),
+  ]);
+  const lines = summaryLines(report(fx));
+  assert.equal(lines.length, 5);
+  assert.equal(lines[3], 'Waits past cache lifetime: 2 (20.0 min, 3.5k rewritten)');
+  assert.equal(lines[4], 'Cross-check, whole sessions: transcripts $0.01, cost-state none');
+  assert.ok(lines[0].includes('20.0 min wall, 0.0 min active'), lines[0]);
+});
+
+test('deterministic: the same --json output twice', () => {
+  const fx = summaryFixture();
+  const dir = join(fx.root, SI_DIR);
+  const a = cli(fx, [dir, '--json']);
+  const b = cli(fx, [dir, '--json']);
+  assert.equal(a.status, 0, a.stderr);
+  assert.equal(a.stdout, b.stdout);
+  const j = JSON.parse(a.stdout);
+  assert.equal(j.v, 1);
+  assert.equal(j.harness, 'claude-code');
+  assert.equal(j.prices.asOf, '2026-12-07');
+  assert.equal(j.totals.usd, 5.41);
+  assert.equal(j.phases[1].usd, 3.2);
 });

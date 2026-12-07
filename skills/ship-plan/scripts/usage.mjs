@@ -1,0 +1,348 @@
+// The ship-run usage report: resolves a run from its ledger dir, reads its Claude Code sessions
+// (usage-claude.mjs) and prints the JSON (`--json`, v: 1) or five summary lines. Node built-ins
+// only; it reads and never writes a file.
+//
+//   node usage.mjs <ledger dir | ledger.md> [--json]
+//
+// `aggregate` keeps every number unrounded; minutes (one decimal) and dollars (two) are rounded
+// only when printed, by `formatJson` and `summaryLines`.
+
+import { readFileSync, realpathSync, statSync } from 'node:fs';
+import { homedir } from 'node:os';
+import { basename, dirname, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { readClaudeCode } from './usage-claude.mjs';
+
+/** API list prices per million tokens, a proxy for plan usage. Model names match exactly. */
+export const PRICES = {
+  asOf: '2026-12-07',
+  source: 'API list prices, proxy for plan usage',
+  perMTok: {
+    'claude-opus-5-5': { input: 4, output: 20, cacheRead: 0.2, cacheWrite5m: 5, cacheWrite1h: 8 },
+    'claude-sonnet-5-5': { input: 2, output: 10, cacheRead: 0.1, cacheWrite5m: 2.5, cacheWrite1h: 4 },
+    'claude-haiku-5-5': { input: 0.1, output: 0.5, cacheRead: 0.01, cacheWrite5m: 0.125, cacheWrite1h: 0.2 },
+  },
+};
+
+export const PHASE_ORDER = ['start', 'I0', 'I1', 'I2', 'I3', 'I4', 'I5', 'I6', '0', '1', '2', '2b', '3', '4', '4R', '5', '6', '6b', '7', '8', 'done'];
+
+const USAGE = 'Usage: node usage.mjs <ledger dir | ledger.md> [--json]';
+const TOKENS = ['input', 'output', 'cacheRead', 'cacheWrite1h', 'cacheWrite5m'];
+
+// --- Run resolution ---
+
+function ledgerDir(arg, cwd) {
+  const dir = resolve(cwd, arg);
+  return basename(dir) === 'ledger.md' ? dirname(dir) : dir;
+}
+
+/** The run of a ship-issue or ship-plan ledger dir (or its ledger.md), relative to `cwd`.
+ *  @returns {import('./usage-claude.mjs').Run} @throws {Error} with `code` 2 when it is not one. */
+export function resolveRun(arg, cwd) {
+  const dir = ledgerDir(arg, cwd);
+  const m = /^(.+)\/\.superpowers\/(ship-issue|ship-plan)\/([^/]+)$/.exec(dir);
+  if (!m || !isFile(`${dir}/ledger.md`)) {
+    const e = new Error(`Usage: not a ship-issue or ship-plan ledger dir: ${arg}`);
+    e.code = 2;
+    throw e;
+  }
+  const [, root, kind, name] = m;
+  const fields = ledgerFields(readFileSync(`${dir}/ledger.md`, 'utf8').split('\n')[0]);
+  let key;
+  let branchSlug;
+  if (kind === 'ship-issue') {
+    key = name;
+    branchSlug = fields.Branch ? fields.Branch.replaceAll('/', '-') : null;
+  } else {
+    const issue = (fields.Issue ?? '').replace(/^#/, '');
+    key = issue && issue !== 'none' ? issue : null;
+    branchSlug = name;
+  }
+  return {
+    root, key, branchSlug, plan: fields.Plan ?? '',
+    dirs: {
+      shipIssue: key ? `.superpowers/ship-issue/${key}` : null,
+      shipPlan: branchSlug ? `.superpowers/ship-plan/${branchSlug}` : null,
+      verifyAndFix: branchSlug ? `.superpowers/verify-and-fix/${branchSlug}` : null,
+    },
+  };
+}
+
+// A ledger's first line: `|`-separated `Name: value` fields; the first of a name wins.
+function ledgerFields(line) {
+  const fields = {};
+  for (const part of line.split('|')) {
+    const at = part.indexOf(':');
+    if (at < 0) continue;
+    const name = part.slice(0, at).trim();
+    if (!(name in fields)) fields[name] = part.slice(at + 1).trim();
+  }
+  return fields;
+}
+
+// --- Aggregation ---
+
+/** The report (JSON v: 1, keys in the spec's order), numbers unrounded. */
+export function aggregate(run, read) {
+  const sessions = read.sessions;
+  const timelines = phaseTimelines(sessions);
+  const phases = new Map();
+  const phase = (name) => {
+    if (!phases.has(name)) phases.set(name, { segments: [], mainRequests: 0, subagents: 0, requests: [] });
+    return phases.get(name);
+  };
+  const waits = [];
+  const mainWaits = [];
+  const sessionRows = [];
+  const agentRows = [];
+  const skills = [];
+  const all = [];
+
+  sessions.forEach((s, i) => {
+    const { phaseAt, segments } = timelines[i];
+    for (const seg of segments) phase(seg.phase).segments.push(seg);
+    for (const r of s.requests) {
+      const p = phase(phaseAt(r.at));
+      p.mainRequests++;
+      p.requests.push(r);
+    }
+    const main = waitsOf(s.file, s.requests);
+    waits.push(...main.waits);
+    mainWaits.push(...main.waits);
+    all.push(...s.requests);
+
+    for (const a of s.agents) {
+      const name = phaseAt(a.dispatchedAt);
+      const p = phase(name);
+      p.subagents++;
+      p.requests.push(...a.requests);
+      waits.push(...waitsOf(a.file, a.requests).waits);
+      all.push(...a.requests);
+      const byModel = modelTotals(a.requests);
+      agentRows.push({
+        session: s.id, file: a.file, agentType: a.agentType, description: a.description, model: a.model, effort: a.effort,
+        phase: name, dispatchedAt: a.dispatchedAt, steps: a.requests.length, wallMin: spanMin(a.requests),
+        byModel, usd: usdOf(byModel),
+      });
+    }
+    for (const k of s.skills) skills.push({ at: k.at, skill: k.skill, phase: phaseAt(k.at) });
+
+    const byModel = modelTotals(s.requests);
+    const size = (r) => r.input + r.cacheRead + r.cacheWrite1h + r.cacheWrite5m;
+    const n = s.requests.length;
+    sessionRows.push({
+      id: s.id, file: s.file, from: s.from, to: s.to, wallMin: minutes(s.from, s.to), requests: n,
+      cacheLifetimeMin: main.lifetimeMin,
+      context: n
+        ? { start: size(s.requests[0]), end: size(s.requests[n - 1]), mean: Math.round(s.requests.reduce((t, r) => t + size(r), 0) / n) }
+        : { start: 0, end: 0, mean: 0 },
+      byModel, usd: usdOf(byModel),
+      crossCheck: { transcriptUsd: usdOf(modelTotals([...s.wholeFile.requests, ...s.wholeFile.agentRequests])), costStateUsd: s.costStateUsd },
+      skippedLines: s.skippedLines,
+    });
+  });
+
+  const phaseRows = [];
+  for (const name of PHASE_ORDER) {
+    const p = phases.get(name);
+    if (!p) continue;
+    const wallMin = p.segments.reduce((t, seg) => t + minutes(seg.from, seg.to), 0);
+    if (wallMin <= 0 && !p.mainRequests && !p.subagents) continue;
+    const byModel = modelTotals(p.requests);
+    phaseRows.push({
+      name, from: p.segments[0]?.from ?? null, to: p.segments.at(-1)?.to ?? null, wallMin,
+      mainRequests: p.mainRequests, subagents: p.subagents, byModel, usd: usdOf(byModel),
+    });
+  }
+
+  waits.sort((a, b) => ms(a.from) - ms(b.from) || cmp(a.file, b.file) || a.line - b.line);
+  const wallMin = unionMin(sessions.map((s) => [ms(s.from), ms(s.to)]));
+  const byModel = modelTotals(all);
+  return {
+    v: 1,
+    harness: 'claude-code',
+    run: { key: run.key, branchSlug: run.branchSlug, plan: run.plan ? basename(run.plan) : '', ledgerDirs: [run.dirs.shipIssue, run.dirs.shipPlan, run.dirs.verifyAndFix].filter(Boolean) },
+    prices: PRICES,
+    totals: {
+      wallMin, activeMin: wallMin - mainWaits.reduce((t, w) => t + w.minutes, 0),
+      sessions: sessions.length, subagents: agentRows.length, requests: all.length,
+      byModel, usd: usdOf(byModel), unpriced: Object.keys(byModel).filter((m) => byModel[m].usd === null),
+    },
+    sessions: sessionRows,
+    phases: phaseRows,
+    agents: agentRows,
+    skills,
+    waits,
+  };
+}
+
+// Phases per session window: the phase carried in, then each mark that names a later phase. A mark
+// takes effect at its own timestamp; segments run from the window start to the window end.
+function phaseTimelines(sessions) {
+  const rank = (p) => PHASE_ORDER.indexOf(p);
+  let current = 'start';
+  return sessions.map((s) => {
+    const entered = current;
+    const changes = [];
+    for (const mark of s.marks) {
+      const latest = mark.named.reduce((a, b) => (rank(b) > rank(a) ? b : a));
+      if (rank(latest) > rank(current)) {
+        current = latest;
+        changes.push({ at: mark.at, phase: current });
+      }
+    }
+    const segments = [];
+    let from = s.from;
+    let name = entered;
+    for (const c of changes) {
+      segments.push({ phase: name, from, to: c.at });
+      ({ at: from, phase: name } = c);
+    }
+    segments.push({ phase: name, from, to: s.to });
+    const phaseAt = (at) => {
+      let p = entered;
+      for (const c of changes) if (ms(c.at) <= ms(at)) p = c.phase;
+      return p;
+    };
+    return { phaseAt, segments };
+  });
+}
+
+// Gaps between consecutive requests longer than the transcript's cache lifetime: 60 min when it
+// wrote any 1h cache, else 5. Each records the next request's cache write.
+function waitsOf(file, requests) {
+  const lifetimeMin = requests.some((r) => r.cacheWrite1h > 0) ? 60 : 5;
+  const waits = [];
+  for (let i = 1; i < requests.length; i++) {
+    const [prev, next] = [requests[i - 1], requests[i]];
+    const gap = minutes(prev.at, next.at);
+    if (gap > lifetimeMin) {
+      waits.push({ file, line: next.line, from: prev.at, to: next.at, minutes: gap, lifetimeMin, rewriteTokens: next.cacheWrite1h + next.cacheWrite5m });
+    }
+  }
+  return { lifetimeMin, waits };
+}
+
+// Token counts and dollars by model, models in name order; a model not in PRICES gets usd null.
+function modelTotals(requests) {
+  const totals = {};
+  for (const r of requests) {
+    const t = (totals[r.model] ??= { requests: 0, input: 0, output: 0, cacheRead: 0, cacheWrite1h: 0, cacheWrite5m: 0, usd: 0 });
+    t.requests++;
+    for (const k of TOKENS) t[k] += r[k];
+  }
+  const out = {};
+  for (const model of Object.keys(totals).sort()) {
+    const t = totals[model];
+    const price = Object.hasOwn(PRICES.perMTok, model) ? PRICES.perMTok[model] : null;
+    out[model] = { ...t, usd: price ? TOKENS.reduce((sum, k) => sum + t[k] * price[k], 0) / 1e6 : null };
+  }
+  return out;
+}
+
+const usdOf = (byModel) => Object.values(byModel).reduce((t, m) => t + (m.usd ?? 0), 0);
+const sumTokens = (byModel, k) => Object.values(byModel).reduce((t, m) => t + m[k], 0);
+
+function unionMin(intervals) {
+  let total = 0;
+  let end = -Infinity;
+  for (const [from, to] of [...intervals].sort((a, b) => a[0] - b[0])) {
+    if (to > end) total += to - Math.max(from, end);
+    end = Math.max(end, to);
+  }
+  return total / 60000;
+}
+
+const spanMin = (requests) => (requests.length ? minutes(requests[0].at, requests.at(-1).at) : 0);
+
+// --- Output ---
+
+const ONE_DECIMAL = new Set(['wallMin', 'activeMin', 'minutes']);
+const TWO_DECIMALS = new Set(['usd', 'transcriptUsd', 'costStateUsd']);
+
+/** The report as printed: minutes to one decimal, dollars to two. */
+export function formatJson(report) {
+  return `${JSON.stringify(report, (key, value) => {
+    if (typeof value !== 'number') return value;
+    if (ONE_DECIMAL.has(key)) return round(value, 1);
+    if (TWO_DECIMALS.has(key)) return round(value, 2);
+    return value;
+  }, 2)}\n`;
+}
+
+/** The five summary lines of a report. */
+export function summaryLines(report) {
+  const { totals, sessions, phases, waits } = report;
+  const sum = (items, f) => items.reduce((t, x) => t + f(x), 0);
+  const skipped = sum(sessions, (s) => s.skippedLines);
+  const tok = (k) => formatTokens(sumTokens(totals.byModel, k));
+  const costStates = sessions.filter((s) => s.crossCheck.costStateUsd !== null);
+  return [
+    `Usage (Claude Code, API prices as a proxy): ${min(totals.wallMin)} min wall, ${min(totals.activeMin)} min active; `
+      + `${totals.sessions} sessions, ${sum(sessions, (s) => s.requests)} main requests, ${totals.subagents} subagents; $${usd(totals.usd)}`
+      + (skipped ? ` (${skipped} lines skipped)` : ''),
+    `Tokens: output ${tok('output')}, cache read ${tok('cacheRead')}, cache write 1h ${tok('cacheWrite1h')} / 5m ${tok('cacheWrite5m')}, input ${tok('input')}`,
+    `Phases: ${phases.map((p) => `${p.name} ${min(p.wallMin)} min $${usd(p.usd)}`).join('; ') || 'none'}`,
+    `Waits past cache lifetime: ${waits.length
+      ? `${waits.length} (${min(sum(waits, (w) => w.minutes))} min, ${formatTokens(sum(waits, (w) => w.rewriteTokens))} rewritten)`
+      : 'none'}`,
+    `Cross-check, whole sessions: transcripts $${usd(sum(sessions, (s) => s.crossCheck.transcriptUsd))}, `
+      + (costStates.length ? `cost-state $${usd(sum(costStates, (s) => s.crossCheck.costStateUsd))}` : 'cost-state none'),
+  ];
+}
+
+/** Token counts: above 999,999 as `x.xxM`, above 999 as `x.xk`. */
+export function formatTokens(n) {
+  if (n > 999999) return `${(n / 1e6).toFixed(2)}M`;
+  if (n > 999) return `${(n / 1e3).toFixed(1)}k`;
+  return String(n);
+}
+
+/** @returns {{ code: number, out: string, err: string }} */
+export function main(argv, { cwd, home }) {
+  const json = argv.includes('--json');
+  const args = argv.filter((a) => a !== '--json');
+  if (args.length !== 1) return { code: 2, out: '', err: `${USAGE}\n` };
+  let run;
+  try {
+    run = resolveRun(args[0], cwd);
+  } catch (e) {
+    if (e.code === 2) return { code: 2, out: '', err: `${e.message}\n` };
+    throw e;
+  }
+  const read = readClaudeCode(run, { home });
+  if (!read.sessions.length) {
+    return { code: 0, out: `Usage: no Claude Code session found for ${ledgerDir(args[0], cwd)} (searched ${read.projectDirs.length} project dirs)\n`, err: '' };
+  }
+  const report = aggregate(run, read);
+  return { code: 0, out: json ? formatJson(report) : `${summaryLines(report).join('\n')}\n`, err: '' };
+}
+
+// --- Helpers ---
+
+function isFile(path) {
+  try {
+    return statSync(path).isFile();
+  } catch {
+    return false;
+  }
+}
+
+const ms = (iso) => Date.parse(iso);
+const minutes = (from, to) => Math.max(0, ms(to) - ms(from)) / 60000;
+const round = (n, digits) => Math.round(n * 10 ** digits) / 10 ** digits;
+const min = (n) => round(n, 1).toFixed(1);
+const usd = (n) => round(n, 2).toFixed(2);
+const cmp = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
+
+if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) {
+  try {
+    const { code, out, err } = main(process.argv.slice(2), { cwd: process.cwd(), home: homedir() });
+    process.stdout.write(out);
+    process.stderr.write(err);
+    process.exitCode = code;
+  } catch (e) {
+    process.stderr.write(`usage.mjs: ${e.message}\n`);
+    process.exitCode = 1;
+  }
+}
