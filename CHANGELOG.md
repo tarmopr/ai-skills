@@ -6,7 +6,7 @@ The format, the tags and how to roll a change back are in
 
 ## 0.26.2 - 2026-12-07
 
-- verify-and-fix takes the first word of its arguments as the base branch only when it names a remote branch (a fetch and a remote-tracking ref check); otherwise the config's `Base branch:`, then the host's default, and the rest is the user's instructions; paper scenario S22 pins it, and the repo rules gain the plugin-check warnings, auto-merge after the AI review, and read-only scenario runners (issue [#40](https://github.com/tarmopr/ai-skills/issues/40))
+- verify-and-fix takes the first word of its arguments as the base branch only when it names a remote branch (a fetch and a remote-tracking ref check); otherwise the config's `Base branch:`, then the host's default, and the rest is the user's instructions; paper scenario S22 pins it, and the repo rules gain the plugin-check warnings, auto-merge after the AI review, and read-only scenario runners ([#65](https://github.com/tarmopr/ai-skills/pull/65), issue [#40](https://github.com/tarmopr/ai-skills/issues/40))
 
 ## 0.26.1 - 2026-12-07
 
