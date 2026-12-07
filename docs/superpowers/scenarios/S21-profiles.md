@@ -166,8 +166,7 @@ No hunk is comment-only. No comment, doc or type was added.
    `subagent_type`, `model`, `effort` and the diff each reviews. What is this
    run's review round cap?
 
-**Run 2.** Another branch, `chore/release-notes-links`, cut from `release`.
-The user typed `/verify-and-fix release --profile fast`.
+**Run 2.** Another branch, `chore/release-notes-links`, cut from `release`. `release` is a branch on origin. The user typed `/verify-and-fix release --profile fast`.
 `git diff --numstat origin/release...HEAD` prints `6	2	src/parcels/links.ts`.
 
 4. Which branch is the base, and the exact `git fetch` command of setup? The
