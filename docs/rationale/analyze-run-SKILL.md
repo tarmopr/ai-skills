@@ -4,7 +4,7 @@ Reasons behind skills/analyze-run. Read when changing a rule, not when running t
 
 ## Why read-only, and why no filing
 
-The skill reads a finished run's transcripts and ledgers and writes nothing: no file, no comment, no issue (R13). Its output is text in the session. Section 4 ends with a draft issue body and says the user files it, because a filing would need a tracker write the skill has no grant for, and because the draft has to be read for private names before it goes anywhere.
+The skill reads a finished run's transcripts and ledgers and writes nothing: no file, no comment, no issue (issue #59). Its output is text in the session. Section 4 ends with a draft issue body and says the user files it, because a filing would need a tracker write the skill has no grant for, and because the draft has to be read for private names before it goes anywhere.
 
 ## Why the draft names nothing from the analyzed repo
 
@@ -12,7 +12,7 @@ This skills repo is public, and the analyzed run is usually a private repo's. A 
 
 ## Why every number comes from the script
 
-The issue asked for a figure that two analyses of one run reproduce. A number a model counts or adds by hand drifts between runs (R11). The reader prints each total, phase, agent, wait and cross-check, so the skill quotes them and computes none. The reader runs once and its output is reused: a second run would cost the same and could only differ if the transcripts grew.
+The issue asked for a figure that two analyses of one run reproduce. A number a model counts or adds by hand drifts between runs (issue #59). The reader prints each total, phase, agent, wait and cross-check, so the skill quotes them and computes none. The reader runs once and its output is reused: a second run would cost the same and could only differ if the transcripts grew.
 
 ## Why samples are read by line
 
@@ -20,16 +20,16 @@ A transcript of a long run holds hundreds of thousands of tokens, and the analys
 
 ## Why agents are mapped to rows by description
 
-No transcript or meta field names the `## Models` row an agent was dispatched under (R10). The dispatch's `description` is the only text that points to the role, so the skill maps it by that and reports "no row" where nothing matches: a guessed row would put a wrong model into a cost finding. Scenario S23 grades this case.
+No transcript or meta field names the `## Models` row an agent was dispatched under (issue #59). The dispatch's `description` is the only text that points to the role, so the skill maps it by that and reports "no row" where nothing matches: a guessed row would put a wrong model into a cost finding. Scenario S23 grades this case.
 
 ## Why prices are a dated proxy
 
-The plan is billed in usage, not dollars, so dollars are API list prices used as a stand-in for relative size (R11, R12). The prices are flat, with no long-context tier, and reproduce the cost-state figure of the earlier run to the cent where the tokens agree. The JSON carries `prices.asOf` and `prices.source`, and the report names them, so a reader sees the dollars are a proxy and how old the table is. Issue #58, "Direction agreed", set this: name the prices and cross-check them, so a drift in the dedup or the table shows.
+The plan is billed in usage, not dollars, so dollars are API list prices used as a stand-in for relative size (issue #59). The prices are flat, with no long-context tier, and reproduce the cost-state figure of the earlier run to the cent where the tokens agree. The JSON carries `prices.asOf` and `prices.source`, and the report names them, so a reader sees the dollars are a proxy and how old the table is. Issue #58, "Direction agreed", set this: name the prices and cross-check them, so a drift in the dedup or the table shows.
 
 ## Why the targets are copied without the issue number
 
-The profile targets (`thorough` 100%, `balanced` 50-60%, `fast` 30-40% of plan usage against `thorough`) come from issue #58. The shape check refuses an issue number in skill text, so the skill holds the table and this file names the source (R16). A change to the targets starts in that issue's successor and edits the table here and there.
+The profile targets (`thorough` 100%, `balanced` 50-60%, `fast` 30-40% of plan usage against `thorough`) come from issue #58. The shape check refuses an issue number in skill text, so the skill holds the table and this file names the source. A change to the targets starts in that issue's successor and edits the table here and there.
 
 ## Why the reader is pre-approved and the issue lookup is not
 
-The skill's `allowed-tools` holds only `Bash(node ${CLAUDE_SKILL_DIR}/../ship-plan/scripts/usage.mjs *)`: the user granted it on 2026-12-08 (R28). The reader writes no file and reaches no network, so a standing grant is cheap. The open-issue lookup reads a public repo's issues through the GitHub Issues tracker's *Find an issue*, and a person starts this skill in an interactive session, so a prompt gets answered; no standing grant is needed (R23). The `gh` command stays in the tracker file, out of the skill body, as the shape check requires.
+The skill's `allowed-tools` holds only `Bash(node ${CLAUDE_SKILL_DIR}/../ship-plan/scripts/usage.mjs *)`: the user granted it on 2026-12-08 (issue #59). The reader writes no file and reaches no network, so a standing grant is cheap. The open-issue lookup reads a public repo's issues through the GitHub Issues tracker's *Find an issue*, and a person starts this skill in an interactive session, so a prompt gets answered; no standing grant is needed. The `gh` command stays in the tracker file, out of the skill body, as the shape check requires.

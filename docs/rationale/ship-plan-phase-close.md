@@ -10,9 +10,9 @@ Why the logs are grepped for the follow-up's subject too: a run once filed a dup
 
 Why item 7 prints a script's lines and does not sum anything by hand: the figures drifted between the two hand-made analyses (#52 and #40), and issue #59 asks the close-out for "a few lines". The reader (`usage.mjs`) is deterministic, so the same run gives the same lines every time, and the model only copies them.
 
-Why the item says "so far": the reader runs inside the run, so the close-out's own turns and anything after it are missing (R21). A later `analyze-run` over the finished transcripts is the number of record; the close-out lines are an early estimate, and the heading says so.
+Why the item says "so far": the reader runs inside the run, so the close-out's own turns and anything after it are missing (issue #59). A later `analyze-run` over the finished transcripts is the number of record; the close-out lines are an early estimate, and the heading says so.
 
-Why the command is pre-approved in `allowed-tools`: an unattended or runner close-out must not stop on a permission prompt for a read-only report line (R25). The user authorized exactly this line on 2026-12-08, an edit that ship-plan's "does not authorize" list otherwise forbids; no other `allowed-tools` line changed. A failed or refused command is one line in the report, because the usage lines are a convenience and never block a close-out.
+Why the command is pre-approved in `allowed-tools`: an unattended or runner close-out must not stop on a permission prompt for a read-only report line (issue #59). The user authorized exactly this line on 2026-12-08, an edit that ship-plan's "does not authorize" list otherwise forbids; no other `allowed-tools` line changed. A failed or refused command is one line in the report, because the usage lines are a convenience and never block a close-out.
 
 ## 8. Lessons
 
