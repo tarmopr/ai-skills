@@ -301,7 +301,7 @@ product PR. **When run on its own, read [lessons.md](lessons.md).**
 end of the arguments (`--profile` then its level); none, nor the level, is ever the base branch.
 
 - **`--session`, or a runner child:** session mode, whatever `Mode:` says (ship-plan passes `--session`: this loop then runs inside ship-plan's run).
-- **Otherwise, with `## Runner` `Mode: runner` or `--runner`:** the ship runner runs the phases and this session only watches and relays. **When the runner runs the phases, read [../ship-plan/runner-session.md](../ship-plan/runner-session.md).** Follow it with `start verify <the checked-out branch>`; when this skill got arguments (every one but `--runner` and `--session`: its base branch or free-text instructions, `--comments`, `--profile <level>`), add `-- <those arguments>`, each single-quoted: the runner passes them to its verify-and-fix child.
+- **Otherwise, with `## Runner` `Mode: runner` or `--runner`:** the ship runner runs the phases and this session only watches and relays. **When the runner runs the phases, read [../ship-plan/runner-session.md](../ship-plan/runner-session.md).** Follow it with `start verify <the checked-out branch>`; when this skill got arguments (every one but `--runner` and `--session`: its base branch or free-text instructions, `--comments`, `--profile <level>`), add `-- <those arguments>`, each single-quoted: the runner passes them to its verify-and-fix child. Free-text instructions that hold a `'`, a `"` or a control character are never forwarded (the runner refuses a `"` and a `'` ends the quoting): run in session mode instead, the text unchanged.
 
 ## Red flags
 

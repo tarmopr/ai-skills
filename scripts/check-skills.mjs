@@ -201,7 +201,7 @@ const PHRASES = {
     // Effort profiles (2026-12-05).
     '[profiles.md](../ship-plan/profiles.md)', '--profile', 'repro:',
     // Base branch only when it names a branch (#40).
-    '+refs/heads/<word>:refs/remotes/origin/<word>', 'free-text instructions'],
+    '+refs/heads/<word>:refs/remotes/origin/<word>', 'free-text instructions', 'run in session mode instead'],
   'ship-issue/phase-spec.md': ['jira, linear, github or none', 'as file names write it'],
   'ship-issue/SKILL.md': [...SKILL_RUNNER, 'read [worktree.md](worktree.md)', '.claude/ship-plan/ship-issue/',
     'started by ship-queue as its child session', 'printenv SHIP_QUEUE_PARENT',
