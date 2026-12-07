@@ -30,7 +30,12 @@ zero) and no file matching `## Risk paths`. A small diff runs **one level
 lower**: `thorough` becomes `balanced`, `balanced` becomes `fast`, `fast` stays
 `fast`.
 
-- **`verify-and-fix`, each review round:** measured at the start of every round on `git diff origin/<base>...HEAD`. Measured again each round, so a diff that grows past the threshold goes back up. A round's cap and levers are those of the level in force when it starts. Rounds already run count toward the new level's cap: a run that used 3 rounds and downshifts to `fast` ends.
+A downshift never lowers **Blocks the loop**: it keeps the value of the
+level the ledger's `Profile:` line names (the flag, config or default
+level), `## Profile` rows applied. Every other lever takes the lower
+level's value.
+
+- **`verify-and-fix`, each review round:** measured at the start of every round on `git diff origin/<base>...HEAD`. Measured again each round, so a diff that grows past the threshold goes back up. A round's cap and levers are those of the level in force when it starts. Rounds already run count toward the new level's cap: a run that used 3 rounds and downshifts to `fast` ends. A delta review its last round's fixes are owed by the **Re-review of fixes** of the level that round ran at still runs first, once, at the new level's models, and does not count against the cap (*Round cap*).
 - **Implement, per task:** after the implementer reports and before its **Task review** is dispatched, on `git diff <BASE>..HEAD` (`<BASE>` the commit recorded before the dispatch). A task tagged `Tier: complex` never downshifts. A re-dispatched or escalated task is measured again on its new diff. Implementers are never given the profile: the session resolves it and picks the reviewers.
 - **Implement, Simplify pass:** measured once, on `git diff origin/<base>...HEAD`.
 - **`verify-and-fix --comments`:** measured once, at the start of the call, on `git diff origin/<base>...HEAD`. That level's levers apply to every comment of the call and to the fix-diff round it may run; it is not measured again, and the call's round count starts at 1.
@@ -47,7 +52,7 @@ the task or `simplify` when it is one:
 | **Review round cap** | 1 | 3 | 5 |
 | **Round 1 panel** | `code-reviewer`, the security review, the `## Reviewers by path` agents | as `thorough` | a small diff (`git diff --shortstat origin/<base>...HEAD` at most 200 lines inserted plus deleted, no `## Risk paths` file): `code-reviewer`, the `## Reviewers by path` agents and the security review; else the full panel |
 | **Round 2+ panel** | none: see **Re-review of fixes** | `code-reviewer` and the security review on the delta; the full panel on the whole diff only when the branch touches `## Risk paths` | `code-reviewer`, the security review and the agent whose finding each fix addressed, on the delta; the full panel on the whole diff when the delta has over 200 lines outside test files and docs (a comment-only hunk counts zero) or the branch touches `## Risk paths` |
-| **Re-review of fixes** | a delta review (`code-reviewer` and the security review, once) only when a fix addresses a Critical or security finding; else the gates only | a delta review only when the round's fixes have over 30 lines outside test files and docs, touch `## Risk paths`, or address a Critical or security finding; else the gates only | every fix gets the gates and a fresh review round, except a round whose only fixes are behaviour-keeping suggestions: the gates only |
+| **Re-review of fixes** | a delta review (`code-reviewer` and the security review, once) when a fix adds or changes behaviour or addresses a Critical or security finding; else the gates only (a behaviour-keeping fix: a rename, a comment, dead code) | a delta review only when a fix adds or changes behaviour, or the round's fixes have over 30 lines outside test files and docs, touch `## Risk paths`, or address a Critical or security finding; else the gates only | every fix gets the gates and a fresh review round, except a round whose only fixes are behaviour-keeping suggestions: the gates only |
 | **Suggestions** | listed in the report, never fixed | fixed only when behaviour-keeping and at most 5 lines (a rename, a comment, dead code); else listed | fixed when behaviour-keeping and in scope; else listed |
 | **Task review** (implement, per task) | none; `verify-and-fix` is the review | one reviewer per task, spec compliance and quality in one dispatch | a spec reviewer and a quality reviewer per task |
 | **Simplify pass** (implement) | skipped | runs | runs |
@@ -66,9 +71,9 @@ the task or `simplify` when it is one:
 **Review round cap** counts review rounds (`verify-and-fix` section 4).
 
 **At `fast` and `balanced`:** the cap round's blocking findings are fixed as
-usual, test first, the gates rerun, and the loop ends. The delta review a
-Critical or security fix needs still runs, and does not count against the cap;
-any other fix there is checked by the gates alone. Then:
+usual, test first, the gates rerun, and the loop ends. The delta review
+**Re-review of fixes** calls for still runs, once, and does not count against
+the cap; a fix it calls none for is checked by the gates alone. Then:
 
 - **A Critical finding left** (not fixed, or raised by that delta review): `not clean: <reason>`.
 - **Otherwise:** the remaining findings go in the report under Follow-ups with their grades, and the status is `clean`. The report's profile line names their count.

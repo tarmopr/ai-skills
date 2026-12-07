@@ -38,6 +38,7 @@ Incidents and reasons moved out of skills/verify-and-fix/SKILL.md to keep it sho
 - The `Reviewed:` line records the level, so a run can be judged afterwards against one at another level.
 - A delta review always keeps `code-reviewer` and the security review, whatever `## Profile` sets: a review without them can let a fix that leaks data merge.
 - A fix of a Critical or security finding always gets a delta review: a bad fix of one must not merge unreviewed. The one after the cap round does not count against the cap, or a cap of 1 could never review its fix.
+- **Blocks the loop** keeps the ledger's level through a downshift: the downshift exists to save review effort, not to defer findings the starting level blocks on. A fix that adds or changes behaviour gets the same one delta review, also in `--comments` mode.
 - `repro:` whenever **Blocks the loop** takes its `fast` or `balanced` value (not by level: a `## Profile` row can set it under another level, and without `repro:` no Important could block): a reviewer's Important finding often describes a state no caller reaches. Asking for the input that reaches it lets the session apply **Blocks the loop** mechanically instead of re-grading.
 - A small diff's round 1 `code-reviewer` takes `Review round` at every level: the 200-line test is about the model, not the panel, so `fast`'s reduced panel on a large diff still gets the `Final review` model.
 

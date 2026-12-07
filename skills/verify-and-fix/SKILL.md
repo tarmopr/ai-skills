@@ -88,7 +88,7 @@ A fix goes back through the gates **and** the review **Re-review of fixes** call
   - Then this skill's repo override files, `.claude/ship-plan/verify-and-fix/<file>.md`, as each shared file is read ([Repo override files](../ship-plan/config-format.md#repo-override-files)).
   - **No config:** draft one ([config-drafting.md](../ship-plan/config-drafting.md)) into `.claude/ship-plan.md` (the repo, not a scratch note), top of the question batch, with each gate's source. **Run no gate until the user confirms it;** review meanwhile. Run on its own, leave the draft uncommitted and say so; under `ship-plan`, ship-plan commits it once confirmed.
   - The config is the single gate list. A check that agent instructions or a Makefile name but the config lacks does not run: add it to the config (section 8).
-- **Profile:** **read [profiles.md](../ship-plan/profiles.md)** and resolve the level by its *Resolving the level*; write `Profile: <level> (<flag|config|default>), downshift <on|off>` in the ledger. A lever named in bold below takes the value of the level in force, `## Profile` rows applied.
+- **Profile:** **read [profiles.md](../ship-plan/profiles.md)** and resolve the level by its *Resolving the level*; write `Profile: <level> (<flag|config|default>), downshift <on|off>` in the ledger. A lever named in bold below takes the value of the level in force, except **Blocks the loop**, which keeps the ledger's `Profile:` level (profiles.md *Downshift*); `## Profile` rows applied.
 - **Ask now, in one message, for everything only the user can provide** (hosted sign-ins, secrets the config names, the draft config), then carry on with what does not wait on them.
 - **Prerequisites:** run `## Prerequisites` rows in order, awaiting each "Ready when"; background rows with `run_in_background`, stopped with TaskStop when the loop ends.
 
@@ -122,7 +122,7 @@ user can see or trigger the change: the scenarios go in the report's
 
 ## 4. Review round
 
-**Each round's level:** at its start, apply profiles.md *Downshift* (each change of level a `Ruling:`); the round runs that level's levers, and so do the PR comments fetched after it (in `--comments` mode, review-comments.md).
+**Each round's level:** at its start, apply profiles.md *Downshift* (each change of level a `Ruling:`); the round runs that level's levers (**Blocks the loop** excepted, section 1), and so do the PR comments fetched after it (in `--comments` mode, review-comments.md).
 
 Launch the reviews in parallel. Pass each agent the `model` and
 `effort` of its `## Models` row ([format](../ship-plan/config-format.md))
@@ -147,10 +147,10 @@ explicitly:
 it says so. Tell each to read the whole files the delta touches, not only hunks, and give it the previous round's findings and fixes.
 A delta review always runs at least `code-reviewer` and the security review,
 whatever `## Profile` sets. **A fix of a Critical or security finding** always
-gets one, at every level; one after the cap round (`fast`, `balanced`) does not
-count against the **Review round cap**.
+gets one, at every level. One that **Re-review of fixes** calls for after the
+cap round (`fast`, `balanced`) does not count against the **Review round cap**.
 
-After each round, write `Reviewed: <HEAD sha> — round <n>, <full|delta>, <level>, <the agents>` in the ledger. The delta review of a Critical or security fix after the cap round writes `delta after cap` in place of `round <n>, delta`: it does not count against the cap.
+After each round, write `Reviewed: <HEAD sha> — round <n>, <full|delta>, <level>, <the agents>` in the ledger. A delta review the cap does not count (after the cap round, or owed when a downshift's lower cap ends the loop, profiles.md *Downshift*) writes `delta after cap` in place of `round <n>, delta`: it does not count against the cap.
 
 **Security, every round:** run the `security-review` skill from the checkout under review. If the session's working directory is another repository, do that review yourself against this checklist, marked "self-review". Also check yourself:
   - **Authorization:** every new endpoint, route, handler or RPC checks its caller as its siblings do. Quote the sibling.
@@ -249,7 +249,7 @@ Only these stop the loop:
   conflict and the spec does not settle it.
 - **A fix whose test still fails** after one root-cause attempt
   (superpowers:systematic-debugging). Report what you tried.
-- **The cap round still has a finding that blocks** (**Review round cap**). At `thorough`, that stops the loop: `not clean`. At `fast` and `balanced`, by profiles.md *Round cap*: fix the cap round's blocking findings, test first, rerun the gates (a Critical or security fix also gets its one uncounted delta review), and end; a Critical left is `not clean`, any other finding left goes in the report as a follow-up and the status is `clean` if the rest of section 7 holds.
+- **The cap round still has a finding that blocks** (**Review round cap**). At `thorough`, that stops the loop: `not clean`. At `fast` and `balanced`, by profiles.md *Round cap*: fix the cap round's blocking findings, test first, rerun the gates (a fix **Re-review of fixes** calls a review for gets its one uncounted delta review), and end; a Critical left is `not clean`, any other finding left goes in the report as a follow-up and the status is `clean` if the rest of section 7 holds.
 
 A failing gate is not a reason to stop; it is the loop's input.
 

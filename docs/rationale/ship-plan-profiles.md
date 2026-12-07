@@ -34,9 +34,17 @@ Why it is measured again every round: a diff that grows past the threshold goes 
 
 Why implement-stage downshift is per task for **Task review**: each task's own diff says how much review it needs; the whole branch diff decides the Simplify pass, which runs once over the branch.
 
-## A Critical or security fix always gets a delta review
+## A downshift never lowers what blocks
 
-Why at every level, also at `fast` and after the cap round: a level that lets a Critical through, or lets a fix of one merge unreviewed, is a failure even when it works technically. A bad Critical fix must not reach the base branch checked by the gates alone. The review is one delta pass (`code-reviewer` and the security review), so it is cheap, and it does not count against the cap so that a cap of 1 still allows it.
+Why **Blocks the loop** keeps the starting level's value: the quality bar of #58 is that a downshift may save effort but never loses a Critical or Important finding the starting level would catch. The downshift exists to cut review depth on a small diff, not to defer findings that level blocks on. In the #40 run a `balanced` run downshifted to `fast`, deferred 3 Important findings and let a gates-only fix with 2 regressions through; only Copilot caught them, over 3 rounds. The other levers still drop, so the savings in the panel, the models and the round cap stay.
+
+Why the review a downshift-ended run owes still runs, once, at the new level's models, judged by the level the fixing round ran at: a downshift to a lower cap must not cancel a review that round's level owed (a 74-line behaviour fix at `balanced` is still reviewed). It does not count against the cap, so a cap of 1 still reviews its fix, and it runs once: its non-Critical findings go to Follow-ups, so there is no cascade.
+
+## Which fixes get a delta review
+
+Why a Critical or security fix at every level, also at `fast` and after the cap round: a level that lets a Critical through, or lets a fix of one merge unreviewed, is a failure even when it works technically. A bad Critical fix must not reach the base branch checked by the gates alone. The review is one delta pass (`code-reviewer` and the security review), so it is cheap, and it does not count against the cap so that a cap of 1 still allows it.
+
+Why a fix that adds or changes behaviour, at every level: at `balanced` a 6-line behaviour fix went to the gates only, the same gap the #40 fix fell through at `fast`, and the gates do not see a regression no test covers. One delta pass (`code-reviewer` and the security review, not a full panel unless the branch touches `## Risk paths`) is the price. The worry above, that a review per fix over-verifies a small change, still holds for behaviour-keeping fixes of at most 30 lines (a rename, a comment, dead code): they keep the gates only.
 
 ## The `repro:` field
 
