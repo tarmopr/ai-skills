@@ -16,7 +16,7 @@ are proposed in the report instead, with exact text and target file; the report 
   update a matching entry (correct, extend, bump `Seen`), never a second; a new
   entry only for a problem that would recur, in [log-formats.md](../ship-plan/log-formats.md)'s
   compact format, its fix only once it worked; upkeep for the entries it touches
-  (bump `Seen` on each `Used:` line, correct from a `Lesson:` or delete on `— failed`, as there, merge,
+  (bump `Seen` on each `Used:` line, correct from a `Lesson:` or delete on `— failed`, merge,
   delete one fixed at the root, widen a heading a miss shows), entry by entry and
   never paraphrased; the 16 KB budget, compacting once before adding when over. Upkeep and compaction run in one writer subagent at
   the `Research` row, as there: its prompt names this ledger's `Used:` and `Lesson:` lines, so a `failed` entry is corrected from its `Lesson:`, not deleted and added again at `1×`; its `Removed:`, `Corrected:` and `Missed:` lines go in this ledger and the report. A one-off stays in the ledger.
