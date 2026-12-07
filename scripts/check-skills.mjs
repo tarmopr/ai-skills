@@ -190,6 +190,9 @@ const PHRASES = {
     '[profiles.md](profiles.md)', '**Task review**', '**Simplify pass**', 'git diff <BASE>..HEAD'],
   'ship-plan/phase-verify.md': ['no PR CI for this diff', '--profile <level>'],
   'ship-plan/phase-merge.md': ['read [red-base.md](red-base.md)', '## 6b. Validate the deploy'],
+  // ship-plan logs follow-ups (#39).
+  'ship-plan/phase-close.md': ['Corrected: <log path> <heading> — <old line> → <new line>',
+    "--first-parent --since='<last> 23:59:59'", 'got the same answer', "this run's `Asked:` answer to the same question"],
   'verify-and-fix/SKILL.md': ['`jira.md`, `linear.md` or `github.md`', 'closing keyword', 'read [review-comments.md](review-comments.md)', '.claude/ship-plan/verify-and-fix/',
     ...SKILL_RUNNER, 'Done: <HEAD sha>',
     // Effort profiles (2026-12-05).

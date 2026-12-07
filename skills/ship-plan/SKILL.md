@@ -293,8 +293,8 @@ goes in the plan, a commit or the PR): phase changes, `Ruling:` lines, `Asked:`
 lines (every question put to the user, with its answer), questions parked, CI
 results, `Lesson:` lines (each names something a skill, prompt or repo file
 should change; a re-check that found nothing changed is not one), `Used:`,
-`Removed:` and `Missed:` lines, and a `Branch: <name>` line once the branch exists (section 1),
-which a resume switches to.
+`Removed:`, `Corrected:` and `Missed:` lines, and a `Branch: <name>` line once the
+branch exists (section 1), which a resume switches to.
 **After a context compaction, resume from the ledger and `git log`, not from
 memory.** `questions.md` sits next to it (section 3). `verify-and-fix` keeps its
 own ledger in `.superpowers/verify-and-fix/<branch>/`; link to it, don't copy from it.
