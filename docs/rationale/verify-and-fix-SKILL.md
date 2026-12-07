@@ -16,6 +16,7 @@ Incidents and reasons moved out of skills/verify-and-fix/SKILL.md to keep it sho
 
 - `origin/HEAD` missing is common in a fresh clone.
 - `--profile fast`: `fast` does not start with `--`, so the old "first word not starting with `--`" rule took it as the base branch. The word after `--profile` is its value.
+- Free text (#40): `PR #38. Token budget is tight` made `PR` the base. The first word counts only when it names a branch. `git ls-remote --heads` is not the check: it matches the tail of a path (`PR` finds `foo/PR`), reads `*` as a glob and is not in `allowed-tools`. `git fetch origin <word>` is exact, and a tag fetches too, so the `rev-parse` of `refs/remotes/origin/<word>` rejects it. Only plain names are probed: `git fetch origin a:b` would write a local branch.
 - The profile is resolved once at setup and written in the ledger, so a resumed run and a later reader see which level ran and where it came from. Every number it moves lives in `../ship-plan/profiles.md` (reasons: `ship-plan-profiles.md`), so tuning a level is one edit; this skill names levers, never their values. `thorough` is the rules this skill had before profiles.
 - A draft lives in the repo, not in a scratch note: it is what the next run reads.
 - Asking in the middle of the loop costs the user a second interruption.
