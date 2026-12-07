@@ -14,4 +14,8 @@ proposed `## Allowed` line), `- Seen: <n>×, last <yyyy-mm-dd>` (plus `, failed 
 
 ### How long to wait for Copilot's review before merging?
 - Answer: read the `Copilot` workflow run for the PR head (`gh run list --workflow Copilot --branch <branch> --limit 1 --json status,headSha`). In progress: wait until it ends, within the 20-minute window. Completed, or none for this head: read the reviews and threads at once, never a fixed sleep. Every push starts a new run, so read the threads again after each push. The user said so on 2026-12-07.
-- Seen: 1×, last 2026-12-07
+- Seen: 2×, last 2026-12-08
+
+### How is Auto-fix turned on for a new PR?
+- Answer: pending
+- Seen: 1×, last 2026-12-08
