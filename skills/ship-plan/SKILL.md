@@ -131,7 +131,7 @@ fewer than the last.
 **First, read `.claude/ship-plan.md` ([format](config-format.md)) in full, and
 `<logs>/ship-plan/interruptions.md` and `<logs>/ship-plan/blockers.md` by index
 ([Reading the logs](#reading-the-logs)).** The config holds every command and
-setting; `interruptions.md`, standing answers (never re-ask one); `blockers.md`,
+setting; `interruptions.md`, standing answers (never re-ask one that still fits); `blockers.md`,
 fixes for tooling that stopped earlier runs. An entry recording a refused
 command is no standing rule (refusals depend on the permission mode): run the
 command once this run before using its fix. Missing log files are created from
@@ -278,7 +278,9 @@ read them by index:
    `Seen` on both and corrects or deletes the entry on `failed`; an entry never used ages out.
 6. **The current state wins over a log entry.** When an entry names a path, command, flag,
    file or behaviour that the repo, the config or the tool's output now contradicts, follow
-   what you see now, not the entry, and record it `failed`.
+   what you see now, not the entry, and record it `failed`. A question whose standing answer
+   failed then goes through section 3 like any other question: ruled when the confidence test
+   passes (what you see now is the quote), else parked for the batch; never settled by the failed entry.
 
 ### The ledger
 

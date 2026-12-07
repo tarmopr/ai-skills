@@ -77,7 +77,9 @@ parks the question for ship-plan's close-out.
 `<logs>/ship-issue/interruptions.md`, `<logs>/ship-plan/interruptions.md` and
 `<logs>/ship-plan/blockers.md`. A missing file is no error (a missing log is
 created from [log-formats.md](log-formats.md) at close-out). A question with a
-standing answer in any of them is not asked again.
+standing answer in any of them is not asked again, unless the current repo or config contradicts the answer: then it is `— failed`,
+and the question is ruled or asked like any other (a Spec stage `Q<n>` it covered stays in the I3 batch;
+[Reading the logs](../ship-plan/SKILL.md#reading-the-logs), step 6).
 
 **Repo override files** ([format](../ship-plan/config-format.md#repo-override-files)):
 after each of this skill's files (stages included), read its counterpart under

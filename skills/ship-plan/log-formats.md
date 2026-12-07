@@ -15,7 +15,7 @@ Standing answers to questions ship runs ask that recur. List the headings before
 and before every question you ask (`grep -n '^##'`; read the entries that match). A question
 answered here is not asked again: apply the answer, record `Ruling: standing answer <heading>`
 and `Used: ship-plan/interruptions.md <heading> — ok` (`— failed` when it no longer fits; the current
-repo and config win over an entry). Blockers go in [blockers.md](blockers.md); one-offs and
+repo and config win over an entry, and the question is then ruled or asked like any other). Blockers go in [blockers.md](blockers.md); one-offs and
 "ask each time" answers in no log. Budget: 8 KB. One entry per question: update it, never add a second.
 Entry: `### <the question, as a run would phrase it>`, then at most 3 lines:
 `- Answer: <the rule the next run applies without asking>` (never a permission: point to the
