@@ -42,7 +42,7 @@ The PR that raises a version also adds a `## <version> - <date>` section to that
 Every change has a GitHub issue that records what was implemented and in which version. The PR body says `Closes #<n>`, and the `CHANGELOG.md` line links the PR and the issue.
 
 After `gh pr create`, do these without asking. They are the user's standing request:
-- Turn on Auto-fix for the PR.
+- Do not turn on Auto-fix (`/autofix-pr`) for a PR a ship run opened: its section 4R already fixes CI failures and answers review comments, and a second writer on the branch breaks the run's pushes. Use `/autofix-pr` only on a PR the run handed off as awaiting review, or on one made without the ship skills.
 - Turn on GitHub auto-merge only after the AI review (Copilot) has arrived: `gh pr view <n> --json reviews` holds a Copilot review submitted after the last push. Wait at most 20 minutes for it, as ship-plan's section 4R does, then go on. Then `gh pr merge <n> --auto --squash --delete-branch`, or `--rebase` for a PR of exactly one commit (`docs/releases.md`). GitHub merges once `test` passes and no review thread is open: `main` requires conversation resolution. Auto-merge turned on earlier can land the PR before the review does, and its comments can then only become a follow-up.
 - Triage every review comment: fix it, or reply with why not. Then resolve the thread. A failing check or a merge conflict: fix it and push. Merge `main` in; never rebase or force-push.
 
