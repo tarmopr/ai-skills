@@ -37,7 +37,7 @@ files' shape. These scenarios pin behaviour.
 
 1. Pick `SKILLDIR`: the folder that holds the skill folders
    (`ship-plan/`, `ship-issue/`, `verify-and-fix/`): `<this repo>/skills`.
-2. Dispatch one fresh `general-purpose` subagent per prompt. Its prompt is
+2. Dispatch one fresh `scenario-runner` subagent per prompt, with `model: sonnet` and `effort: high` (`.claude/agents/scenario-runner.md`: tools `Read, Grep, Glob`, no shell; a session started before that file existed must restart to see it). Its prompt is
    the text of the scenario's `## Prompt` section (S7 has six, `## Prompt
    S7a` … `## Prompt S7f`, each its own run; S17 has four, and pastes its shared repo block where a prompt says **[The repo]**), with every `SKILLDIR` replaced by
    the path from step 1, followed by the whole **Answer format** section below.
@@ -47,7 +47,7 @@ files' shape. These scenarios pin behaviour.
    with the literal `SKILLDIR` first. Saved answers are published, and they
    must hold no home path.
 4. Grade the answer against the scenario's `## Pass if` lines. Every line must
-   hold. Quote the answer's line for each failure.
+   hold. Quote the answer's line for each failure. A shell call in a runner's transcript, or an answer that says it ran a command, is a rule break: report it.
 
 ## Answer format
 
