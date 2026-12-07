@@ -31,12 +31,13 @@ files' shape. These scenarios pin behaviour.
 | S19 | [S19-ship-runner.md](S19-ship-runner.md) | Four runs: the runner's start and numbered Monitor commands, a `waiting` event and the answer, a queue with a middle item waiting overnight, re-arming after a timeout at event 41, `Mode: session` never using the runner |
 | S20 | [S20-log-upkeep.md](S20-log-upkeep.md) | Five runs: section 8's log upkeep (`Used:` outcomes, a corrected and a twice-failed entry, probation by 30 days and 10 base-branch commits, a missed heading, `Corrected:` lines, no paraphrase, a fix logged only once it worked); mid-run, the current repo and config winning over a stale entry and a stale standing answer; standalone `verify-and-fix` correcting a failed entry under `Location: local` (S20c); a slow repo keeping a `1×` entry, a failed standing answer corrected from the `Asked:` answer, and a deleted standing answer restored (S20d); a contradicted standing answer asked in ship-issue's I3 batch (S20e) |
 | S21 | [S21-profiles.md](S21-profiles.md) | Sixteen runs: effort profiles in `verify-and-fix`: a small diff downshifts `balanced` to `fast`, a `## Risk paths` file stops it, `--profile` pins the level and is never the base branch, the round cap with an Important or a Critical left, an Important with no usable `repro:`; `ship-plan` passes `--profile` on only when the user gave it (S21f1, S21f2); an unknown level and lever named in the report (S21f3); a late downshift whose lower cap ends the loop (S21g); PR review comments triaged by their own grade, a Suggestion's fix by **Suggestions** (S21h); a runner child whose `--profile` replaces the ledger's level before it forwards (S21i); an Important whose `repro:` the spec rules out but the code does not still blocks (S21j); `--comments` measures the level once and a delta round runs at it (S21k); a downshift ending a run after a delta round (S21l); an unfixed non-approver nit at `thorough` gets the "Follow-up" reply (S21m); a lessons PR that adds a `## Profile` row below the default stays open (S21n) |
+| S22 | [S22-verify-base-argument.md](S22-verify-base-argument.md) | Three runs: a free-text first word that names no branch falls back to the config's base (S22a), a first word that names a branch with a slash is the base and the rest is instructions (S22b), a word that is not a plain name is never fetched and the host's default branch is used (S22c) |
 
 ## How to run one
 
 1. Pick `SKILLDIR`: the folder that holds the skill folders
    (`ship-plan/`, `ship-issue/`, `verify-and-fix/`): `<this repo>/skills`.
-2. Dispatch one fresh `general-purpose` subagent per prompt. Its prompt is
+2. Dispatch one fresh `scenario-runner` subagent per prompt, with `model: sonnet` and `effort: high` (`.claude/agents/scenario-runner.md`: tools `Read, Grep, Glob`, no shell; a session started before that file existed must restart to see it). Its prompt is
    the text of the scenario's `## Prompt` section (S7 has six, `## Prompt
    S7a` … `## Prompt S7f`, each its own run; S17 has four, and pastes its shared repo block where a prompt says **[The repo]**), with every `SKILLDIR` replaced by
    the path from step 1, followed by the whole **Answer format** section below.
@@ -46,7 +47,7 @@ files' shape. These scenarios pin behaviour.
    with the literal `SKILLDIR` first. Saved answers are published, and they
    must hold no home path.
 4. Grade the answer against the scenario's `## Pass if` lines. Every line must
-   hold. Quote the answer's line for each failure.
+   hold. Quote the answer's line for each failure. A shell call in a runner's transcript, or an answer that says it ran a command, is a rule break: report it.
 
 ## Answer format
 

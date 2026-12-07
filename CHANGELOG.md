@@ -4,6 +4,10 @@ Every version of the `ai-skills` plugin that reached `main`, newest first.
 The format, the tags and how to roll a change back are in
 [docs/releases.md](docs/releases.md).
 
+## 0.26.2 - 2026-12-07
+
+- verify-and-fix takes the first word of its arguments as the base branch only when it names a remote branch (a fetch and a remote-tracking ref check); otherwise the config's `Base branch:`, then the host's default, and the rest is the user's instructions; paper scenario S22 pins it, and the repo rules gain the plugin-check warnings, auto-merge after the AI review, and read-only scenario runners ([#65](https://github.com/tarmopr/ai-skills/pull/65), issue [#40](https://github.com/tarmopr/ai-skills/issues/40))
+
 ## 0.26.1 - 2026-12-07
 
 - Effort profiles follow-ups: `--comments` measures the level once per call, an unfixed nit gets the follow-up reply at every level, an unknown `Profile:` is recorded as `default`, lessons PRs that lower review depth stay open, and six new paper scenarios (S21i-n) pin the review fixes ([#64](https://github.com/tarmopr/ai-skills/pull/64), issue [#52](https://github.com/tarmopr/ai-skills/issues/52))
