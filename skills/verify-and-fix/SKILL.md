@@ -81,7 +81,7 @@ A fix goes back through the gates **and** the review **Re-review of fixes** call
 ## 1. Setup
 
 - **Host and tracker:** resolve `Host:` and `Tracker:` per [config-format.md](../ship-plan/config-format.md) (absent: `Host:` from the `origin` remote; `Tracker:` from `## Jira`, `## Linear` or `## GitHub Issues`). Read `../ship-plan/hosts/<host>.md` (`github.md` or `azure-devops.md`). A host operation below is the section of that name in that file; a tracker operation, the section of that name in `../ship-plan/trackers/<tracker>.md` (`jira.md`, `linear.md` or `github.md`), read where referenced.
-- **Ledger:** `mkdir -p .superpowers/verify-and-fix/<branch>` (here and below, each `/` in the branch name written as `-`), then `ledger.md` there. Append `.superpowers/` to `.git/info/exclude` if missing; never edit the repo's `.gitignore`. One line per round: gate results, graded findings, fixes with commits, every `Ruling:`. After a compaction, trust the ledger and `git log` over memory.
+- **Ledger:** `mkdir -p .superpowers/verify-and-fix/<branch>` (here and below, each `/` in the branch name written as `-`), then `ledger.md` there. Append `.superpowers/` to `.git/info/exclude` if missing; never edit the repo's `.gitignore`. One line per round: gate results, graded findings, fixes with commits, every `Ruling:`; run on its own, also the `Used:`, `Lesson:`, `Removed:`, `Corrected:` and `Missed:` lines. After a compaction, trust the ledger and `git log` over memory.
 - **Base:** `<base>` is a branch name: the first word of `$ARGUMENTS` not starting with `--` and not the word after `--profile` (never `--comments`, `--session`, `--runner` or a `--profile` level), else the config's `Base branch:`, else the host's *Default branch*. Run `git fetch origin <base> --quiet` first; every diff below compares `origin/<base>...HEAD`. If `git rev-parse --verify --quiet origin/HEAD` prints nothing, run `git remote set-head origin --auto` (local metadata only): `security-review` diffs against `origin/HEAD`.
 - **Config:**
   - Read `.claude/ship-plan.md` by its reading rules: headings match case-insensitively; one matching no known section is **unknown**: its rows never run, and the report names it.
@@ -276,7 +276,7 @@ Keep it short: the line `Profile: <level> (<source>); rounds <n> of <cap>; <n> f
 reason), the scenario table from `scenarios.md` with the GIF paths, rounds run,
 fixes with commits, the PR review items (author, grade, result, reply) when
 there is a PR, every `Ruling:`, suggestions listed rather than fixed, blockers
-entries added, updated, corrected (the `Corrected:` lines, old line → new line) or removed this run (under `ship-plan`, their `Lesson:`
+entries added, corrected (the `Corrected:` lines, old line → new line) or removed this run and the `Missed:` lines (under `ship-plan`, their `Lesson:`
 lines), every unknown config section, every override line not applied, each
 `## Allowed` entry used (such as `Sign in on Hosted URL: test users`), and every
 proposed config change.

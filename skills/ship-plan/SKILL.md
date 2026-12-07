@@ -274,7 +274,8 @@ read them by index:
 5. **Record each entry you apply** as a ledger line `Used: <log path> <heading> — ok|failed`, the path under `<logs>`,
    e.g. `Used: ship-plan/blockers.md <heading> — ok` (`verify-and-fix` under `ship-plan`: in
    ship-plan's ledger). `ok`: what it said held. `failed`: its fix did not work, or its answer
-   no longer fit; add a `Lesson:` with the corrected text when you found it, saying whether it worked. Section 8 bumps
+   no longer fit; add a `Lesson:` with the corrected text when you found it, saying whether it worked
+   (for an `Answer:`, this run's `Asked:` answer, or `pending` while it waits in the batch). Section 8 bumps
    `Seen` on both and corrects or deletes the entry on `failed`; an entry never used ages out.
 6. **The current state wins over a log entry.** When an entry names a path, command, flag,
    file or behaviour that the repo, the config or the tool's output now contradicts, follow

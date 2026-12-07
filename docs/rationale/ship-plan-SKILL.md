@@ -33,7 +33,7 @@ over the code in 90.1% of choices, and Claude Code noticed the conflict in 79 of
 still followed the file; one sentence giving the code precedence reversed it (arXiv
 2610.30571). A log entry arrives as an instruction, the code as tool output.
 
-Why a contradicted standing answer goes through section 3: the current state wins, but it may not settle the question; without the rule a run either kept following the stale answer or decided with nothing to quote. The confidence test rules it when what the repo or config shows points one way (scenario S20b), and the batch asks it otherwise (S20e, #39).
+Why a contradicted standing answer goes through section 3: the current state wins, but it may not settle the question; without the rule a run would be left to follow the stale answer or to decide with nothing to quote. The confidence test rules it when what the repo or config shows points one way (scenario S20b), and the batch asks it otherwise (S20e, #39).
 
 ## Red flags
 

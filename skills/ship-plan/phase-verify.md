@@ -8,7 +8,7 @@ Every time you'd want to ask the user something:
 
 1. **Check `interruptions.md`.** If there is a standing answer, apply it and note `Ruling: standing answer <entry>`. One the current repo or config contradicts is not applied: record it `— failed` (SKILL.md's Reading the logs, step 6) and go on to step 2. None grants a permission ([`## Allowed`](config-format.md#-allowed)).
 2. **Apply the confidence test.** Decide it yourself, with a `Ruling: <decision> — <evidence quoted> — <cost if wrong>` line, when **all four** hold:
-   - the plan, the spec, the repo's agent instructions, a standing answer, or existing code points one way, and you can quote it;
+   - the plan, the spec, the repo's agent instructions, a standing answer that still fits, or existing code points one way, and you can quote it;
    - a follow-up commit can undo it;
    - it is not in the "does not authorize" list;
    - it doesn't **widen** access or change money: nothing new becomes visible or allowed to a role, and nothing changes what a customer is charged. Those need the user, even if you are confident. **Narrowing access to what the spec already states,** through the repo's existing mechanism (its access-control layer, an existing role check), passes this part. Pick the variant the codebase already uses for the same case, and quote that sibling.
