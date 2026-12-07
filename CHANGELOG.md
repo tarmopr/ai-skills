@@ -4,9 +4,9 @@ Every version of the `ai-skills` plugin that reached `main`, newest first.
 The format, the tags and how to roll a change back are in
 [docs/releases.md](docs/releases.md).
 
-## 0.27.0 - 2026-12-07
+## 0.27.0 - 2026-12-08
 
-- A downshift never lowers **Blocks the loop**: Important findings that block at the starting level still block, and a fix that adds or changes behaviour gets one delta review at every level, also in `--comments` mode, uncounted after the cap; S21a replays #40's round 1 (issue [#67](https://github.com/tarmopr/ai-skills/issues/67))
+- A downshift never lowers **Blocks the loop**: Important findings that block at the starting level still block, and a fix that adds or changes behaviour gets one delta review at every level, also in `--comments` mode, uncounted after the cap; S21a replays #40's round 1 ([#68](https://github.com/tarmopr/ai-skills/pull/68), issue [#67](https://github.com/tarmopr/ai-skills/issues/67))
 
 ## 0.26.2 - 2026-12-07
 
