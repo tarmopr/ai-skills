@@ -214,8 +214,12 @@ const PHRASES = {
     '## Loosening changes', 'Merge deploys to:', 'Hosted URL:',
     // Effort profiles (2026-12-05).
     'Profile:', 'Downshift lines:',
+    // Profile follow-ups (#52).
+    'a lower `Profile:` level',
   ],
-  'ship-plan/profiles.md': ['--profile', 'Downshift lines:', 'repro:', '**Blocks the loop**'],
+  'ship-plan/profiles.md': ['--profile', 'Downshift lines:', 'repro:', '**Blocks the loop**',
+    // Profile follow-ups (#52).
+    'recorded with source', 'measured once, at the start of the call'],
   'ship-plan/templates-issue.md': ['Which tracker does this repo use?', 'No tracker (the PR is the record)', '"GitHub Issues"', 'gh issue list -R <Repo> --state all --limit 1', 'prefixed with `<host>/`'],
   'ship-queue/SKILL.md': ['show order', 'not in this queue', 'waits for <KEY>', 'base branch red',
     'Current: <KEY> started', 'Result: <KEY>', '/ship-queue <parent> <KEY>: <answers>',

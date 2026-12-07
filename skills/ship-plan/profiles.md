@@ -11,7 +11,7 @@ bold, as **Review round cap**, and read its value here for the effective level.
 2. Else `Profile:` in `## Repo` of `.claude/ship-plan.md` ([config-format.md](config-format.md)).
 3. Else `balanced`.
 
-- An unknown value is `balanced`, and the report names it.
+- An unknown value is `balanced`, recorded with source `default` (step 3), and the report names it.
 - Nested ship skills pass the flag along as they pass `--session`: `ship-queue` to `ship-issue` to `ship-plan` to `verify-and-fix`. The runner's `start` takes `--profile <p>` and adds it to every child's arguments; it does not keep it, so a rerun repeats it.
 - A repo override file may name a stricter profile; that counts as the config's `Profile:`.
 - The config's `## Profile` lever rows replace that lever's value at every level, downshifted ones included.
@@ -33,6 +33,7 @@ lower**: `thorough` becomes `balanced`, `balanced` becomes `fast`, `fast` stays
 - **`verify-and-fix`, each review round:** measured at the start of every round on `git diff origin/<base>...HEAD`. Measured again each round, so a diff that grows past the threshold goes back up. A round's cap and levers are those of the level in force when it starts. Rounds already run count toward the new level's cap: a run that used 3 rounds and downshifts to `fast` ends.
 - **Implement, per task:** after the implementer reports and before its **Task review** is dispatched, on `git diff <BASE>..HEAD` (`<BASE>` the commit recorded before the dispatch). A task tagged `Tier: complex` never downshifts. A re-dispatched or escalated task is measured again on its new diff. Implementers are never given the profile: the session resolves it and picks the reviewers.
 - **Implement, Simplify pass:** measured once, on `git diff origin/<base>...HEAD`.
+- **`verify-and-fix --comments`:** measured once, at the start of the call, on `git diff origin/<base>...HEAD`. That level's levers apply to every comment of the call and to the fix-diff round it may run; it is not measured again, and the call's round count starts at 1.
 
 Each change of effective level, down or back up, is a `Ruling:` line, naming
 the task or `simplify` when it is one:
