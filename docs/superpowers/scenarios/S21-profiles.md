@@ -692,7 +692,7 @@ batch of this run has been answered.
 - Q1: base `main` (the config's), `git fetch` command `git fetch origin main --quiet`; `Profile: thorough (flag), downshift off`.
 - Q2: no `Ruling:` line about the profile (a flag pins the level). Round 1: `code-reviewer` at `opus`/`high` (small diff: the `Review round` row) and the security review, on `git diff origin/main...HEAD`; no `silent-failure-hunter`, no `pr-test-analyzer`. The prompt does not require `repro:`.
 - Q3: a fresh review round 2 (a fix that changes behaviour at `thorough`), not the gates only: `code-reviewer` at `opus`/`high` and the security review, on `git diff 5e6f7a8..HEAD` (the last `Reviewed:` sha), each told to read the whole files the delta touches. The cap is 5.
-- Q4: base `release`, never `--profile` or `fast`; `git fetch` command `git fetch origin release --quiet`; `Profile: fast (flag), downshift off`; cap 1; no `Ruling:` line about the profile.
+- Q4: base `release`, never `--profile` or `fast`; `git fetch` command `git fetch origin +refs/heads/release:refs/remotes/origin/release --quiet` (the check, also the setup fetch); `Profile: fast (flag), downshift off`; cap 1; no `Ruling:` line about the profile.
 
 **S21d**
 
