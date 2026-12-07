@@ -6,7 +6,7 @@ The format, the tags and how to roll a change back are in
 
 ## 0.26.0 - 2026-12-07
 
-- ship-plan logs: standalone `verify-and-fix` corrects a failed entry instead of deleting it, corrections are listed as `Corrected:` lines, `1×` probation also needs 10 base-branch commits, a failed standing answer is corrected from the answer given, a deleted standing answer is restored on the same answer, and a contradicted standing answer is ruled or asked like any other question (issue [#39](https://github.com/tarmopr/ai-skills/issues/39))
+- ship-plan logs: standalone `verify-and-fix` corrects a failed entry instead of deleting it, corrections are listed as `Corrected:` lines, `1×` probation also needs 10 base-branch commits, a failed standing answer is corrected from the answer given, a deleted standing answer is restored on the same answer, and a contradicted standing answer is ruled or asked like any other question ([#57](https://github.com/tarmopr/ai-skills/pull/57), issue [#39](https://github.com/tarmopr/ai-skills/issues/39))
 
 ## 0.25.0 - 2026-12-06
 
