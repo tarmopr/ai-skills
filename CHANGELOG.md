@@ -4,6 +4,10 @@ Every version of the `ai-skills` plugin that reached `main`, newest first.
 The format, the tags and how to roll a change back are in
 [docs/releases.md](docs/releases.md).
 
+## 0.26.0 - 2026-12-07
+
+- ship-plan logs: standalone `verify-and-fix` corrects a failed entry instead of deleting it, corrections are listed as `Corrected:` lines, `1×` probation also needs 10 base-branch commits, a failed standing answer is corrected from the answer given, a deleted standing answer is restored on the same answer, and a contradicted standing answer is ruled or asked like any other question ([#57](https://github.com/tarmopr/ai-skills/pull/57), issue [#39](https://github.com/tarmopr/ai-skills/issues/39))
+
 ## 0.25.0 - 2026-12-06
 
 - OpenCode: the `pr-review-toolkit` agents and `/pr-review-toolkit:review-pr` are read from the Claude Code install at start-up, so the ship skills' review agents exist there and follow `claude plugin update`; the first-session report lists the plugin when it is missing ([#56](https://github.com/tarmopr/ai-skills/pull/56), issue [#55](https://github.com/tarmopr/ai-skills/issues/55))

@@ -175,6 +175,8 @@ const PHRASES = {
     ...SKILL_RUNNER, 'started by ship-queue as its child session', 'printenv SHIP_QUEUE_PARENT',
     // Effort profiles (2026-12-05): the flag, passed on only when given.
     '--profile <level>',
+    // ship-plan logs follow-ups (#39).
+    'like any other question',
   ],
   'ship-plan/runner-child.md': RUNNER_PHRASES,
   'ship-plan/modes.md': ['Progress: task <n> done', 'Phase: 4R', 'git log <base>..HEAD --oneline',
@@ -190,6 +192,10 @@ const PHRASES = {
     '[profiles.md](profiles.md)', '**Task review**', '**Simplify pass**', 'git diff <BASE>..HEAD'],
   'ship-plan/phase-verify.md': ['no PR CI for this diff', '--profile <level>'],
   'ship-plan/phase-merge.md': ['read [red-base.md](red-base.md)', '## 6b. Validate the deploy'],
+  // ship-plan logs follow-ups (#39).
+  'ship-plan/phase-close.md': ['Corrected: <log path> <heading> — <old line> → <new line>',
+    "--first-parent --since='<last> 23:59:59'", 'got the same answer', "this run's `Asked:` answer to the same question"],
+  'verify-and-fix/lessons.md': ["this ledger's `Used:` and `Lesson:` lines"],
   'verify-and-fix/SKILL.md': ['`jira.md`, `linear.md` or `github.md`', 'closing keyword', 'read [review-comments.md](review-comments.md)', '.claude/ship-plan/verify-and-fix/',
     ...SKILL_RUNNER, 'Done: <HEAD sha>',
     // Effort profiles (2026-12-05).
@@ -198,7 +204,9 @@ const PHRASES = {
   'ship-issue/SKILL.md': [...SKILL_RUNNER, 'read [worktree.md](worktree.md)', '.claude/ship-plan/ship-issue/',
     'started by ship-queue as its child session', 'printenv SHIP_QUEUE_PARENT',
     // Effort profiles (2026-12-05).
-    '--profile <level>'],
+    '--profile <level>',
+    // ship-plan logs follow-ups (#39).
+    'the question is ruled or asked like any other'],
   'ship-plan/config-format.md': [
     'A missing `.github/` folder', 'Tracker:', 'Host:', 'read [config-drafting.md](config-drafting.md)',
     // Repo overrides and `## Allowed`: the override layout, the closed list, the loosening rule, the new fields.

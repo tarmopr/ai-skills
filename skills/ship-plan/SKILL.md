@@ -131,7 +131,7 @@ fewer than the last.
 **First, read `.claude/ship-plan.md` ([format](config-format.md)) in full, and
 `<logs>/ship-plan/interruptions.md` and `<logs>/ship-plan/blockers.md` by index
 ([Reading the logs](#reading-the-logs)).** The config holds every command and
-setting; `interruptions.md`, standing answers (never re-ask one); `blockers.md`,
+setting; `interruptions.md`, standing answers (never re-ask one that still fits); `blockers.md`,
 fixes for tooling that stopped earlier runs. An entry recording a refused
 command is no standing rule (refusals depend on the permission mode): run the
 command once this run before using its fix. Missing log files are created from
@@ -274,11 +274,14 @@ read them by index:
 5. **Record each entry you apply** as a ledger line `Used: <log path> <heading> — ok|failed`, the path under `<logs>`,
    e.g. `Used: ship-plan/blockers.md <heading> — ok` (`verify-and-fix` under `ship-plan`: in
    ship-plan's ledger). `ok`: what it said held. `failed`: its fix did not work, or its answer
-   no longer fit; add a `Lesson:` with the corrected text when you found it, saying whether it worked. Section 8 bumps
+   no longer fit; add a `Lesson:` with the corrected text when you found it, saying whether it worked
+   (for an `Answer:`, this run's `Asked:` answer, or `pending` while it waits in the batch). Section 8 bumps
    `Seen` on both and corrects or deletes the entry on `failed`; an entry never used ages out.
 6. **The current state wins over a log entry.** When an entry names a path, command, flag,
    file or behaviour that the repo, the config or the tool's output now contradicts, follow
-   what you see now, not the entry, and record it `failed`.
+   what you see now, not the entry, and record it `failed`. A question whose standing answer
+   failed then goes through section 3 like any other question: ruled when the confidence test
+   passes (what you see now is the quote), else parked for the batch; never settled by the failed entry.
 
 ### The ledger
 
@@ -293,8 +296,8 @@ goes in the plan, a commit or the PR): phase changes, `Ruling:` lines, `Asked:`
 lines (every question put to the user, with its answer), questions parked, CI
 results, `Lesson:` lines (each names something a skill, prompt or repo file
 should change; a re-check that found nothing changed is not one), `Used:`,
-`Removed:` and `Missed:` lines, and a `Branch: <name>` line once the branch exists (section 1),
-which a resume switches to.
+`Removed:`, `Corrected:` and `Missed:` lines, and a `Branch: <name>` line once the
+branch exists (section 1), which a resume switches to.
 **After a context compaction, resume from the ledger and `git log`, not from
 memory.** `questions.md` sits next to it (section 3). `verify-and-fix` keeps its
 own ledger in `.superpowers/verify-and-fix/<branch>/`; link to it, don't copy from it.

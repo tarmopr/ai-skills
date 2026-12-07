@@ -4,6 +4,10 @@ Incidents and reasons moved out of skills/ship-issue/SKILL.md to keep it short. 
 
 The skill held no dated incidents or incident tags; what moved here are reasons that sat beside rules. Each rule itself stays in the skill.
 
+## Standing answers
+
+Why "not asked again" has an exception: read as absolute, the sentence contradicted ship-plan's Reading the logs step 6, where the current repo and config win over an entry. A question whose answer the repo now contradicts is ruled or asked like any other; a Spec stage `Q<n>` it covered stays in the I3 batch (#39).
+
 ## I6. Hand off
 
 Why `--session` is always passed: "this run already is a session-mode run, or a runner child, so it never hands over to a new runner midway, whatever `## Runner` `Mode:` says."

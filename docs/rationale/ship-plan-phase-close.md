@@ -28,12 +28,22 @@ Why a `failed` entry is corrected once and deleted on a second failure: a wrong 
 
 Why a fix is logged only once it worked: memory papers gain most from a quality check before an entry is added (Xiong et al., arXiv 2505.16067); an untried fix written as known is the error the next run would propagate.
 
-Why an old-format entry converts at `2×`: it recurred before counts were kept; at `1×` the first run after the update would delete every one older than 30 days.
+Why an old-format entry converts at `2×`: it recurred before counts were kept; at `1×`, under the 30-day rule before #39, the first run after the update would have deleted every one older than 30 days.
 
 Why the refused-command and post-merge CI entries skip the "fix worked" check: their `Fix:` is a rule for the next run (put the line in the batch; check what CI does), not a command this run could try.
 
 Why section 8 runs after step 6's drop: the standing answers that drop applies are `Used:` lines, and upkeep only sees the lines already in the ledger.
 
-Why `1×` entries expire after 30 days: "would likely happen again" is a guess at write time. An entry no run has met again since is probably a one-off; recurrence, not the first sighting, is what earns the 90-day keep (the probation and deferred-consolidation designs in the 2026 agent-memory surveys).
+Why `1×` entries expire after 30 days and 10 commits: "would likely happen again" is a guess at write time. An entry no run has met again since is probably a one-off; recurrence, not the first sighting, is what earns the 90-day keep (the probation and deferred-consolidation designs in the 2026 agent-memory surveys).
 
 Why misses are recorded: pruning has a cost too. A problem the logs held but the run solved from scratch means a heading that did not match or an entry deleted too early; widening the heading or restoring the entry fixes the next run, and the count in the report is the only sign the logs are too small or badly keyed.
+
+Why upkeep returns corrections too, as `Corrected:` lines with the old and the new line: a corrected `Fix:` or `Answer:` changes what the next run does as much as a deletion; listed nowhere, the user could not veto it, and under `Location: local` there is no diff to read it from. Under `local` the old line in the ledger and the report is also the only way back (#39).
+
+Why a failed `Answer:` is corrected from this run's `Asked:` answer: the user's answer to the same question is its verified text, as a fix that worked is for a `Fix:`; without it, upkeep deleted the entry and the write gate added the answer again at `1×`, losing its count (#39). The answered question may be one the entry covered under other wording (a Spec stage `Q<n>`), and at close-out its answer is often still pending in the batch: deleting the entry then and adding the answer later lost the count the same way, so the entry waits as `Answer: pending` and the answer corrects it.
+
+Why probation also counts commits on the base branch: 30 calendar days alone deleted every new entry in a repo that merges less than monthly, before a second run could meet it (#39). Commits on the base branch are a run count git already keeps, under `Location: local` too, so no run writes anything new; a run counter in each log would make every run a lessons PR. Ten, because the slowest 30-day window in this repo's 2026-10-15 to 2026-12-05 history held 21 base-branch commits, so an active repo still expires entries by the 30 days, while a slow one keeps an entry through about five runs under `Location: repo` (each merges a code PR and a lessons PR), up to ten under `local`, and for at most 90 days, the rule every entry already has. `-n 10` bounds the output, and `git log` is pre-approved where `git rev-list` is not.
+
+Why a restored entry keeps its old count plus one: it has now recurred, which is what probation waits for; restored at `1×`, it would stay on probation although it recurred. A standing answer is restored only on the same answer: the user's answer this run is the evidence, as a fix that worked is for a blocker.
+
+Why the restore search uses a distinctive term, not the run's wording: a miss is a heading that did not match this run's wording, so an exact search for that wording rarely finds the deleted entry; a command, file or team name it shares usually does.

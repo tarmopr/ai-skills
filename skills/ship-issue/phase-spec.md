@@ -73,7 +73,7 @@ Collect every question the rest of the run could need, then ask them together.
 1. **Design decisions:** the Spec stage's `Q<n>` lines, as it wrote them. It already applied ship-plan's confidence test (section 3); don't re-rule them here.
 2. **What ship-plan's pre-flight would ask** (ship-plan section 0, steps 1, 6 and 8, and its authorization section): a draft config; the exact allow lines (`Bash(<command>)`) for every gate and Prerequisites command, in a permission mode that prompts; hosted sign-ins for `## UI testing` (a `Hosted URL:` one only if `## Allowed` lacks `Sign in on Hosted URL: test users`); a merge that `## CI` `Merge deploys to:` names and `## Allowed` doesn't cover (ship-plan section 5, step 3); a drafted tracker section (`## Jira`, `## Linear` or `## GitHub Issues`); **the Slack channel, if neither the config nor `.claude/ship-plan.local.md` has `## Slack`**: **When `## Slack` is missing from the config and from `.claude/ship-plan.local.md`, read [notifiers/slack.md](../ship-plan/notifiers/slack.md) and choose the channel.** Ask it as the notifier's *Choose the channel* says; the answer is written to the committed config only: commit `## Slack` to the config on the branch with the next commit this run makes; and anything on the "does not authorize" list. Ask them now, so ship-plan's pre-flight has nothing left.
 3. **Environment decisions** (section W) that could not be settled.
-4. **Standing answers** remove questions. Apply them first.
+4. **Standing answers** remove questions. Apply them first; one the current repo or config contradicts is `— failed` and removes none.
 
 Ask with `AskUserQuestion`: at most 4 questions, the recommended option first,
 marked "(Recommended)". If there are more than 4, or they need free text, send
