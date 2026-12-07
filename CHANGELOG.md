@@ -6,7 +6,7 @@ The format, the tags and how to roll a change back are in
 
 ## 0.26.1 - 2026-12-07
 
-- Effort profiles follow-ups: `--comments` measures the level once per call, an unfixed nit gets the follow-up reply at every level, an unknown `Profile:` is recorded as `default`, lessons PRs that lower review depth stay open, and six new paper scenarios (S21i-n) pin the review fixes (issue [#52](https://github.com/tarmopr/ai-skills/issues/52))
+- Effort profiles follow-ups: `--comments` measures the level once per call, an unfixed nit gets the follow-up reply at every level, an unknown `Profile:` is recorded as `default`, lessons PRs that lower review depth stay open, and six new paper scenarios (S21i-n) pin the review fixes ([#64](https://github.com/tarmopr/ai-skills/pull/64), issue [#52](https://github.com/tarmopr/ai-skills/issues/52))
 
 ## 0.26.0 - 2026-12-07
 
