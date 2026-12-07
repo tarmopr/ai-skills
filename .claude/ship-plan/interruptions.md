@@ -17,5 +17,5 @@ proposed `## Allowed` line), `- Seen: <n>×, last <yyyy-mm-dd>` (plus `, failed 
 - Seen: 2×, last 2026-12-08
 
 ### How is Auto-fix turned on for a new PR?
-- Answer: pending
+- Answer: Auto-fix is the Claude Code command `/autofix-pr` (a cloud session that pushes fixes for CI failures and review comments). Never turn it on for a PR a ship run opened: section 4R already handles CI and review comments, and a second writer on the branch breaks the run's pushes and skips its gates and delta reviews. Use it only on a PR the run handed off as awaiting review. The user said so on 2026-12-08.
 - Seen: 1×, last 2026-12-08
