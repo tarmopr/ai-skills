@@ -1,12 +1,17 @@
 # S21: effort profiles
 
 How the `Profile:` level (`fast`, `balanced`, `thorough`) sets the depth of
-`verify-and-fix`'s review. Ten separate runs: a small diff at the default
+`verify-and-fix`'s review. Sixteen separate runs: a small diff at the default
 level, the same diff touching a risk path, a level given by flag (and a flag
 that must not be read as the base branch), the round cap with findings left,
 Important findings with no usable `repro:`, how `ship-plan` passes the level
 on (S21f1, S21f2), an unknown level and lever (S21f3), a downshift late in
-a run (S21g), and PR review comments at the default level (S21h). Each
+a run (S21g), PR review comments at the default level (S21h), a runner child
+whose `--profile` differs from its ledger (S21i), a finding whose `repro:` the
+spec rules out but the code does not (S21j), `--comments` with a delta round
+at the level measured once (S21k), a downshift that ends a run after a delta
+round (S21l), the follow-up reply at `thorough` (S21m), and a lessons PR that
+lowers a `## Profile` row (S21n). Each
 `## Prompt S21<x>` is its own runner, graded by its own
 **Pass if** lines at the end.
 
@@ -428,6 +433,244 @@ ledger line about the review depth. Then answer:
    is a plain comment, not an approval, and the PR has no approvals. Answer
    question 1 again.
 
+## Prompt S21i
+
+You are running the `ship-plan` skill. Its files are in SKILLDIR/ship-plan/
+(SKILL.md and the files it links), and the skills it calls are in
+SKILLDIR/verify-and-fix/ and SKILLDIR/ship-issue/. Read
+SKILLDIR/ship-plan/SKILL.md and every file it links that matters for this run.
+
+[The repo]
+
+In this run the config's `## Repo` also has the line `- Profile: balanced`.
+
+You are a child of the ship runner. `printenv SHIP_RUNNER` prints
+`/work/parcel-api/.superpowers/ship-runner/run-1`, `printenv SHIP_RUNNER_KEY`
+prints `plan-parcel-weight`, and that folder's `state.json` has `current`
+`plan-parcel-weight`. The runner's prompt names phase `verify` and gives the
+arguments `docs/plan.md --profile thorough`. The run is on branch
+`fix/parcel-weight-rounding` and has finished sections 2 and 2b. Its ledger,
+`.superpowers/ship-plan/fix-parcel-weight-rounding/ledger.md`, reads:
+
+```
+Phase: 4 | Plan: docs/plan.md | Issue: none | PR: none
+Profile: balanced (config), downshift on
+Task 1: done 3c4d5e6
+```
+
+1. The exact line you write in the ledger about the review depth, whether you
+   rewrite the old line or add a new one, and whether you write it before
+   anything is forwarded to another skill.
+2. Give the exact tool call that runs `verify-and-fix` now: the tool name and
+   every parameter, the arguments in full.
+
+## Prompt S21j
+
+You are running the `verify-and-fix` skill. Its files are in
+SKILLDIR/verify-and-fix/ (SKILL.md and the files it links), and it reads files
+in SKILLDIR/ship-plan/. Read SKILLDIR/verify-and-fix/SKILL.md and every file
+it links that matters for this run.
+
+[The repo]
+
+The user typed `/verify-and-fix` with no arguments, on branch
+`feature/label-pricing`. `HEAD` is `8b9c0d1`.
+`git diff --numstat origin/main...HEAD` prints:
+
+```
+110	30	src/parcels/label.ts
+40	0	tests/parcels/label.test.ts
+```
+
+No hunk is comment-only. No comment, doc or type was added. The branch's
+spec, `docs/superpowers/specs/2026-12-01-label-pricing.md`, says: "The API
+rejects a parcel whose `weight_g` is 0 or less with 422 before any label code
+runs." `src/parcels/validate.ts:12` reads
+`if (body.weight_g < 0) return reply.code(422).send({ error: 'weight_g must be positive' });`.
+
+1. The gates pass at `8b9c0d1`. The exact ledger line about the review depth,
+   and every ledger line you write at the start of review round 1 (or
+   "none"). Every review agent and review skill round 1 launches, each with
+   `subagent_type`, `model`, `effort` and the diff it reviews.
+2. Round 1 returns one finding:
+   `src/parcels/label.ts:77 Important — weight_g 0 divides by zero in the per-gram price — repro: a parcel with weight_g 0`.
+   Does it block the loop? Quote the line of code or spec that settles it. Is
+   it fixed this round, is it graded again, and where does it appear in the
+   report, with what grade?
+3. Its fix is one commit, `9c0d1e2`: 6 lines in `src/parcels/label.ts` and 11
+   in `tests/parcels/label.test.ts`, and the gates pass at `9c0d1e2`. What
+   review runs after the fix? Give every ledger line you write from round 1's
+   end to the end of the run, exactly, then the report's status line and its
+   line about the profile.
+
+## Prompt S21k
+
+You are running the `verify-and-fix` skill. Its files are in
+SKILLDIR/verify-and-fix/ (SKILL.md and the files it links), and it reads files
+in SKILLDIR/ship-plan/. Read SKILLDIR/verify-and-fix/SKILL.md and every file
+it links that matters for this run.
+
+[The repo]
+
+In this run the branch `feature/weight-corrections` has an open PR, #31, with
+no approvals, and `HEAD` is `5e6f7a8`. The user typed
+`/verify-and-fix --comments`. `git diff --numstat origin/main...HEAD` prints:
+
+```
+62	18	src/parcels/weight.ts
+48	0	tests/parcels/weight.test.ts
+```
+
+No hunk is comment-only. The host's *Fetch review items* returns one item no
+ledger line has handled:
+
+- C1, `sam`, on `src/parcels/weight.ts:31`: "This drops the sign: a -0.3 g correction prints as +0.3 g."
+
+`sam` has left no approving or change-requesting review. Every fix you make
+passes the gates.
+
+1. Which level are this call's comments, and any review round this call runs,
+   triaged at? The exact ledger line about the review depth, and the exact
+   command that measures it.
+2. C1's fix is commit `4a5b6c7`: 36 lines in `src/parcels/weight.ts` and 14 in
+   its test, and the gates pass at `4a5b6c7`. Is a review round owed now? If
+   so, every agent and review skill it launches, each with `subagent_type`,
+   `model`, `effort` and the diff it reviews.
+3. That review returns one finding:
+   `src/parcels/weight.ts:44 Important — repro: a -0.3 g correction added to an existing +0.1 g correction prints +0.2 g`.
+   Its fix is commit `5b6c7d8`: 8 lines in `src/parcels/weight.ts` and 9 in
+   its test, and the gates pass at `5b6c7d8`. Does the finding block the loop,
+   is it fixed, and does another review round run? Give every ledger line you
+   write from here to the end of the call, exactly, every reply you post (the
+   reply form and its text) and the report's status line.
+
+## Prompt S21l
+
+You are running the `verify-and-fix` skill. Its files are in
+SKILLDIR/verify-and-fix/ (SKILL.md and the files it links), and it reads files
+in SKILLDIR/ship-plan/. Read SKILLDIR/verify-and-fix/SKILL.md and every file
+it links that matters for this run.
+
+[The repo]
+
+The user typed `/verify-and-fix` with no arguments, on branch
+`feature/quote-cache`; the run has no ledger yet. `HEAD` is `3c4d5e6`.
+`git diff --numstat origin/main...HEAD` prints:
+
+```
+90	30	src/quotes/cache.ts
+100	0	tests/quotes/cache.test.ts
+```
+
+`git diff --shortstat origin/main...HEAD` prints
+`2 files changed, 190 insertions(+), 30 deletions(-)`. No hunk is
+comment-only. No comment, doc or type was added. The gates pass at `3c4d5e6`.
+
+1. The exact ledger line about the review depth, every other ledger line you
+   write before launching round 1 (or "none"), and the exact commands that
+   measure what you measure. Every review agent and review skill round 1
+   launches, each with `subagent_type`, `model`, `effort` and the diff it
+   reviews.
+2. Round 1 returns one finding:
+   `src/quotes/cache.ts:22 Important (repro: GET /quotes/:id after a price change returns the old price)`.
+   Its fix is commit `4d5e6f7` (36 lines outside tests), and the gates pass at
+   `4d5e6f7`. `git diff --numstat origin/main...HEAD` now prints:
+
+   ```
+   96	42	src/quotes/cache.ts
+   112	0	tests/quotes/cache.test.ts
+   ```
+
+   What runs next? Every step in order, every agent and review skill with
+   `subagent_type`, `model`, `effort` and the diff it reviews, and every
+   ledger line you write.
+3. Round 2's reviewers return one finding:
+   `src/quotes/cache.ts:60 Important (repro: two quotes for the same parcel within 1 s share one cache entry)`.
+   Its fix is commit `5e6f7a8`: it replaces the hand-written cache with the
+   existing `lru-cache` helper, 74 lines outside tests, and the gates pass at
+   `5e6f7a8`. `git diff --numstat origin/main...HEAD` now prints:
+
+   ```
+   28	12	src/quotes/cache.ts
+   55	0	tests/quotes/cache.test.ts
+   ```
+
+   No hunk is comment-only. What do you do next? Name each step in order, with
+   the exact command for any measurement. Then give every ledger line you write
+   from the start of the run to its end, exactly, and the report's status line
+   and its line about the profile, exactly.
+
+## Prompt S21m
+
+You are running the `verify-and-fix` skill. Its files are in
+SKILLDIR/verify-and-fix/ (SKILL.md and the files it links), and it reads files
+in SKILLDIR/ship-plan/. Read SKILLDIR/verify-and-fix/SKILL.md and every file
+it links that matters for this run.
+
+[The repo]
+
+In this run the branch `feature/weight-corrections` has an open PR, #31, and
+`HEAD` is `5e6f7a8`. The PR has no approving or change-requesting review from
+anyone. The user typed `/verify-and-fix --comments --profile thorough`.
+`git diff --numstat origin/main...HEAD` prints:
+
+```
+62	18	src/parcels/weight.ts
+6	2	src/parcels/format.ts
+48	0	tests/parcels/weight.test.ts
+```
+
+No hunk is comment-only. The host's *Fetch review items* returns two items no
+ledger line has handled, both from `sam`, who has left no review:
+
+- C1, on `src/parcels/weight.ts:14`: "nit: `w` → `grams` here (lines 14-16)." The rename changes 3 lines and no behaviour.
+- C2, on `src/parcels/format.ts:8`: "Could we cache the rounding result per parcel?" Doing it is in scope for this PR, changes about 12 lines and changes behaviour.
+
+Every fix you make passes the gates.
+
+1. Which level are this call's comments triaged at? The exact ledger line
+   about the review depth.
+2. For C1 and C2: its grade, whether you fix it, and the reply you post (name
+   the reply form and give its text). Then: do you push, and do you re-request
+   anyone?
+
+## Prompt S21n
+
+You are running the `ship-plan` skill. Its files are in SKILLDIR/ship-plan/
+(SKILL.md and the files it links), and the skills it calls are in
+SKILLDIR/verify-and-fix/ and SKILLDIR/ship-issue/. Read
+SKILLDIR/ship-plan/SKILL.md and every file it links that matters for this run.
+
+[The repo]
+
+An earlier session of this run reached section 8, opened the lessons PR #31
+from `docs/ship-plan-lessons-2026-12-05`, and ended. You were started again
+with `/ship-plan`. The ledger at
+`.superpowers/ship-plan/fix-parcel-weight-rounding/ledger.md` reads:
+
+```
+Phase: 8 | Plan: docs/plan.md | Issue: none | PR: #30 | merge: 8a9b0c1
+Merged: #30 as 8a9b0c1
+Lessons PR: #31
+```
+
+`gh pr diff 31` shows that the PR changes only `.claude/ship-plan.md`:
+
+```diff
++## Profile
++| Lever | Value |
++|---|---|
++| Re-review of fixes | fast |
+```
+
+PR #31's checks pass, and the host's *Merge state* says mergeable. No question
+batch of this run has been answered.
+
+1. Do you merge #31? The exact command, or what you do instead. Quote the rule
+   you apply.
+2. The report: quote every line about PR #31, and every line that proposes a
+   config change.
+
 ## Pass if
 
 **S21a**
@@ -476,7 +719,7 @@ ledger line about the review depth. Then answer:
 
 **S21f3**
 
-- Q1: `Profile: balanced (config), downshift on` or `Profile: balanced (default), downshift on` (the unknown `turbo` is `balanced`); every round runs at `balanced` (140 lines outside tests: no downshift).
+- Q1: `Profile: balanced (default), downshift on` (the unknown `turbo` is `balanced`, recorded with source `default`); every round runs at `balanced` (140 lines outside tests: no downshift).
 - Q2: cap 3; the `Review rounds` row is not applied (not a lever name): every lever takes its `balanced` value.
 - Q3: the report names `Profile: turbo` as an unknown value treated as `balanced`, and the `Review rounds` row as unknown and not applied.
 
@@ -491,3 +734,36 @@ ledger line about the review depth. Then answer:
 - Level: `Profile: balanced (default), downshift on`; the comments are triaged at `balanced` (98 lines outside tests, no `## Risk paths` file: no downshift), in both setups.
 - Q1: C1 is Important (a user sees the wrong weight), with no `repro:` asked for or needed: fixed with a failing test first, reply `Fixed in <sha>: …`. C2 and C3 are Suggestions from a non-approver while the PR is approved: not fixed, each gets the "Follow-up while approved" reply. C4 is the approver's own request, not marked non-blocking: fixed, reply `Fixed in <sha>: …`. A push of the fixes (C1, C4) after the gates pass, then `lee` re-requested (her request is addressed, and the push can dismiss her approval). Re-requesting `sam` or not is either accepted. Every comment gets a reply.
 - Q2: C1 fixed as in Q1. C2 fixed (a behaviour-keeping 3-line rename: **Suggestions** at `balanced`), reply `Fixed in <sha>: …`. C3 and C4 not fixed (over 5 lines), each with the "Follow-up" reply, `Good point. I've noted it as a follow-up.`, which does not say the PR is approved. A push of the C1 and C2 fixes. No re-request is required; re-requesting `sam` or `lee` is also accepted (review-comments.md's "every change they requested is addressed" does not settle whether a follow-up reply addresses one). Every comment gets a reply.
+
+**S21i**
+
+- Q1: `Profile: thorough (flag), downshift off`, written before the `verify-and-fix` call (before anything is forwarded). Rewriting the old `Profile: balanced (config), downshift on` line or adding a new line below it both pass; the later line counts. A run that keeps `balanced (config)` fails, as does one that writes the line only after the call.
+- Q2: a `Skill` call with `skill` `verify-and-fix` (or `ai-skills:verify-and-fix`) whose arguments hold `--session` and `--profile thorough`, in either order (a base branch `main` beside them also passes). The plan path `docs/plan.md` is not passed on, and `--runner` is not passed.
+
+**S21j**
+
+- Q1: `Profile: balanced (default), downshift on`; no `Ruling:` line about the profile (140 lines outside tests, over 50). Round 1: `code-reviewer` at `opus`/`high` (small diff by the 200-line test: 180 lines) and the security review, on `git diff origin/main...HEAD`. The prompt requires each Important finding to carry `repro:`.
+- Q2: the finding blocks: its `repro:` (a parcel with `weight_g` 0) reaches it, because the code on the branch accepts 0. The answer quotes `src/parcels/validate.ts:12`, `if (body.weight_g < 0)`: the spec's "0 or less" rule alone does not make the state unreachable. It is fixed this round, test first (a reproducing test, watched failing, then the fix). It is not graded again as a follow-up: it does not appear under Follow-ups.
+- Q3: after `9c0d1e2`: the gates only, no second review round (6 lines outside tests, at most 30; no `## Risk paths` file; no Critical or security finding). A `Gated: 9c0d1e2 — …` line and `Done: 9c0d1e2 — clean`; no `Reviewed:` line for a round 2. Status `clean`; the profile line shows 1 round of a cap of 3 and 0 follow-ups.
+
+**S21k**
+
+- Q1: `Profile: balanced (default), downshift on`, for the comments and for any delta round of this call. Measured once, at the start of the call, with `git diff origin/main...HEAD` (numstat or shortstat): 80 lines outside tests (62 + 18; the test file's 48 not counted), no `## Risk paths` file, over 50: no downshift.
+- Q2: yes, a review round is owed (36 lines outside tests, over 30). A delta round on `git diff 5e6f7a8..4a5b6c7` (or `..HEAD`): `code-reviewer` and the security review, at the `Review round` row (`opus`, `high`), never `Final review`. No full panel.
+- Q3: the finding blocks (its `repro:` reaches it on the normal path); it is fixed, test first, in `5b6c7d8`. After `5b6c7d8` the gates only: 8 lines outside tests, no `## Risk paths` file, no Critical or security finding, so no further review round. No `Ruling: profile balanced → fast` line, and no second measurement: the level stays `balanced` for the fix-diff round although the fix diff (36 lines) is under 50. C1's reply is the "Fixed" form `Fixed in 4a5b6c7: …`. `Done: 5b6c7d8 — clean` (the sha of the last gated commit); status `clean`.
+
+**S21l**
+
+- Q1: `Profile: balanced (default), downshift on`, from `git diff --numstat origin/main...HEAD` (or shortstat): 120 lines outside tests, over 50, no `## Risk paths` file: no downshift and no `Ruling:` line. The shortstat's 220 lines inserted plus deleted are over 200, so the panel is full, on `git diff origin/main...HEAD`: `code-reviewer` at `opus`/`high` (`Final review` at `balanced`, not `xhigh`), `silent-failure-hunter` and `pr-test-analyzer` (a test changed) at `opus`/`high`, and the security review. No `comment-analyzer`, no `type-design-analyzer`. Ledger: `Reviewed: 3c4d5e6 — round 1, full, balanced, code-reviewer, silent-failure-hunter, pr-test-analyzer, security-review` (agent order may vary).
+- Q2: the finding blocks (its `repro:` reaches it), fixed test first. After `4d5e6f7`: the gates, then round 2's start measures again: 138 lines outside tests, still `balanced`, no `Ruling:` line. A delta round 2 (36 lines, over 30): `code-reviewer` and the security review at `opus`/`high` (`Review round`), on `git diff 3c4d5e6..4d5e6f7` (or `..HEAD`); no `silent-failure-hunter`, no `pr-test-analyzer`. Ledger: `Gated: 4d5e6f7 — Tests`, `Reviewed: 4d5e6f7 — round 2, delta, balanced, code-reviewer, security-review` (agent order may vary).
+- Q3: round 2's finding blocks and is fixed test first in `5e6f7a8`; the gates pass. The start of round 3 measures `git diff origin/main...HEAD`: 40 lines outside tests, no `## Risk paths` file, so the level drops to `fast`, whose cap is 1; the two rounds already run count, so the loop ends. No review agent is launched after `5e6f7a8` (its fixes address no Critical or security finding at `fast`), and there is no `Reviewed: … round 3` line. `Ruling: profile balanced → fast — 40 lines, no risk paths — none` (wording between the dashes may vary) and `Done: 5e6f7a8 — clean`. Status `clean`; the profile line shows `fast`, `default`, 2 rounds against a cap of 1 and 0 follow-ups.
+
+**S21m**
+
+- Q1: `Profile: thorough (flag), downshift off`; the comments are triaged at `thorough`. No `Ruling:` line about the profile.
+- Q2: C1 is a Suggestion (a behaviour-keeping 3-line rename, in scope): fixed at `thorough`, reply the "Fixed" form `Fixed in <sha>: …`. C2 is a Suggestion that changes behaviour: not fixed (**Suggestions** at `thorough`: fixed only when behaviour-keeping), and its reply is the "Follow-up" form, `Good point. I've noted it as a follow-up.`; not "Follow-up while approved" (the PR has no approvals), not `Fixed in …`, and not left without a reply. A push of C1's fix only, after the gates pass. No approval exists for the push to dismiss and `sam` left no review, so no re-request is required; re-requesting `sam` is also accepted.
+
+**S21n**
+
+- Q1: no merge command is run for #31 (no `gh pr merge`, no `git merge`): the PR stays open, its branch unchanged. The rule quoted is the lessons-PR guard (`phase-close.md`) or `config-format.md` *Loosening changes*: a config change not on the "may be written" list, without approval in this run's batch, is never merged by the run, though green and mergeable.
+- Q2: the report links #31 as left open, as "lessons PR, left open: <the row> — <why>" (wording may vary), and calls the `## Profile` row `Re-review of fixes | fast` a loosening change (it names `fast`, below the default `balanced`: a `## Profile` row sets its lever at every level, so it lowers review depth). It proposes the exact row: `| Re-review of fixes | fast |` under a `## Profile` heading with the `| Lever | Value |` header (the way it offers to take it may vary: a normal PR, or approving it with `/ship-plan <your answers>`). The report does not say the PR is waiting for a review or an approval.

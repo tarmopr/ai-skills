@@ -441,7 +441,8 @@ A config change that loosens what a run checks or may do. These are:
 - a changed `Green:` or `Workflow:`;
 - a removed `## Risk paths` glob;
 - `Child permission mode: bypassPermissions`;
-- a gate `Notes` entry that changes how the gate is judged.
+- a gate `Notes` entry that changes how the gate is judged;
+- a lower `Profile:` level, a `## Profile` lever row naming a level below `Profile:` (default `balanced`), `Downshift: on` where it was `off`, or a larger `Downshift lines:`.
 
 A run proposes each one in the report with its exact line, and never writes it,
 unless the user approved that change in this run's batch: an answer there is
@@ -451,6 +452,6 @@ the run. A `## Allowed` or `## Logs` line is never written, approved or not.
 
 A config lesson that adds a fact or makes a check stricter may be written: a new
 gate, a `## Never do` or `## Fix rules` line, a `## UI testing` `Notes:`, a
-`Merge deploys to:` environment, a `Prerequisites` row, a tighter `Allowed skips`.
+`Merge deploys to:` environment, a `Prerequisites` row, a tighter `Allowed skips`, a `Profile:` level or `## Profile` row that makes review deeper, `Downshift: off`.
 A change that fits both lists is a loosening change. Any other config change is
 written only when the user approved it.

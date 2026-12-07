@@ -4,6 +4,10 @@ Every version of the `ai-skills` plugin that reached `main`, newest first.
 The format, the tags and how to roll a change back are in
 [docs/releases.md](docs/releases.md).
 
+## 0.26.1 - 2026-12-07
+
+- Effort profiles follow-ups: `--comments` measures the level once per call, an unfixed nit gets the follow-up reply at every level, an unknown `Profile:` is recorded as `default`, lessons PRs that lower review depth stay open, and six new paper scenarios (S21i-n) pin the review fixes ([#64](https://github.com/tarmopr/ai-skills/pull/64), issue [#52](https://github.com/tarmopr/ai-skills/issues/52))
+
 ## 0.26.0 - 2026-12-07
 
 - ship-plan logs: standalone `verify-and-fix` corrects a failed entry instead of deleting it, corrections are listed as `Corrected:` lines, `1×` probation also needs 10 base-branch commits, a failed standing answer is corrected from the answer given, a deleted standing answer is restored on the same answer, and a contradicted standing answer is ruled or asked like any other question ([#57](https://github.com/tarmopr/ai-skills/pull/57), issue [#39](https://github.com/tarmopr/ai-skills/issues/39))

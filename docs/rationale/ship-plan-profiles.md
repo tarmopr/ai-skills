@@ -24,6 +24,8 @@ Why `--profile` pins the level (no downshift): an explicit flag is the user's ch
 
 Why `Profile: thorough` in the config still downshifts: the owner asked for auto-downshift. Exactly today's behaviour needs `--profile thorough` or `Downshift: off`.
 
+Why an unknown `Profile:` value records source `default`: it falls to resolve step 3, so the config gave nothing; neither source is passed on, so behaviour is the same.
+
 ## Downshift
 
 Why a small diff runs one level lower: a small change gains least from deep review, and the cascade costs the same per round whatever the diff's size. `## Risk paths` and a `Tier: complex` task never downshift: those are where depth pays.
@@ -43,3 +45,7 @@ Why an Important finding needs a `repro:` to block at `fast` and `balanced`: it 
 ## Round-cap leftovers end `clean`
 
 Why non-Critical findings left at the cap end `clean` with follow-ups at `fast` and `balanced`: a cap of 1 or 3 that ended `not clean` on any finding left would block nearly every push. The findings are not lost: they go under Follow-ups with their grades, and the report's profile line names their count. A Critical left is still `not clean` at every level, and `thorough` keeps today's round-5 rule.
+
+## Config lessons
+
+Why a lessons PR that lowers review depth stays open: it loosens what a run checks, as a removed gate does; deeper review may be written like a new gate. A change that fits both lists is a loosening change (config-format.md).
