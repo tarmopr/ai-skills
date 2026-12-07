@@ -8,7 +8,7 @@ import { chmodSync, mkdtempSync, mkdirSync, readFileSync, realpathSync, utimesSy
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { age, handoffDir, list, parse, repoRoot, setMeta, slug } from './lib.mjs';
+import { age, handoffDir, list, parse, pendingHint, repoRoot, setMeta, slug } from './lib.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 // In-process lib.mjs calls run git with process.env: drop any GIT_* a calling hook set.
@@ -291,6 +291,23 @@ test('session-start: at most three handoffs; bad input exits 0 silently', () => 
   const bad = script('session-start.mjs', [], { cwd: scratch('plain'), home, input: 'not json' });
   assert.equal(bad.status, 0);
   assert.equal(bad.stdout, '');
+});
+
+// ---- pendingHint (shared by session-start.mjs and the OpenCode plugin)
+
+test('pendingHint: null with no pending handoff; names the host\'s way to pick one up', () => {
+  const dir = repo();
+  const home = scratch('home');
+  withHome(home, () => {
+    assert.equal(pendingHint(dir), null);
+    writeHandoff(handoffDir(dir), 'p', { meta: { title: 'Open one' } });
+    writeHandoff(handoffDir(dir), 'c', { meta: { status: 'consumed', title: 'Done one' } });
+    const claude = pendingHint(dir);
+    assert.match(claude, /- p \(.*\): Open one/);
+    assert.match(claude, /`\/continue-handoff`/);
+    assert.doesNotMatch(claude, /Done one/);
+    assert.match(pendingHint(dir, 'the skill `x`'), /can use the skill `x` to pick it up/);
+  });
 });
 
 // ---- gather.mjs

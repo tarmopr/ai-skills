@@ -4,6 +4,14 @@ Every version of the `ai-skills` plugin that reached `main`, newest first.
 The format, the tags and how to roll a change back are in
 [docs/releases.md](docs/releases.md).
 
+## 0.25.0 - 2026-12-06
+
+- OpenCode: the `pr-review-toolkit` agents and `/pr-review-toolkit:review-pr` are read from the Claude Code install at start-up, so the ship skills' review agents exist there and follow `claude plugin update`; the first-session report lists the plugin when it is missing ([#56](https://github.com/tarmopr/ai-skills/pull/56), issue [#55](https://github.com/tarmopr/ai-skills/issues/55))
+
+## 0.24.0 - 2026-12-06
+
+- OpenCode V2 support: a plugin (`plugins: ["ai-skills@git+https://github.com/tarmopr/ai-skills.git"]`) registers the skills with notes mapping Claude Code tool names to OpenCode's, and ports the handoff notice, the dependency report and the dispatch check onto OpenCode's hooks; `ship-queue` and runner mode still need the `claude` CLI ([#54](https://github.com/tarmopr/ai-skills/pull/54), issue [#53](https://github.com/tarmopr/ai-skills/issues/53))
+
 ## 0.23.0 - 2026-12-05
 
 - Effort profiles `fast | balanced | thorough` set how deep the implement stage and verify-and-fix review; the default `balanced` is lighter than before, and with no `## Profile` lever rows, `--profile thorough`, or `Profile: thorough` with `Downshift: off`, keeps exactly the old depth ([#51](https://github.com/tarmopr/ai-skills/pull/51), issue [#46](https://github.com/tarmopr/ai-skills/issues/46))
