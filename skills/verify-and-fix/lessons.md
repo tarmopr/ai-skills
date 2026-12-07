@@ -2,6 +2,8 @@
 
 Under `ship-plan` this file does not apply: SKILL.md section 8's `Lesson:` lines do.
 
+Run on its own, record each lesson first as a `Lesson:` line in this skill's own ledger (for a `failed` entry, the corrected text and whether it worked, as [Reading the logs](../ship-plan/SKILL.md#reading-the-logs), step 5, says); the edits below are made from those lines.
+
 Update `<logs>/ship-plan/blockers.md` (create it from
 [log-formats.md](../ship-plan/log-formats.md) if missing). Under `## Logs` `Location: local`
 ([format](../ship-plan/config-format.md#-logs)) that is the local store, edited in place, never
@@ -14,10 +16,10 @@ are proposed in the report instead, with exact text and target file; the report 
   update a matching entry (correct, extend, bump `Seen`), never a second; a new
   entry only for a problem that would recur, in [log-formats.md](../ship-plan/log-formats.md)'s
   compact format, its fix only once it worked; upkeep for the entries it touches
-  (bump `Seen` on each `Used:` line, correct or delete on `— failed`, merge,
+  (bump `Seen` on each `Used:` line, correct from a `Lesson:` or delete on `— failed`, as there, merge,
   delete one fixed at the root, widen a heading a miss shows), entry by entry and
   never paraphrased; the 16 KB budget, compacting once before adding when over. Upkeep and compaction run in one writer subagent at
-  the `Research` row, as there. A one-off stays in the ledger.
+  the `Research` row, as there: its prompt names this ledger's `Used:` and `Lesson:` lines, so a `failed` entry is corrected from its `Lesson:`, not deleted and added again at `1×`; its `Removed:`, `Corrected:` and `Missed:` lines go in this ledger and the report. A one-off stays in the ledger.
 - **A lesson only this repo needs** (a step, a fact, a failure path, a test
   value): write it into the matching override file
   `.claude/ship-plan/verify-and-fix/<file>.md`, created if missing. It may only

@@ -276,7 +276,7 @@ Keep it short: the line `Profile: <level> (<source>); rounds <n> of <cap>; <n> f
 reason), the scenario table from `scenarios.md` with the GIF paths, rounds run,
 fixes with commits, the PR review items (author, grade, result, reply) when
 there is a PR, every `Ruling:`, suggestions listed rather than fixed, blockers
-entries added, updated or removed this run (under `ship-plan`, their `Lesson:`
+entries added, updated, corrected (the `Corrected:` lines, old line → new line) or removed this run (under `ship-plan`, their `Lesson:`
 lines), every unknown config section, every override line not applied, each
 `## Allowed` entry used (such as `Sign in on Hosted URL: test users`), and every
 proposed config change.
