@@ -118,6 +118,7 @@ allowed-tools:
   - Bash(gh label list *)
   - Bash(gh label create *)
   - Bash(gh api repos/*/milestones*)
+  - Bash(node ${CLAUDE_SKILL_DIR}/scripts/usage.mjs *)
 ---
 
 # Ship a plan

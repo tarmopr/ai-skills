@@ -194,7 +194,9 @@ const PHRASES = {
   'ship-plan/phase-merge.md': ['read [red-base.md](red-base.md)', '## 6b. Validate the deploy'],
   // ship-plan logs follow-ups (#39).
   'ship-plan/phase-close.md': ['Corrected: <log path> <heading> — <old line> → <new line>',
-    "--first-parent --since='<last> 23:59:59'", 'got the same answer', "this run's `Asked:` answer to the same question"],
+    "--first-parent --since='<last> 23:59:59'", 'got the same answer', "this run's `Asked:` answer to the same question",
+    // Ship-run usage (#59).
+    "scripts/usage.mjs <this run's ledger dir>"],
   'verify-and-fix/lessons.md': ["this ledger's `Used:` and `Lesson:` lines"],
   'verify-and-fix/SKILL.md': ['`jira.md`, `linear.md` or `github.md`', 'closing keyword', 'read [review-comments.md](review-comments.md)', '.claude/ship-plan/verify-and-fix/',
     ...SKILL_RUNNER, 'Done: <HEAD sha>',
@@ -329,6 +331,8 @@ const SHIP_PLAN_ALLOWED_TOOLS = [
   'mcp__plugin_engineering_slack__slack_add_reaction',
   'mcp__plugin_engineering_slack__slack_search_users',
   ...GH_ISSUES,
+  // #59: the close-out's usage lines (phase-close.md item 7).
+  'Bash(node ${CLAUDE_SKILL_DIR}/scripts/usage.mjs *)',
 ];
 
 const SHIP_ISSUE_ALLOWED_TOOLS = [
