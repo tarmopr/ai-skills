@@ -65,9 +65,12 @@ function readSession(run, projectDir, file) {
   const markDirs = [shipIssue, shipPlan].filter(Boolean).map(dirPattern);
 
   // Walk the starts, keep the run identity, find the first counting start and the last reference to a ledger dir.
+  // An entry counts when the identity after its starts does: a start of another run begins a stretch
+  // that is not counted, up to the next start of this run.
   let identity = 'none';
   let startIdx = -1;
   let lastRef = -1;
+  const counted = [];
   const onStart = (skill, args, i) => {
     identity = startIdentity(run, skill, args, identity);
     if (startIdx < 0 && counts(identity)) startIdx = i;
@@ -76,22 +79,24 @@ function readSession(run, projectDir, file) {
     if (e.type === 'user') {
       const start = commandStart(e);
       if (start) onStart(start.skill, start.args, i);
-      return;
+    } else {
+      for (const block of toolUses(e)) {
+        const skill = block.name === 'Skill' ? START.exec(str(block.input?.skill))?.[1] : undefined;
+        if (skill) onStart(skill, str(block.input?.args), i);
+        if (counts(identity) && refDirs.some((re) => re.test(topStrings(block.input)))) lastRef = i;
+      }
     }
-    for (const block of toolUses(e)) {
-      const skill = block.name === 'Skill' ? START.exec(str(block.input?.skill))?.[1] : undefined;
-      if (skill) onStart(skill, str(block.input?.args), i);
-      if (counts(identity) && refDirs.some((re) => re.test(topStrings(block.input)))) lastRef = i;
-    }
+    counted.push(counts(identity));
   });
   if (lastRef < 0) return null;
 
-  // The window ends at the last assistant entry before the next typed prompt after the last reference.
+  // The window ends at the last assistant entry before the next typed prompt after the last reference;
+  // `from` and `to` are its extent, and only its counted entries are read.
   let next = entries.findIndex(({ e }, i) => i > lastRef && isTypedPrompt(e));
   if (next < 0) next = entries.length;
   let endIdx = next - 1;
   while (entries[endIdx].e.type !== 'assistant') endIdx--;
-  const window = entries.slice(startIdx, endIdx + 1);
+  const window = entries.slice(startIdx, endIdx + 1).filter((_, j) => counted[startIdx + j]);
 
   // A mark takes its request's time (the first entry's), so the request that writes it is in the new phase.
   const requests = requestsOf(window);

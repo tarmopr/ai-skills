@@ -676,3 +676,28 @@ test('--json rows: the keys analyze-run reads', () => {
   assert.deepEqual(Object.keys(j.waits[0]), ['file', 'line', 'from', 'to', 'minutes', 'lifetimeMin', 'rewriteTokens']);
   assert.deepEqual(Object.keys(j.skills[0]), ['at', 'skill', 'phase']);
 });
+
+// --- Review round 2 (#59) ---
+
+test('run switch in one session: another run\'s stretch is not counted (42, then 43, then 42 again)', () => {
+  const fx = fixture();
+  fx.session('s', [
+    cmd('09:00', 'ship-issue', '42'),
+    asst('09:01', 'r1', { tools: [write(fx, SI, 'Phase: I2 | Issue: #42')] }),
+    cmd('09:10', 'ship-issue', '43'),
+    asst('09:11', 'o1', { tools: [
+      { id: 'toolu_o', name: 'Agent', input: {} },
+      write(fx, SP, 'Phase: 4 | Plan: x'),
+      { name: 'Skill', input: { skill: 'superpowers:writing-plans' } },
+    ] }),
+    cmd('09:20', 'ai-skills:ship-issue', '42'),
+    asst('09:21', 'r2', { tools: [read(fx, SI)] }),
+  ]);
+  fx.agent('s', 'o', { toolUseId: 'toolu_o' }, [asst('09:12', 'oa1')]);
+  const [s] = readRun(fx).sessions;
+  assert.deepEqual([s.from, s.to], [ts('09:00'), ts('09:21')]);
+  assert.deepEqual(ids(s.requests), ['r1', 'r2']);
+  assert.deepEqual(s.agents, []);
+  assert.deepEqual(s.marks, [{ at: ts('09:01'), named: ['I2'] }]);
+  assert.deepEqual(s.skills, []);
+});
