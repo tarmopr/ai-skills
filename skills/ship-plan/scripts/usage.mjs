@@ -96,7 +96,7 @@ export function aggregate(run, read) {
     return phases.get(name);
   };
   const waits = [];
-  const mainWaits = [];
+  const active = [];
   const sessionRows = [];
   const agentRows = [];
   const skills = [];
@@ -112,7 +112,7 @@ export function aggregate(run, read) {
     }
     const main = waitsOf(s.file, s.requests);
     waits.push(...main.waits);
-    mainWaits.push(...main.waits);
+    active.push(...activeIntervals(s, main.waits));
     all.push(...s.requests);
 
     for (const a of s.agents) {
@@ -168,7 +168,7 @@ export function aggregate(run, read) {
     run: { key: run.key, branchSlug: run.branchSlug, plan: run.plan ? basename(run.plan) : '', ledgerDirs: [run.dirs.shipIssue, run.dirs.shipPlan, run.dirs.verifyAndFix].filter(Boolean) },
     prices: PRICES,
     totals: {
-      wallMin, activeMin: wallMin - mainWaits.reduce((t, w) => t + w.minutes, 0),
+      wallMin, activeMin: unionMin(active),
       sessions: sessions.length, subagents: agentRows.length, requests: all.length,
       byModel, usd: usdOf(byModel), unpriced: Object.keys(byModel).filter((m) => byModel[m].usd === null),
     },
@@ -210,6 +210,18 @@ function phaseTimelines(sessions) {
     };
     return { phaseAt, segments };
   });
+}
+
+// A session's window minus its own main waits, as [from, to] intervals in ms.
+function activeIntervals(s, mainWaits) {
+  const out = [];
+  let at = ms(s.from);
+  for (const w of mainWaits) {
+    if (ms(w.from) > at) out.push([at, ms(w.from)]);
+    at = Math.max(at, ms(w.to));
+  }
+  if (ms(s.to) > at) out.push([at, ms(s.to)]);
+  return out;
 }
 
 // Gaps between consecutive requests longer than the transcript's cache lifetime: 60 min when it

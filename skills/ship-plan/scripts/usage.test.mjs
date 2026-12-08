@@ -731,3 +731,13 @@ test('agent wallMin: from its dispatch to its last request', () => {
   fx.agent('s', 'd', { toolUseId: 'toolu_d' }, [asst('09:02', 'd1')]);
   assert.equal(report(fx).agents[0].wallMin, 1);
 });
+
+test('activeMin: the union of each session\'s window minus its own waits, never below 0', () => {
+  const fx = fixture();
+  fx.session('s1', [cmd('09:00', 'ship-issue', '42'), asst('09:00', 'r1', { tools: [write(fx, SI)] }), asst('09:10', 'r2', { text: 'a' })]);
+  fx.session('s2', [cmd('09:00', 'continue-handoff', ''), asst('09:00', 'q1', { tools: [read(fx, SI)] }), asst('09:10', 'q2', { text: 'b' })]);
+  const r = report(fx);
+  assert.equal(r.waits.length, 2);
+  assert.equal(r.totals.wallMin, 10);
+  assert.equal(r.totals.activeMin, 0);
+});
