@@ -4,6 +4,10 @@ Every version of the `ai-skills` plugin that reached `main`, newest first.
 The format, the tags and how to roll a change back are in
 [docs/releases.md](docs/releases.md).
 
+## 0.28.0 - 2026-12-08
+
+- Ship runs can be measured: `skills/ship-plan/scripts/usage.mjs` reads a run's Claude Code transcripts from its ledger dir (wall time, tokens by model, phase and agent, waits past the cache lifetime, a cross-check against Claude Code's own cost figure), ship-plan's close-out report prints its usage lines, and the new read-only `analyze-run` skill reports on a run and ends with a draft issue body (issue [#59](https://github.com/tarmopr/ai-skills/issues/59))
+
 ## 0.27.0 - 2026-12-08
 
 - A downshift never lowers **Blocks the loop**: Important findings that block at the starting level still block, and a fix that adds or changes behaviour gets one delta review at every level, also in `--comments` mode, uncounted after the cap; S21a replays #40's round 1 ([#68](https://github.com/tarmopr/ai-skills/pull/68), issue [#67](https://github.com/tarmopr/ai-skills/issues/67))
