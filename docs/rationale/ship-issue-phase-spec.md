@@ -18,7 +18,7 @@ Why the question offers "Continue here" and not only a stop: the earlier turns m
 
 Why the question is never asked in a queued run or a runner child: both start fresh and cannot answer one, so it would stall them.
 
-Why there is no "not when the ledger has its `Asked:` line" exception: the question comes before the routing, so the ledger is not found yet; a resume is this run's own earlier turns or a compaction summary of them, which the question already leaves out.
+Why the question is skipped when the argument names a ledger that already holds its `Asked:` line: after "Continue here" the unrelated turns stay in the session, so a resume in it would ask the same question again. The check is a file read, so it can run before the routing finds the ledger.
 
 ## I1. The issue
 
