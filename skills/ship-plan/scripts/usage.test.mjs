@@ -816,6 +816,22 @@ test('a truncating heredoc marks only from its first payload line (the heredoc t
   ]);
 });
 
+test('a creating heredoc decides the mark alone: an echo or printf after it adds none', () => {
+  const fx = fixture();
+  fx.session('s', [
+    cmd('09:00', 'ship-issue', '42'),
+    asst('09:01', 'k1', { tools: [bashTool(`cat > ${SP} <<'EOF'\nPhase: 2 | x\nEOF\nprintf 'Phase: 6 |\\n' >> ${SP}`)] }),
+    asst('09:02', 'k2', { tools: [bashTool(`cat > ${SP} <<'EOF'\nPhase: 2 | x\nEOF\necho "Phase: 6 started" >> .superpowers/ship-plan/fix-42-x/events.md`)] }),
+    asst('09:03', 'k3', { tools: [bashTool(`cat > ${SP} <<'EOF'\nRuling: x\nEOF\nprintf 'Phase: 6 |\\n' >> ${SP}`)] }),
+    asst('09:04', 'k4', { tools: [bashTool(`{ echo "Phase: 1 | Plan: x"; } > ${SP}`)] }),
+  ]);
+  assert.deepEqual(readRun(fx).sessions[0].marks, [
+    { at: ts('09:01'), named: ['2'] },
+    { at: ts('09:02'), named: ['2'] },
+    { at: ts('09:04'), named: ['1'] },
+  ]);
+});
+
 test('a quoted later phase does not move the timeline', () => {
   const fx = fixture();
   fx.session('s', [

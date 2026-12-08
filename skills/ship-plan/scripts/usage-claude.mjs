@@ -355,9 +355,9 @@ function phaseMarks(block, dirs) {
   const creates = (line) => inDir((dir) => `(?<![>&\\d])>(?!>)\\s*["']?[^\\s"'<>|;&]*${dir}["']?/ledger\\.md|\\btee(?:\\s+-(?!-?a)\\S+)*\\s+["']?[^\\s"'<>|;&]*${dir}["']?/ledger\\.md`, line);
   const lines = shellLines(expanded);
   const creating = lines.filter((l) => creates(l.text));
-  // A heredoc's mark is its first payload line; an `echo`/`printf` mark is the text it writes.
+  // A heredoc's mark is its first payload line, and decides alone; else an `echo`/`printf` mark is the text it writes.
   for (const l of creating) if (l.firstPayload !== null) named.push(...startMark(l.firstPayload));
-  if (creating.length) {
+  if (creating.length && creating.every((l) => l.firstPayload === null)) {
     const echoed = new RegExp(`\\b(?:echo|printf)\\s+(?:-\\S+\\s+)*["']Phase: ${MARK}`).exec(lines.map((l) => l.text).join('\n'));
     if (echoed) named.push(echoed[1]);
   }
