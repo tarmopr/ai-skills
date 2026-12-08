@@ -343,9 +343,12 @@ function phaseMarks(block, dirs) {
   const named = [];
   const inDir = (build) => dirs.some((re) => new RegExp(build(re.source)).test(expanded));
   if (inDir((dir) => `\\bsed(?:\\s+-\\S+)*?\\s+(?:-[A-Za-z]*i|--in-place)[^\\n]*?${dir}`)) {
-    // `1s/…Phase: a…/Phase: b…/` or `s/^Phase: …/Phase: b…/`, any one-character delimiter.
-    for (const m of command.matchAll(new RegExp(`(?:^|[\\s;'"])(1)?s(.)(\\^)?Phase: [^\\n]*?\\2Phase: ${MARK}`, 'g'))) {
-      if (m[1] || m[3]) named.push(m[4]);
+    // `1s/<anything>/Phase: b…/` marks the first line whatever it matches; an unaddressed `s/^Phase: …/Phase: b…/`
+    // only when its search pattern is anchored. Any one-character delimiter; the search pattern ends at its own
+    // (unescaped) delimiter, so it never runs on into a later `s` command.
+    const sub = new RegExp(`(?:^|[\\s;'"])(1)?s([^\\s\\\\])((?:\\\\.|(?!\\2)[^\\\\\\n])*)\\2Phase: ${MARK}`, 'g');
+    for (const m of command.matchAll(sub)) {
+      if (m[1] || m[3].startsWith('^Phase: ')) named.push(m[4]);
     }
   }
   // The ledger's creation: a truncating write (`>` not `>>`, `2>`, `&>`, `>&`; `tee` without -a).

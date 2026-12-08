@@ -758,6 +758,25 @@ test('first-line writes in the forms real runs use', () => {
   ]);
 });
 
+test('a first-line sed substitution marks whatever its search pattern; an unaddressed one needs ^Phase: ', () => {
+  const fx = fixture();
+  fx.session('s', [
+    cmd('09:00', 'ship-issue', '42'),
+    asst('09:01', 's1', { tools: [bashTool(`sed -i '' '1s/.*/Phase: 4 | Plan: x/' ${SP}`)] }),
+    asst('09:02', 's2', { tools: [bashTool(`sed -i '' '1s#.*#Phase: 5 | Plan: x#' ${SP}`)] }),
+    asst('09:03', 's3', { tools: [bashTool(`sed -i '' '1s/a\\/b/Phase: 2 /' ${SP}`)] }),
+    asst('09:04', 's4', { tools: [bashTool(`sed -i '' '1s/Phase: 4 |/x|/; s/y/Phase: 6 /' ${SP}`)] }),
+    asst('09:05', 's5', { tools: [bashTool(`sed -i '' 's/.*/Phase: 4 | x/' ${SP}`)] }),
+    asst('09:06', 's6', { tools: [bashTool(`sed -i '' 's/^Phase: 4 /Phase: 6 /' ${SP}`)] }),
+  ]);
+  assert.deepEqual(readRun(fx).sessions[0].marks, [
+    { at: ts('09:01'), named: ['4'] },
+    { at: ts('09:02'), named: ['5'] },
+    { at: ts('09:03'), named: ['2'] },
+    { at: ts('09:06'), named: ['6'] },
+  ]);
+});
+
 test('a quoted later phase does not move the timeline', () => {
   const fx = fixture();
   fx.session('s', [
