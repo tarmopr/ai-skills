@@ -21,5 +21,5 @@ proposed `## Allowed` line), `- Seen: <n>×, last <yyyy-mm-dd>` (plus `, failed 
 - Seen: 2×, last 2026-12-08
 
 ### Should the run file GitHub issues for the PR's follow-ups?
-- Answer: pending
+- Answer: yes: file one grouped GitHub issue listing every follow-up the PR body and Done comment name, after searching open issues for one that already covers them; link it with a `Follow-up of #<run issue>` comment and name it on the run issue. The user said so on 2026-12-08.
 - Seen: 1×, last 2026-12-08
