@@ -116,7 +116,7 @@ authorized (review-comments.md).
 ## 3. UI scenarios
 
 `## UI testing` configured and the diff touches its user-visible paths:
-**REQUIRED: read [ui-testing.md](ui-testing.md)** and drive the scenarios yourself. Not configured, or the app unreachable, and a
+**REQUIRED: read [ui-testing.md](ui-testing.md)**; it says who drives the scenarios. Not configured, or the app unreachable, and a
 user can see or trigger the change: the scenarios go in the report's
 **Not tested** section. Never ask the user to click through.
 
@@ -316,7 +316,7 @@ end of the arguments (`--profile` then its level); none, nor the level, is ever 
 | "That was fixed last round" | A fix gets the review **Re-review of fixes** calls for; a Critical or security fix always gets one. |
 | "I'll note the blocker later" | Write it now. |
 | "The unit tests pass, so the flow works" | Drive it in Chrome. |
-| "The user can click through it faster" | Drive it yourself. |
+| "The user can click through it faster" | The run drives it, as ui-testing.md says. |
 | "The toast said saved" | Check the network response and reload. A toast over a 403 is a failure. |
 | "It's not security-sensitive" | Run the security review anyway. Tenancy leaks look like ordinary queries. |
 | "I'll keep looping until it's perfect" | Stop at clean gates with no finding that blocks (**Blocks the loop**), or at the **Review round cap**. |

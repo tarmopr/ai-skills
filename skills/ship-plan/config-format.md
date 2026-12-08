@@ -160,6 +160,7 @@ values that need a separate justification to change. Default: none.
 | `User-visible paths:` | Globs. A diff touching them needs scenarios. |
 | `Roles:` | The roles scenarios must cover |
 | `Writes allowed:` | `yes` lets scenarios create and delete their own rows on a hosted URL. Default `no`: on a hosted URL only read-only scenarios run, and write scenarios are reported as pending. A local URL always allows writes. |
+| `Beside gates:` | `yes` starts the UI-scenario driver while the gates run, for a repo whose gates neither start the app, nor bind `URL:`'s port, nor write files the app serves. Default `no`: the driver starts once the gates pass. |
 | `Notes:` | Facts for driving scenarios: a preflight command for a third-party flow and what it must report, test-mode values, what cannot run at `URL:`, the UI's languages, extra failure paths. `ui-testing.md` follows it. Longer procedures go in the override file `.claude/ship-plan/verify-and-fix/ui-testing.md`. Default: none. |
 | `Hosted URL:` | Where scenarios that cannot run at `URL:` run, after the merge. The hosted-URL rules apply: the user signs in, unless `## Allowed` has `Sign in on Hosted URL: test users`, and only read-only scenarios run unless `Writes allowed: yes`. Default: none, and no scenario runs after the merge. |
 
@@ -340,6 +341,7 @@ start runs on Opus at high effort.
 | `Simplify` | `ship-plan` section 2b: the simplify pass over the whole diff | `sonnet`, `high` |
 | `Review round` | `verify-and-fix` section 4: every other review agent, every round | by profile (**Model defaults**); `thorough`: `opus`, `high` |
 | `Wording review` | `verify-and-fix` section 4: `comment-analyzer` and `type-design-analyzer`, every round | `sonnet`, `high` |
+| `UI scenarios` | `verify-and-fix` section 3 and `ship-plan` section 6b: the agent that drives the UI scenarios in the browser | `sonnet`, `high` |
 | `Research` | `ship-issue`, `ship-plan`, `verify-and-fix`: an `Explore` agent the session sends to read code or logs; `ship-plan` section 8's log writer | `sonnet`, `medium` |
 | `Queue run` | `ship-queue` Q2: each sub-issue's child session | `opus`, `high` |
 | `Phase: implement` | Runner: the implement child (plan tasks, in chunks) | `sonnet`, `high` |

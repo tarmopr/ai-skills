@@ -1,8 +1,33 @@
 # UI scenario testing in Chrome
 
-For any change a user can see or trigger, **you drive the
-scenarios yourself** in Chrome, fix what breaks, and drive them again. Do not
-hand the testing to the user.
+For any change a user can see or trigger, the run drives the scenarios in
+Chrome, fixes what breaks, and drives them again; never the user. This session
+writes `scenarios.md` (section 1), makes `Started by:` ready as it runs
+`## Prerequisites`, then dispatches one driver: the Agent tool,
+`subagent_type: general-purpose`, `model` and `effort` from the `## Models`
+`UI scenarios` row (default `sonnet`, `high`), once the gates pass, or as soon
+as they start when `## UI testing` has `Beside gates: yes`. Sections 2 and 3
+speak to whoever drives.
+
+- **A scenario whose role the user must sign in as** (a hosted URL without `## Allowed` `Sign in on Hosted URL: test users`): this session drives it, since only it can ask the user. Before the dispatch, write `session` in its Result cell; the driver skips it. Drive it after the driver's report and write its Result. Where this session cannot wait for the user (a queued run, a runner child, ship-plan's section 6b: "Never wait for it"), it goes under **Not tested**.
+- **A fix while a driver runs** (`Beside gates: yes` and a gate fails, or any fix during its pass): let the driver finish, never stop it. Keep its report for the failures it shows and count none of its Passes: dispatch it again once the fix's gates pass (section 4's full pass).
+- **The driver cannot drive** (its report says the browser tools are not available to it): this session drives the scenarios itself, with a `Ruling:` quoting its report. A refused sign-in or a native dialog is not this case: sections 2 and 3 apply (try no other route; **Not tested**).
+
+The driver's prompt, every `<…>` filled in, paths absolute (`<skill dir>`: this
+skill's base directory):
+
+```
+Drive the UI scenarios of branch <branch> in Chrome. Read in full:
+<skill dir>/ui-testing.md, then <checkout>/.claude/ship-plan/verify-and-fix/ui-testing.md
+if it exists; the config <checkout>/.claude/ship-plan.md; <scenarios.md path>.
+Drive every scenario in `scenarios.md` in order as ui-testing.md sections 2
+and 3 say, skipping rows whose Result is `session`; write each Result and GIF
+path into `scenarios.md`; change no code. A native dialog, or a sign-in the
+browser tool refuses: stop, try no other route, and report it. No browser
+tools available to you: drive nothing and say so. Report in at most 10 lines:
+`<n> of <m> pass`, then per failing scenario its number, the failing step, the
+network response and the console error.
+```
 
 ## 1. Write the scenarios before opening the browser
 
@@ -46,13 +71,15 @@ not tested.
 
 ## 4. When a scenario fails
 
-1. Find the root cause (superpowers:systematic-debugging): network response, console, then code.
+1. Find the root cause (superpowers:systematic-debugging), starting from the driver's report: network response, console, then code. A root cause that shows no defect (the driver misread the page) is a `Ruling:` quoting the evidence, and the scenario is driven again.
 2. Reproduce it as an automated test where one can see it (whatever test kind the repo's gates run), and watch that test fail.
-3. Fix it, run the gates, then rerun the failing scenario and every scenario that shares its code path. These targeted reruns are for your own feedback while fixing.
+3. Fix it, run the gates, then have the scenarios driven again: the driver dispatched for a full pass (below), and this session's `session` rows by itself.
 4. Log it in `scenarios.md` and the ledger: the scenario, the cause, the test, the commit.
 
 A scenario that cannot be automated, such as a scenario on a third-party
 hosted page, keeps its manual repro steps in `scenarios.md`.
+
+A failing scenario is a gate failure (verify-and-fix's section 2, "UI scenarios are a gate too"), not a review finding: no round cap or profile lever applies to it.
 
 **The UI gate passes only after a full pass: every scenario in `scenarios.md`,
 run in order, after the last fix of the round, and all of them Pass.** A fix made
