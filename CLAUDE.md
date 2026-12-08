@@ -16,7 +16,7 @@ The repo is the source of truth. Installed copies come only through the marketpl
 
 - Unit tests: `node --test 'hooks/*.test.mjs' 'opencode/*.test.mjs' 'skills/*/scripts/*.test.mjs' 'plugins/*/skills/*/scripts/*.test.mjs' 'scripts/*.test.mjs'`. With globs that match nothing, `node --test` passes with 0 tests, so the gate and CI run `ls` on the globs first.
 - Single test file: `node --test skills/ship-plan/scripts/runner-queue.test.mjs`. Filter by name with `--test-name-pattern='<regex>'`.
-- Skill shape check: `SKILLS_REQUIRE_PRIVATE=1 node scripts/check-skills.mjs [skill file …]`. For the files in its `FILES` table (the four ship skills, ship-queue to verify-and-fix), it pins:
+- Skill shape check: `SKILLS_REQUIRE_PRIVATE=1 node scripts/check-skills.mjs [skill file …]`. For the files in its `FILES` table (the four ship skills, ship-queue to verify-and-fix, and analyze-run), it pins:
   - required headings, including the `##` operation headings in `hosts/`, `trackers/` and `notifiers/`;
   - the phrases and read-line forms the skills must keep;
   - each of those skills' exact `allowed-tools`.
@@ -50,7 +50,7 @@ After the merge: run `./scripts/update-plugin.sh` when a plugin version changed.
 
 ## Architecture
 
-**Skill chain.** `ship-queue` runs `ship-issue` once per sub-issue. `ship-issue` writes the spec and plan, then runs `ship-plan`. `ship-plan` implements the plan, then runs `verify-and-fix` and merges. `handoff` and `continue-handoff` save and resume session state. `retro` turns a session's lessons into proposed edits.
+**Skill chain.** `ship-queue` runs `ship-issue` once per sub-issue. `ship-issue` writes the spec and plan, then runs `ship-plan`. `ship-plan` implements the plan, then runs `verify-and-fix` and merges. `handoff` and `continue-handoff` save and resume session state. `retro` turns a session's lessons into proposed edits. `analyze-run` reads a finished run's usage through `ship-plan/scripts/usage.mjs` and drafts an issue.
 
 **`ship-plan` is the shared core.** Its `SKILL.md` stays short and reads companion files only when a condition needs them:
 - `phase-*.md`: implement, verify, merge and close steps.

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Structural checks for the tool-neutral ship-queue, ship-issue, ship-plan and verify-and-fix skills,
+// Structural checks for the tool-neutral ship-queue, ship-issue, ship-plan, verify-and-fix and analyze-run skills,
 // and, in a full run, a private-data scan of the published .md files (C13).
 // Behaviour is tested by the paper scenarios in docs/superpowers/scenarios/; this pins shape only.
 import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
@@ -145,6 +145,8 @@ const FILES = {
     '## Q2. The loop', '## Q3. The review sweep', '## Q4. Summary', '## Checkout',
     '## Resume and session end', '## Red flags',
   ],
+  // analyze-run (#59): a read-only report on a ship run's usage.
+  'analyze-run/SKILL.md': ['## Rules', '## 1. The numbers', '## 2. Samples', '## 3. Report', '## 4. Draft issue'],
 };
 
 // C2: headings that moved out and must not be left behind (prefix match, outside fences).
@@ -194,7 +196,9 @@ const PHRASES = {
   'ship-plan/phase-merge.md': ['read [red-base.md](red-base.md)', '## 6b. Validate the deploy'],
   // ship-plan logs follow-ups (#39).
   'ship-plan/phase-close.md': ['Corrected: <log path> <heading> — <old line> → <new line>',
-    "--first-parent --since='<last> 23:59:59'", 'got the same answer', "this run's `Asked:` answer to the same question"],
+    "--first-parent --since='<last> 23:59:59'", 'got the same answer', "this run's `Asked:` answer to the same question",
+    // Ship-run usage (#59).
+    "scripts/usage.mjs <this run's ledger dir>"],
   'verify-and-fix/lessons.md': ["this ledger's `Used:` and `Lesson:` lines"],
   'verify-and-fix/SKILL.md': ['`jira.md`, `linear.md` or `github.md`', 'closing keyword', 'read [review-comments.md](review-comments.md)', '.claude/ship-plan/verify-and-fix/',
     ...SKILL_RUNNER, 'Done: <HEAD sha>',
@@ -206,6 +210,8 @@ const PHRASES = {
     "keeps the ledger's `Profile:` level", 'delta after cap'],
   // A downshift never lowers what blocks (#67).
   'verify-and-fix/review-comments.md': ['at every level, when a fix changes behaviour'],
+  // analyze-run (#59).
+  'analyze-run/SKILL.md': ['Read-only', 'Names nothing from the analyzed repo', 'files no issue', 'API prices only as a proxy', 'none is counted or computed by hand', 'scripts/usage.mjs'],
   'ship-issue/phase-spec.md': ['jira, linear, github or none', 'as file names write it'],
   'ship-issue/SKILL.md': [...SKILL_RUNNER, 'read [worktree.md](worktree.md)', '.claude/ship-plan/ship-issue/',
     'started by ship-queue as its child session', 'printenv SHIP_QUEUE_PARENT',
@@ -329,6 +335,8 @@ const SHIP_PLAN_ALLOWED_TOOLS = [
   'mcp__plugin_engineering_slack__slack_add_reaction',
   'mcp__plugin_engineering_slack__slack_search_users',
   ...GH_ISSUES,
+  // #59: the close-out's usage lines (phase-close.md item 7).
+  'Bash(node ${CLAUDE_SKILL_DIR}/scripts/usage.mjs *)',
 ];
 
 const SHIP_ISSUE_ALLOWED_TOOLS = [
@@ -415,6 +423,7 @@ const ALLOWED_TOOLS = {
   'ship-plan': SHIP_PLAN_ALLOWED_TOOLS,
   'ship-issue': SHIP_ISSUE_ALLOWED_TOOLS,
   'verify-and-fix': VERIFY_AND_FIX_ALLOWED_TOOLS,
+  'analyze-run': ['Bash(node ${CLAUDE_SKILL_DIR}/../ship-plan/scripts/usage.mjs *)'],
 };
 // Never pre-approved, on any host.
 const NEVER_ALLOWED = /(--admin\b|--bypass-policy\b|\baz pipelines run\b)/;
