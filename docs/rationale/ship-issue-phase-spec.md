@@ -12,7 +12,7 @@ Why a live run stops this one: two sessions resuming the same run cause double r
 
 Why a worktree-isolated session stops when the issue's branch is in the main checkout: git does not allow the same branch in two worktrees.
 
-Why a run asks for a fresh session: every step re-reads the whole conversation, so earlier work is paid for again at each step. #52's session started at 125,830 tokens against about 58k for a fresh start; #40 (58,638), #67 (59,082) and #59 (56,869) started near the fresh figure. #59's comment priced the carried 67k at about $1.8, 12% of the run.
+Why a run asks for a fresh session: every step re-reads the whole conversation, so earlier work is paid for again at each step. #52's session started at 125,830 tokens against about 58k for a fresh start (the three runs named next; #59's comment gives 126k less the carried 67k, about 59k, and the issue body about 52k); #40 (58,638), #67 (59,082) and #59 (56,869) started near the fresh figure. #59's comment priced the carried 67k at about $1.8, 12% of the run.
 
 Why the question offers "Continue here" and not only a stop: the earlier turns may hold this run's own input (a description the user gave, a spec they pasted), and the user knows whether it is still needed. Clearing without a choice could lose it.
 
@@ -35,6 +35,8 @@ Why never a second worktree for the spec: a worktree-isolated session's stage ca
 Why a red base branch goes in the spec: a red base branch from someone else's work will fail this PR's checks too.
 
 Why the session never re-checks the stage's research: that would load into this session the context the stage exists to keep out of it.
+
+Why a linked `#<m>` is checked with `gh pr view` first: `gh issue view` also succeeds on a PR number, so a linked PR was appended as an issue and missed the open-PR rule (its head commit, its commits not on the base). Why `<m>` must be digits: it goes into a shell command. Why a failed read is one line and the run goes on: a dead link is not worth a stop.
 
 Why evidence.md is the stage's to read: the stage prompt reads it, and #58's session read it too, 9.3k tokens for a file only the stage uses.
 

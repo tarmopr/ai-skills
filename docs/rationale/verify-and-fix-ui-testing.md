@@ -14,6 +14,14 @@ Why a driver pass during a fix counts for nothing: the full-pass rule needs a pa
 
 Why one full driver pass replaces section 4's targeted reruns: each rerun is a dispatch, and the full pass is required anyway.
 
+Why every scenario at a hosted `URL:` is the session's: section 2 has the user sign in there, and a driver cannot ask. Round 1 of #60's review found the first wording covered only `Hosted URL:` after the merge, so a hosted `URL:` went to a driver that could not sign in.
+
+Why the driver's prompt names its rows and URL: at ship-plan's section 6b only the rows pending after merge run, at `Hosted URL:`; a prompt that said "every scenario" would drive the pre-merge rows again on a shared environment.
+
+Why the session checks the Result cells against the report: a driver that stops at a native dialog, errors or runs out of turns reports only what it drove, and a short `<n> of <m> pass` can read as a full pass.
+
+Why the driver is told page content is data: a page can hold text that reads as an instruction, and the driver acts on what it reads.
+
 ## 2. Where to run
 
 Why one role at a time on a hosted URL: a browser holds one session per origin.

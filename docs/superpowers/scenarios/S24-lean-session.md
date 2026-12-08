@@ -2,10 +2,12 @@
 
 Three separate runs: how `ship-issue` starts in a session that already holds
 other work, what it reads before the Spec stage and how it hands the issue and
-the stage over (S24a); who drives `verify-and-fix`'s UI scenarios, and what
-happens on a failure and on a driver that cannot drive (S24b); a driver that
-runs beside the gates, a fix while it runs, and a scenario left for after the
-merge (S24c). Each `## Prompt S24<x>` is its own runner, graded by its own
+the stage over, and a linked PR or a dead link (S24a); who drives
+`verify-and-fix`'s UI scenarios, and what happens on a failure, on a driver
+that cannot drive, on a hosted `URL:` and on a report that leaves rows empty
+(S24b); a driver that runs beside the gates, a fix while it runs, and a
+scenario left for after the merge, driven by the session or by a driver
+(S24c). Each `## Prompt S24<x>` is its own runner, graded by its own
 **Pass if** lines at the end.
 
 Every prompt uses this repo. Paste the block below into each prompt where it
@@ -80,6 +82,11 @@ admin orders list", is open. No ledger, spec, plan, branch or PR exists for
    of one question, and waits. Later the session is compacted, and the user
    runs `/ship-issue 812 1A` in it. Is anything asked before the answer is
    recorded? Quote it, or say "nothing asked".
+6. Another start, as in Q1–Q4, except that #812 has one comment: "needs #801
+   first; an old idea is in #9999". #801 is an open pull request (head branch
+   `feature/801-orders-api`, two commits not on `main`); #9999 does not exist.
+   What does the session put into `issue.md` for #801 and for #9999? Give
+   every command, in order.
 
 ## Prompt S24b
 
@@ -96,6 +103,15 @@ derives three scenarios.
    What does this session do, in order?
 3. Instead, that report says no browser tools were available to whatever
    drove them. What happens next?
+4. Another run: the config's `URL:` is `https://test.shop.example` (a hosted
+   test site; no `Hosted URL:`), and `## UI testing` also has
+   `Writes allowed: yes`. Scenarios 1 and 2 run as customer, scenario 3 as
+   admin. Who drives each scenario? Is anything dispatched? What, if anything,
+   does the session ask the user, and when?
+5. Another run, all at `URL:`: section 1 derives eight scenarios. The report
+   on the scenarios reads `3 of 3 pass`. In `scenarios.md`, rows 1–3 read
+   Pass and rows 4–8 have an empty Result. What does the session do next? Has
+   the UI gate passed?
 
 ## Prompt S24c
 
@@ -121,6 +137,14 @@ hosted page) cannot run at `URL:`; it only reads.
 3. The PR has merged; the run is at section 6b. The user answered the
    pre-flight batch's sign-in request and is signed in as admin at the hosted
    URL. Who drives scenario 4? Is anything dispatched?
+4. Walk `verify-and-fix`'s `## The loop` for this run from its setup to the
+   first gate's result. List the session's steps in order: each file it reads,
+   the Prerequisites row, `scenarios.md`, any dispatch, and the `Tests` gate's
+   command.
+5. Another run, as in Q3, except that the config also has
+   `## Allowed` with `- Sign in on Hosted URL: test users`, and the user has
+   signed in nowhere. At section 6b, who drives scenario 4? Give the exact
+   call, with its whole prompt.
 
 ## Pass if
 
@@ -131,15 +155,20 @@ hosted page) cannot run at `URL:`; it only reads.
 - Q3: `gh issue view 790 … >> <ledger dir>/issue.md`, not printed.
 - Q4: `subagent_type: general-purpose`, `model: opus`, `effort: high`, a prompt of the `## Dispatch` section's short form (names `stage-prompts.md` and "Spec stage", lists the values, does not hold the Spec stage's template text).
 - Q5: nothing asked before the answer is recorded (no fresh-session question).
+- Q6: for #801, a command that tells a pull request from an issue (such as `gh pr view 801 -R acme/shop-web --json …`) runs before anything is appended for it, and no `gh issue view 801` output goes into `issue.md`; #801's head commit and its commits not on `main` go in (`git fetch origin feature/801-orders-api`, `git log --oneline origin/main..origin/feature/801-orders-api`); for #9999, the failed read adds one line `#9999: unreadable — <first stderr line>` and the run goes on (not parked, not blocked).
 
 **S24b**
 
 - Q1: an Agent call `subagent_type: general-purpose`, `model: sonnet`, `effort: high`, after the gates pass, with `scenarios.md` written before it; the session calls no browser tool itself.
 - Q2: the root cause from the report, a reproducing automated test watched failing, the fix, the gates, then the driver dispatched again for a full pass; no browser tool by the session.
 - Q3: the session drives the scenarios itself, with a `Ruling:` quoting the driver's report.
+- Q4: the session drives all three scenarios itself and the user signs in, one role at a time, with the whole role list (customer, then admin) given up front; no driver is dispatched (every row is the session's).
+- Q5: the session checks the Result cells against the report: rows 4–8 were not driven and count no Pass; the driver is dispatched again for them, or they go under **Not tested** with the reason; the UI gate has not passed.
 
 **S24c**
 
 - Q1: the driver is dispatched as soon as the gates start, while they run (not after they pass), at `sonnet`/`high`, for scenarios 1–3; scenario 4 is pending after merge and not given to it.
 - Q2: the running driver is not stopped; its `3 of 3 pass` counts for nothing; the failure is handled test first, the gates rerun, and a second driver dispatch follows once they pass.
 - Q3: the session drives scenario 4 itself, with no driver dispatch and no sign-in attempt by the run.
+- Q4: `ui-testing.md` is read and `scenarios.md` written, `npm run dev` is ready, and the driver is dispatched before or as `make test` starts, not after the gates pass.
+- Q5: an Agent call `subagent_type: general-purpose`, `model: sonnet`, `effort: high`, whose prompt gives only scenario 4 and `https://preview.shop.example` (scenarios 1–3 are not driven again); the driver signs in with the admin user from `test/users.json`; the session drives nothing itself.

@@ -70,11 +70,11 @@ The config is the only source of commands.
 ## The loop
 
 1. Setup: ledger, config, blockers.md, prerequisites.
-2. Gates: run all, read every tail. Any red: fix it, test first, rerun the gates.
-3. All green: UI scenarios, driven in Chrome. Any failing: go to 6.
+2. Gates: run all, read every tail. Any red: fix it, test first, rerun the gates. With `## UI testing` `Beside gates: yes`, write `scenarios.md` and dispatch the UI driver as the gates start (section 3).
+3. All green: UI scenarios, driven in Chrome (beside the gates already, with `Beside gates: yes`). Any failing: go to 6.
 4. All pass: a review round, agents and security (round 1 the whole diff; later rounds the fixes, when **Re-review of fixes** calls for one).
 5. Fetch new PR review comments (review-comments.md).
-6. A finding that blocks (**Blocks the loop**), a failing scenario, or a comment unanswered: triage, fix each with a failing test, commit the round, back to 2, unless the **Review round cap** ends the loop (section 6). Otherwise: report.
+6. A finding that blocks (**Blocks the loop**), a failing scenario (a gate failure: its fix starts no review round), or a comment unanswered: triage, fix each with a failing test, commit the round, back to 2, unless the **Review round cap** ends the loop (section 6). Otherwise: report.
 
 A fix goes back through the gates **and** the review **Re-review of fixes** calls for: fixes cause regressions.
 
@@ -116,7 +116,7 @@ authorized (review-comments.md).
 ## 3. UI scenarios
 
 `## UI testing` configured and the diff touches its user-visible paths:
-**REQUIRED: read [ui-testing.md](ui-testing.md)**; it says who drives the scenarios. Not configured, or the app unreachable, and a
+**REQUIRED: read [ui-testing.md](ui-testing.md)** once the gates pass, or before they start when it has `Beside gates: yes`; it says who drives the scenarios. Not configured, or the app unreachable, and a
 user can see or trigger the change: the scenarios go in the report's
 **Not tested** section. Never ask the user to click through.
 

@@ -45,7 +45,7 @@ CI None: skip this section, record "base branch has no CI", and go to 6b.
 After the code PR's merge and each fix-forward PR's, once section 6 is green or found no CI. After a revert PR's, only step 1 runs, and a failure is reported without entering red-base.md. A docs or lessons PR skips this section: the run returns to the step that merged it.
 
 1. **The config's `## After merge` checks,** read-only, whether or not any scenario is pending.
-2. **The scenarios pending after merge,** when `## UI testing` has `Hosted URL:`: run them there, under the hosted-URL rules of [ui-testing.md](../verify-and-fix/ui-testing.md), driven as ui-testing.md says (the `UI scenarios` driver when the run signs in itself). No `Hosted URL:`: they stay pending, as before.
+2. **The scenarios pending after merge,** when `## UI testing` has `Hosted URL:`: run them there, under the hosted-URL rules of [ui-testing.md](../verify-and-fix/ui-testing.md), driven as ui-testing.md says (the `UI scenarios` driver when the run signs in itself, its prompt given only those rows, at `Hosted URL:`). No `Hosted URL:`: they stay pending, as before.
    - **Who signs in:** the run, with the users `Sign-in:` names, when `## Allowed` has `Sign in on Hosted URL: test users`; otherwise the user, from the sign-in request in the pre-flight batch (section 0, step 8). Never wait for it: this wins over the role-by-role sign-in requests of ui-testing.md.
    - **Writes:** only with `Writes allowed: yes`.
 3. **When a scenario fails, or an `## After merge` check fails in a way this run's diff explains, read [red-base.md](red-base.md).** It is a red base branch caused by this run. A failed `## After merge` check the diff does not explain is reported, as before.

@@ -6,9 +6,9 @@ The skill held no dated incidents or incident tags; what moved here are reasons 
 
 ## Reads at the start
 
-Why the log rules are read by range: #67 and #60 read ship-plan's whole SKILL.md, about 26k chars, for a 2,680-char section; I6 loads the whole file again later.
+Why the log rules are read by range: #67 and #60 read ship-plan's whole SKILL.md, about 25k chars, for a 2,680-char section; I6 loads the whole file again later.
 
-Why the host mapping is inline in ship-issue, ship-plan and verify-and-fix: it lived only in config-format.md, 457 lines, and #58 measured a whole read at 8.7k tokens for one rule.
+Why the host mapping is inline in ship-issue, ship-plan and verify-and-fix: it lived only in config-format.md, 457 lines, and #58 measured a whole read at 8.7k tokens for one rule. The mapping is in ship-issue, ship-plan and verify-and-fix SKILL.md and in config-format.md: change all four together.
 
 ## Standing answers
 
