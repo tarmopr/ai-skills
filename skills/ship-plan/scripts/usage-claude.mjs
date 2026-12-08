@@ -341,7 +341,7 @@ function phaseMarks(block, dirs) {
   const command = str(input.command);
   const expanded = expandVars(command);
   const named = [];
-  const inDir = (build) => dirs.some((re) => new RegExp(build(re.source)).test(expanded));
+  const inDir = (build, text = expanded) => dirs.some((re) => new RegExp(build(re.source)).test(text));
   if (inDir((dir) => `\\bsed(?:\\s+-\\S+)*?\\s+(?:-[A-Za-z]*i|--in-place)[^\\n]*?${dir}`)) {
     // `1s/<anything>/Phase: b…/` marks the first line whatever it matches; an unaddressed `s/^Phase: …/Phase: b…/`
     // only when its search pattern is anchored. Any one-character delimiter; the search pattern ends at its own
@@ -352,12 +352,31 @@ function phaseMarks(block, dirs) {
     }
   }
   // The ledger's creation: a truncating write (`>` not `>>`, `2>`, `&>`, `>&`; `tee` without -a).
-  const creates = inDir((dir) => `(?<![>&\\d])>(?!>)\\s*["']?[^\\s"'<>|;&]*${dir}["']?/ledger\\.md|\\btee(?:\\s+-(?!-?a)\\S+)*\\s+["']?[^\\s"'<>|;&]*${dir}["']?/ledger\\.md`);
-  if (creates) {
-    const m = new RegExp(`(?:^|\\n)[ \\t]*Phase: ${MARK}|\\b(?:echo|printf)\\s+(?:-\\S+\\s+)*["']Phase: ${MARK}`).exec(command);
-    if (m) named.push(m[1] ?? m[2]);
+  const creates = (line) => inDir((dir) => `(?<![>&\\d])>(?!>)\\s*["']?[^\\s"'<>|;&]*${dir}["']?/ledger\\.md|\\btee(?:\\s+-(?!-?a)\\S+)*\\s+["']?[^\\s"'<>|;&]*${dir}["']?/ledger\\.md`, line);
+  const lines = shellLines(expanded);
+  const creating = lines.filter((l) => creates(l.text));
+  // A heredoc's mark is its first payload line; an `echo`/`printf` mark is the text it writes.
+  for (const l of creating) if (l.firstPayload !== null) named.push(...startMark(l.firstPayload));
+  if (creating.length) {
+    const echoed = new RegExp(`\\b(?:echo|printf)\\s+(?:-\\S+\\s+)*["']Phase: ${MARK}`).exec(lines.map((l) => l.text).join('\n'));
+    if (echoed) named.push(echoed[1]);
   }
   return named;
+}
+
+// A command's lines outside heredoc bodies. Each carries `firstPayload`: the first line of the body of
+// the heredoc it opens (`<<EOF`, `<<-'EOF'`; not `<<<`), or null when it opens none or more than one.
+function shellLines(command) {
+  const all = command.split('\n');
+  const lines = [];
+  for (let i = 0; i < all.length; i++) {
+    const words = [...all[i].matchAll(/(?<!<)<<-?[ \t]*(["']?)(\w+)\1/g)].map((m) => m[2]);
+    lines.push({ text: all[i], firstPayload: words.length === 1 ? (all[i + 1] ?? '') : null });
+    for (const word of words) {
+      do i++; while (i < all.length && all[i].trim() !== word);
+    }
+  }
+  return lines;
 }
 
 // The phase a text opens with (`Phase: 3`), as a list of zero or one.

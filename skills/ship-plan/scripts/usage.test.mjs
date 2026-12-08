@@ -793,6 +793,29 @@ test('a ledger write whose directory is quoted apart from ledger.md still create
   ]);
 });
 
+test('a truncating heredoc marks only from its first payload line (the heredoc twin of the multi-line Write)', () => {
+  const fx = fixture();
+  fx.session('s', [
+    cmd('09:00', 'ship-issue', '42'),
+    asst('09:01', 'h1', { tools: [bashTool(`cat > ${SP} <<EOF\nRuling: x\nPhase: 6 |\nEOF`)] }),
+    asst('09:02', 'h2', { tools: [bashTool(`cat > ${SI} <<EOF\nPhase: I2 | Issue: #42\nEOF`)] }),
+    asst('09:03', 'h3', { tools: [bashTool(`cat <<'EOF' > ${SP}\nPhase: 3 | x\nEOF`)] }),
+    asst('09:04', 'h4', { tools: [bashTool(`echo start\ncat > ${SP} <<EOF\nPhase: 1 | x\nEOF`)] }),
+    asst('09:05', 'h5', { tools: [bashTool(`Phase: 6 |\ncat > ${SP} <<EOF\nRuling: x\nEOF`)] }),
+    asst('09:06', 'h6', { tools: [bashTool(`cat > ${SP} <<EOF\nRuling: x\necho "Phase: 6 |"\nEOF`)] }),
+    asst('09:07', 'h7', { tools: [bashTool(`cat <<EOF > /tmp/x\nPhase: 6 |\nEOF\n: > ${SP}`)] }),
+    asst('09:08', 'h8', { tools: [bashTool(`cat > ${SP} <<EOF\nPhase: 2 | x\nEOF\ncat >> ${SP} <<EOF\nPhase: 6 |\nEOF`)] }),
+    asst('09:09', 'h9', { tools: [bashTool(`{ echo "Phase: 4 | Plan: x"; } > ${SP}`)] }),
+  ]);
+  assert.deepEqual(readRun(fx).sessions[0].marks, [
+    { at: ts('09:02'), named: ['I2'] },
+    { at: ts('09:03'), named: ['3'] },
+    { at: ts('09:04'), named: ['1'] },
+    { at: ts('09:08'), named: ['2'] },
+    { at: ts('09:09'), named: ['4'] },
+  ]);
+});
+
 test('a quoted later phase does not move the timeline', () => {
   const fx = fixture();
   fx.session('s', [
