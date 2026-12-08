@@ -776,3 +776,45 @@ test('phase marks from ledger writes through a shell variable; a variable that i
     { at: ts('09:02'), named: ['2', '2'] },
   ]);
 });
+
+// --- Review round 3 (#59) ---
+
+test('counted intervals: another run\'s stretch is out of the session\'s wall, active time and waits', () => {
+  const fx = fixture();
+  fx.session('s', [
+    cmd('09:00', 'ship-issue', '42'),
+    asst('09:01', 'r1', { tools: [write(fx, SI, 'Phase: I2 | Issue: #42')] }),
+    cmd('09:10', 'ship-issue', '43'),
+    asst('09:11', 'o1', { text: 'other run' }),
+    cmd('09:20', 'ai-skills:ship-issue', '42'),
+    asst('09:21', 'r2', { tools: [read(fx, SI)] }),
+  ]);
+  const [s] = readRun(fx).sessions;
+  assert.deepEqual([s.from, s.to], [ts('09:00'), ts('09:21')]);
+  assert.deepEqual(s.intervals, [{ from: ts('09:00'), to: ts('09:10') }, { from: ts('09:20'), to: ts('09:21') }]);
+  const r = report(fx);
+  assert.equal(r.sessions[0].wallMin, 11);
+  assert.equal(r.totals.wallMin, 11);
+  assert.deepEqual(r.waits, []);
+  assert.equal(r.totals.activeMin, 11);
+  assert.deepEqual(r.phases.map((p) => [p.name, p.wallMin]), [['start', 1], ['I2', 10]]);
+});
+
+test('phase wall: the union of its segments across sessions; the phases sum to the total wall', () => {
+  const fx = fixture();
+  fx.session('a', [
+    cmd('09:00', 'ship-issue', '42'),
+    asst('09:05', 'a1', { tools: [edit(fx, SP, 'Phase: 1 |', 'Phase: 2 |')] }),
+    asst('10:30', 'a2', { tools: [edit(fx, SP, 'Phase: 3 |', 'Phase: 4 |')] }),
+    asst('11:00', 'a3', { text: 'done' }),
+  ]);
+  fx.session('b', [
+    cmd('09:30', 'continue-handoff', ''),
+    asst('09:31', 'b1', { tools: [read(fx, SP)] }),
+    asst('09:40', 'b2', { text: 'checked' }),
+  ]);
+  const r = report(fx);
+  assert.deepEqual(r.phases.map((p) => [p.name, p.wallMin]), [['start', 5], ['2', 85], ['4', 30]]);
+  assert.equal(r.phases.reduce((t, p) => t + p.wallMin, 0), r.totals.wallMin);
+  assert.equal(r.totals.wallMin, 120);
+});

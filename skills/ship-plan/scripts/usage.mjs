@@ -109,9 +109,10 @@ export function aggregate(run, read) {
       p.mainRequests++;
       p.requests.push(r);
     }
-    const main = waitsOf(s.file, s.requests);
+    const counted = spans(s);
+    const main = waitsOf(s.file, s.requests, counted);
     waits.push(...main.waits);
-    active.push(...activeIntervals(s, main.waits));
+    active.push(...activeIntervals(counted, main.waits));
     all.push(...s.requests);
 
     for (const a of s.agents) {
@@ -134,7 +135,7 @@ export function aggregate(run, read) {
     const size = (r) => r.input + r.cacheRead + r.cacheWrite1h + r.cacheWrite5m;
     const n = s.requests.length;
     sessionRows.push({
-      id: s.id, file: s.file, from: s.from, to: s.to, wallMin: minutes(s.from, s.to), requests: n,
+      id: s.id, file: s.file, from: s.from, to: s.to, wallMin: unionMin(counted), requests: n,
       cacheLifetimeMin: main.lifetimeMin,
       context: n
         ? { start: size(s.requests[0]), end: size(s.requests[n - 1]), mean: Math.round(s.requests.reduce((t, r) => t + size(r), 0) / n) }
@@ -149,7 +150,7 @@ export function aggregate(run, read) {
   for (const name of PHASE_ORDER) {
     const p = phases.get(name);
     if (!p) continue;
-    const wallMin = p.segments.reduce((t, seg) => t + minutes(seg.from, seg.to), 0);
+    const wallMin = unionMin(p.segments.map((seg) => [ms(seg.from), ms(seg.to)]));
     if (wallMin <= 0 && !p.mainRequests && !p.subagents) continue;
     const byModel = modelTotals(p.requests);
     phaseRows.push({
@@ -159,7 +160,7 @@ export function aggregate(run, read) {
   }
 
   waits.sort((a, b) => ms(a.from) - ms(b.from) || cmp(a.file, b.file) || a.line - b.line);
-  const wallMin = unionMin(sessions.map((s) => [ms(s.from), ms(s.to)]));
+  const wallMin = unionMin(sessions.flatMap(spans));
   const byModel = modelTotals(all);
   return {
     v: 1,
@@ -181,7 +182,7 @@ export function aggregate(run, read) {
 
 // One phase timeline over every session's marks in time order: a mark that names a later phase than
 // the current one takes effect at its own timestamp. A request, agent or skill takes the phase current
-// at its time; each session window is cut into segments at the changes inside it.
+// at its time; each counted interval of a session is cut into segments at the changes inside it.
 function phaseTimeline(sessions) {
   const rank = (p) => PHASE_ORDER.indexOf(p);
   const marks = sessions.flatMap((s) => s.marks).sort((a, b) => ms(a.at) - ms(b.at));
@@ -199,42 +200,51 @@ function phaseTimeline(sessions) {
     for (const c of changes) if (ms(c.at) <= ms(at)) p = c.phase;
     return p;
   };
-  const segments = sessions.map((s) => {
+  const segments = sessions.map((s) => s.intervals.flatMap((iv) => {
     const out = [];
-    let from = s.from;
-    let name = phaseAt(s.from);
+    let from = iv.from;
+    let name = phaseAt(iv.from);
     for (const c of changes) {
-      if (ms(c.at) <= ms(s.from) || ms(c.at) > ms(s.to)) continue;
+      if (ms(c.at) <= ms(iv.from) || ms(c.at) > ms(iv.to)) continue;
       out.push({ phase: name, from, to: c.at });
       ({ at: from, phase: name } = c);
     }
-    out.push({ phase: name, from, to: s.to });
+    out.push({ phase: name, from, to: iv.to });
     return out;
-  });
+  }));
   return { phaseAt, segments };
 }
 
-// A session's window minus its own main waits, as [from, to] intervals in ms.
-function activeIntervals(s, mainWaits) {
+// A session's counted intervals as [from, to] in ms.
+const spans = (s) => s.intervals.map((iv) => [ms(iv.from), ms(iv.to)]);
+
+// Counted intervals minus a session's own main waits, as [from, to] in ms.
+function activeIntervals(counted, mainWaits) {
   const out = [];
-  let at = ms(s.from);
-  for (const w of mainWaits) {
-    if (ms(w.from) > at) out.push([at, ms(w.from)]);
-    at = Math.max(at, ms(w.to));
+  for (const [from, to] of counted) {
+    let at = from;
+    for (const w of mainWaits) {
+      if (ms(w.to) <= at || ms(w.from) >= to) continue;
+      if (ms(w.from) > at) out.push([at, ms(w.from)]);
+      at = Math.max(at, ms(w.to));
+    }
+    if (to > at) out.push([at, to]);
   }
-  if (ms(s.to) > at) out.push([at, ms(s.to)]);
   return out;
 }
 
 // Gaps between consecutive requests longer than the transcript's cache lifetime: 60 min when it
-// wrote any 1h cache, else 5. Each records the next request's cache write.
-function waitsOf(file, requests) {
+// wrote any 1h cache, else 5. Each records the next request's cache write. With `counted` (a session's
+// intervals in ms), only a gap between two requests inside one interval is a wait.
+function waitsOf(file, requests, counted) {
   const lifetimeMin = requests.some((r) => r.cacheWrite1h > 0) ? 60 : 5;
+  const within = (r) => (counted ? counted.findIndex(([from, to]) => ms(r.at) >= from && ms(r.at) <= to) : 0);
   const waits = [];
   for (let i = 1; i < requests.length; i++) {
     const [prev, next] = [requests[i - 1], requests[i]];
     const gap = minutes(prev.at, next.at);
-    if (gap > lifetimeMin) {
+    const inOne = within(prev) >= 0 && within(prev) === within(next);
+    if (gap > lifetimeMin && inOne) {
       waits.push({ file, line: next.line, from: prev.at, to: next.at, minutes: gap, lifetimeMin, rewriteTokens: next.cacheWrite1h + next.cacheWrite5m });
     }
   }
@@ -265,7 +275,7 @@ function unionMin(intervals) {
   let total = 0;
   let end = -Infinity;
   for (const [from, to] of [...intervals].sort((a, b) => a[0] - b[0])) {
-    if (to > end) total += to - Math.max(from, end);
+    if (to > end && to > from) total += to - Math.max(from, end);
     end = Math.max(end, to);
   }
   return total / 60000;

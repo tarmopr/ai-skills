@@ -10,10 +10,11 @@
  *  one per requestId: the first entry's usage, model, timestamp and 1-based line */
 /** @typedef {{ file: string, agentType: string, description: string, model: string, effort: string,
  *   toolUseId: string, dispatchedAt: string, requests: Request[] }} Agent */
-/** @typedef {{ id: string, file: string, from: string, to: string, requests: Request[], agents: Agent[],
- *   marks: { at: string, named: string[] }[], skills: { at: string, skill: string }[],
+/** @typedef {{ id: string, file: string, from: string, to: string, intervals: { from: string, to: string }[],
+ *   requests: Request[], agents: Agent[], marks: { at: string, named: string[] }[], skills: { at: string, skill: string }[],
  *   wholeFile: { requests: Request[], agentRequests: Request[] }, costStateUsd: number|null,
- *   skippedLines: number }} Session */
+ *   skippedLines: number }} Session
+ *  from/to are the window's outer bounds; intervals are its counted stretches, in time order */
 
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { basename, join, resolve } from 'node:path';
@@ -97,6 +98,7 @@ function readSession(run, projectDir, file) {
   let endIdx = next - 1;
   while (entries[endIdx].e.type !== 'assistant') endIdx--;
   const window = entries.slice(startIdx, endIdx + 1).filter((_, j) => counted[startIdx + j]);
+  const intervals = countedIntervals(entries, counted, startIdx, endIdx);
 
   // A mark takes its request's time (the first entry's), so the request that writes it is in the new phase.
   const requests = requestsOf(window);
@@ -119,6 +121,7 @@ function readSession(run, projectDir, file) {
     id, file,
     from: entries[startIdx].e.timestamp,
     to: entries[endIdx].e.timestamp,
+    intervals,
     requests,
     agents: subagents.agents,
     marks, skills,
@@ -126,6 +129,24 @@ function readSession(run, projectDir, file) {
     costStateUsd: costStateUsd(entries),
     skippedLines: skipped + subagents.skipped,
   };
+}
+
+// The window's counted stretches: each opens at the start that makes the identity count and closes at
+// the start of another run that ends it, or at the window's end. An entry with no timestamp moves no bound.
+function countedIntervals(entries, counted, startIdx, endIdx) {
+  const out = [];
+  let open = null;
+  for (let i = startIdx; i <= endIdx; i++) {
+    const at = entries[i].e.timestamp;
+    if (typeof at !== 'string') continue;
+    if (counted[i] && open === null) open = at;
+    if (!counted[i] && open !== null) {
+      out.push({ from: open, to: at });
+      open = null;
+    }
+  }
+  if (open !== null) out.push({ from: open, to: entries[endIdx].e.timestamp });
+  return out;
 }
 
 // A start's run identity: 'this' when its first argument names the run's key or plan, 'other' when it names
