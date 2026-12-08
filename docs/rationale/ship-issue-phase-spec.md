@@ -59,3 +59,5 @@ Why the issue is updated as soon as answers arrive, links included: the user rea
 Why the I3 batch is a numbered message and never `AskUserQuestion`: a pending call holds the turn on a large context until the person answers, which is the cache rewrite long-waits.md exists to avoid (#63, docs/rationale/ship-plan-long-waits.md).
 
 Why the long-waits.md pointer comes after "Empty batch: ask nothing" and applies only with a batch to send: with no question long-waits.md skips steps 1–3 and still hands off and stops, so an unconditional pointer stopped an empty-batch run before I4 (#63 review).
+
+Why I3 asks the Slack channel as an item of the numbered batch, not in *Choose the channel*'s own `AskUserQuestion` call: that call blocks the turn before the batch is posted and handed off, the large-context wait long-waits.md removes; slack.md and ship-plan's pre-flight keep the blocking call, since pre-flight comes on a fresh session's context (#63, PR review).
