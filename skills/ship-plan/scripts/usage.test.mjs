@@ -741,3 +741,22 @@ test('activeMin: the union of each session\'s window minus its own waits, never 
   assert.equal(r.totals.wallMin, 10);
   assert.equal(r.totals.activeMin, 0);
 });
+
+test('phases across overlapping sessions: each request takes the phase current at its own time', () => {
+  const fx = fixture();
+  fx.session('a', [
+    cmd('09:00', 'ship-issue', '42'),
+    asst('09:05', 'a1', { tools: [edit(fx, SP, 'Phase: 1 |', 'Phase: 2 |')] }),
+    asst('10:30', 'a2', { tools: [edit(fx, SP, 'Phase: 3 |', 'Phase: 4 |')] }),
+    asst('11:00', 'a3', { text: 'done' }),
+  ]);
+  fx.session('b', [
+    cmd('09:30', 'continue-handoff', ''),
+    asst('09:31', 'b1', { tools: [read(fx, SP)] }),
+    asst('09:40', 'b2', { text: 'checked' }),
+  ]);
+  const r = report(fx);
+  assert.deepEqual(r.phases.map((p) => [p.name, p.mainRequests]), [['start', 0], ['2', 3], ['4', 2]]);
+  const two = r.phases[1];
+  assert.deepEqual([two.from, two.to], [ts('09:05'), ts('10:30')]);
+});

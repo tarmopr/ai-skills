@@ -89,7 +89,7 @@ function ledgerFields(line) {
 /** The report (JSON v: 1; analyze-run reads its keys, in this order), numbers unrounded but `context.mean`. */
 export function aggregate(run, read) {
   const sessions = read.sessions;
-  const timelines = phaseTimelines(sessions);
+  const { phaseAt, segments } = phaseTimeline(sessions);
   const phases = new Map();
   const phase = (name) => {
     if (!phases.has(name)) phases.set(name, { segments: [], mainRequests: 0, subagents: 0, requests: [] });
@@ -103,8 +103,7 @@ export function aggregate(run, read) {
   const all = [];
 
   sessions.forEach((s, i) => {
-    const { phaseAt, segments } = timelines[i];
-    for (const seg of segments) phase(seg.phase).segments.push(seg);
+    for (const seg of segments[i]) phase(seg.phase).segments.push(seg);
     for (const r of s.requests) {
       const p = phase(phaseAt(r.at));
       p.mainRequests++;
@@ -154,7 +153,7 @@ export function aggregate(run, read) {
     if (wallMin <= 0 && !p.mainRequests && !p.subagents) continue;
     const byModel = modelTotals(p.requests);
     phaseRows.push({
-      name, from: p.segments[0]?.from ?? null, to: p.segments.at(-1)?.to ?? null, wallMin,
+      name, from: earliest(p.segments.map((seg) => seg.from)), to: latest(p.segments.map((seg) => seg.to)), wallMin,
       mainRequests: p.mainRequests, subagents: p.subagents, byModel, usd: usdOf(byModel),
     });
   }
@@ -180,36 +179,39 @@ export function aggregate(run, read) {
   };
 }
 
-// Phases per session window: the phase carried in, then each mark that names a later phase. A mark
-// takes effect at its own timestamp; segments run from the window start to the window end.
-function phaseTimelines(sessions) {
+// One phase timeline over every session's marks in time order: a mark that names a later phase than
+// the current one takes effect at its own timestamp. A request, agent or skill takes the phase current
+// at its time; each session window is cut into segments at the changes inside it.
+function phaseTimeline(sessions) {
   const rank = (p) => PHASE_ORDER.indexOf(p);
+  const marks = sessions.flatMap((s) => s.marks).sort((a, b) => ms(a.at) - ms(b.at));
+  const changes = [];
   let current = 'start';
-  return sessions.map((s) => {
-    const entered = current;
-    const changes = [];
-    for (const mark of s.marks) {
-      const latest = mark.named.reduce((a, b) => (rank(b) > rank(a) ? b : a));
-      if (rank(latest) > rank(current)) {
-        current = latest;
-        changes.push({ at: mark.at, phase: current });
-      }
+  for (const mark of marks) {
+    const highest = mark.named.reduce((a, b) => (rank(b) > rank(a) ? b : a));
+    if (rank(highest) > rank(current)) {
+      current = highest;
+      changes.push({ at: mark.at, phase: current });
     }
-    const segments = [];
+  }
+  const phaseAt = (at) => {
+    let p = 'start';
+    for (const c of changes) if (ms(c.at) <= ms(at)) p = c.phase;
+    return p;
+  };
+  const segments = sessions.map((s) => {
+    const out = [];
     let from = s.from;
-    let name = entered;
+    let name = phaseAt(s.from);
     for (const c of changes) {
-      segments.push({ phase: name, from, to: c.at });
+      if (ms(c.at) <= ms(s.from) || ms(c.at) > ms(s.to)) continue;
+      out.push({ phase: name, from, to: c.at });
       ({ at: from, phase: name } = c);
     }
-    segments.push({ phase: name, from, to: s.to });
-    const phaseAt = (at) => {
-      let p = entered;
-      for (const c of changes) if (ms(c.at) <= ms(at)) p = c.phase;
-      return p;
-    };
-    return { phaseAt, segments };
+    out.push({ phase: name, from, to: s.to });
+    return out;
   });
+  return { phaseAt, segments };
 }
 
 // A session's window minus its own main waits, as [from, to] intervals in ms.
@@ -343,6 +345,8 @@ function isFile(path) {
 }
 
 const ms = (iso) => Date.parse(iso);
+const earliest = (isos) => isos.reduce((a, b) => (a === null || ms(b) < ms(a) ? b : a), null);
+const latest = (isos) => isos.reduce((a, b) => (a === null || ms(b) > ms(a) ? b : a), null);
 const minutes = (from, to) => Math.max(0, ms(to) - ms(from)) / 60000;
 const round = (n, digits) => Math.round(n * 10 ** digits) / 10 ** digits;
 const min = (n) => round(n, 1).toFixed(1);
