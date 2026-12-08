@@ -6,7 +6,7 @@ The format, the tags and how to roll a change back are in
 
 ## 0.28.0 - 2026-12-08
 
-- Ship runs can be measured: `skills/ship-plan/scripts/usage.mjs` reads a run's Claude Code transcripts from its ledger dir (wall time, tokens by model, phase and agent, waits past the cache lifetime, a cross-check against Claude Code's own cost figure), ship-plan's close-out report prints its usage lines, and the new read-only `analyze-run` skill reports on a run and ends with a draft issue body (issue [#59](https://github.com/tarmopr/ai-skills/issues/59))
+- Ship runs can be measured: `skills/ship-plan/scripts/usage.mjs` reads a run's Claude Code transcripts from its ledger dir (wall time, tokens by model, phase and agent, waits past the cache lifetime, a cross-check against Claude Code's own cost figure), ship-plan's close-out report prints its usage lines, and the new read-only `analyze-run` skill reports on a run and ends with a draft issue body ([#71](https://github.com/tarmopr/ai-skills/pull/71), issue [#59](https://github.com/tarmopr/ai-skills/issues/59))
 
 ## 0.27.0 - 2026-12-08
 
