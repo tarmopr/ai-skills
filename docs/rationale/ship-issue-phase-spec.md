@@ -16,6 +16,8 @@ Why a worktree-isolated session stops when the issue's branch is in the main che
 
 Why the fail list is written out here rather than referenced to ship-plan's confidence test (phase-verify.md, section 3): it adds "needs a migration", which sizing and the `--small` resize rule in stage-prompts.md both use.
 
+Why linked issues reach `issue.md` unread with GitHub Issues and not with MCP trackers: #58 measured 5.5k tokens of linked bodies in the session, and #59's body alone was 50k chars. A `gh` command appends its output to the file without printing it; a Jira or Linear tool result always lands in this context, and a subagent's MCP call is outside the skill's `allowed-tools`, so those are read here.
+
 ## I2. Research and spec: the Spec stage
 
 Why the branch type is one of ship-plan's five even when the config lists others: ship-plan's pre-approved push patterns match only those five, and any other type makes every push prompt.
@@ -27,6 +29,8 @@ Why never a second worktree for the spec: a worktree-isolated session's stage ca
 Why a red base branch goes in the spec: a red base branch from someone else's work will fail this PR's checks too.
 
 Why the session never re-checks the stage's research: that would load into this session the context the stage exists to keep out of it.
+
+Why evidence.md is the stage's to read: the stage prompt reads it, and #58's session read it too, 9.3k tokens for a file only the stage uses.
 
 ## I3. The one question batch
 
