@@ -14,7 +14,7 @@ proposed `## Allowed` line), `- Seen: <n>×, last <yyyy-mm-dd>` (plus `, failed 
 
 ### How long to wait for Copilot's review before merging?
 - Answer: read the `Copilot` workflow run for the PR head (`gh run list --workflow Copilot --branch <branch> --limit 1 --json status,headSha`). In progress: wait until it ends, within the 20-minute window. Completed, or none for this head: read the reviews and threads at once, never a fixed sleep. Every push starts a new run, so read the threads again after each push. The user said so on 2026-12-07.
-- Seen: 2×, last 2026-12-08
+- Seen: 3×, last 2026-12-08
 
 ### How is Auto-fix turned on for a new PR?
 - Answer: Auto-fix is the Claude Code command `/autofix-pr` (a cloud session that pushes fixes for CI failures and review comments). Never turn it on for a PR a ship run opened: section 4R already handles CI and review comments, and a second writer on the branch breaks the run's pushes and skips its gates and delta reviews. Use it only on a PR the run handed off as awaiting review. The user said so on 2026-12-08.
