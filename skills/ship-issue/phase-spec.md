@@ -4,6 +4,8 @@ Sections I0–I3 of [ship-issue](SKILL.md). Everything in SKILL.md applies here.
 
 ## I0. Route: what already exists
 
+**Start in a fresh session.** When this conversation holds turns from before this invocation that are not this run's (another task or issue; not this run's own earlier turns or a compaction summary of them), ask with `AskUserQuestion`, before anything else: "This session already holds earlier work, which every step of the run would re-read. Start the run in a fresh session?" Options: "Clear and rerun (Recommended)": stop and say "Run `/clear`, then `<the same command>`."; "Hand off first": run the `handoff` skill for the earlier work, then stop with the same line; "Continue here": go on. Never in a queued run or a runner child (they start fresh). Record the answer as an `Asked:` line once the ledger exists.
+
 **Under `## Logs` `Location: local`,** when the store holds no log, copy the tracked logs into it first, as [`## Logs`](../ship-plan/config-format.md#-logs) says.
 
 **Read the argument first,** without a `--runner`, `--session`, `--small` or `--profile <level>` flag at its start or end (SKILL.md's "Runner or session"; the same words inside the text are text):
@@ -44,7 +46,7 @@ Every tracker call is made as the tracker's file says. A tracker call that fails
   - **A new issue:** create it as that question says (the chosen place and related issue), with two deliberate differences from "New issue": the description is only the template's problem paragraph, as the user described it (I5 adds the plan), and you set **no assignee and no status**. ship-plan's section 1 sets them when work starts.
 - **Neither key nor description given:** ask first, with `AskUserQuestion`: "An existing issue (give the key)" or "Describe the problem". A description then goes through the issue question above.
 
-These are the only questions asked before research.
+With I0's fresh-session question, these are the only questions asked before research.
 
 **Size the issue,** from what I1 read; it picks the Spec stage's `## Models` row (I2 step 4):
 

@@ -12,6 +12,12 @@ Why a live run stops this one: two sessions resuming the same run cause double r
 
 Why a worktree-isolated session stops when the issue's branch is in the main checkout: git does not allow the same branch in two worktrees.
 
+Why a run asks for a fresh session: every step re-reads the whole conversation, so earlier work is paid for again at each step. #52's session started at 125,830 tokens against about 58k for a fresh start; #40 (58,638), #67 (59,082) and #59 (56,869) started near the fresh figure. #59's comment priced the carried 67k at about $1.8, 12% of the run.
+
+Why the question offers "Continue here" and not only a stop: the earlier turns may hold this run's own input (a description the user gave, a spec they pasted), and the user knows whether it is still needed. Clearing without a choice could lose it.
+
+Why the question is never asked in a queued run or a runner child: both start fresh and cannot answer one, so it would stall them.
+
 ## I1. The issue
 
 Why the fail list is written out here rather than referenced to ship-plan's confidence test (phase-verify.md, section 3): it adds "needs a migration", which sizing and the `--small` resize rule in stage-prompts.md both use.
