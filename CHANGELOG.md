@@ -4,6 +4,10 @@ Every version of the `ai-skills` plugin that reached `main`, newest first.
 The format, the tags and how to roll a change back are in
 [docs/releases.md](docs/releases.md).
 
+## 0.31.0 - 2026-12-08
+
+- A profile now covers the whole run: at `fast` and `balanced` a `standard` issue that links a design doc or names its seam gets one combined Spec+Plan dispatch (`Spec stage (design doc)`, Sonnet by default) with a builder check, and the Plan stage runs on Sonnet; `thorough` keeps today's two Opus stages. A change on `## Risk paths` keeps `thorough`'s seats in the stages and in review rounds at every level, so a risk-path round 1's `code-reviewer` runs at `xhigh` again. Paper scenario S26 pins it (issue [#61](https://github.com/tarmopr/ai-skills/issues/61))
+
 ## 0.30.0 - 2026-12-08
 
 - Ship runs no longer hold a question open on a large session: at ship-issue's I3 batch, a mid-run batch and a close-out that waits (questions, awaiting review, not merged, base branch red), the run posts the numbered batch, writes a handoff whose `resume:` is the answer line, and stops; `continue-handoff` fills the answers in, and the lessons branch is recorded in every mode; ship-issue's I0 treats a ledger ending `Waiting: handoff …` as not live and counts a gitignored plan as committed, and the I3 batch and later blocking questions are one numbered message, never `AskUserQuestion`. On a 5-minute prompt cache (OpenCode) ship-issue and ship-plan also hand off after the Plan stage, before the verify loop and after merge. Paper scenario S25 pins it ([#76](https://github.com/tarmopr/ai-skills/pull/76), issue [#63](https://github.com/tarmopr/ai-skills/issues/63))
