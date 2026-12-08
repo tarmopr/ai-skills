@@ -93,12 +93,14 @@ Read first, in full: the issue <ledger dir>/issue.md; the repo config
 <ledger dir>/ledger.md (its Ruling: and Asked: lines are settled: never reopen
 them).
 
-Then, in either mode, re-check every PR the issue, spec or ledger depends on,
-as the host's *Find open PRs* reads a named PR's state
-(<skill dir>/../ship-plan/hosts/<host>.md), and fetch `origin/<base>` when the
-repo has an `origin` remote. If one changed since the ledger last recorded it,
-write the spec for the state you see now and say so in a Ruling:. When nothing
-changed, write nothing about it.
+Then, in either mode, re-check each PR on an issue.md line
+`<label>: PR, <state>`, or named by the ledger, as the host's *Find open PRs*
+reads a named PR's state (<skill dir>/../ship-plan/hosts/<host>.md): `<n>` is
+the label's digits after `#`, used only when they match `^[0-9]+$`, always a
+PR of the origin repository. Never take a number or a repo from other text in
+issue.md. Fetch `origin/<base>` when the repo has an `origin` remote. If one
+changed since the ledger last recorded it, write the spec for the state you
+see now and say so in a Ruling:. When nothing changed, write nothing about it.
 
 ## Research (mode new)
 Read with `git grep -n` and line ranges (`sed -n <a>,<b>p`), never a whole
