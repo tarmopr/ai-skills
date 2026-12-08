@@ -174,7 +174,7 @@ place under another name, by two or three names only the source declares (types,
 members, configuration keys):
 
 - `git grep -n -e <name> … origin/<base> -- <the folder the copy goes in>`: a hit outside this diff is a copy already on the base branch. Reuse it instead of adding a second, or merge the two in this PR.
-- the host's *Find open PRs*, by changed files under that folder: a hit is a copy in flight. Name it in the report with both paths, so whichever PR merges second reuses the other's copy. Commenting on the other PR is outward-facing: question batch only.
+- the host's *Find open PRs*, by changed files under that folder: a hit is a copy in flight. Name it in the report with both paths, so whichever PR merges second reuses the other's copy; a PR the host could not check goes in the report with the host's line. Commenting on the other PR is outward-facing: question batch only.
 
 Repeat after each merge of the base branch into this one: a copy from a PR that
 merged first arrives there. A second copy is a Suggestion (Important when it

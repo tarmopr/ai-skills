@@ -52,7 +52,7 @@ In `gh pr create`'s output, and in `gh pr view <n> --json number,url`.
 
 - **The branch's own PR:** `gh pr view --json number,url,reviewDecision`.
 - **By search:** `gh pr list --state open --search "<KEY-n>"` (an issue's PR; with GitHub Issues as the tracker, `gh pr list --state open --limit 200 --json number,body --jq '.[] | select(.body | contains("/issues/<n>)")) | .number'` instead), `gh pr list --state open --search lessons` (open lessons PRs).
-- **A named PR's state:** `gh pr view <n> --json state,mergedAt,headRefOid,headRefName`, then `git fetch origin <its head branch>` and `git log --oneline origin/<base>..origin/<its head branch>`. The head branch (`headRefName`) goes into them only when it matches `^[A-Za-z0-9._/][A-Za-z0-9._/-]*$` and holds no `..`. Otherwise skip the fetch and the log; the caller records `<the PR's label>: PR head branch name refused`.
+- **A named PR's state:** `<n>` is digits only (`^[0-9]+$`; the caller checks it). `gh pr view <n> --json state,mergedAt,headRefOid`, then `git fetch origin pull/<n>/head` and `git log --oneline origin/<base>..FETCH_HEAD`. Check `git rev-parse FETCH_HEAD` equals `headRefOid`; if not, the PR moved: read it again.
 - **By changed files under a folder** (copies in flight): `gh pr list --state open --json number,files --jq '.[] | select(any(.files[]; .path | startswith("<that folder>/"))) | .number'`, then `gh pr diff <n> | grep -n -e <name>` for each PR it lists: a hit is a copy in flight.
 
 ## Wait for the PR's checks
