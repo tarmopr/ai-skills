@@ -268,10 +268,9 @@ test('phase marks: values named in writes to the ship-issue or ship-plan ledger 
     asst('09:04', 'm4', { tools: [write(fx, SP, 'Phase: 10 | Plan: x')] }),
   ]);
   const [s] = readRun(fx).sessions;
-  assert.ok(s.marks[0].named.includes('1') && s.marks[0].named.includes('2'));
   assert.deepEqual(s.marks, [
-    { at: '2026-12-01T09:01:00Z', named: ['1', '2'] },
-    { at: '2026-12-01T09:03:00Z', named: ['5'] },
+    { at: ts('09:01'), named: ['2'] },
+    { at: ts('09:03'), named: ['5'] },
   ]);
 });
 
@@ -715,11 +714,167 @@ test('phase marks only from ledger writes: a Bash read makes none; sed -i, a red
     asst('09:06', 'm4', { tools: [{ name: 'MultiEdit', input: { file_path: `${fx.root}/${SI}`, edits: [{ old_string: 'Phase: I5 |', new_string: 'Phase: I6 |' }] } }] }),
   ]);
   assert.deepEqual(readRun(fx).sessions[0].marks, [
-    { at: ts('09:03'), named: ['2', '4'] },
-    { at: ts('09:04'), named: ['4R'] },
+    { at: ts('09:03'), named: ['4'] },
     { at: ts('09:05'), named: ['5'] },
-    { at: ts('09:06'), named: ['I5', 'I6'] },
+    { at: ts('09:06'), named: ['I6'] },
   ]);
+});
+
+// The appended Ruling that quotes two phases (the #63 run), and the other quotes of a phase.
+const QUOTE_BASH = (sp) => `cat >> ${sp} <<'EOF'\nRuling: stops (after I5 Phase: I6 /ship-issue; after section 5 Phase: 6 /ship-plan) until the user resumes\nEOF`;
+const bashTool = (command) => ({ name: 'Bash', input: { command, description: 'x' } });
+
+test('a quote of a phase is no mark', () => {
+  const fx = fixture();
+  fx.session('s', [
+    cmd('09:00', 'ship-issue', '42'),
+    asst('09:01', 'q1', { tools: [bashTool(QUOTE_BASH(SP))] }),
+    asst('09:02', 'q2', { tools: [bashTool(`cat >> ${SP} <<'EOF'\nPhase: 4\nEOF`)] }),
+    asst('09:03', 'q3', { tools: [edit(fx, SP, 'Ruling: a', 'Ruling: a, Phase: 6')] }),
+    asst('09:04', 'q4', { tools: [write(fx, SP, 'Ruling: x\nPhase: 6 |')] }),
+    asst('09:05', 'q5', { tools: [bashTool(`sed -i '' 's/Phase: 2/Phase: 6/' ${SP}`)] }),
+  ]);
+  assert.deepEqual(readRun(fx).sessions[0].marks, []);
+});
+
+test('first-line writes in the forms real runs use', () => {
+  const fx = fixture();
+  fx.session('s', [
+    cmd('09:00', 'ship-issue', '42'),
+    asst('09:01', 'f1', { tools: [bashTool(`sed -i '' '1s/Phase: I2/Phase: I4/' ${SI}`)] }),
+    asst('09:02', 'f2', { tools: [bashTool(`sed -i '' 's/^Phase: 1 /Phase: 2 /' ${SP}`)] }),
+    asst('09:03', 'f3', { tools: [bashTool(`sed -i '' '1s/| merge: |/| merge: abc |/; 1s/Phase: 5 /Phase: 6 /' ${SP}`)] }),
+    asst('09:04', 'f4', { tools: [bashTool(`sed -i '' "1s#^Phase: I5\\(.*\\)| x#Phase: I6\\1| x#" ${SI}`)] }),
+    asst('09:05', 'f5', { tools: [bashTool(`cat > ${SI} <<EOF\nPhase: I2 | Issue: #42\nEOF`)] }),
+    asst('09:06', 'f6', { tools: [edit(fx, SP, 'Phase: 3 |', 'Phase: 4 |')] }),
+  ]);
+  assert.deepEqual(readRun(fx).sessions[0].marks, [
+    { at: ts('09:01'), named: ['I4'] },
+    { at: ts('09:02'), named: ['2'] },
+    { at: ts('09:03'), named: ['6'] },
+    { at: ts('09:04'), named: ['I6'] },
+    { at: ts('09:05'), named: ['I2'] },
+    { at: ts('09:06'), named: ['4'] },
+  ]);
+});
+
+test('a first-line sed substitution marks whatever its search pattern; an unaddressed one needs ^Phase: ', () => {
+  const fx = fixture();
+  fx.session('s', [
+    cmd('09:00', 'ship-issue', '42'),
+    asst('09:01', 's1', { tools: [bashTool(`sed -i '' '1s/.*/Phase: 4 | Plan: x/' ${SP}`)] }),
+    asst('09:02', 's2', { tools: [bashTool(`sed -i '' '1s#.*#Phase: 5 | Plan: x#' ${SP}`)] }),
+    asst('09:03', 's3', { tools: [bashTool(`sed -i '' '1s/a\\/b/Phase: 2 /' ${SP}`)] }),
+    asst('09:04', 's4', { tools: [bashTool(`sed -i '' '1s/Phase: 4 |/x|/; s/y/Phase: 6 /' ${SP}`)] }),
+    asst('09:05', 's5', { tools: [bashTool(`sed -i '' 's/.*/Phase: 4 | x/' ${SP}`)] }),
+    asst('09:06', 's6', { tools: [bashTool(`sed -i '' 's/^Phase: 4 /Phase: 6 /' ${SP}`)] }),
+  ]);
+  assert.deepEqual(readRun(fx).sessions[0].marks, [
+    { at: ts('09:01'), named: ['4'] },
+    { at: ts('09:02'), named: ['5'] },
+    { at: ts('09:03'), named: ['2'] },
+    { at: ts('09:06'), named: ['6'] },
+  ]);
+});
+
+test('a ledger write whose directory is quoted apart from ledger.md still creates it', () => {
+  const fx = fixture();
+  fx.session('s', [
+    cmd('09:00', 'ship-issue', '42'),
+    asst('09:01', 'd1', { tools: [bashTool(`D=${SI_DIR}; cat > "$D"/ledger.md <<'EOF'\nPhase: I2 | Issue: #42\nEOF`)] }),
+    asst('09:02', 'd2', { tools: [bashTool(`D=.superpowers/ship-plan/fix-42-x; echo "Phase: 1 | Plan: x" | tee "$D"/ledger.md`)] }),
+    asst('09:03', 'd3', { tools: [bashTool(`{ echo 'Phase: 2 | Plan: x'; } > '.superpowers/ship-plan/fix-42-x'/ledger.md`)] }),
+    asst('09:04', 'd4', { tools: [bashTool(`D=.superpowers/ship-plan/fix-42-x; cat >> "$D"/ledger.md <<'EOF'\nPhase: 6 |\nEOF`)] }),
+  ]);
+  assert.deepEqual(readRun(fx).sessions[0].marks, [
+    { at: ts('09:01'), named: ['I2'] },
+    { at: ts('09:02'), named: ['1'] },
+    { at: ts('09:03'), named: ['2'] },
+  ]);
+});
+
+test('a truncating heredoc marks only from its first payload line (the heredoc twin of the multi-line Write)', () => {
+  const fx = fixture();
+  fx.session('s', [
+    cmd('09:00', 'ship-issue', '42'),
+    asst('09:01', 'h1', { tools: [bashTool(`cat > ${SP} <<EOF\nRuling: x\nPhase: 6 |\nEOF`)] }),
+    asst('09:02', 'h2', { tools: [bashTool(`cat > ${SI} <<EOF\nPhase: I2 | Issue: #42\nEOF`)] }),
+    asst('09:03', 'h3', { tools: [bashTool(`cat <<'EOF' > ${SP}\nPhase: 3 | x\nEOF`)] }),
+    asst('09:04', 'h4', { tools: [bashTool(`echo start\ncat > ${SP} <<EOF\nPhase: 1 | x\nEOF`)] }),
+    asst('09:05', 'h5', { tools: [bashTool(`Phase: 6 |\ncat > ${SP} <<EOF\nRuling: x\nEOF`)] }),
+    asst('09:06', 'h6', { tools: [bashTool(`cat > ${SP} <<EOF\nRuling: x\necho "Phase: 6 |"\nEOF`)] }),
+    asst('09:07', 'h7', { tools: [bashTool(`cat <<EOF > /tmp/x\nPhase: 6 |\nEOF\n: > ${SP}`)] }),
+    asst('09:08', 'h8', { tools: [bashTool(`cat > ${SP} <<EOF\nPhase: 2 | x\nEOF\ncat >> ${SP} <<EOF\nPhase: 6 |\nEOF`)] }),
+    asst('09:09', 'h9', { tools: [bashTool(`{ echo "Phase: 4 | Plan: x"; } > ${SP}`)] }),
+  ]);
+  assert.deepEqual(readRun(fx).sessions[0].marks, [
+    { at: ts('09:02'), named: ['I2'] },
+    { at: ts('09:03'), named: ['3'] },
+    { at: ts('09:04'), named: ['1'] },
+    { at: ts('09:08'), named: ['2'] },
+    { at: ts('09:09'), named: ['4'] },
+  ]);
+});
+
+test('a creating heredoc decides the mark alone: an echo or printf after it adds none', () => {
+  const fx = fixture();
+  fx.session('s', [
+    cmd('09:00', 'ship-issue', '42'),
+    asst('09:01', 'k1', { tools: [bashTool(`cat > ${SP} <<'EOF'\nPhase: 2 | x\nEOF\nprintf 'Phase: 6 |\\n' >> ${SP}`)] }),
+    asst('09:02', 'k2', { tools: [bashTool(`cat > ${SP} <<'EOF'\nPhase: 2 | x\nEOF\necho "Phase: 6 started" >> .superpowers/ship-plan/fix-42-x/events.md`)] }),
+    asst('09:03', 'k3', { tools: [bashTool(`cat > ${SP} <<'EOF'\nRuling: x\nEOF\nprintf 'Phase: 6 |\\n' >> ${SP}`)] }),
+    asst('09:04', 'k4', { tools: [bashTool(`{ echo "Phase: 1 | Plan: x"; } > ${SP}`)] }),
+  ]);
+  assert.deepEqual(readRun(fx).sessions[0].marks, [
+    { at: ts('09:01'), named: ['2'] },
+    { at: ts('09:02'), named: ['2'] },
+    { at: ts('09:04'), named: ['1'] },
+  ]);
+});
+
+test('each ledger write is read by its own producer: a heredoc body is no command, each creation marks alone', () => {
+  const fx = fixture();
+  fx.session('s', [
+    cmd('09:00', 'ship-issue', '42'),
+    asst('09:01', 'p1', { tools: [bashTool(`cat >> ${SP} <<'EOF'\nRuling: example sed -i '1s/Phase: 2/Phase: 6/' ${SP}\nEOF`)] }),
+    asst('09:02', 'p2', { tools: [bashTool(`cat > ${SI} <<'EOF'\nPhase: I6 | x\nEOF\necho 'Phase: 1 | Plan: x' > ${SP}`)] }),
+    asst('09:03', 'p3', { tools: [bashTool(`{ echo 'Ruling: x'; echo 'Phase: 6 |'; } > ${SP}`)] }),
+    asst('09:04', 'p4', { tools: [bashTool(`{ echo "Phase: 1 | Plan: x"; } > ${SP}`)] }),
+  ]);
+  assert.deepEqual(readRun(fx).sessions[0].marks, [
+    { at: ts('09:02'), named: ['I6', '1'] },
+    { at: ts('09:04'), named: ['1'] },
+  ]);
+});
+
+test('a brace group whose first command starts on the next line is read by that command', () => {
+  const fx = fixture();
+  fx.session('s', [
+    cmd('09:00', 'ship-issue', '42'),
+    asst('09:01', 'b1', { tools: [bashTool(`{\necho "Phase: 1 | Plan: x"\necho "Branch: b"\n} > ${SP}`)] }),
+    asst('09:02', 'b2', { tools: [bashTool(`{\necho 'Ruling'\necho 'Phase: 6'\n} > ${SP}`)] }),
+    asst('09:03', 'b3', { tools: [bashTool(`{ echo 'Ruling: x'; echo 'Phase: 6 |'; } > ${SP}`)] }),
+    asst('09:04', 'b4', { tools: [bashTool(`{ echo "Phase: 2 | Plan: x"; } > ${SP}`)] }),
+    asst('09:05', 'b5', { tools: [bashTool(`{\n  echo "Phase: 4 | Plan: x"\n} > ${SP}`)] }),
+  ]);
+  assert.deepEqual(readRun(fx).sessions[0].marks, [
+    { at: ts('09:01'), named: ['1'] },
+    { at: ts('09:04'), named: ['2'] },
+    { at: ts('09:05'), named: ['4'] },
+  ]);
+});
+
+test('a quoted later phase does not move the timeline', () => {
+  const fx = fixture();
+  fx.session('s', [
+    cmd('09:00', 'ship-issue', '42'),
+    asst('09:01', 'r1', { tools: [write(fx, SP, 'Phase: 1 | Plan: x')] }),
+    asst('09:10', 'r2', { tools: [bashTool(QUOTE_BASH(SP))] }),
+    asst('09:20', 'r3', { tools: [edit(fx, SP, 'Phase: 1 |', 'Phase: 2 |')] }),
+    asst('09:30', 'r4', { tools: [edit(fx, SP, 'Phase: 3 |', 'Phase: 4 |')] }),
+    asst('09:40', 'r5', { text: 'end' }),
+  ]);
+  assert.deepEqual(report(fx).phases.map((p) => p.name), ['start', '1', '2', '4']);
 });
 
 test('agent wallMin: from its dispatch to its last request', () => {
@@ -773,7 +928,7 @@ test('phase marks from ledger writes through a shell variable; a variable that i
   ]);
   assert.deepEqual(readRun(fx).sessions[0].marks, [
     { at: ts('09:01'), named: ['1'] },
-    { at: ts('09:02'), named: ['2', '2'] },
+    { at: ts('09:02'), named: ['2'] },
   ]);
 });
 

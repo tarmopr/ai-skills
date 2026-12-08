@@ -4,6 +4,10 @@ Every version of the `ai-skills` plugin that reached `main`, newest first.
 The format, the tags and how to roll a change back are in
 [docs/releases.md](docs/releases.md).
 
+## 0.31.1 - 2026-12-08
+
+- The ship-run usage reader counts only a ledger's first-line `Phase:` as a phase mark, so a Ruling that quotes a phase no longer moves the run forward and its cost lands in the right phase ([#83](https://github.com/tarmopr/ai-skills/pull/83), issue [#79](https://github.com/tarmopr/ai-skills/issues/79))
+
 ## 0.31.0 - 2026-12-08
 
 - A profile now covers the whole run: at `fast` and `balanced` a `standard` issue that links a design doc or names its seam gets one combined Spec+Plan dispatch (`Spec stage (design doc)`, Sonnet by default) with a builder check, and the Plan stage runs on Sonnet; `thorough` keeps today's two Opus stages. A change on `## Risk paths` keeps `thorough`'s seats in the stages and in review rounds at every level, so a risk-path round 1's `code-reviewer` runs at `xhigh` again. Paper scenario S26 pins it ([#80](https://github.com/tarmopr/ai-skills/pull/80), issue [#61](https://github.com/tarmopr/ai-skills/issues/61))

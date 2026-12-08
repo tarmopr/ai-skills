@@ -20,7 +20,8 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { basename, join, resolve } from 'node:path';
 
 const START = /^\/?(?:ai-skills:)?(ship-issue|ship-plan|verify-and-fix|ship-queue|continue-handoff)$/;
-const PHASE = /\bPhase: (I[0-6]|2b|4R|6b|done|[0-8])(?![0-9A-Za-z])/gm;
+const MARK = '(I[0-6]|2b|4R|6b|done|[0-8])(?![0-9A-Za-z])';
+const AT_START = new RegExp(`^Phase: ${MARK}`);
 const ISSUE_KEY = /^[A-Z][A-Z0-9]+-\d+$/;
 const ISSUE_REF = [/^#(\d+)$/, /^[\w.-]+\/[\w.-]+#(\d+)$/, /^https?:\/\/[^/\s]+\/[\w.-]+\/[\w.-]+\/issues\/(\d+)\/?$/];
 
@@ -109,9 +110,7 @@ function readSession(run, projectDir, file) {
   for (const { e } of window) {
     for (const block of toolUses(e)) {
       if (block.name === 'Skill' && typeof block.input?.skill === 'string') skills.push({ at: e.timestamp, skill: block.input.skill });
-      const text = ledgerWrite(block, markDirs);
-      if (text === null) continue;
-      const named = [...text.matchAll(PHASE)].map((m) => m[1]);
+      const named = phaseMarks(block, markDirs);
       if (named.length) marks.push({ at: requestAt.get(e.requestId) ?? e.timestamp, named });
     }
   }
@@ -321,25 +320,87 @@ function readJsonl(file) {
   return { entries, skipped };
 }
 
-// The text of a tool call that writes to a run ledger dir, or null: a Write, Edit or MultiEdit of a
-// file in it, or a Bash command that edits a file in it with `sed -i` or writes one with `>`, `>>` or
-// `tee`, also through a shell variable the command sets (`L=<dir>/ledger.md && sed -i … $L`).
-function ledgerWrite(block, dirs) {
+// A phase mark is the `Phase:` field of the ledger's first line: a write of it (a Write's first line,
+// an Edit that rewrites a line starting `Phase: `, a first-line `sed -i` substitution, a truncating
+// write of `<dir>/ledger.md`). A `Phase: X` quoted anywhere else (a Ruling, an event line, an appended
+// line) is not a mark (#79: a quoted `Phase: 6` moved a run forward). Returns the phases the block
+// marks, in order; [] for none.
+function phaseMarks(block, dirs) {
   const input = block.input && typeof block.input === 'object' ? block.input : {};
-  if (['Write', 'Edit', 'MultiEdit'].includes(block.name)) {
-    if (!dirs.some((re) => re.test(str(input.file_path)))) return null;
-    const edits = Array.isArray(input.edits) ? input.edits.map(topStrings) : [];
-    return [topStrings(input), ...edits].join('\n');
+  if (block.name === 'Write' || block.name === 'Edit' || block.name === 'MultiEdit') {
+    if (!dirs.some((re) => re.test(str(input.file_path)))) return [];
+    if (block.name === 'Write') return startMark(input.content);
+    let edits = [input];
+    if (block.name === 'MultiEdit') edits = Array.isArray(input.edits) ? input.edits : [];
+    return edits.flatMap((ed) => {
+      const rewritesPhaseLine = ed && typeof ed === 'object' && str(ed.old_string).startsWith('Phase: ');
+      return rewritesPhaseLine ? startMark(ed.new_string) : [];
+    });
   }
-  if (block.name !== 'Bash') return null;
-  const command = str(input.command);
-  const expanded = expandVars(command);
-  const writes = dirs.some((re) => {
-    const dir = re.source;
-    return new RegExp(`\\bsed(?:\\s+-\\S+)*?\\s+(?:-[A-Za-z]*i|--in-place)[^\\n]*?${dir}`).test(expanded)
-      || new RegExp(`(?:>>?|\\btee(?:\\s+-\\S+)*)\\s*["']?[^\\s"'<>|;&]*${dir}`).test(expanded);
-  });
-  return writes ? command : null;
+  if (block.name !== 'Bash') return [];
+  // Each write is read on its own line, outside heredoc bodies: a body is data, never a command.
+  const lines = shellLines(expandVars(str(input.command)));
+  const find = (build, text) => dirs.map((re) => new RegExp(build(re.source)).exec(text)).find(Boolean);
+  const text = lines.map((l) => l.text).join('\n');
+  const named = [];
+  let at = 0;
+  for (const l of lines) {
+    if (find((dir) => `\\bsed(?:\\s+-\\S+)*?\\s+(?:-[A-Za-z]*i|--in-place).*?${dir}`, l.text)) {
+      for (const m of l.text.matchAll(SED_SUB)) if (m[1] || m[3].startsWith('^Phase: ')) named.push(m[4]);
+    }
+    // The ledger's creation: a truncating write (`>` not `>>`, `2>`, `&>`, `>&`; `tee` without -a), marked by
+    // its own producer: the heredoc it opens (its first payload line), else the command or group it writes.
+    const c = find((dir) => `(?<![>&\\d])>(?!>)\\s*["']?[^\\s"'<>|;&]*${dir}["']?/ledger\\.md|\\btee(?:\\s+-(?!-?a)\\S+)*\\s+["']?[^\\s"'<>|;&]*${dir}["']?/ledger\\.md`, l.text);
+    if (c) named.push(...(l.firstPayload !== null ? startMark(l.firstPayload) : producerMark(text, at + c.index, c[0][0] !== '>')));
+    at += l.text.length + 1;
+  }
+  return named;
+}
+
+// `1s/<anything>/Phase: b…/` marks the first line whatever it matches; an unaddressed `s/^Phase: …/Phase: b…/`
+// only when its search pattern is anchored. Any one-character delimiter; the search pattern ends at its own
+// (unescaped) delimiter, so it never runs on into a later `s` command.
+const SED_SUB = new RegExp(`(?:^|[\\s;'"])(1)?s([^\\s\\\\])((?:\\\\.|(?!\\2)[^\\\\\\n])*)\\2Phase: ${MARK}`, 'g');
+const ECHOED = new RegExp(`^\\s*(?:echo|printf)(?:\\s+-\\S+)*\\s+["']Phase: ${MARK}`);
+
+// The mark of the output written at `end` (a redirect, or a `tee` after a pipe): the first command of the
+// `{ …; }` group just before it, else the command itself, must be an `echo`/`printf` whose first argument
+// opens with `Phase: X` (`{ echo 'Ruling: x'; echo 'Phase: 6'; }` writes `Ruling: x` first: no mark).
+function producerMark(text, end, piped) {
+  const masked = text.replace(/'[^']*'|"(?:\\[\s\S]|[^"\\])*"/g, (q) => q[0] + '_'.repeat(q.length - 2) + q[0]);
+  let head = masked.slice(0, end).trimEnd();
+  if (piped) head = head.replace(/\|$/, '').trimEnd();
+  let start = Math.max(...[';', '&', '|', '\n', '('].map((s) => head.lastIndexOf(s))) + 1;
+  if (head.endsWith('}')) {
+    let depth = 0;
+    for (start = head.length - 1; start >= 0 && (depth += { '}': 1, '{': -1 }[head[start]] ?? 0) > 0; start--);
+    if (start < 0) return [];
+    start += 1 + masked.slice(start + 1).search(/\S|$/);
+    end = masked.slice(start).search(/[;&|\n]|$/) + start;
+  }
+  const m = ECHOED.exec(text.slice(start, end));
+  return m ? [m[1]] : [];
+}
+
+// A command's lines outside heredoc bodies. Each carries `firstPayload`: the first line of the body of
+// the heredoc it opens (`<<EOF`, `<<-'EOF'`; not `<<<`), or null when it opens none or more than one.
+function shellLines(command) {
+  const all = command.split('\n');
+  const lines = [];
+  for (let i = 0; i < all.length; i++) {
+    const words = [...all[i].matchAll(/(?<!<)<<-?[ \t]*(["']?)(\w+)\1/g)].map((m) => m[2]);
+    lines.push({ text: all[i], firstPayload: words.length === 1 ? (all[i + 1] ?? '') : null });
+    for (const word of words) {
+      do i++; while (i < all.length && all[i].trim() !== word);
+    }
+  }
+  return lines;
+}
+
+// The phase a text opens with (`Phase: 3`), as a list of zero or one.
+function startMark(text) {
+  const m = AT_START.exec(str(text));
+  return m ? [m[1]] : [];
 }
 
 // A command with each `$NAME` or `${NAME}` it sets (`NAME=value`, in order) replaced by its value.
