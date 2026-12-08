@@ -20,7 +20,7 @@ With a key, take the first matching row. The issue's status comes from the track
 | Found | Go to |
 |---|---|
 | Issue in status category Done (done, canceled, duplicate) | Stop and report. Ship nothing. |
-| **A live run:** a ship-plan or ship-issue ledger for it, in any checkout (`git worktree list` shows them), changed in the last 30 minutes (`stat -f %Sm <ledger>` on macOS, `stat -c %y <ledger>` on Linux), or in the last 2 hours with a last line saying it is waiting (a sleep, a CI watch). **Not live:** a ship-issue ledger whose last line is `Waiting: batch …` and this run brings the answers | Stop and report: another session holds it. Older than that: resume, and write a `Lesson:`. |
+| **A live run:** a ship-plan or ship-issue ledger for it, in any checkout (`git worktree list` shows them), changed in the last 30 minutes (`stat -f %Sm <ledger>` on macOS, `stat -c %y <ledger>` on Linux), or in the last 2 hours with a last line saying it is waiting (a sleep, a CI watch). **Not live:** a ship-issue ledger whose last line is `Waiting: batch …` and this run brings the answers; a ship-issue or ship-plan ledger whose last line is `Waiting: handoff …` (its session stopped after a handoff) | Stop and report: another session holds it. Older than that: resume, and write a `Lesson:`. |
 | The issue's branch is checked out where this session cannot work: a worktree-isolated session, with the branch in the main checkout | Stop and report: "resume with `/ship-issue <KEY-n>` from a session in `<that checkout>`". |
 | A ship-plan ledger for the issue's branch, or an open PR for the issue (the host's *Find open PRs*: by search for `<KEY-n>`; with no issue, the branch's own PR) | Invoke ship-plan **with no argument** but `--session` (and I6's `--profile <level>`), or with the user's answers and those flags if this run was started with some. It resumes from its own ledger. |
 | A committed plan for the issue, and the issue description already holds its `## Plan` | I6 |
@@ -32,7 +32,7 @@ With a key, take the first matching row. The issue's status comes from the track
 | Anything less | I1 |
 
 A spec or plan "for the issue" is a file under `docs/superpowers/specs/` or
-`docs/superpowers/plans/` whose name contains the key in either case (with no issue, the slug). Do not redo approved work. An existing spec or plan counts as approved.
+`docs/superpowers/plans/` whose name contains the key in either case (with no issue, the slug). Do not redo approved work. An existing spec or plan counts as approved. A plan that `git check-ignore -q <plan path>` says is ignored counts as committed (I4 step 3 leaves it uncommitted).
 
 ## I1. The issue
 
@@ -77,14 +77,13 @@ Collect every question the rest of the run could need, then ask them together.
 3. **Environment decisions** (section W) that could not be settled.
 4. **Standing answers** remove questions. Apply them first; one the current repo or config contradicts is `— failed` and removes none.
 
-Ask with `AskUserQuestion`: at most 4 questions, the recommended option first,
-marked "(Recommended)". If there are more than 4, or they need free text, send
-one numbered message. End it with: **"Answer with `/ship-issue <KEY-n>
+Send one numbered message: each question with its options, the recommended
+first, marked "(Recommended)". End it with: **"Answer with `/ship-issue <KEY-n>
 <your answers>`. I'm carrying on with everything that doesn't depend on it."**
 With `## Runner` `Mode: runner` (a session-mode run there, SKILL.md's "Runner
 or session"), the form is `/ship-issue <KEY-n> <your answers> --session`.
 Carry on meanwhile with everything the
-answers don't block. **Empty batch: ask nothing.** Each answer becomes a
+answers don't block. **Then read [long-waits.md](../ship-plan/long-waits.md) and do its *Before a wait for a person*.** **Empty batch: ask nothing.** Each answer becomes a
 `Ruling: user <date>` line. Answers to `Q<n>` lines go into the spec through
 the Spec stage in mode `revise` (same `## Models` row), never by editing the
 spec here; commit its result.
@@ -99,6 +98,6 @@ its report in as I2 step 6 says.
 
 **A question found after the batch** is itself a lesson. Rule on it if the
 confidence test passes. Otherwise, if it blocks the spec or plan, ask it
-alone, with the same answer line. If it doesn't block, carry it into ship-plan
+alone, with the same answer line, as [long-waits.md](../ship-plan/long-waits.md) says. If it doesn't block, carry it into ship-plan
 as `[needs a decision]` in the plan. Either way, write a `Lesson:` naming the
 research step that would have caught it.

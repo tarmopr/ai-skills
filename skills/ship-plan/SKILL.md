@@ -304,11 +304,11 @@ memory.** `questions.md` sits next to it (section 3). `verify-and-fix` keeps its
 own ledger in `.superpowers/verify-and-fix/<branch>/`; link to it, don't copy from it.
 
 **When the session ends before the run does** (usage limit, context running
-out, a batch the user will answer later): update the ledger, then write a
+out): update the ledger, then write a
 handoff (the `handoff` skill if available, else `HANDOFF.md` next to the
 ledger). Its resume line is `/ship-plan`, no argument (the ledger says where
 the run stands); with `## Runner` `Mode: runner` and this run in session mode,
-`/ship-plan --session`.
+`/ship-plan --session`. A batch the user answers later, and a phase boundary on a 5-minute cache: [long-waits.md](long-waits.md).
 
 **The sections live in phase files** (index below). Read a file when its first
 section starts, and on a resume the file of the ledger's `Phase:`. A step that
@@ -387,3 +387,4 @@ flag or its level is never the plan path, the issue key or answers.
 | "No checks reported, keep waiting" | Host's *Has CI* finds none: CI None. Otherwise 10 minutes, then park. |
 | "No checks is not checks passing, can't merge" | With CI None, `verify-and-fix` clean is the gate: merge, report "base branch has no CI". |
 | "The tracker failed, work around it" | Park it as the tracker's *Auth* says, continue without it, say so in the report. |
+| "Ask the batch with AskUserQuestion and wait here" | Mid-run or at close-out: post the batch, hand off, stop ([long-waits.md](long-waits.md)); the answer comes in a fresh session. Pre-flight questions still use AskUserQuestion. |

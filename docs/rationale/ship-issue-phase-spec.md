@@ -20,6 +20,10 @@ Why the question is never asked in a queued run or a runner child: both start fr
 
 Why the question is skipped when the argument names a ledger that already holds its `Asked:` line: after "Continue here" the unrelated turns stay in the session, so a resume in it would ask the same question again. The check is a file read, so it can run before the routing finds the ledger.
 
+Why a ledger ending `Waiting: handoff …` is not live: its session stopped after writing the handoff, and the fresh session that resumes it often starts within the 30 minutes.
+
+Why an ignored plan counts as committed: repos that keep plans local (I4 step 3) would otherwise fall through to "Anything less" on a resume at `Phase: I6`, which a 5-minute-cache boundary writes on every run.
+
 ## I1. The issue
 
 Why the fail list is written out here rather than referenced to ship-plan's confidence test (phase-verify.md, section 3): it adds "needs a migration", which sizing and the `--small` resize rule in stage-prompts.md both use.

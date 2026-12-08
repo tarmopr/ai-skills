@@ -123,3 +123,5 @@ before `verify-and-fix`. Only the steps below dispatch it.
 **Resuming at `Phase: 2b`** with no `Simplify:` line: a dirty tree holds the
 simplifier's edits (the tasks are all committed); commit them as step 3 says.
 A clean tree: dispatch again.
+
+**On a 5-minute cache,** once section 2b ends (after step 3 or 4, or skipped at step 1), read [long-waits.md](long-waits.md) and do its *Phase boundaries* row "Before the verify loop".

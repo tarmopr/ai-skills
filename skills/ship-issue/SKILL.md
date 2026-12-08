@@ -165,11 +165,11 @@ one as a resumed run and reads its argument as answers.
 **After a compaction, resume from the first line, not from memory.** Phase I6
 or later: route through I0, which hands back to ship-plan.
 
-**Session ending before the run** (usage limit, context out, a batch answered
-later): update the ledger, then hand off (the `handoff` skill, else `HANDOFF.md`
-next to the ledger) naming the checkout, resume line `/ship-issue`, no argument
+**Session ending before the run** (usage limit, context out): update the
+ledger, then hand off (the `handoff` skill, else `HANDOFF.md` next to the
+ledger) naming the checkout, resume line `/ship-issue`, no argument
 (`/ship-issue --session` for a session-mode run under `## Runner` `Mode: runner`).
-Once ship-plan runs, its rule applies.
+Once ship-plan runs, its rule applies. A batch the user answers later, and a phase boundary on a 5-minute cache: [long-waits.md](../ship-plan/long-waits.md).
 
 **Sections live in phase files** (index below), in every mode. Read one when
 its first section starts, and on a resume the one of the section resumed
@@ -254,7 +254,7 @@ A flag or its level is never the issue key, slug, description or answers.
 | Thought | Reality |
 |---|---|
 | "Ask this one now, the rest later" | One batch, at I3; then rule, park, or carry into the plan. |
-| "Ledger changed a minute ago: another session holds it" | Not if it ends `Waiting: batch …` and this run brings the answers. |
+| "Ledger changed a minute ago: another session holds it" | Not if it ends `Waiting: batch …` and this run brings the answers, or ends `Waiting: handoff …`. |
 | "Brainstorming wants design approval" | Invoking this skill is that approval: `Ruling:`, continue. |
 | "Should we deploy?" | Never a question: a Done-comment follow-up. |
 | "The issue says X, so X" | Verify; quote the evidence. |

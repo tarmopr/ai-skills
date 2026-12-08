@@ -203,7 +203,9 @@ const PHRASES = {
   'ship-plan/phase-close.md': ['Corrected: <log path> <heading> — <old line> → <new line>',
     "--first-parent --since='<last> 23:59:59'", 'got the same answer', "this run's `Asked:` answer to the same question",
     // Ship-run usage (#59).
-    "scripts/usage.mjs <this run's ledger dir>"],
+    "scripts/usage.mjs <this run's ledger dir>",
+    // Long waits (#63).
+    '[long-waits.md](long-waits.md)'],
   // Long waits (#63).
   'ship-plan/long-waits.md': ['never `AskUserQuestion`', 'Waiting: handoff', '<your answers>', '5 minutes'],
   'verify-and-fix/lessons.md': ["this ledger's `Used:` and `Lesson:` lines"],
