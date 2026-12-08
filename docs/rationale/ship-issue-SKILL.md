@@ -4,6 +4,12 @@ Incidents and reasons moved out of skills/ship-issue/SKILL.md to keep it short. 
 
 The skill held no dated incidents or incident tags; what moved here are reasons that sat beside rules. Each rule itself stays in the skill.
 
+## Reads at the start
+
+Why the log rules are read by range: #67 and #60 read ship-plan's whole SKILL.md, about 25k chars, for a 2,680-char section; I6 loads the whole file again later.
+
+Why the host mapping is inline in ship-issue, ship-plan and verify-and-fix: it lived only in config-format.md, 457 lines, and #58 measured a whole read at 8.7k tokens for one rule. The mapping is in ship-issue, ship-plan and verify-and-fix SKILL.md and in config-format.md: change all four together.
+
 ## Standing answers
 
 Why "not asked again" has an exception: read as absolute, the sentence contradicted ship-plan's Reading the logs step 6, where the current repo and config win over an entry. A question whose answer the repo now contradicts is ruled or asked like any other; a Spec stage `Q<n>` it covered stays in the I3 batch (#39).

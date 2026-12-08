@@ -4,6 +4,10 @@ Every version of the `ai-skills` plugin that reached `main`, newest first.
 The format, the tags and how to roll a change back are in
 [docs/releases.md](docs/releases.md).
 
+## 0.29.0 - 2026-12-08
+
+- Ship runs keep less in the main session: ship-issue reads only stage-prompts.md's `## Dispatch` section and gives each stage a short prompt that points at the file, reads ship-plan's *Reading the logs* by range, settles `Host:` without config-format.md, appends GitHub Issues' linked issues to `issue.md` unread, and asks for a fresh session at I0; UI scenarios go to a dispatched driver at the new `## Models` `UI scenarios` row (default `sonnet`, `high`), beside the gates with `## UI testing` `Beside gates: yes`; paper scenario S24 pins it ([#73](https://github.com/tarmopr/ai-skills/pull/73), issue [#60](https://github.com/tarmopr/ai-skills/issues/60))
+
 ## 0.28.0 - 2026-12-08
 
 - Ship runs can be measured: `skills/ship-plan/scripts/usage.mjs` reads a run's Claude Code transcripts from its ledger dir (wall time, tokens by model, phase and agent, waits past the cache lifetime, a cross-check against Claude Code's own cost figure), ship-plan's close-out report prints its usage lines, and the new read-only `analyze-run` skill reports on a run and ends with a draft issue body ([#71](https://github.com/tarmopr/ai-skills/pull/71), issue [#59](https://github.com/tarmopr/ai-skills/issues/59))

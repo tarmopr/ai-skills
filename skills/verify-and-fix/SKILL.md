@@ -70,17 +70,17 @@ The config is the only source of commands.
 ## The loop
 
 1. Setup: ledger, config, blockers.md, prerequisites.
-2. Gates: run all, read every tail. Any red: fix it, test first, rerun the gates.
-3. All green: UI scenarios, driven in Chrome. Any failing: go to 6.
+2. Gates: run all, read every tail. Any red: fix it, test first, rerun the gates. With `## UI testing` `Beside gates: yes` and a diff that touches its `User-visible paths:` (section 3), write `scenarios.md` and dispatch the UI driver as the round's first gate run starts; after a fix, once its gates pass (section 3, ui-testing.md).
+3. All green: UI scenarios, driven in Chrome (already dispatched in step 2, with `Beside gates: yes`). Any failing: go to 6.
 4. All pass: a review round, agents and security (round 1 the whole diff; later rounds the fixes, when **Re-review of fixes** calls for one).
 5. Fetch new PR review comments (review-comments.md).
-6. A finding that blocks (**Blocks the loop**), a failing scenario, or a comment unanswered: triage, fix each with a failing test, commit the round, back to 2, unless the **Review round cap** ends the loop (section 6). Otherwise: report.
+6. A finding that blocks (**Blocks the loop**), a failing scenario (a gate failure: its fix starts no review round), or a comment unanswered: triage, fix each with a failing test, commit the round, back to 2, unless the **Review round cap** ends the loop (section 6). Otherwise: report.
 
 A fix goes back through the gates **and** the review **Re-review of fixes** calls for: fixes cause regressions.
 
 ## 1. Setup
 
-- **Host and tracker:** resolve `Host:` and `Tracker:` per [config-format.md](../ship-plan/config-format.md) (absent: `Host:` from the `origin` remote; `Tracker:` from `## Jira`, `## Linear` or `## GitHub Issues`). Read `../ship-plan/hosts/<host>.md` (`github.md` or `azure-devops.md`). A host operation below is the section of that name in that file; a tracker operation, the section of that name in `../ship-plan/trackers/<tracker>.md` (`jira.md`, `linear.md` or `github.md`), read where referenced.
+- **Host and tracker:** resolve `Host:` and `Tracker:` from the config's `## Repo` (absent `Host:`: `azure-devops` when `git remote get-url origin` has `dev.azure.com` or `.visualstudio.com`, else `github`; absent `Tracker:`: from `## Jira`, `## Linear` or `## GitHub Issues`). Read `../ship-plan/hosts/<host>.md` (`github.md` or `azure-devops.md`). A host operation below is the section of that name in that file; a tracker operation, the section of that name in `../ship-plan/trackers/<tracker>.md` (`jira.md`, `linear.md` or `github.md`), read where referenced.
 - **Ledger:** `mkdir -p .superpowers/verify-and-fix/<branch>` (here and below, each `/` in the branch name written as `-`), then `ledger.md` there. Append `.superpowers/` to `.git/info/exclude` if missing; never edit the repo's `.gitignore`. One line per round: gate results, graded findings, fixes with commits, every `Ruling:`; run on its own, also the `Used:`, `Lesson:`, `Removed:`, `Corrected:` and `Missed:` lines. After a compaction, trust the ledger and `git log` over memory.
 - **Base:** `<base>` is a branch name. The first word of `$ARGUMENTS` that does not start with `--` and is not the word after `--profile` (never `--comments`, `--session`, `--runner` or a `--profile` level) is the base **only when it names a branch**: it holds only letters, digits, `.`, `_`, `-` and `/`, does not start with `-`, and `git fetch origin +refs/heads/<word>:refs/remotes/origin/<word> --quiet` succeeds (it fetches that one branch head, so `HEAD`, a tag or the tail of a path fails, and a single-branch clone still gets the remote-tracking ref). No later word is tried. The other words that are not flags (and not a `--profile` level), whether the first word is the base or not, are the user's instructions for this run, never parsed again. A first word that is not the base leaves `<base>` as the config's `Base branch:`, else the host's *Default branch*. Run `git fetch origin <base> --quiet` first (for a word that is the base, the check above was that fetch); every diff below compares `origin/<base>...HEAD`. If `git rev-parse --verify --quiet origin/HEAD` prints nothing, run `git remote set-head origin --auto` (local metadata only): `security-review` diffs against `origin/HEAD`.
 - **Config:**
@@ -116,7 +116,7 @@ authorized (review-comments.md).
 ## 3. UI scenarios
 
 `## UI testing` configured and the diff touches its user-visible paths:
-**REQUIRED: read [ui-testing.md](ui-testing.md)** and drive the scenarios yourself. Not configured, or the app unreachable, and a
+**REQUIRED: read [ui-testing.md](ui-testing.md)** once the gates pass, or before they start when it has `Beside gates: yes`; it says who drives the scenarios. Not configured, or the app unreachable, and a
 user can see or trigger the change: the scenarios go in the report's
 **Not tested** section. Never ask the user to click through.
 
@@ -174,7 +174,7 @@ place under another name, by two or three names only the source declares (types,
 members, configuration keys):
 
 - `git grep -n -e <name> … origin/<base> -- <the folder the copy goes in>`: a hit outside this diff is a copy already on the base branch. Reuse it instead of adding a second, or merge the two in this PR.
-- the host's *Find open PRs*, by changed files under that folder: a hit is a copy in flight. Name it in the report with both paths, so whichever PR merges second reuses the other's copy. Commenting on the other PR is outward-facing: question batch only.
+- the host's *Find open PRs*, by changed files under that folder: a hit is a copy in flight. Name it in the report with both paths, so whichever PR merges second reuses the other's copy; a PR the host could not check goes in the report with the host's line. Commenting on the other PR is outward-facing: question batch only.
 
 Repeat after each merge of the base branch into this one: a copy from a PR that
 merged first arrives there. A second copy is a Suggestion (Important when it
@@ -316,7 +316,7 @@ end of the arguments (`--profile` then its level); none, nor the level, is ever 
 | "That was fixed last round" | A fix gets the review **Re-review of fixes** calls for; a Critical or security fix always gets one. |
 | "I'll note the blocker later" | Write it now. |
 | "The unit tests pass, so the flow works" | Drive it in Chrome. |
-| "The user can click through it faster" | Drive it yourself. |
+| "The user can click through it faster" | The run drives it, as ui-testing.md says. |
 | "The toast said saved" | Check the network response and reload. A toast over a 403 is a failure. |
 | "It's not security-sensitive" | Run the security review anyway. Tenancy leaks look like ordinary queries. |
 | "I'll keep looping until it's perfect" | Stop at clean gates with no finding that blocks (**Blocks the loop**), or at the **Review round cap**. |

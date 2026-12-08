@@ -47,7 +47,7 @@ Otherwise return candidates only: `gh issue list -R <Repo> --state open --search
 
 ## Read an issue
 
-`gh issue view <n> -R <Repo> --json number,title,body,state,labels,milestone,assignees,comments`. Issues the body or the comments name as related or blocking (`#<m>`, or an issue URL) are read the same way. `state: CLOSED` counts as a done status category. The issue body may be the plan; with GitHub Issues unavailable there is no plan, so park it and ask now.
+`gh issue view <n> -R <Repo> --json number,title,body,state,labels,milestone,assignees,comments`. Issues the body or the comments name as related or blocking (`#<m>`, or an issue URL) are read the same way; ship-issue's I2 step 2 appends them to `issue.md` instead of reading them. `state: CLOSED` counts as a done status category. The issue body may be the plan; with GitHub Issues unavailable there is no plan, so park it and ask now.
 
 ## List sub-issues
 

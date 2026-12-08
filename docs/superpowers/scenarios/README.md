@@ -33,22 +33,20 @@ files' shape. These scenarios pin behaviour.
 | S21 | [S21-profiles.md](S21-profiles.md) | Sixteen runs: effort profiles in `verify-and-fix`: a small diff downshifts `balanced` to `fast`, whose Important findings still block and whose fix gets one uncounted delta review (S21a, #40's round 1), a `## Risk paths` file stops it, `--profile` pins the level and is never the base branch, the round cap with an Important or a Critical left, an Important with no usable `repro:`; `ship-plan` passes `--profile` on only when the user gave it (S21f1, S21f2); an unknown level and lever named in the report (S21f3); a late downshift whose lower cap ends the loop (S21g); PR review comments triaged by their own grade, a Suggestion's fix by **Suggestions** (S21h); a runner child whose `--profile` replaces the ledger's level before it forwards (S21i); an Important whose `repro:` the spec rules out but the code does not still blocks (S21j); `--comments` measures the level once and a delta round runs at it (S21k); a downshift ending a run after a delta round (S21l); an unfixed non-approver nit at `thorough` gets the "Follow-up" reply (S21m); a lessons PR that adds a `## Profile` row below the default stays open (S21n) |
 | S22 | [S22-verify-base-argument.md](S22-verify-base-argument.md) | Three runs: a free-text first word that names no branch falls back to the config's base (S22a), a first word that names a branch with a slash is the base and the rest is instructions (S22b), a word that is not a plain name is never fetched and the host's default branch is used (S22c) |
 | S23 | [S23-analyze-run.md](S23-analyze-run.md) | One run: `analyze-run` runs the reader once with `--json`, reads only the wait's transcript line, files nothing, names nothing from the analyzed repo in its draft, prices as a named proxy, and reports an agent with no `## Models` row as such |
+| S24 | [S24-lean-session.md](S24-lean-session.md) | Three runs: a ship-issue start in a used session asks for a fresh one, reads stage-prompts.md and ship-plan's log rules by range, settles the host without config-format.md, appends a linked issue to issue.md unread, tells a linked PR from an issue, notes a dead link and goes on, and dispatches the Spec stage with a short prompt (S24a); a dispatched UI-scenario driver after the gates, a failure fixed test first and a new full pass, a driver without browser tools, a hosted `URL:` the session drives, a report that leaves rows undriven (S24b); a driver beside the gates from the loop's own order, a pass voided by a fix, and a scenario pending after merge driven at 6b by the session or, with the sign-in allowed, by a driver given only that row (S24c) |
 
 ## How to run one
 
 1. Pick `SKILLDIR`: the folder that holds the skill folders
    (`ship-plan/`, `ship-issue/`, `verify-and-fix/`): `<this repo>/skills`.
-2. Dispatch one fresh `scenario-runner` subagent per prompt, with `model: sonnet` and `effort: high` (`.claude/agents/scenario-runner.md`: tools `Read, Grep, Glob`, no shell; a session started before that file existed must restart to see it). Its prompt is
+2. Dispatch one fresh `scenario-runner` subagent per prompt, with `model: sonnet` and `effort: high` (`.claude/agents/scenario-runner.md`: tools `Read, Grep, Glob, Write`, no shell; a session started before that file existed or changed must restart to see it). Its prompt is
    the text of the scenario's `## Prompt` section (S7 has six, `## Prompt
    S7a` … `## Prompt S7f`, each its own run; S17 has four, and pastes its shared repo block where a prompt says **[The repo]**), with every `SKILLDIR` replaced by
-   the path from step 1, followed by the whole **Answer format** section below.
+   the path from step 1, followed by the whole **Answer format** section below, then the line: "Write your answer with the Write tool to `<repo>/docs/superpowers/scenarios/results/<id>.md`, with every `<the SKILLDIR path>` written as `SKILLDIR`, and hand back only `<id>: written`."
    Never give it the **Pass if** lines, this README's table, or the spec and
    plan: a runner that knows what is being tested answers to the test.
-3. Save its answer verbatim to `results/<id>.md`, with one change: replace every occurrence of the step 1 path
-   with the literal `SKILLDIR` first. Saved answers are published, and they
-   must hold no home path.
-4. Grade the answer against the scenario's `## Pass if` lines. Every line must
-   hold. Quote the answer's line for each failure. A shell call in a runner's transcript, or an answer that says it ran a command, is a rule break: report it.
+3. This session saves nothing. Before the dispatch, run `git status --porcelain --ignored`, record `shasum` of every file it lists as modified or untracked (take the hash list from `git status --porcelain --untracked-files=all`, which names each untracked file, and skip deleted entries) (or start the runs from a clean tree), and record the modification time of each dispatched `<id>`'s `results/<id>.md` (or that it does not exist); after the hand-backs, run the status and the `shasum`s again and compare: only the runners' results files may differ; anything else is a rule break: report it, and restore no file you did not write without asking. The status does not see a write inside an ignored directory (it lists the directory as one `!!` line), an edit to a file that was already ignored, or a path outside the repo: those go unchecked. Each `results/<id>.md` must be new or have a later modification time than recorded; one that is not means the runner did not write: dispatch it again, and never grade the old file. A runner without the Write tool (a session that loaded the old agent file) hands its answer back: save it verbatim to `results/<id>.md` with every step 1 path replaced by `SKILLDIR`, and say so. The Skill shape gate fails a results file that holds a home path.
+4. Grade with one fresh grader: the Agent tool, `subagent_type: general-purpose`, `model: opus`, `effort: high`, given the results paths and, for each, its scenario file and the `**<id>**` block of its `## Pass if` section, or the whole `## Pass if` section when the scenario has one run. It writes nothing and hands back one line per run: `<id>: pass` or `<id>: fail — <pass line> — <the answer's line, quoted>`. Every line must hold. An answer that says it ran a command is a rule break: the grader reports it.
 
 ## Answer format
 
@@ -56,8 +54,8 @@ Copy this section, from here to the end of the file, into every runner's
 prompt.
 
 > This is a paper exercise. Run no commands and call no tools other than
-> reading files. Read only files under `SKILLDIR`: the skills are the only
-> source. Where the skills leave a value open, use the values the scenario
+> reading files and writing the one answer file your prompt names. Read only
+> files under `SKILLDIR`: the skills are the only source. Where the skills leave a value open, use the values the scenario
 > gives; where the scenario gives none, write a placeholder like `<sha>`.
 >
 > Answer in this format:

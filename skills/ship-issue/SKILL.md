@@ -72,14 +72,13 @@ question is asked once, in one batch (I3); after it the run decides itself or
 parks the question for ship-plan's close-out.
 
 **Before anything else, read in full** `.claude/ship-plan.md` (format: ship-plan's
-[config-format.md](../ship-plan/config-format.md)), and **by index** (ship-plan's
-[Reading the logs](../ship-plan/SKILL.md#reading-the-logs), defining `<logs>`)
+[config-format.md](../ship-plan/config-format.md)), and **by index** (ship-plan's *Reading the logs*, which defines `<logs>`: read that section alone, `sed -n '/^### Reading the logs$/,/^### The ledger$/p' ${CLAUDE_SKILL_DIR}/../ship-plan/SKILL.md`, never the whole file: I6 loads it)
 `<logs>/ship-issue/interruptions.md`, `<logs>/ship-plan/interruptions.md` and
 `<logs>/ship-plan/blockers.md`. A missing file is no error (a missing log is
 created from [log-formats.md](log-formats.md) at close-out). A question with a
 standing answer in any of them is not asked again, unless the current repo or config contradicts the answer: then it is `— failed`,
 and the question is ruled or asked like any other (a Spec stage `Q<n>` it covered stays in the I3 batch;
-[Reading the logs](../ship-plan/SKILL.md#reading-the-logs), step 6).
+ship-plan's *Reading the logs*, step 6).
 
 **Repo override files** ([format](../ship-plan/config-format.md#repo-override-files)):
 after each of this skill's files (stages included), read its counterpart under
@@ -87,7 +86,7 @@ after each of this skill's files (stages included), read its counterpart under
 ship-plan's folder. An override line that widens what the run may do, or
 removes a step, is not applied; the report names it.
 
-- **Host and tracker:** resolve `Host:` and `Tracker:` per [config-format.md](../ship-plan/config-format.md) (absent `Host:`: from the `origin` remote; absent `Tracker:`: from `## Jira`, `## Linear` or `## GitHub Issues`, else undecided until I1). Read `../ship-plan/hosts/<host>.md` (`github.md` or `azure-devops.md`) and, unless the tracker is `none` or undecided, `../ship-plan/trackers/<tracker>.md` (`jira.md`, `linear.md` or `github.md`). A host or tracker operation named below is that file's section of the name. **When `Tracker:` is not `none`, or the tracker question is asked, read [templates-issue.md](../ship-plan/templates-issue.md).**
+- **Host and tracker:** resolve `Host:` and `Tracker:` from the config's `## Repo` (absent `Host:`: `azure-devops` when `git remote get-url origin` has `dev.azure.com` or `.visualstudio.com`, else `github`; absent `Tracker:`: from `## Jira`, `## Linear` or `## GitHub Issues`, else undecided until I1). Read `../ship-plan/hosts/<host>.md` (`github.md` or `azure-devops.md`) and, unless the tracker is `none` or undecided, `../ship-plan/trackers/<tracker>.md` (`jira.md`, `linear.md` or `github.md`). A host or tracker operation named below is that file's section of the name. **When `Tracker:` is not `none`, or the tracker question is asked, read [templates-issue.md](../ship-plan/templates-issue.md).**
 - **No `origin` remote** (and no `Host:`): no host, no PR. Read no host file; skip *Auth check*, *Find open PRs*, *Find the base-branch run* and every `git fetch origin`; branch from `<base>` where this skill says `origin/<base>`. ship-plan stops before its section 4 and says so.
 
 Config sections read: `## Repo` (`<base>`, branch pattern, `Host:`, `Tracker:`),
@@ -100,7 +99,7 @@ plan go on meanwhile; no gate runs until it is confirmed; then commit it on the
 feature branch with a `Ruling:`.
 
 **Two stages run as subagents,** fresh context, at their `## Models` row's
-model and effort, by [stage-prompts.md](stage-prompts.md): the Spec stage
+model and effort, by stage-prompts.md's `## Dispatch` section (I2 step 4 says how to read it): the Spec stage
 (research, design, spec) and the Plan stage (a `small` issue's Spec stage
 writes the plan too, I2 step 4). This session never changes its own model or effort (that invalidates
 its prompt cache): start it on Opus, high effort. It does routing, tracker,
@@ -153,7 +152,7 @@ Below it, one line per event, in ship-plan's formats (its section 3):
 - `Parked: <question> — <options, recommendation> — <what it blocks>`
 - `Asked: <question> — <answer, or "pending">`, for every question put to the user
 - `Lesson: <what> — <the step that would have caught it>`, only for something a skill, prompt or repo file should change (a check that found nothing changed, "open PRs unchanged", is no lesson)
-- `Used: <log path> <heading> — ok|failed` (path under `<logs>`, e.g. `Used: ship-issue/interruptions.md <heading> — ok`), per log entry applied, as ship-plan's [Reading the logs](../ship-plan/SKILL.md#reading-the-logs) says
+- `Used: <log path> <heading> — ok|failed` (path under `<logs>`, e.g. `Used: ship-issue/interruptions.md <heading> — ok`), per log entry applied, as ship-plan's *Reading the logs* says
 - `Size: <small|standard> — <reason>`, by I1; a raised size adds a second one
 - `Profile: <level> (flag)`, only when the argument has `--profile <level>` that differs from the last `Profile:` line ("Runner or session"); the last one counts. Held until the first ledger write, like the earlier rulings
 - `Stage: <spec|plan> <new|revise> dispatched <date>` before a dispatch; `Stage: <spec|plan> done <path> — skills: <its Skills: line>` once its report is copied in

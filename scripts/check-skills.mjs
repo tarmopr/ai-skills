@@ -36,7 +36,9 @@ const h2 = (names) => names.map((n) => `## ${n}`);
 
 const FILES = {
   'ship-plan/SKILL.md': [
-    '## What invoking this skill authorizes', '## The run', '### The ledger',
+    '## What invoking this skill authorizes', '## The run',
+    // ship-issue reads `### Reading the logs` up to `### The ledger` by sed range (docs/rationale/ship-issue-SKILL.md).
+    '### Reading the logs', '### The ledger',
     // Ship runner (2026-11-03): the phase sections moved to phase files; SKILL.md keeps one index line each.
     '## 0. Pre-flight — see [phase-implement.md](phase-implement.md); read it when this phase starts',
     '## 1. Tracker and branch — see [phase-implement.md](phase-implement.md); read it when this phase starts',
@@ -133,7 +135,8 @@ const FILES = {
     '## I3. The one question batch'],
   'ship-issue/phase-plan.md': ['## I4. Plan: the Plan stage',
     '## I5. Tracker'],
-  'ship-issue/stage-prompts.md': ['## Spec stage', '## Plan stage', '## Stage report'],
+  // The session reads ## Dispatch by a sed range that ends at ## Spec stage (docs/rationale/ship-issue-stage-prompts.md).
+  'ship-issue/stage-prompts.md': ['## Dispatch', '## Spec stage', '## Plan stage', '## Stage report'],
   'ship-issue/evidence.md': [
     '## Where the sources come from', '## Kinds of source', '## The baseline',
     '## Personal and sensitive data', '## When a source is refused',

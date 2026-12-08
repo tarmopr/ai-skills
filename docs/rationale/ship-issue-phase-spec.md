@@ -12,9 +12,19 @@ Why a live run stops this one: two sessions resuming the same run cause double r
 
 Why a worktree-isolated session stops when the issue's branch is in the main checkout: git does not allow the same branch in two worktrees.
 
+Why a run asks for a fresh session: every step re-reads the whole conversation, so earlier work is paid for again at each step. #52's session started at 125,830 tokens against about 58k for a fresh start (the three runs named next; #59's comment gives 126k less the carried 67k, about 59k, and the issue body about 52k); #40 (58,638), #67 (59,082) and #59 (56,869) started near the fresh figure. #59's comment priced the carried 67k at about $1.8, 12% of the run.
+
+Why the question offers "Continue here" and not only a stop: the earlier turns may hold this run's own input (a description the user gave, a spec they pasted), and the user knows whether it is still needed. Clearing without a choice could lose it.
+
+Why the question is never asked in a queued run or a runner child: both start fresh and cannot answer one, so it would stall them.
+
+Why the question is skipped when the argument names a ledger that already holds its `Asked:` line: after "Continue here" the unrelated turns stay in the session, so a resume in it would ask the same question again. The check is a file read, so it can run before the routing finds the ledger.
+
 ## I1. The issue
 
 Why the fail list is written out here rather than referenced to ship-plan's confidence test (phase-verify.md, section 3): it adds "needs a migration", which sizing and the `--small` resize rule in stage-prompts.md both use.
+
+Why linked issues reach `issue.md` unread with GitHub Issues and not with MCP trackers: #58 measured 5.5k tokens of linked bodies in the session, and #59's body alone was 50k chars. A `gh` command appends its output to the file without printing it; a Jira or Linear tool result always lands in this context, and a subagent's MCP call is outside the skill's `allowed-tools`, so those are read here.
 
 ## I2. Research and spec: the Spec stage
 
@@ -27,6 +37,10 @@ Why never a second worktree for the spec: a worktree-isolated session's stage ca
 Why a red base branch goes in the spec: a red base branch from someone else's work will fail this PR's checks too.
 
 Why the session never re-checks the stage's research: that would load into this session the context the stage exists to keep out of it.
+
+Why a linked `#<m>` is read as a PR first (the host's named PR's state): `gh issue view` also succeeds on a PR number, so a linked PR was appended as an issue and missed the open-PR rule (its head commit, its commits not on the base). Why every part of a reference passes an anchored pattern of its own before any use, stated once for every tracker: three review rounds each found another part (a URL's host, owner or name, a PR's head branch) reaching a shell unchecked, and a whitelist inside the `Tracker: github` clause left a Jira or Linear run's PR URL reaching `gh pr view` unchecked; one whitelist closes the class where a patch per path left the next one open, and a refused reference copies nothing. Why every line after the first Write is a shell append (`>>`, `printf '%s\n' '<line>'`): the Edit and Write tools refuse a file changed since it was read, so mixing them with `>>` forced a Read of `issue.md` that loaded the linked bodies into the session; a fixed line is built only from whitelisted parts, so no quote can end the `printf` argument, and a failed read writes `<label>: unreadable` with no stderr text copied. Why the Spec stage re-checks only the PRs on I2's `<label>: PR, <state>` lines or in the ledger, taking `<n>` as digits only and always on the origin repository: `issue.md` holds outsiders' comments verbatim, and a PR number or repo read from that text reached `gh pr view` and `git fetch`. Why a reference that names `<Repo>` or `<host repo>` with the wrong type gets `<label>: not read` rather than `other repo`: the repo is right, only that read does not apply, and `other repo` misled. Why owner, name and host compare case-insensitively: GitHub's do, and a key naming `<Repo>` was otherwise logged as another repo. Why a `<host repo>` reference is labelled `<host repo>#<m>` when the two differ: a bare `#<m>` reads as `<Repo>`'s issue. Why a failed read is one line and the run goes on: a dead link is not worth a stop. Why another repo's line is built from the reference's parts (`<owner>/<name>#<digits>`): the comment's text is someone else's, and copied verbatim it carries whatever it holds into `issue.md`, which the stage reads. Why a URL's host is matched too: the same `<owner>/<name>` on another host (github.com against a GitHub Enterprise host) is another repo. Why a same-repo `…/pull/<m>` URL counts as `#<m>`: it names the same PR, and the PR check then applies.
+
+Why evidence.md is the stage's to read: the stage prompt reads it, and #58's session read it too, 9.3k tokens for a file only the stage uses.
 
 ## I3. The one question batch
 
