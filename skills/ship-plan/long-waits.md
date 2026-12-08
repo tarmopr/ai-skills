@@ -25,7 +25,7 @@ A partial answer: each answered question becomes `Asked: … — <answer>`; the 
 
 ## Phase boundaries on a 5-minute cache
 
-Only when the harness notes at the top of the skill say the main session's prompt cache lasts 5 minutes. At each boundary below: rewrite the ledger's first-line `Phase:` to the table's value (other fields kept), write the handoff as step 5 says for no question, append `Waiting: handoff <date> <handoff path>` as the ledger's last line, end as step 6 says for no question, and stop.
+Only when the harness notes at the top of the skill say the main session's prompt cache lasts 5 minutes. At each boundary below: rewrite the ledger's first-line `Phase:` to the table's value (other fields kept), write the handoff as step 5 says for no question, append `Waiting: handoff <date> <handoff path>` as the ledger's last line, end as step 6 says for no question.
 
 | Boundary | Where | `Phase:` | Resume |
 |---|---|---|---|
