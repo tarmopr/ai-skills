@@ -153,7 +153,7 @@ function countedIntervals(entries, counted, startIdx, endIdx) {
 // another issue or plan, else the previous one ('unknown' at the session's first start; 'none' before it).
 // References count under 'this' and 'unknown'.
 function startIdentity(run, skill, args, previous) {
-  const w = args.trim().split(/\s+/)[0];
+  const w = withoutFlags(args)[0] ?? '';
   const x = w.replace(/^#/, '').split('/').pop();
   if (w && ((run.key && x === run.key) || (run.plan && (w === run.plan || basename(w) === basename(run.plan))))) return 'this';
   if ((skill === 'ship-issue' || skill === 'ship-queue') && (/^\d+$/.test(x) || ISSUE_KEY.test(x))) return 'other';
@@ -170,6 +170,20 @@ function costStateUsd(entries) {
     byStart.set(e.startTime, Math.max(byStart.get(e.startTime) ?? -Infinity, e.totalCostUSD));
   }
   return byStart.size ? [...byStart.values()].reduce((t, v) => t + v, 0) : null;
+}
+
+// The ship skills' flags at the start and the end of a start's args are not its argument:
+// `--runner`, `--session`, `--small`, `--comments`, and `--profile` with its level.
+const FLAG = /^--(?:runner|session|small|comments|profile)$/;
+const LEVEL = /^(?:fast|balanced|thorough)$/;
+function withoutFlags(args) {
+  const words = args.trim().split(/\s+/).filter(Boolean);
+  while (FLAG.test(words[0] ?? '')) words.splice(0, words[0] === '--profile' && LEVEL.test(words[1] ?? '') ? 2 : 1);
+  for (;;) {
+    if (FLAG.test(words.at(-1) ?? '')) words.pop();
+    else if (words.at(-2) === '--profile' && LEVEL.test(words.at(-1))) words.splice(-2);
+    else return words;
+  }
 }
 
 const counts = (identity) => identity === 'this' || identity === 'unknown';

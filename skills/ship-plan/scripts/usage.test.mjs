@@ -818,3 +818,28 @@ test('phase wall: the union of its segments across sessions; the phases sum to t
   assert.equal(r.phases.reduce((t, p) => t + p.wallMin, 0), r.totals.wallMin);
   assert.equal(r.totals.wallMin, 120);
 });
+
+test('start flags: --session, --runner, --small, --comments and --profile <level> are not the identity', () => {
+  const fx = fixture();
+  fx.session('s', [
+    cmd('09:00', 'ship-issue', '42'),
+    asst('09:01', 'r1', { tools: [write(fx, SI, 'Phase: I2 | Issue: #42')] }),
+    cmd('09:10', 'ship-issue', '--session 43'),
+    asst('09:11', 'o1', { text: 'other run' }),
+    cmd('09:20', 'ship-issue', '42 --profile fast'),
+    asst('09:21', 'r2', { tools: [read(fx, SI)] }),
+    cmd('09:30', 'ship-issue', '--runner --profile thorough 43 --small'),
+    asst('09:31', 'o2', { text: 'other run again' }),
+    { type: 'assistant', timestamp: ts('09:40'), requestId: 'r3', message: { role: 'assistant', model: 'claude-sonnet-5-5', usage: {}, content: [
+      { type: 'tool_use', id: 'toolu_s', name: 'Skill', input: { skill: 'ai-skills:ship-issue', args: '--comments 42 --session' } },
+    ] } },
+    asst('09:41', 'r4', { tools: [read(fx, SI)] }),
+  ]);
+  const [s] = readRun(fx).sessions;
+  assert.deepEqual(ids(s.requests), ['r1', 'r2', 'r3', 'r4']);
+  assert.deepEqual(s.intervals, [
+    { from: ts('09:00'), to: ts('09:10') },
+    { from: ts('09:20'), to: ts('09:30') },
+    { from: ts('09:40'), to: ts('09:41') },
+  ]);
+});
