@@ -832,6 +832,21 @@ test('a creating heredoc decides the mark alone: an echo or printf after it adds
   ]);
 });
 
+test('each ledger write is read by its own producer: a heredoc body is no command, each creation marks alone', () => {
+  const fx = fixture();
+  fx.session('s', [
+    cmd('09:00', 'ship-issue', '42'),
+    asst('09:01', 'p1', { tools: [bashTool(`cat >> ${SP} <<'EOF'\nRuling: example sed -i '1s/Phase: 2/Phase: 6/' ${SP}\nEOF`)] }),
+    asst('09:02', 'p2', { tools: [bashTool(`cat > ${SI} <<'EOF'\nPhase: I6 | x\nEOF\necho 'Phase: 1 | Plan: x' > ${SP}`)] }),
+    asst('09:03', 'p3', { tools: [bashTool(`{ echo 'Ruling: x'; echo 'Phase: 6 |'; } > ${SP}`)] }),
+    asst('09:04', 'p4', { tools: [bashTool(`{ echo "Phase: 1 | Plan: x"; } > ${SP}`)] }),
+  ]);
+  assert.deepEqual(readRun(fx).sessions[0].marks, [
+    { at: ts('09:02'), named: ['I6', '1'] },
+    { at: ts('09:04'), named: ['1'] },
+  ]);
+});
+
 test('a quoted later phase does not move the timeline', () => {
   const fx = fixture();
   fx.session('s', [

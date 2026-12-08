@@ -338,30 +338,47 @@ function phaseMarks(block, dirs) {
     });
   }
   if (block.name !== 'Bash') return [];
-  const command = str(input.command);
-  const expanded = expandVars(command);
+  // Each write is read on its own line, outside heredoc bodies: a body is data, never a command.
+  const lines = shellLines(expandVars(str(input.command)));
+  const find = (build, text) => dirs.map((re) => new RegExp(build(re.source)).exec(text)).find(Boolean);
+  const text = lines.map((l) => l.text).join('\n');
   const named = [];
-  const inDir = (build, text = expanded) => dirs.some((re) => new RegExp(build(re.source)).test(text));
-  if (inDir((dir) => `\\bsed(?:\\s+-\\S+)*?\\s+(?:-[A-Za-z]*i|--in-place)[^\\n]*?${dir}`)) {
-    // `1s/<anything>/Phase: b…/` marks the first line whatever it matches; an unaddressed `s/^Phase: …/Phase: b…/`
-    // only when its search pattern is anchored. Any one-character delimiter; the search pattern ends at its own
-    // (unescaped) delimiter, so it never runs on into a later `s` command.
-    const sub = new RegExp(`(?:^|[\\s;'"])(1)?s([^\\s\\\\])((?:\\\\.|(?!\\2)[^\\\\\\n])*)\\2Phase: ${MARK}`, 'g');
-    for (const m of command.matchAll(sub)) {
-      if (m[1] || m[3].startsWith('^Phase: ')) named.push(m[4]);
+  let at = 0;
+  for (const l of lines) {
+    if (find((dir) => `\\bsed(?:\\s+-\\S+)*?\\s+(?:-[A-Za-z]*i|--in-place).*?${dir}`, l.text)) {
+      for (const m of l.text.matchAll(SED_SUB)) if (m[1] || m[3].startsWith('^Phase: ')) named.push(m[4]);
     }
-  }
-  // The ledger's creation: a truncating write (`>` not `>>`, `2>`, `&>`, `>&`; `tee` without -a).
-  const creates = (line) => inDir((dir) => `(?<![>&\\d])>(?!>)\\s*["']?[^\\s"'<>|;&]*${dir}["']?/ledger\\.md|\\btee(?:\\s+-(?!-?a)\\S+)*\\s+["']?[^\\s"'<>|;&]*${dir}["']?/ledger\\.md`, line);
-  const lines = shellLines(expanded);
-  const creating = lines.filter((l) => creates(l.text));
-  // A heredoc's mark is its first payload line, and decides alone; else an `echo`/`printf` mark is the text it writes.
-  for (const l of creating) if (l.firstPayload !== null) named.push(...startMark(l.firstPayload));
-  if (creating.length && creating.every((l) => l.firstPayload === null)) {
-    const echoed = new RegExp(`\\b(?:echo|printf)\\s+(?:-\\S+\\s+)*["']Phase: ${MARK}`).exec(lines.map((l) => l.text).join('\n'));
-    if (echoed) named.push(echoed[1]);
+    // The ledger's creation: a truncating write (`>` not `>>`, `2>`, `&>`, `>&`; `tee` without -a), marked by
+    // its own producer: the heredoc it opens (its first payload line), else the command or group it writes.
+    const c = find((dir) => `(?<![>&\\d])>(?!>)\\s*["']?[^\\s"'<>|;&]*${dir}["']?/ledger\\.md|\\btee(?:\\s+-(?!-?a)\\S+)*\\s+["']?[^\\s"'<>|;&]*${dir}["']?/ledger\\.md`, l.text);
+    if (c) named.push(...(l.firstPayload !== null ? startMark(l.firstPayload) : producerMark(text, at + c.index, c[0][0] !== '>')));
+    at += l.text.length + 1;
   }
   return named;
+}
+
+// `1s/<anything>/Phase: b…/` marks the first line whatever it matches; an unaddressed `s/^Phase: …/Phase: b…/`
+// only when its search pattern is anchored. Any one-character delimiter; the search pattern ends at its own
+// (unescaped) delimiter, so it never runs on into a later `s` command.
+const SED_SUB = new RegExp(`(?:^|[\\s;'"])(1)?s([^\\s\\\\])((?:\\\\.|(?!\\2)[^\\\\\\n])*)\\2Phase: ${MARK}`, 'g');
+const ECHOED = new RegExp(`^\\s*(?:echo|printf)(?:\\s+-\\S+)*\\s+["']Phase: ${MARK}`);
+
+// The mark of the output written at `end` (a redirect, or a `tee` after a pipe): the first command of the
+// `{ …; }` group just before it, else the command itself, must be an `echo`/`printf` whose first argument
+// opens with `Phase: X` (`{ echo 'Ruling: x'; echo 'Phase: 6'; }` writes `Ruling: x` first: no mark).
+function producerMark(text, end, piped) {
+  const masked = text.replace(/'[^']*'|"(?:\\[\s\S]|[^"\\])*"/g, (q) => q[0] + '_'.repeat(q.length - 2) + q[0]);
+  let head = masked.slice(0, end).trimEnd();
+  if (piped) head = head.replace(/\|$/, '').trimEnd();
+  let start = Math.max(...[';', '&', '|', '\n', '('].map((s) => head.lastIndexOf(s))) + 1;
+  if (head.endsWith('}')) {
+    let depth = 0;
+    for (start = head.length - 1; start >= 0 && (depth += { '}': 1, '{': -1 }[head[start]] ?? 0) > 0; start--);
+    if (start < 0) return [];
+    end = masked.slice(++start).search(/[;&|\n]|$/) + start;
+  }
+  const m = ECHOED.exec(text.slice(start, end));
+  return m ? [m[1]] : [];
 }
 
 // A command's lines outside heredoc bodies. Each carries `firstPayload`: the first line of the body of
