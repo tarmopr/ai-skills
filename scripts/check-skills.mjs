@@ -226,7 +226,8 @@ const PHRASES = {
     // A downshift never lowers what blocks (#67).
     "keeps the ledger's `Profile:` level", 'delta after cap',
     // Whole-run profiles (#61).
-    "`thorough`'s when the round's diff touches `## Risk paths`"],
+    "`thorough`'s when the round's diff touches `## Risk paths`",
+    "every other agent, every round: `Review round` (default: **Model defaults**; `thorough`'s when the round's diff touches `## Risk paths`)"],
   // A downshift never lowers what blocks (#67).
   'verify-and-fix/review-comments.md': ['at every level, when a fix changes behaviour'],
   // analyze-run (#59).
@@ -244,7 +245,10 @@ const PHRASES = {
     // Whole-run profiles (#61).
     'combined with spec (design doc)', 'risk paths:'],
   // Whole-run profiles (#61).
-  'ship-issue/stage-prompts.md': ['## Row design: spec and plan from a design doc', 'Risk paths: <only from a Spec stage'],
+  'ship-issue/stage-prompts.md': ['closing keyword',
+    // Whole-run profiles (#61).
+    '## Row design: spec and plan from a design doc', 'Risk paths: <only from a Spec stage',
+    'When the change touches a file a `## Risk paths` glob'],
   'ship-issue/SKILL.md': [...SKILL_RUNNER, 'read [worktree.md](worktree.md)', '.claude/ship-plan/ship-issue/',
     'started by ship-queue as its child session', 'printenv SHIP_QUEUE_PARENT',
     // Effort profiles (2026-12-05).
@@ -292,7 +296,6 @@ const PHRASES = {
     // Deferred minors, 2026-11-01: exact type-label name; failure rule covers labels and milestones; an issue's PR by its URL.
     'whose `name` is exactly', 'A `gh issue`, `gh label` or milestones `gh api` call', 'never `#<n>`'],
   'ship-plan/templates.md': ['never a closing keyword'],
-  'ship-issue/stage-prompts.md': ['closing keyword'],
 };
 
 // C6: each skill's full allowed-tools list: today's frontmatter plus the plan's Tasks 7, 8 and 9.

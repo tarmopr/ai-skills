@@ -60,7 +60,7 @@ the task or `simplify` when it is one:
 | **Suggestions** | listed in the report, never fixed | fixed only when behaviour-keeping and at most 5 lines (a rename, a comment, dead code); else listed | fixed when behaviour-keeping and in scope; else listed |
 | **Task review** (implement, per task) | none; `verify-and-fix` is the review | one reviewer per task, spec compliance and quality in one dispatch | a spec reviewer and a quality reviewer per task |
 | **Simplify pass** (implement) | skipped | runs | runs |
-| **Design-doc fast path** (`ship-issue` I1) | on: a `standard` issue that links a design doc or names its seam gets one combined Spec and Plan dispatch | on | off: the two stages |
+| **Design-doc fast path** (`ship-issue` I1; a `## Profile` row turns it off with `thorough`, on with `fast` or `balanced`) | on: a `standard` issue that links a design doc or names its seam gets one combined Spec and Plan dispatch | on | off: the two stages |
 | **Model defaults** | `Final review` = `opus`, `high`; `Review round` = `sonnet`, `high`; `Plan stage` = `sonnet`, `high`; `Spec stage (design doc)` = `sonnet`, `high` | `Final review` = `opus`, `high`; `Review round` = `opus`, `high`; `Plan stage` = `sonnet`, `high`; `Spec stage (design doc)` = `sonnet`, `high` | `Final review` = `opus`, `xhigh`; `Review round` = `opus`, `high`; `Plan stage` = `opus`, `high`; `Spec stage (design doc)` = `opus`, `high` |
 
 - **Model defaults** moves only the default of a `## Models` row the config leaves out. A row the repo sets is never changed by a profile, whatever its value. Rows not named keep their config-format.md defaults at every level.

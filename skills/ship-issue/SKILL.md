@@ -155,7 +155,7 @@ Below it, one line per event, in ship-plan's formats (its section 3):
 - `Used: <log path> <heading> — ok|failed` (path under `<logs>`, e.g. `Used: ship-issue/interruptions.md <heading> — ok`), per log entry applied, as ship-plan's *Reading the logs* says
 - `Size: <small|standard|standard (design doc)> — <reason>`, by I1; a raised size adds a second one
 - `Profile: <level> (flag)`, only when the argument has `--profile <level>` that differs from the last `Profile:` line ("Runner or session"); the last one counts. Held until the first ledger write, like the earlier rulings
-- `Stage: <spec|plan> <new|revise> dispatched <date>` before a dispatch; `Stage: <spec|plan> done <path> — skills: <its Skills: line>` once its report is copied in, a Spec stage's with ` — risk paths: <its Risk paths: line>` after it
+- `Stage: <spec|plan> <new|revise> dispatched <date>` before a dispatch; `Stage: <spec|plan> done <path> — skills: <its Skills: line>` once its report is copied in, a Spec stage's with ` — risk paths: <its Risk paths: line>` after it (`none` only for an exact `Risk paths: none`; an empty or missing line is `missing`, I2 step 6)
 - when the batch is sent, as last line: `Waiting: batch of <n>, sent <date>; heads: #<pr> <sha>, …`, with the head of every open PR the issue depends on (a resume checks whether one moved)
 
 ship-plan's own ledger is `.superpowers/ship-plan/<branch>/` (each `/` in the

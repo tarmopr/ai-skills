@@ -94,7 +94,8 @@ When Row is `design`, these replace the rules below that they name:
   `## Risk paths`. When the change touches a file a `## Risk paths` glob
   matches, widens access, changes money, needs a migration, does something a
   follow-up commit cannot undo, or the doc does not decide it (you would
-  choose between approaches for the change itself), write no spec:
+  choose between approaches for the change itself), or the doc cannot be read
+  (give the error: a URL that needs a sign-in, a missing path), write no spec:
   `File: none`, `Resize: standard — <reason>`.
 - Research: about 50 tool calls: check the doc's claims against the code.
 - Design: the doc's design is the approach; no superpowers:brainstorming.
