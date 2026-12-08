@@ -224,7 +224,10 @@ const PHRASES = {
     // Base branch only when it names a branch (#40).
     '+refs/heads/<word>:refs/remotes/origin/<word>', 'free-text instructions', 'run in session mode instead',
     // A downshift never lowers what blocks (#67).
-    "keeps the ledger's `Profile:` level", 'delta after cap'],
+    "keeps the ledger's `Profile:` level", 'delta after cap',
+    // Whole-run profiles (#61).
+    "`thorough`'s when the round's diff touches `## Risk paths`",
+    "every other agent, every round: `Review round` (default: **Model defaults**; `thorough`'s when the round's diff touches `## Risk paths`)"],
   // A downshift never lowers what blocks (#67).
   'verify-and-fix/review-comments.md': ['at every level, when a fix changes behaviour'],
   // analyze-run (#59).
@@ -233,10 +236,19 @@ const PHRASES = {
     // Long waits (#63).
     'whose last line is `Waiting: handoff …` (its session stopped after a handoff)', 'says is ignored counts as committed', 'once its `From ship-issue` block holds `Ruling:` lines',
     "and either the issue description already holds its `## Plan`, the run has no issue (`Tracker: none`) or this skill's ledger's first line says `Phase: I6` | I6", '**With a batch to send, read [long-waits.md](../ship-plan/long-waits.md)',
+    // Whole-run profiles (#61).
+    'Size: standard (design doc)', 'combined with spec (design doc)', "sed -n '/^## Levers$/,/^## Round cap$/p'", 'git rev-parse --verify --quiet origin/<base>:<path>',
     'ask it as one item of this numbered batch, never in its own `AskUserQuestion`', 'the posted batch comment carries this item without its options',
     'Keep its options only in `<ledger dir>/slack-options.md`', 'names only the letters and that file', "options in the run's local `slack-options.md`", "taking the chosen letter's channel and id from `slack-options.md`"],
   // Long waits (#63).
-  'ship-issue/phase-plan.md': ['row "After the Plan stage"'],
+  'ship-issue/phase-plan.md': ['row "After the Plan stage"',
+    // Whole-run profiles (#61).
+    'combined with spec (design doc)', 'risk paths:'],
+  // Whole-run profiles (#61).
+  'ship-issue/stage-prompts.md': ['closing keyword',
+    // Whole-run profiles (#61).
+    '## Row design: spec and plan from a design doc', 'Risk paths: <only from a Spec stage',
+    'When the change touches a file a `## Risk paths` glob'],
   'ship-issue/SKILL.md': [...SKILL_RUNNER, 'read [worktree.md](worktree.md)', '.claude/ship-plan/ship-issue/',
     'started by ship-queue as its child session', 'printenv SHIP_QUEUE_PARENT',
     // Effort profiles (2026-12-05).
@@ -252,12 +264,16 @@ const PHRASES = {
     'Profile:', 'Downshift lines:',
     // Profile follow-ups (#52).
     'a lower `Profile:` level',
+    // Whole-run profiles (#61).
+    '`Spec stage (design doc)`',
   ],
   'ship-plan/profiles.md': ['--profile', 'Downshift lines:', 'repro:', '**Blocks the loop**',
     // Profile follow-ups (#52).
     'recorded with source', 'measured once, at the start of the call',
     // A downshift never lowers what blocks (#67).
-    'A downshift never lowers **Blocks the loop**', 'adds or changes behaviour'],
+    'A downshift never lowers **Blocks the loop**', 'adds or changes behaviour',
+    // Whole-run profiles (#61).
+    '**Design-doc fast path**', "keep `thorough`'s seats", "`ship-issue` resolves the level"],
   'ship-plan/templates-issue.md': ['Which tracker does this repo use?', 'No tracker (the PR is the record)', '"GitHub Issues"', 'gh issue list -R <Repo> --state all --limit 1', 'prefixed with `<host>/`'],
   'ship-queue/SKILL.md': ['show order', 'not in this queue', 'waits for <KEY>', 'base branch red',
     'Current: <KEY> started', 'Result: <KEY>', '/ship-queue <parent> <KEY>: <answers>',
@@ -280,7 +296,6 @@ const PHRASES = {
     // Deferred minors, 2026-11-01: exact type-label name; failure rule covers labels and milestones; an issue's PR by its URL.
     'whose `name` is exactly', 'A `gh issue`, `gh label` or milestones `gh api` call', 'never `#<n>`'],
   'ship-plan/templates.md': ['never a closing keyword'],
-  'ship-issue/stage-prompts.md': ['closing keyword'],
 };
 
 // C6: each skill's full allowed-tools list: today's frontmatter plus the plan's Tasks 7, 8 and 9.

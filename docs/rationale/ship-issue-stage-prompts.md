@@ -6,7 +6,7 @@ Incidents and reasons moved out of skills/ship-issue/stage-prompts.md to keep th
 
 Why the session reads only this section: four measured runs (#67, #59, #52 and #60) read the whole file (13-18.6k chars), then pasted 3-7k-char filled templates as the stage prompts, and every later step re-read both (issue #60, E1). The session needs only the preamble and the short prompt, so its `sed` range stops at `## Spec stage`.
 
-Why the stage reads the whole file: it is about 275 lines, under its own 300-line rule, and about 14k chars (roughly 3.5k tokens), read once in the stage's fresh context, so a range would cost more in rules to keep than it saves.
+Why the stage reads the whole file: it is 298 lines, just under its own 300-line rule (no headroom: a new rule means rewrapping or moving text), and about 16k chars (roughly 4k tokens), read once in the stage's fresh context, so a range would cost more in rules to keep than it saves.
 
 Why the short prompt names the repo's override file: the stage, not the session, now reads the stage text, so a repo override of stage-prompts.md reaches the stage only if the prompt names it. Why "the whole fenced block": the Spec stage's block holds its own `##` lines (`## Row small …`, `## Research …`), so "its section" could be read as ending at the first of them. Why issue.md is data: an issue's text is written by anyone who can comment.
 
@@ -35,6 +35,14 @@ Why tests are sized to the change: A first spec once put two configuration value
 Why nothing is left as "the builder's call": each task's implementer sees only its own task, so a choice the spec leaves open is ruled on in the Plan stage without your research. A spec once left four, and the Plan stage had to rule on every one.
 
 Why commit order is checked: A spec once put a new constant after the commit whose test reads it.
+
+## Row design
+
+Why the builder check stays: one dispatch that writes spec and plan loses the Plan stage's own read, where a gap it finds is a gap in the spec (I4 step 1). The check is one subagent that plans from the spec alone and returns only its questions; it costs $0.25-0.60 and is the only read of the spec by someone who did not write it.
+
+Why about 50 tool calls: the doc already did the design research, so the stage checks its claims against the code. The standard stage's 80 calls, and a 240-turn stage that filled its context, are the two bounds this sits between.
+
+Why risk paths and the four fail-list items (access, money, a migration, what a follow-up commit cannot undo) resize: they keep the Opus `Spec stage`, and the design row's cheaper seat never decides them. The small row's "cross modules" and "public contract" are left out on purpose: by those, a design-doc issue is `standard` already, and a doc that names its seam is what lets it skip the full stage.
 
 ## Plan stage
 

@@ -1,9 +1,11 @@
-# Profiles: how deep review goes
+# Profiles: how deep a run goes
 
-One setting, `fast`, `balanced` or `thorough`, sets how deep the implement
-stage and `verify-and-fix` review. Every number it moves is here. A profile
-changes review depth only, never what a run may do. Skills name a lever in
-bold, as **Review round cap**, and read its value here for the effective level.
+One setting, `fast`, `balanced` or `thorough`, sets how deep a ship run goes:
+the route and seats of `ship-issue`'s spec and plan stages, and how deep the
+implement stage and `verify-and-fix` review. Every number it moves is here. A
+profile changes how much a run checks, never what a run may do. Skills name a
+lever in bold, as **Review round cap**, and read its value here for the
+effective level.
 
 ## Resolving the level
 
@@ -16,10 +18,12 @@ bold, as **Review round cap**, and read its value here for the effective level.
 - A repo override file may name a stricter profile; that counts as the config's `Profile:`.
 - The config's `## Profile` lever rows replace that lever's value at every level, downshifted ones included.
 - The ledger records it once at setup: `Profile: <level> (<flag|config|default>), downshift <on|off>`.
+- `ship-issue` resolves the level the same way for its stages (steps 1–3, no downshift: there is no diff yet). It writes no `Profile:` line for it: its ledger's `Profile:` line is the flag's.
 
 ## Downshift
 
-Applies only when the level did not come from `--profile`, `## Profile`
+Applies only to review and the implement stage, never to `ship-issue`'s
+stages, and only when the level did not come from `--profile`, `## Profile`
 `Downshift:` is not `off`, and `Downshift lines:` (default 50) is not `0`.
 A `Downshift:` other than `on` or `off`, or a `Downshift lines:` that is not a
 whole number, is unknown: its default applies, and the report names it.
@@ -56,9 +60,11 @@ the task or `simplify` when it is one:
 | **Suggestions** | listed in the report, never fixed | fixed only when behaviour-keeping and at most 5 lines (a rename, a comment, dead code); else listed | fixed when behaviour-keeping and in scope; else listed |
 | **Task review** (implement, per task) | none; `verify-and-fix` is the review | one reviewer per task, spec compliance and quality in one dispatch | a spec reviewer and a quality reviewer per task |
 | **Simplify pass** (implement) | skipped | runs | runs |
-| **Model defaults** | `Final review` = `opus`, `high`; `Review round` = `sonnet`, `high` | `Final review` = `opus`, `high`; `Review round` = `opus`, `high` | `Final review` = `opus`, `xhigh`; `Review round` = `opus`, `high` |
+| **Design-doc fast path** (`ship-issue` I1; a `## Profile` row turns it off with `thorough`, on with `fast` or `balanced`) | on: a `standard` issue that links a design doc or names its seam gets one combined Spec and Plan dispatch | on | off: the two stages |
+| **Model defaults** | `Final review` = `opus`, `high`; `Review round` = `sonnet`, `high`; `Plan stage` = `sonnet`, `high`; `Spec stage (design doc)` = `sonnet`, `high` | `Final review` = `opus`, `high`; `Review round` = `opus`, `high`; `Plan stage` = `sonnet`, `high`; `Spec stage (design doc)` = `sonnet`, `high` | `Final review` = `opus`, `xhigh`; `Review round` = `opus`, `high`; `Plan stage` = `opus`, `high`; `Spec stage (design doc)` = `opus`, `high` |
 
 - **Model defaults** moves only the default of a `## Models` row the config leaves out. A row the repo sets is never changed by a profile, whatever its value. Rows not named keep their config-format.md defaults at every level.
+- **`## Risk paths` keep `thorough`'s seats.** A review round whose diff touches `## Risk paths`, and a Plan stage whose Spec stage's `Risk paths:` is not exactly `none` (a glob, empty or missing), take `thorough`'s **Model defaults**, at every level and whatever `## Profile` sets. A design-doc dispatch whose change touches one writes no spec and returns `Resize:` (ship-issue's stage-prompts.md), so the two stages run.
 - **`repro:`.** Whenever **Blocks the loop** takes its `fast` or `balanced` value, every reviewer prompt requires each Important finding to carry `repro:`: the input, request or steps that reach it on the normal path, in one line. The session applies **Blocks the loop** mechanically: an Important finding with no `repro:`, or whose `repro:` needs a state that the spec rules out and the code on the branch also rules out (the session reads the code that enforces it; a rule in the spec alone does not make a state unreachable), does not block and goes to the report. It is not re-graded. At its `thorough` value the field is not required.
 - **Grading does not change.** Findings are graded by what a user would get. **Blocks the loop** only decides which graded findings stop the loop. A finding that exposes data or lets a role do more than it should is Critical at every level.
 - **PR review comments.** **Blocks the loop** and `repro:` apply only to the review agents' findings. A PR review comment is triaged as `verify-and-fix` section 5 says, graded from its words and the code, with no `repro:`; one graded Critical or Important is always fixed. A Suggestion or nit follows **Suggestions**, unfixed ones getting a follow-up reply; an approver's own request not marked non-blocking is fixed, and a non-approver's while the PR has approvals is a follow-up, at every level.
@@ -91,4 +97,7 @@ The report's three status forms do not change.
 - The third-time redesign rule, "never weaken or delete a test", and the `Ruling:` handling.
 - A `## Models` row the repo sets.
 - Every PR review comment gets an answer.
-- The spec, plan, merge and close phases, and PR review (4R) except a Suggestion's fix (**PR review comments** above).
+- The merge and close phases, and PR review (4R) except a Suggestion's fix (**PR review comments** above).
+- In the spec and plan phases, everything but the **Design-doc fast path** and the **Model defaults** seats: the research rules, the confidence test, the I3 batch, the builder check.
+- The session's own model and effort, and the runner's child seats (`## Models` rows and the runner's own defaults, never a profile).
+- The implementer rows (`Implementer (mechanical)`, `Implementer`, `Implementer (complex)`, `Escalation`): a task's `Tier:` picks them.

@@ -100,7 +100,7 @@ feature branch with a `Ruling:`.
 
 **Two stages run as subagents,** fresh context, at their `## Models` row's
 model and effort, by stage-prompts.md's `## Dispatch` section (I2 step 4 says how to read it): the Spec stage
-(research, design, spec) and the Plan stage (a `small` issue's Spec stage
+(research, design, spec) and the Plan stage (a `small` or design-doc issue's Spec stage
 writes the plan too, I2 step 4). This session never changes its own model or effort (that invalidates
 its prompt cache): start it on Opus, high effort. It does routing, tracker,
 checkout, batch, commits and ship-plan, and reads little itself, as ship-plan's
@@ -153,9 +153,9 @@ Below it, one line per event, in ship-plan's formats (its section 3):
 - `Asked: <question> — <answer, or "pending">`, for every question put to the user
 - `Lesson: <what> — <the step that would have caught it>`, only for something a skill, prompt or repo file should change (a check that found nothing changed, "open PRs unchanged", is no lesson)
 - `Used: <log path> <heading> — ok|failed` (path under `<logs>`, e.g. `Used: ship-issue/interruptions.md <heading> — ok`), per log entry applied, as ship-plan's *Reading the logs* says
-- `Size: <small|standard> — <reason>`, by I1; a raised size adds a second one
+- `Size: <small|standard|standard (design doc)> — <reason>`, by I1; a raised size adds a second one
 - `Profile: <level> (flag)`, only when the argument has `--profile <level>` that differs from the last `Profile:` line ("Runner or session"); the last one counts. Held until the first ledger write, like the earlier rulings
-- `Stage: <spec|plan> <new|revise> dispatched <date>` before a dispatch; `Stage: <spec|plan> done <path> — skills: <its Skills: line>` once its report is copied in
+- `Stage: <spec|plan> <new|revise> dispatched <date>` before a dispatch; `Stage: <spec|plan> done <path> — skills: <its Skills: line>` once its report is copied in, a Spec stage's with ` — risk paths: <its Risk paths: line>` after it (`none` only for an exact `Risk paths: none`; an empty or missing line is `missing`, I2 step 6)
 - when the batch is sent, as last line: `Waiting: batch of <n>, sent <date>; heads: #<pr> <sha>, …`, with the head of every open PR the issue depends on (a resume checks whether one moved)
 
 ship-plan's own ledger is `.superpowers/ship-plan/<branch>/` (each `/` in the
@@ -245,7 +245,7 @@ read the argument without them (I0). Elsewhere, or inside a word, they are text.
 A flag or its level is never the issue key, slug, description or answers.
 
 - **`--small`:** the user sizes the issue `small` (I1 says how): the light Spec stage writes spec and plan in one dispatch.
-- **`--profile <level>`:** the review depth ([profiles.md](../ship-plan/profiles.md)); this skill's own stages ignore it. Write the ledger's `Profile:` line, and pass `--profile <level>` to ship-plan wherever this run invokes it (I6, I0's resume row) only while that line exists. With no flag, pass none: ship-plan resolves its own level and can downshift.
+- **`--profile <level>`:** the run's level ([profiles.md](../ship-plan/profiles.md)): it also sets this skill's stage route and seats (phase-spec.md I1). Write the ledger's `Profile:` line, and pass `--profile <level>` to ship-plan wherever this run invokes it (I6, I0's resume row) only while that line exists. With no flag, pass none: ship-plan resolves its own level and can downshift.
 - **`--session`, or a runner child:** session mode, whatever `Mode:` says. A session-mode run's answer line (I3) carries `--session`.
 - **Otherwise, with `## Runner` `Mode: runner` or `--runner`:** the ship runner runs the phases; this session only watches and relays: follow [../ship-plan/runner-session.md](../ship-plan/runner-session.md) with `start issue <KEY>` (an issue key, or the slug of an existing no-issue ledger; with `--small`, `start issue '<KEY>' --small`; with `--profile <level>`, that last). A run from a description alone (no key yet, or `Tracker: none` with no ledger yet) stays in session mode throughout: I6 (and I0's resume row) pass `--session` to ship-plan, and I3's answer line carries `--session`.
 

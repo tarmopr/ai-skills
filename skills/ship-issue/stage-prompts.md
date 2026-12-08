@@ -7,8 +7,9 @@ session never changes its own. Dispatch with the Agent tool:
 `subagent_type: general-purpose`, `model` and `effort` from the config's
 `## Models` row, and the prompt below with every `<…>` filled in. Paths are
 absolute. `<skill dir>` is this skill's base directory. `<check model>` and
-`<check effort>` come from the `Spec check` row; `<row>` is `small` when the
-dispatch uses the `Spec stage (small)` row, else `standard`. `<plan path>` is
+`<check effort>` come from the `Spec check` row; `<row>` is `small` for the
+`Spec stage (small)` row, `design` for `Spec stage (design doc)`, else
+`standard`. `<plan path>` is
 `<checkout>/docs/superpowers/plans/<yyyy-mm-dd>-<KEY-n>-<slug>.md`, the key
 written as the config's `Branch:` pattern writes it.
 
@@ -87,6 +88,23 @@ When Row is `small`, these replace the rules below that they name:
   `Plan:` line. With a marker left, write no plan: mode revise writes it once
   the answers are in, or updates it if it exists.
 
+## Row design: spec and plan from a design doc
+When Row is `design`, these replace the rules below that they name:
+- First read the design doc or the seam the issue names, and the config's
+  `## Risk paths`. When the change touches a file a `## Risk paths` glob
+  matches, widens access, changes money, needs a migration, does something a
+  follow-up commit cannot undo, or the doc does not decide it (you would
+  choose between approaches for the change itself), or the doc cannot be read
+  (give the error: a URL that needs a sign-in, a missing path), write no spec:
+  `File: none`, `Resize: standard — <reason>`.
+- Research: about 50 tool calls: check the doc's claims against the code.
+- Design: the doc's design is the approach; no superpowers:brainstorming.
+  Each departure from the doc, or choice it leaves, is a Ruling: or a
+  question. Then one builder-check subagent (model <check model>, effort
+  <check effort>): it must plan from <spec path> alone and reports only the
+  questions it would need answered; answer each in the spec, or return it.
+- The plan: as "Row small" says, without its 200-line cap or its code rule.
+
 Read first, in full: the issue <ledger dir>/issue.md; the repo config
 <checkout>/.claude/ship-plan.md; <skill dir>/evidence.md, then
 <checkout>/.claude/ship-plan/ship-issue/evidence.md if it exists; the ledger
@@ -143,8 +161,8 @@ the finished code would still match it (e.g. a grep that also matches calls
 the spec allows).
 
 ## Design and spec
-REQUIRED SUB-SKILL (Row `standard`; a `small` row skips it, as "Row small"
-says): superpowers:brainstorming, for its approaches, written design and
+REQUIRED SUB-SKILL (Row `standard`; a `small` or `design` row skips it, as its
+section says): superpowers:brainstorming, for its approaches, written design and
 builder check (its subagent at model <check model>, effort <check effort>).
 ship-issue overrides its approval stops and "no spec file"
 outcome: write one `Ruling:` line per stop you skip.
@@ -184,7 +202,8 @@ Q<n> markers> (or, from I4 step 0, the base branch moved: <the commits>, and
 there is no marker to replace). Replace each answered marker with the
 decision, follow its consequences through the whole spec, and reread it as
 its builder would. Research again only where an answer opens new ground. When
-Row is `small`, then write or update the plan per "Row small: a light spec".
+Row is `small` or `design`, then write or update the plan per "Row small: a
+light spec".
 
 Then check the spec's facts about the branch and its dependencies (base
 commit, PRs it contains, merges it plans) against the ledger's Ruling: lines
@@ -260,8 +279,9 @@ formats, and only these headings:
 ## Stage report: <spec | plan>
 File: <absolute path written, or "none">
 Status: <done | wrong checkout: … | blocked: <what, and the exact error>>
-Resize: <only from a small-row Spec stage that wrote no spec: standard — <reason>>
-Plan: <only from a small-row Spec stage that wrote the plan: its absolute path>
+Resize: <only from a small-row or design-row Spec stage that wrote no spec: standard — <reason>>
+Plan: <only from a small-row or design-row Spec stage that wrote the plan: its absolute path>
+Risk paths: <only from a Spec stage: the ## Risk paths globs its change touches, comma-separated, or "none">
 Skills: <every skill you called with the Skill tool, comma-separated, or "none">
 ### Rulings
 Ruling: <decision> — <evidence quoted> — <cost if wrong>
