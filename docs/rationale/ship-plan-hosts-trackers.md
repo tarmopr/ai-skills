@@ -26,6 +26,7 @@ Reasons moved out of `skills/ship-plan/hosts/`, `trackers/`, `notifiers/` and `t
 - `--hostname <host>` on every `gh api` call: `gh api` does not read the host from the git remote, so on GitHub Enterprise it asks `github.com` and gets 404 or another account's login.
 - Paid-plan 403 ("Upgrade to GitHub Pro or make this repository public to enable this feature"): the repository can have no rulesets and no branch protection, so GitHub enforces no review rule. With the default of 1 approval, every path after green checks is blocked (only another collaborator could approve), so the run asks right away instead of waiting out `Review wait:`.
 - A rerun stays a separate command so it matches the pre-approval.
+- *A named PR's state* checks the head branch name itself (and the Azure DevOps host its source branch): a fork's PR chooses that name, and every caller (ship-issue's I2 step 2, its Spec stage's re-check) puts it into `git fetch`; a check in one caller left the others open. The pattern refuses a leading `-`, which git reads as an option, and `..`.
 
 ## Azure DevOps host
 
