@@ -224,7 +224,9 @@ const PHRASES = {
     // Base branch only when it names a branch (#40).
     '+refs/heads/<word>:refs/remotes/origin/<word>', 'free-text instructions', 'run in session mode instead',
     // A downshift never lowers what blocks (#67).
-    "keeps the ledger's `Profile:` level", 'delta after cap'],
+    "keeps the ledger's `Profile:` level", 'delta after cap',
+    // Whole-run profiles (#61).
+    "`thorough`'s when the round's diff touches `## Risk paths`"],
   // A downshift never lowers what blocks (#67).
   'verify-and-fix/review-comments.md': ['at every level, when a fix changes behaviour'],
   // analyze-run (#59).
@@ -252,12 +254,16 @@ const PHRASES = {
     'Profile:', 'Downshift lines:',
     // Profile follow-ups (#52).
     'a lower `Profile:` level',
+    // Whole-run profiles (#61).
+    '`Spec stage (design doc)`',
   ],
   'ship-plan/profiles.md': ['--profile', 'Downshift lines:', 'repro:', '**Blocks the loop**',
     // Profile follow-ups (#52).
     'recorded with source', 'measured once, at the start of the call',
     // A downshift never lowers what blocks (#67).
-    'A downshift never lowers **Blocks the loop**', 'adds or changes behaviour'],
+    'A downshift never lowers **Blocks the loop**', 'adds or changes behaviour',
+    // Whole-run profiles (#61).
+    '**Design-doc fast path**', "keep `thorough`'s seats", "`ship-issue` resolves the level"],
   'ship-plan/templates-issue.md': ['Which tracker does this repo use?', 'No tracker (the PR is the record)', '"GitHub Issues"', 'gh issue list -R <Repo> --state all --limit 1', 'prefixed with `<host>/`'],
   'ship-queue/SKILL.md': ['show order', 'not in this queue', 'waits for <KEY>', 'base branch red',
     'Current: <KEY> started', 'Result: <KEY>', '/ship-queue <parent> <KEY>: <answers>',

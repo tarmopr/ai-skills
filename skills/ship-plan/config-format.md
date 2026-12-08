@@ -51,7 +51,7 @@ Rules:
 | `Approvals:` | Approvals a PR needs from someone other than the author: `none` (POCs, internal tools) or a number. Applies when the host's rules cannot be read; otherwise it can raise them, never lower them (the host's *Read the review rule*). | read from the base branch's rulesets, else branch protection, else 1 |
 | `Copilot review:` | `yes` requests a Copilot review on every PR; `no` does not | `yes` |
 | `Review wait:` | Minutes a run polls for reviews before it hands off | 120 |
-| `Profile:` | How deep the implement stage and `verify-and-fix` review: `fast`, `balanced` or `thorough` ([profiles.md](profiles.md)). The flag `--profile` sets it for one run. An unknown value is `balanced`, named in the report. Never written into a drafted config. | `balanced` |
+| `Profile:` | How deep a ship run goes: the route and seats of ship-issue's spec and plan stages, and how deep the implement stage and `verify-and-fix` review: `fast`, `balanced` or `thorough` ([profiles.md](profiles.md)). The flag `--profile` sets it for one run. An unknown value is `balanced`, named in the report. Never written into a drafted config. | `balanced` |
 
 Fields that mean something different per host:
 
@@ -135,7 +135,7 @@ generic reviewers. Default: none.
 
 Globs, one per bullet. A diff that touches one gets the full review panel,
 every round, on the whole diff (`verify-and-fix` section 4; in its `--comments`
-mode, on the fix diff). Default: none:
+mode, on the fix diff). It also keeps `thorough`'s seats in review rounds and in ship-issue's stages, at every level ([profiles.md](profiles.md), **Model defaults**). Default: none:
 only the diff's size decides.
 
 ### `## Security extras`
@@ -330,8 +330,9 @@ start runs on Opus at high effort.
 |---|---|---|
 | `Spec stage (small)` | `ship-issue` I2: research, design, spec and plan of an issue sized `small`, in one light dispatch | `sonnet`, `high` |
 | `Spec stage` | `ship-issue` I2: research, design, spec of an issue sized `standard` | `opus`, `high` |
+| `Spec stage (design doc)` | `ship-issue` I2: research, spec and plan of an issue sized `standard (design doc)`, in one dispatch | by profile ([profiles.md](profiles.md) **Model defaults**); `thorough`: `opus`, `high` |
 | `Spec check` | `ship-issue` I2: the Spec stage's builder-check subagent | `sonnet`, `high` |
-| `Plan stage` | `ship-issue` I4: the plan, from the spec alone, for an issue sized `standard` | `opus`, `high` |
+| `Plan stage` | `ship-issue` I4: the plan, from the spec alone, for an issue sized `standard` | by profile (**Model defaults**); `thorough`: `opus`, `high` |
 | `Implementer (mechanical)` | `ship-plan` section 2: a task tagged `Tier: mechanical` | `haiku`, `high` |
 | `Implementer` | `ship-plan` section 2: a task tagged `Tier: standard`, or untagged | `sonnet`, `high` |
 | `Implementer (complex)` | `ship-plan` section 2: a task tagged `Tier: complex` | `opus`, `high` |
@@ -351,7 +352,7 @@ start runs on Opus at high effort.
 | `Phase: close` | Runner: the close child | `sonnet`, `medium` |
 
 The runner's spec and plan children use the `Spec stage` and `Plan stage` rows.
-It does not use `Spec stage (small)`: its spec child always takes `Spec stage`. From implement on, a ship-issue run whose ship-plan ledger names the issue gets a ship-plan child directly (`--session`), without loading ship-issue.
+It does not use `Spec stage (small)` or `Spec stage (design doc)`: its spec child always takes `Spec stage`. These are the children's own seats, from the rows and the runner's defaults, never a profile; inside a child, ship-issue dispatches its stages as in a session (the design row and the profile's **Model defaults** included). From implement on, a ship-issue run whose ship-plan ledger names the issue gets a ship-plan child directly (`--session`), without loading ship-issue.
 It matches these seven roles case-insensitively, and ignores a row whose model
 is not a model name or whose effort is not one of the five below.
 

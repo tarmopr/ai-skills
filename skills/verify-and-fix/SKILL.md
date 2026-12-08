@@ -128,9 +128,9 @@ Launch the reviews in parallel. Pass each agent the `model` and
 `effort` of its `## Models` row ([format](../ship-plan/config-format.md))
 explicitly:
 
-- round 1's `code-reviewer`: `Final review` (default: **Model defaults**); not in `--comments` mode ([review-comments.md](review-comments.md)), and a small diff (the **Round 1 panel** lever's test, at every level) takes `Review round`;
+- round 1's `code-reviewer`: `Final review` (default: **Model defaults**; `thorough`'s when the round's diff touches `## Risk paths`); not in `--comments` mode ([review-comments.md](review-comments.md)), and a small diff (the **Round 1 panel** lever's test, at every level) takes `Review round`;
 - `comment-analyzer` and `type-design-analyzer`, every round: `Wording review` (default `sonnet`, `high`);
-- every other agent, every round: `Review round` (default: **Model defaults**).
+- every other agent, every round: `Review round` (default: **Model defaults**; `thorough`'s when the round's diff touches `## Risk paths`).
 
 **The full panel:**
 
