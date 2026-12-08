@@ -1,0 +1,36 @@
+# Long waits: hand off instead of holding the session
+
+Read by [ship-issue](../ship-issue/SKILL.md) and [ship-plan](SKILL.md) where a step points here. Everything in the pointing skill's SKILL.md applies.
+
+The provider caches the main session's context for a while: one hour on Claude Code, 5 minutes on a harness whose notes at the top of the skill say so. A turn that starts after a longer pause writes the whole context to the cache again. So the run never holds a question open on a large context: it records everything, hands off and stops, and the answer, or the next phase, runs in a small fresh session.
+
+Not in a queued run or a runner child: their modes.md rules apply (they ask nothing and write no handoff of their own).
+
+## Before a wait for a person
+
+The points: ship-issue's I3 batch, and a question found after it that blocks the spec or plan; ship-plan's mid-run batch (section 3, step 5), and its close-out (section 7, step 6) whenever the batch is not empty or the outcome is not Done (Awaiting review, Not merged, Base branch red, with or without a question).
+
+Not a point: a resumed awaiting-review run that ends with "still awaiting review: <what>" (section 4R, step 6, also each `/loop 30m /ship-plan` tick). It ends before section 7, writes no handoff and no `Waiting: handoff` line; the handoff the first close-out wrote still holds.
+
+In this order. With no question (the run waits only for a reviewer, a merge or a green base branch), skip steps 1–3.
+
+1. **Ask without blocking: never `AskUserQuestion` here.** One numbered message: each question numbered `1.`, `2.`, …, its options lettered `A`, `B`, …, the recommended one first and marked "(Recommended)"; a question that needs free text says so and has no letters. It ends with the skill's answer line, the answers written `1A, 2B` (or the text, for a free-text question): ship-issue `/ship-issue <KEY-n> <your answers>`, ship-plan `/ship-plan <your answers>`, each with `--session` where the skill's own answer line has it (`## Runner` `Mode: runner`). At close-out the message is the report's **Needs you** part.
+2. **Ledger:** one `Asked: <the question, its options, the recommendation first> — pending` line per question, numbered as in the message. ship-issue then writes its `Waiting: batch …` line, as its ledger section says.
+3. **Post the batch** as one comment, numbered as in the message and ending with the answer line: the tracker's *Comment*; no issue, the host's *PR comment*; no PR either, nowhere (the message is the record).
+4. **Carry on** with everything the answers do not block, as the skill says.
+5. **Hand off:** the `handoff` skill, else `HANDOFF.md` next to the ledger. `resume:` is the answer line with `<your answers>` left in place; with no question, the skill's session-end resume line (`/ship-plan` or `/ship-issue`, in the `--session` form where its ledger section gives one). **Waiting on the user:** the numbered questions, or what the run waits for. **Pointers:** the run's ledgers. **State** names the run's checkout (the ledger's, a worktree included): the resume runs there, or in another checkout of the same repo that `git worktree list` shows, since the ledgers are not committed. Then the ledger's last line: ship-issue's `Waiting: batch …` stays last (the runner and ship-queue read it); otherwise append `Waiting: handoff <date> <handoff path>`.
+6. **End** with the handoff skill's block and one more line: "Or, after `/clear` in `<checkout>`, answer directly: `<the answer line>`." (with no question: "resume directly: `<the resume line>`"). Then stop. With `HANDOFF.md` instead, end with: "Answer in a fresh session in `<checkout>` (`/clear` first): `<the answer line>`; the state is in `<HANDOFF.md path>`." (with no question: "Resume in a fresh session …: `<the resume line>`; …"). No `/continue-handoff` then.
+
+A partial answer: each answered question becomes `Asked: … — <answer>`; the others keep `— pending` and go in the batch of the next wait.
+
+## Phase boundaries on a 5-minute cache
+
+Only when the harness notes at the top of the skill say the main session's prompt cache lasts 5 minutes. At each boundary below: rewrite the ledger's first-line `Phase:` to the table's value (other fields kept), write the handoff as step 5 says for no question, append `Waiting: handoff <date> <handoff path>` as the ledger's last line, end as step 6 says for no question, and stop.
+
+| Boundary | Where | `Phase:` | Resume |
+|---|---|---|---|
+| After the Plan stage | ship-issue, once I5 is done (or skipped, with no issue), before I6 | `Phase: I6` | `/ship-issue` |
+| Before the verify loop | ship-plan, once section 2b ends (skipped included), before section 4 | `Phase: 3` | `/ship-plan` |
+| After merge | ship-plan, after section 5 step 7 for the run's own PR (not a lessons, fix-forward or revert PR), before section 6 | `Phase: 6` | `/ship-plan` |
+
+Each resume line takes the `--session` form its ledger section gives. The resumed run goes on from the ledger's first line, past the boundary it starts from.

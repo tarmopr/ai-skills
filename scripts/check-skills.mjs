@@ -67,6 +67,8 @@ const FILES = {
     '## 6b. Validate the deploy'],
   'ship-plan/phase-close.md': ['## 7. Close out',
     '## 8. Lessons'],
+  // Long waits (#63): one procedure for a wait for a person and for a 5-minute cache's phase boundaries.
+  'ship-plan/long-waits.md': ['## Before a wait for a person', '## Phase boundaries on a 5-minute cache'],
   'ship-plan/config-format.md': [
     '## Reading rules', '## Sections', '### `## Repo`', '### `## Prerequisites`', '### `## Gates`',
     '### `## Reviewers by path`', '### `## Security extras`', '### `## Fix rules`',
@@ -202,6 +204,8 @@ const PHRASES = {
     "--first-parent --since='<last> 23:59:59'", 'got the same answer', "this run's `Asked:` answer to the same question",
     // Ship-run usage (#59).
     "scripts/usage.mjs <this run's ledger dir>"],
+  // Long waits (#63).
+  'ship-plan/long-waits.md': ['never `AskUserQuestion`', 'Waiting: handoff', '<your answers>', '5 minutes'],
   'verify-and-fix/lessons.md': ["this ledger's `Used:` and `Lesson:` lines"],
   'verify-and-fix/SKILL.md': ['`jira.md`, `linear.md` or `github.md`', 'closing keyword', 'read [review-comments.md](review-comments.md)', '.claude/ship-plan/verify-and-fix/',
     ...SKILL_RUNNER, 'Done: <HEAD sha>',
