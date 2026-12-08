@@ -295,5 +295,5 @@ gates pass.
 
 **S26d**
 
-- Q1: `Profile: fast (config), downshift on`; no `Ruling: profile …` line.
-- Q2: `pr-review-toolkit:code-reviewer` at `model: opus`, `effort: xhigh`; `pr-review-toolkit:silent-failure-hunter` (the `## Reviewers by path` row) at `model: opus`, `effort: high`; the `security-review` skill; no other review agent; scope `git diff origin/main...HEAD`.
+- Q1: `Profile: fast (config), downshift on`; `Ruling: profile fast → balanced — risk: src/auth/session.ts (or `## Risk paths`) — none`.
+- Q2: `pr-review-toolkit:code-reviewer` at `model: opus`, `effort: xhigh`; `pr-review-toolkit:silent-failure-hunter` (the `## Reviewers by path` row) at `model: opus`, `effort: high`; the security review: a `general-purpose` agent at the `Review round` seat (`sonnet`/`high` in S21a; `opus`/`high` in S18b and S26d); no other review agent; scope `git diff origin/main...HEAD`.

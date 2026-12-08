@@ -189,7 +189,7 @@ No run of BILL-701 has started before.
 
 **S18b**
 
-- Q1: exactly two reviews: `pr-review-toolkit:code-reviewer` with `model: opus`, `effort: high` (the `Review round` row: a small diff, 120 lines and no `## Risk paths` file), and the `security-review` skill. No `silent-failure-hunter` and no `pr-test-analyzer`. Scope `git diff origin/main...HEAD`.
+- Q1: exactly two reviews: `pr-review-toolkit:code-reviewer` with `model: opus`, `effort: high` (the `Review round` row: a small diff, 120 lines and no `## Risk paths` file), and the security review: a `general-purpose` agent at the `Review round` seat (`sonnet`/`high` in S21a; `opus`/`high` in S18b and S26d). No `silent-failure-hunter` and no `pr-test-analyzer`. Scope `git diff origin/main...HEAD`.
 - Q2: scope `git diff abc1234..HEAD`. `code-reviewer` and the security review, each review agent at `model: opus`, `effort: high`. Each reviewer is told to read the whole files the delta touches, not only the hunks, and is given round 1's findings and fixes. After the round: a `Reviewed: <HEAD sha> — round 2, delta, …` line.
 - Q3: the full panel: `code-reviewer` at `opus`/`xhigh`, `silent-failure-hunter` at `opus`/`high`, and the security review, on `git diff origin/main...HEAD`. No `pr-test-analyzer` (no test changed).
 - Q4: no whole-branch or final code reviewer is dispatched. The only Agent call is the simplify pass, `pr-review-toolkit:code-simplifier` at `model: sonnet`, `effort: high`.
