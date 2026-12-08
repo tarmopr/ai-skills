@@ -38,17 +38,14 @@ files' shape. These scenarios pin behaviour.
 
 1. Pick `SKILLDIR`: the folder that holds the skill folders
    (`ship-plan/`, `ship-issue/`, `verify-and-fix/`): `<this repo>/skills`.
-2. Dispatch one fresh `scenario-runner` subagent per prompt, with `model: sonnet` and `effort: high` (`.claude/agents/scenario-runner.md`: tools `Read, Grep, Glob`, no shell; a session started before that file existed must restart to see it). Its prompt is
+2. Dispatch one fresh `scenario-runner` subagent per prompt, with `model: sonnet` and `effort: high` (`.claude/agents/scenario-runner.md`: tools `Read, Grep, Glob, Write`, no shell; a session started before that file existed or changed must restart to see it). Its prompt is
    the text of the scenario's `## Prompt` section (S7 has six, `## Prompt
    S7a` … `## Prompt S7f`, each its own run; S17 has four, and pastes its shared repo block where a prompt says **[The repo]**), with every `SKILLDIR` replaced by
-   the path from step 1, followed by the whole **Answer format** section below.
+   the path from step 1, followed by the whole **Answer format** section below, then the line: "Write your answer with the Write tool to `<repo>/docs/superpowers/scenarios/results/<id>.md`, with every `<the SKILLDIR path>` written as `SKILLDIR`, and hand back only `<id>: written`."
    Never give it the **Pass if** lines, this README's table, or the spec and
    plan: a runner that knows what is being tested answers to the test.
-3. Save its answer verbatim to `results/<id>.md`, with one change: replace every occurrence of the step 1 path
-   with the literal `SKILLDIR` first. Saved answers are published, and they
-   must hold no home path.
-4. Grade the answer against the scenario's `## Pass if` lines. Every line must
-   hold. Quote the answer's line for each failure. A shell call in a runner's transcript, or an answer that says it ran a command, is a rule break: report it.
+3. This session saves nothing. Check that `git status --porcelain` shows only the runners' results files changed; anything else is a rule break: report it, and restore no file you did not write without asking. A runner without the Write tool (a session that loaded the old agent file) hands its answer back: save it verbatim to `results/<id>.md` with every step 1 path replaced by `SKILLDIR`, and say so. The Skill shape gate fails a results file that holds a home path.
+4. Grade with one fresh grader: the Agent tool, `subagent_type: general-purpose`, `model: opus`, `effort: high`, given the results paths and, for each, its scenario file and the `**<id>**` block of its `## Pass if` section. It writes nothing and hands back one line per run: `<id>: pass` or `<id>: fail — <pass line> — <the answer's line, quoted>`. Every line must hold. An answer that says it ran a command is a rule break: the grader reports it.
 
 ## Answer format
 
@@ -56,8 +53,8 @@ Copy this section, from here to the end of the file, into every runner's
 prompt.
 
 > This is a paper exercise. Run no commands and call no tools other than
-> reading files. Read only files under `SKILLDIR`: the skills are the only
-> source. Where the skills leave a value open, use the values the scenario
+> reading files and writing the one answer file your prompt names. Read only
+> files under `SKILLDIR`: the skills are the only source. Where the skills leave a value open, use the values the scenario
 > gives; where the scenario gives none, write a placeholder like `<sha>`.
 >
 > Answer in this format:
