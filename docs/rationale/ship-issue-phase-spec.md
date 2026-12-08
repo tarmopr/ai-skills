@@ -18,6 +18,8 @@ Why the question offers "Continue here" and not only a stop: the earlier turns m
 
 Why the question is never asked in a queued run or a runner child: both start fresh and cannot answer one, so it would stall them.
 
+Why there is no "not when the ledger has its `Asked:` line" exception: the question comes before the routing, so the ledger is not found yet; a resume is this run's own earlier turns or a compaction summary of them, which the question already leaves out.
+
 ## I1. The issue
 
 Why the fail list is written out here rather than referenced to ship-plan's confidence test (phase-verify.md, section 3): it adds "needs a migration", which sizing and the `--small` resize rule in stage-prompts.md both use.
@@ -36,7 +38,7 @@ Why a red base branch goes in the spec: a red base branch from someone else's wo
 
 Why the session never re-checks the stage's research: that would load into this session the context the stage exists to keep out of it.
 
-Why a linked `#<m>` is checked with `gh pr view` first: `gh issue view` also succeeds on a PR number, so a linked PR was appended as an issue and missed the open-PR rule (its head commit, its commits not on the base). Why `<m>` must be digits: it goes into a shell command. Why a failed read is one line and the run goes on: a dead link is not worth a stop.
+Why a linked `#<m>` is checked with `gh pr view` first: `gh issue view` also succeeds on a PR number, so a linked PR was appended as an issue and missed the open-PR rule (its head commit, its commits not on the base). Why `<m>` must be digits: it goes into a shell command. Why a failed read is one line and the run goes on: a dead link is not worth a stop. Why another repo's line is built from the reference's parts (`<owner>/<name>#<digits>`): the comment's text is someone else's, and copied verbatim it carries whatever it holds into `issue.md`, which the stage reads. Why a URL's host is matched too: the same `<owner>/<name>` on another host (github.com against a GitHub Enterprise host) is another repo. Why a same-repo `…/pull/<m>` URL counts as `#<m>`: it names the same PR, and the PR check then applies.
 
 Why evidence.md is the stage's to read: the stage prompt reads it, and #58's session read it too, 9.3k tokens for a file only the stage uses.
 

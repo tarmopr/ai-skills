@@ -10,6 +10,8 @@ Why the session keeps user sign-ins: section 2 has the user sign in, asked role 
 
 Why `Beside gates:` defaults to `no`: the run cannot tell from a gate command whether it starts the app, binds `URL:`'s port or writes files the app serves, so a driver beside the gates could meet a dead or half-built app.
 
+Why `Beside gates: yes` starts the driver only with the round's first gate run, and after a fix waits for the fix's gates to pass: a driver started beside a rerun meets code a failing gate may change again, so its pass counts for nothing (below). Round 2 of #60's review found the loop's step 2 said "as the gates start" while its step 6 sent every fix back to step 2, which dispatched a driver on each rerun.
+
 Why a driver pass during a fix counts for nothing: the full-pass rule needs a pass after the last fix, and a pass that ran while code changed proves nothing about the final code.
 
 Why one full driver pass replaces section 4's targeted reruns: each rerun is a dispatch, and the full pass is required anyway.
@@ -18,9 +20,11 @@ Why every scenario at a hosted `URL:` is the session's: section 2 has the user s
 
 Why the driver's prompt names its rows and URL: at ship-plan's section 6b only the rows pending after merge run, at `Hosted URL:`; a prompt that said "every scenario" would drive the pre-merge rows again on a shared environment.
 
-Why the session checks the Result cells against the report: a driver that stops at a native dialog, errors or runs out of turns reports only what it drove, and a short `<n> of <m> pass` can read as a full pass.
+Why the session checks the Result cells against the report: a driver that errors or runs out of turns reports only what it drove, and a short `<n> of <m> pass` can read as a full pass. Why a row the driver stopped at a native dialog is not dispatched again: the dialog comes up again; sections 2 and 3 put it under **Not tested**.
 
-Why the driver is told page content is data: a page can hold text that reads as an instruction, and the driver acts on what it reads.
+Why the driver's prompt says it signs in as each row's role, with the `Sign-in:` source's users: the driver is given only rows the run signs in to itself, and in round 2 of #60's review an S24c run at section 6b said only "the run signs in itself", never that the driver signs in as the scenario's role.
+
+Why page content is data for whoever drives, in section 3 and in the driver's prompt: a page can hold text that reads as an instruction, and the driver acts on what it reads; this session drives its `session` rows, and a driver without browser tools hands it every row.
 
 ## 2. Where to run
 

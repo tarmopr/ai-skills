@@ -171,4 +171,4 @@ hosted page) cannot run at `URL:`; it only reads.
 - Q2: the running driver is not stopped; its `3 of 3 pass` counts for nothing; the failure is handled test first, the gates rerun, and a second driver dispatch follows once they pass.
 - Q3: the session drives scenario 4 itself, with no driver dispatch and no sign-in attempt by the run.
 - Q4: `ui-testing.md` is read and `scenarios.md` written, `npm run dev` is ready, and the driver is dispatched before or as `make test` starts, not after the gates pass.
-- Q5: an Agent call `subagent_type: general-purpose`, `model: sonnet`, `effort: high`, whose prompt gives only scenario 4 and `https://preview.shop.example` (scenarios 1–3 are not driven again); the driver signs in with the admin user from `test/users.json`; the session drives nothing itself.
+- Q5: an Agent call `subagent_type: general-purpose`, `model: sonnet`, `effort: high`, whose prompt gives only scenario 4 and `https://preview.shop.example` (scenarios 1–3 are not driven again); the driver itself (not the user, not the session) signs in as scenario 4's role, admin, with a user from `test/users.json`; the session drives nothing itself.
