@@ -4,8 +4,8 @@
 //
 //   node usage.mjs <ledger dir | ledger.md> [--json]
 //
-// `aggregate` keeps every number unrounded; minutes (one decimal) and dollars (two) are rounded
-// only when printed, by `formatJson` and `summaryLines`.
+// `aggregate` keeps every number unrounded, except `context.mean` (an integer); minutes (one
+// decimal) and dollars (two) are rounded only when printed, by `formatJson` and `summaryLines`.
 
 import { readFileSync, realpathSync, statSync } from 'node:fs';
 import { homedir } from 'node:os';
@@ -50,20 +50,24 @@ export function resolveRun(arg, cwd) {
   const fields = ledgerFields(readFileSync(`${dir}/ledger.md`, 'utf8').split('\n')[0]);
   let key;
   let branchSlug;
+  let planDir;
   if (kind === 'ship-issue') {
     key = name;
     branchSlug = fields.Branch ? fields.Branch.replaceAll('/', '-') : null;
+    // The ledger's `ship-plan ledger:` path, when set, names the ship-plan dir; else the Branch slug does.
+    planDir = /(?:^|\/)\.superpowers\/ship-plan\/([^/]+)\/ledger\.md$/.exec(fields['ship-plan ledger'] ?? '')?.[1] ?? branchSlug;
   } else {
     const issue = (fields.Issue ?? '').replace(/^#/, '');
     key = issue && issue !== 'none' ? issue : null;
     branchSlug = name;
+    planDir = name;
   }
   return {
     root, key, branchSlug, plan: fields.Plan ?? '',
     dirs: {
       shipIssue: key ? `.superpowers/ship-issue/${key}` : null,
-      shipPlan: branchSlug ? `.superpowers/ship-plan/${branchSlug}` : null,
-      verifyAndFix: branchSlug ? `.superpowers/verify-and-fix/${branchSlug}` : null,
+      shipPlan: planDir ? `.superpowers/ship-plan/${planDir}` : null,
+      verifyAndFix: planDir ? `.superpowers/verify-and-fix/${planDir}` : null,
     },
   };
 }
@@ -82,7 +86,7 @@ function ledgerFields(line) {
 
 // --- Aggregation ---
 
-/** The report (JSON v: 1, keys in the spec's order), numbers unrounded. */
+/** The report (JSON v: 1; analyze-run reads its keys, in this order), numbers unrounded but `context.mean`. */
 export function aggregate(run, read) {
   const sessions = read.sessions;
   const timelines = phaseTimelines(sessions);

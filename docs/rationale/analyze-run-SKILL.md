@@ -12,11 +12,11 @@ This skills repo is public, and the analyzed run is usually a private repo's. A 
 
 ## Why every number comes from the script
 
-The issue asked for a figure that two analyses of one run reproduce. A number a model counts or adds by hand drifts between runs (issue #59). The reader prints each total, phase, agent, wait and cross-check, so the skill quotes them and computes none. The reader runs once and its output is reused: a second run would cost the same and could only differ if the transcripts grew.
+The issue asked for a figure that two analyses of one run reproduce. A number a model counts or adds by hand drifts between runs (issue #59). The reader's JSON holds each total, phase, agent, wait and cross-check, so the skill quotes them and computes none. The reader runs once and its output is reused: a second run would cost the same and could only differ if the transcripts grew.
 
 ## Why samples are read by line
 
-A transcript of a long run holds hundreds of thousands of tokens, and the analysis is itself a session whose context costs money. The JSON gives each wait and agent a `file` and a 1-based `line`, so a finding is checked by reading one entry (`offset` = `line`, `limit` = 1) instead of the transcript.
+A transcript of a long run holds hundreds of thousands of tokens, and the analysis is itself a session whose context costs money. The JSON gives each wait a `file` and a 1-based `line`, so a finding about it is checked by reading one entry (`offset` = `line`, `limit` = 1) instead of the transcript. An agent row carries only its transcript's `file`, so the skill reads from it only what the finding needs.
 
 ## Why agents are mapped to rows by description
 

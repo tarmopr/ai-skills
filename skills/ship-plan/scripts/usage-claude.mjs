@@ -27,14 +27,19 @@ export function projectSlug(path) {
   return path.replace(/[^A-Za-z0-9]/g, '-');
 }
 
-/** The project dirs of the checkout at `root`, and of its main checkout when `root` is a worktree
- *  under `<main>/.claude/worktrees/`; existing ones only. */
+/** The project dirs of the checkout at `root`, of its main checkout (`root` itself unless it is a
+ *  worktree under `<main>/.claude/worktrees/`), then of every worktree of that main checkout in name
+ *  order, since a session started in one worktree can work in another; existing ones only. */
 export function projectDirs(root, home) {
-  const roots = [root];
+  const projects = resolve(home, '.claude', 'projects');
   const at = root.indexOf('/.claude/worktrees/');
-  if (at > 0) roots.push(root.slice(0, at));
-  const dirs = [...new Set(roots.map((r) => resolve(home, '.claude', 'projects', projectSlug(r))))];
-  return dirs.filter((d) => listDir(d) !== null);
+  const main = at > 0 ? root.slice(0, at) : root;
+  const worktrees = `${projectSlug(main)}--claude-worktrees-`;
+  const dirs = [root, main].map((r) => resolve(projects, projectSlug(r)));
+  for (const name of listDir(projects) ?? []) {
+    if (name.startsWith(worktrees)) dirs.push(resolve(projects, name));
+  }
+  return [...new Set(dirs)].filter((d) => listDir(d) !== null);
 }
 
 /** @returns {{ projectDirs: string[], sessions: Session[] }} */
@@ -59,7 +64,7 @@ function readSession(run, projectDir, file) {
   const refDirs = [shipIssue, shipPlan, verifyAndFix].filter(Boolean).map(dirPattern);
   const markDirs = [shipIssue, shipPlan].filter(Boolean).map(dirPattern);
 
-  // Rules 1-3: walk the starts, keep the identity, find the first counting start and the last reference.
+  // Walk the starts, keep the run identity, find the first counting start and the last reference to a ledger dir.
   let identity = 'none';
   let startIdx = -1;
   let lastRef = -1;
@@ -81,7 +86,7 @@ function readSession(run, projectDir, file) {
   });
   if (lastRef < 0) return null;
 
-  // Rule 4: the window ends at the last assistant entry before the next typed prompt.
+  // The window ends at the last assistant entry before the next typed prompt after the last reference.
   let next = entries.findIndex(({ e }, i) => i > lastRef && isTypedPrompt(e));
   if (next < 0) next = entries.length;
   let endIdx = next - 1;
@@ -105,8 +110,6 @@ function readSession(run, projectDir, file) {
 
   const id = basename(file, '.jsonl');
   const subagents = readSubagents(join(projectDir, id, 'subagents'), window);
-  const costStates = entries.filter(({ e }) => e.type === 'cost-state');
-  const lastCost = costStates.at(-1)?.e.totalCostUSD;
   return {
     id, file,
     from: entries[startIdx].e.timestamp,
@@ -115,12 +118,14 @@ function readSession(run, projectDir, file) {
     agents: subagents.agents,
     marks, skills,
     wholeFile: { requests: requestsOf(entries), agentRequests: subagents.agentRequests },
-    costStateUsd: typeof lastCost === 'number' ? lastCost : null,
+    costStateUsd: costStateUsd(entries),
     skippedLines: skipped + subagents.skipped,
   };
 }
 
-// Rule 2. 'none' before the session's first start; references count under 'this' and 'unknown'.
+// A start's run identity: 'this' when its first argument names the run's key or plan, 'other' when it names
+// another issue or plan, else the previous one ('unknown' at the session's first start; 'none' before it).
+// References count under 'this' and 'unknown'.
 function startIdentity(run, skill, args, previous) {
   const w = args.trim().split(/\s+/)[0];
   const x = w.replace(/^#/, '').split('/').pop();
@@ -128,6 +133,17 @@ function startIdentity(run, skill, args, previous) {
   if ((skill === 'ship-issue' || skill === 'ship-queue') && (/^\d+$/.test(x) || ISSUE_KEY.test(x))) return 'other';
   if (skill === 'ship-plan' && (w.endsWith('.md') || /^#\d+$/.test(w) || ISSUE_KEY.test(w))) return 'other';
   return previous === 'none' ? 'unknown' : previous;
+}
+
+// Claude Code resets totalCostUSD when a process resumes the session (a new startTime), and the total
+// can drop within one process: the highest total of each startTime, summed; null with no cost-state.
+function costStateUsd(entries) {
+  const byStart = new Map();
+  for (const { e } of entries) {
+    if (e.type !== 'cost-state' || !Number.isFinite(e.totalCostUSD)) continue;
+    byStart.set(e.startTime, Math.max(byStart.get(e.startTime) ?? -Infinity, e.totalCostUSD));
+  }
+  return byStart.size ? [...byStart.values()].reduce((t, v) => t + v, 0) : null;
 }
 
 const counts = (identity) => identity === 'this' || identity === 'unknown';
@@ -141,15 +157,17 @@ function commandStart(e) {
   return { skill, args: /<command-args>([\s\S]*?)<\/command-args>/.exec(content)?.[1] ?? '' };
 }
 
-// A prompt the person typed: a user entry that is not meta and holds no tool_result.
+// A prompt the person typed: a user entry that is not meta, not a compact summary, has no origin
+// other than `human` (a task notification is not typed), and holds no tool_result.
 function isTypedPrompt(e) {
-  if (e.type !== 'user' || e.isMeta) return false;
+  if (e.type !== 'user' || e.isMeta || e.isCompactSummary === true) return false;
+  if (e.origin?.kind !== undefined && e.origin.kind !== 'human') return false;
   const content = e.message?.content;
   if (typeof content === 'string') return true;
   return Array.isArray(content) && !content.some((b) => b?.type === 'tool_result');
 }
 
-// Rule 6: metas whose toolUseId is an Agent call in the window, then in a counted agent's
+// Counted subagents: metas whose toolUseId is an Agent call in the window, then in a counted agent's
 // transcript, to a fixed point. Every agent transcript is read for the whole-file cross-check.
 function readSubagents(dir, window) {
   const names = listDir(dir) ?? [];
@@ -204,7 +222,7 @@ function readSubagents(dir, window) {
   return { agents, agentRequests, skipped };
 }
 
-// Rule 5: one request per requestId, the first entry's; no requestId or a <synthetic> model is no API request.
+// One request per requestId, the first entry's; no requestId or a <synthetic> model is no API request.
 function requestsOf(items) {
   const seen = new Set();
   const out = [];
@@ -232,7 +250,7 @@ function tokens(usage) {
   };
 }
 
-// Rule 10: a line that is not a JSON object is skipped and counted (a live transcript can end half-written).
+// A line that is not a JSON object is skipped and counted (a live transcript can end half-written).
 function readJsonl(file) {
   const entries = [];
   let skipped = 0;

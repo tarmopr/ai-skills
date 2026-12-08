@@ -79,7 +79,7 @@ const use = ({ input = 0, output = 0, cacheRead = 0, w1h = 0, w5m = 0 } = {}) =>
   cache_creation_input_tokens: w1h + w5m,
   cache_creation: { ephemeral_1h_input_tokens: w1h, ephemeral_5m_input_tokens: w5m },
 });
-const costState = (usd) => ({ type: 'cost-state', totalCostUSD: usd, modelUsage: {} });
+const costState = (usd, startTime) => ({ type: 'cost-state', totalCostUSD: usd, ...(startTime == null ? {} : { startTime }), modelUsage: {} });
 
 const write = (fx, rel, content = 'Phase: 1 |') => ({ name: 'Write', input: { file_path: `${fx.root}/${rel}`, content } });
 const read = (fx, rel) => ({ name: 'Read', input: { file_path: `${fx.root}/${rel}` } });
@@ -290,7 +290,7 @@ test('skills: each Skill tool_use in the window', () => {
   ]);
 });
 
-test('cost-state and skipped lines: last cost-state wins; bad and half-written lines counted', () => {
+test('cost-state and skipped lines: the highest cost-state of one process wins; bad and half-written lines counted', () => {
   const fx = fixture();
   fx.session('s', [
     cmd('09:00', 'ship-issue', '42'),
@@ -470,7 +470,7 @@ test('formatTokens: k above 999, M above 999999', () => {
     ['0', '999', '1.0k', '3.0k', '250.0k', '1000.0k', '1.00M', '2.30M']);
 });
 
-// The summary fixture: one session, one haiku subagent. Prices from the spec table:
+// The summary fixture: one session, one haiku subagent. Prices from PRICES (per million tokens):
 // sonnet r1 = 0.002 + 1.0 + 0.1 + 1.0 = 2.102, r2 = r3 = 1.102; haiku a1 = 0.5, a2 = 0.5 + 0.1.
 function summaryFixture(extra = []) {
   const fx = fixture();
@@ -552,4 +552,127 @@ test('a mark\'s own request is in the new phase, also when the write is a later 
     ['start', ts('09:59'), ts('10:00:00'), 0],
     ['I2', ts('10:00:00'), ts('10:10'), 2],
   ]);
+});
+
+// --- Review round 1 (#59) ---
+
+test('cost-state: the highest total of each process (startTime), summed over the resumed processes', () => {
+  const fx = fixture();
+  fx.session('s', [
+    cmd('09:00', 'ship-issue', '42'),
+    asst('09:01', 'r1', { tools: [write(fx, SI)] }),
+    costState(3.0, 1000),
+    costState(1.0, 1000),
+    costState(0.5, 2000),
+    costState(2.0, 2000),
+  ]);
+  assert.equal(readRun(fx).sessions[0].costStateUsd, 5.0);
+});
+
+test('resolveRun: the ship-plan and verify-and-fix dirs come from the ship-issue ledger\'s ship-plan ledger field', () => {
+  const fx = fixture();
+  fx.ledger(SI, `Phase: I6 | Issue: #42 | Branch: fix/42-x | Spec: | Plan: ${fx.run.plan} | ship-plan ledger: ${fx.root}/.superpowers/ship-plan/fix-42-x-2/ledger.md`);
+  const run = resolveRun(join(fx.root, SI_DIR), fx.root);
+  assert.equal(run.dirs.shipPlan, '.superpowers/ship-plan/fix-42-x-2');
+  assert.equal(run.dirs.verifyAndFix, '.superpowers/verify-and-fix/fix-42-x-2');
+  // an empty field: from Branch, as before
+  fx.ledger(SI, `Phase: I6 | Issue: #42 | Branch: fix/42-x | Spec: | Plan: ${fx.run.plan} | ship-plan ledger:`);
+  assert.deepEqual(resolveRun(join(fx.root, SI_DIR), fx.root), fx.run);
+});
+
+test('projectDirs: a session started in another worktree of the main checkout is found', () => {
+  const fx = fixture({ worktree: true });
+  const main = dirname(dirname(dirname(fx.root)));
+  const elsewhere = join(main, '.claude', 'worktrees', 'a');
+  fx.session('w', [cmd('09:00', 'ship-issue', '42'), asst('09:01', 'r1', { tools: [write(fx, SI)] })], { dir: elsewhere });
+  assert.ok(projectDirs(fx.root, fx.home).includes(join(fx.home, '.claude', 'projects', projectSlug(elsewhere))));
+  assert.deepEqual(readRun(fx).sessions.map((s) => s.id), ['w']);
+
+  // the root is the main checkout itself
+  const top = fixture();
+  const wt = join(top.root, '.claude', 'worktrees', 'a');
+  top.session('m', [cmd('09:00', 'ship-issue', '42'), asst('09:01', 'r1', { tools: [write(top, SI)] })], { dir: wt });
+  top.session('n', [prompt('09:00', 'hi')]);
+  assert.deepEqual(projectDirs(top.root, top.home), [projectSlug(top.root), projectSlug(wt)].map((s) => join(top.home, '.claude', 'projects', s)));
+  assert.deepEqual(readRun(top).sessions.map((s) => s.id), ['m']);
+});
+
+test('typed prompts: a task notification or a compact summary does not end the window; a human origin does', () => {
+  for (const [label, entry] of [
+    ['task-notification', { type: 'user', timestamp: ts('09:02'), origin: { kind: 'task-notification' }, message: { role: 'user', content: '<task-notification>done</task-notification>' } }],
+    ['compact summary', { type: 'user', timestamp: ts('09:02'), isCompactSummary: true, message: { role: 'user', content: 'This session is being continued' } }],
+  ]) {
+    const fx = fixture();
+    fx.session('s', [
+      cmd('09:00', 'ship-issue', '42'),
+      asst('09:01', 'r1', { tools: [write(fx, SI)] }),
+      entry,
+      asst('09:03', 'r2', { text: 'report' }),
+      { ...prompt('09:30', 'thanks'), origin: { kind: 'human' } },
+      asst('09:30:05', 'r3', { text: 'welcome' }),
+    ]);
+    const [s] = readRun(fx).sessions;
+    assert.deepEqual(ids(s.requests), ['r1', 'r2'], label);
+    assert.equal(s.to, ts('09:03'), label);
+  }
+});
+
+test('typed prompts: a meta entry with array text content (a skill load) does not end the window', () => {
+  const fx = fixture();
+  fx.session('s', [
+    cmd('09:00', 'ship-issue', '42'),
+    asst('09:01', 'r1', { tools: [write(fx, SI)] }),
+    { type: 'user', timestamp: ts('09:01:30'), isMeta: true, message: { role: 'user', content: [{ type: 'text', text: 'Base directory for this skill: x' }] } },
+    asst('09:02', 'r2', { text: 'report' }),
+  ]);
+  assert.deepEqual(ids(readRun(fx).sessions[0].requests), ['r1', 'r2']);
+});
+
+test('plan-only run started with a relative plan path: found by the plan basename', () => {
+  const fx = fixture();
+  const rel = '.superpowers/ship-plan/feature-x/ledger.md';
+  fx.ledger(rel, `Phase: 4 | Plan: ${fx.root}/docs/p.md | Issue: none | PR: | merge: | base run:`);
+  fx.session('s', [cmd('09:00', 'ship-plan', 'docs/p.md'), asst('09:01', 'r1', { tools: [edit(fx, rel, 'Phase: 3 |', 'Phase: 4 |')] })]);
+  const run = resolveRun(join(fx.root, '.superpowers/ship-plan/feature-x'), fx.root);
+  assert.deepEqual(readClaudeCode(run, { home: fx.home }).sessions.map((s) => s.id), ['s']);
+});
+
+test('session order is by window start, not id: the earlier session\'s phase carries into the later one', () => {
+  const fx = fixture();
+  fx.session('z', [
+    cmd('09:00', 'ship-issue', '42'),
+    asst('09:01', 'z1', { tools: [edit(fx, SP, 'Phase: 4 |', 'Phase: 4R |')] }),
+  ]);
+  fx.session('a', [
+    cmd('10:00', 'continue-handoff', ''),
+    asst('10:01', 'a1', { tools: [read(fx, SP)] }),
+    asst('10:02', 'a2', { text: 'done' }),
+  ]);
+  const r = report(fx);
+  assert.deepEqual(r.sessions.map((s) => s.id), ['z', 'a']);
+  assert.deepEqual(r.phases.map((p) => [p.name, p.mainRequests]), [['start', 0], ['4R', 3]]);
+});
+
+test('totals.wallMin: the union of the session windows', () => {
+  const two = (fx, [a, b], [c, d]) => {
+    fx.session('s1', [cmd(a, 'ship-issue', '42'), asst(b, 'r1', { tools: [write(fx, SI)] })]);
+    fx.session('s2', [cmd(c, 'continue-handoff', ''), asst(d, 'r2', { tools: [read(fx, SI)] })]);
+    return report(fx).totals.wallMin;
+  };
+  assert.equal(two(fixture(), ['09:00', '09:30'], ['10:00', '10:02']), 32);
+  assert.equal(two(fixture(), ['09:00', '09:30'], ['09:20', '09:40']), 40);
+});
+
+test('--json rows: the keys analyze-run reads', () => {
+  const fx = summaryFixture([asst('11:30:00', 'r4', { tools: [{ name: 'Skill', input: { skill: 'superpowers:writing-plans' } }] })]);
+  const r = cli(fx, [join(fx.root, SI_DIR), '--json']);
+  assert.equal(r.status, 0, r.stderr);
+  const j = JSON.parse(r.stdout);
+  assert.deepEqual(Object.keys(j.sessions[0]), ['id', 'file', 'from', 'to', 'wallMin', 'requests', 'cacheLifetimeMin', 'context', 'byModel', 'usd', 'crossCheck', 'skippedLines']);
+  assert.deepEqual(Object.keys(j.sessions[0].context), ['start', 'end', 'mean']);
+  assert.deepEqual(Object.keys(j.sessions[0].crossCheck), ['transcriptUsd', 'costStateUsd']);
+  assert.deepEqual(Object.keys(j.agents[0]), ['session', 'file', 'agentType', 'description', 'model', 'effort', 'phase', 'dispatchedAt', 'steps', 'wallMin', 'byModel', 'usd']);
+  assert.deepEqual(Object.keys(j.phases[0]), ['name', 'from', 'to', 'wallMin', 'mainRequests', 'subagents', 'byModel', 'usd']);
+  assert.deepEqual(Object.keys(j.waits[0]), ['file', 'line', 'from', 'to', 'minutes', 'lifetimeMin', 'rewriteTokens']);
+  assert.deepEqual(Object.keys(j.skills[0]), ['at', 'skill', 'phase']);
 });

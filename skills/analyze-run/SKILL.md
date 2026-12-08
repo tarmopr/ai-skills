@@ -13,7 +13,7 @@ A report on a finished ship run: what it used, where, and what to change in the 
 ## Rules
 
 - **Read-only.** No write to the analyzed repo, its tracker or this skills repo, and no file outside the session. The report and the draft issue are text in the session.
-- **Names nothing from the analyzed repo** (repo, org, people, issue keys, paths, branch or file names) in text meant for this public repo. The draft issue uses neutral words: "the run", "a reviewer agent", "the plan phase".
+- **Names nothing from the analyzed repo** (repo, org, people, issue keys, paths, branch or file names) in text meant for this public repo, nor in a search query. The draft issue uses neutral words: "the run", "a reviewer agent", "the plan phase".
 - **No filing.** It files no issue; it ends with a draft issue body for the user to file.
 - **API prices only as a proxy,** with the prices named: dollars are API list prices, not what the plan was charged. Print the JSON's `prices.asOf` and `prices.source` beside the first dollar figure.
 - This is an interactive skill. No argument: ask for the run's ledger dir, then wait.
@@ -32,19 +32,19 @@ node ${CLAUDE_SKILL_DIR}/../ship-plan/scripts/usage.mjs <ledger dir> --json
 
 ## 2. Samples
 
-- Read only the transcript entries a finding needs, by `file` and `line` from the JSON (Read with `offset` = `line`, `limit` = 1), and the run's ledgers. Never a whole transcript.
+- Read only the transcript entries a finding needs, and the run's ledgers. Never a whole transcript. A `waits` row gives `file` and `line`: Read with `offset` = `line`, `limit` = 1. An `agents` row gives only its `file`: read from it only what the finding needs.
 - Map each agent in `agents` to a `## Models` row of the config (`.claude/ship-plan.md`, else the defaults in the ship-plan skill's `config-format.md`) from its `description` and the roles' `Used by` text. An agent whose `description` matches no row is reported as "no row", never guessed.
 
 ## 3. Report
 
 In this shape:
 
-- **Totals:** wall and active minutes, sessions, requests, subagents, tokens, dollars with the named prices.
+- **Totals:** wall and active minutes, sessions, requests, subagents, tokens, dollars with the named prices. Beside the dollars, name every model in `totals.unpriced` (not in the dollars) and any `skippedLines`.
 - **By phase** (`phases`).
 - **By agent** (`agents`), with the row each maps to. For reviewers, the yield: real defects vs. test gaps vs. noise, from the verify-and-fix ledger.
 - **Context and cache:** what filled the main session's context (`sessions[].context`, the `skills` loads, large reads) and each cache rewrite (`waits`: minutes, `rewriteTokens`, and what the sampled entry shows ran before it).
 - **Profile:** the level, downshifts, blocking findings and their `repro:`, and the panel per round, from the ledgers. Set against the targets below and against each earlier report the user named. None named: say so.
-- **Cross-check:** the JSON's `sessions[].crossCheck`. State a gap, if any.
+- **Cross-check:** the JSON's `sessions[].crossCheck`. State a gap, if any, and beside it every model in `totals.unpriced` and any `skippedLines`.
 - **Rule breaks:** where the run did not follow a skill rule, with the ledger or transcript line.
 - **Findings,** each with its evidence.
 - **Ideas,** each with a rough size, the skill file it touches, a check that would show it worked, and the open issue that already covers it, if any. Look that up with the GitHub Issues tracker's *Find an issue* ([trackers/github.md](../ship-plan/trackers/github.md)), in the skills repo named by `repository` in `${CLAUDE_SKILL_DIR}/../../.claude-plugin/plugin.json`. That lookup is not pre-approved: expect a prompt.
