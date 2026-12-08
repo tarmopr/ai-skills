@@ -7,7 +7,7 @@ writes `scenarios.md` (section 1), makes `Started by:` ready as it runs
 `subagent_type: general-purpose`, `model` and `effort` from the `## Models`
 `UI scenarios` row (default `sonnet`, `high`), once the gates pass, or as soon
 as the round's first gate run starts when `## UI testing` has
-`Beside gates: yes` (after a fix, once its gates pass: below). Sections 2 and 3
+`Beside gates: yes` and the diff touches its `User-visible paths:` (after a fix, once its gates pass: below). Sections 2 and 3
 speak to whoever drives.
 
 - **A scenario whose role the user must sign in as** (any scenario at a hosted `URL:`; one on `Hosted URL:` after the merge, without `## Allowed` `Sign in on Hosted URL: test users`): this session drives it, since only it can ask the user. Before every dispatch, write `session` in its Result cell; the driver is not given it. Drive it after the driver's report and write its Result. Every row `session`: dispatch no driver. Before the merge, a scenario that cannot run at `URL:` is **pending after merge**, as `Hosted URL:` below says, and goes to no driver. Where this session cannot wait for the user (a queued run, a runner child, ship-plan's section 6b: "Never wait for it") and the user has not signed in, it goes under **Not tested**.
