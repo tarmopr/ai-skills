@@ -13,7 +13,7 @@ Entry: `### <the symptom, with the exact error text>`, then at most 3 lines:
 ## Gates and local environment
 
 ### The permission system refuses a compound Bash command that chains `git push origin <branch>`, a file write and several `gh api graphql` mutations ("Permission to use Bash with command … has been denied")
-- Fix: run each as its own command: `git push origin <branch>` alone, the reply body written with the Write tool, then one `gh api graphql -f query='mutation ReplyToThread…'` and one `resolveReviewThread` call per thread, each its own Bash call. Nothing ran from the refused command; the separate commands all succeeded.
+- Fix: run each as its own command: `git push origin <branch>` alone, the reply body written with the Write tool, then one `gh api graphql -f query='mutation ReplyToThread…'` and one `resolveReviewThread` call per thread, each its own Bash call. Nothing ran from the refused command; the separate commands all succeeded. A single command that is still refused: put its exact `allowed-tools` line in the batch at once (phase-close.md, section 8), never retry it another way.
 - Seen: 1×, last 2026-12-08
 
 ## CI
