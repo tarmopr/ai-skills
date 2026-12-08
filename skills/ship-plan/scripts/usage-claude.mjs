@@ -22,6 +22,7 @@ import { basename, join, resolve } from 'node:path';
 const START = /^\/?(?:ai-skills:)?(ship-issue|ship-plan|verify-and-fix|ship-queue|continue-handoff)$/;
 const PHASE = /\bPhase: (I[0-6]|2b|4R|6b|done|[0-8])(?![0-9A-Za-z])/gm;
 const ISSUE_KEY = /^[A-Z][A-Z0-9]+-\d+$/;
+const ISSUE_REF = [/^#(\d+)$/, /^[\w.-]+\/[\w.-]+#(\d+)$/, /^https?:\/\/[^/\s]+\/[\w.-]+\/[\w.-]+\/issues\/(\d+)\/?$/];
 
 /** A Claude Code project dir name: every character outside [A-Za-z0-9] becomes `-`. */
 export function projectSlug(path) {
@@ -151,13 +152,15 @@ function countedIntervals(entries, counted, startIdx, endIdx) {
 
 // A start's run identity: 'this' when its first argument names the run's key or plan, 'other' when it names
 // another issue or plan, else the previous one ('unknown' at the session's first start; 'none' before it).
+// An issue reference (`#<n>`, `<owner>/<name>#<n>`, `https://<host>/<owner>/<name>/issues/<n>`) names `<n>`.
 // References count under 'this' and 'unknown'.
 function startIdentity(run, skill, args, previous) {
   const w = withoutFlags(args)[0] ?? '';
-  const x = w.replace(/^#/, '').split('/').pop();
+  const ref = ISSUE_REF.map((re) => re.exec(w)?.[1]).find(Boolean);
+  const x = ref ?? w.replace(/^#/, '').split('/').pop();
   if (w && ((run.key && x === run.key) || (run.plan && (w === run.plan || basename(w) === basename(run.plan))))) return 'this';
   if ((skill === 'ship-issue' || skill === 'ship-queue') && (/^\d+$/.test(x) || ISSUE_KEY.test(x))) return 'other';
-  if (skill === 'ship-plan' && (w.endsWith('.md') || /^#\d+$/.test(w) || ISSUE_KEY.test(w))) return 'other';
+  if (skill === 'ship-plan' && (w.endsWith('.md') || ref || ISSUE_KEY.test(w))) return 'other';
   return previous === 'none' ? 'unknown' : previous;
 }
 

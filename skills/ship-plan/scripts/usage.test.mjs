@@ -843,3 +843,31 @@ test('start flags: --session, --runner, --small, --comments and --profile <level
     { from: ts('09:40'), to: ts('09:41') },
   ]);
 });
+
+test('qualified keys and issue URLs name the run for ship-issue and ship-plan', () => {
+  const fx = fixture();
+  const skill = (at, rid, name, args) => ({ type: 'assistant', timestamp: ts(at), requestId: rid, message: { role: 'assistant', model: 'claude-sonnet-5-5', usage: {}, content: [
+    { type: 'tool_use', id: `toolu_${rid}`, name: 'Skill', input: { skill: name, args } },
+  ] } });
+  fx.session('s', [
+    cmd('09:00', 'ship-issue', '41'),
+    asst('09:01', 'o1', { text: 'other run' }),
+    cmd('09:10', 'ship-issue', 'acme/repo#42'),
+    asst('09:11', 'r1', { tools: [write(fx, SI, 'Phase: I2 | Issue: #42')] }),
+    skill('09:20', 'o2', 'ai-skills:ship-plan', 'acme/repo#41'),
+    asst('09:21', 'o3', { text: 'other run' }),
+    cmd('09:30', 'ship-issue', 'https://git.example.com/acme/repo/issues/42'),
+    asst('09:31', 'r2', { tools: [read(fx, SI)] }),
+    skill('09:40', 'o4', 'ai-skills:ship-plan', 'https://git.example.com/acme/repo/issues/41/'),
+    asst('09:41', 'o5', { text: 'other run' }),
+    skill('09:50', 'r3', 'ai-skills:ship-plan', 'acme/repo#42 --session'),
+    asst('09:51', 'r4', { tools: [read(fx, SP)] }),
+  ]);
+  const [s] = readRun(fx).sessions;
+  assert.deepEqual(ids(s.requests), ['r1', 'r2', 'r3', 'r4']);
+  assert.deepEqual(s.intervals, [
+    { from: ts('09:10'), to: ts('09:20') },
+    { from: ts('09:30'), to: ts('09:40') },
+    { from: ts('09:50'), to: ts('09:51') },
+  ]);
+});
