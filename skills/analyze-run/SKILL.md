@@ -44,7 +44,7 @@ In this shape:
 - **By agent** (`agents`), with the row each maps to. For reviewers, the yield: real defects vs. test gaps vs. noise, from the verify-and-fix ledger.
 - **Context and cache:** what filled the main session's context (`sessions[].context`, the `skills` loads, large reads) and each cache rewrite (`waits`: minutes, `rewriteTokens`, and what the sampled entry shows ran before it).
 - **Profile:** the level, downshifts, blocking findings and their `repro:`, and the panel per round, from the ledgers. Set against the targets below and against each earlier report the user named. None named: say so.
-- **Cross-check:** the JSON's `sessions[].crossCheck`. State a gap, if any, and beside it every model in `totals.unpriced` and any `skippedLines`.
+- **Cross-check:** the JSON's `sessions[].crossCheck`. State a gap, if any.
 - **Rule breaks:** where the run did not follow a skill rule, with the ledger or transcript line.
 - **Findings,** each with its evidence.
 - **Ideas,** each with a rough size, the skill file it touches, a check that would show it worked, and the open issue that already covers it, if any. Look that up with the GitHub Issues tracker's *Find an issue* ([trackers/github.md](../ship-plan/trackers/github.md)), in the skills repo named by `repository` in `${CLAUDE_SKILL_DIR}/../../.claude-plugin/plugin.json`. That lookup is not pre-approved: expect a prompt.
