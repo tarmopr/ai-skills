@@ -701,3 +701,23 @@ test('run switch in one session: another run\'s stretch is not counted (42, then
   assert.deepEqual(s.marks, [{ at: ts('09:01'), named: ['I2'] }]);
   assert.deepEqual(s.skills, []);
 });
+
+test('phase marks only from ledger writes: a Bash read makes none; sed -i, a redirect, tee and MultiEdit do', () => {
+  const fx = fixture();
+  const bash = (command) => ({ name: 'Bash', input: { command, description: 'x' } });
+  fx.session('s', [
+    cmd('09:00', 'ship-issue', '42'),
+    asst('09:01', 'g1', { tools: [bash(`grep 'Phase: done' ${SP}`)] }),
+    asst('09:02', 'g2', { tools: [bash(`grep 'Phase: done' ${SP} > /dev/null`)] }),
+    asst('09:03', 'm1', { tools: [bash(`sed -i '' '1s/Phase: 2 /Phase: 4 /' ${SP}`)] }),
+    asst('09:04', 'm2', { tools: [bash(`printf 'Phase: 4R |\\n' >> ${fx.root}/${SP}`)] }),
+    asst('09:05', 'm3', { tools: [bash(`echo 'Phase: 5 |' | tee ${SP}`)] }),
+    asst('09:06', 'm4', { tools: [{ name: 'MultiEdit', input: { file_path: `${fx.root}/${SI}`, edits: [{ old_string: 'Phase: I5 |', new_string: 'Phase: I6 |' }] } }] }),
+  ]);
+  assert.deepEqual(readRun(fx).sessions[0].marks, [
+    { at: ts('09:03'), named: ['2', '4'] },
+    { at: ts('09:04'), named: ['4R'] },
+    { at: ts('09:05'), named: ['5'] },
+    { at: ts('09:06'), named: ['I5', 'I6'] },
+  ]);
+});

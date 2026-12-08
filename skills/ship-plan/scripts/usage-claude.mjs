@@ -106,8 +106,8 @@ function readSession(run, projectDir, file) {
   for (const { e } of window) {
     for (const block of toolUses(e)) {
       if (block.name === 'Skill' && typeof block.input?.skill === 'string') skills.push({ at: e.timestamp, skill: block.input.skill });
-      const text = topStrings(block.input);
-      if (!markDirs.some((re) => re.test(text))) continue;
+      const text = ledgerWrite(block, markDirs);
+      if (text === null) continue;
       const named = [...text.matchAll(PHASE)].map((m) => m[1]);
       if (named.length) marks.push({ at: requestAt.get(e.requestId) ?? e.timestamp, named });
     }
@@ -272,6 +272,25 @@ function readJsonl(file) {
     else skipped++;
   });
   return { entries, skipped };
+}
+
+// The text of a tool call that writes to a run ledger dir, or null: a Write, Edit or MultiEdit of a
+// file in it, or a Bash command that edits a file in it with `sed -i` or writes one with `>`, `>>` or `tee`.
+function ledgerWrite(block, dirs) {
+  const input = block.input && typeof block.input === 'object' ? block.input : {};
+  if (['Write', 'Edit', 'MultiEdit'].includes(block.name)) {
+    if (!dirs.some((re) => re.test(str(input.file_path)))) return null;
+    const edits = Array.isArray(input.edits) ? input.edits.map(topStrings) : [];
+    return [topStrings(input), ...edits].join('\n');
+  }
+  if (block.name !== 'Bash') return null;
+  const command = str(input.command);
+  const writes = dirs.some((re) => {
+    const dir = re.source;
+    return new RegExp(`\\bsed(?:\\s+-\\S+)*?\\s+(?:-[A-Za-z]*i|--in-place)[^\\n]*?${dir}`).test(command)
+      || new RegExp(`(?:>>?|\\btee(?:\\s+-\\S+)*)\\s*["']?[^\\s"'<>|;&]*${dir}`).test(command);
+  });
+  return writes ? command : null;
 }
 
 // A ledger dir as a path component: followed by `/`, the end, or a character outside [A-Za-z0-9._-].
