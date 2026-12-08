@@ -269,11 +269,14 @@ const PHRASES = {
   ],
   'ship-plan/profiles.md': ['--profile', 'Downshift lines:', 'repro:', '**Blocks the loop**',
     // Profile follow-ups (#52).
-    'recorded with source', 'measured once, at the start of the call',
+    'recorded with source `default`', 'measured once, at the start of the call',
     // A downshift never lowers what blocks (#67).
     'A downshift never lowers **Blocks the loop**', 'adds or changes behaviour',
     // Whole-run profiles (#61).
-    '**Design-doc fast path**', "keep `thorough`'s seats", "`ship-issue` resolves the level"],
+    '**Design-doc fast path**', "keeps `thorough`'s seats", "`ship-issue` resolves the level",
+    // Review depth by risk (#62).
+    '## Risk', '**has fan-out:**', 'built-in risk class', 'is not a flag', 'A `repro:` that edits the code',
+    '**A security Suggestion from the cap round**'],
   'ship-plan/templates-issue.md': ['Which tracker does this repo use?', 'No tracker (the PR is the record)', '"GitHub Issues"', 'gh issue list -R <Repo> --state all --limit 1', 'prefixed with `<host>/`'],
   'ship-queue/SKILL.md': ['show order', 'not in this queue', 'waits for <KEY>', 'base branch red',
     'Current: <KEY> started', 'Result: <KEY>', '/ship-queue <parent> <KEY>: <answers>',

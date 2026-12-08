@@ -28,11 +28,25 @@ Why an unknown `Profile:` value records source `default`: it falls to resolve st
 
 ## Downshift
 
-Why a small diff runs one level lower: a small change gains least from deep review, and the cascade costs the same per round whatever the diff's size. `## Risk paths` and a `Tier: complex` task never downshift: those are where depth pays.
+Why a small diff runs one level lower: a small change gains least from deep review, and the cascade costs the same per round whatever the diff's size. A risk diff (*Risk* below) and a `Tier: complex` task never downshift: those are where depth pays.
 
 Why it is measured again every round: a diff that grows past the threshold goes back up, so a fix cannot keep a run cheap after it stopped being small.
 
 Why implement-stage downshift is per task for **Task review**: each task's own diff says how much review it needs; the whole branch diff decides the Simplify pass, which runs once over the branch.
+
+## Risk
+
+Why a risk diff, not only `## Risk paths`: line count alone let risky changes through. In #58 a 47-line task changed three hooks with 23 callers, downshifted to `fast` and skipped its task review. In #60 Copilot found 10 Important findings after a clean local `balanced` verify, none in a `## Risk paths` file (the repo sets none): git refs and `-R` values built from URL text, other-repo text reaching the shell through `echo`, and subagents told to read repo override files without being told an override may never widen what a run may do. Fan-out and the built-in classes name those shapes, so a repo with no `## Risk paths` still gets depth where it pays. They count exactly like `## Risk paths` (#58 decision 2: "the line no level cuts").
+
+Why fan-out is 5 or more other files: #58's three hooks had 23 callers, about 8 each; 5 catches that with margin while a helper used in two places stays cheap. Test files and docs are not counted, and a same-name symbol that is not this one is not a caller. The number is a starting point a follow-up commit may change.
+
+Why the floor is `balanced`, not `thorough`: #58's table at `fast` asks for "Important ones on `## Risk paths`", and `balanced` already blocks a reproducible Important, gives a risk diff the full panel every round and, with this rule, `thorough`'s seats. Running every lever at `thorough` would add the round-5 cap and in-scope Suggestion fixes to every risk diff, and #58 lets minor findings save even on risk paths. A `## Profile` row or a `--profile fast` pin does not lower a risk diff: the pin means "no downshift", not "less review than risk needs", and the `Ruling:` and report say why the level rose.
+
+Why the session checks fan-out and the classes only on a diff of at most 200 lines: a rule the session can apply only by reading a large diff into its own context costs every later step that re-reads it. A diff over 200 lines already gets the full round 1 panel. The security review reads the whole scope anyway, so it reports the built-in classes on a larger diff (`Risk:` lines), and a class it reports tops up the same round with the missing agents: at `fast` the cap is 1, so "from the next round" would never review it. Fan-out on a diff over 200 lines is not checked; such a diff gets delta-only later rounds, a cost accepted for now.
+
+Why a cap-round security Suggestion gets a second look: in the #60 run the local review found T3, a security Suggestion, in round 3; that was the cap round, so it went to Follow-ups. It came back from Copilot as G1, Important with a `repro:` (other-repo text reaching the shell through `echo`). A second security review on T3 would have found it first. One security review with the code, once per run and uncounted, decides with a `repro:`: a normal-path `repro:` makes it Important and it blocks as any Important does; none, and it stays a follow-up. Once per run, so it cannot cascade.
+
+Why a `repro:` that edits the code is not a normal path: in #58, 4 of 8 Important findings had a code mutation as their `repro:` (delete a guard and the suite still passes). That shows a missing test, not a defect a user reaches; letting it block turns test-gap reports into fix rounds. The Plan stage asks for one test per guard instead, so the gap is closed where it is cheap.
 
 ## A downshift never lowers what blocks
 
