@@ -847,6 +847,23 @@ test('each ledger write is read by its own producer: a heredoc body is no comman
   ]);
 });
 
+test('a brace group whose first command starts on the next line is read by that command', () => {
+  const fx = fixture();
+  fx.session('s', [
+    cmd('09:00', 'ship-issue', '42'),
+    asst('09:01', 'b1', { tools: [bashTool(`{\necho "Phase: 1 | Plan: x"\necho "Branch: b"\n} > ${SP}`)] }),
+    asst('09:02', 'b2', { tools: [bashTool(`{\necho 'Ruling'\necho 'Phase: 6'\n} > ${SP}`)] }),
+    asst('09:03', 'b3', { tools: [bashTool(`{ echo 'Ruling: x'; echo 'Phase: 6 |'; } > ${SP}`)] }),
+    asst('09:04', 'b4', { tools: [bashTool(`{ echo "Phase: 2 | Plan: x"; } > ${SP}`)] }),
+    asst('09:05', 'b5', { tools: [bashTool(`{\n  echo "Phase: 4 | Plan: x"\n} > ${SP}`)] }),
+  ]);
+  assert.deepEqual(readRun(fx).sessions[0].marks, [
+    { at: ts('09:01'), named: ['1'] },
+    { at: ts('09:04'), named: ['2'] },
+    { at: ts('09:05'), named: ['4'] },
+  ]);
+});
+
 test('a quoted later phase does not move the timeline', () => {
   const fx = fixture();
   fx.session('s', [

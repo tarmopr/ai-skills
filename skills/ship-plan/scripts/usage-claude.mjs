@@ -375,7 +375,8 @@ function producerMark(text, end, piped) {
     let depth = 0;
     for (start = head.length - 1; start >= 0 && (depth += { '}': 1, '{': -1 }[head[start]] ?? 0) > 0; start--);
     if (start < 0) return [];
-    end = masked.slice(++start).search(/[;&|\n]|$/) + start;
+    start += 1 + masked.slice(start + 1).search(/\S|$/);
+    end = masked.slice(start).search(/[;&|\n]|$/) + start;
   }
   const m = ECHOED.exec(text.slice(start, end));
   return m ? [m[1]] : [];
