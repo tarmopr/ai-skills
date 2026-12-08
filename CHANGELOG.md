@@ -6,7 +6,7 @@ The format, the tags and how to roll a change back are in
 
 ## 0.31.1 - 2026-12-08
 
-- The ship-run usage reader counts only a ledger's first-line `Phase:` as a phase mark, so a Ruling that quotes a phase no longer moves the run forward and its cost lands in the right phase ([#79](https://github.com/tarmopr/ai-skills/issues/79))
+- The ship-run usage reader counts only a ledger's first-line `Phase:` as a phase mark, so a Ruling that quotes a phase no longer moves the run forward and its cost lands in the right phase ([#83](https://github.com/tarmopr/ai-skills/pull/83), issue [#79](https://github.com/tarmopr/ai-skills/issues/79))
 
 ## 0.31.0 - 2026-12-08
 
