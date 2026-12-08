@@ -268,10 +268,9 @@ test('phase marks: values named in writes to the ship-issue or ship-plan ledger 
     asst('09:04', 'm4', { tools: [write(fx, SP, 'Phase: 10 | Plan: x')] }),
   ]);
   const [s] = readRun(fx).sessions;
-  assert.ok(s.marks[0].named.includes('1') && s.marks[0].named.includes('2'));
   assert.deepEqual(s.marks, [
-    { at: '2026-12-01T09:01:00Z', named: ['1', '2'] },
-    { at: '2026-12-01T09:03:00Z', named: ['5'] },
+    { at: ts('09:01'), named: ['2'] },
+    { at: ts('09:03'), named: ['5'] },
   ]);
 });
 
@@ -715,11 +714,61 @@ test('phase marks only from ledger writes: a Bash read makes none; sed -i, a red
     asst('09:06', 'm4', { tools: [{ name: 'MultiEdit', input: { file_path: `${fx.root}/${SI}`, edits: [{ old_string: 'Phase: I5 |', new_string: 'Phase: I6 |' }] } }] }),
   ]);
   assert.deepEqual(readRun(fx).sessions[0].marks, [
-    { at: ts('09:03'), named: ['2', '4'] },
-    { at: ts('09:04'), named: ['4R'] },
+    { at: ts('09:03'), named: ['4'] },
     { at: ts('09:05'), named: ['5'] },
-    { at: ts('09:06'), named: ['I5', 'I6'] },
+    { at: ts('09:06'), named: ['I6'] },
   ]);
+});
+
+// The appended Ruling that quotes two phases (the #63 run), and the other quotes of a phase.
+const QUOTE_BASH = (sp) => `cat >> ${sp} <<'EOF'\nRuling: stops (after I5 Phase: I6 /ship-issue; after section 5 Phase: 6 /ship-plan) until the user resumes\nEOF`;
+const bashTool = (command) => ({ name: 'Bash', input: { command, description: 'x' } });
+
+test('a quote of a phase is no mark', () => {
+  const fx = fixture();
+  fx.session('s', [
+    cmd('09:00', 'ship-issue', '42'),
+    asst('09:01', 'q1', { tools: [bashTool(QUOTE_BASH(SP))] }),
+    asst('09:02', 'q2', { tools: [bashTool(`cat >> ${SP} <<'EOF'\nPhase: 4\nEOF`)] }),
+    asst('09:03', 'q3', { tools: [edit(fx, SP, 'Ruling: a', 'Ruling: a, Phase: 6')] }),
+    asst('09:04', 'q4', { tools: [write(fx, SP, 'Ruling: x\nPhase: 6 |')] }),
+    asst('09:05', 'q5', { tools: [bashTool(`sed -i '' 's/Phase: 2/Phase: 6/' ${SP}`)] }),
+  ]);
+  assert.deepEqual(readRun(fx).sessions[0].marks, []);
+});
+
+test('first-line writes in the forms real runs use', () => {
+  const fx = fixture();
+  fx.session('s', [
+    cmd('09:00', 'ship-issue', '42'),
+    asst('09:01', 'f1', { tools: [bashTool(`sed -i '' '1s/Phase: I2/Phase: I4/' ${SI}`)] }),
+    asst('09:02', 'f2', { tools: [bashTool(`sed -i '' 's/^Phase: 1 /Phase: 2 /' ${SP}`)] }),
+    asst('09:03', 'f3', { tools: [bashTool(`sed -i '' '1s/| merge: |/| merge: abc |/; 1s/Phase: 5 /Phase: 6 /' ${SP}`)] }),
+    asst('09:04', 'f4', { tools: [bashTool(`sed -i '' "1s#^Phase: I5\\(.*\\)| x#Phase: I6\\1| x#" ${SI}`)] }),
+    asst('09:05', 'f5', { tools: [bashTool(`cat > ${SI} <<EOF\nPhase: I2 | Issue: #42\nEOF`)] }),
+    asst('09:06', 'f6', { tools: [edit(fx, SP, 'Phase: 3 |', 'Phase: 4 |')] }),
+  ]);
+  assert.deepEqual(readRun(fx).sessions[0].marks, [
+    { at: ts('09:01'), named: ['I4'] },
+    { at: ts('09:02'), named: ['2'] },
+    { at: ts('09:03'), named: ['6'] },
+    { at: ts('09:04'), named: ['I6'] },
+    { at: ts('09:05'), named: ['I2'] },
+    { at: ts('09:06'), named: ['4'] },
+  ]);
+});
+
+test('a quoted later phase does not move the timeline', () => {
+  const fx = fixture();
+  fx.session('s', [
+    cmd('09:00', 'ship-issue', '42'),
+    asst('09:01', 'r1', { tools: [write(fx, SP, 'Phase: 1 | Plan: x')] }),
+    asst('09:10', 'r2', { tools: [bashTool(QUOTE_BASH(SP))] }),
+    asst('09:20', 'r3', { tools: [edit(fx, SP, 'Phase: 1 |', 'Phase: 2 |')] }),
+    asst('09:30', 'r4', { tools: [edit(fx, SP, 'Phase: 3 |', 'Phase: 4 |')] }),
+    asst('09:40', 'r5', { text: 'end' }),
+  ]);
+  assert.deepEqual(report(fx).phases.map((p) => p.name), ['start', '1', '2', '4']);
 });
 
 test('agent wallMin: from its dispatch to its last request', () => {
@@ -773,7 +822,7 @@ test('phase marks from ledger writes through a shell variable; a variable that i
   ]);
   assert.deepEqual(readRun(fx).sessions[0].marks, [
     { at: ts('09:01'), named: ['1'] },
-    { at: ts('09:02'), named: ['2', '2'] },
+    { at: ts('09:02'), named: ['2'] },
   ]);
 });
 

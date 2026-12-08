@@ -20,7 +20,8 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { basename, join, resolve } from 'node:path';
 
 const START = /^\/?(?:ai-skills:)?(ship-issue|ship-plan|verify-and-fix|ship-queue|continue-handoff)$/;
-const PHASE = /\bPhase: (I[0-6]|2b|4R|6b|done|[0-8])(?![0-9A-Za-z])/gm;
+const MARK = '(I[0-6]|2b|4R|6b|done|[0-8])(?![0-9A-Za-z])';
+const AT_START = new RegExp(`^Phase: ${MARK}`);
 const ISSUE_KEY = /^[A-Z][A-Z0-9]+-\d+$/;
 const ISSUE_REF = [/^#(\d+)$/, /^[\w.-]+\/[\w.-]+#(\d+)$/, /^https?:\/\/[^/\s]+\/[\w.-]+\/[\w.-]+\/issues\/(\d+)\/?$/];
 
@@ -109,9 +110,7 @@ function readSession(run, projectDir, file) {
   for (const { e } of window) {
     for (const block of toolUses(e)) {
       if (block.name === 'Skill' && typeof block.input?.skill === 'string') skills.push({ at: e.timestamp, skill: block.input.skill });
-      const text = ledgerWrite(block, markDirs);
-      if (text === null) continue;
-      const named = [...text.matchAll(PHASE)].map((m) => m[1]);
+      const named = phaseMarks(block, markDirs);
       if (named.length) marks.push({ at: requestAt.get(e.requestId) ?? e.timestamp, named });
     }
   }
@@ -321,25 +320,45 @@ function readJsonl(file) {
   return { entries, skipped };
 }
 
-// The text of a tool call that writes to a run ledger dir, or null: a Write, Edit or MultiEdit of a
-// file in it, or a Bash command that edits a file in it with `sed -i` or writes one with `>`, `>>` or
-// `tee`, also through a shell variable the command sets (`L=<dir>/ledger.md && sed -i … $L`).
-function ledgerWrite(block, dirs) {
+// A phase mark is the `Phase:` field of the ledger's first line: a write of it (a Write's first line,
+// an Edit that rewrites a line starting `Phase: `, a first-line `sed -i` substitution, a truncating
+// write of `<dir>/ledger.md`). A `Phase: X` quoted anywhere else (a Ruling, an event line, an appended
+// line) is not a mark (#79: a quoted `Phase: 6` moved a run forward). Returns the phases the block
+// marks, in order; [] for none.
+function phaseMarks(block, dirs) {
   const input = block.input && typeof block.input === 'object' ? block.input : {};
-  if (['Write', 'Edit', 'MultiEdit'].includes(block.name)) {
-    if (!dirs.some((re) => re.test(str(input.file_path)))) return null;
-    const edits = Array.isArray(input.edits) ? input.edits.map(topStrings) : [];
-    return [topStrings(input), ...edits].join('\n');
+  if (block.name === 'Write') {
+    if (!dirs.some((re) => re.test(str(input.file_path)))) return [];
+    const m = AT_START.exec(str(input.content));
+    return m ? [m[1]] : [];
   }
-  if (block.name !== 'Bash') return null;
+  if (block.name === 'Edit' || block.name === 'MultiEdit') {
+    if (!dirs.some((re) => re.test(str(input.file_path)))) return [];
+    const edits = block.name === 'Edit' ? [input] : Array.isArray(input.edits) ? input.edits : [];
+    return edits.flatMap((ed) => {
+      if (!ed || typeof ed !== 'object' || !str(ed.old_string).startsWith('Phase: ')) return [];
+      const m = AT_START.exec(str(ed.new_string));
+      return m ? [m[1]] : [];
+    });
+  }
+  if (block.name !== 'Bash') return [];
   const command = str(input.command);
   const expanded = expandVars(command);
-  const writes = dirs.some((re) => {
-    const dir = re.source;
-    return new RegExp(`\\bsed(?:\\s+-\\S+)*?\\s+(?:-[A-Za-z]*i|--in-place)[^\\n]*?${dir}`).test(expanded)
-      || new RegExp(`(?:>>?|\\btee(?:\\s+-\\S+)*)\\s*["']?[^\\s"'<>|;&]*${dir}`).test(expanded);
-  });
-  return writes ? command : null;
+  const named = [];
+  const inDir = (build) => dirs.some((re) => new RegExp(build(re.source)).test(expanded));
+  if (inDir((dir) => `\\bsed(?:\\s+-\\S+)*?\\s+(?:-[A-Za-z]*i|--in-place)[^\\n]*?${dir}`)) {
+    // `1s/…Phase: a…/Phase: b…/` or `s/^Phase: …/Phase: b…/`, any one-character delimiter.
+    for (const m of command.matchAll(new RegExp(`(?:^|[\\s;'"])(1)?s(.)(\\^)?Phase: [^\\n]*?\\2Phase: ${MARK}`, 'g'))) {
+      if (m[1] || m[3]) named.push(m[4]);
+    }
+  }
+  // The ledger's creation: a truncating write (`>` not `>>`, `2>`, `&>`, `>&`; `tee` without -a).
+  const creates = inDir((dir) => `(?<![>&\\d])>(?!>)\\s*["']?[^\\s"'<>|;&]*${dir}/ledger\\.md|\\btee(?:\\s+-(?!-?a)\\S+)*\\s+["']?[^\\s"'<>|;&]*${dir}/ledger\\.md`);
+  if (creates) {
+    const m = new RegExp(`(?:^|\\n)[ \\t]*Phase: ${MARK}|\\b(?:echo|printf)\\s+(?:-\\S+\\s+)*["']Phase: ${MARK}`).exec(command);
+    if (m) named.push(m[1] ?? m[2]);
+  }
+  return named;
 }
 
 // A command with each `$NAME` or `${NAME}` it sets (`NAME=value`, in order) replaced by its value.
