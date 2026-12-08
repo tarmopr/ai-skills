@@ -332,7 +332,7 @@ start runs on Opus at high effort.
 | `Spec stage` | `ship-issue` I2: research, design, spec of an issue sized `standard` | `opus`, `high` |
 | `Spec stage (design doc)` | `ship-issue` I2: research, spec and plan of an issue sized `standard (design doc)`, in one dispatch | by profile ([profiles.md](profiles.md) **Model defaults**); `thorough`: `opus`, `high` |
 | `Spec check` | `ship-issue` I2: the Spec stage's builder-check subagent | `sonnet`, `high` |
-| `Plan stage` | `ship-issue` I4: the plan, from the spec alone, for an issue sized `standard` | by profile (**Model defaults**; `thorough`'s after a Spec stage that reported `## Risk paths`); `thorough`: `opus`, `high` |
+| `Plan stage` | `ship-issue` I4: the plan, from the spec alone, for an issue sized `standard` | by profile (**Model defaults**; `thorough`'s unless the Spec stage's `Risk paths:` is exactly `none`); `thorough`: `opus`, `high` |
 | `Implementer (mechanical)` | `ship-plan` section 2: a task tagged `Tier: mechanical` | `haiku`, `high` |
 | `Implementer` | `ship-plan` section 2: a task tagged `Tier: standard`, or untagged | `sonnet`, `high` |
 | `Implementer (complex)` | `ship-plan` section 2: a task tagged `Tier: complex` | `opus`, `high` |
