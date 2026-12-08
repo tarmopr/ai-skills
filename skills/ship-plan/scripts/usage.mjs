@@ -125,7 +125,7 @@ export function aggregate(run, read) {
       const byModel = modelTotals(a.requests);
       agentRows.push({
         session: s.id, file: a.file, agentType: a.agentType, description: a.description, model: a.model, effort: a.effort,
-        phase: name, dispatchedAt: a.dispatchedAt, steps: a.requests.length, wallMin: spanMin(a.requests),
+        phase: name, dispatchedAt: a.dispatchedAt, steps: a.requests.length, wallMin: a.requests.length ? minutes(a.dispatchedAt, a.requests.at(-1).at) : 0,
         byModel, usd: usdOf(byModel),
       });
     }
@@ -256,8 +256,6 @@ function unionMin(intervals) {
   }
   return total / 60000;
 }
-
-const spanMin = (requests) => (requests.length ? minutes(requests[0].at, requests.at(-1).at) : 0);
 
 // --- Output ---
 

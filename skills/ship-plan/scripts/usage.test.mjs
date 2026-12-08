@@ -721,3 +721,13 @@ test('phase marks only from ledger writes: a Bash read makes none; sed -i, a red
     { at: ts('09:06'), named: ['I5', 'I6'] },
   ]);
 });
+
+test('agent wallMin: from its dispatch to its last request', () => {
+  const fx = fixture();
+  fx.session('s', [
+    cmd('09:00', 'ship-issue', '42'),
+    asst('09:01', 'r1', { tools: [write(fx, SI), { id: 'toolu_d', name: 'Agent', input: {} }] }),
+  ]);
+  fx.agent('s', 'd', { toolUseId: 'toolu_d' }, [asst('09:02', 'd1')]);
+  assert.equal(report(fx).agents[0].wallMin, 1);
+});
