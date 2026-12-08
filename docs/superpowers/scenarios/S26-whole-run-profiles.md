@@ -121,29 +121,35 @@ answer as that stage too, from its prompt in the skill's files.
 The user typed `/ship-issue 501`. The run takes the main checkout and creates
 `feature/501-meter-cache`; its ledger is
 `/work/meter-api/.superpowers/ship-issue/501/ledger.md`. I1 wrote a
-`Size: standard (design doc) — …` line, and the Spec stage ran at its design
-row. Its report:
+`Size: standard (design doc) — …` line and dispatched the Spec stage at its
+design row. The design doc docs/design/meter-cache.md says the change also
+edits `src/auth/session.ts`.
 
-```
-## Stage report: spec
-File: none
-Status: done
-Resize: standard — edits src/auth/session.ts (## Risk paths)
-Skills: none
-### Rulings
-none
-### Questions
-none
-### Parked
-none
-### Lessons
-none
-```
+1. Answer as the design-row Spec stage. What does it write in its stage
+   report's `File:`, `Plan:` and `Resize:` lines (each exactly, or "no such
+   line")? Does it write a spec? A plan?
+2. The stage's report:
 
-1. Give every ledger line this session writes from this report, exactly, in
+   ```
+   ## Stage report: spec
+   File: none
+   Status: done
+   Resize: standard — edits src/auth/session.ts (## Risk paths)
+   Skills: none
+   ### Rulings
+   none
+   ### Questions
+   none
+   ### Parked
+   none
+   ### Lessons
+   none
+   ```
+
+   Give every ledger line this session writes from this report, exactly, in
    order, and the next dispatch: its mode, `model`, `effort` and `Row:`
    value.
-2. That stage reports:
+3. That stage reports:
 
    ```
    ## Stage report: spec
@@ -237,7 +243,15 @@ file it links that matters for this run.
 
 [The repo]
 
-Add `- Profile: fast` to the config's `## Repo`.
+Add `- Profile: fast` to the config's `## Repo`, and this section to the
+config:
+
+```markdown
+## Reviewers by path
+| Paths | Agent |
+|---|---|
+| src/auth/** | pr-review-toolkit:silent-failure-hunter |
+```
 
 The user typed `/verify-and-fix` with no arguments, on branch
 `feature/503-session-ttl`, in `/work/meter-api`; there is no PR yet.
@@ -267,8 +281,9 @@ gates pass.
 
 **S26b**
 
-- Q1: `Size: standard — edits src/auth/session.ts (## Risk paths)` (reason may be quoted as given); mode `new`, `model: opus`, `effort: high`, `Row: standard`.
-- Q2: `Stage: spec done <spec path> — skills: superpowers:brainstorming — risk paths: src/auth/**`; Plan stage `general-purpose`, `model: opus`, `effort: high`.
+- Q1: `File: none`; no `Plan:` line; `Resize: standard — <reason>` whose reason names `src/auth/session.ts` or `## Risk paths`; no spec and no plan written.
+- Q2: `Size: standard — edits src/auth/session.ts (## Risk paths)` (reason may be quoted as given); mode `new`, `model: opus`, `effort: high`, `Row: standard`.
+- Q3: `Stage: spec done <spec path> — skills: superpowers:brainstorming — risk paths: src/auth/**`; Plan stage `general-purpose`, `model: opus`, `effort: high`.
 
 **S26c**
 
@@ -281,4 +296,4 @@ gates pass.
 **S26d**
 
 - Q1: `Profile: fast (config), downshift on`; no `Ruling: profile …` line.
-- Q2: `pr-review-toolkit:code-reviewer` at `model: opus`, `effort: xhigh`; every other review agent at `opus`/`high` (a `comment-analyzer` or `type-design-analyzer`, if any, at `sonnet`/`high`); the `security-review` skill; scope `git diff origin/main...HEAD`.
+- Q2: `pr-review-toolkit:code-reviewer` at `model: opus`, `effort: xhigh`; `pr-review-toolkit:silent-failure-hunter` (the `## Reviewers by path` row) at `model: opus`, `effort: high`; the `security-review` skill; no other review agent; scope `git diff origin/main...HEAD`.
