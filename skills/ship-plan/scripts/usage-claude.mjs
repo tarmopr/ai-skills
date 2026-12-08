@@ -327,18 +327,14 @@ function readJsonl(file) {
 // marks, in order; [] for none.
 function phaseMarks(block, dirs) {
   const input = block.input && typeof block.input === 'object' ? block.input : {};
-  if (block.name === 'Write') {
+  if (block.name === 'Write' || block.name === 'Edit' || block.name === 'MultiEdit') {
     if (!dirs.some((re) => re.test(str(input.file_path)))) return [];
-    const m = AT_START.exec(str(input.content));
-    return m ? [m[1]] : [];
-  }
-  if (block.name === 'Edit' || block.name === 'MultiEdit') {
-    if (!dirs.some((re) => re.test(str(input.file_path)))) return [];
-    const edits = block.name === 'Edit' ? [input] : Array.isArray(input.edits) ? input.edits : [];
+    if (block.name === 'Write') return startMark(input.content);
+    let edits = [input];
+    if (block.name === 'MultiEdit') edits = Array.isArray(input.edits) ? input.edits : [];
     return edits.flatMap((ed) => {
-      if (!ed || typeof ed !== 'object' || !str(ed.old_string).startsWith('Phase: ')) return [];
-      const m = AT_START.exec(str(ed.new_string));
-      return m ? [m[1]] : [];
+      const rewritesPhaseLine = ed && typeof ed === 'object' && str(ed.old_string).startsWith('Phase: ');
+      return rewritesPhaseLine ? startMark(ed.new_string) : [];
     });
   }
   if (block.name !== 'Bash') return [];
@@ -359,6 +355,12 @@ function phaseMarks(block, dirs) {
     if (m) named.push(m[1] ?? m[2]);
   }
   return named;
+}
+
+// The phase a text opens with (`Phase: 3`), as a list of zero or one.
+function startMark(text) {
+  const m = AT_START.exec(str(text));
+  return m ? [m[1]] : [];
 }
 
 // A command with each `$NAME` or `${NAME}` it sets (`NAME=value`, in order) replaced by its value.
