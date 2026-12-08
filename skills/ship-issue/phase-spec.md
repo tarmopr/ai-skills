@@ -20,10 +20,10 @@ With a key, take the first matching row. The issue's status comes from the track
 | Found | Go to |
 |---|---|
 | Issue in status category Done (done, canceled, duplicate) | Stop and report. Ship nothing. |
-| **A live run:** a ship-plan or ship-issue ledger for it, in any checkout (`git worktree list` shows them), changed in the last 30 minutes (`stat -f %Sm <ledger>` on macOS, `stat -c %y <ledger>` on Linux), or in the last 2 hours with a last line saying it is waiting (a sleep, a CI watch). **Not live:** a ship-issue ledger whose last line is `Waiting: batch …` and this run brings the answers | Stop and report: another session holds it. Older than that: resume, and write a `Lesson:`. |
+| **A live run:** a ship-plan or ship-issue ledger for it, in any checkout (`git worktree list` shows them), changed in the last 30 minutes (`stat -f %Sm <ledger>` on macOS, `stat -c %y <ledger>` on Linux), or in the last 2 hours with a last line saying it is waiting (a sleep, a CI watch). **Not live:** a ship-issue ledger whose last line is `Waiting: batch …` and this run brings the answers; a ship-issue or ship-plan ledger whose last line is `Waiting: handoff …` (its session stopped after a handoff) | Stop and report: another session holds it. Older than that: resume, and write a `Lesson:`. |
 | The issue's branch is checked out where this session cannot work: a worktree-isolated session, with the branch in the main checkout | Stop and report: "resume with `/ship-issue <KEY-n>` from a session in `<that checkout>`". |
 | A ship-plan ledger for the issue's branch, or an open PR for the issue (the host's *Find open PRs*: by search for `<KEY-n>`; with no issue, the branch's own PR) | Invoke ship-plan **with no argument** but `--session` (and I6's `--profile <level>`), or with the user's answers and those flags if this run was started with some. It resumes from its own ledger. |
-| A committed plan for the issue, and the issue description already holds its `## Plan` | I6 |
+| A committed plan for the issue, and either the issue description already holds its `## Plan`, the run has no issue (`Tracker: none`) or this skill's ledger's first line says `Phase: I6` | I6 |
 | A committed plan, the issue not yet updated | I5 → I6 |
 | This skill's ledger: its last `Stage:` line is `Stage: plan done <path> — combined with spec (small)`, that plan not yet committed (a `small` run cut off before I4) | I3 if the spec holds a `[pending Q<n>` marker or a batch waits, else I4 |
 | This skill's ledger: its last `Stage:` line is `dispatched`, with no `done` after it (the session died during a stage) | Dispatch that stage again, same mode; it overwrites the file |
@@ -32,7 +32,7 @@ With a key, take the first matching row. The issue's status comes from the track
 | Anything less | I1 |
 
 A spec or plan "for the issue" is a file under `docs/superpowers/specs/` or
-`docs/superpowers/plans/` whose name contains the key in either case (with no issue, the slug). Do not redo approved work. An existing spec or plan counts as approved.
+`docs/superpowers/plans/` whose name contains the key in either case (with no issue, the slug). Do not redo approved work. An existing spec or plan counts as approved. A plan that `git check-ignore -q <plan path>` says is ignored counts as committed once its `From ship-issue` block holds `Ruling:` lines (I4 step 3 fills it and leaves the plan uncommitted); before that it counts as not committed, so the `small` and `dispatched` rows match first.
 
 ## I1. The issue
 
@@ -73,18 +73,17 @@ Then choose the checkout (section W) before writing anything.
 Collect every question the rest of the run could need, then ask them together.
 
 1. **Design decisions:** the Spec stage's `Q<n>` lines, as it wrote them. It already applied ship-plan's confidence test (section 3); don't re-rule them here.
-2. **What ship-plan's pre-flight would ask** (ship-plan section 0, steps 1, 6 and 8, and its authorization section): a draft config; the exact allow lines (`Bash(<command>)`) for every gate and Prerequisites command, in a permission mode that prompts; hosted sign-ins for `## UI testing` (a `Hosted URL:` one only if `## Allowed` lacks `Sign in on Hosted URL: test users`); a merge that `## CI` `Merge deploys to:` names and `## Allowed` doesn't cover (ship-plan section 5, step 3); a drafted tracker section (`## Jira`, `## Linear` or `## GitHub Issues`); **the Slack channel, if neither the config nor `.claude/ship-plan.local.md` has `## Slack`**: **When `## Slack` is missing from the config and from `.claude/ship-plan.local.md`, read [notifiers/slack.md](../ship-plan/notifiers/slack.md) and choose the channel.** Ask it as the notifier's *Choose the channel* says; the answer is written to the committed config only: commit `## Slack` to the config on the branch with the next commit this run makes; and anything on the "does not authorize" list. Ask them now, so ship-plan's pre-flight has nothing left.
+2. **What ship-plan's pre-flight would ask** (ship-plan section 0, steps 1, 6 and 8, and its authorization section): a draft config; the exact allow lines (`Bash(<command>)`) for every gate and Prerequisites command, in a permission mode that prompts; hosted sign-ins for `## UI testing` (a `Hosted URL:` one only if `## Allowed` lacks `Sign in on Hosted URL: test users`); a merge that `## CI` `Merge deploys to:` names and `## Allowed` doesn't cover (ship-plan section 5, step 3); a drafted tracker section (`## Jira`, `## Linear` or `## GitHub Issues`); **the Slack channel, if neither the config nor `.claude/ship-plan.local.md` has `## Slack`**: **When `## Slack` is missing from the config and from `.claude/ship-plan.local.md`, read [notifiers/slack.md](../ship-plan/notifiers/slack.md) and choose the channel.** Find its options as the notifier's *Choose the channel* says, but ask it as one item of this numbered batch, never in its own `AskUserQuestion`. Keep its options only in `<ledger dir>/slack-options.md` (local, never posted or copied), one line per letter, `<letter>: #<name> (<id>)`, the recommended first. The message to the user may show the names; the item's `Asked:` line names only the letters and that file (`Asked: Slack channel for review requests (options A–<last> in slack-options.md, recommended first) — pending`), and the posted batch comment carries this item without its options, as "Slack channel for review requests: options in the run's local `slack-options.md`". Record the answer as that section says (its `Asked:` and `Ruling: user <date>` lines), taking the chosen letter's channel and id from `slack-options.md` (an "Other" name is resolved with the same search, as that section says), written to the committed config only: commit `## Slack` to the config on the branch with the next commit this run makes; and anything on the "does not authorize" list. Ask them now, so ship-plan's pre-flight has nothing left.
 3. **Environment decisions** (section W) that could not be settled.
 4. **Standing answers** remove questions. Apply them first; one the current repo or config contradicts is `— failed` and removes none.
 
-Ask with `AskUserQuestion`: at most 4 questions, the recommended option first,
-marked "(Recommended)". If there are more than 4, or they need free text, send
-one numbered message. End it with: **"Answer with `/ship-issue <KEY-n>
+Send one numbered message: each question with its options, the recommended
+first, marked "(Recommended)". End it with: **"Answer with `/ship-issue <KEY-n>
 <your answers>`. I'm carrying on with everything that doesn't depend on it."**
 With `## Runner` `Mode: runner` (a session-mode run there, SKILL.md's "Runner
 or session"), the form is `/ship-issue <KEY-n> <your answers> --session`.
 Carry on meanwhile with everything the
-answers don't block. **Empty batch: ask nothing.** Each answer becomes a
+answers don't block. **Empty batch: ask nothing.** **With a batch to send, read [long-waits.md](../ship-plan/long-waits.md) and do its *Before a wait for a person*.** Each answer becomes a
 `Ruling: user <date>` line. Answers to `Q<n>` lines go into the spec through
 the Spec stage in mode `revise` (same `## Models` row), never by editing the
 spec here; commit its result.
@@ -99,6 +98,6 @@ its report in as I2 step 6 says.
 
 **A question found after the batch** is itself a lesson. Rule on it if the
 confidence test passes. Otherwise, if it blocks the spec or plan, ask it
-alone, with the same answer line. If it doesn't block, carry it into ship-plan
+alone, with the same answer line, as [long-waits.md](../ship-plan/long-waits.md) says. If it doesn't block, carry it into ship-plan
 as `[needs a decision]` in the plan. Either way, write a `Lesson:` naming the
 research step that would have caught it.

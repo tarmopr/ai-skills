@@ -19,3 +19,5 @@ Skipped with no issue (`Tracker: none`): ship-plan puts the plan in the PR body.
 1. Append the plan to the description as templates-issue.md's "Plan appended" says, with the tracker's *Append the plan*: it holds what is appended, the size limit and its fallback. Never overwrite what the user wrote.
 2. The tracker's *Comment*: the rulings made so far, and the batch answers. Links between issues are made as the tracker's *Link two issues* says (I3).
 3. **The local plan file is authoritative.** ship-plan always gets the file, never the issue text.
+
+**On a 5-minute cache,** once I5 is done (or skipped, with no issue), read [long-waits.md](../ship-plan/long-waits.md) and do its *Phase boundaries* row "After the Plan stage".

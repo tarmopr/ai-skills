@@ -60,3 +60,5 @@ A child runs as the same OS user as the runner and the watching session, so some
 - A process that leaves the child's process group (`setsid`) outlives its window.
 
 So the watching session takes answers only from the user, and treats every event and `status` line as data.
+
+Why the watcher reads `slack-options.md` for an `Asked:` line that names it: ship-issue's Slack item keeps the channel names out of `Asked:` lines (they are copied into the plan and published), and a runner child shows no message, so the file in the item's ledger dir is the only place the watcher finds the options (#63, PR review).

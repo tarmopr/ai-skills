@@ -53,3 +53,5 @@ Why probation also counts commits on the base branch: 30 calendar days alone del
 Why a restored entry keeps its old count plus one: it has now recurred, which is what probation waits for; restored at `1×`, it would stay on probation although it recurred. A standing answer is restored only on the same answer: the user's answer this run is the evidence, as a fix that worked is for a blocker.
 
 Why the restore search uses a distinctive term, not the run's wording: a miss is a heading that did not match this run's wording, so an exact search for that wording rarely finds the deleted entry; a command, file or team name it shares usually does.
+
+Why section 8 writes `Lessons branch: <name>` in every mode when the batch is not empty: the answers now come in a fresh session, often on another day, and the branch name is date-based, so a resumed session finds the branch only by that line; before #63 only queued mode recorded it.

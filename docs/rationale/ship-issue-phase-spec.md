@@ -20,6 +20,14 @@ Why the question is never asked in a queued run or a runner child: both start fr
 
 Why the question is skipped when the argument names a ledger that already holds its `Asked:` line: after "Continue here" the unrelated turns stay in the session, so a resume in it would ask the same question again. The check is a file read, so it can run before the routing finds the ledger.
 
+Why a ledger ending `Waiting: handoff …` is not live: its session stopped after writing the handoff, and the fresh session that resumes it often starts within the 30 minutes.
+
+Why an ignored plan counts as committed: repos that keep plans local (I4 step 3) would otherwise fall through to "Anything less" on a resume at `Phase: I6`, which a 5-minute-cache boundary writes on every run. Why only once its `From ship-issue` block holds `Ruling:` lines: counted as committed from the moment it exists, an ignored plan matched the committed-plan rows before the `small` row (a plan the Spec stage wrote, not yet committed) and the `dispatched` row, so a `small` run with its I3 batch pending went to I5 with `[pending Q<n>` markers in the spec and I4 step 3's block never filled (#63 review). The filled block is what I4 step 3 leaves, in session and runner mode alike. `Ruling:` lines, not any lines: the empty block is a fenced code block whose fence lines are lines too, and I4 step 3 always copies at least the I0 and W rulings.
+
+Why a run with no issue (`Tracker: none`) and a committed plan goes to I6 ("and either … or", so the no-issue case does not read as an alternative to the committed plan): I5 is skipped with no issue, so the row "A committed plan, the issue not yet updated" sent a resume at `Phase: I6` through I5 to phase-plan.md's "After the Plan stage" boundary, which handed off again: a loop on a 5-minute cache (#63 review).
+
+Why `Phase: I6` on the ledger's first line also counts as I5 done: templates-issue.md's "Too big" fallback and jira.md's rejected-HTML fallback post the plan as a comment and leave the description without `## Plan`, so a resume at `Phase: I6` took the I5 → I6 row, posted the plan again and met the "After the Plan stage" boundary again, every time (#63 review).
+
 ## I1. The issue
 
 Why the fail list is written out here rather than referenced to ship-plan's confidence test (phase-verify.md, section 3): it adds "needs a migration", which sizing and the `--small` resize rule in stage-prompts.md both use.
@@ -47,3 +55,9 @@ Why evidence.md is the stage's to read: the stage prompt reads it, and #58's ses
 Why the answer line is `/ship-issue <KEY-n> <your answers>` (with `--session` under `Mode: runner`): that form restarts the skill, renews its pre-approval (a plain reply clears it), and resumes from the ledger.
 
 Why the issue is updated as soon as answers arrive, links included: the user reads the issue to see where the run stands; a dependency that is only in the ledger is invisible to them.
+
+Why the I3 batch is a numbered message and never `AskUserQuestion`: a pending call holds the turn on a large context until the person answers, which is the cache rewrite long-waits.md exists to avoid (#63, docs/rationale/ship-plan-long-waits.md).
+
+Why the long-waits.md pointer comes after "Empty batch: ask nothing" and applies only with a batch to send: with no question long-waits.md skips steps 1–3 and still hands off and stops, so an unconditional pointer stopped an empty-batch run before I4 (#63 review).
+
+Why I3 asks the Slack channel as an item of the numbered batch, not in *Choose the channel*'s own `AskUserQuestion` call: that call blocks the turn before the batch is posted and handed off, the large-context wait long-waits.md removes; slack.md and ship-plan's pre-flight keep the blocking call, since pre-flight comes on a fresh session's context (#63, PR review). Why the posted batch comment leaves out the Slack options: they come from `slack_search_channels` over public and private channels, and the comment goes to the tracker or PR, which anyone can read on a public repo; the session's message, the ledger and the handoff stay local. Why the options live only in `<ledger dir>/slack-options.md` and the `Asked:` line names letters: I4 step 3 copies every `Asked:` line verbatim into the plan, which is committed, or appended to the issue at I5 when it is ignored, so option names (private channels, the ones nobody picked too) were published; `.superpowers/` is excluded from git and never posted. The file keeps each id, so the resumed run writes `## Slack` without a second search (#63, PR review). The posted placeholder names `slack-options.md`, where the options are, for the session and for a runner's watching session alike.
