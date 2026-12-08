@@ -23,7 +23,7 @@ With a key, take the first matching row. The issue's status comes from the track
 | **A live run:** a ship-plan or ship-issue ledger for it, in any checkout (`git worktree list` shows them), changed in the last 30 minutes (`stat -f %Sm <ledger>` on macOS, `stat -c %y <ledger>` on Linux), or in the last 2 hours with a last line saying it is waiting (a sleep, a CI watch). **Not live:** a ship-issue ledger whose last line is `Waiting: batch …` and this run brings the answers; a ship-issue or ship-plan ledger whose last line is `Waiting: handoff …` (its session stopped after a handoff) | Stop and report: another session holds it. Older than that: resume, and write a `Lesson:`. |
 | The issue's branch is checked out where this session cannot work: a worktree-isolated session, with the branch in the main checkout | Stop and report: "resume with `/ship-issue <KEY-n>` from a session in `<that checkout>`". |
 | A ship-plan ledger for the issue's branch, or an open PR for the issue (the host's *Find open PRs*: by search for `<KEY-n>`; with no issue, the branch's own PR) | Invoke ship-plan **with no argument** but `--session` (and I6's `--profile <level>`), or with the user's answers and those flags if this run was started with some. It resumes from its own ledger. |
-| A committed plan for the issue, and the issue description already holds its `## Plan`, or the run has no issue (`Tracker: none`) | I6 |
+| A committed plan for the issue, and either the issue description already holds its `## Plan` or the run has no issue (`Tracker: none`) | I6 |
 | A committed plan, the issue not yet updated | I5 → I6 |
 | This skill's ledger: its last `Stage:` line is `Stage: plan done <path> — combined with spec (small)`, that plan not yet committed (a `small` run cut off before I4) | I3 if the spec holds a `[pending Q<n>` marker or a batch waits, else I4 |
 | This skill's ledger: its last `Stage:` line is `dispatched`, with no `done` after it (the session died during a stage) | Dispatch that stage again, same mode; it overwrites the file |
@@ -32,7 +32,7 @@ With a key, take the first matching row. The issue's status comes from the track
 | Anything less | I1 |
 
 A spec or plan "for the issue" is a file under `docs/superpowers/specs/` or
-`docs/superpowers/plans/` whose name contains the key in either case (with no issue, the slug). Do not redo approved work. An existing spec or plan counts as approved. A plan that `git check-ignore -q <plan path>` says is ignored counts as committed (I4 step 3 leaves it uncommitted).
+`docs/superpowers/plans/` whose name contains the key in either case (with no issue, the slug). Do not redo approved work. An existing spec or plan counts as approved. A plan that `git check-ignore -q <plan path>` says is ignored counts as committed once its `From ship-issue` block holds lines (I4 step 3 fills it and leaves the plan uncommitted); before that it counts as not committed, so the `small` and `dispatched` rows match first.
 
 ## I1. The issue
 

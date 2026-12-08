@@ -22,9 +22,9 @@ Why the question is skipped when the argument names a ledger that already holds 
 
 Why a ledger ending `Waiting: handoff …` is not live: its session stopped after writing the handoff, and the fresh session that resumes it often starts within the 30 minutes.
 
-Why an ignored plan counts as committed: repos that keep plans local (I4 step 3) would otherwise fall through to "Anything less" on a resume at `Phase: I6`, which a 5-minute-cache boundary writes on every run.
+Why an ignored plan counts as committed: repos that keep plans local (I4 step 3) would otherwise fall through to "Anything less" on a resume at `Phase: I6`, which a 5-minute-cache boundary writes on every run. Why only once its `From ship-issue` block holds lines: counted as committed from the moment it exists, an ignored plan matched the committed-plan rows before the `small` row (a plan the Spec stage wrote, not yet committed) and the `dispatched` row, so a `small` run with its I3 batch pending went to I5 with `[pending Q<n>` markers in the spec and I4 step 3's block never filled (#63 review). The filled block is what I4 step 3 leaves, in session and runner mode alike.
 
-Why a run with no issue (`Tracker: none`) and a committed plan goes to I6: I5 is skipped with no issue, so the row "A committed plan, the issue not yet updated" sent a resume at `Phase: I6` through I5 to phase-plan.md's "After the Plan stage" boundary, which handed off again: a loop on a 5-minute cache (#63 review).
+Why a run with no issue (`Tracker: none`) and a committed plan goes to I6 ("and either … or", so the no-issue case does not read as an alternative to the committed plan): I5 is skipped with no issue, so the row "A committed plan, the issue not yet updated" sent a resume at `Phase: I6` through I5 to phase-plan.md's "After the Plan stage" boundary, which handed off again: a loop on a 5-minute cache (#63 review).
 
 ## I1. The issue
 
