@@ -27,3 +27,5 @@ Why reviewers are re-requested after the push: resolving a conflict can change t
 Why `Phase: 5 awaiting merge` ends with one line and no comment or lessons: so a `/loop` does not pile up.
 
 Why `Commits:` is counted right before the merge: a squash merge folds the commits into one.
+
+Why a refused merge (step 5) rewrites the first line to `Phase: 5 awaiting merge` before its batch: the batch now hands off and stops (#63), and a fresh session resuming at `Phase: 5` re-entered section 5 at step 1 and retried the merge step 5 forbids.

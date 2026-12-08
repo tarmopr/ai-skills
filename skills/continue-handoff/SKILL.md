@@ -60,7 +60,10 @@ user wants it back later: `mark.mjs <file> pending`.
 - **`resume:` holds `<your answers>`** (a ship run waiting on its batch): ask
   the **Waiting on the user** items, wait for the answers, and put them in
   place of `<your answers>` as the user gave them, in the items' numbering
-  (`1A, 2B`, or the text); then invoke the skill.
+  (`1A, 2B`, or the text); then invoke the skill. No answers now: mark it
+  pending again,
+  `node ${CLAUDE_SKILL_DIR}/../handoff/scripts/mark.mjs <file> pending`, give
+  the `resume:` line to answer with later, and stop.
 - **`resume:`** is a skill's slash command: invoke that skill with the Skill
   tool and its argument. If the skill can only be invoked by the user, give
   them the exact command to type and stop.

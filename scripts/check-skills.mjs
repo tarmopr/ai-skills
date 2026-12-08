@@ -196,9 +196,15 @@ const PHRASES = {
   'ship-plan/phase-implement.md': ['read [templates-issue.md](templates-issue.md)', 'read [notifiers/slack.md](notifiers/slack.md)',
     'jira, linear, github or none', 'closing keyword',
     // Effort profiles (2026-12-05): resolved once at pre-flight, levers per task and for the simplify pass.
-    '[profiles.md](profiles.md)', '**Task review**', '**Simplify pass**', 'git diff <BASE>..HEAD'],
-  'ship-plan/phase-verify.md': ['no PR CI for this diff', '--profile <level>'],
-  'ship-plan/phase-merge.md': ['read [red-base.md](red-base.md)', '## 6b. Validate the deploy'],
+    '[profiles.md](profiles.md)', '**Task review**', '**Simplify pass**', 'git diff <BASE>..HEAD',
+    // Long waits (#63).
+    'row "Before the verify loop"'],
+  'ship-plan/phase-verify.md': ['no PR CI for this diff', '--profile <level>',
+    // Long waits (#63).
+    'Mid-run, read [long-waits.md](long-waits.md)'],
+  'ship-plan/phase-merge.md': ['read [red-base.md](red-base.md)', '## 6b. Validate the deploy',
+    // Long waits (#63).
+    'row "After merge"', "It is now blocking: rewrite the ledger's first line with `Phase: 5 awaiting merge`"],
   // ship-plan logs follow-ups (#39).
   'ship-plan/phase-close.md': ['Corrected: <log path> <heading> — <old line> → <new line>',
     "--first-parent --since='<last> 23:59:59'", 'got the same answer', "this run's `Asked:` answer to the same question",
@@ -221,7 +227,12 @@ const PHRASES = {
   'verify-and-fix/review-comments.md': ['at every level, when a fix changes behaviour'],
   // analyze-run (#59).
   'analyze-run/SKILL.md': ['Read-only', 'Names nothing from the analyzed repo', 'files no issue', 'API prices only as a proxy', 'none is counted or computed by hand', 'scripts/usage.mjs'],
-  'ship-issue/phase-spec.md': ['jira, linear, github or none', 'as file names write it'],
+  'ship-issue/phase-spec.md': ['jira, linear, github or none', 'as file names write it',
+    // Long waits (#63).
+    'whose last line is `Waiting: handoff …` (its session stopped after a handoff)', 'says is ignored counts as committed',
+    'or the run has no issue (`Tracker: none`) | I6', '**With a batch to send, read [long-waits.md](../ship-plan/long-waits.md)'],
+  // Long waits (#63).
+  'ship-issue/phase-plan.md': ['row "After the Plan stage"'],
   'ship-issue/SKILL.md': [...SKILL_RUNNER, 'read [worktree.md](worktree.md)', '.claude/ship-plan/ship-issue/',
     'started by ship-queue as its child session', 'printenv SHIP_QUEUE_PARENT',
     // Effort profiles (2026-12-05).

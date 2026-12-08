@@ -24,6 +24,8 @@ Why a ledger ending `Waiting: handoff …` is not live: its session stopped afte
 
 Why an ignored plan counts as committed: repos that keep plans local (I4 step 3) would otherwise fall through to "Anything less" on a resume at `Phase: I6`, which a 5-minute-cache boundary writes on every run.
 
+Why a run with no issue (`Tracker: none`) and a committed plan goes to I6: I5 is skipped with no issue, so the row "A committed plan, the issue not yet updated" sent a resume at `Phase: I6` through I5 to phase-plan.md's "After the Plan stage" boundary, which handed off again: a loop on a 5-minute cache (#63 review).
+
 ## I1. The issue
 
 Why the fail list is written out here rather than referenced to ship-plan's confidence test (phase-verify.md, section 3): it adds "needs a migration", which sizing and the `--small` resize rule in stage-prompts.md both use.
@@ -51,3 +53,7 @@ Why evidence.md is the stage's to read: the stage prompt reads it, and #58's ses
 Why the answer line is `/ship-issue <KEY-n> <your answers>` (with `--session` under `Mode: runner`): that form restarts the skill, renews its pre-approval (a plain reply clears it), and resumes from the ledger.
 
 Why the issue is updated as soon as answers arrive, links included: the user reads the issue to see where the run stands; a dependency that is only in the ledger is invisible to them.
+
+Why the I3 batch is a numbered message and never `AskUserQuestion`: a pending call holds the turn on a large context until the person answers, which is the cache rewrite long-waits.md exists to avoid (#63, docs/rationale/ship-plan-long-waits.md).
+
+Why the long-waits.md pointer comes after "Empty batch: ask nothing" and applies only with a batch to send: with no question long-waits.md skips steps 1–3 and still hands off and stops, so an unconditional pointer stopped an empty-batch run before I4 (#63 review).

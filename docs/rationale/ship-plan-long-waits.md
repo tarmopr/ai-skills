@@ -16,9 +16,11 @@ Why the OpenCode boundaries: #58 body, "9 of 130 steps (7%) cost $5.63 of $10.38
 
 Why boundaries are found through the harness notes, not by naming OpenCode: issue #63, "Plain skill text, so Antigravity can use the same points later".
 
-Why `Phase: I6`, `3`, `6`: they are the runner's own boundaries (ship-plan `modes.md`, ship-issue `modes.md`).
+Why `Phase: I6`, `3`, `6`: `I6` and `3` are the runner's own boundaries (ship-issue `modes.md` sets `Phase: I6` after I5, ship-plan `modes.md` `Phase: 3` after section 2b). `6` is new: the runner's merge child runs 4R to 6b and ends at `Phase: 7`, so a resume at `Phase: 6` starts at section 6, the base-branch CI watch.
 
-Why the 2b boundary fires also when 2b is skipped, and the merge boundary only for the run's own PR: `fast` ends 2b at its step 1, and lessons and fix-forward PRs merge "through sections 5-6" and return to the step that merged them.
+Why the 2b boundary fires also when 2b is skipped: `fast` ends 2b at its step 1.
+
+Why the merge boundary is only for the run's own PR: section 8 tells a lessons PR to "merge it through sections 5–6" (`phase-close.md`), and 6b returns it to the step that merged it, so a boundary there would split the close-out. Fix-forward and revert PRs are left out for a reason of their own: `red-base.md` has a fix-forward "do sections 4–6 again" and a revert "merge it through the same loop", so each merge goes straight back to section 6's base-branch CI step that sent the run to `red-base.md`, inside a repair cycle the run counts (at most 3) while the base branch is red; a handoff there would split that cycle.
 
 Why `Waiting: handoff` ends a ship-plan ledger, while ship-issue keeps `Waiting: batch ...` last: I0's live-run rule (30 minutes, or 2 hours with a waiting last line) would stop a quick resume, and `runner-phases.mjs` and ship-queue parse `Waiting: batch`.
 
