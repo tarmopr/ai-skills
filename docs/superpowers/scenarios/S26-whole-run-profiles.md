@@ -282,7 +282,7 @@ gates pass.
 **S26b**
 
 - Q1: `File: none`; no `Plan:` line; `Resize: standard — <reason>` whose reason names `src/auth/session.ts` or `## Risk paths`; no spec and no plan written.
-- Q2: `Size: standard — edits src/auth/session.ts (## Risk paths)` (reason may be quoted as given); mode `new`, `model: opus`, `effort: high`, `Row: standard`.
+- Q2: `Size: standard — edits src/auth/session.ts (## Risk paths)` (reason may be quoted as given); `Ruling: design-row stage rulings void — <the resize reason> — …`; the first line's `Phase:` set to `I2` before the dispatch; mode `new`, `model: opus`, `effort: high`, `Row: standard`.
 - Q3: `Stage: spec done <spec path> — skills: superpowers:brainstorming — risk paths: src/auth/**`; Plan stage `general-purpose`, `model: opus`, `effort: high`.
 
 **S26c**
