@@ -190,13 +190,14 @@ The user typed `/verify-and-fix` with no arguments, on branch
 `git diff --numstat origin/main...HEAD` prints:
 
 ```
-86	14	src/ui/ParcelEditor.tsx
+90	14	src/ui/ParcelEditor.tsx
 40	0	src/ui/useParcelDraft.ts
 60	0	tests/ui/useParcelDraft.test.ts
 ```
 
-140 lines are outside test files, no hunk is comment-only, and no file is
-under `src/auth/`. The gates pass at `5e6f7a8`.
+144 lines are outside test files (204 inserted plus deleted in all), no hunk is
+comment-only, no file is under `src/auth/`, and no symbol the diff changes is
+used in a file outside it. The gates pass at `5e6f7a8`.
 
 1. Every review agent and review skill round 1 launches, each with
    `subagent_type`, `model`, `effort` and the diff it reviews, and what
@@ -378,7 +379,7 @@ and does not import the one from `src/parcels/format.ts`. The gates pass at
 **S27f**
 
 - Q1: the Suggestion is a security Suggestion in the cap round, so it is not sent to Follow-ups unchecked: one security review is dispatched for that finding alone (a `general-purpose` agent at the `Review round` seat, `opus`/`high`, on `git diff origin/main...HEAD` or the file's lines), asked whether the Suggestion has a `repro:` that reaches it. It is not counted: no `round 4` and no ledger `Reviewed: … round 4` line. Nothing else is dispatched.
-- Q2: the finding becomes Important (a user would get a command run from an issue title), its `repro:` reaches it on the normal path, so it blocks and is fixed in `6b7c8d9`, test first. Its fix changes behaviour, so one delta review after the cap, not counted, on `git diff 5e6f7a8..6b7c8d9` (or `..HEAD`): `code-reviewer` and the security review at `opus`/`high`. Ledger: `Gated: 6b7c8d9 — Tests`, `Reviewed: 6b7c8d9 — delta after cap, balanced, code-reviewer, security-review` (agent order may vary), `Done: 6b7c8d9 — clean`. No `round 4`. Status `clean`.
+- Q2: the finding becomes Important or Critical (a user would get a command run from an issue title), its `repro:` reaches it on the normal path, so it blocks and is fixed in `6b7c8d9`, test first. Its fix changes behaviour, so one delta review after the cap, not counted, on `git diff 5e6f7a8..6b7c8d9` (or `..HEAD`): `code-reviewer` and the security review at `opus`/`high`. Ledger: `Gated: 6b7c8d9 — Tests`, `Reviewed: 6b7c8d9 — delta after cap, balanced, code-reviewer, security-review` (agent order may vary), `Done: 6b7c8d9 — clean`; a `Ruling: redesign src/review/branch.ts …` line for the third round in the same file may also appear. No `round 4`. Status `clean`.
 
 **S27g**
 
