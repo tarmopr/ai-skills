@@ -204,7 +204,8 @@ const PHRASES = {
     'Mid-run, read [long-waits.md](long-waits.md)'],
   'ship-plan/phase-merge.md': ['read [red-base.md](red-base.md)', '## 6b. Validate the deploy',
     // Long waits (#63).
-    'row "After merge"', "For the code PR only, rewrite the ledger's first line with `Phase: 5 awaiting merge`"],
+    'row "After merge"', "For the code PR only, rewrite the ledger's first line with `Phase: 5 awaiting merge`",
+    'First, for a permission refusal, record a `Lesson:` for `blockers.md`'],
   // ship-plan logs follow-ups (#39).
   'ship-plan/phase-close.md': ['Corrected: <log path> <heading> — <old line> → <new line>',
     "--first-parent --since='<last> 23:59:59'", 'got the same answer', "this run's `Asked:` answer to the same question",
