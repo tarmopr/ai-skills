@@ -23,7 +23,8 @@ export const OPENCODE_NOTES = `**OpenCode notes.** This skill was written for Cl
 - \`pr-review-toolkit:<name>\` agents (a bare \`code-reviewer\` means \`pr-review-toolkit:code-reviewer\`) are \`subagent\` agents of the same name, present when the Claude Code plugin is installed. If \`subagent\` says the agent does not exist, dispatch \`general\` with the same review brief.
 - \`run_in_background\`, \`Monitor\` and \`PushNotification\` have no direct equivalent: run long commands with \`shell\` and \`background: true\`, and do not poll; you are told when they finish.
 - \`EnterWorktree\` is \`tools.opencode.worktree_create\` inside \`execute\`; \`ToolSearch\` is the \`search\` function inside \`execute\`.
-- Runner mode (\`--runner\`, \`Mode: runner\`) and \`ship-queue\` start \`claude -p\` children and need the \`claude\` CLI. In OpenCode use session mode, and \`ship-queue\` is not available.`;
+- Runner mode (\`--runner\`, \`Mode: runner\`) and \`ship-queue\` start \`claude -p\` children and need the \`claude\` CLI. In OpenCode use session mode, and \`ship-queue\` is not available.
+- The main session's prompt cache lasts 5 minutes: a turn after a longer wait writes the whole context again. \`ship-issue\` and \`ship-plan\` stop with a handoff at their phase boundaries (ship-plan's \`long-waits.md\`); continue with \`continue-handoff\` in a fresh session.`;
 
 /** name and description of a SKILL.md's frontmatter, and the body after it. Plain scalars only. */
 export function splitSkill(text) {

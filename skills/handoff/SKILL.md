@@ -71,7 +71,9 @@ Use the template below at the suggested path. Rules:
   with the argument that skill's own handoff rule gives, or `Do "Next step"`.
   A skill that resumes from its ledger takes none (`/ship-plan`, `/ship-issue`);
   a next part starts a new run (`/ship-plan docs/…/plan.md`, or `/ship-issue <key>`
-  when it has no plan yet).
+  when it has no plan yet). A ship run waiting on a question batch gives its
+  answer line with `<your answers>` left in place (`/ship-plan <your answers>`);
+  `continue-handoff` fills it in.
 
 ## 4. Supersede, check, point
 
