@@ -71,7 +71,7 @@ The config is the only source of commands.
 
 1. Setup: ledger, config, blockers.md, prerequisites.
 2. Gates: run all, read every tail. Any red: fix it, test first, rerun the gates. With `## UI testing` `Beside gates: yes`, write `scenarios.md` and dispatch the UI driver as the round's first gate run starts; after a fix, once its gates pass (section 3, ui-testing.md).
-3. All green: UI scenarios, driven in Chrome (beside the gates already, with `Beside gates: yes`). Any failing: go to 6.
+3. All green: UI scenarios, driven in Chrome (already dispatched in step 2, with `Beside gates: yes`). Any failing: go to 6.
 4. All pass: a review round, agents and security (round 1 the whole diff; later rounds the fixes, when **Re-review of fixes** calls for one).
 5. Fetch new PR review comments (review-comments.md).
 6. A finding that blocks (**Blocks the loop**), a failing scenario (a gate failure: its fix starts no review round), or a comment unanswered: triage, fix each with a failing test, commit the round, back to 2, unless the **Review round cap** ends the loop (section 6). Otherwise: report.

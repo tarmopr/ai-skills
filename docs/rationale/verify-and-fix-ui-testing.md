@@ -20,7 +20,7 @@ Why every scenario at a hosted `URL:` is the session's: section 2 has the user s
 
 Why the driver's prompt names its rows and URL: at ship-plan's section 6b only the rows pending after merge run, at `Hosted URL:`; a prompt that said "every scenario" would drive the pre-merge rows again on a shared environment.
 
-Why the session checks the Result cells against the report: a driver that errors or runs out of turns reports only what it drove, and a short `<n> of <m> pass` can read as a full pass. Why a row the driver stopped at a native dialog is not dispatched again: the dialog comes up again; sections 2 and 3 put it under **Not tested**.
+Why the session checks the Result cells against the report: a driver that errors or runs out of turns reports only what it drove, and a short `<n> of <m> pass` can read as a full pass. Why a row the driver stopped at a native dialog is not dispatched again: the dialog comes up again. Section 3 says to stop and tell the user when one comes up, and section 2's refused sign-in goes under **Not tested**; the report check puts the row the report names under **Not tested** too.
 
 Why the driver's prompt says it signs in as each row's role, with the `Sign-in:` source's users: the driver is given only rows the run signs in to itself, and in round 2 of #60's review an S24c run at section 6b said only "the run signs in itself", never that the driver signs in as the scenario's role.
 
