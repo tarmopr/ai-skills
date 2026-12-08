@@ -6,7 +6,7 @@ The format, the tags and how to roll a change back are in
 
 ## 0.29.0 - 2026-12-08
 
-- Ship runs keep less in the main session: ship-issue reads only stage-prompts.md's `## Dispatch` section and gives each stage a short prompt that points at the file, reads ship-plan's *Reading the logs* by range, settles `Host:` without config-format.md, appends GitHub Issues' linked issues to `issue.md` unread, and asks for a fresh session at I0; UI scenarios go to a dispatched driver at the new `## Models` `UI scenarios` row (default `sonnet`, `high`), beside the gates with `## UI testing` `Beside gates: yes`; paper scenario S24 pins it (issue [#60](https://github.com/tarmopr/ai-skills/issues/60))
+- Ship runs keep less in the main session: ship-issue reads only stage-prompts.md's `## Dispatch` section and gives each stage a short prompt that points at the file, reads ship-plan's *Reading the logs* by range, settles `Host:` without config-format.md, appends GitHub Issues' linked issues to `issue.md` unread, and asks for a fresh session at I0; UI scenarios go to a dispatched driver at the new `## Models` `UI scenarios` row (default `sonnet`, `high`), beside the gates with `## UI testing` `Beside gates: yes`; paper scenario S24 pins it ([#73](https://github.com/tarmopr/ai-skills/pull/73), issue [#60](https://github.com/tarmopr/ai-skills/issues/60))
 
 ## 0.28.0 - 2026-12-08
 
