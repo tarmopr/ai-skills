@@ -352,7 +352,7 @@ function phaseMarks(block, dirs) {
     }
   }
   // The ledger's creation: a truncating write (`>` not `>>`, `2>`, `&>`, `>&`; `tee` without -a).
-  const creates = inDir((dir) => `(?<![>&\\d])>(?!>)\\s*["']?[^\\s"'<>|;&]*${dir}/ledger\\.md|\\btee(?:\\s+-(?!-?a)\\S+)*\\s+["']?[^\\s"'<>|;&]*${dir}/ledger\\.md`);
+  const creates = inDir((dir) => `(?<![>&\\d])>(?!>)\\s*["']?[^\\s"'<>|;&]*${dir}["']?/ledger\\.md|\\btee(?:\\s+-(?!-?a)\\S+)*\\s+["']?[^\\s"'<>|;&]*${dir}["']?/ledger\\.md`);
   if (creates) {
     const m = new RegExp(`(?:^|\\n)[ \\t]*Phase: ${MARK}|\\b(?:echo|printf)\\s+(?:-\\S+\\s+)*["']Phase: ${MARK}`).exec(command);
     if (m) named.push(m[1] ?? m[2]);

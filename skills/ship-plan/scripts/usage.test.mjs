@@ -777,6 +777,22 @@ test('a first-line sed substitution marks whatever its search pattern; an unaddr
   ]);
 });
 
+test('a ledger write whose directory is quoted apart from ledger.md still creates it', () => {
+  const fx = fixture();
+  fx.session('s', [
+    cmd('09:00', 'ship-issue', '42'),
+    asst('09:01', 'd1', { tools: [bashTool(`D=${SI_DIR}; cat > "$D"/ledger.md <<'EOF'\nPhase: I2 | Issue: #42\nEOF`)] }),
+    asst('09:02', 'd2', { tools: [bashTool(`D=.superpowers/ship-plan/fix-42-x; echo "Phase: 1 | Plan: x" | tee "$D"/ledger.md`)] }),
+    asst('09:03', 'd3', { tools: [bashTool(`{ echo 'Phase: 2 | Plan: x'; } > '.superpowers/ship-plan/fix-42-x'/ledger.md`)] }),
+    asst('09:04', 'd4', { tools: [bashTool(`D=.superpowers/ship-plan/fix-42-x; cat >> "$D"/ledger.md <<'EOF'\nPhase: 6 |\nEOF`)] }),
+  ]);
+  assert.deepEqual(readRun(fx).sessions[0].marks, [
+    { at: ts('09:01'), named: ['I2'] },
+    { at: ts('09:02'), named: ['1'] },
+    { at: ts('09:03'), named: ['2'] },
+  ]);
+});
+
 test('a quoted later phase does not move the timeline', () => {
   const fx = fixture();
   fx.session('s', [
