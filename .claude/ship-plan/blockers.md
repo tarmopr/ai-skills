@@ -19,4 +19,8 @@ Entry: `### <the symptom, with the exact error text>`, then at most 3 lines:
 - Cause: `main` requires conversation resolution, and the repo's ruleset `copilot_code_review` has `review_on_push: true`.
 - Seen: 2×, last 2026-12-08
 
+### `gh run list --commit <short sha>` returns `[]` though the base-branch run for that commit exists
+- Fix: pass the full sha: `gh run list --workflow=ci.yml --branch=main --commit $(git rev-parse <sha>) --json databaseId,status`.
+- Seen: 1×, last 2026-12-08
+
 ## UI
