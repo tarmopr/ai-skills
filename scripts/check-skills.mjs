@@ -225,9 +225,11 @@ const PHRASES = {
     '+refs/heads/<word>:refs/remotes/origin/<word>', 'free-text instructions', 'run in session mode instead',
     // A downshift never lowers what blocks (#67).
     "keeps the ledger's `Profile:` level", 'delta after cap',
-    // Whole-run profiles (#61).
-    "`thorough`'s when the round's diff touches `## Risk paths`",
-    "every other agent, every round: `Review round` (default: **Model defaults**; `thorough`'s when the round's diff touches `## Risk paths`)"],
+    // Whole-run profiles (#61), seats by risk (#62).
+    "`thorough`'s on a risk diff (profiles.md *Risk*)",
+    "every other agent, every round: `Review round` (default: **Model defaults**; `thorough`'s on a risk diff (profiles.md *Risk*))",
+    // Security review as a subagent, test-gap rule (#62).
+    'with the Skill tool', 'Risk: none', 'only when the behaviour'],
   // A downshift never lowers what blocks (#67).
   'verify-and-fix/review-comments.md': ['at every level, when a fix changes behaviour'],
   // analyze-run (#59).
