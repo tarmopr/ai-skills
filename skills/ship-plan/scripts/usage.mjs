@@ -11,7 +11,7 @@ import { readFileSync, realpathSync, statSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { basename, dirname, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { readClaudeCode } from './usage-claude.mjs';
+import { cmp, readClaudeCode } from './usage-claude.mjs';
 
 /** API list prices per million tokens, a proxy for plan usage. Model names match exactly. */
 export const PRICES = {
@@ -333,7 +333,6 @@ const minutes = (from, to) => Math.max(0, ms(to) - ms(from)) / 60000;
 const round = (n, digits) => Math.round(n * 10 ** digits) / 10 ** digits;
 const min = (n) => round(n, 1).toFixed(1);
 const usd = (n) => round(n, 2).toFixed(2);
-const cmp = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
 
 if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) {
   try {

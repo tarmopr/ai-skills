@@ -278,4 +278,10 @@ function listDir(dir) {
 }
 
 const str = (v) => (typeof v === 'string' ? v : '');
-const cmp = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
+
+/** Comparator for strings: -1, 0 or 1. */
+export function cmp(a, b) {
+  if (a < b) return -1;
+  if (a > b) return 1;
+  return 0;
+}
