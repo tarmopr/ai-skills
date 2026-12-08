@@ -275,7 +275,8 @@ function readJsonl(file) {
 }
 
 // The text of a tool call that writes to a run ledger dir, or null: a Write, Edit or MultiEdit of a
-// file in it, or a Bash command that edits a file in it with `sed -i` or writes one with `>`, `>>` or `tee`.
+// file in it, or a Bash command that edits a file in it with `sed -i` or writes one with `>`, `>>` or
+// `tee`, also through a shell variable the command sets (`L=<dir>/ledger.md && sed -i … $L`).
 function ledgerWrite(block, dirs) {
   const input = block.input && typeof block.input === 'object' ? block.input : {};
   if (['Write', 'Edit', 'MultiEdit'].includes(block.name)) {
@@ -285,12 +286,23 @@ function ledgerWrite(block, dirs) {
   }
   if (block.name !== 'Bash') return null;
   const command = str(input.command);
+  const expanded = expandVars(command);
   const writes = dirs.some((re) => {
     const dir = re.source;
-    return new RegExp(`\\bsed(?:\\s+-\\S+)*?\\s+(?:-[A-Za-z]*i|--in-place)[^\\n]*?${dir}`).test(command)
-      || new RegExp(`(?:>>?|\\btee(?:\\s+-\\S+)*)\\s*["']?[^\\s"'<>|;&]*${dir}`).test(command);
+    return new RegExp(`\\bsed(?:\\s+-\\S+)*?\\s+(?:-[A-Za-z]*i|--in-place)[^\\n]*?${dir}`).test(expanded)
+      || new RegExp(`(?:>>?|\\btee(?:\\s+-\\S+)*)\\s*["']?[^\\s"'<>|;&]*${dir}`).test(expanded);
   });
   return writes ? command : null;
+}
+
+// A command with each `$NAME` or `${NAME}` it sets (`NAME=value`, in order) replaced by its value.
+function expandVars(command) {
+  const vars = new Map();
+  const expand = (text) => text.replace(/\$\{?([A-Za-z_]\w*)\}?/g, (ref, name) => (vars.has(name) ? vars.get(name) : ref));
+  for (const m of command.matchAll(/(?:^|[\s;&|({])([A-Za-z_]\w*)=("[^"]*"|'[^']*'|[^\s;&|)]*)/g)) {
+    vars.set(m[1], expand(m[2].replace(/^(["'])([\s\S]*)\1$/, '$2')));
+  }
+  return expand(command);
 }
 
 // A ledger dir as a path component: followed by `/`, the end, or a character outside [A-Za-z0-9._-].

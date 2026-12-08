@@ -760,3 +760,19 @@ test('phases across overlapping sessions: each request takes the phase current a
   const two = r.phases[1];
   assert.deepEqual([two.from, two.to], [ts('09:05'), ts('10:30')]);
 });
+
+test('phase marks from ledger writes through a shell variable; a variable that is only named makes none', () => {
+  const fx = fixture();
+  const bash = (command) => ({ name: 'Bash', input: { command, description: 'x' } });
+  fx.session('s', [
+    cmd('09:00', 'ship-issue', '42'),
+    asst('09:01', 'v1', { tools: [bash(`D=.superpowers/ship-plan/fix-42-x && mkdir -p $D && { echo "Phase: 1 | Plan: x"; } > $D/ledger.md`)] }),
+    asst('09:02', 'v2', { tools: [bash(`L=${SP} && sed -i '' '1s/^Phase: [^|]*/Phase: 2 /' "$L" && printf '%s\\n' 'Phase: 2 noted' >> \${L}`)] }),
+    asst('09:03', 'v3', { tools: [bash(`W=.superpowers/sdd/x && L=${SP} && echo "Phase: 5 of $L" >> $W/progress.md`)] }),
+    asst('09:04', 'v4', { tools: [bash(`L=${SP} && grep 'Phase: done' $L > /dev/null`)] }),
+  ]);
+  assert.deepEqual(readRun(fx).sessions[0].marks, [
+    { at: ts('09:01'), named: ['1'] },
+    { at: ts('09:02'), named: ['2', '2'] },
+  ]);
+});
