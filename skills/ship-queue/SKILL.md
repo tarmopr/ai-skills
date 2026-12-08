@@ -264,7 +264,7 @@ writes a handoff.
 With `## Runner` `Mode: runner`, or a `--runner` flag, the ship runner runs the phases; this session only watches and relays: after Q0 and Q1, follow [../ship-plan/runner-session.md](../ship-plan/runner-session.md) with `start queue …` (with `--profile <level>` when the ledger has a `Profile:` line). Otherwise ignore this section, except the flags.
 
 - **`--runner` and `--profile <level>` (two words: the flag, then its level) are flags only as whole words at the start or end of the argument** (`BILL-800 --runner`, `BILL-800 --profile fast`); read the argument without them. Elsewhere, or inside a word (e.g. in a `<KEY>: <answers>` part), they are text. A flag or its level is never the parent key, a sub-issue key, `show order` or answers.
-- **`--profile <level>`:** the review depth of each sub-issue's run ([profiles.md](../ship-plan/profiles.md)); the queue itself does not use it. It goes in the ledger's `Profile:` line and on to each child (*Child sessions*).
+- **`--profile <level>`:** how deep each sub-issue's run goes ([profiles.md](../ship-plan/profiles.md)); the queue itself does not use it. It goes in the ledger's `Profile:` line and on to each child (*Child sessions*).
 
 ## Red flags
 

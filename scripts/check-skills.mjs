@@ -235,10 +235,16 @@ const PHRASES = {
     // Long waits (#63).
     'whose last line is `Waiting: handoff …` (its session stopped after a handoff)', 'says is ignored counts as committed', 'once its `From ship-issue` block holds `Ruling:` lines',
     "and either the issue description already holds its `## Plan`, the run has no issue (`Tracker: none`) or this skill's ledger's first line says `Phase: I6` | I6", '**With a batch to send, read [long-waits.md](../ship-plan/long-waits.md)',
+    // Whole-run profiles (#61).
+    'Size: standard (design doc)', 'combined with spec (design doc)', "sed -n '/^## Levers$/,/^## Round cap$/p'", 'git rev-parse --verify --quiet origin/<base>:<path>',
     'ask it as one item of this numbered batch, never in its own `AskUserQuestion`', 'the posted batch comment carries this item without its options',
     'Keep its options only in `<ledger dir>/slack-options.md`', 'names only the letters and that file', "options in the run's local `slack-options.md`", "taking the chosen letter's channel and id from `slack-options.md`"],
   // Long waits (#63).
-  'ship-issue/phase-plan.md': ['row "After the Plan stage"'],
+  'ship-issue/phase-plan.md': ['row "After the Plan stage"',
+    // Whole-run profiles (#61).
+    'combined with spec (design doc)', 'risk paths:'],
+  // Whole-run profiles (#61).
+  'ship-issue/stage-prompts.md': ['## Row design: spec and plan from a design doc', 'Risk paths: <only from a Spec stage'],
   'ship-issue/SKILL.md': [...SKILL_RUNNER, 'read [worktree.md](worktree.md)', '.claude/ship-plan/ship-issue/',
     'started by ship-queue as its child session', 'printenv SHIP_QUEUE_PARENT',
     // Effort profiles (2026-12-05).

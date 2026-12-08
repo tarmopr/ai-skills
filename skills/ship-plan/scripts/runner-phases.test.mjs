@@ -206,6 +206,7 @@ test('runIssue: a small issue\'s verify child takes the Phase: verify (small) ro
   };
   assert.match(await argvFor(['Size: small — "a typo"']), /--model sonnet --effort medium/);
   assert.match(await argvFor(['Size: small — "a typo"', 'Size: standard — crosses modules']), /--model opus --effort high/);
+  assert.match(await argvFor(['Size: small — "a typo"', 'Size: standard (design doc) — "docs/design/x.md"']), /--model opus --effort high/);
   assert.match(await argvFor([]), /--model opus --effort high/);
 });
 

@@ -32,6 +32,10 @@ Why `Phase: I6` on the ledger's first line also counts as I5 done: templates-iss
 
 Why the fail list is written out here rather than referenced to ship-plan's confidence test (phase-verify.md, section 3): it adds "needs a migration", which sizing and the `--small` resize rule in stage-prompts.md both use.
 
+Why the route (`small`, design doc or `standard`) is chosen only here and never after a `Resize:`: a resized issue proved harder than its text said, so a raised size is plain `standard` ("A size may be raised, never lowered", I1). Why `standard (design doc)` keeps `standard` as its first word: the runner reads the size with `/^Size:\s*(small|standard)\b/` (`runner-phases.mjs:175`), so its verify child takes `Phase: verify` with no runner change; `runner-phases.test.mjs` guards it.
+
+Why a repo path is checked against an anchored pattern and the base before it counts, and a URL is never fetched at I1: the issue's text is written by anyone who can comment, so a path or URL in it is data. The pattern and `git rev-parse --verify --quiet` keep a `..` or a shell character from reaching a command; the stage reads a URL itself under I2 step 2's whitelist and resizes when the document does not decide the change.
+
 Why linked issues reach `issue.md` unread with GitHub Issues and not with MCP trackers: #58 measured 5.5k tokens of linked bodies in the session, and #59's body alone was 50k chars. A `gh` command appends its output to the file without printing it; a Jira or Linear tool result always lands in this context, and a subagent's MCP call is outside the skill's `allowed-tools`, so those are read here.
 
 ## I2. Research and spec: the Spec stage
