@@ -229,8 +229,8 @@ const PHRASES = {
   'analyze-run/SKILL.md': ['Read-only', 'Names nothing from the analyzed repo', 'files no issue', 'API prices only as a proxy', 'none is counted or computed by hand', 'scripts/usage.mjs'],
   'ship-issue/phase-spec.md': ['jira, linear, github or none', 'as file names write it',
     // Long waits (#63).
-    'whose last line is `Waiting: handoff …` (its session stopped after a handoff)', 'says is ignored counts as committed', 'once its `From ship-issue` block holds lines',
-    'and either the issue description already holds its `## Plan` or the run has no issue (`Tracker: none`) | I6', '**With a batch to send, read [long-waits.md](../ship-plan/long-waits.md)'],
+    'whose last line is `Waiting: handoff …` (its session stopped after a handoff)', 'says is ignored counts as committed', 'once its `From ship-issue` block holds `Ruling:` lines',
+    "and either the issue description already holds its `## Plan`, the run has no issue (`Tracker: none`) or this skill's ledger's first line says `Phase: I6` | I6", '**With a batch to send, read [long-waits.md](../ship-plan/long-waits.md)'],
   // Long waits (#63).
   'ship-issue/phase-plan.md': ['row "After the Plan stage"'],
   'ship-issue/SKILL.md': [...SKILL_RUNNER, 'read [worktree.md](worktree.md)', '.claude/ship-plan/ship-issue/',
