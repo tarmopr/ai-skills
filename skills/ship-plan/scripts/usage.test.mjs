@@ -791,13 +791,13 @@ test('counted intervals: another run\'s stretch is out of the session\'s wall, a
   ]);
   const [s] = readRun(fx).sessions;
   assert.deepEqual([s.from, s.to], [ts('09:00'), ts('09:21')]);
-  assert.deepEqual(s.intervals, [{ from: ts('09:00'), to: ts('09:10') }, { from: ts('09:20'), to: ts('09:21') }]);
+  assert.deepEqual(s.intervals, [{ from: ts('09:00'), to: ts('09:01') }, { from: ts('09:20'), to: ts('09:21') }]);
   const r = report(fx);
-  assert.equal(r.sessions[0].wallMin, 11);
-  assert.equal(r.totals.wallMin, 11);
+  assert.equal(r.sessions[0].wallMin, 2);
+  assert.equal(r.totals.wallMin, 2);
   assert.deepEqual(r.waits, []);
-  assert.equal(r.totals.activeMin, 11);
-  assert.deepEqual(r.phases.map((p) => [p.name, p.wallMin]), [['start', 1], ['I2', 10]]);
+  assert.equal(r.totals.activeMin, 2);
+  assert.deepEqual(r.phases.map((p) => [p.name, p.wallMin]), [['start', 1], ['I2', 1]]);
 });
 
 test('phase wall: the union of its segments across sessions; the phases sum to the total wall', () => {
@@ -838,8 +838,8 @@ test('start flags: --session, --runner, --small, --comments and --profile <level
   const [s] = readRun(fx).sessions;
   assert.deepEqual(ids(s.requests), ['r1', 'r2', 'r3', 'r4']);
   assert.deepEqual(s.intervals, [
-    { from: ts('09:00'), to: ts('09:10') },
-    { from: ts('09:20'), to: ts('09:30') },
+    { from: ts('09:00'), to: ts('09:01') },
+    { from: ts('09:20'), to: ts('09:21') },
     { from: ts('09:40'), to: ts('09:41') },
   ]);
 });
@@ -866,8 +866,26 @@ test('qualified keys and issue URLs name the run for ship-issue and ship-plan', 
   const [s] = readRun(fx).sessions;
   assert.deepEqual(ids(s.requests), ['r1', 'r2', 'r3', 'r4']);
   assert.deepEqual(s.intervals, [
-    { from: ts('09:10'), to: ts('09:20') },
-    { from: ts('09:30'), to: ts('09:40') },
+    { from: ts('09:10'), to: ts('09:11') },
+    { from: ts('09:30'), to: ts('09:31') },
     { from: ts('09:50'), to: ts('09:51') },
   ]);
+});
+
+test('counted intervals end at the last counted assistant entry: idle time before a typed other-run start is not active', () => {
+  const fx = fixture();
+  fx.session('s', [
+    cmd('09:00', 'ship-issue', '42'),
+    asst('09:01', 'r1', { usage: use({ w5m: 10 }), tools: [read(fx, SI)] }),
+    cmd('11:00', 'ship-issue', '43'),
+    asst('11:01', 'o1', { usage: use({ w5m: 10 }), text: 'other run' }),
+    cmd('11:30', 'ship-issue', '42'),
+    asst('11:31', 'r2', { usage: use({ w5m: 10 }), tools: [read(fx, SI)] }),
+  ]);
+  const [s] = readRun(fx).sessions;
+  assert.deepEqual(s.intervals, [{ from: ts('09:00'), to: ts('09:01') }, { from: ts('11:30'), to: ts('11:31') }]);
+  const r = report(fx);
+  assert.equal(r.totals.wallMin, 2);
+  assert.equal(r.totals.activeMin, 2);
+  assert.deepEqual(r.waits, []);
 });

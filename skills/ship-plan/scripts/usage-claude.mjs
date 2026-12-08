@@ -132,21 +132,30 @@ function readSession(run, projectDir, file) {
   };
 }
 
-// The window's counted stretches: each opens at the start that makes the identity count and closes at
-// the start of another run that ends it, or at the window's end. An entry with no timestamp moves no bound.
+// The window's counted stretches: each opens at the start that makes the identity count and ends at its
+// last counted assistant entry before the start of another run, or at the window's end (the same rule as
+// the window end), so idle time before another run's start is not counted; a stretch with no assistant
+// entry gives none. An entry with no timestamp moves no bound.
 function countedIntervals(entries, counted, startIdx, endIdx) {
   const out = [];
   let open = null;
+  let last = null;
+  const close = () => {
+    if (open !== null && last !== null) out.push({ from: open, to: last });
+    open = null;
+    last = null;
+  };
   for (let i = startIdx; i <= endIdx; i++) {
-    const at = entries[i].e.timestamp;
-    if (typeof at !== 'string') continue;
-    if (counted[i] && open === null) open = at;
-    if (!counted[i] && open !== null) {
-      out.push({ from: open, to: at });
-      open = null;
+    const { e } = entries[i];
+    if (typeof e.timestamp !== 'string') continue;
+    if (!counted[i]) {
+      close();
+      continue;
     }
+    if (open === null) open = e.timestamp;
+    if (e.type === 'assistant') last = e.timestamp;
   }
-  if (open !== null) out.push({ from: open, to: entries[endIdx].e.timestamp });
+  close();
   return out;
 }
 
