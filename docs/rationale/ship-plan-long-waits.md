@@ -25,3 +25,5 @@ Why the merge boundary is only for the run's own PR: section 8 tells a lessons P
 Why `Waiting: handoff` ends a ship-plan ledger, while ship-issue keeps `Waiting: batch ...` last: I0's live-run rule (30 minutes, or 2 hours with a waiting last line) would stop a quick resume, and `runner-phases.mjs` and ship-queue parse `Waiting: batch`.
 
 Why the run never marks an older handoff consumed: `mark.mjs` is not in ship-plan's or ship-issue's `allowed-tools`. The next handoff supersedes it, and `continue-handoff` consumes the one it picks up.
+
+Why ship-issue's `/ship-issue` resume with no argument runs only in the recorded checkout: I0 takes the key from the current branch only when this skill's ledger for it is in that checkout, so in another worktree on the base branch the resume fell to I1. An answer line names the run, so I0 finds its ledger in any checkout `git worktree list` shows (#63, PR review).
