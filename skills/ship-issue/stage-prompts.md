@@ -1,5 +1,7 @@
 # Stage prompts
 
+## Dispatch
+
 The Spec and Plan stages run as subagents at their own model and effort; this
 session never changes its own. Dispatch with the Agent tool:
 `subagent_type: general-purpose`, `model` and `effort` from the config's
@@ -12,6 +14,27 @@ written as the config's `Branch:` pattern writes it.
 
 A stage cannot ask the user anything: it returns its questions in its report,
 and this session asks them in the I3 batch.
+
+```
+You are the <Spec | Plan> stage of a ship-issue run for <KEY-n>. Read
+<skill dir>/stage-prompts.md in full and follow its section
+"<Spec stage | Plan stage>" as your instructions, every `<…>` in it filled
+from these values:
+- checkout: <checkout>
+- branch: <branch>
+- base: <base>
+- host: <host>
+- ledger dir: <ledger dir>
+- skill dir: <skill dir>
+- spec path: <spec path>
+- plan path: <plan path>
+- mode: <new | revise>
+- row: <row>
+- check model: <check model>; check effort: <check effort>
+- answers: <the answers, numbered as the Q<n> markers, or "the base branch moved: <the commits>">
+Leave out a value the section does not use (mode, row, check model and answers
+for the Plan stage; answers in mode new).
+```
 
 ## Spec stage
 

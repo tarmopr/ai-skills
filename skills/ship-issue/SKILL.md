@@ -100,7 +100,7 @@ plan go on meanwhile; no gate runs until it is confirmed; then commit it on the
 feature branch with a `Ruling:`.
 
 **Two stages run as subagents,** fresh context, at their `## Models` row's
-model and effort, by [stage-prompts.md](stage-prompts.md): the Spec stage
+model and effort, by stage-prompts.md's `## Dispatch` section (I2 step 4 says how to read it): the Spec stage
 (research, design, spec) and the Plan stage (a `small` issue's Spec stage
 writes the plan too, I2 step 4). This session never changes its own model or effort (that invalidates
 its prompt cache): start it on Opus, high effort. It does routing, tracker,

@@ -133,7 +133,8 @@ const FILES = {
     '## I3. The one question batch'],
   'ship-issue/phase-plan.md': ['## I4. Plan: the Plan stage',
     '## I5. Tracker'],
-  'ship-issue/stage-prompts.md': ['## Spec stage', '## Plan stage', '## Stage report'],
+  // Smaller main-session context (#60): the session's sed range ends at ## Spec stage.
+  'ship-issue/stage-prompts.md': ['## Dispatch', '## Spec stage', '## Plan stage', '## Stage report'],
   'ship-issue/evidence.md': [
     '## Where the sources come from', '## Kinds of source', '## The baseline',
     '## Personal and sensitive data', '## When a source is refused',

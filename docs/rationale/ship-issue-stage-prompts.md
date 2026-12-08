@@ -2,6 +2,16 @@
 
 Incidents and reasons moved out of skills/ship-issue/stage-prompts.md to keep the stage prompts short. Read when changing a rule, not when running the skill.
 
+## Dispatch
+
+Why the session reads only this section: four measured runs (#67, #59, #52 and #60) read the whole file (13-18.6k chars), then pasted 3-7k-char filled templates as the stage prompts, and every later step re-read both (issue #60, E1). The session needs only the preamble and the short prompt, so its `sed` range stops at `## Spec stage`.
+
+Why the stage reads the whole file: it is about 275 lines, under its own 300-line rule, and about 1.7k tokens in a fresh context, so a range would cost more in rules to keep than it saves.
+
+Why `## Dispatch` is pinned: the session's range ends at `## Spec stage`, and a missing or renamed heading would make `sed` print the whole file, or nothing.
+
+Why the links to stage-prompts.md went: a link invites a whole `Read`, as the #67 and #60 sessions did with ship-plan's SKILL.md.
+
 ## Spec stage
 
 Why every PR the run depends on is re-checked: A PR can merge or move while the run waits on the batch.
