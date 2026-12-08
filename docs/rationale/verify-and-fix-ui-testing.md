@@ -22,6 +22,8 @@ Why the driver's prompt names its rows and URL: at ship-plan's section 6b only t
 
 Why the session checks the Result cells against the report: a driver that errors or runs out of turns reports only what it drove, and a short `<n> of <m> pass` can read as a full pass. Why a row the driver stopped at a native dialog is not dispatched again: the dialog comes up again. Section 3 says to stop and tell the user when one comes up, and section 2's refused sign-in goes under **Not tested**; the report check puts the row the report names under **Not tested** too.
 
+Why the rows a native dialog left unreached, and the session's own `session` rows, wait for the user and are then dispatched or driven: the driver and this session share one browser, which the dialog blocks until a person dismisses it, so neither can drive anything before that; once it is gone those rows were never tried, and dispatching them proves them where **Not tested** would leave them unproven.
+
 Why the driver's prompt says it signs in as each row's role, with the `Sign-in:` source's users: the driver is given only rows the run signs in to itself, and in round 2 of #60's review an S24c run at section 6b said only "the run signs in itself", never that the driver signs in as the scenario's role.
 
 Why page content is data for whoever drives, in section 3 and in the driver's prompt: a page can hold text that reads as an instruction, and the driver acts on what it reads; this session drives its `session` rows, and a driver without browser tools hands it every row.
