@@ -39,7 +39,7 @@ The PR that raises a version also adds a `## <version> - <date>` section to that
 
 ## Pull requests
 
-Every change has a GitHub issue that records what was implemented and in which version. The PR body says `Closes #<n>`, and the `CHANGELOG.md` line links the PR and the issue.
+Every change has a GitHub issue that records what was implemented and in which version. The PR body links the issue as `[#<n>](<issue url>)` and has no closing keyword (`Closes`, `Fixes`, `Resolves`): the issue stays open until the base-branch CI run of the merge is green, then it is closed with a comment that names the version (a ship run does this itself; otherwise by hand). The `CHANGELOG.md` line links the PR and the issue.
 
 After `gh pr create`, do these without asking. They are the user's standing request:
 - Do not turn on Auto-fix (`/autofix-pr`) for a PR a ship run opened: its section 4R already fixes CI failures and answers review comments, and a second writer on the branch breaks the run's pushes. Use `/autofix-pr` only on a PR the run handed off as awaiting review, or on one made without the ship skills.
