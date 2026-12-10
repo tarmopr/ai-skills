@@ -133,10 +133,11 @@ generic reviewers. Default: none.
 - db/migrations/**
 ```
 
-Globs, one per bullet. A diff that touches one gets the full review panel,
-every round, on the whole diff (`verify-and-fix` section 4; in its `--comments`
-mode, on the fix diff). It also keeps `thorough`'s seats in review rounds and in ship-issue's stages, at every level ([profiles.md](profiles.md), **Model defaults**). Default: none:
-only the diff's size decides.
+Globs, one per bullet. A diff that touches one is a risk diff ([profiles.md](profiles.md) *Risk*:
+fan-out and the built-in risk classes count too): it never downshifts, runs at `balanced` or deeper, gets the
+full review panel (`verify-and-fix` section 4; in its `--comments` mode, on the fix diff) and keeps `thorough`'s seats in review rounds; in ship-issue's stages
+it keeps `thorough`'s seats (**Model defaults**). Default: none: the diff's
+size, fan-out and the built-in risk classes decide.
 
 ### `## Security extras`
 
@@ -338,9 +339,9 @@ start runs on Opus at high effort.
 | `Implementer (complex)` | `ship-plan` section 2: a task tagged `Tier: complex` | `opus`, `high` |
 | `Escalation` | `ship-plan` section 2: fix rounds 4–5, a stuck implementer | `opus`, `high` |
 | `Task review` | `ship-plan` section 2: each task's spec and quality reviewers | `sonnet`, `high` |
-| `Final review` | `verify-and-fix` section 4: review round 1's `code-reviewer`, the run's whole-branch review; a small diff's takes `Review round` | by profile ([profiles.md](profiles.md) **Model defaults**; `thorough`'s on a `## Risk paths` diff); `thorough`: `opus`, `xhigh` |
+| `Final review` | `verify-and-fix` section 4: review round 1's `code-reviewer`, the run's whole-branch review; a small diff's takes `Review round` | by profile ([profiles.md](profiles.md) **Model defaults**; `thorough`'s on a risk diff); `thorough`: `opus`, `xhigh` |
 | `Simplify` | `ship-plan` section 2b: the simplify pass over the whole diff | `sonnet`, `high` |
-| `Review round` | `verify-and-fix` section 4: every other review agent, every round | by profile (**Model defaults**; `thorough`'s on a `## Risk paths` diff); `thorough`: `opus`, `high` |
+| `Review round` | `verify-and-fix` section 4: every other review agent, every round | by profile (**Model defaults**; `thorough`'s on a risk diff); `thorough`: `opus`, `high` |
 | `Wording review` | `verify-and-fix` section 4: `comment-analyzer` and `type-design-analyzer`, every round | `sonnet`, `high` |
 | `UI scenarios` | `verify-and-fix` section 3 and `ship-plan` section 6b: the agent that drives the UI scenarios in the browser | `sonnet`, `high` |
 | `Research` | `ship-issue`, `ship-plan`, `verify-and-fix`: an `Explore` agent the session sends to read code or logs; `ship-plan` section 8's log writer | `sonnet`, `medium` |

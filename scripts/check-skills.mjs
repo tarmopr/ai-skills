@@ -233,7 +233,9 @@ const PHRASES = {
   // A downshift never lowers what blocks (#67).
   'verify-and-fix/review-comments.md': ['at every level, when a fix changes behaviour'],
   // analyze-run (#59).
-  'analyze-run/SKILL.md': ['Read-only', 'Names nothing from the analyzed repo', 'files no issue', 'API prices only as a proxy', 'none is counted or computed by hand', 'scripts/usage.mjs'],
+  'analyze-run/SKILL.md': ['Read-only', 'Names nothing from the analyzed repo', 'files no issue', 'API prices only as a proxy', 'none is counted or computed by hand', 'scripts/usage.mjs',
+    // Review depth by risk (#62).
+    'Important after clean'],
   'ship-issue/phase-spec.md': ['jira, linear, github or none', 'as file names write it',
     // Long waits (#63).
     'whose last line is `Waiting: handoff …` (its session stopped after a handoff)', 'says is ignored counts as committed', 'once its `From ship-issue` block holds `Ruling:` lines',
@@ -250,7 +252,9 @@ const PHRASES = {
   'ship-issue/stage-prompts.md': ['closing keyword',
     // Whole-run profiles (#61).
     '## Row design: spec and plan from a design doc', 'Risk paths: <only from a Spec stage',
-    'When the change touches a file a `## Risk paths` glob'],
+    'When the change touches a file a `## Risk paths` glob',
+    // Review depth by risk (#62).
+    'fails when the guard is removed'],
   'ship-issue/SKILL.md': [...SKILL_RUNNER, 'read [worktree.md](worktree.md)', '.claude/ship-plan/ship-issue/',
     'started by ship-queue as its child session', 'printenv SHIP_QUEUE_PARENT',
     // Effort profiles (2026-12-05).
@@ -268,6 +272,8 @@ const PHRASES = {
     'a lower `Profile:` level',
     // Whole-run profiles (#61).
     '`Spec stage (design doc)`',
+    // Profile follow-ups (#52-3) and review depth by risk (#62).
+    'that makes the run deeper', 'is a risk diff',
   ],
   'ship-plan/profiles.md': ['--profile', 'Downshift lines:', 'repro:', '**Blocks the loop**',
     // Profile follow-ups (#52).
