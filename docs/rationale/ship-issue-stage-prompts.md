@@ -24,6 +24,8 @@ Why the ~80 tool-call budget: A spec stage once ran 240 turns and filled its con
 
 Why generated code is checked against architecture rules: Generated code breaks rules too (a generated `public` class in a project that allows one public type), and finding it here costs a spec line instead of a plan rewrite.
 
+Why a claimed reference is read in the target's own manifest: a spec once said a test project already referenced a shared test package because a sibling project did; the target lacked it, and the plan had to add it.
+
 ## Acceptance checks
 
 A first spec once required "merge-tree reports none" against a PR that already conflicted on the base, and a `\.StartAsync\(` grep that matched the very helper calls the spec meant to allow.

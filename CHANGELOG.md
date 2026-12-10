@@ -4,6 +4,10 @@ Every version of the `ai-skills` plugin that reached `main`, newest first.
 The format, the tags and how to roll a change back are in
 [docs/releases.md](docs/releases.md).
 
+## 0.33.0 - 2026-12-10
+
+- The ship-issue Spec stage reads a reference the design relies on in the target's own project file or package manifest, and a new "Request binding" probe sends a value that is later redirected to or checked against a list repeated, empty and absent before the spec says how it binds. Jira's *Append the plan* attaches the plan as a file when the user asks, in addition to the description sections and comments ([#89](https://github.com/tarmopr/ai-skills/pull/89), issue [#88](https://github.com/tarmopr/ai-skills/issues/88))
+
 ## 0.32.0 - 2026-12-10
 
 - The ship-issue stages check more before they write: the Spec stage checks that a dependency the tracker shows as done has its code on the base branch, names the tests that list the schema when a stored field changes, and checks each named test's assertion helpers, the setup value behind each asserted outcome and the request shapes that reach each refusal branch; the Plan stage reads `blockers.md`'s headings before writing a Scenarios command (dispatch value `blockers`). A review reply that grades a risk states the user's worst case, traced through the code.

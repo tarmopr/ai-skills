@@ -45,3 +45,12 @@ spec's tests will run, quoting what each returns. Run
 each probe command on its own: a worktree-isolated session refuses a
 `docker exec … psql` joined to another command. Start a session that must
 hold a lock while another runs with `run_in_background`.
+
+## Request binding
+
+**Trigger:** the design takes a value from a request (a query parameter, a header, a form field) that the code later redirects to, links to or checks against a list.
+
+Send the value repeated, empty and absent, and quote what the handler
+receives for each. Some web frameworks join a repeated parameter into one
+string, which can carry a second value past a check that only sees the first.
+The spec names how each case is bound and answered.
