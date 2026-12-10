@@ -6,12 +6,12 @@ The format, the tags and how to roll a change back are in
 
 ## 0.34.0 - 2026-12-10
 
-- A diff's risk (`## Risk paths`, fan-out in 5+ files, built-in risk classes) picks the review panel and its seats, and a review round never downshifts it (issue [#62](https://github.com/tarmopr/ai-skills/issues/62))
-- The security review is a `general-purpose` subagent (issue [#62](https://github.com/tarmopr/ai-skills/issues/62))
-- A missing test is Important only for user-visible behaviour (issue [#62](https://github.com/tarmopr/ai-skills/issues/62))
-- A cap-round security Suggestion gets a second look at `fast` and `balanced` (issue [#62](https://github.com/tarmopr/ai-skills/issues/62))
-- `analyze-run` counts "Important after clean" (issue [#62](https://github.com/tarmopr/ai-skills/issues/62))
-- An unknown `--profile` word is not a flag (issue [#62](https://github.com/tarmopr/ai-skills/issues/62))
+- A diff's risk (`## Risk paths`, fan-out in 5+ files, built-in risk classes) picks the review panel and its seats, and a review round never downshifts it ([#90](https://github.com/tarmopr/ai-skills/pull/90), issue [#62](https://github.com/tarmopr/ai-skills/issues/62))
+- The security review is a `general-purpose` subagent ([#90](https://github.com/tarmopr/ai-skills/pull/90), issue [#62](https://github.com/tarmopr/ai-skills/issues/62))
+- A missing test is Important only for user-visible behaviour ([#90](https://github.com/tarmopr/ai-skills/pull/90), issue [#62](https://github.com/tarmopr/ai-skills/issues/62))
+- A cap-round security Suggestion gets a second look at `fast` and `balanced` ([#90](https://github.com/tarmopr/ai-skills/pull/90), issue [#62](https://github.com/tarmopr/ai-skills/issues/62))
+- `analyze-run` counts "Important after clean" ([#90](https://github.com/tarmopr/ai-skills/pull/90), issue [#62](https://github.com/tarmopr/ai-skills/issues/62))
+- An unknown `--profile` word is not a flag ([#90](https://github.com/tarmopr/ai-skills/pull/90), issue [#62](https://github.com/tarmopr/ai-skills/issues/62))
 
 ## 0.33.0 - 2026-12-10
 
