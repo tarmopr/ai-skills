@@ -54,7 +54,7 @@ the task or `simplify` when it is one:
 A **risk diff** is one that:
 
 - touches a file matching `## Risk paths`;
-- **has fan-out:** changes the definition (signature or body, not only a comment), or renames or deletes, a function, method, hook, class, type or constant outside test files, which 5 or more other files use: files `git grep -l -w -e <name>` lists that are not in the diff and are not test files or docs, counting only a file whose match is this symbol (an import or a use of it), not another thing of the same name; or
+- **has fan-out:** changes the definition (signature or body, not only a comment), or renames or deletes, a function, method, hook, class, type or constant outside test files, which 5 or more other files use: files `git grep -l -F -w -e <name>` (`-F`: the name is a literal, not a pattern) lists that are not in the diff and are not test files or docs, counting only a file whose match is this symbol (an import or a use of it), not another thing of the same name; or
 - **falls in a built-in risk class**, with or without `## Risk paths`: it puts text that arrives at run time from outside the program (an issue, comment, PR, user input or tool output) into a shell command, a git ref, a repo name or a URL (the program's own constants, and a value already checked against a fixed list, do not count); it changes an authorization check, a permission or allow list, or a rule on what a run, role or agent may do; or it changes a prompt that tells an agent to read files and apply them as instructions (repo override files, a config).
 
 **Who checks, and when.** At every point *Downshift* names (each review

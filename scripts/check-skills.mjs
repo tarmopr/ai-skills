@@ -283,7 +283,7 @@ const PHRASES = {
     // Whole-run profiles (#61).
     '**Design-doc fast path**', "keeps `thorough`'s seats", "`ship-issue` resolves the level",
     // Review depth by risk (#62).
-    '**has fan-out:**', 'built-in risk class', 'does not apply to a risk diff', 'is not a flag', 'A `repro:` that edits the code',
+    '**has fan-out:**', 'git grep -l -F -w -e <name>', 'built-in risk class', 'does not apply to a risk diff', 'is not a flag', 'A `repro:` that edits the code',
     '**A security Suggestion from the cap round**'],
   'ship-plan/templates-issue.md': ['Which tracker does this repo use?', 'No tracker (the PR is the record)', '"GitHub Issues"', 'gh issue list -R <Repo> --state all --limit 1', 'prefixed with `<host>/`'],
   'ship-queue/SKILL.md': ['show order', 'not in this queue', 'waits for <KEY>', 'base branch red',
