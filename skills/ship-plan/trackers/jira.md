@@ -80,7 +80,7 @@ full body back with `editJiraIssue` and `contentFormat: "html"`. Never write it
 back as markdown: that drops media, mentions and panels. If the HTML format is
 rejected, post the Plan section as a comment instead.
 
-**Too big:** `<limit>` 32,767 characters (description or comment; the 2,000 headroom is for Jira's own markup), `<chunk>` 30,000. **Attach the plan as a file only when the user asks** (or `## Jira` `Notes:` says so): `uploadAttachmentToJiraIssue`, which is outside the `executeWrite` pre-approval (*Link two issues*), so the request is its only authorization. The attachment is a snapshot: the description sections and comments are still written, and the plan file stays authoritative.
+**Too big:** `<limit>` 32,767 characters (description or comment; the 2,000 headroom is for Jira's own markup), `<chunk>` 30,000. **Attach the plan as a file only when the user asks** in this run: `uploadAttachmentToJiraIssue`, which is outside the `executeWrite` pre-approval (*Link two issues*), so the request is its only authorization. The attachment is a snapshot: the description sections and comments are still written, and the plan file stays authoritative.
 
 ## Assign
 
