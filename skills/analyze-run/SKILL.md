@@ -26,7 +26,7 @@ Run the reader once with `--json`, on the ledger dir the user gave, and reuse it
 node ${CLAUDE_SKILL_DIR}/../ship-plan/scripts/usage.mjs <ledger dir> --json
 ```
 
-- Every number in the report comes from that JSON; none is counted or computed by hand, so two analyses of one run give the same numbers. A figure the JSON does not hold is not given.
+- Every number in the report comes from that JSON; none is counted or computed by hand, except the ledger counts of the Profile bullet, so two analyses of one run give the same numbers. A figure neither the JSON nor those counts hold is not given.
 - No session found: say so and stop.
 - Output that does not parse as JSON: show it as printed and stop.
 

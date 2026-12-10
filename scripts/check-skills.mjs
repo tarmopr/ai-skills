@@ -235,7 +235,7 @@ const PHRASES = {
   // analyze-run (#59).
   'analyze-run/SKILL.md': ['Read-only', 'Names nothing from the analyzed repo', 'files no issue', 'API prices only as a proxy', 'none is counted or computed by hand', 'scripts/usage.mjs',
     // Review depth by risk (#62).
-    'Important after clean'],
+    'Important after clean', 'except the ledger counts of the Profile bullet'],
   'ship-issue/phase-spec.md': ['jira, linear, github or none', 'as file names write it',
     // Long waits (#63).
     'whose last line is `Waiting: handoff …` (its session stopped after a handoff)', 'says is ignored counts as committed', 'once its `From ship-issue` block holds `Ruling:` lines',
