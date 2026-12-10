@@ -79,3 +79,7 @@ words, quoting code where it settles the point. Fixed replies name the commit.
 
 A reply that promises a change in another file or a later PR names a place you
 have grepped first.
+
+A reply that grades a risk ("rare", "harmless", "nothing is lost") states what
+the user gets in the worst case, traced through the code, never a softer
+version: a follow-up the reviewer weighs needs its real cost.
