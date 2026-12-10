@@ -23,3 +23,9 @@
 
 ## Slack
 - Channel: none
+
+## Models
+| Role | Model | Effort |
+|---|---|---|
+| Review round | opus | medium |
+| Final review | opus | medium |
