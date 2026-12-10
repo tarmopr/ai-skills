@@ -88,7 +88,7 @@ A fix goes back through the gates **and** the review **Re-review of fixes** call
   - Then this skill's repo override files, `.claude/ship-plan/verify-and-fix/<file>.md`, as each shared file is read ([Repo override files](../ship-plan/config-format.md#repo-override-files)).
   - **No config:** draft one ([config-drafting.md](../ship-plan/config-drafting.md)) into `.claude/ship-plan.md` (the repo, not a scratch note), top of the question batch, with each gate's source. **Run no gate until the user confirms it;** review meanwhile. Run on its own, leave the draft uncommitted and say so; under `ship-plan`, ship-plan commits it once confirmed.
   - The config is the single gate list. A check that agent instructions or a Makefile name but the config lacks does not run: add it to the config (section 8).
-- **Profile:** **read [profiles.md](../ship-plan/profiles.md)** and resolve the level by its *Resolving the level*; write `Profile: <level> (<flag|config|default>), downshift <on|off>` in the ledger. A lever named in bold below takes the value of the level in force, except **Blocks the loop**, which keeps the ledger's `Profile:` level (profiles.md *Downshift*); `## Profile` rows applied.
+- **Profile:** **read [profiles.md](../ship-plan/profiles.md)** and resolve the level by its *Resolving the level*; write `Profile: <level> (<flag|config|default>), downshift <on|off>` in the ledger. A lever named in bold below takes the value of the level in force, except **Blocks the loop**, which keeps the ledger's `Profile:` level (profiles.md *Downshift*), or the risk floor's when that is higher (profiles.md *Risk*); `## Profile` rows applied.
 - **Ask now, in one message, for everything only the user can provide** (hosted sign-ins, secrets the config names, the draft config), then carry on with what does not wait on them.
 - **Prerequisites:** run `## Prerequisites` rows in order, awaiting each "Ready when"; background rows with `run_in_background`, stopped with TaskStop when the loop ends.
 
@@ -122,15 +122,15 @@ user can see or trigger the change: the scenarios go in the report's
 
 ## 4. Review round
 
-**Each round's level:** at its start, apply profiles.md *Downshift* (each change of level a `Ruling:`); the round runs that level's levers (**Blocks the loop** excepted, section 1), and so do the PR comments fetched after it (in `--comments` mode, review-comments.md).
+**Each round's level:** at its start, apply profiles.md *Downshift* (each change of level a `Ruling:`); the round runs that level's levers (**Blocks the loop** excepted, section 1), and so do the PR comments fetched after it (in `--comments` mode, review-comments.md). Check the round's diff for risk at the same time (profiles.md *Risk*).
 
 Launch the reviews in parallel. Pass each agent the `model` and
 `effort` of its `## Models` row ([format](../ship-plan/config-format.md))
 explicitly:
 
-- round 1's `code-reviewer`: `Final review` (default: **Model defaults**; `thorough`'s when the round's diff touches `## Risk paths`); not in `--comments` mode ([review-comments.md](review-comments.md)), and a small diff (the **Round 1 panel** lever's test, at every level) takes `Review round`;
+- round 1's `code-reviewer`: `Final review` (default: **Model defaults**; `thorough`'s on a risk diff (profiles.md *Risk*)); not in `--comments` mode ([review-comments.md](review-comments.md)), and a small diff (the **Round 1 panel** lever's test, at every level) takes `Review round`;
 - `comment-analyzer` and `type-design-analyzer`, every round: `Wording review` (default `sonnet`, `high`);
-- every other agent, every round: `Review round` (default: **Model defaults**; `thorough`'s when the round's diff touches `## Risk paths`).
+- every other agent, every round: `Review round` (default: **Model defaults**; `thorough`'s on a risk diff (profiles.md *Risk*)).
 
 **The full panel:**
 
@@ -152,7 +152,17 @@ cap round (`fast`, `balanced`) does not count against the **Review round cap**.
 
 After each round, write `Reviewed: <HEAD sha> — round <n>, <full|delta>, <level>, <the agents>` in the ledger. A delta review the cap does not count (after the cap round, or owed when a downshift's lower cap ends the loop, profiles.md *Downshift*) writes `delta after cap` in place of `round <n>, delta`: it does not count against the cap.
 
-**Security, every round:** run the `security-review` skill from the checkout under review. If the session's working directory is another repository, do that review yourself against this checklist, marked "self-review". Also check yourself:
+**Security, every round:** dispatch one `general-purpose` agent at the
+`Review round` row (the ledger calls it `security-review`), with the round's
+scope, the checkout under review, the reviewer rules below and this task: run
+the `security-review` skill with the Skill tool from that checkout (the skill
+unavailable, or the agent's working directory another repository: do that
+review against this checklist instead, marked "self-review"); then check the
+checklist below on the scope; end with `Risk: none` or one `Risk: <class> —
+<file:line>` line per built-in risk class (profiles.md *Risk*). Never run the
+skill in this session. The prompt carries the checklist below and the class
+definitions (profiles.md *Risk*, with its path): the agent has not read this
+file. The checklist:
   - **Authorization:** every new endpoint, route, handler or RPC checks its caller as its siblings do. Quote the sibling.
   - **Tenancy and ownership:** every new query reading or writing user data is scoped to the caller as existing queries are.
   - **Input:** no query built by string concatenation; no untrusted input in raw HTML, a URL, a file path, a shell command or an object key without validation.
@@ -183,14 +193,15 @@ follow-up named in the report.
 
 Give each reviewer the ledger's `Ruling:` lines, telling it not to raise those settled questions again.
 
-**Every reviewer's prompt asks for findings only:** one line each (file:line, grade, what, why), at most 25 lines, and no summary of the diff. Whenever **Blocks the loop** takes its `fast` or `balanced` value, it also requires each Important finding to carry `repro:` (one line: the input, request or steps that reach it on the normal path).
+**Every reviewer's prompt asks for findings only:** one line each (file:line, grade, what, why), at most 25 lines, and no summary of the diff. Whenever **Blocks the loop** takes its `fast` or `balanced` value, it also requires each Important finding to carry `repro:` (one line: the input, request or steps that reach it on the normal path). `pr-test-analyzer`'s prompt, and every reviewer's when it reports a missing test: a missing test is Important only when the behaviour it leaves untested is one a user or caller sees; a test that would only catch a guard or an internal branch being edited away is a Suggestion.
 
 **Tell every reviewer, in its prompt: never run a gate or test command in this
 working tree, and never edit it** (a second gate run collides with the first). To
 prove a test fails, it uses its own scratch worktree, then removes it.
 
-**A reviewer agent or the `security-review` skill unavailable:** do its review
-yourself against the same checklist, marked "self-review" in ledger and report.
+**A reviewer agent unavailable (no Agent tool):** do its review
+yourself against the same checklist, ending with the security paragraph's
+`Risk:` lines, marked "self-review" in ledger and report.
 
 **A round is one review round.** Fixing a gate failure does not start one, nor
 does a gates-only re-review; the **Review round cap** in section 6 counts these.
@@ -206,7 +217,7 @@ Grade each finding by what a user would get if it shipped, not by the reviewer's
 
 | Grade | Action |
 |---|---|
-| Critical, Important | One that blocks (**Blocks the loop**; a PR review comment's always does, at every level): fix this round: a reproducing test, watch it fail, then fix. One that does not: list it in the report as a follow-up, grade kept. Important includes anything a user sees wrongly: raw error text, a refused write that reads as saved, missing or untranslated text, silently dropped data. |
+| Critical, Important | One that blocks (**Blocks the loop**; a PR review comment's always does, at every level): fix this round: a reproducing test, watch it fail, then fix. One that does not: list it in the report as a follow-up, grade kept; it is not fixed. Important includes anything a user sees wrongly: raw error text, a refused write that reads as saved, missing or untranslated text, silently dropped data. |
 | Suggestion | Fix it or list it in the report, as **Suggestions** says. **A PR comment from a non-approver while the PR has approvals:** reply that it is a follow-up ("Follow-up while approved" reply), don't push: a push can dismiss approvals. **Any other PR comment that lever leaves unfixed, not an approver's own request:** reply `Good point. I've noted it as a follow-up<: <KEY-n> comment>.` ("Follow-up" reply); no fix for it. **An approver's own request** is their condition: fix, push, re-request them. One they mark non-blocking ("non-blocking", "nit", "optional") is not: reply "Follow-up while approved", don't push. |
 | Question (PR comment) | A request for information: answer, quoting the code. One proposing a change ("why not use the existing helper?") is a Suggestion: make it if it fits, else say why. |
 | Not a real issue | A `Ruling:` quoting the code that proves it; without a quote, it is a finding. A PR comment also gets a reply with that quote. |

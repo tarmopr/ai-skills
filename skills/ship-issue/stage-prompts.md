@@ -267,6 +267,9 @@ Next to the skill's required header, the plan needs:
 - under each task heading, `Tier: <mechanical | standard | complex> —
   <one-line reason>`, by the "Task tiers" rules under `## Models` in
   <skill dir>/../ship-plan/config-format.md; when in doubt, standard;
+- each guard a task adds (a check that refuses, disables, hides or skips: a
+  disabled control, an early return, a validation) has one named test that
+  fails when the guard is removed;
 - every commit subject it names ends in ` (<KEY-n>)`, and no commit text puts
   a closing keyword (fix, fixes, closes, resolves…) before the key;
 - never a PR number in text: none exists yet. Cite the issue key.

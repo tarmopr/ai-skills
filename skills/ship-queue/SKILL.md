@@ -92,7 +92,7 @@ itself (ship-plan does that).
 Then one line per event:
 
 - `Order: <keys>` and `Order source: <argument|parent|analysis>`;
-- `Profile: <level> (flag)`, only when the argument has `--profile <level>` that differs from the last `Profile:` line; the last one counts;
+- `Profile: <level> (flag)`, only when the argument has `--profile <level>` (`<level>` one of `fast`, `balanced`, `thorough`; any other word is not a flag, [profiles.md](../ship-plan/profiles.md)) that differs from the last `Profile:` line; the last one counts;
 - `Depends: <key> on <key> — <evidence quoted>`, one per hard dependency;
 - `Ruling: <decision> — <evidence quoted> — <cost if wrong>` and `Asked: <question> — <answer, or "pending">`, as ship-plan writes them;
 - `Current: <KEY> started <time>` before each sub-issue's run;
