@@ -160,7 +160,9 @@ unavailable, or the agent's working directory another repository: do that
 review against this checklist instead, marked "self-review"); then check the
 checklist below on the scope; end with `Risk: none` or one `Risk: <class> —
 <file:line>` line per built-in risk class (profiles.md *Risk*). Never run the
-skill in this session. The checklist:
+skill in this session. The prompt carries the checklist below and the class
+definitions (profiles.md *Risk*, with its path): the agent has not read this
+file. The checklist:
   - **Authorization:** every new endpoint, route, handler or RPC checks its caller as its siblings do. Quote the sibling.
   - **Tenancy and ownership:** every new query reading or writing user data is scoped to the caller as existing queries are.
   - **Input:** no query built by string concatenation; no untrusted input in raw HTML, a URL, a file path, a shell command or an object key without validation.
@@ -198,7 +200,8 @@ working tree, and never edit it** (a second gate run collides with the first). T
 prove a test fails, it uses its own scratch worktree, then removes it.
 
 **A reviewer agent unavailable (no Agent tool):** do its review
-yourself against the same checklist, marked "self-review" in ledger and report.
+yourself against the same checklist, ending with the security paragraph's
+`Risk:` lines, marked "self-review" in ledger and report.
 
 **A round is one review round.** Fixing a gate failure does not start one, nor
 does a gates-only re-review; the **Review round cap** in section 6 counts these.
