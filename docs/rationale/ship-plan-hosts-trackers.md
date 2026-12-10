@@ -15,7 +15,7 @@ Reasons moved out of `skills/ship-plan/hosts/`, `trackers/`, `notifiers/` and `t
 ## Jira
 
 - The local plan file is authoritative because Jira's markdown conversion can reflow lists, code and links.
-- `executeWrite` is pre-approved for `createJiraIssueLink` only, because the pre-approval covers every operation `executeWrite` can run. Attaching the plan (`uploadAttachmentToJiraIssue`) is therefore outside the authorization.
+- `executeWrite` is pre-approved for `createJiraIssueLink` only, because the pre-approval covers every operation `executeWrite` can run. Attaching the plan (`uploadAttachmentToJiraIssue`) is therefore outside the authorization, and runs only when the user asks for it: a plan too long for the description once went into three chunked comments, and the user asked for it as a file.
 
 ## GitHub Issues
 

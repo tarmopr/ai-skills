@@ -144,7 +144,9 @@ to one is a question.
    of <skill dir>/spec-probes.md ("Copied values", "Personal data"). When
    the change adds or changes a stored field, find the tests that list the
    schema (column names, types, model snapshots); the spec names each as
-   changed.
+   changed. A reference the design or a test relies on (a project, package
+   or module the new code needs) is read in the target's own project file or
+   package manifest, never assumed from a sibling.
 2. History: `git log -S'<string>' --format='%h %ad %s' --date=short -- <file>`
    shows when and why the code arrived.
 3. The running system, read-only, per evidence.md and the config's
@@ -155,9 +157,10 @@ to one is a question.
    observed output, expected output), whose failing test is the plan's first
    task, not research.
 4. Prove claims the design rests on before they go in the spec. For a
-   concurrency, build-time code generation, or schema claim, read that
-   section of <skill dir>/spec-probes.md ("Concurrency", "Build-time code
-   generation", "Schema") and run its probe. Read no section whose trigger does
+   concurrency, build-time code generation, schema or request-binding claim,
+   read that section of <skill dir>/spec-probes.md ("Concurrency",
+   "Build-time code generation", "Schema", "Request binding") and run its
+   probe. Read no section whose trigger does
    not apply.
 
 ## Acceptance checks
