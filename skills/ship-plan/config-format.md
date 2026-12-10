@@ -80,7 +80,8 @@ defaults below, and every lever as profiles.md gives it.
 
 Each row sets one lever, by its name in profiles.md's `## Levers` table, at
 every level. Its allowed values are the level names `fast`, `balanced` and
-`thorough`: the lever takes that level's value. An unknown lever name, or a
+`thorough`: the lever takes that level's value, except that on a risk diff a row
+naming a level below `balanced` does not apply (profiles.md *Risk*). An unknown lever name, or a
 value outside that list, is **unknown**: not applied, and the report names it.
 No value removes the security review.
 

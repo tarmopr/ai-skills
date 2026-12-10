@@ -80,7 +80,7 @@ const FILES = {
   ],
   // Effort profiles (2026-12-05): every lever and its value per level, in one file.
   'ship-plan/profiles.md': ['## Resolving the level', '## Downshift', '## Levers', '## Round cap',
-    '## What no level changes'],
+    '## What no level changes', '## Risk'],
   'ship-plan/config-drafting.md': ['## Drafting a missing config', '## Examples'],
   // Lean wave 1 (2026-11-10): queued and runner mode text moved out of the SKILL.md files.
   'ship-plan/runner-child.md': ['## Is this a runner child', '## Questions and answers', '## Ledger lines',
@@ -193,7 +193,7 @@ const PHRASES = {
     '[runner-child.md](runner-child.md)'],
   'ship-issue/modes.md': ['/ship-queue <parent> <KEY>: <answers>', 'never `AskUserQuestion`', 'started by ship-queue as its child session', 'Phase: I6'],
   'verify-and-fix/modes.md': ['`kind` `verify`', 'Done:'],
-  'ship-plan/phase-implement.md': ['read [templates-issue.md](templates-issue.md)', 'read [notifiers/slack.md](notifiers/slack.md)',
+  'ship-plan/phase-implement.md': ['and, always, its *Risk* check', 'read [templates-issue.md](templates-issue.md)', 'read [notifiers/slack.md](notifiers/slack.md)',
     'jira, linear, github or none', 'closing keyword',
     // Effort profiles (2026-12-05): resolved once at pre-flight, levers per task and for the simplify pass.
     '[profiles.md](profiles.md)', '**Task review**', '**Simplify pass**', 'git diff <BASE>..HEAD',
@@ -217,7 +217,7 @@ const PHRASES = {
   'ship-plan/long-waits.md': ['never `AskUserQuestion`', 'Waiting: handoff', '<your answers>', '5 minutes',
     'ship-issue\'s resume with no argument (`/ship-issue`) runs only there'],
   'verify-and-fix/lessons.md': ["this ledger's `Used:` and `Lesson:` lines"],
-  'verify-and-fix/SKILL.md': ['`jira.md`, `linear.md` or `github.md`', 'closing keyword', 'read [review-comments.md](review-comments.md)', '.claude/ship-plan/verify-and-fix/',
+  'verify-and-fix/SKILL.md': ["or the risk floor's when that is higher", '`jira.md`, `linear.md` or `github.md`', 'closing keyword', 'read [review-comments.md](review-comments.md)', '.claude/ship-plan/verify-and-fix/',
     ...SKILL_RUNNER, 'Done: <HEAD sha>',
     // Effort profiles (2026-12-05).
     '[profiles.md](../ship-plan/profiles.md)', '--profile', 'repro:',
@@ -283,7 +283,7 @@ const PHRASES = {
     // Whole-run profiles (#61).
     '**Design-doc fast path**', "keeps `thorough`'s seats", "`ship-issue` resolves the level",
     // Review depth by risk (#62).
-    '## Risk', '**has fan-out:**', 'built-in risk class', 'is not a flag', 'A `repro:` that edits the code',
+    '**has fan-out:**', 'built-in risk class', 'does not apply to a risk diff', 'is not a flag', 'A `repro:` that edits the code',
     '**A security Suggestion from the cap round**'],
   'ship-plan/templates-issue.md': ['Which tracker does this repo use?', 'No tracker (the PR is the record)', '"GitHub Issues"', 'gh issue list -R <Repo> --state all --limit 1', 'prefixed with `<host>/`'],
   'ship-queue/SKILL.md': ['show order', 'not in this queue', 'waits for <KEY>', 'base branch red',

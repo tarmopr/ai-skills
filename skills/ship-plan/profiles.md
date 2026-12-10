@@ -16,7 +16,7 @@ effective level.
 - An unknown `Profile:` value is `balanced`, recorded with source `default` (step 3), and the report names it.
 - Nested ship skills pass the flag along as they pass `--session`: `ship-queue` to `ship-issue` to `ship-plan` to `verify-and-fix`. The runner's `start` takes `--profile <p>` and adds it to every child's arguments; it does not keep it, so a rerun repeats it.
 - A repo override file may name a stricter profile; that counts as the config's `Profile:`.
-- The config's `## Profile` lever rows replace that lever's value at every level, downshifted ones included.
+- The config's `## Profile` lever rows replace that lever's value at every level, downshifted ones included (on a risk diff, not a row naming a level below `balanced`: *Risk*).
 - The ledger records it once at setup: `Profile: <level> (<flag|config|default>), downshift <on|off>`.
 - `ship-issue` resolves the level the same way for its stages (steps 1–3, no downshift: there is no diff yet). It writes no `Profile:` line for it: its ledger's `Profile:` line is the flag's.
 
@@ -74,7 +74,8 @@ whatever `## Profile` sets:** no downshift; never below `balanced` (a `fast`
 level runs at `balanced`, a `Ruling:` like a downshift's:
 `Ruling: profile fast → balanced — risk: <what> — none`); the full
 **Round 1 panel**; `thorough`'s **Model defaults** seats; and every lever cell
-below that names a risk diff.
+below that names a risk diff. A `## Profile` lever row naming a level below
+`balanced` does not apply to a risk diff.
 
 The first time a run finds a risk diff by fan-out or a built-in class, write
 `Ruling: risk diff — <fan-out: <name> in <n> files | <class>: <file:line>> — none`.
