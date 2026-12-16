@@ -21,12 +21,33 @@ test('live run: quotes, backslashes and line continuations do not hide a flag', 
   ]) assert.match(decideBash(c, live) ?? '', /^Blocked: /, c);
 });
 
+test('live run: a separator inside quotes does not end the command', () => {
+  for (const c of [
+    'git commit -m "fix: handle A & B" --no-verify', 'git push origin "feature/a;b" --force', "git commit -m 'a | b\nc' --no-verify",
+    'git push origin feature/x 2>&1 --force', 'git commit -m "say \\"hi; bye\\"" --no-verify',
+  ]) assert.match(decideBash(c, live) ?? '', /^Blocked: /, c);
+});
+
+test('live run: the short form of commit --no-verify is denied, alone and in a cluster', () => {
+  for (const c of ['git commit -n -m x', 'git commit -an -m x', 'git commit -anm x', 'git -c a.b=c commit -n'])
+    assert.match(decideBash(c, live) ?? '', /^Blocked: `--no-verify`/, c);
+});
+
+test('live run: a command inside a string, a substitution or after a heredoc is denied', () => {
+  for (const c of [
+    'bash -c "git push --force"', 'echo "$(git push -f)"', 'x=`git push -f`', '(cd /r && git push -f)',
+    "cat > m <<EOF\ndon't\nEOF\ngit push --force", 'sudo -u git git push -f',
+  ]) assert.match(decideBash(c, live) ?? '', /^Blocked: a force push/, c);
+});
+
 test('live run: the commands ship-plan uses are allowed without a scan', () => {
   const boom = () => assert.fail('scanned');
   for (const c of [
     'git push -u origin feature/x', 'git push origin fix/foo-f', 'gh pr merge 5 --squash --delete-branch',
     'git push origin feature/x; rm -f /tmp/x', 'git commit -m x', 'git push -u origin "feature/x"',
-    'git commit -m "x" && git push \\\n  origin feature/x', undefined,
+    'git commit -m "x" && git push \\\n  origin feature/x',
+    'git push -n origin feature/x', 'git commit -mn', 'git commit -uno -m x', 'git push -o ci.skip=f origin feature/x', 'git commit -m "never use --no-verify"', 'git commit -am "fix: the -n flag"',
+    'git commit -m x -- -n', 'git merge -n origin/main', 'git push --follow-tags origin feature/x', 'git stash push -- f', undefined,
   ]) assert.equal(decideBash(c, boom), null, c);
 });
 
