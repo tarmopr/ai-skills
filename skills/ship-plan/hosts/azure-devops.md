@@ -284,10 +284,10 @@ The base branch's last runs: `az pipelines runs list --pipeline-ids <pipeline> -
 Run this once with `run_in_background`; it ends when the run completes, or after about 30 minutes, and its last line is the state:
 
 ```bash
-for i in $(seq 60); do [ "$(az pipelines runs show --id <id> --query status -o tsv)" = completed ] && break; sleep 30; done; az pipelines runs show --id <id> --query "{status:status,result:result}" -o json
+for i in $(seq 60); do s=$(az pipelines runs show --id <id> --query status -o tsv) || break; [ "$s" = completed ] && break; sleep 30; done; az pipelines runs show --id <id> --query "{status:status,result:result}" -o json
 ```
 
-Still `inProgress`: run it again. An `az` error in its output: fix or park that, don't wait on it.
+Still `inProgress`: run it again. An `az` error ends the loop at once and is in its output: fix or park that, don't wait on it; a one-off network error: run it again.
 
 **Green:** `result` is `succeeded`, unless the config's `Green:` says
 otherwise. `partiallySucceeded`, `failed` and `canceled` are red. Still

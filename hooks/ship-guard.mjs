@@ -13,9 +13,13 @@ const BLOCKED = [
   [/\bgit\b[^\n;&|]*\s(?:commit|merge|push)\b[^\n;&|]*\s--no-verify\b/, '`--no-verify`'],
 ];
 
+// Bash drops these before git or gh sees its arguments, so `"--force"` is `--force`.
+const unquote = (command) => command.replace(/\\\n/g, '').replace(/\\(.)/g, '$1').replace(/\$?["']/g, '');
+
 // The deny reason, or null to allow. findLive runs only when the command matches.
 export function decideBash(command, findLive) {
-  const what = BLOCKED.find(([re]) => re.test(command ?? ''))?.[1];
+  const plain = unquote(command ?? '');
+  const what = BLOCKED.find(([re]) => re.test(plain))?.[1];
   if (!what) return null;
   const live = findLive();
   if (!live) return null;
