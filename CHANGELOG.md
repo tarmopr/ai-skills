@@ -6,7 +6,7 @@ The format, the tags and how to roll a change back are in
 
 ## 0.37.0 - 2026-12-16
 
-- A follow-up issue filed at close-out stays in the tracker's default status; only the run's own issue gets the start status ([#<PR>](https://github.com/tarmopr/ai-skills/pull/<PR>), issue [#99](https://github.com/tarmopr/ai-skills/issues/99))
+- A follow-up issue filed at close-out stays in the tracker's default status; only the run's own issue gets the start status ([#102](https://github.com/tarmopr/ai-skills/pull/102), issue [#99](https://github.com/tarmopr/ai-skills/issues/99))
 
 ## 0.36.0 - 2026-12-16
 
