@@ -103,9 +103,11 @@ feature branch with a `Ruling:`.
 **Two stages run as subagents,** fresh context, at their `## Models` row's
 model and effort, by stage-prompts.md's `## Dispatch` section (I2 step 4 says how to read it): the Spec stage
 (research, design, spec) and the Plan stage (a `small` or design-doc issue's Spec stage
-writes the plan too, I2 step 4). This session never changes its own model or effort (that invalidates
-its prompt cache): start it on Opus, high effort. It does routing, tracker,
-checkout, batch, commits and ship-plan, and reads little itself, as ship-plan's
+writes the plan too, I2 step 4). This session never changes its own model or effort during a run (that
+invalidates its prompt cache). Typed as `/ship-issue`, the frontmatter starts it
+on Opus, high effort; started from plain words ("ship PROJ-123"), it keeps the
+session's own seat, so start the session on Opus, high effort. It does routing,
+tracker, checkout, batch, commits and ship-plan, and reads little itself, as ship-plan's
 "The run" says: at most two known code lookups per question (one `git grep` for
 a name piped to `head -n 50`, one file or a range of it up to 300 lines). Wider
 code questions, a search that fills those 50 lines, long logs and tracker or
