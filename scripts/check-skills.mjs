@@ -185,7 +185,7 @@ const PHRASES = {
     // ship-plan logs follow-ups (#39).
     'like any other question',
     // A resumed run no longer waits (#86).
-    "resumed run's first Agent call, commit, push or merge", 'append `Resumed: <date>`',
+    '`Resumed: <date>` right before the run\'s first step that goes on', 'A poll that ends with "still awaiting …" is none of these',
   ],
   'ship-plan/runner-child.md': RUNNER_PHRASES,
   'ship-plan/modes.md': ['Progress: task <n> done', 'Phase: 4R', 'git log <base>..HEAD --oneline',
@@ -264,7 +264,7 @@ const PHRASES = {
     // ship-plan logs follow-ups (#39).
     'the question is ruled or asked like any other',
     // A resumed run no longer waits (#86).
-    "`Resumed: <date>`, right before a resumed run's first Agent call, commit or push"],
+    "`Resumed: <date>`, right before this skill's first Agent call, commit or push after a resume"],
   'ship-plan/config-format.md': [
     'A missing `.github/` folder', 'Tracker:', 'Host:', 'read [config-drafting.md](config-drafting.md)',
     // Repo overrides and `## Allowed`: the override layout, the closed list, the loosening rule, the new fields.

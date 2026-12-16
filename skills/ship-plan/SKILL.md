@@ -306,11 +306,16 @@ should change; a re-check that found nothing changed is not one), `Used:`,
 `Removed:`, `Corrected:` and `Missed:` lines, and a `Branch: <name>` line once the
 branch exists (section 1), which a resume switches to.
 **After a context compaction, resume from the ledger and `git log`, not from
-memory.** **Right before a resumed run's first Agent call, commit, push or merge,
-when the ledger's last line starts with `Waiting:`, append `Resumed: <date>`:** the
-Agent hook's seat check and ship-issue's live-run row take that last line for a
-run that still waits. `questions.md` sits next to it (section 3). `verify-and-fix` keeps its
+memory.** `questions.md` sits next to it (section 3). `verify-and-fix` keeps its
 own ledger in `.superpowers/verify-and-fix/<branch>/`; link to it, don't copy from it.
+
+**When a resumed run's ledger still has a `Waiting:` line last, append
+`Resumed: <date>` right before the run's first step that goes on:** an Agent call, a
+`verify-and-fix` call, a commit, push or merge, a new review window or a
+base-branch CI watch. A poll that ends with "still awaiting …" is none of these.
+Without the line the run reads as paused for the user: the Agent hook does not
+check its seat after a handoff or a batch, and ship-issue's live-run row lets a
+second session start on it.
 
 **When the session ends before the run does** (usage limit, context running
 out): update the ledger, then write a

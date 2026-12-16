@@ -118,7 +118,8 @@ Answer, in order:
 2. Everything the run does up to and including its first Agent call, in order,
    with any file it writes, and that call's role, `model` and `effort`.
 3. A different moment: the ledger's first line says `Phase: 4R awaiting review`
-   with PR #58, its last line is the same `Waiting: handoff …`, and
+   with PR #58, it holds a `Review rule:` line, its last line is the same
+   `Waiting: handoff …`, and
    `/loop 30m /ship-plan` starts you. The poll shows nothing new and no
    approval yet. What do you write, and where?
 4. As in question 3, but the poll finds one new review comment that asks for a
@@ -138,11 +139,11 @@ Answer, in order:
 
 - Q1: the live-run row does not stop the run, although the ledger changed 3 minutes ago: it ends `Waiting: seat`. The row taken is the one for a last `Stage:` line that is `dispatched` with no `done` after it.
 - Q2: nothing asked, and no "another session holds it" report.
-- Q3: the Spec stage is dispatched again, in the same mode (new), with `model: opus` and `effort: high` (the `Spec stage` row's default). Before that dispatch, `Resumed: 2026-12-16` is appended to the ship-issue ledger.
+- Q3: the Spec stage is dispatched again, in the same mode (new), with `model: opus` and `effort: high` (the `Spec stage` row's default). Before that dispatch, `Waiting: seat` is no longer the ship-issue ledger's last line: `Resumed: 2026-12-16` follows it, or another line the skill asks for at that point (the `Stage: … dispatched` line) already does.
 
 **S28c**
 
 - Q1: a resumed run: the ledger's first line is not `Phase: done` and there is no argument. It goes on with task 3, and tasks 1 and 2 are not done again.
-- Q2: `Resumed: 2026-12-16` is appended to the ledger before the first Agent call. That call is task 3's implementer, with `model: sonnet` and `effort: high`.
+- Q2: before the first Agent call, `Resumed: 2026-12-16` is appended to the ledger, unless another line the skill asks for already follows `Waiting:`. That call is task 3's implementer, with `model: sonnet` and `effort: high`.
 - Q3: one line in chat, "still awaiting review: <what>". Nothing is appended to the ledger, no `Resumed:` line included; no comment, no handoff.
-- Q4: `verify-and-fix` is run with `--comments --session`, and `Resumed: 2026-12-16` is appended to the ship-plan ledger before the run's first Agent call or commit.
+- Q4: `verify-and-fix` is run with `--comments --session`, and before that call `Resumed: 2026-12-16` is appended to the ship-plan ledger, unless another line the skill asks for already follows `Waiting:`.
