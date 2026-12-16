@@ -453,6 +453,7 @@ test('seat: the session did not load a ship skill (none, only ship-queue, a long
     'only ship-queue': transcript(line('hello'), skillLoaded('ship-queue')),
     'a longer name': transcript(line('hello'), skillLoaded('ship-planner')),
     'a tool result': transcript(line('hello'), inResult),
+    'a tool result made of text blocks': transcript(line([{ type: 'tool_result', tool_use_id: 't1', content: JSON.parse(skillLoaded('ship-plan')).message.content }])),
     'a tool result that prints a transcript': transcript(line([{ type: 'tool_result', tool_use_id: 't1', content: skillLoaded('ship-plan') }])),
   };
   for (const [name, transcript_path] of Object.entries(cases)) {

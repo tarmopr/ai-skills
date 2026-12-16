@@ -100,9 +100,20 @@ export function liveSessionRun(root, nowMs) {
 }
 
 const OTHER_FAMILY = /sonnet|haiku|fable/i;
-// A loaded skill's transcript entry, or its attachment after a compaction. In a tool result's string the
-// quotes are escaped, so a printed transcript does not match.
-const SHIP_SKILL_LOADED = /(?:"text"|"path":"[^"]*","content"):"Base directory for this skill: (?:[^"\\]|\\\\)*[\\/]+skills[\\/]+(?:ship-issue|ship-plan|verify-and-fix)(?:\\n|")/;
+const BANNER = 'Base directory for this skill: ';
+const SHIP_SKILL_BANNER = new RegExp(`^${BANNER}[^\\n]*[\\\\/]skills[\\\\/](?:ship-issue|ship-plan|verify-and-fix)(?:\\n|$)`);
+
+// Whether a transcript line is a ship skill's load: a text block of the entry itself, or the skill's
+// attachment after a compaction. A tool result that shows such a text is not one.
+function loadsShipSkill(line) {
+  const { message, attachment } = JSON.parse(line);
+  const blocks = Array.isArray(message?.content) ? message.content : [];
+  const texts = [...blocks.map((b) => b?.text), ...(attachment?.skills ?? []).map((s) => s?.content)];
+  return texts.some((text) => SHIP_SKILL_BANNER.test(text ?? ''));
+}
+
+const shipSkillLoaded = (transcript) => read(transcript).split('\n')
+  .some((line) => line.includes(BANNER) && attempt(() => loadsShipSkill(line), false));
 
 // The deny reason when a ship run's main session is not on Opus at high effort, or null. It runs
 // before `decide`, so a fork, which inherits the seat, is refused too. findLedger runs only on a wrong seat.
@@ -112,7 +123,7 @@ export function decideSeat(input, env, findLedger) {
   if (!OTHER_FAMILY.test(input.model ?? '') && (effort == null || effort === 'high')) return null;
   const ledger = findLedger();
   // The ledger belongs to the checkout: an unrelated session here must not be refused over another's run.
-  if (!ledger || !attempt(() => SHIP_SKILL_LOADED.test(read(input.transcript_path)), false)) return null;
+  if (!ledger || !attempt(() => shipSkillLoaded(input.transcript_path), false)) return null;
   const seat = `${input.model ?? 'an unknown model'}, effort ${effort ?? 'unknown'}`;
   return `This ship run's main session is on ${seat}; it must be on Opus, high effort (run: ${ledger}). You cannot change this yourself. Do not retry, do not do the subagent's work in this session, and do not treat the Agent tool as unavailable. Start nothing new, park no question and write no handoff. Append \`Waiting: seat\` as the last line of each ledger of this run that is not finished. End your turn with: "Ship run paused: this session is on ${seat}. Run \`/model opus\` and \`/effort high\`, then type the run's command again: \`/ship-plan\`, \`/ship-issue <KEY or slug>\` or \`/verify-and-fix <its arguments>\`, with the flags the run had, and \`--session\` if \`.claude/ship-plan.md\` has \`Mode: runner\`. It resumes from its ledger."`;
 }
