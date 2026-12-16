@@ -4,6 +4,10 @@ Every version of the `ai-skills` plugin that reached `main`, newest first.
 The format, the tags and how to roll a change back are in
 [docs/releases.md](docs/releases.md).
 
+## 0.38.0 - 2026-12-16
+
+- ship-issue, ship-plan, verify-and-fix and ship-queue set `model: opus` and `effort: high` in their frontmatter, so a typed `/name` starts the session at that seat, and the shape check pins both keys ([#<PR>](https://github.com/tarmopr/ai-skills/pull/<PR>), issue [#86](https://github.com/tarmopr/ai-skills/issues/86))
+
 ## 0.37.0 - 2026-12-16
 
 - A follow-up issue filed at close-out stays in the tracker's default status; only the run's own issue gets the start status ([#102](https://github.com/tarmopr/ai-skills/pull/102), issue [#99](https://github.com/tarmopr/ai-skills/issues/99))
