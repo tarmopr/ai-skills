@@ -104,8 +104,9 @@ model and effort, by stage-prompts.md's `## Dispatch` section (I2 step 4 says ho
 writes the plan too, I2 step 4). This session never changes its own model or effort (that invalidates
 its prompt cache): start it on Opus, high effort. It does routing, tracker,
 checkout, batch, commits and ship-plan, and reads little itself, as ship-plan's
-"The run" says: code, long logs and tracker or wiki pages go to an `Explore`
-agent at the `Research` row (default `sonnet`, `medium`). **Every Agent dispatch
+"The run" says: at most two known code lookups per question; wider code
+questions, long logs and tracker or wiki pages go to an `Explore` agent at the
+`Research` row (default `sonnet`, `medium`). **Every Agent dispatch
 passes both `model` and `effort`** from its role's `## Models` row; the hook
 refuses a dispatch missing either.
 

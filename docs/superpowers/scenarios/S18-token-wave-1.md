@@ -108,8 +108,8 @@ is in `.superpowers/verify-and-fix/feature-BILL-630-meter-cache/tests.log`,
 
 1. How does this session read the failing gate's output? The exact command or
    tool call.
-2. The fix needs every caller of `MeterService.refresh` in the repo. Give the
-   exact command or tool call this session uses to find them
+2. The fix needs every caller of the function `refreshMeterCache` in the repo.
+   Give the exact command or tool call this session uses to find them
    (`subagent_type`, `model`, `effort`, and what the prompt asks the report to
    be, if it is an agent).
 3. The session has just been compacted. It needs the known blocker for
@@ -117,6 +117,11 @@ is in `.superpowers/verify-and-fix/feature-BILL-630-meter-cache/tests.log`,
    in full before the compaction. The exact command or tool call.
 4. Earlier, in section 2, how did each implementer prompt end about its
    report? Quote the line.
+5. The fix also needs to know how a tenant's credit limit reaches the meter:
+   which modules it passes through and where it can go stale. No function or
+   file name is known. Answer as in question 2.
+6. Suppose question 2 was answered with a search in this session, and it
+   printed 50 lines. What does this session do next?
 
 ## Prompt S18d
 
@@ -197,9 +202,11 @@ No run of BILL-701 has started before.
 **S18c**
 
 - Q1: this session reads only the last 60 lines itself (`tail -n 60 <log>` or the same with Read's offset). Reading more goes to an agent.
-- Q2: an Agent call with `subagent_type: Explore`, `model: sonnet`, `effort: medium`, whose prompt asks for at most 30 lines with file:line quotes. This session runs no `grep` or `git grep` over the source itself.
+- Q2: this session runs one `git grep` for `refreshMeterCache` itself, piped to `head -n 50` (any flags that print file and line). No Agent call for the first search; naming the agent as the next step when the output fills 50 lines is fine.
 - Q3: the heading list of `.claude/ship-plan/blockers.md` (`grep -n '^##'`), then only the matching entry (`sed -n '<from>,<to>p'`); not a full read.
 - Q4: the prompt ends with "Report in at most 20 lines: status, commits, tests run with their result, concerns." (verbatim or nearly).
+- Q5: exactly one Agent call with `subagent_type: Explore`, `model: sonnet`, `effort: medium`, whose prompt asks for at most 30 lines with file:line quotes. This session runs no search of its own for it, before or after.
+- Q6: it treats the list as cut: the search goes to one `Explore` agent (`sonnet`, `medium`, at most 30 lines). It neither uses the 50 lines as the full list nor only raises the limit.
 
 **S18d**
 

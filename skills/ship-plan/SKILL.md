@@ -242,10 +242,13 @@ is a pending question while other work remains.
 **This session reads little itself** (every turn re-reads its context): the
 ledgers, the config, `questions.md`, the plan text of the task it dispatches,
 `git status`, `git log`, `git diff --stat`, the last 60 lines of a gate or CI
-log. Anything wider (a source file, `grep` or `git grep` over the code, a full
-CI log, any file over 300 lines) goes to an `Explore` agent at the `## Models`
-`Research` row (default `sonnet`, `medium`), prompted for at most 30 lines with
-file:line quotes.
+log. A lookup whose target is known (one `git grep` for a name, one file or a
+range of it up to 300 lines) it runs itself: at most two per question, a search
+piped to `head -n 50`. Anything wider (an open question about the code, several
+files to read, a search that fills those 50 lines, a full CI log, a whole file
+over 300 lines) goes to one `Explore` agent at the `## Models` `Research` row
+(default `sonnet`, `medium`), prompted for at most 30 lines with file:line
+quotes; the session does not repeat its reading.
 **Every Agent dispatch passes both `model` and `effort`** from its role's
 `## Models` row; the hook refuses a dispatch missing either.
 
