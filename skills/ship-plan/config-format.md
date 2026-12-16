@@ -367,7 +367,7 @@ run's main session on `sonnet`, `haiku` or `fable`, or at any effort but `high`.
 subagents, runner and queue children (their rows set their seat), a session
 that watches a runner or watched one that stopped, a session that loaded none of `ship-issue`, `ship-plan` and
 `verify-and-fix`, and a run whose newest ledger ends `Waiting: handoff …` or
-`Waiting: batch …` (a resumed run appends `Resumed: <date>` before its first dispatch, and is checked again). A `model` or `effort` the host does not give is no reason to
+`Waiting: batch …` (a resumed run appends `Resumed: <date>` before its first dispatch, and its seat is checked again). A `model` or `effort` the host does not give is no reason to
 refuse, nor is a model ID that names none of the three families; its effort
 still counts. A refused run ends its ledgers with `Waiting: seat`, and its
 command typed again resumes it.
