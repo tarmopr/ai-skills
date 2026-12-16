@@ -41,6 +41,27 @@ still followed the file; one sentence giving the code precedence reversed it (ar
 
 Why a contradicted standing answer goes through section 3: the current state wins, but it may not settle the question; without the rule a run would be left to follow the stale answer or to decide with nothing to quote. The confidence test rules it when what the repo or config shows points one way (scenario S20b), and the batch asks it otherwise (S20e, #39).
 
+Why the session's seat is checked by the Agent hook and not set by `model` and `effort` keys in the
+skills' frontmatter (issue #86): the keys last one turn. A run ends its turn at each background wait,
+and the probe showed a skill typed at haiku/low in a sonnet/medium session on haiku/low before its
+first wait and on sonnet/medium after it. The hook sees the seat at every dispatch.
+
+Why the seat comes from the hook input and not the transcript: the transcript lags (it was still
+empty at the session's first tool call), and the input holds the current turn's `model` and `effort`.
+
+Why the transcript decides whose run it is: a live ledger belongs to the checkout, not to the
+session, so an unrelated session in the same checkout could never satisfy the check. A loaded
+`ship-issue`, `ship-plan` or `verify-and-fix` skill entry shows that this session runs the ship
+skills. The string it matches is undocumented: if it changes, the check stops refusing and
+allows, never the reverse.
+
+Why the refusal ends the turn and parks nothing: a wrong seat is no decision for the user's batch,
+and a self-review or implementation in that session would run on the seat that is the problem. The
+user switches and types the command again, which renews the pre-approved commands too.
+
+Why no opt-out yet: the issue asks for a refusal, and a run on another seat by choice belongs to
+#81. Runner mode already takes each phase's seat from `## Models`.
+
 ## Red flags
 
 "One background loop over the whole review window is simpler": Through a two-hour loop the user sees nothing and cannot ask.

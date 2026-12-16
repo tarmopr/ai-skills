@@ -6,7 +6,7 @@ The format, the tags and how to roll a change back are in
 
 ## 0.38.0 - 2026-12-16
 
-- ship-issue, ship-plan, verify-and-fix and ship-queue set `model: opus` and `effort: high` in their frontmatter, so a typed `/name` starts the session at that seat, and the shape check pins both keys ([#<PR>](https://github.com/tarmopr/ai-skills/pull/<PR>), issue [#86](https://github.com/tarmopr/ai-skills/issues/86))
+- While a ship run is live, the Agent hook refuses every dispatch from a main session that is not on Opus at high effort, subagents, runner and queue children excepted; the refusal ends the turn, and you run `/model opus` and `/effort high` and type the run's command again to resume from its ledger ([#<PR>](https://github.com/tarmopr/ai-skills/pull/<PR>), issue [#86](https://github.com/tarmopr/ai-skills/issues/86))
 
 ## 0.37.0 - 2026-12-16
 
