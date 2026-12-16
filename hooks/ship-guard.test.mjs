@@ -29,7 +29,7 @@ test('live run: a separator inside quotes does not end the command', () => {
 });
 
 test('live run: the short form of commit --no-verify is denied, alone and in a cluster', () => {
-  for (const c of ['git commit -n -m x', 'git commit -an -m x', 'git commit -anm x', 'git -c a.b=c commit -n'])
+  for (const c of ['git commit -n -m x', 'git commit -an -m x', 'git commit -anm x', 'git -c a.b=c commit -n', 'git commit -m -- --no-verify'])
     assert.match(decideBash(c, live) ?? '', /^Blocked: `--no-verify`/, c);
 });
 
@@ -47,7 +47,7 @@ test('live run: the commands ship-plan uses are allowed without a scan', () => {
     'git push origin feature/x; rm -f /tmp/x', 'git commit -m x', 'git push -u origin "feature/x"',
     'git commit -m "x" && git push \\\n  origin feature/x',
     'git push -n origin feature/x', 'git commit -mn', 'git commit -uno -m x', 'git push -o ci.skip=f origin feature/x', 'git commit -m "never use --no-verify"', 'git commit -am "fix: the -n flag"',
-    'git commit -m x -- -n', 'git merge -n origin/main', 'git push --follow-tags origin feature/x', 'git stash push -- f', undefined,
+    'git merge -n origin/main', 'git push --follow-tags origin feature/x', 'git stash push -- f', undefined,
   ]) assert.equal(decideBash(c, boom), null, c);
 });
 

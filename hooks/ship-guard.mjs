@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // PreToolUse hook for Bash: while a ship run is live in this checkout, deny what ship-plan never
 // authorizes but its `allowed-tools` patterns would let through: a force push, an admin merge and
-// `--no-verify`. Node only, no dependencies. Any internal error allows the call.
+// `--no-verify`. It catches a run's slips, not evasion: a flag built from a variable or an escape
+// code gets through. Node only, no dependencies. Any internal error allows the call.
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { checkoutRoot, liveShipRun } from './agent-dispatch.mjs';
@@ -44,11 +45,10 @@ function blockedGit(args) {
   let at = 0;
   while (args[at]?.startsWith('-')) at += GIT_OPTIONS_WITH_VALUE.includes(args[at]) ? 2 : 1;
   const [subcommand, ...rest] = args.slice(at);
-  const flags = rest.includes('--') ? rest.slice(0, rest.indexOf('--')) : rest;
   // A letter that takes a value ends a cluster: `-mn` is the message "n".
-  if (subcommand === 'push' && (flags.some((a) => /^(--for|-[^-o]*f)/.test(a)) || rest.some((a) => /^\+./.test(a)))) return 'a force push';
-  if (['commit', 'merge', 'push'].includes(subcommand) && flags.some((a) => /^--no-veri/.test(a))) return '`--no-verify`';
-  if (subcommand === 'commit' && flags.some((a) => /^-[^-cmtuCFSU]*n/.test(a))) return '`--no-verify`';
+  if (subcommand === 'push' && rest.some((a) => /^(--for|-[^-o]*f|\+.)/.test(a))) return 'a force push';
+  if (['commit', 'merge', 'push'].includes(subcommand) && rest.some((a) => /^--no-veri/.test(a))) return '`--no-verify`';
+  if (subcommand === 'commit' && rest.some((a) => /^-[^-cmtuCFSU]*n/.test(a))) return '`--no-verify`';
   return null;
 }
 
