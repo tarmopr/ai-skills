@@ -4,7 +4,7 @@
 // Usage: node gather.mjs [name]
 import { existsSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
-import { age, ensureDir, handoffDir, list, repoRoot, run } from './lib.mjs';
+import { age, ensureDir, handoffDir, list, probe, repoRoot, run } from './lib.mjs';
 
 const root = repoRoot();
 const cwd = process.cwd();
@@ -22,7 +22,7 @@ if (branch !== null) {
   const up = run('git', ['rev-parse', '--abbrev-ref', '@{upstream}']);
   if (up) {
     const ab = run('git', ['rev-list', '--left-right', '--count', `${up}...HEAD`]);
-    const [behind, ahead] = (ab || '0 0').split(/\s+/);
+    const [behind, ahead] = (ab || 'unknown unknown').split(/\s+/);
     say(`upstream: ${up} (ahead ${ahead}, behind ${behind})`);
   } else {
     say('upstream: none (branch not pushed)');
@@ -30,8 +30,10 @@ if (branch !== null) {
   const base = run('git', ['rev-parse', '--abbrev-ref', 'origin/HEAD'])?.replace(/^origin\//, '') || 'main';
   const tip = run('git', ['log', '-1', '--format=%h %s', `origin/${base}`]);
   if (tip) say(`origin/${base}: ${tip} (as of the last fetch)`);
-  const dirty = (run('git', ['status', '--porcelain']) || '').split('\n').filter(Boolean);
-  say(`uncommitted: ${dirty.length ? dirty.length + ' path(s)' : 'none'}`);
+  const status = probe('git', ['status', '--porcelain']);
+  const dirty = (status.out ?? '').split('\n').filter(Boolean);
+  if (status.err) say(`uncommitted: could not read (${status.err})`);
+  else say(`uncommitted: ${dirty.length ? dirty.length + ' path(s)' : 'none'}`);
   for (const l of dirty.slice(0, 20)) say(`  ${l}`);
   if (dirty.length > 20) say(`  … ${dirty.length - 20} more`);
   const stashes = (run('git', ['stash', 'list']) || '').split('\n').filter(Boolean).length;
@@ -40,13 +42,16 @@ if (branch !== null) {
   if (wts.length > 1) { say('worktrees:'); for (const w of wts) say(`  ${w}`); }
 
   if (branch && run('gh', ['--version'])) {
-    const pr = run('gh', ['pr', 'view', branch, '--json', 'number,state,url,mergeStateStatus',
+    const pr = probe('gh', ['pr', 'view', branch, '--json', 'number,state,url,mergeStateStatus',
       '--jq', '"#\\(.number) \\(.state) \\(.mergeStateStatus) \\(.url)"']);
-    say(`PR for this branch: ${pr || 'none'}`);
-    const runs = run('gh', ['run', 'list', '--branch', branch, '--limit', '3', '--json',
+    if (pr.out) say(`PR for this branch: ${pr.out}`);
+    else if (/no pull requests found/i.test(pr.err)) say('PR for this branch: none');
+    else say(`PR for this branch: could not read (${pr.err})`);
+    const runs = probe('gh', ['run', 'list', '--branch', branch, '--limit', '3', '--json',
       'databaseId,workflowName,status,conclusion,headSha,event',
       '--jq', '.[] | "\\(.databaseId) \\(.workflowName) \\(.status) \\(.conclusion) \\(.headSha[0:8])\\(if .event == "workflow_dispatch" then " (dispatched: sha is the ref it ran from, not necessarily what it deployed)" else "" end)"']);
-    if (runs) { say('recent runs on this branch:'); for (const l of runs.split('\n')) say(`  ${l}`); }
+    if (runs.err) say(`recent runs on this branch: could not read (${runs.err})`);
+    else if (runs.out) { say('recent runs on this branch:'); for (const l of runs.out.split('\n')) say(`  ${l}`); }
   }
 }
 
@@ -69,6 +74,7 @@ recent.sort((a, b) => b[0] - a[0]);
 if (recent.length) {
   say('ledgers and notes (.md) changed in the last 3 days (newest first):');
   for (const [m, p] of recent.slice(0, 15)) say(`  ${relative(root, p)}  (${age(m)})`);
+  if (recent.length > 15) say(`  … ${recent.length - 15} more`);
 }
 
 const dir = ensureDir(handoffDir());

@@ -15,6 +15,8 @@ process.stdin.on('end', () => {
     // After a compaction the summary already carries the work, and a resumed
     // conversation has its own history; a handoff would only compete with them.
     if (!['startup', 'clear'].includes(source)) return;
+    // A ship runner or ship-queue child: headless, so there is no user to offer it to.
+    if (process.env.SHIP_RUNNER || process.env.SHIP_QUEUE_PARENT) return;
     const context = pendingHint(cwd);
     if (!context) return;
     process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: 'SessionStart', additionalContext: context } }));

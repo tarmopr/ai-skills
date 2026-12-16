@@ -17,12 +17,13 @@ const scratch = (p) => realpathSync(mkdtempSync(join(tmpdir(), `handoff-${p}-`))
 
 const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-// No GIT_* from a calling hook, no global or system git config, and a `gh` that always fails,
-// so nothing reaches the real repo, the real config or the network.
+// No GIT_* from a calling hook, no SHIP_* from a ship child running this gate, no global or
+// system git config, and a `gh` that always fails, so nothing reaches the real repo, the real
+// config or the network.
 const FAKE_BIN = scratch('bin');
 writeFileSync(join(FAKE_BIN, 'gh'), '#!/bin/sh\nexit 1\n');
 chmodSync(join(FAKE_BIN, 'gh'), 0o755);
-const ENV = Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith('GIT_')));
+const ENV = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^(GIT|SHIP)_/.test(k)));
 Object.assign(ENV, { GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_NOSYSTEM: '1', PATH: `${FAKE_BIN}:${process.env.PATH}` });
 
 const GIT_ID = ['-c', 'user.name=t', '-c', 'user.email=t@example.com', '-c', 'commit.gpgsign=false', '-c', 'core.hooksPath=/dev/null'];
@@ -41,11 +42,11 @@ function repo() {
 }
 
 // Runs a script with HOME pointed at a scratch dir; returns { status, stdout, stderr }.
-function script(name, args, { cwd, home, input } = {}) {
+function script(name, args, { cwd, home, input, env } = {}) {
   assert.ok(home, 'every script run needs a scratch HOME');
   return spawnSync('node', [join(HERE, name), ...args], {
     cwd, input, encoding: 'utf8',
-    env: { ...ENV, HOME: home, USERPROFILE: home },
+    env: { ...ENV, HOME: home, USERPROFILE: home, ...env },
   });
 }
 
@@ -271,6 +272,18 @@ test('session-start: on startup and clear, names pending handoffs; nothing other
   for (const source of ['compact', 'resume']) assert.equal(run(source).stdout, '');
 });
 
+test('session-start: a headless ship child is told of no handoff', () => {
+  const dir = repo();
+  const home = scratch('home');
+  writeHandoff(withHome(home, () => handoffDir(dir)), 'p', { meta: { title: 'Open one' } });
+  const input = JSON.stringify({ source: 'startup', cwd: dir });
+  for (const marker of ['SHIP_RUNNER', 'SHIP_QUEUE_PARENT']) {
+    const r = script('session-start.mjs', [], { home, input, env: { [marker]: 'x' } });
+    assert.equal(r.status, 0, r.stderr);
+    assert.equal(r.stdout, '');
+  }
+});
+
 test('session-start: input that is not JSON falls back to startup in the process cwd', () => {
   const dir = repo();
   const home = scratch('home');
@@ -288,6 +301,7 @@ test('session-start: at most three handoffs; bad input exits 0 silently', () => 
   const r = script('session-start.mjs', [], { home, input: JSON.stringify({ source: 'startup', cwd: dir }) });
   const ctx = JSON.parse(r.stdout).hookSpecificOutput.additionalContext;
   assert.deepEqual([...ctx.matchAll(/^- (h\d)/gm)].map((m) => m[1]), ['h4', 'h3', 'h2']);
+  assert.match(ctx, /^… 1 older, in /m);
   const bad = script('session-start.mjs', [], { cwd: scratch('plain'), home, input: 'not json' });
   assert.equal(bad.status, 0);
   assert.equal(bad.stdout, '');
@@ -346,6 +360,29 @@ test('gather: branch, HEAD, no upstream, dirty paths, recent ledgers, pending ha
   assert.doesNotMatch(o, /^PR for this branch/m, 'gh is the failing stub: no gh calls, no network');
   assert.match(o, /^ {2}earlier .*Earlier one$/m);
   assert.match(o, new RegExp(`^suggested file: ${esc(hd)}/\\d{8}-\\d{4}-my-topic\\.md$`, 'm'));
+});
+
+test('gather: a PR that could not be read is not reported as none', () => {
+  const dir = repo();
+  const home = scratch('home');
+  const prLine = (stderr) => {
+    const bin = scratch('gh');
+    writeFileSync(join(bin, 'gh'), `#!/bin/sh\n[ "$1" = --version ] && echo gh && exit 0\necho '${stderr}' >&2\nexit 1\n`);
+    chmodSync(join(bin, 'gh'), 0o755);
+    const r = script('gather.mjs', [], { cwd: dir, home, env: { PATH: `${bin}:${process.env.PATH}` } });
+    assert.equal(r.status, 0, r.stderr);
+    return /^PR for this branch: (.*)$/m.exec(r.stdout)[1];
+  };
+  assert.equal(prLine('no pull requests found for branch "main"'), 'none');
+  assert.equal(prLine('HTTP 401: Bad credentials'), 'could not read (HTTP 401: Bad credentials)');
+});
+
+test('gather: more than 15 recent ledgers: the rest are counted', () => {
+  const dir = repo();
+  mkdirSync(join(dir, '.superpowers'));
+  for (let i = 0; i < 17; i++) writeFileSync(join(dir, '.superpowers', `n${i}.md`), 'x\n');
+  const r = script('gather.mjs', [], { cwd: dir, home: scratch('home') });
+  assert.match(r.stdout, /^ {2}… 2 more$/m);
 });
 
 test('gather: from a subdirectory it reports the cwd; the name defaults to the branch', () => {

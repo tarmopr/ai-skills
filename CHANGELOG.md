@@ -4,6 +4,14 @@ Every version of the `ai-skills` plugin that reached `main`, newest first.
 The format, the tags and how to roll a change back are in
 [docs/releases.md](docs/releases.md).
 
+## 0.35.0 - 2026-12-16
+
+- A ship runner or ship-queue child is no longer told about pending handoffs, and a ship-queue child no longer uses up the one-time missing-tools report ([#98](https://github.com/tarmopr/ai-skills/pull/98), issue [#97](https://github.com/tarmopr/ai-skills/issues/97))
+- `gather.mjs` says when git or gh could not be read, instead of `none`, and cut lists say how many entries are left out ([#98](https://github.com/tarmopr/ai-skills/pull/98), issue [#97](https://github.com/tarmopr/ai-skills/issues/97))
+- A `Bash` hook refuses a force push, `gh pr merge --admin` and `--no-verify` while a ship run is live in the checkout ([#98](https://github.com/tarmopr/ai-skills/pull/98), issue [#97](https://github.com/tarmopr/ai-skills/issues/97))
+- The `Agent` dispatch hook no longer silently allows everything when the plugin path holds a symlink ([#98](https://github.com/tarmopr/ai-skills/pull/98), issue [#97](https://github.com/tarmopr/ai-skills/issues/97))
+- Azure DevOps: a pipeline run is watched by one background command, not one poll per turn ([#98](https://github.com/tarmopr/ai-skills/pull/98), issue [#97](https://github.com/tarmopr/ai-skills/issues/97))
+
 ## 0.34.0 - 2026-12-10
 
 - A diff's risk (`## Risk paths`, fan-out in 5+ files, built-in risk classes) picks the review panel and its seats, and a review round never downshifts it ([#90](https://github.com/tarmopr/ai-skills/pull/90), issue [#62](https://github.com/tarmopr/ai-skills/issues/62))
