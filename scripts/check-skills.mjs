@@ -475,7 +475,6 @@ const ALLOWED_TOOLS = {
   'verify-and-fix': VERIFY_AND_FIX_ALLOWED_TOOLS,
   'analyze-run': ['Bash(node ${CLAUDE_SKILL_DIR}/../ship-plan/scripts/usage.mjs *)'],
 };
-const SESSION_SEAT = ['ship-issue', 'ship-plan', 'verify-and-fix', 'ship-queue'];
 // Never pre-approved, on any host.
 const NEVER_ALLOWED = /(--admin\b|--bypass-policy\b|\baz pipelines run\b)/;
 
@@ -627,10 +626,6 @@ function frontmatter(file, text) {
     for (const t of want) if (!got.has(t)) fail(file, 'C6 allowed-tools', `missing ${t}`);
     for (const t of got) if (!want.includes(t)) fail(file, 'C6 allowed-tools', `unexpected ${t}`);
     for (const t of got) if (NEVER_ALLOWED.test(t)) fail(file, 'C6 allowed-tools', `never pre-approved: ${t}`);
-  }
-  if (SESSION_SEAT.includes(dir)) {
-    if (data.model !== 'opus') fail(file, 'C14 session seat', `model is ${data.model}, expected opus`);
-    if (data.effort !== 'high') fail(file, 'C14 session seat', `effort is ${data.effort}, expected high`);
   }
 }
 

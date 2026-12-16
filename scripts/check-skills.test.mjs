@@ -3,7 +3,7 @@
 // Each test runs the checker on a scratch copy of skills/, never on this checkout.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { appendFileSync, cpSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
+import { appendFileSync, cpSync, mkdirSync, mkdtempSync, realpathSync, writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -230,21 +230,4 @@ test('round 4: anchored and wrapped names never reach any message; untracked fil
   assert.doesNotMatch(r.stdout, /zqxsecret|acmeco|zqxcorp/i, r.stdout);
   assert.match(r.stdout, /^hooks\/new\.mjs: C13 private: line 1 \(private text not shown\)/m);
   assert.match(r.stdout, /C13 private: file name \(private text not shown\)/);
-});
-
-test('a typed ship skill without model: opus or effort: high fails the session-seat pin (C14)', () => {
-  const dir = tree();
-  const edit = (skill, from, to) => {
-    const file = join(dir, 'skills', skill, 'SKILL.md');
-    const text = readFileSync(file, 'utf8');
-    assert.ok(text.includes(from), `${skill} has no ${JSON.stringify(from)}`);
-    writeFileSync(file, text.replace(from, to));
-  };
-  edit('ship-plan', '\nmodel: opus\n', '\n');
-  edit('verify-and-fix', '\neffort: high\n', '\neffort: low\n');
-  const r = run(dir);
-  assert.equal(r.status, 1);
-  assert.match(r.stdout, /ship-plan\/SKILL\.md: C14 session seat: model is undefined, expected opus/);
-  assert.match(r.stdout, /verify-and-fix\/SKILL\.md: C14 session seat: effort is low, expected high/);
-  assert.doesNotMatch(r.stdout, /(ship-issue|ship-queue)\/SKILL\.md: C14/);
 });

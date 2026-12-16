@@ -14,19 +14,6 @@ Why the host mapping is inline in ship-issue, ship-plan and verify-and-fix: it l
 
 Why "not asked again" has an exception: read as absolute, the sentence contradicted ship-plan's Reading the logs step 6, where the current repo and config win over an entry. A question whose answer the repo now contradicts is ruled or asked like any other; a Spec stage `Q<n>` it covered stays in the I3 batch (#39).
 
-## The session's seat
-
-Why the four typed skills carry `model: opus` and `effort: high` in their frontmatter, and what that does not cover: a slash-typed skill takes its frontmatter seat for the turn, a Skill-tool call does not. The issue's 2026-12-08 test, a project skill with `model: haiku` and `effort: low` in an Opus/high session:
-
-| Turn | Model | Effort |
-|---|---|---|
-| `/model-test` | `claude-haiku-5-5` | `low` |
-| the plain message after it | `claude-opus-5-5` | `high` |
-
-A 2026-12-16 `claude -p --model sonnet --effort high` probe (version 2.1.348, `model: haiku`, `effort: low`) checked the model only, not the effort, which rests on the table: the prompt `/model-test` ran every assistant entry on `claude-haiku-5-5`; "Use the model-test skill with the Skill tool" ran them on `claude-sonnet-5-5`. So the runner's and queue's children, which start by the Skill tool and get `--model` and `--effort` from the runner, keep their seats, and `ship-plan` inside a ship-issue run keeps the turn's. From plain words ("ship PROJ-123") nothing is typed, so the session keeps its own seat and the text still says to start it on Opus, high effort.
-
-Why C14 pins both keys: the keys are text the host reads, and a dropped or changed one leaves a run on the session's seat without a failure anywhere. A plain message after a run goes back to the session's own model, which rebuilds its prompt cache once if that model differs. Check a run's seat in the transcript, never in what the model says: the system prompt names the session's model, so a haiku turn answered "claude-opus-5-5".
-
 ## I6. Hand off
 
 Why `--session` is always passed: "this run already is a session-mode run, or a runner child, so it never hands over to a new runner midway, whatever `## Runner` `Mode:` says."

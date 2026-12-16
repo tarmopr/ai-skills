@@ -2,8 +2,6 @@
 name: ship-queue
 description: Use when the user wants every sub-issue of a parent issue shipped with ship-issue, one after another, unsupervised — "ship all sub-issues of PROJ-123", "queue these issues", "run ship-issue for each sub-issue", "ship the whole epic in order". Also use to resume such a queue after a context compaction.
 argument-hint: '<parent key> [show order] [keys…] [KEY: answers…] [--runner] [--profile <level>]'
-model: opus
-effort: high
 allowed-tools:
   - Bash(git status)
   - Bash(git status --porcelain)

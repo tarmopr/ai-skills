@@ -325,11 +325,8 @@ Watch).
 The model and effort for each subagent role. Every dispatch passes both
 explicitly: an omitted model inherits the session's, and the session is
 usually the most expensive seat. The session itself (it runs the stages, the
-implementation loop, triage and merges) keeps the model it was started on: the
-frontmatter of `ship-issue`, `ship-plan`, `verify-and-fix` and `ship-queue` sets
-Opus at high effort when the skill is typed as `/name`; from plain words, start
-the session there. A Skill-tool call (a runner or queue child, `ship-plan`
-inside a ship-issue run) keeps the seat it has.
+implementation loop, triage and merges) keeps the model it was started on:
+start runs on Opus at high effort.
 
 | Role | Used by | Default |
 |---|---|---|
