@@ -6,7 +6,7 @@ The format, the tags and how to roll a change back are in
 
 ## 0.38.0 - 2026-12-16
 
-- While a ship run is live, the Agent hook refuses every dispatch from the run's main session when that is not on Opus at high effort (not subagents, runner or queue children, or an unrelated session in the checkout). The run then pauses: run `/model opus` and `/effort high`, and type the run's command again to resume from its ledger ([#<PR>](https://github.com/tarmopr/ai-skills/pull/<PR>), issue [#86](https://github.com/tarmopr/ai-skills/issues/86))
+- While a ship run is live, the Agent hook refuses every dispatch from the run's main session when that is not on Opus at high effort (not subagents, runner or queue children, or an unrelated session in the checkout). The run then pauses: run `/model opus` and `/effort high`, and type the run's command again to resume from its ledger ([#106](https://github.com/tarmopr/ai-skills/pull/106), issue [#86](https://github.com/tarmopr/ai-skills/issues/86))
 
 ## 0.37.0 - 2026-12-16
 
