@@ -1,6 +1,11 @@
 // Tests for the Bash guard hook. Run: node --test hooks/*.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { mkdtempSync, mkdirSync, symlinkSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { decideBash } from './ship-guard.mjs';
 
 const live = () => '/r/.superpowers/ship-plan/x/ledger.md';
@@ -53,4 +58,18 @@ test('live run: the commands ship-plan uses are allowed without a scan', () => {
 
 test('no live run: allowed', () => {
   assert.equal(decideBash('git push --force', () => null), null);
+});
+
+test('both PreToolUse hooks run when the plugin path holds a symlink', { skip: process.platform === 'win32' }, () => {
+  const dir = mkdtempSync(join(tmpdir(), 'ship-guard-'));
+  symlinkSync(fileURLToPath(new URL('.', import.meta.url)), join(dir, 'hooks'));
+  mkdirSync(join(dir, '.superpowers/ship-plan/x'), { recursive: true });
+  writeFileSync(join(dir, '.superpowers/ship-plan/x/ledger.md'), 'Phase: 2 | x\n');
+  for (const [hook, input] of [
+    ['ship-guard.mjs', { tool_name: 'Bash', tool_input: { command: 'git push --force' } }],
+    ['agent-dispatch.mjs', { tool_name: 'Agent', tool_input: { subagent_type: 'Explore', prompt: 'x' } }],
+  ]) {
+    const r = spawnSync(process.execPath, [join(dir, 'hooks', hook)], { input: JSON.stringify({ cwd: dir, ...input }), encoding: 'utf8' });
+    assert.match(r.stdout, /"permissionDecision":"deny"/, `${hook}: ${r.stderr}`);
+  }
 });

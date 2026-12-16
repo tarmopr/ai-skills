@@ -4,8 +4,7 @@
 // `--no-verify`. It catches a run's slips, not evasion: a flag built from a variable or an escape
 // code gets through. Node only, no dependencies. Any internal error allows the call.
 import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
-import { checkoutRoot, liveShipRun } from './agent-dispatch.mjs';
+import { checkoutRoot, isEntry, liveShipRun } from './agent-dispatch.mjs';
 
 // The argument lists of a shell line's simple commands, quotes and backslashes removed as Bash does.
 function simpleCommands(line) {
@@ -90,4 +89,4 @@ function main() {
   }
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) main();
+if (isEntry(import.meta.url)) main();
