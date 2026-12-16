@@ -11,6 +11,13 @@ export function run(cmd, args, cwd = process.cwd()) {
   return r.stdout.trim();
 }
 
+// Like run(), but a failure says why: { out } on success, { err } (one line) otherwise.
+export function probe(cmd, args, cwd = process.cwd()) {
+  const r = spawnSync(cmd, args, { cwd, encoding: 'utf8', timeout: 15000 });
+  if (!r.error && r.status === 0) return { out: r.stdout.trimEnd() };
+  return { err: r.error?.message || r.stderr.trim().split('\n')[0] || `exit ${r.status}` };
+}
+
 // The main checkout's root, also from inside a worktree, so every worktree of
 // one repo shares one handoff directory.
 export function repoRoot(cwd = process.cwd()) {
@@ -75,9 +82,10 @@ export function list(cwd = process.cwd()) {
 // The text a new session is given when this repo has pending handoffs, or null.
 // `how` names how the user picks one up in the host: `/continue-handoff` in Claude Code.
 export function pendingHint(cwd, how = '`/continue-handoff` (or `/continue-handoff <name>`)') {
-  const pending = list(cwd).filter((h) => h.meta.status === 'pending').slice(0, 3);
+  const pending = list(cwd).filter((h) => h.meta.status === 'pending');
   if (!pending.length) return null;
-  const lines = pending.map((h) => `- ${h.name} (${age(h.created)}): ${h.meta.title || ''} — ${h.file}`);
+  const lines = pending.slice(0, 3).map((h) => `- ${h.name} (${age(h.created)}): ${h.meta.title || ''} — ${h.file}`);
+  if (pending.length > 3) lines.push(`… ${pending.length - 3} older, in ${handoffDir(cwd)}`);
   return [
     'Pending handoff(s) for this repo, written by an earlier session:',
     ...lines,

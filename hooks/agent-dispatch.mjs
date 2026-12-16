@@ -3,7 +3,7 @@
 // `model` or `effort` (an omitted model inherits the session's costly one; the skills' rule gets
 // lost after compactions). Node only, no dependencies. Any internal error allows the call.
 import { execFileSync } from 'node:child_process';
-import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync, realpathSync } from 'node:fs';
 import { dirname, isAbsolute, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -119,4 +119,14 @@ function main() {
   process.exit(0);
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) main();
+// Whether Node was started on this module. Node resolves symlinks in import.meta.url but not in
+// argv[1], so an unresolved compare would silently skip a hook whose plugin path holds a symlink.
+export function isEntry(moduleUrl) {
+  try {
+    return realpathSync(process.argv[1]) === fileURLToPath(moduleUrl);
+  } catch {
+    return false; // no argv[1], or not a file: imported
+  }
+}
+
+if (isEntry(import.meta.url)) main();
