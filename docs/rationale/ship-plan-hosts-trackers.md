@@ -11,6 +11,7 @@ Reasons moved out of `skills/ship-plan/hosts/`, `trackers/`, `notifiers/` and `t
 - "Tracker unavailable" stays as one line per tracker, not in `templates-issue.md`: the tracker file is what a run reads at *Auth*, before `templates-issue.md` is read.
 - Follow-up handling (create nothing when an issue covers it, link a new one) lives in `phase-close.md` section 7; trackers keep only the search.
 - The closing-keyword rule reaches implementers and fixers through `phase-implement.md`, verify-and-fix's fix rules and ship-issue's Plan stage: a subagent sees only its own prompt.
+- *Create an issue* sets no status. It used to end with the start status, written for the run's own issue, so a follow-up filed at close-out landed in the start status before anyone started it (seen in scenario S4, #99). The run's own issue gets the start status in ship-plan section 1, which skips it when already set.
 
 ## Jira
 
