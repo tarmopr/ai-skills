@@ -2,6 +2,8 @@
 name: ship-issue
 description: Use when the user wants an issue, or a problem described in words, taken all the way from idea to a merged PR on a green base branch without supervision, including the design, spec and plan — "ship PROJ-123 end to end", "from issue to merge", "brainstorm, plan and ship this". Also use to resume such a run after a context compaction.
 argument-hint: '[issue key | a description of the problem] [answers to a parked batch] [--small] [--runner | --session] [--profile <level>]'
+model: opus
+effort: high
 allowed-tools:
   - Bash(printenv SHIP_QUEUE_PARENT)
   - Bash(printenv SHIP_RUNNER)
