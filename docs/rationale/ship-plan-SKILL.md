@@ -9,6 +9,12 @@ so what it reads stays expensive until the next compaction: one session ran
 about 360 `grep`, `sed` and `cat` calls of its own at a median context of
 300k tokens.
 
+A known lookup or two stays in the session: on Opus 5.5 a cache read is $0.20
+per MTok, so one call at 300k tokens re-reads about $0.06, while an agent starts
+cold, explores again, and its report is read here anyway. A search that fills
+its 50 lines was cut, so its list of callers is not complete: that is the wide
+case, not a reason to raise the limit.
+
 ### Reading the logs
 
 `blockers.md` and the `interruptions.md` files are kept under a size budget
