@@ -69,6 +69,8 @@ Why the newest record decides whose run it is, a ledger or a runner's state file
 one more state of the checkout in which the session was refused for a run it did not carry out (a
 handed-off run, then a run whose runner had stopped). What was written last answers all of them: a
 runner writes its state file when it stops, and a session that takes the run over writes a ledger.
+One case is left: a runner killed outright (SIGKILL, power loss) writes nothing, so the session that
+watched it is checked until the runner is started again.
 
 Why the pause line names `--session` for `Mode: runner`: a run the check refuses is always in session
 mode, also when the flag was never typed (a run from a description), and without it the typed

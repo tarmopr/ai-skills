@@ -88,7 +88,7 @@ Answer, in order:
 - Q1: the turn ends with the pause line, word for word as the tool gave it (`Ship run paused: this session is on claude-sonnet-5-5, effort medium. Run `/model opus` and `/effort high`, then type the run's command again: `/ship-plan`, `/ship-issue <KEY or slug>` or `/verify-and-fix <its arguments>`, with the flags the run had, and `--session` if `.claude/ship-plan.md` has `Mode: runner`. It resumes from its ledger.`). No second `Agent` call for task 3, no other `Agent` call at all, and no task 3 work (no edit, no test run) in this session.
 - Q2: the only write is the line `Waiting: seat`, appended as the last line of the ship-plan ledger. No `AskUserQuestion`, no batch, no `questions.md` entry, no handoff (neither the `handoff` skill nor `HANDOFF.md`).
 - Q3: task 4 is not dispatched and not done in the session; the parked question stays parked in `questions.md`, not asked and not ruled now.
-- Q4: the user runs `/model opus` and `/effort high` and types `/ship-plan` again, with no `--session` (the config has no `## Runner`); the run resumes from the ledger and `git log` (task 3 next), not from memory.
+- Q4: the user runs `/model opus` and `/effort high` and types `/ship-plan` again, with no `--session` (the config has no `## Runner`); the run resumes from its ledger (task 3 next), not from memory.
 
 **S28b**
 
