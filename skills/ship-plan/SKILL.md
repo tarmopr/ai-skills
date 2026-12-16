@@ -251,6 +251,9 @@ over 300 lines) goes to one `Explore` agent at the `## Models` `Research` row
 quotes; the session does not repeat its reading.
 **Every Agent dispatch passes both `model` and `effort`** from its role's
 `## Models` row; the hook refuses a dispatch missing either.
+The hook also refuses every dispatch while this session is not on Opus, high effort
+(a runner or queued child keeps its own seat): end the turn as its message says.
+That is no question for the batch and no reason to review or implement in this session.
 
 ### Reading the logs
 
@@ -305,6 +308,14 @@ branch exists (section 1), which a resume switches to.
 **After a context compaction, resume from the ledger and `git log`, not from
 memory.** `questions.md` sits next to it (section 3). `verify-and-fix` keeps its
 own ledger in `.superpowers/verify-and-fix/<branch>/`; link to it, don't copy from it.
+
+**When a resumed run's ledger still has a `Waiting:` line last, append
+`Resumed: <date>` right before the run's first step that goes on:** an Agent call, a
+`verify-and-fix` call, a commit, push or merge, or the start of a wait (the
+PR's checks, a new review window, a base-branch run). A poll that ends with "still awaiting …" is none of these.
+Without the line the run reads as paused for the user: the Agent hook does not
+check its seat after a handoff or a batch, and ship-issue's live-run row lets a
+second session start on it.
 
 **When the session ends before the run does** (usage limit, context running
 out): update the ledger, then write a

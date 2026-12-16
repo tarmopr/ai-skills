@@ -4,6 +4,10 @@ Every version of the `ai-skills` plugin that reached `main`, newest first.
 The format, the tags and how to roll a change back are in
 [docs/releases.md](docs/releases.md).
 
+## 0.38.0 - 2026-12-16
+
+- While a ship run is live, the Agent hook refuses every dispatch from the run's main session when that is not on Opus at high effort (not subagents, runner or queue children, or an unrelated session in the checkout). The run then pauses: run `/model opus` and `/effort high`, and type the run's command again to resume from its ledger ([#106](https://github.com/tarmopr/ai-skills/pull/106), issue [#86](https://github.com/tarmopr/ai-skills/issues/86))
+
 ## 0.37.0 - 2026-12-16
 
 - A follow-up issue filed at close-out stays in the tracker's default status; only the run's own issue gets the start status ([#102](https://github.com/tarmopr/ai-skills/pull/102), issue [#99](https://github.com/tarmopr/ai-skills/issues/99))

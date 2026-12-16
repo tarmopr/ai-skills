@@ -199,8 +199,8 @@ Give each reviewer the ledger's `Ruling:` lines, telling it not to raise those s
 working tree, and never edit it** (a second gate run collides with the first). To
 prove a test fails, it uses its own scratch worktree, then removes it.
 
-**A reviewer agent unavailable (no Agent tool):** do its review
-yourself against the same checklist, ending with the security paragraph's
+**A reviewer agent unavailable (no Agent tool; a refusal for the session's seat
+is not this: end the turn as it says):** do its review yourself against the same checklist, ending with the security paragraph's
 `Risk:` lines, marked "self-review" in ledger and report.
 
 **A round is one review round.** Fixing a gate failure does not start one, nor

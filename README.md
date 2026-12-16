@@ -58,7 +58,7 @@ checkout, which updates on `git pull`. Skills are loaded by id (`@ship-plan`, `@
 | the skills | the same files; a note at the top of each maps `AskUserQuestion`, `Skill`, `Agent` and the rest to OpenCode's tools |
 | `SessionStart`: pending handoffs | added to the system text of a fresh top-level session |
 | `SessionStart`: missing tools report | the same, once per install or update; checks `gh`, `az`, `jq`, the `superpowers` plugin and the Claude Code `pr-review-toolkit` plugin |
-| `PreToolUse` on `Agent` | refuses a `subagent` call without `model` while a ship run is live; `provider/model#variant` carries the effort |
+| `PreToolUse` on `Agent` | refuses a `subagent` call without `model` while a ship run is live; `provider/model#variant` carries the effort. The session's own model is not checked |
 | `pr-review-toolkit` agents and `/pr-review-toolkit:review-pr` | the same names, read from your Claude Code install when OpenCode starts (see below) |
 
 **pr-review-toolkit.** The ship skills dispatch Anthropic's `pr-review-toolkit` agents by name. In OpenCode the plugin
@@ -126,7 +126,7 @@ public contract) gets a light spec and its plan in one `Spec stage (small)` disp
 no risk: `## Risk paths`, fan-out or a built-in risk class) to one code reviewer plus the security review, and later rounds review only the
 fixes. `ship-queue` runs each sub-issue in a fresh `claude -p` child session (`## Queue`, `Queue run` row) and
 logs each one's cost. While a ship run is live in the session's own checkout, the plugin's `PreToolUse` hook
-refuses any Agent dispatch that passes no `model` or no `effort`. A run in another worktree does not count.
+refuses any Agent dispatch that passes no `model` or no `effort`. It also refuses every dispatch from the run's main session while that is not on Opus at high effort: switch with `/model opus` and `/effort high`, then type the run's command again. Subagents, runner and queue children keep their own rows' seats. A run in another worktree does not count.
 
 ## Ship runner (opt-in)
 

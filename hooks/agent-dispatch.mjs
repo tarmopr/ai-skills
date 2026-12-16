@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 // PreToolUse hook for Agent: while a ship run is live in this checkout, deny a dispatch without
 // `model` or `effort` (an omitted model inherits the session's costly one; the skills' rule gets
-// lost after compactions). Node only, no dependencies. Any internal error allows the call.
+// lost after compactions). It also denies every dispatch, a fork included, from a run's main session
+// on Sonnet, Haiku or Fable, or at a stated effort other than high. Node only, no dependencies.
+// Any internal error allows the call.
 import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, statSync, realpathSync } from 'node:fs';
 import { dirname, isAbsolute, join } from 'node:path';
@@ -42,6 +44,8 @@ function ended(text, root, skill, run) {
   return checkout !== sp && !existsSync(checkout);
 }
 
+const fresh = (file, nowMs) => statSync(file).mtimeMs >= nowMs - LIVE_MS;
+
 // Whether pid is a running process (EPERM: it is, owned by someone else).
 function alive(pid) {
   try {
@@ -58,23 +62,70 @@ function deadRunner(runDir) {
   return Number.isInteger(lock?.runner) && !alive(lock.runner);
 }
 
-// The first live ship run under root, or null: a ledger changed in the last 6 h and not ended, or
-// a fresh ship-runner state.json with `stopped` null and no dead runner's lock.
-export function liveShipRun(root, nowMs) {
-  const fresh = (file) => statSync(file).mtimeMs >= nowMs - LIVE_MS;
+// The ledgers changed in the last 6 h and not ended.
+function liveLedgers(root, nowMs) {
   const base = join(root, '.superpowers');
-  for (const skill of SKILLS) {
-    for (const run of list(join(base, skill))) {
-      const file = join(base, skill, run, 'ledger.md');
-      if (attempt(() => fresh(file) && !ended(read(file), root, skill, run), false)) return file;
-    }
-  }
-  for (const run of list(join(base, 'ship-runner'))) {
-    const dir = join(base, 'ship-runner', run);
-    const file = join(dir, 'state.json');
-    if (attempt(() => fresh(file) && JSON.parse(read(file)).stopped == null && !deadRunner(dir), false)) return file;
-  }
-  return null;
+  return SKILLS.flatMap((skill) => list(join(base, skill))
+    .map((run) => ({ run, file: join(base, skill, run, 'ledger.md') }))
+    .filter(({ run, file }) => attempt(() => fresh(file, nowMs) && !ended(read(file), root, skill, run), false))
+    .map(({ file }) => file));
+}
+
+// The ship-runner state files changed in the last 6 h, of live and stopped runners.
+function runnerStates(root, nowMs) {
+  const base = join(root, '.superpowers', 'ship-runner');
+  return list(base).map((run) => join(base, run, 'state.json')).filter((file) => attempt(() => fresh(file, nowMs), false));
+}
+
+// A fresh state.json with `stopped` null and no dead runner's lock, or null.
+const liveRunner = (root, nowMs) => runnerStates(root, nowMs)
+  .find((file) => attempt(() => JSON.parse(read(file)).stopped == null && !deadRunner(dirname(file)), false)) ?? null;
+
+// The first live ship run under root, or null.
+export const liveShipRun = (root, nowMs) => liveLedgers(root, nowMs)[0] ?? liveRunner(root, nowMs);
+
+const WAITS_FOR_USER = /^Waiting: (?:handoff|batch)\b/;
+const lastLine = (file) => attempt(() => read(file).trimEnd().split('\n').at(-1), '');
+
+// The ledger of the run that a session in this checkout carries out, or null. The newest record decides:
+// a runner's state file means a runner carried it out and the session only watched, and a ledger that
+// ends in a handoff or a question batch means the run waits for the user. A live runner's children
+// write ledgers newer than its state file, so it is asked first.
+export function liveSessionRun(root, nowMs) {
+  if (liveRunner(root, nowMs)) return null;
+  const changed = (file) => attempt(() => statSync(file).mtimeMs, 0);
+  const ledgers = liveLedgers(root, nowMs);
+  const newest = [...ledgers, ...runnerStates(root, nowMs)].sort((a, b) => changed(b) - changed(a))[0];
+  return ledgers.includes(newest) && !WAITS_FOR_USER.test(lastLine(newest)) ? newest : null;
+}
+
+const OTHER_FAMILY = /sonnet|haiku|fable/i;
+const BANNER = 'Base directory for this skill: ';
+const SHIP_SKILL_BANNER = new RegExp(`^${BANNER}[^\\n]*[\\\\/]skills[\\\\/](?:ship-issue|ship-plan|verify-and-fix)(?:\\n|$)`);
+
+// Whether a transcript line is a ship skill's load: a text block of the entry itself, or the skill's
+// attachment after a compaction. A tool result that shows such a text is not one.
+function loadsShipSkill(line) {
+  const { message, attachment } = JSON.parse(line);
+  const blocks = Array.isArray(message?.content) ? message.content : [];
+  const texts = [...blocks.map((b) => b?.text), ...(attachment?.skills ?? []).map((s) => s?.content)];
+  return texts.some((text) => SHIP_SKILL_BANNER.test(text ?? ''));
+}
+
+const shipSkillLoaded = (transcript) => read(transcript).split('\n')
+  .some((line) => line.includes(BANNER) && attempt(() => loadsShipSkill(line), false));
+
+// The deny reason when a ship run's main session is not on Opus at high effort, or null. It runs
+// before `decide`, so a fork, which inherits the seat, is refused too. findLedger runs only on a wrong seat.
+export function decideSeat(input, env, findLedger) {
+  if (input.agent_id || env.SHIP_RUNNER || env.SHIP_QUEUE_PARENT) return null;
+  const effort = input.effort?.level;
+  if (!OTHER_FAMILY.test(input.model ?? '') && (effort == null || effort === 'high')) return null;
+  const ledger = findLedger();
+  // The ledger belongs to the checkout: an unrelated session here must not be refused over another's run.
+  if (!ledger || !attempt(() => shipSkillLoaded(input.transcript_path), false)) return null;
+  const seat = `${input.model ?? 'an unknown model'}, effort ${effort ?? 'unknown'}`;
+  return `This ship run's main session is on ${seat}; it must be on Opus, high effort (run: ${ledger}). You cannot change this yourself. Do not retry, do not do the subagent's work in this session, and do not treat the Agent tool as unavailable. Start nothing new, park no question and write no handoff. Append \`Waiting: seat\` as the last line of each ledger of this run that is not finished. End your turn with: "Ship run paused: this session is on ${seat}. Run \`/model opus\` and \`/effort high\`, then type the run's command again: \`/ship-plan\`, \`/ship-issue <KEY or slug>\` or \`/verify-and-fix <its arguments>\`, with the flags the run had, and \`--session\` if \`.claude/ship-plan.md\` has \`Mode: runner\`. It resumes from its ledger."`;
 }
 
 // The deny reason, or null to allow. findLive runs only when a field is missing.
@@ -108,7 +159,10 @@ function main() {
   try {
     const input = JSON.parse(read(0));
     const cwd = input.cwd || process.cwd();
-    const reason = decide(input.tool_input, () => liveShipRun(checkoutRoot(cwd), Date.now()));
+    const now = Date.now();
+    let top;
+    const root = () => (top ??= checkoutRoot(cwd));
+    const reason = decideSeat(input, process.env, () => liveSessionRun(root(), now)) ?? decide(input.tool_input, () => liveShipRun(root(), now));
     if (reason) {
       const out = { hookEventName: 'PreToolUse', permissionDecision: 'deny', permissionDecisionReason: reason };
       process.stdout.write(JSON.stringify({ hookSpecificOutput: out }));

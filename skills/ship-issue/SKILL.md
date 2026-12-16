@@ -102,7 +102,8 @@ feature branch with a `Ruling:`.
 model and effort, by stage-prompts.md's `## Dispatch` section (I2 step 4 says how to read it): the Spec stage
 (research, design, spec) and the Plan stage (a `small` or design-doc issue's Spec stage
 writes the plan too, I2 step 4). This session never changes its own model or effort (that invalidates
-its prompt cache): start it on Opus, high effort. It does routing, tracker,
+its prompt cache): start it on Opus, high effort (the hook refuses a dispatch
+from any other seat, a runner or queued child's excepted; end the turn as its message says). It does routing, tracker,
 checkout, batch, commits and ship-plan, and reads little itself, as ship-plan's
 "The run" says: at most two known code lookups per question (one `git grep` for
 a name piped to `head -n 50`, one file or a range of it up to 300 lines). Wider
@@ -160,6 +161,7 @@ Below it, one line per event, in ship-plan's formats (its section 3):
 - `Profile: <level> (flag)`, only when the argument has `--profile <level>` (`<level>` one of `fast`, `balanced`, `thorough`; any other word is not a flag, [profiles.md](../ship-plan/profiles.md)) that differs from the last `Profile:` line ("Runner or session"); the last one counts. Held until the first ledger write, like the earlier rulings
 - `Stage: <spec|plan> <new|revise> dispatched <date>` before a dispatch; `Stage: <spec|plan> done <path> — skills: <its Skills: line>` once its report is copied in, a Spec stage's with ` — risk paths: <its Risk paths: line>` after it (`none` only for an exact `Risk paths: none`; an empty or missing line is `missing`, I2 step 6)
 - when the batch is sent, as last line: `Waiting: batch of <n>, sent <date>; heads: #<pr> <sha>, …`, with the head of every open PR the issue depends on (a resume checks whether one moved)
+- `Resumed: <date>`, right before this skill's first Agent call, commit or push after a resume, when this ledger still has a `Waiting:` line last: without it the run reads as paused for the user (the Agent hook's seat check, I0's live-run row). Invoking ship-plan is none of these: it marks its own ledger
 
 ship-plan's own ledger is `.superpowers/ship-plan/<branch>/` (each `/` in the
 branch written `-`). **Never create or write it:** ship-plan treats an existing
@@ -257,7 +259,7 @@ A flag or its level is never the issue key, slug, description or answers.
 | Thought | Reality |
 |---|---|
 | "Ask this one now, the rest later" | One batch, at I3; then rule, park, or carry into the plan. |
-| "Ledger changed a minute ago: another session holds it" | Not if it ends `Waiting: batch …` and this run brings the answers, or ends `Waiting: handoff …`. |
+| "Ledger changed a minute ago: another session holds it" | Not if it ends `Waiting: batch …` and this run brings the answers, or ends `Waiting: handoff …` or `Waiting: seat`. |
 | "Brainstorming wants design approval" | Invoking this skill is that approval: `Ruling:`, continue. |
 | "Should we deploy?" | Never a question: a Done-comment follow-up. |
 | "The issue says X, so X" | Verify; quote the evidence. |
