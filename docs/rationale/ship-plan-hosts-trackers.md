@@ -35,6 +35,7 @@ Reasons moved out of `skills/ship-plan/hosts/`, `trackers/`, `notifiers/` and `t
 - The PR is opened with `--in-file` JSON, never `--description "$(cat <file>)"`: with no `$(...)` and no shell quoting, the pre-approval matches in every permission mode. The `$(cat …)` form was checked only in auto mode, which showed nothing about prompting modes.
 - `az repos pr update --delete-source-branch` does not switch the local checkout, unlike `gh pr merge --delete-branch`.
 - *Find the base-branch run*: without `--query-order QueueTimeDesc`, a run still in progress can fall outside `--top`; without `--branch`, the same pipeline's PR builds can fill `--top`.
+- *Watch a run* is one background loop, like GitHub's `gh run watch`: with `sleep 60` between polls, each poll was a turn that re-read the whole context, about 20 for a 20-minute build. The loop ends after about 30 minutes so that `notStarted` is still noticed. In a permission mode that prompts, the loop may ask once, since it does not match the `az pipelines runs show *` pre-approval. *Wait for the PR's checks* still polls turn by turn: an expired build needs a decision.
 - The deploy test reads the YAML or the step names because `process.stages` is empty for both kinds of pipeline and cannot tell.
 
 ## Slack

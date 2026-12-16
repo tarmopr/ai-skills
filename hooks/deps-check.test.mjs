@@ -246,12 +246,14 @@ test('hook: after an update, only newly missing items are reported', noWin, () =
   assert.doesNotMatch(msg, /- az — /);
 });
 
-test('hook: a ship runner child neither reports nor stamps', noWin, () => {
-  const w = world({ clis: [] });
-  const r = run({ ...w.env, SHIP_RUNNER: '1' });
-  assert.equal(r.stdout, '');
-  assert.ok(!existsSync(w.stamp));
-});
+for (const marker of ['SHIP_RUNNER', 'SHIP_QUEUE_PARENT']) {
+  test(`hook: a headless ship child (${marker}) neither reports nor stamps`, noWin, () => {
+    const w = world({ clis: [] });
+    const r = run({ ...w.env, [marker]: '1' });
+    assert.equal(r.stdout, '');
+    assert.ok(!existsSync(w.stamp));
+  });
+}
 
 // ---- OpenCode requirements
 

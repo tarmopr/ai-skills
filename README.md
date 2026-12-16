@@ -43,7 +43,7 @@ Skills are then available as `/ai-skills:ship-plan`, `/ai-skills:verify-and-fix`
 ## OpenCode
 
 OpenCode V2 (2.0.4 or later) loads this repo as one plugin. It registers the `ai-skills` skills (not `symbol-rename`)
-and ports the three Claude Code hooks. Add it to `~/.config/opencode/opencode.jsonc`:
+and ports three of the four Claude Code hooks (not the `Bash` guard). Add it to `~/.config/opencode/opencode.jsonc`:
 
 ```jsonc
 { "plugins": ["ai-skills@git+https://github.com/tarmopr/ai-skills.git#main"] }
