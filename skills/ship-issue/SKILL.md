@@ -161,6 +161,7 @@ Below it, one line per event, in ship-plan's formats (its section 3):
 - `Profile: <level> (flag)`, only when the argument has `--profile <level>` (`<level>` one of `fast`, `balanced`, `thorough`; any other word is not a flag, [profiles.md](../ship-plan/profiles.md)) that differs from the last `Profile:` line ("Runner or session"); the last one counts. Held until the first ledger write, like the earlier rulings
 - `Stage: <spec|plan> <new|revise> dispatched <date>` before a dispatch; `Stage: <spec|plan> done <path> — skills: <its Skills: line>` once its report is copied in, a Spec stage's with ` — risk paths: <its Risk paths: line>` after it (`none` only for an exact `Risk paths: none`; an empty or missing line is `missing`, I2 step 6)
 - when the batch is sent, as last line: `Waiting: batch of <n>, sent <date>; heads: #<pr> <sha>, …`, with the head of every open PR the issue depends on (a resume checks whether one moved)
+- `Resumed: <date>`, right before a resumed run's first Agent call, commit or push of its own (not ship-plan's, which marks its ledger), when the last line starts with `Waiting:`: the Agent hook's seat check and I0's live-run row take that last line for a run that still waits
 
 ship-plan's own ledger is `.superpowers/ship-plan/<branch>/` (each `/` in the
 branch written `-`). **Never create or write it:** ship-plan treats an existing

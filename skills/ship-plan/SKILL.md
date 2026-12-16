@@ -306,7 +306,10 @@ should change; a re-check that found nothing changed is not one), `Used:`,
 `Removed:`, `Corrected:` and `Missed:` lines, and a `Branch: <name>` line once the
 branch exists (section 1), which a resume switches to.
 **After a context compaction, resume from the ledger and `git log`, not from
-memory.** `questions.md` sits next to it (section 3). `verify-and-fix` keeps its
+memory.** **Right before a resumed run's first Agent call, commit, push or merge,
+when the ledger's last line starts with `Waiting:`, append `Resumed: <date>`:** the
+Agent hook's seat check and ship-issue's live-run row take that last line for a
+run that still waits. `questions.md` sits next to it (section 3). `verify-and-fix` keeps its
 own ledger in `.superpowers/verify-and-fix/<branch>/`; link to it, don't copy from it.
 
 **When the session ends before the run does** (usage limit, context running

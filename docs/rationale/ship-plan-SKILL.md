@@ -63,9 +63,11 @@ Why a refused run ends its ledgers with `Waiting: seat`: ship-issue's I0 takes a
 the last 30 minutes for another session's live run, and the user switches the seat within minutes.
 The hook itself still refuses after that line: a background completion starts a new turn on the same
 wrong seat. `Waiting: handoff` and `Waiting: batch` do end the check: that run waits for the user, and its
-session may go on with other work on any seat. A resume appends `Resumed: <date>` before anything else: the
-first dispatch of a fresh session after a handoff would otherwise go unchecked, and a second session would not
-see that the run is live again. A `/loop` poll with nothing new appends nothing: the run still waits.
+session may go on with other work on any seat. A resumed run appends `Resumed: <date>`: the first
+dispatch of a fresh session after a handoff would otherwise go unchecked, and a second session would not see
+that the run is live again. The line comes right before the first Agent call, commit, push or merge, not at the
+resume itself: only then is it known that the run goes on (a `/loop` poll with nothing new, or a resume that
+finds its questions unanswered, still waits), and `Waiting: batch` stays last until the answers come.
 
 Why the newest record decides whose run it is, a ledger or a runner's state file: reviews kept finding
 one more state of the checkout in which the session was refused for a run it did not carry out (a

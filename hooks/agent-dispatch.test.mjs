@@ -349,8 +349,8 @@ test('seat: the newest ledger ends with a handoff or a question batch: allowed',
   }
 });
 
-test('seat: a run paused on the seat, or one resumed after its handoff: refused', () => {
-  for (const lines of [['Waiting: seat'], ['Waiting: handoff 2026-12-16 /h/x.md', 'Resumed: 2026-12-16']]) {
+test('seat: a run paused on the seat, or one that wrote on after its handoff or its answers: refused', () => {
+  for (const lines of [['Waiting: seat'], ['Waiting: handoff 2026-12-16 /h/x.md', 'Resumed: 2026-12-16'], ['Waiting: batch of 2, sent 2026-12-16; heads: none', 'Ruling: user 2026-12-16']]) {
     const dir = fresh();
     ledgerLines(dir, 'ship-plan/feature-x', ['Phase: 2 | Plan: p', ...lines]);
     const out = runHook(dir, FULL, { ...SONNET, transcript_path: transcript(skillLoaded('ship-plan')) });

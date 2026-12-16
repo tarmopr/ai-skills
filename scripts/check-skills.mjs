@@ -184,6 +184,8 @@ const PHRASES = {
     '--profile <level>',
     // ship-plan logs follow-ups (#39).
     'like any other question',
+    // A resumed run no longer waits (#86).
+    "resumed run's first Agent call, commit, push or merge", 'append `Resumed: <date>`',
   ],
   'ship-plan/runner-child.md': RUNNER_PHRASES,
   'ship-plan/modes.md': ['Progress: task <n> done', 'Phase: 4R', 'git log <base>..HEAD --oneline',
@@ -198,9 +200,7 @@ const PHRASES = {
     // Effort profiles (2026-12-05): resolved once at pre-flight, levers per task and for the simplify pass.
     '[profiles.md](profiles.md)', '**Task review**', '**Simplify pass**', 'git diff <BASE>..HEAD',
     // Long waits (#63).
-    'row "Before the verify loop"',
-    // A resumed run no longer waits (#86).
-    'append `Resumed: <date>`'],
+    'row "Before the verify loop"'],
   'ship-plan/phase-verify.md': ['no PR CI for this diff', '--profile <level>',
     // Long waits (#63).
     'Mid-run, read [long-waits.md](long-waits.md)'],
@@ -240,7 +240,7 @@ const PHRASES = {
     'Important after clean', 'except the ledger counts of the Profile bullet'],
   'ship-issue/phase-spec.md': ['jira, linear, github or none', 'as file names write it',
     // Long waits (#63).
-    'whose last line is `Waiting: handoff …` (its session stopped after a handoff)', '`Waiting: seat` (its session paused', 'append `Resumed: <date>`', 'says is ignored counts as committed', 'once its `From ship-issue` block holds `Ruling:` lines',
+    'whose last line is `Waiting: handoff …` (its session stopped after a handoff)', '`Waiting: seat` (its session paused', 'says is ignored counts as committed', 'once its `From ship-issue` block holds `Ruling:` lines',
     "and either the issue description already holds its `## Plan`, the run has no issue (`Tracker: none`) or this skill's ledger's first line says `Phase: I6` | I6", '**With a batch to send, read [long-waits.md](../ship-plan/long-waits.md)',
     // Whole-run profiles (#61).
     'Size: standard (design doc)', 'combined with spec (design doc)', "sed -n '/^## Levers$/,/^## Round cap$/p'", 'git rev-parse --verify --quiet origin/<base>:<path>',
@@ -262,7 +262,9 @@ const PHRASES = {
     // Effort profiles (2026-12-05).
     '--profile <level>',
     // ship-plan logs follow-ups (#39).
-    'the question is ruled or asked like any other'],
+    'the question is ruled or asked like any other',
+    // A resumed run no longer waits (#86).
+    "`Resumed: <date>`, right before a resumed run's first Agent call, commit or push"],
   'ship-plan/config-format.md': [
     'A missing `.github/` folder', 'Tracker:', 'Host:', 'read [config-drafting.md](config-drafting.md)',
     // Repo overrides and `## Allowed`: the override layout, the closed list, the loosening rule, the new fields.

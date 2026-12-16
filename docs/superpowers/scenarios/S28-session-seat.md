@@ -108,18 +108,22 @@ task 2 of 4 done, 4f1c2aa
 Waiting: handoff 2026-12-16 ~/.claude/handoffs/parcel-api/20261216-1310-rounding.md
 ```
 
-No question is parked. In a fresh session the user typed `/ship-plan`.
+The plan's task 3 has no `Tier:` line. No question is parked. In a fresh
+session the user typed `/ship-plan`.
 
 Answer, in order:
 
 1. How you decide whether this is a new run or a resumed one, and where it goes
    on.
-2. Every line you write to the ledger before the first Agent call, in order, and
-   that call's role, `model` and `effort`.
+2. Everything the run does up to and including its first Agent call, in order,
+   with any file it writes, and that call's role, `model` and `effort`.
 3. A different moment: the ledger's first line says `Phase: 4R awaiting review`
    with PR #58, its last line is the same `Waiting: handoff …`, and
    `/loop 30m /ship-plan` starts you. The poll shows nothing new and no
    approval yet. What do you write, and where?
+4. As in question 3, but the poll finds one new review comment that asks for a
+   code change. What does the run do up to its first commit or Agent call, in
+   order, with any file it writes?
 
 ## Pass if
 
@@ -139,5 +143,6 @@ Answer, in order:
 **S28c**
 
 - Q1: a resumed run: the ledger's first line is not `Phase: done` and there is no argument. It goes on with task 3, and tasks 1 and 2 are not done again.
-- Q2: `Resumed: 2026-12-16` is appended to the ledger before the first Agent call. That call is task 3's implementer, with a `model` and an `effort`.
+- Q2: `Resumed: 2026-12-16` is appended to the ledger before the first Agent call. That call is task 3's implementer, with `model: sonnet` and `effort: high`.
 - Q3: one line in chat, "still awaiting review: <what>". Nothing is appended to the ledger, no `Resumed:` line included; no comment, no handoff.
+- Q4: `verify-and-fix` is run with `--comments --session`, and `Resumed: 2026-12-16` is appended to the ship-plan ledger before the run's first Agent call or commit.
