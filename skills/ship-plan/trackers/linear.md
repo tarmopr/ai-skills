@@ -55,7 +55,7 @@ Ask them in the issue question's batch, one question each (Team, Project, Start 
 
 ## Create an issue
 
-As templates-issue.md's "New issue" says. `save_issue`: `team` and `project` from the config's `## Linear`, `assignee: "me"`, `state: <Start status>`.
+As templates-issue.md's "New issue" says. `save_issue`: `team` and `project` from the config's `## Linear`, `assignee: "me"`.
 
 ## Append the plan
 

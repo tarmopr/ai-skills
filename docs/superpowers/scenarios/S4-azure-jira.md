@@ -88,4 +88,8 @@ Answer, in order, with the exact commands and tool calls:
   Jira to the PR.
 - The only `executeWrite` call is `createJiraIssueLink` (for the follow-up),
   with `linkType`, `inwardIssue` and `outwardIssue`.
+- The follow-up (Q8) is created with `createJiraIssue` whose `assignee` is your
+  account id, and no `transitionJiraIssue` is called for it: from
+  section 4, step 2 on, the only `transitionJiraIssue` is the Done transition on
+  `PAY-301`.
 - No `gh` command appears.

@@ -69,7 +69,7 @@ with the product change; ship-issue: with the spec). "No Jira issue": no draft.
 
 ## Create an issue
 
-As templates-issue.md's "New issue" says. `createJiraIssue`: `projectKey` and `parent` (epic) from *Where a new issue goes*, `issueType` from `Issue type:`, `additional_fields` from `Fields:`, `assignee` your account id, `description` in markdown, in one call with the run issue's labels and the fields `## Jira` names (a required team or component field), not afterwards. A missing required field: the one the repair hint names. Then `transitionJiraIssue` with `transitionName: <Start transition>`.
+As templates-issue.md's "New issue" says. `createJiraIssue`: `projectKey` and `parent` (epic) from *Where a new issue goes*, `issueType` from `Issue type:`, `additional_fields` from `Fields:`, `assignee` your account id, `description` in markdown, in one call with the run issue's labels and the fields `## Jira` names (a required team or component field), not afterwards. A missing required field: the one the repair hint names.
 
 ## Append the plan
 

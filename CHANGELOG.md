@@ -4,6 +4,10 @@ Every version of the `ai-skills` plugin that reached `main`, newest first.
 The format, the tags and how to roll a change back are in
 [docs/releases.md](docs/releases.md).
 
+## 0.37.0 - 2026-12-16
+
+- A follow-up issue filed at close-out stays in the tracker's default status; only the run's own issue gets the start status ([#102](https://github.com/tarmopr/ai-skills/pull/102), issue [#99](https://github.com/tarmopr/ai-skills/issues/99))
+
 ## 0.36.0 - 2026-12-16
 
 - A ship session runs a known code lookup itself (at most two per question, a search cut at 50 lines) instead of sending an `Explore` agent; open questions, wide searches and full logs still go to one agent ([#101](https://github.com/tarmopr/ai-skills/pull/101), issue [#100](https://github.com/tarmopr/ai-skills/issues/100))
