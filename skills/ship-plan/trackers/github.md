@@ -75,8 +75,6 @@ As templates-issue.md's "New issue" says; the title never starts with a closing 
 - `--label <label>` when `Type labels:` maps the branch type to a label and `gh label list -R <Repo> --search <label> --json name` returns a label whose `name` is exactly `<label>` (`--search` also matches longer names: `bug-bounty` is not `bug`; a type label is never created);
 - `--milestone "<title>"` when the user chose one.
 
-Then *Set status* to the start label.
-
 ## Append the plan
 
 GitHub has no append: `gh issue edit` replaces the whole body. Read it with `gh issue view <n> -R <Repo> --json body`, add the sections templates-issue.md's "Plan appended" names at the end, and write the full body back with `gh issue edit <n> -R <Repo> --body-file <file>`. Never change or reflow the user's text.
