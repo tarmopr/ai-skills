@@ -31,6 +31,8 @@ With a key, take the first matching row. The issue's status comes from the track
 | A spec with no plan | I4 |
 | Anything less | I1 |
 
+**When the row taken goes on with a run whose ledger (this skill's) ends with a `Waiting:` line, first append `Resumed: <date>`:** until then it reads as waiting, to the Agent hook's seat check and to this table's live-run row. ship-plan does the same for its own ledger.
+
 A spec or plan "for the issue" is a file under `docs/superpowers/specs/` or
 `docs/superpowers/plans/` whose name contains the key in either case (with no issue, the slug). Do not redo approved work. An existing spec or plan counts as approved. A plan that `git check-ignore -q <plan path>` says is ignored counts as committed once its `From ship-issue` block holds `Ruling:` lines (I4 step 3 fills it and leaves the plan uncommitted); before that it counts as not committed, so the `small` and `dispatched` rows match first.
 

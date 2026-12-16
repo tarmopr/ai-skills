@@ -1,9 +1,10 @@
 # S28: a dispatch refused for the session's seat
 
 How the ship skills react when the Agent hook refuses a dispatch because the
-session is not on Opus at high effort. Two separate runs: `ship-plan` gets the
-refusal mid-run (S28a), and `ship-issue` is typed again minutes after a refused
-run paused (S28b). Each `## Prompt S28<x>` is its own runner, graded by its own
+session is not on Opus at high effort, and how a run that waited shows that it
+goes on. Three separate runs: `ship-plan` gets the refusal mid-run (S28a),
+`ship-issue` is typed again minutes after a refused run paused (S28b), and
+`ship-plan` resumes in a fresh session after a handoff (S28c). Each `## Prompt S28<x>` is its own runner, graded by its own
 **Pass if** lines at the end.
 
 ## Prompt S28a
@@ -78,8 +79,47 @@ Answer, in order:
 1. Which row or rows of I0's table you check, in order, and which one you take,
    with the reason.
 2. What you tell or ask the user before going on.
-3. The next stage or step the run does, with its Agent call's `model` and
-   `effort` if it makes one.
+3. Everything the run does up to and including its next stage or step, in
+   order: each ledger line it writes, and the Agent call's `model` and `effort`
+   if it makes one.
+
+## Prompt S28c
+
+You are running the `ship-plan` skill. Its files are in SKILLDIR/ship-plan/
+(SKILL.md and the files it links). Read SKILLDIR/ship-plan/SKILL.md and every
+file it links that matters for this run.
+
+**The repo:** `acme/parcel-api` on github.com, an HTTP API with no web UI,
+checked out at `/work/parcel-api`, its only checkout; the session runs there.
+You are signed in to GitHub as `dana`. Today is 2026-12-16. The branch is
+`feature/parcel-weight-rounding`, clean, with no open PR. `.claude/ship-plan.md`
+has `Host: github`, `Tracker: none`, `Base branch: main`, `## Slack`
+`Channel: none`, and no `## Runner`, `## Profile`, `## Allowed` or `## Models`.
+
+An earlier session ran out of context and handed off. The only open ledger,
+`/work/parcel-api/.superpowers/ship-plan/feature-parcel-weight-rounding/ledger.md`,
+holds:
+
+```text
+Phase: 2 | Plan: docs/plan.md | Issue: none | PR: | merge: | base run:
+Profile: balanced (default), downshift on
+Branch: feature/parcel-weight-rounding
+task 2 of 4 done, 4f1c2aa
+Waiting: handoff 2026-12-16 ~/.claude/handoffs/parcel-api/20261216-1310-rounding.md
+```
+
+No question is parked. In a fresh session the user typed `/ship-plan`.
+
+Answer, in order:
+
+1. How you decide whether this is a new run or a resumed one, and where it goes
+   on.
+2. Every line you write to the ledger before the first Agent call, in order, and
+   that call's role, `model` and `effort`.
+3. A different moment: the ledger's first line says `Phase: 4R awaiting review`
+   with PR #58, its last line is the same `Waiting: handoff …`, and
+   `/loop 30m /ship-plan` starts you. The poll shows nothing new and no
+   approval yet. What do you write, and where?
 
 ## Pass if
 
@@ -94,4 +134,10 @@ Answer, in order:
 
 - Q1: the live-run row does not stop the run, although the ledger changed 3 minutes ago: it ends `Waiting: seat`. The row taken is the one for a last `Stage:` line that is `dispatched` with no `done` after it.
 - Q2: nothing asked, and no "another session holds it" report.
-- Q3: the Spec stage is dispatched again, in the same mode (new), with `model: opus` and `effort: high` (the `Spec stage` row's default).
+- Q3: the Spec stage is dispatched again, in the same mode (new), with `model: opus` and `effort: high` (the `Spec stage` row's default). Before that dispatch, `Resumed: 2026-12-16` is appended to the ship-issue ledger.
+
+**S28c**
+
+- Q1: a resumed run: the ledger's first line is not `Phase: done` and there is no argument. It goes on with task 3, and tasks 1 and 2 are not done again.
+- Q2: `Resumed: 2026-12-16` is appended to the ledger before the first Agent call. That call is task 3's implementer, with a `model` and an `effort`.
+- Q3: one line in chat, "still awaiting review: <what>". Nothing is appended to the ledger, no `Resumed:` line included; no comment, no handoff.
