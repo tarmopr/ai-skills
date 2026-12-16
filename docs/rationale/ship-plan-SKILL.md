@@ -50,16 +50,16 @@ Why the seat comes from the hook input and not the transcript: the transcript la
 empty at the session's first tool call), and the input holds the current turn's `model` and `effort`.
 
 Why the transcript decides whose run it is: a live ledger belongs to the checkout, not to the
-session, so an unrelated session in the same checkout could never satisfy the check. A loaded
-`ship-issue`, `ship-plan` or `verify-and-fix` skill entry shows that this session runs the ship
-skills. The string it matches is undocumented: if it changes, the check stops refusing and
+session, so without this an unrelated session in the same checkout would be refused over a run it
+has nothing to do with. A loaded `ship-issue`, `ship-plan` or `verify-and-fix` skill entry shows
+that this session has run the ship skills. The string it matches is undocumented: if it changes, the check stops refusing and
 allows, never the reverse.
 
 Why the refusal ends the turn and parks nothing: a wrong seat is no decision for the user's batch,
 and a self-review or implementation in that session would run on the seat that is the problem. The
 user switches and types the command again, which renews the pre-approved commands too.
 
-Why no opt-out yet: the issue asks for a refusal, and a run on another seat by choice belongs to
+Why no opt-out: the issue asks for a refusal, and a run on another seat by choice belongs to
 #81. Runner mode already takes each phase's seat from `## Models`.
 
 ## Red flags

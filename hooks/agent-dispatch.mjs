@@ -2,7 +2,8 @@
 // PreToolUse hook for Agent: while a ship run is live in this checkout, deny a dispatch without
 // `model` or `effort` (an omitted model inherits the session's costly one; the skills' rule gets
 // lost after compactions). It also denies every dispatch, a fork included, from a run's main session
-// that is not on Opus at high effort. Node only, no dependencies. Any internal error allows the call.
+// on another Claude family than Opus or at another effort than high. Node only, no dependencies.
+// Any internal error allows the call.
 import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, statSync, realpathSync } from 'node:fs';
 import { dirname, isAbsolute, join } from 'node:path';
@@ -87,11 +88,11 @@ function liveRunner(root, nowMs) {
 // The first live ship run under root, or null.
 export const liveShipRun = (root, nowMs) => liveLedger(root, nowMs) ?? liveRunner(root, nowMs);
 
-// A live ledger of a session's own run, or null; under a live runner the session only watches.
+// A live ledger of this checkout, or null; null too under a live runner, whose session only watches.
 export const liveSessionRun = (root, nowMs) => (liveRunner(root, nowMs) ? null : liveLedger(root, nowMs));
 
 const OTHER_FAMILY = /sonnet|haiku|fable/i;
-// The transcript entry a loaded skill leaves; a phrase quoted inside a tool result has no `"text":"` before it.
+// The transcript entry a loaded skill leaves; inside a tool result the phrase has no unescaped `"text":"` before it.
 const SHIP_SKILL_LOADED = /"text":"Base directory for this skill: (?:[^"\\]|\\\\)*[\\/]+skills[\\/]+(?:ship-issue|ship-plan|verify-and-fix)(?:\\n|")/;
 
 // The deny reason when a ship run's main session is not on Opus at high effort, or null. It runs
@@ -101,10 +102,10 @@ export function decideSeat(input, env, findLedger) {
   const effort = input.effort?.level;
   if (!OTHER_FAMILY.test(input.model ?? '') && (effort == null || effort === 'high')) return null;
   const ledger = findLedger();
-  // The transcript tells whose run it is: an unrelated session in this checkout could never satisfy the check.
+  // The ledger belongs to the checkout: an unrelated session here must not be refused over another's run.
   if (!ledger || !attempt(() => SHIP_SKILL_LOADED.test(read(input.transcript_path)), false)) return null;
   const seat = `${input.model ?? 'an unknown model'}, effort ${effort ?? 'unknown'}`;
-  return `This ship run's main session is on ${seat}; it must be on Opus, high effort (run: ${ledger}). You cannot change this yourself. Do not retry, do not do the subagent's work in this session, and do not treat the Agent tool as unavailable. Start nothing new, park no question and write no handoff. End your turn with: "Ship run paused: this session is on ${seat}. Run \`/model opus\` and \`/effort high\`, then type the run's command again (\`/ship-plan\`, \`/ship-issue <KEY>\` or \`/verify-and-fix\`): it resumes from its ledger."`;
+  return `This ship run's main session is on ${seat}; it must be on Opus, high effort (run: ${ledger}). You cannot change this yourself. Do not retry, do not do the subagent's work in this session, and do not treat the Agent tool as unavailable. Start nothing new, park no question and write no handoff. End your turn with: "Ship run paused: this session is on ${seat}. Run \`/model opus\` and \`/effort high\`, then type the run's command again: \`/ship-plan\`, \`/ship-issue <KEY>\` or \`/verify-and-fix <its arguments>\`, with the flags the run had (such as \`--session\`). It resumes from its ledger."`;
 }
 
 // The deny reason, or null to allow. findLive runs only when a field is missing.

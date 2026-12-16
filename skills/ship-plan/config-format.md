@@ -326,7 +326,7 @@ The model and effort for each subagent role. Every dispatch passes both
 explicitly: an omitted model inherits the session's, and the session is
 usually the most expensive seat. The session itself (it runs the stages, the
 implementation loop, triage and merges) keeps the model it was started on:
-start runs on Opus at high effort. The hook below checks it.
+start runs on Opus at high effort. The hook below refuses a run on another seat.
 
 | Role | Used by | Default |
 |---|---|---|
@@ -363,10 +363,10 @@ and not `Phase: done`), or a runner run's `.superpowers/ship-runner/*/state.json
 is (changed in the last 6 hours, `stopped` null, and its lock does not name a dead runner), the plugin's `PreToolUse` hook refuses an Agent
 dispatch that passes no `model` or no `effort`, and its message names the
 ledger. Pass both from the role's row. It also refuses an Agent dispatch from a
-run's main session that is on another model family or effort. Not checked:
+run's main session on `sonnet`, `haiku` or `fable`, or at any effort but `high`. Not checked:
 subagents, runner and queue children (their rows set their seat), a session
 watching a runner, a session that loaded none of `ship-issue`, `ship-plan` and
-`verify-and-fix`, and a model ID that names no Claude family.
+`verify-and-fix`, and a model ID that names none of those three families.
 
 Model: `sonnet`, `opus`, `haiku`, `fable`, or a full model ID. Effort: `low`,
 `medium`, `high`, `xhigh` or `max`. A role left out takes its default; a row
