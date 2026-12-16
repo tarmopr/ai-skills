@@ -62,7 +62,7 @@ function deadRunner(runDir) {
 }
 
 // A ledger changed in the last 6 h and not ended, or null.
-export function liveLedger(root, nowMs) {
+function liveLedger(root, nowMs) {
   const base = join(root, '.superpowers');
   for (const skill of SKILLS) {
     for (const run of list(join(base, skill))) {
@@ -74,7 +74,7 @@ export function liveLedger(root, nowMs) {
 }
 
 // A fresh ship-runner state.json with `stopped` null and no dead runner's lock, or null.
-export function liveRunner(root, nowMs) {
+function liveRunner(root, nowMs) {
   const base = join(root, '.superpowers');
   for (const run of list(join(base, 'ship-runner'))) {
     const dir = join(base, 'ship-runner', run);
@@ -92,7 +92,7 @@ export const liveSessionRun = (root, nowMs) => (liveRunner(root, nowMs) ? null :
 
 const OTHER_FAMILY = /sonnet|haiku|fable/i;
 // The transcript entry a loaded skill leaves; a phrase quoted inside a tool result has no `"text":"` before it.
-const SHIP_SKILL_LOADED = /"text":"Base directory for this skill: [^"\n]*[\\/]skills[\\/]+(?:ship-issue|ship-plan|verify-and-fix)(?:\\n|")/;
+const SHIP_SKILL_LOADED = /"text":"Base directory for this skill: (?:[^"\\]|\\\\)*[\\/]+skills[\\/]+(?:ship-issue|ship-plan|verify-and-fix)(?:\\n|")/;
 
 // The deny reason when a ship run's main session is not on Opus at high effort, or null. It runs
 // before `decide`, so a fork, which inherits the seat, is refused too. findLedger runs only on a wrong seat.

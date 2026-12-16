@@ -305,7 +305,7 @@ test('subagent: the live-run scan runs only when model and sessionID are both mi
 // ---- decideSeat: the main session of a ship run must be on Opus, high effort
 
 const line = (content) => JSON.stringify({ type: 'user', message: { role: 'user', content } });
-const skillLoaded = (name) => line([{ type: 'text', text: `Base directory for this skill: /home/u/.claude/plugins/cache/tarmopr/ai-skills/0.38.0/skills/${name}\n\n# ${name}\nBody.` }]);
+const skillLoaded = (name) => line([{ type: 'text', text: `Base directory for this skill: /home/u/.claude/plugins/cache/tarmopr/ai-skills/0.38.0/skills/${name}\n\n# ${name}\nRead /home/u/ai-skills/skills/ship-plan\nfirst.` }]);
 function transcript(...lines) {
   const file = join(fresh(), 'session.jsonl');
   writeFileSync(file, `${lines.join('\n')}\n`);
@@ -331,8 +331,13 @@ test('seat: sonnet at high in a live ship run: refused, the text names model, ef
   assert.match(out.permissionDecisionReason, /\/effort high/);
 });
 
-test('seat: opus at medium or xhigh in a live ship run: refused', () => {
+test('seat: haiku or fable, or opus at medium or xhigh, in a live ship run: refused', () => {
   const { dir, transcript_path } = shipSession();
+  for (const model of ['claude-haiku-5-5', 'claude-fable-5-2']) {
+    const out = runHook(dir, FULL, { model, effort: { level: 'high' }, transcript_path });
+    assert.equal(out.permissionDecision, 'deny');
+    assert.match(out.permissionDecisionReason, new RegExp(model));
+  }
   for (const level of ['medium', 'xhigh']) {
     const out = runHook(dir, FULL, { ...OPUS, effort: { level }, transcript_path });
     assert.equal(out.permissionDecision, 'deny');
@@ -347,11 +352,17 @@ test('seat: opus at high, with a [1m] suffix or as a Bedrock ID: allowed without
   }
 });
 
-test('seat: a wrong seat is refused also when the dispatch passes model and effort, and for a fork', () => {
+test('seat: a wrong seat gets the seat message whether the dispatch passes model and effort, passes neither, or is a fork', () => {
   const { dir, transcript_path } = shipSession();
-  for (const toolInput of [FULL, { prompt: 'x', subagent_type: 'fork' }]) {
-    assert.equal(runHook(dir, toolInput, { ...SONNET, transcript_path }).permissionDecision, 'deny');
+  for (const toolInput of [FULL, { prompt: 'x' }, { prompt: 'x', subagent_type: 'fork' }]) {
+    const out = runHook(dir, toolInput, { ...SONNET, transcript_path });
+    assert.match(out?.permissionDecisionReason ?? 'allowed', /\/model opus/);
   }
+});
+
+test('seat: a ship skill loaded from a Windows path counts: refused', () => {
+  const transcript_path = transcript(line([{ type: 'text', text: 'Base directory for this skill: C:\\Users\\u\\ai-skills\\skills\\ship-plan\n\nBody.' }]));
+  assert.match(decideSeat({ ...SONNET, transcript_path }, {}, () => 'ledger.md') ?? 'allowed', /\/model opus/);
 });
 
 test('seat: a subagent (agent_id set) on a wrong seat: allowed', () => {
@@ -366,13 +377,14 @@ test('seat: SHIP_RUNNER or SHIP_QUEUE_PARENT set, wrong seat: allowed', () => {
   }
 });
 
-test('seat: the session did not load a ship skill (none, only ship-queue, or the phrase inside a tool result): allowed', () => {
+test('seat: the session did not load a ship skill (none, only ship-queue, a longer name, or the phrase inside a tool result): allowed', () => {
   const dir = fresh();
   ledger(dir, 'ship-plan/feature-x', 'Phase: 2 | Plan: p');
   const inResult = line([{ type: 'tool_result', tool_use_id: 't1', content: 'cat output:\nBase directory for this skill: /home/u/ai-skills/skills/ship-plan\n\nmore' }]);
   const cases = [
     transcript(line('hello')),
     transcript(line('hello'), skillLoaded('ship-queue')),
+    transcript(line('hello'), skillLoaded('ship-planner')),
     transcript(line('hello'), inResult),
   ];
   for (const transcript_path of cases) {
