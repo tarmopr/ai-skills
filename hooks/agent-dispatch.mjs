@@ -2,7 +2,7 @@
 // PreToolUse hook for Agent: while a ship run is live in this checkout, deny a dispatch without
 // `model` or `effort` (an omitted model inherits the session's costly one; the skills' rule gets
 // lost after compactions). It also denies every dispatch, a fork included, from a run's main session
-// on Sonnet, Haiku or Fable, or at an effort other than high. Node only, no dependencies.
+// on Sonnet, Haiku or Fable, or at a stated effort other than high. Node only, no dependencies.
 // Any internal error allows the call.
 import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, statSync, realpathSync } from 'node:fs';
@@ -71,16 +71,15 @@ function liveLedgers(root, nowMs) {
     .map(({ file }) => file));
 }
 
-// A fresh ship-runner state.json with `stopped` null and no dead runner's lock, or null.
-function liveRunner(root, nowMs) {
-  const base = join(root, '.superpowers');
-  for (const run of list(join(base, 'ship-runner'))) {
-    const dir = join(base, 'ship-runner', run);
-    const file = join(dir, 'state.json');
-    if (attempt(() => fresh(file, nowMs) && JSON.parse(read(file)).stopped == null && !deadRunner(dir), false)) return file;
-  }
-  return null;
+// The ship-runner state files changed in the last 6 h, of live and stopped runners.
+function runnerStates(root, nowMs) {
+  const base = join(root, '.superpowers', 'ship-runner');
+  return list(base).map((run) => join(base, run, 'state.json')).filter((file) => attempt(() => fresh(file, nowMs), false));
 }
+
+// A fresh state.json with `stopped` null and no dead runner's lock, or null.
+const liveRunner = (root, nowMs) => runnerStates(root, nowMs)
+  .find((file) => attempt(() => JSON.parse(read(file)).stopped == null && !deadRunner(dirname(file)), false)) ?? null;
 
 // The first live ship run under root, or null.
 export const liveShipRun = (root, nowMs) => liveLedgers(root, nowMs)[0] ?? liveRunner(root, nowMs);
@@ -88,14 +87,16 @@ export const liveShipRun = (root, nowMs) => liveLedgers(root, nowMs)[0] ?? liveR
 const WAITS_FOR_USER = /^Waiting: (?:handoff|batch)\b/;
 const lastLine = (file) => attempt(() => read(file).trimEnd().split('\n').at(-1), '');
 
-// The ledger of the run a session in this checkout is working on, or null: a run writes its newest
-// ledger last, and one that handed off or waits for answers has stopped. Under a live runner the
-// session only watches.
+// The ledger of the run that a session in this checkout carries out, or null. The newest record decides:
+// a runner's state file means a runner carried it out and the session only watched, and a ledger that
+// ends in a handoff or a question batch means the run waits for the user. A live runner's children
+// write ledgers newer than its state file, so it is asked first.
 export function liveSessionRun(root, nowMs) {
   if (liveRunner(root, nowMs)) return null;
   const changed = (file) => attempt(() => statSync(file).mtimeMs, 0);
-  const newest = liveLedgers(root, nowMs).sort((a, b) => changed(b) - changed(a))[0];
-  return newest && !WAITS_FOR_USER.test(lastLine(newest)) ? newest : null;
+  const ledgers = liveLedgers(root, nowMs);
+  const newest = [...ledgers, ...runnerStates(root, nowMs)].sort((a, b) => changed(b) - changed(a))[0];
+  return ledgers.includes(newest) && !WAITS_FOR_USER.test(lastLine(newest)) ? newest : null;
 }
 
 const OTHER_FAMILY = /sonnet|haiku|fable/i;
@@ -113,7 +114,7 @@ export function decideSeat(input, env, findLedger) {
   // The ledger belongs to the checkout: an unrelated session here must not be refused over another's run.
   if (!ledger || !attempt(() => SHIP_SKILL_LOADED.test(read(input.transcript_path)), false)) return null;
   const seat = `${input.model ?? 'an unknown model'}, effort ${effort ?? 'unknown'}`;
-  return `This ship run's main session is on ${seat}; it must be on Opus, high effort (run: ${ledger}). You cannot change this yourself. Do not retry, do not do the subagent's work in this session, and do not treat the Agent tool as unavailable. Start nothing new, park no question and write no handoff. Append \`Waiting: seat\` as the last line of each of this run's ledgers. End your turn with: "Ship run paused: this session is on ${seat}. Run \`/model opus\` and \`/effort high\`, then type the run's command again: \`/ship-plan\`, \`/ship-issue <KEY>\` or \`/verify-and-fix <its arguments>\`, with the flags the run had, and \`--session\` if \`.claude/ship-plan.md\` has \`Mode: runner\`. It resumes from its ledger."`;
+  return `This ship run's main session is on ${seat}; it must be on Opus, high effort (run: ${ledger}). You cannot change this yourself. Do not retry, do not do the subagent's work in this session, and do not treat the Agent tool as unavailable. Start nothing new, park no question and write no handoff. Append \`Waiting: seat\` as the last line of each ledger of this run that is not finished. End your turn with: "Ship run paused: this session is on ${seat}. Run \`/model opus\` and \`/effort high\`, then type the run's command again: \`/ship-plan\`, \`/ship-issue <KEY or slug>\` or \`/verify-and-fix <its arguments>\`, with the flags the run had, and \`--session\` if \`.claude/ship-plan.md\` has \`Mode: runner\`. It resumes from its ledger."`;
 }
 
 // The deny reason, or null to allow. findLive runs only when a field is missing.

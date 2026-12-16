@@ -20,7 +20,7 @@ Why the question is never asked in a queued run or a runner child: both start fr
 
 Why the question is skipped when the argument names a ledger that already holds its `Asked:` line: after "Continue here" the unrelated turns stay in the session, so a resume in it would ask the same question again. The check is a file read, so it can run before the routing finds the ledger.
 
-Why a ledger ending `Waiting: handoff …` is not live: its session stopped after writing the handoff, and the fresh session that resumes it often starts within the 30 minutes.
+Why a ledger ending `Waiting: handoff …` is not live: its session stopped after writing the handoff, and the fresh session that resumes it often starts within the 30 minutes. `Waiting: seat` is exempt for the same reason (ship-plan-SKILL.md, "The run").
 
 Why an ignored plan counts as committed: repos that keep plans local (I4 step 3) would otherwise fall through to "Anything less" on a resume at `Phase: I6`, which a 5-minute-cache boundary writes on every run. Why only once its `From ship-issue` block holds `Ruling:` lines: counted as committed from the moment it exists, an ignored plan matched the committed-plan rows before the `small` row (a plan the Spec stage wrote, not yet committed) and the `dispatched` row, so a `small` run with its I3 batch pending went to I5 with `[pending Q<n>` markers in the spec and I4 step 3's block never filled (#63 review). The filled block is what I4 step 3 leaves, in session and runner mode alike. `Ruling:` lines, not any lines: the empty block is a fenced code block whose fence lines are lines too, and I4 step 3 always copies at least the I0 and W rulings.
 

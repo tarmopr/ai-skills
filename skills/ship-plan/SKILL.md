@@ -251,9 +251,9 @@ over 300 lines) goes to one `Explore` agent at the `## Models` `Research` row
 quotes; the session does not repeat its reading.
 **Every Agent dispatch passes both `model` and `effort`** from its role's
 `## Models` row; the hook refuses a dispatch missing either.
-The hook also refuses every dispatch while this session is not on Opus, high effort:
-end the turn as its message says. That is no question for the batch and no
-reason to review or implement in this session.
+The hook also refuses every dispatch while this session is not on Opus, high effort
+(a runner or queued child keeps its own seat): end the turn as its message says.
+That is no question for the batch and no reason to review or implement in this session.
 
 ### Reading the logs
 

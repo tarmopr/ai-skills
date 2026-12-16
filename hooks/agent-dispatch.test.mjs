@@ -335,23 +335,35 @@ test('seat: the refusal forbids the work in this session, has the ledger marked,
   const { dir, transcript_path } = shipSession();
   const { permissionDecisionReason } = runHook(dir, FULL, { ...SONNET, transcript_path });
   assert.match(permissionDecisionReason, /do not do the subagent's work in this session/);
-  assert.match(permissionDecisionReason, /Append `Waiting: seat` as the last line of each of this run's ledgers/);
+  assert.match(permissionDecisionReason, /Append `Waiting: seat` as the last line of each ledger of this run that is not finished/);
   assert.match(permissionDecisionReason, /End your turn with: "Ship run paused/);
   assert.match(permissionDecisionReason, /`\/verify-and-fix <its arguments>`, with the flags the run had, and `--session` if `\.claude\/ship-plan\.md` has `Mode: runner`/);
 });
 
-test('seat: a run that handed off or waits for answers does not hold its session: allowed; paused on the seat: still refused', () => {
-  for (const [last, decision] of [
-    ['Waiting: handoff 2026-12-16 /h/x.md', undefined],
-    ['Waiting: batch of 2, sent 2026-12-16; heads: none', undefined],
-    ['Waiting: seat', 'deny'],
-  ]) {
+test('seat: the newest ledger ends with a handoff or a question batch: allowed', () => {
+  for (const last of ['Waiting: handoff 2026-12-16 /h/x.md', 'Waiting: batch of 2, sent 2026-12-16; heads: none']) {
     const dir = fresh();
     ledgerLines(dir, 'ship-issue/PROJ-1', ['Phase: I6 | Issue: PROJ-1', 'Ruling: x'], 60e3);
     ledgerLines(dir, 'ship-plan/feature-x', ['Phase: 4R awaiting review | Plan: p', last]);
-    const transcript_path = transcript(skillLoaded('ship-plan'));
-    assert.equal(runHook(dir, FULL, { ...SONNET, transcript_path })?.permissionDecision, decision, last);
+    assert.equal(runHook(dir, FULL, { ...SONNET, transcript_path: transcript(skillLoaded('ship-plan')) }), null, last);
   }
+});
+
+test('seat: a run paused on the seat, or one that wrote on after its handoff: refused', () => {
+  for (const lines of [['Waiting: seat'], ['Waiting: handoff 2026-12-16 /h/x.md', 'Ruling: x']]) {
+    const dir = fresh();
+    ledgerLines(dir, 'ship-plan/feature-x', ['Phase: 2 | Plan: p', ...lines]);
+    const out = runHook(dir, FULL, { ...SONNET, transcript_path: transcript(skillLoaded('ship-plan')) });
+    assert.equal(out?.permissionDecision, 'deny', lines.at(-1));
+  }
+});
+
+test('seat: a new run next to an older one that handed off: refused, naming the new run\'s ledger', () => {
+  const dir = fresh();
+  ledgerLines(dir, 'ship-plan/feature-a', ['Phase: 4R awaiting review | Plan: p', 'Waiting: handoff 2026-12-16 /h/x.md'], 60e3);
+  ledger(dir, 'ship-issue/PROJ-2', 'Phase: I2 | Issue: PROJ-2');
+  const out = runHook(dir, FULL, { ...SONNET, transcript_path: transcript(skillLoaded('ship-issue')) });
+  assert.match(out?.permissionDecisionReason ?? 'allowed', /PROJ-2\/ledger\.md/);
 });
 
 test('seat: a session in a subfolder of the checkout: refused', () => {
@@ -456,12 +468,24 @@ test('seat: a transcript that is missing or unreadable: allowed', () => {
   assert.equal(runHook(dir, FULL, { ...SONNET, transcript_path: fresh() }), null);
 });
 
-test('seat: a live runner next to a live child ledger: allowed; the runner stopped, the ledger live: refused', () => {
-  const { dir, transcript_path } = shipSession();
-  const runner = runnerState(dir, 'issue-X', { stopped: null });
-  assert.equal(runHook(dir, FULL, { ...SONNET, transcript_path }), null);
-  writeFileSync(runner, JSON.stringify({ stopped: '2026-11-02T10:00:00Z' }));
-  assert.equal(runHook(dir, FULL, { ...SONNET, transcript_path }).permissionDecision, 'deny');
+test('seat: a session that watches a runner, or watched one that stopped: allowed', () => {
+  const transcript_path = transcript(skillLoaded('ship-plan'));
+  const watching = fresh();
+  runnerState(watching, 'issue-X', { stopped: null }, 60e3);
+  ledger(watching, 'ship-plan/feature-x', 'Phase: 2 | Plan: p');
+  const watched = fresh();
+  ledger(watched, 'ship-plan/feature-x', 'Phase: 4R awaiting review | Plan: p', 60e3);
+  runnerState(watched, 'issue-X', { stopped: '2026-12-16T10:00:00Z' });
+  assert.equal(runHook(watching, FULL, { ...SONNET, transcript_path }), null);
+  assert.equal(runHook(watched, FULL, { ...SONNET, transcript_path }), null);
+});
+
+test('seat: a session that took the run over after its runner stopped: refused', () => {
+  const dir = fresh();
+  runnerState(dir, 'issue-X', { stopped: '2026-12-16T10:00:00Z' }, 60e3);
+  ledger(dir, 'ship-plan/feature-x', 'Phase: 5 | Plan: p');
+  const out = runHook(dir, FULL, { ...SONNET, transcript_path: transcript(skillLoaded('ship-plan')) });
+  assert.equal(out?.permissionDecision, 'deny');
 });
 
 test('seat: no model with effort high, no effort on opus, an unknown model ID at high: allowed', () => {
