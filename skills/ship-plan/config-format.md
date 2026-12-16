@@ -364,9 +364,13 @@ is (changed in the last 6 hours, `stopped` null, and its lock does not name a de
 dispatch that passes no `model` or no `effort`, and its message names the
 ledger. Pass both from the role's row. It also refuses an Agent dispatch from a
 run's main session on `sonnet`, `haiku` or `fable`, or at any effort but `high`. Not checked:
-subagents, runner and queue children (their rows set their seat), a session
-watching a runner, a session that loaded none of `ship-issue`, `ship-plan` and
-`verify-and-fix`, and a model ID that names none of those three families.
+subagents, runner and queue children (their rows set their seat), a checkout
+with a live runner, a session that loaded none of `ship-issue`, `ship-plan` and
+`verify-and-fix`, and a run whose newest ledger ends `Waiting: handoff …` or
+`Waiting: batch …`. A `model` or `effort` the host does not give is no reason to
+refuse, nor is a model ID that names none of the three families; its effort
+still counts. A refused run ends its ledgers with `Waiting: seat`, and its
+command typed again resumes it.
 
 Model: `sonnet`, `opus`, `haiku`, `fable`, or a full model ID. Effort: `low`,
 `medium`, `high`, `xhigh` or `max`. A role left out takes its default; a row

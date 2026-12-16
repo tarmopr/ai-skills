@@ -59,6 +59,16 @@ Why the refusal ends the turn and parks nothing: a wrong seat is no decision for
 and a self-review or implementation in that session would run on the seat that is the problem. The
 user switches and types the command again, which renews the pre-approved commands too.
 
+Why a refused run ends its ledgers with `Waiting: seat`: ship-issue's I0 takes a ledger changed in
+the last 30 minutes for another session's live run, and the user switches the seat within minutes.
+The hook itself still refuses after that line: a background completion starts a new turn on the same
+wrong seat. `Waiting: handoff` and `Waiting: batch` do end the check: that run has stopped, and its
+session may go on with other work on any seat.
+
+Why the pause line names `--session` for `Mode: runner`: a run the check refuses is always in session
+mode, also when the flag was never typed (a run from a description), and without it the typed
+command would start the runner midway.
+
 Why no opt-out: the issue asks for a refusal, and a run on another seat by choice belongs to
 #81. Runner mode already takes each phase's seat from `## Models`.
 

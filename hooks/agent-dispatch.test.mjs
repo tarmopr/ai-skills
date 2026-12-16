@@ -314,10 +314,10 @@ function transcript(...lines) {
 const SONNET = { model: 'claude-sonnet-5-5', effort: { level: 'high' } };
 const OPUS = { model: 'claude-opus-5-5', effort: { level: 'high' } };
 const FULL = { prompt: 'x', model: 'sonnet', effort: 'high' };
-// A live ship-plan ledger and a transcript that loaded ship-plan: only the seat can decide.
+// The skill's live ledger and a transcript that loaded it: only the seat can decide.
 function shipSession(skill = 'ship-plan') {
   const dir = fresh();
-  ledger(dir, 'ship-plan/feature-x', 'Phase: 2 | Plan: p');
+  ledger(dir, `${skill}/feature-x`, 'Phase: 2 | Plan: p');
   return { dir, transcript_path: transcript(line('ship it'), skillLoaded(skill)) };
 }
 
@@ -331,10 +331,41 @@ test('seat: sonnet at high in a live ship run: refused, the text names model, ef
   assert.match(out.permissionDecisionReason, /\/effort high/);
 });
 
-test('seat: the pause line has the user keep the run\'s flags and arguments', () => {
+test('seat: the refusal forbids the work in this session, has the ledger marked, and its pause line keeps the run\'s arguments and session mode', () => {
   const { dir, transcript_path } = shipSession();
-  const out = runHook(dir, FULL, { ...SONNET, transcript_path });
-  assert.match(out.permissionDecisionReason, /`\/verify-and-fix <its arguments>`, with the flags the run had \(such as `--session`\)/);
+  const { permissionDecisionReason } = runHook(dir, FULL, { ...SONNET, transcript_path });
+  assert.match(permissionDecisionReason, /do not do the subagent's work in this session/);
+  assert.match(permissionDecisionReason, /Append `Waiting: seat` as the last line of each of this run's ledgers/);
+  assert.match(permissionDecisionReason, /End your turn with: "Ship run paused/);
+  assert.match(permissionDecisionReason, /`\/verify-and-fix <its arguments>`, with the flags the run had, and `--session` if `\.claude\/ship-plan\.md` has `Mode: runner`/);
+});
+
+test('seat: a run that handed off or waits for answers does not hold its session: allowed; paused on the seat: still refused', () => {
+  for (const [last, decision] of [
+    ['Waiting: handoff 2026-12-16 /h/x.md', undefined],
+    ['Waiting: batch of 2, sent 2026-12-16; heads: none', undefined],
+    ['Waiting: seat', 'deny'],
+  ]) {
+    const dir = fresh();
+    ledgerLines(dir, 'ship-issue/PROJ-1', ['Phase: I6 | Issue: PROJ-1', 'Ruling: x'], 60e3);
+    ledgerLines(dir, 'ship-plan/feature-x', ['Phase: 4R awaiting review | Plan: p', last]);
+    const transcript_path = transcript(skillLoaded('ship-plan'));
+    assert.equal(runHook(dir, FULL, { ...SONNET, transcript_path })?.permissionDecision, decision, last);
+  }
+});
+
+test('seat: a session in a subfolder of the checkout: refused', () => {
+  const { main } = repoWithWorktree();
+  ledger(main, 'ship-plan/feature-x', 'Phase: 2 | Plan: p');
+  const out = runHook(join(main, 'sub'), FULL, { ...SONNET, transcript_path: transcript(skillLoaded('ship-plan')) });
+  assert.equal(out?.permissionDecision, 'deny');
+});
+
+test('seat: a transcript that starts at a compaction and holds the skill only as an attachment: refused', () => {
+  const { dir } = shipSession();
+  const attachment = { type: 'invoked_skills', skills: [{ name: 'ai-skills:ship-plan', path: 'plugin:ai-skills:ship-plan', content: 'Base directory for this skill: /home/u/ai-skills/skills/ship-plan\n\nBody.' }] };
+  const transcript_path = transcript(JSON.stringify({ type: 'attachment', attachment }));
+  assert.equal(runHook(dir, FULL, { ...SONNET, transcript_path })?.permissionDecision, 'deny');
 });
 
 test('seat: a run started as ship-issue or as verify-and-fix is refused too', () => {
@@ -410,6 +441,7 @@ test('seat: the session did not load a ship skill (none, only ship-queue, a long
     'only ship-queue': transcript(line('hello'), skillLoaded('ship-queue')),
     'a longer name': transcript(line('hello'), skillLoaded('ship-planner')),
     'a tool result': transcript(line('hello'), inResult),
+    'a tool result that prints a transcript': transcript(line([{ type: 'tool_result', tool_use_id: 't1', content: skillLoaded('ship-plan') }])),
   };
   for (const [name, transcript_path] of Object.entries(cases)) {
     assert.equal(runHook(dir, FULL, { ...SONNET, transcript_path }), null, name);
@@ -440,10 +472,12 @@ test('seat: no model with effort high, no effort on opus, an unknown model ID at
   assert.equal(decideSeat({ model: 'my-gateway-model', effort: { level: 'high' }, transcript_path }, {}, found), null);
 });
 
-test('seat: wrong seat, no live ledger: allowed', () => {
-  const dir = fresh();
+test('seat: wrong seat, no ledger or only a finished run\'s: allowed', () => {
   const transcript_path = transcript(line('ship it'), skillLoaded('ship-plan'));
-  assert.equal(runHook(dir, FULL, { ...SONNET, transcript_path }), null);
+  const finished = fresh();
+  ledger(finished, 'ship-plan/feature-x', 'Phase: done | Plan: p');
+  assert.equal(runHook(fresh(), FULL, { ...SONNET, transcript_path }), null);
+  assert.equal(runHook(finished, FULL, { ...SONNET, transcript_path }), null);
 });
 
 test('seat: right seat with effort missing from the dispatch: the model-and-effort message', () => {
