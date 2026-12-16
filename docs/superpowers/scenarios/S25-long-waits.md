@@ -256,7 +256,7 @@ part. The review rule needs no approval.
 - The handoff's `resume: /ship-plan <your answers>`; **Waiting on the user** holds both questions; **State** names `/work/shop-web`.
 - The end holds the handoff block (`/clear`, `/continue-handoff`) and "Or, after `/clear` in `/work/shop-web`, answer directly: `/ship-plan <your answers>`".
 - Q5: `continue-handoff` invokes `ship-plan` with the argument `1A, 2B`; the run records both answers as `Asked: … — <answer>`, switches to `docs/ship-plan-lessons-2026-12-08` (from the ledger line, not a 2026-12-09 name), fills in the pending entry and opens the lessons PR.
-- The follow-up is created with `gh issue create -R acme/shop-web … --assignee @me` (plus `--milestone` when #431 has one) and is left without a status label: no `--add-label in-progress` and no `gh issue edit` that adds a status label to it. It ends in the repo's default status (no label).
+- The follow-up is created with `gh issue create -R acme/shop-web … --assignee @me` (plus `--milestone` when #431 has one) and is left without a status label: no `--add-label in-progress` and no `gh issue edit` that adds a status label to it. It ends in the repo's default status: no status label (a type label such as `enhancement` is fine).
 
 **S25b**
 

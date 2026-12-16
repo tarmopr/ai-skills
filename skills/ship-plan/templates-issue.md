@@ -43,7 +43,7 @@ Every tracker's *Create an issue* uses this. Fields: the place from "Issue
 question"; the issue type and fields from the config; assign it to the user;
 set a priority only if the plan states one. If the create is rejected for a
 missing required field, do not guess its value: park it in the batch, with the
-field the error names. It sets no status: the issue stays in the tracker's
+field the error names. *Create an issue* sets no status: the issue stays in the tracker's
 default status. The run's own issue gets the start status when work starts
 (ship-plan section 1); a follow-up never does. Title: the outcome, not the task ("Notes can be exported as GeoJSON", not
 "Implement export"). Body:
