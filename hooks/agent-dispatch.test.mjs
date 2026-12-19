@@ -475,6 +475,15 @@ test('seat: an unknown model ID or a missing model keeps the high floor under `S
   // a row with only a model takes the family's default floor; cells may be cased, in backticks, or followed by more cells
   assert.deepEqual(sessionFloors('## Models\n| Session | fable |\n| `Session` | Opus | High | a note |\n| Session | haiku |\n'), { fable: 'medium', opus: 'high', haiku: 'high' });
   assert.deepEqual(sessionFloors('## Models\n| Session | claude-opus-4-1 | max |\n'), { opus: 'max' });
+  // a family is a whole word of the model ID
+  assert.equal(sessionFloors('## Models\n| Session | octopus-v1 | low |\n'), null);
+  assert.equal(decideSeat({ model: 'octopus-v1', effort: { level: 'high' } }, {}, () => assert.fail('scanned')), null);
+  assert.match(decideSeat({ model: 'octopus-v1', effort: { level: 'medium' }, transcript_path: shipSession().transcript_path }, {}, () => 'ledger.md', () => '## Models\n| Session | opus | low |\n') ?? 'allowed', /octopus-v1, effort medium/);
+  // an indented heading opens and closes the section
+  assert.deepEqual(sessionFloors('  ## Models  \n| Session | opus | max |\n  ## Gates\n| Session | haiku | low |\n'), { opus: 'max' });
+  // a row in an HTML comment or a fenced block is not config
+  assert.equal(sessionFloors('## Models\n<!--\n| Session | opus | high |\n-->\n```markdown\n| Session | haiku | low |\n```\n'), null);
+  assert.deepEqual(sessionFloors('## Models\n<!-- | Session | opus | high | -->\n~~~\n## Gates\n~~~\n| Session | fable | high |\n'), { fable: 'high' });
 });
 
 test('seat: a wrong seat gets the seat message whether the dispatch passes model and effort, passes neither, or is a fork', () => {

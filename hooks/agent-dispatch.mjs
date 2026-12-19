@@ -105,7 +105,8 @@ const FAMILIES = ['opus', 'sonnet', 'haiku', 'fable'];
 // The lowest effort a run's main session may have, by model family. No entry: never allowed.
 const FLOOR = { opus: 'high', sonnet: 'high', fable: 'medium' };
 const UNKNOWN_FLOOR = 'high'; // a model ID that names no family, or no model at all
-const family = (model) => FAMILIES.find((f) => String(model ?? '').toLowerCase().includes(f)) ?? null;
+// The family a model ID names as a whole word: `claude-opus-5-5[1m]` and a Bedrock ID do, `octopus-v1` does not.
+const family = (model) => FAMILIES.find((f) => new RegExp(`(^|[^a-z])${f}([^a-z]|$)`, 'i').test(String(model ?? ''))) ?? null;
 const cells = (row) => row.trim().replace(/^\||\|$/g, '').split('|').map((c) => c.trim().replace(/^`|`$/g, ''));
 
 // The floors the `Session` rows of the config's `## Models` set, or null when no row is valid.
@@ -115,10 +116,15 @@ const cells = (row) => row.trim().replace(/^\||\|$/g, '').split('|').map((c) => 
 export function sessionFloors(configText) {
   const floors = {};
   let inModels = false;
-  for (const l of String(configText ?? '').split(/\r?\n/)) {
-    const h = /^##\s+(.+?)\s*$/.exec(l);
-    if (h) inModels = h[1].toLowerCase() === 'models';
-    if (h || !inModels || !l.trim().startsWith('|')) continue;
+  let fence = false;
+  // Rows in an HTML comment or a fenced block are examples or switched off, not config.
+  for (const raw of String(configText ?? '').replace(/<!--[\s\S]*?-->/g, '').split(/\r?\n/)) {
+    const l = raw.trim();
+    if (/^(```|~~~)/.test(l)) fence = !fence;
+    if (fence) continue;
+    const h = /^##\s+(.+)$/.exec(l);
+    if (h) inModels = h[1].trim().toLowerCase() === 'models';
+    if (h || !inModels || !l.startsWith('|')) continue;
     const [role, model, effort = ''] = cells(l);
     const fam = family(model);
     const level = effort.toLowerCase() || FLOOR[fam] || 'high';
