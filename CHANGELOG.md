@@ -6,7 +6,7 @@ The format, the tags and how to roll a change back are in
 
 ## 0.39.0 - 2026-12-20
 
-- The Agent hook's seat check is a floor, not one seat: a ship run's main session passes on Opus or Sonnet at `high` or above and on Fable at `medium` or above; Haiku and lower efforts are still refused. `Session` rows in the config's `## Models` replace that floor, one row per allowed model with its lowest effort, so a repo can pin Opus at `high` or allow Sonnet at `medium`. The refusal names the allowed seats and where they come from ([#PRNUM](https://github.com/tarmopr/ai-skills/pull/PRNUM), issue [#110](https://github.com/tarmopr/ai-skills/issues/110))
+- The Agent hook's seat check is a floor, not one seat: a ship run's main session passes on Opus or Sonnet at `high` or above and on Fable at `medium` or above; Haiku and lower efforts are still refused. `Session` rows in the config's `## Models` replace that floor, one row per allowed model with its lowest effort, so a repo can pin Opus at `high` or allow Sonnet at `medium`. The refusal names the allowed seats and where they come from ([#111](https://github.com/tarmopr/ai-skills/pull/111), issue [#110](https://github.com/tarmopr/ai-skills/issues/110))
 
 ## 0.38.0 - 2026-12-16
 
