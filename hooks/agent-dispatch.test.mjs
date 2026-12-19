@@ -6,7 +6,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, utimesSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { decide, decideSeat, decideSubagent, liveShipRun } from './agent-dispatch.mjs';
+import { decide, decideSeat, decideSubagent, liveShipRun, sessionFloors } from './agent-dispatch.mjs';
 
 const now = Date.now();
 const fresh = () => mkdtempSync(join(tmpdir(), 'agent-dispatch-'));
@@ -302,7 +302,7 @@ test('subagent: the live-run scan runs only when model and sessionID are both mi
   assert.equal(scans, 1);
 });
 
-// ---- decideSeat: the main session of a ship run must be on Opus, high effort
+// ---- decideSeat: the main session of a ship run must be on a seat at or above the floor
 
 const line = (content) => JSON.stringify({ type: 'user', message: { role: 'user', content } });
 const skillLoaded = (name) => line([{ type: 'text', text: `Base directory for this skill: /home/u/.claude/plugins/cache/tarmopr/ai-skills/0.38.0/skills/${name}\n\n# ${name}\nRead /home/u/ai-skills/skills/ship-plan\nfirst.` }]);
@@ -311,7 +311,7 @@ function transcript(...lines) {
   writeFileSync(file, `${lines.join('\n')}\n`);
   return file;
 }
-const SONNET = { model: 'claude-sonnet-5-5', effort: { level: 'high' } };
+const SONNET = { model: 'claude-sonnet-5-5', effort: { level: 'medium' } };
 const OPUS = { model: 'claude-opus-5-5', effort: { level: 'high' } };
 const FULL = { prompt: 'x', model: 'sonnet', effort: 'high' };
 // The skill's live ledger and a transcript that loaded it: only the seat can decide.
@@ -321,14 +321,15 @@ function shipSession(skill = 'ship-plan') {
   return { dir, transcript_path: transcript(line('ship it'), skillLoaded(skill)) };
 }
 
-test('seat: sonnet at high in a live ship run: refused, the text names model, effort, ledger and the two commands', () => {
+test('seat: sonnet at medium in a live ship run: refused, the text names model, effort, ledger, the allowed seats and their source', () => {
   const { dir, transcript_path } = shipSession();
   const out = runHook(dir, FULL, { ...SONNET, transcript_path });
   assert.equal(out.permissionDecision, 'deny');
-  assert.match(out.permissionDecisionReason, /claude-sonnet-5-5, effort high/);
+  assert.match(out.permissionDecisionReason, /claude-sonnet-5-5, effort medium/);
   assert.match(out.permissionDecisionReason, /feature-x\/ledger\.md/);
-  assert.match(out.permissionDecisionReason, /\/model opus/);
-  assert.match(out.permissionDecisionReason, /\/effort high/);
+  assert.match(out.permissionDecisionReason, /must be on one of: opus at high or above, sonnet at high or above, fable at medium or above \(the default floor;/);
+  assert.match(out.permissionDecisionReason, /Allowed: opus at high or above, sonnet at high or above, fable at medium or above\. Switch with `\/model` and `\/effort`/);
+  assert.match(out.permissionDecisionReason, /never edit a `Session` row/);
 });
 
 test('seat: the refusal forbids the work in this session, has the ledger marked, and its pause line keeps the run\'s arguments and session mode', () => {
@@ -391,45 +392,99 @@ test('seat: a missing model, a missing effort or an unknown model does not excus
   const { dir, transcript_path } = shipSession();
   for (const [seat, shown] of [
     [{ effort: { level: 'medium' } }, /an unknown model, effort medium/],
-    [{ model: 'claude-sonnet-5-5' }, /claude-sonnet-5-5, effort unknown/],
+    [{ model: 'claude-haiku-5-5' }, /claude-haiku-5-5, effort unknown/],
     [{ model: 'my-gateway-model', effort: { level: 'medium' } }, /my-gateway-model, effort medium/],
   ]) {
     assert.match(runHook(dir, FULL, { ...seat, transcript_path })?.permissionDecisionReason ?? 'allowed', shown);
   }
 });
 
-test('seat: haiku or fable, or opus at any effort but high, in a live ship run: refused', () => {
+test('seat: haiku at any effort, or a seat below the default floor, in a live ship run: refused', () => {
   const { dir, transcript_path } = shipSession();
-  for (const model of ['claude-haiku-5-5', 'claude-fable-5-2']) {
-    const out = runHook(dir, FULL, { model, effort: { level: 'high' }, transcript_path });
-    assert.equal(out.permissionDecision, 'deny');
-    assert.match(out.permissionDecisionReason, new RegExp(model));
-  }
-  for (const level of ['low', 'medium', 'xhigh', 'max']) {
-    const out = runHook(dir, FULL, { ...OPUS, effort: { level }, transcript_path });
-    assert.equal(out.permissionDecision, 'deny');
-    assert.match(out.permissionDecisionReason, new RegExp(`effort ${level}`));
+  for (const [model, level] of [
+    ['claude-haiku-5-5', 'high'], ['claude-haiku-5-5', 'max'],
+    ['claude-opus-5-5', 'low'], ['claude-opus-5-5', 'medium'],
+    ['claude-sonnet-5-5', 'low'], ['claude-sonnet-5-5', 'medium'],
+    ['claude-fable-5-2', 'low'], ['claude-opus-5-5', 'ultra'],
+  ]) {
+    const out = runHook(dir, FULL, { model, effort: { level }, transcript_path });
+    assert.equal(out?.permissionDecision, 'deny', `${model} ${level}`);
+    assert.match(out.permissionDecisionReason, new RegExp(`${model}, effort ${level}`));
   }
 });
 
-test('seat: opus at high, with a [1m] suffix or as a Bedrock ID: allowed without looking for a ledger', () => {
+test('seat: at or above the default floor, with a [1m] suffix or as a Bedrock ID: allowed without looking for a ledger', () => {
   const boom = () => assert.fail('scanned');
-  for (const model of ['claude-opus-5-5', 'claude-opus-5-5[1m]', 'us.anthropic.claude-opus-4-5-20251101-v1:0']) {
-    assert.equal(decideSeat({ model, effort: { level: 'high' } }, {}, boom), null);
+  for (const [model, level] of [
+    ['claude-opus-5-5', 'high'], ['claude-opus-5-5[1m]', 'xhigh'], ['us.anthropic.claude-opus-4-5-20251101-v1:0', 'max'],
+    ['claude-sonnet-5-5', 'high'], ['claude-sonnet-5-5', 'max'],
+    ['claude-fable-5-2', 'medium'], ['claude-fable-5-2', 'high'], ['claude-fable-5-2[1m]', 'max'],
+  ]) {
+    assert.equal(decideSeat({ model, effort: { level } }, {}, boom), null, `${model} ${level}`);
   }
+});
+
+// A live ship session whose config holds these `## Models` rows.
+function configured(rows, before = '') {
+  const s = shipSession();
+  mkdirSync(join(s.dir, '.claude'), { recursive: true });
+  writeFileSync(join(s.dir, '.claude', 'ship-plan.md'), `## Repo\nHost: github\n${before}\n## Models\n| Role | Model | Effort |\n|---|---|---|\n${rows.join('\n')}\n\n## Gates\n| Session | haiku | low |\n`);
+  return s;
+}
+const seatOf = (model, level) => ({ model, effort: { level } });
+
+test('seat: `Session` rows replace the default floor: a strict config refuses what the default allows and names the rows', () => {
+  const { dir, transcript_path } = configured(['| Review round | sonnet | low |', '| Session | opus | high |']);
+  for (const [model, level] of [['claude-fable-5-2', 'max'], ['claude-sonnet-5-5', 'high'], ['claude-opus-5-5', 'medium']]) {
+    const out = runHook(dir, FULL, { ...seatOf(model, level), transcript_path });
+    assert.equal(out?.permissionDecision, 'deny', `${model} ${level}`);
+    assert.match(out.permissionDecisionReason, /must be on one of: opus at high or above \(the `Session` rows of `## Models` in \.claude\/ship-plan\.md;/);
+  }
+  assert.equal(runHook(dir, FULL, { ...seatOf('claude-opus-5-5', 'xhigh'), transcript_path }), null);
+});
+
+test('seat: `Session` rows widen the floor too: sonnet at medium, haiku, a full model ID, a row without effort, a max row', () => {
+  const { dir, transcript_path } = configured(['| session | `sonnet` | medium |', '| Session | claude-haiku-5-5 |', '| Session | fable | max |', '| Session | sonnet | xhigh |']);
+  assert.equal(runHook(dir, FULL, { ...seatOf('claude-sonnet-5-5', 'medium'), transcript_path }), null);
+  assert.equal(runHook(dir, FULL, { ...seatOf('claude-haiku-5-5', 'high'), transcript_path }), null);
+  assert.equal(runHook(dir, FULL, { ...seatOf('claude-fable-5-2', 'max'), transcript_path }), null);
+  for (const [model, level] of [['claude-haiku-5-5', 'medium'], ['claude-fable-5-2', 'xhigh'], ['claude-opus-5-5', 'max'], ['claude-sonnet-5-5', 'low']]) {
+    const out = runHook(dir, FULL, { ...seatOf(model, level), transcript_path });
+    assert.match(out?.permissionDecisionReason ?? 'allowed', /one of: sonnet at medium or above, haiku at high or above, fable at max \(the `Session` rows/, `${model} ${level}`);
+  }
+});
+
+test('seat: a `Session` row that names no model family or no effort, or sits outside `## Models`: ignored, the default floor holds', () => {
+  for (const rows of [[], ['| Session | gpt | high |'], ['| Session | opus | highest |'], ['| Session |  | high |']]) {
+    const { dir, transcript_path } = configured(rows, '| Session | haiku | low |');
+    assert.equal(runHook(dir, FULL, { ...seatOf('claude-fable-5-2', 'medium'), transcript_path }), null, rows[0]);
+    const out = runHook(dir, FULL, { ...seatOf('claude-haiku-5-5', 'high'), transcript_path });
+    assert.match(out?.permissionDecisionReason ?? 'allowed', /the default floor/, rows[0]);
+  }
+});
+
+test('seat: an unknown model ID or a missing model keeps the high floor under `Session` rows, and a config that cannot be read is the default floor', () => {
+  const { dir, transcript_path } = configured(['| Session | fable | medium |']);
+  assert.equal(runHook(dir, FULL, { ...seatOf('my-gateway-model', 'high'), transcript_path }), null);
+  assert.equal(runHook(dir, FULL, { ...seatOf('my-gateway-model', 'medium'), transcript_path })?.permissionDecision, 'deny');
+  assert.equal(runHook(dir, FULL, { effort: { level: 'medium' }, transcript_path })?.permissionDecision, 'deny');
+  const boom = () => { throw new Error('unreadable'); };
+  assert.equal(decideSeat(seatOf('claude-fable-5-2', 'medium'), {}, () => assert.fail('scanned'), boom), null);
+  assert.equal(sessionFloors(undefined), null);
+  assert.deepEqual(sessionFloors('## Models\r\n| Session | opus | xhigh |\r\n| Session | Opus | high |\r\n'), { opus: 'high' });
 });
 
 test('seat: a wrong seat gets the seat message whether the dispatch passes model and effort, passes neither, or is a fork', () => {
   const { dir, transcript_path } = shipSession();
   for (const toolInput of [FULL, { prompt: 'x' }, { prompt: 'x', subagent_type: 'fork' }]) {
     const out = runHook(dir, toolInput, { ...SONNET, transcript_path });
-    assert.match(out?.permissionDecisionReason ?? 'allowed', /\/model opus/);
+    assert.match(out?.permissionDecisionReason ?? 'allowed', /Ship run paused/);
   }
 });
 
 test('seat: a ship skill loaded from a Windows path counts: refused', () => {
   const transcript_path = transcript(line([{ type: 'text', text: 'Base directory for this skill: C:\\Users\\u\\ai-skills\\skills\\ship-plan\n\nBody.' }]));
-  assert.match(decideSeat({ ...SONNET, transcript_path }, {}, () => 'ledger.md') ?? 'allowed', /\/model opus/);
+  assert.match(decideSeat({ ...SONNET, transcript_path }, {}, () => 'ledger.md') ?? 'allowed', /Ship run paused/);
 });
 
 test('seat: a subagent (agent_id set) on a wrong seat: allowed', () => {
@@ -509,5 +564,5 @@ test('seat: right seat with effort missing from the dispatch: the model-and-effo
   const { dir, transcript_path } = shipSession();
   const out = runHook(dir, { prompt: 'x', model: 'sonnet' }, { ...OPUS, transcript_path });
   assert.match(out.permissionDecisionReason, /Missing: effort/);
-  assert.doesNotMatch(out.permissionDecisionReason, /\/model opus/);
+  assert.doesNotMatch(out.permissionDecisionReason, /Ship run paused/);
 });

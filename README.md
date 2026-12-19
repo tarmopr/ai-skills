@@ -126,7 +126,7 @@ public contract) gets a light spec and its plan in one `Spec stage (small)` disp
 no risk: `## Risk paths`, fan-out or a built-in risk class) to one code reviewer plus the security review, and later rounds review only the
 fixes. `ship-queue` runs each sub-issue in a fresh `claude -p` child session (`## Queue`, `Queue run` row) and
 logs each one's cost. While a ship run is live in the session's own checkout, the plugin's `PreToolUse` hook
-refuses any Agent dispatch that passes no `model` or no `effort`. It also refuses every dispatch from the run's main session while that is not on Opus at high effort: switch with `/model opus` and `/effort high`, then type the run's command again. Subagents, runner and queue children keep their own rows' seats. A run in another worktree does not count.
+refuses any Agent dispatch that passes no `model` or no `effort`. It also refuses every dispatch from the run's main session while its seat is below a floor (Opus or Sonnet at `high`, Fable at `medium`; never Haiku; a higher effort passes): switch with `/model` and `/effort`, then type the run's command again. `Session` rows in the config's `## Models` replace that floor, one row per allowed model with its lowest effort. Subagents, runner and queue children keep their own rows' seats. A run in another worktree does not count.
 
 ## Ship runner (opt-in)
 

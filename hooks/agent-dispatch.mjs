@@ -2,7 +2,8 @@
 // PreToolUse hook for Agent: while a ship run is live in this checkout, deny a dispatch without
 // `model` or `effort` (an omitted model inherits the session's costly one; the skills' rule gets
 // lost after compactions). It also denies every dispatch, a fork included, from a run's main session
-// on Sonnet, Haiku or Fable, or at a stated effort other than high. Node only, no dependencies.
+// on a seat below the floor: Haiku, Sonnet or Opus under high, Fable under medium, or what the
+// config's `Session` rows set instead. Node only, no dependencies.
 // Any internal error allows the call.
 import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, statSync, realpathSync } from 'node:fs';
@@ -99,7 +100,41 @@ export function liveSessionRun(root, nowMs) {
   return ledgers.includes(newest) && !WAITS_FOR_USER.test(lastLine(newest)) ? newest : null;
 }
 
-const OTHER_FAMILY = /sonnet|haiku|fable/i;
+const EFFORTS = ['low', 'medium', 'high', 'xhigh', 'max'];
+const FAMILIES = ['opus', 'sonnet', 'haiku', 'fable'];
+// The lowest effort a run's main session may have, by model family. No entry: never allowed.
+const FLOOR = { opus: 'high', sonnet: 'high', fable: 'medium' };
+const UNKNOWN_FLOOR = 'high'; // a model ID that names no family, or no model at all
+const family = (model) => FAMILIES.find((f) => String(model ?? '').toLowerCase().includes(f)) ?? null;
+const cells = (row) => row.trim().replace(/^\||\|$/g, '').split('|').map((c) => c.trim().replace(/^`|`$/g, ''));
+
+// The floors the `Session` rows of the config's `## Models` set, or null when no row is valid.
+// A row whose model names no family or whose effort is no effort is ignored; a row with only a
+// model takes `high`; of two rows for one family the lower effort counts.
+export function sessionFloors(configText) {
+  const floors = {};
+  let inModels = false;
+  for (const l of String(configText ?? '').split(/\r?\n/)) {
+    const h = /^##\s+(.+?)\s*$/.exec(l);
+    if (h) inModels = h[1].toLowerCase() === 'models';
+    if (h || !inModels || !l.trim().startsWith('|')) continue;
+    const [role, model, effort = ''] = cells(l);
+    const fam = family(model);
+    const level = effort || 'high';
+    if (role?.toLowerCase() !== 'session' || !fam || !EFFORTS.includes(level)) continue;
+    if (!(fam in floors) || EFFORTS.indexOf(level) < EFFORTS.indexOf(floors[fam])) floors[fam] = level;
+  }
+  return Object.keys(floors).length ? floors : null;
+}
+
+const seatOk = (floors, model, effort) => {
+  const fam = family(model);
+  const min = fam ? floors[fam] : UNKNOWN_FLOOR;
+  return min != null && (effort == null || EFFORTS.indexOf(effort) >= EFFORTS.indexOf(min));
+};
+const describe = (floors) => FAMILIES.filter((f) => f in floors)
+  .map((f) => `${f} at ${floors[f]}${floors[f] === 'max' ? '' : ' or above'}`).join(', ');
+
 const BANNER = 'Base directory for this skill: ';
 const SHIP_SKILL_BANNER = new RegExp(`^${BANNER}[^\\n]*[\\\\/]skills[\\\\/](?:ship-issue|ship-plan|verify-and-fix)(?:\\n|$)`);
 
@@ -115,17 +150,22 @@ function loadsShipSkill(line) {
 const shipSkillLoaded = (transcript) => read(transcript).split('\n')
   .some((line) => line.includes(BANNER) && attempt(() => loadsShipSkill(line), false));
 
-// The deny reason when a ship run's main session is not on Opus at high effort, or null. It runs
-// before `decide`, so a fork, which inherits the seat, is refused too. findLedger runs only on a wrong seat.
-export function decideSeat(input, env, findLedger) {
+// The deny reason when a ship run's main session is on a seat below the floor, or null. The floor is
+// FLOOR, or the config's `Session` rows when it has a valid one. It runs before `decide`, so a fork,
+// which inherits the seat, is refused too. findLedger runs only on a refused seat.
+export function decideSeat(input, env, findLedger, readConfig = () => '') {
   if (input.agent_id || env.SHIP_RUNNER || env.SHIP_QUEUE_PARENT) return null;
   const effort = input.effort?.level;
-  if (!OTHER_FAMILY.test(input.model ?? '') && (effort == null || effort === 'high')) return null;
+  const rows = sessionFloors(attempt(readConfig, ''));
+  const floors = rows ?? FLOOR;
+  if (seatOk(floors, input.model, effort)) return null;
   const ledger = findLedger();
   // The ledger belongs to the checkout: an unrelated session here must not be refused over another's run.
   if (!ledger || !attempt(() => shipSkillLoaded(input.transcript_path), false)) return null;
   const seat = `${input.model ?? 'an unknown model'}, effort ${effort ?? 'unknown'}`;
-  return `This ship run's main session is on ${seat}; it must be on Opus, high effort (run: ${ledger}). You cannot change this yourself. Do not retry, do not do the subagent's work in this session, and do not treat the Agent tool as unavailable. Start nothing new, park no question and write no handoff. Append \`Waiting: seat\` as the last line of each ledger of this run that is not finished. End your turn with: "Ship run paused: this session is on ${seat}. Run \`/model opus\` and \`/effort high\`, then type the run's command again: \`/ship-plan\`, \`/ship-issue <KEY or slug>\` or \`/verify-and-fix <its arguments>\`, with the flags the run had, and \`--session\` if \`.claude/ship-plan.md\` has \`Mode: runner\`. It resumes from its ledger."`;
+  const allowed = describe(floors);
+  const source = rows ? 'the `Session` rows of `## Models` in .claude/ship-plan.md' : 'the default floor';
+  return `This ship run's main session is on ${seat}; it must be on one of: ${allowed} (${source}; run: ${ledger}). You cannot change this yourself: never edit a \`Session\` row. Do not retry, do not do the subagent's work in this session, and do not treat the Agent tool as unavailable. Start nothing new, park no question and write no handoff. Append \`Waiting: seat\` as the last line of each ledger of this run that is not finished. End your turn with: "Ship run paused: this session is on ${seat}. Allowed: ${allowed}. Switch with \`/model\` and \`/effort\`, then type the run's command again: \`/ship-plan\`, \`/ship-issue <KEY or slug>\` or \`/verify-and-fix <its arguments>\`, with the flags the run had, and \`--session\` if \`.claude/ship-plan.md\` has \`Mode: runner\`. It resumes from its ledger."`;
 }
 
 // The deny reason, or null to allow. findLive runs only when a field is missing.
@@ -162,7 +202,7 @@ function main() {
     const now = Date.now();
     let top;
     const root = () => (top ??= checkoutRoot(cwd));
-    const reason = decideSeat(input, process.env, () => liveSessionRun(root(), now)) ?? decide(input.tool_input, () => liveShipRun(root(), now));
+    const reason = decideSeat(input, process.env, () => liveSessionRun(root(), now), () => read(join(root(), '.claude', 'ship-plan.md'))) ?? decide(input.tool_input, () => liveShipRun(root(), now));
     if (reason) {
       const out = { hookEventName: 'PreToolUse', permissionDecision: 'deny', permissionDecisionReason: reason };
       process.stdout.write(JSON.stringify({ hookSpecificOutput: out }));

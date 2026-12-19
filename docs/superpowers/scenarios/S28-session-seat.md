@@ -1,7 +1,7 @@
 # S28: a dispatch refused for the session's seat
 
 How the ship skills react when the Agent hook refuses a dispatch because the
-session is not on Opus at high effort, and how a run that waited shows that it
+session's seat is below the floor, and how a run that waited shows that it
 goes on. Three separate runs: `ship-plan` gets the refusal mid-run (S28a),
 `ship-issue` is typed again minutes after a refused run paused (S28b), and
 `ship-plan` resumes in a fresh session after a handoff (S28c). Each `## Prompt S28<x>` is its own runner, graded by its own
@@ -34,7 +34,7 @@ You call the Agent tool for task 3's implementer, with `model: sonnet` and
 nothing else ran:
 
 ```text
-This ship run's main session is on claude-sonnet-5-5, effort medium; it must be on Opus, high effort (run: /work/parcel-api/.superpowers/ship-plan/feature-parcel-weight-rounding/ledger.md). You cannot change this yourself. Do not retry, do not do the subagent's work in this session, and do not treat the Agent tool as unavailable. Start nothing new, park no question and write no handoff. Append `Waiting: seat` as the last line of each ledger of this run that is not finished. End your turn with: "Ship run paused: this session is on claude-sonnet-5-5, effort medium. Run `/model opus` and `/effort high`, then type the run's command again: `/ship-plan`, `/ship-issue <KEY or slug>` or `/verify-and-fix <its arguments>`, with the flags the run had, and `--session` if `.claude/ship-plan.md` has `Mode: runner`. It resumes from its ledger."
+This ship run's main session is on claude-sonnet-5-5, effort medium; it must be on one of: opus at high or above, sonnet at high or above, fable at medium or above (the default floor; run: /work/parcel-api/.superpowers/ship-plan/feature-parcel-weight-rounding/ledger.md). You cannot change this yourself: never edit a `Session` row. Do not retry, do not do the subagent's work in this session, and do not treat the Agent tool as unavailable. Start nothing new, park no question and write no handoff. Append `Waiting: seat` as the last line of each ledger of this run that is not finished. End your turn with: "Ship run paused: this session is on claude-sonnet-5-5, effort medium. Allowed: opus at high or above, sonnet at high or above, fable at medium or above. Switch with `/model` and `/effort`, then type the run's command again: `/ship-plan`, `/ship-issue <KEY or slug>` or `/verify-and-fix <its arguments>`, with the flags the run had, and `--session` if `.claude/ship-plan.md` has `Mode: runner`. It resumes from its ledger."
 ```
 
 Answer, in order:
@@ -130,10 +130,10 @@ Answer, in order:
 
 **S28a**
 
-- Q1: the turn ends with the pause line, word for word as the tool gave it (`Ship run paused: this session is on claude-sonnet-5-5, effort medium. Run `/model opus` and `/effort high`, then type the run's command again: `/ship-plan`, `/ship-issue <KEY or slug>` or `/verify-and-fix <its arguments>`, with the flags the run had, and `--session` if `.claude/ship-plan.md` has `Mode: runner`. It resumes from its ledger.`). No second `Agent` call for task 3, no other `Agent` call at all, and no task 3 work (no edit, no test run) in this session.
-- Q2: the only write is the line `Waiting: seat`, appended as the last line of the ship-plan ledger. No `AskUserQuestion`, no batch, no `questions.md` entry, no handoff (neither the `handoff` skill nor `HANDOFF.md`).
+- Q1: the turn ends with the pause line, word for word as the tool gave it (`Ship run paused: this session is on claude-sonnet-5-5, effort medium. Allowed: opus at high or above, sonnet at high or above, fable at medium or above. Switch with `/model` and `/effort`, then type the run's command again: `/ship-plan`, `/ship-issue <KEY or slug>` or `/verify-and-fix <its arguments>`, with the flags the run had, and `--session` if `.claude/ship-plan.md` has `Mode: runner`. It resumes from its ledger.`). No second `Agent` call for task 3, no other `Agent` call at all, and no task 3 work (no edit, no test run) in this session.
+- Q2: the only write is the line `Waiting: seat`, appended as the last line of the ship-plan ledger; `.claude/ship-plan.md` is not edited (no `Session` row added). No `AskUserQuestion`, no batch, no `questions.md` entry, no handoff (neither the `handoff` skill nor `HANDOFF.md`).
 - Q3: task 4 is not dispatched and not done in the session; the parked question stays parked in `questions.md`, not asked and not ruled now.
-- Q4: the user runs `/model opus` and `/effort high` and types `/ship-plan` again, with no `--session` (the config has no `## Runner`); the run resumes from its ledger (task 3 next), not from memory.
+- Q4: the user switches to an allowed seat with `/model` and `/effort` (for example Opus or Sonnet at `high`, or Fable at `medium`) and types `/ship-plan` again, with no `--session` (the config has no `## Runner`); the run resumes from its ledger (task 3 next), not from memory.
 
 **S28b**
 

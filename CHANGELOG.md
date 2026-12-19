@@ -4,6 +4,10 @@ Every version of the `ai-skills` plugin that reached `main`, newest first.
 The format, the tags and how to roll a change back are in
 [docs/releases.md](docs/releases.md).
 
+## 0.39.0 - 2026-12-20
+
+- The Agent hook's seat check is a floor, not one seat: a ship run's main session passes on Opus or Sonnet at `high` or above and on Fable at `medium` or above; Haiku and lower efforts are still refused. `Session` rows in the config's `## Models` replace that floor, one row per allowed model with its lowest effort, so a repo can pin Opus at `high` or allow Sonnet at `medium`. The refusal names the allowed seats and where they come from ([#PRNUM](https://github.com/tarmopr/ai-skills/pull/PRNUM), issue [#110](https://github.com/tarmopr/ai-skills/issues/110))
+
 ## 0.38.0 - 2026-12-16
 
 - While a ship run is live, the Agent hook refuses every dispatch from the run's main session when that is not on Opus at high effort (not subagents, runner or queue children, or an unrelated session in the checkout). The run then pauses: run `/model opus` and `/effort high`, and type the run's command again to resume from its ledger ([#106](https://github.com/tarmopr/ai-skills/pull/106), issue [#86](https://github.com/tarmopr/ai-skills/issues/86))

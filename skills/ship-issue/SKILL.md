@@ -102,8 +102,8 @@ feature branch with a `Ruling:`.
 model and effort, by stage-prompts.md's `## Dispatch` section (I2 step 4 says how to read it): the Spec stage
 (research, design, spec) and the Plan stage (a `small` or design-doc issue's Spec stage
 writes the plan too, I2 step 4). This session never changes its own model or effort (that invalidates
-its prompt cache): start it on Opus, high effort (the hook refuses a dispatch
-from any other seat, a runner or queued child's excepted; end the turn as its message says). It does routing, tracker,
+its prompt cache): start it on Opus, high effort, or another seat at or above the floor (ship-plan's config-format.md, **The session's seat**; the hook refuses a dispatch
+from a seat below it, a runner or queued child's excepted; end the turn as its message says, and never edit a `Session` row). It does routing, tracker,
 checkout, batch, commits and ship-plan, and reads little itself, as ship-plan's
 "The run" says: at most two known code lookups per question (one `git grep` for
 a name piped to `head -n 50`, one file or a range of it up to 300 lines). Wider
