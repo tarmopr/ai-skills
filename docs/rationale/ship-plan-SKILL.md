@@ -83,8 +83,23 @@ Why the pause line names `--session` for `Mode: runner`: a run the check refuses
 mode, also when the flag was never typed (a run from a description), and without it the typed
 command would start the runner midway.
 
-Why no opt-out: the issue asks for a refusal, and a run on another seat by choice belongs to
-#81. Runner mode already takes each phase's seat from `## Models`.
+Why a floor and not one seat (#110): 0.38.0 refused everything but Opus at `high`. The hook cannot
+tell a forgotten `/model` switch from a choice, so it also refused Fable at `medium`, Opus at `xhigh`
+and a Sonnet session picked for a small issue. The floor still catches the forgotten switch that
+matters (Haiku, or a low or medium effort on Opus or Sonnet) and lets a stronger seat through.
+Fable's floor is `medium`: that seat is at least as strong as Opus at `high`.
+
+Why `Session` rows replace the floor and do not add to it: a repo must be able to make the rule
+stricter (pin Opus at `high`) as well as looser (allow Sonnet at `medium`), and one list that says
+what is allowed reads without knowing the defaults. Why an invalid row is ignored and the default
+holds: the hook allows on any internal error, and a typo must not stop every run. Why only a person
+edits the rows: a refused session that adds its own seat would undo the check.
+
+Why an unknown model ID keeps the `high` floor whatever the rows say: a gateway's model name cannot
+be matched to a row, and refusing it would stop every run behind that gateway.
+
+Why still no per-run opt-out: runner mode already takes each phase's seat from `## Models`, and a
+session run's seat is now a config choice.
 
 ## Red flags
 
