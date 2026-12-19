@@ -472,6 +472,9 @@ test('seat: an unknown model ID or a missing model keeps the high floor under `S
   assert.equal(decideSeat(seatOf('claude-fable-5-2', 'medium'), {}, () => assert.fail('scanned'), boom), null);
   assert.equal(sessionFloors(undefined), null);
   assert.deepEqual(sessionFloors('## Models\r\n| Session | opus | xhigh |\r\n| Session | Opus | high |\r\n'), { opus: 'high' });
+  // a row with only a model takes the family's default floor; cells may be cased, in backticks, or followed by more cells
+  assert.deepEqual(sessionFloors('## Models\n| Session | fable |\n| `Session` | Opus | High | a note |\n| Session | haiku |\n'), { fable: 'medium', opus: 'high', haiku: 'high' });
+  assert.deepEqual(sessionFloors('## Models\n| Session | claude-opus-4-1 | max |\n'), { opus: 'max' });
 });
 
 test('seat: a wrong seat gets the seat message whether the dispatch passes model and effort, passes neither, or is a fork', () => {

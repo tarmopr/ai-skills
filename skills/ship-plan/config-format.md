@@ -375,7 +375,7 @@ command typed again resumes it.
 may have, by model: `opus` and `sonnet` at `high`, `fable` at `medium`;
 `haiku` is never allowed. An effort above the floor passes. One or more
 `Session` rows replace that floor, one row per allowed model, its effort the
-lowest allowed (a row with only a model: `high`):
+lowest allowed (a row with only a model: that model's default floor; `haiku`: `high`):
 
 ```markdown
 | Session | opus | high |
@@ -385,7 +385,8 @@ lowest allowed (a row with only a model: `high`):
 With these rows a session on Sonnet is refused; a row `Session | sonnet | medium`
 would allow one below the default floor. A `Session` row whose model names none of
 `opus`, `sonnet`, `haiku` and `fable`, or whose effort is not one of the five, is
-ignored; with no valid row the default floor holds. A `model` or `effort` the
+ignored; with no valid row the default floor holds. A row allows its model's whole
+family: a full model ID in it allows every model of that family. A `model` or `effort` the
 host does not give is no reason to refuse, nor is a model ID that names none
 of the four families; its effort still counts, against `high`. Only a person
 edits `Session` rows: a run never adds or changes one, least of all to get

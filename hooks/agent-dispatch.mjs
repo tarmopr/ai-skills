@@ -110,7 +110,8 @@ const cells = (row) => row.trim().replace(/^\||\|$/g, '').split('|').map((c) => 
 
 // The floors the `Session` rows of the config's `## Models` set, or null when no row is valid.
 // A row whose model names no family or whose effort is no effort is ignored; a row with only a
-// model takes `high`; of two rows for one family the lower effort counts.
+// model takes that family's default floor (haiku: `high`); of two rows for one family the lower
+// effort counts. A row allows its model's whole family, also when it holds a full model ID.
 export function sessionFloors(configText) {
   const floors = {};
   let inModels = false;
@@ -120,7 +121,7 @@ export function sessionFloors(configText) {
     if (h || !inModels || !l.trim().startsWith('|')) continue;
     const [role, model, effort = ''] = cells(l);
     const fam = family(model);
-    const level = effort || 'high';
+    const level = effort.toLowerCase() || FLOOR[fam] || 'high';
     if (role?.toLowerCase() !== 'session' || !fam || !EFFORTS.includes(level)) continue;
     if (!(fam in floors) || EFFORTS.indexOf(level) < EFFORTS.indexOf(floors[fam])) floors[fam] = level;
   }
