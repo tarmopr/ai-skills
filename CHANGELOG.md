@@ -4,6 +4,12 @@ Every version of the `ai-skills` plugin that reached `main`, newest first.
 The format, the tags and how to roll a change back are in
 [docs/releases.md](docs/releases.md).
 
+## 0.40.0 - 2026-12-20
+
+- ship-issue's stage dispatch lists the values each stage gets (`blockers` goes to the Plan stage and to the `small` and `design` Spec rows, which write the plan too) and checks that each is filled before dispatching ([#113](https://github.com/tarmopr/ai-skills/pull/113), issue [#112](https://github.com/tarmopr/ai-skills/issues/112))
+- The Spec stage may probe a local database other sessions share only as one script in one call: a single transaction that ends in ROLLBACK, with lock and statement timeouts, noted in `spec-notes.md`; an effect a rollback does not undo (other than a harmless sequence gap) or a write that would commit is still a question ([#113](https://github.com/tarmopr/ai-skills/pull/113), issue [#112](https://github.com/tarmopr/ai-skills/issues/112))
+- An implementer's report names each test it left failing on purpose with the brief's line that expects it; a failing test the brief does not name is a concern ([#113](https://github.com/tarmopr/ai-skills/pull/113), issue [#112](https://github.com/tarmopr/ai-skills/issues/112))
+
 ## 0.39.1 - 2026-12-20
 
 - ship-issue's Spec stage appends its research findings to `spec-notes.md` next to the ledger as it goes and reads that file first, so a stage the user stopped mid-run does not start its research from nothing

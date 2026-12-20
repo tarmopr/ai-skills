@@ -34,6 +34,8 @@ Why `## Global Constraints` goes in verbatim: the task brief holds only the task
 
 Why reports are capped at 20 lines: the session keeps every report until it compacts.
 
+Why each test left failing on purpose is named against the brief: an implementer reported 6 failing tests as all intended, but its brief named 5. The sixth failed because its setup was wrong, and the count alone hid it (issue #112).
+
 Why its final whole-branch review is skipped: `verify-and-fix`'s review round 1 is that review. Running both reviewed the same diff twice.
 
 Why `finishing-a-development-branch` is skipped: its menu is the question this skill already answered.

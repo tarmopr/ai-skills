@@ -79,7 +79,7 @@ for this plan, stay on it; if its name does not start with one of the five types
 - **Every implementer dispatch carries the plan's `## Global Constraints`,** verbatim, when the plan has that section.
 - **Its pre-flight concerns and rulings** follow its own "Rulings, not stalls" rule. Anything it would stop for goes into `questions.md` (section 3). The run goes on with the tasks that don't depend on it.
 - **Before it deletes its workspace,** copy every `Ruling:` line from its `progress.md` into this ledger. They go to the user in the report and the closing comment.
-- **Every implementer and fixer prompt ends with** "Report in at most 20 lines: status, commits, tests run with their result, concerns."
+- **Every implementer and fixer prompt ends with** "Report in at most 20 lines: status, commits, tests run with their result, each test left failing on purpose by name with the brief's line that expects it (a failing test the brief does not name is a concern, not intended), concerns."
 - **Skip its final whole-branch review.** `verify-and-fix`'s review round 1 is the whole-branch review (its `code-reviewer` at the `Final review` row), and it runs after the simplify pass, on the simplified code.
 - **Skip its last step,** `finishing-a-development-branch`. Go to section 2b.
 - **Every implementer dispatch carries the commit trailers verbatim,** with the words "copy them exactly; do not substitute your own model name".
