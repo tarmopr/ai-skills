@@ -14,6 +14,8 @@ Why `## Dispatch` is pinned: the session's range ends at `## Spec stage`, and a 
 
 Why the links to stage-prompts.md went: a link invites a whole `Read`, as the #67 and #60 sessions did with ship-plan's SKILL.md.
 
+Why each stage's values are listed by stage: the older line "Leave out a value the block does not use (… blockers for the Spec stage …)" was read as leaving blockers out of the Plan stage too, which uses it for its Scenarios commands (issue #112). The check before dispatch catches a value left empty.
+
 ## Spec stage
 
 Why every PR the run depends on is re-checked: A PR can merge or move while the run waits on the batch.
@@ -25,6 +27,8 @@ Why the ~80 tool-call budget: A spec stage once ran 240 turns and filled its con
 Why generated code is checked against architecture rules: Generated code breaks rules too (a generated `public` class in a project that allows one public type), and finding it here costs a spec line instead of a plan rewrite.
 
 Why a claimed reference is read in the target's own manifest: a spec once said a test project already referenced a shared test package because a sibling project did; the target lacked it, and the plan had to add it.
+
+Why rolled-back probes are allowed on a local database other sessions share: a Spec stage proved policy shapes, call counts and planning cost with rolled-back DDL and test rows, which made the spec exact (issue #112). The prompt said only "nothing to any shared environment", so it was unclear whether that was allowed. A rollback leaves nothing behind. The short lock timeout bounds how long another session waits on the probe's locks, and the note in spec-notes.md lets the run see what was done. A write that commits would change what other sessions test against, so it stays a question.
 
 ## Acceptance checks
 
