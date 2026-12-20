@@ -122,6 +122,10 @@ changed since the ledger last recorded it, write the spec for the state you
 see now and say so in a Ruling:. When nothing changed, write nothing about it.
 
 ## Research (mode new)
+First read `<ledger dir>/spec-notes.md` if it exists: an earlier dispatch that
+was stopped left its findings there; do not repeat that reading. As you go,
+append each finding to that file, one line with its quote (file:line), so a
+stopped stage's research is not lost.
 Read with `git grep -n` and line ranges (`sed -n <a>,<b>p`), never a whole
 file over 300 lines. Stop once every claim the spec will make has its quote.
 Past about 80 tool calls, write the spec with what you have: a claim still
