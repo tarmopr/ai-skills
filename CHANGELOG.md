@@ -6,8 +6,8 @@ The format, the tags and how to roll a change back are in
 
 ## 0.40.0 - 2026-12-20
 
-- ship-issue's stage dispatch lists the values each stage gets (the Plan stage's `blockers` is required) and checks that each is filled before dispatching ([#113](https://github.com/tarmopr/ai-skills/pull/113), issue [#112](https://github.com/tarmopr/ai-skills/issues/112))
-- The Spec stage may probe a local database other sessions share only inside one transaction that ends in ROLLBACK, after a short lock timeout, noted in `spec-notes.md`; a write that would commit is still a question ([#113](https://github.com/tarmopr/ai-skills/pull/113), issue [#112](https://github.com/tarmopr/ai-skills/issues/112))
+- ship-issue's stage dispatch lists the values each stage gets (`blockers` goes to the Plan stage and to the `small` and `design` Spec rows, which write the plan too) and checks that each is filled before dispatching ([#113](https://github.com/tarmopr/ai-skills/pull/113), issue [#112](https://github.com/tarmopr/ai-skills/issues/112))
+- The Spec stage may probe a local database other sessions share only as one script in one call: a single transaction that ends in ROLLBACK, with lock and statement timeouts, noted in `spec-notes.md`; an effect a rollback does not undo (other than a harmless sequence gap) or a write that would commit is still a question ([#113](https://github.com/tarmopr/ai-skills/pull/113), issue [#112](https://github.com/tarmopr/ai-skills/issues/112))
 - An implementer's report names each test it left failing on purpose with the brief's line that expects it; a failing test the brief does not name is a concern ([#113](https://github.com/tarmopr/ai-skills/pull/113), issue [#112](https://github.com/tarmopr/ai-skills/issues/112))
 
 ## 0.39.1 - 2026-12-20

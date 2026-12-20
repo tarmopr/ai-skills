@@ -14,7 +14,7 @@ Why `## Dispatch` is pinned: the session's range ends at `## Spec stage`, and a 
 
 Why the links to stage-prompts.md went: a link invites a whole `Read`, as the #67 and #60 sessions did with ship-plan's SKILL.md.
 
-Why each stage's values are listed by stage: the older line "Leave out a value the block does not use (… blockers for the Spec stage …)" was read as leaving blockers out of the Plan stage too, which uses it for its Scenarios commands (issue #112). The check before dispatch catches a value left empty.
+Why each stage's values are listed by stage: the older line "Leave out a value the block does not use (… blockers for the Spec stage …)" was read as leaving blockers out of the Plan stage too, which uses it for its Scenarios commands (issue #112). The `small` and `design` Spec rows write the plan in the same run, so they get it too; the older line left it out of them as well. The check before dispatch catches a value left empty.
 
 ## Spec stage
 
@@ -28,7 +28,7 @@ Why generated code is checked against architecture rules: Generated code breaks 
 
 Why a claimed reference is read in the target's own manifest: a spec once said a test project already referenced a shared test package because a sibling project did; the target lacked it, and the plan had to add it.
 
-Why rolled-back probes are allowed on a local database other sessions share: a Spec stage proved policy shapes, call counts and planning cost with rolled-back DDL and test rows, which made the spec exact (issue #112). The prompt said only "nothing to any shared environment", so it was unclear whether that was allowed. A rollback leaves nothing behind. The short lock timeout bounds how long another session waits on the probe's locks, and the note in spec-notes.md lets the run see what was done. A write that commits would change what other sessions test against, so it stays a question.
+Why rolled-back probes are allowed on a local database other sessions share: a Spec stage proved policy shapes, call counts and planning cost with rolled-back DDL and test rows, which made the spec exact (issue #112). The prompt said only "nothing to any shared environment", so it was unclear whether that was allowed. One script in one call, ending in ROLLBACK, bounds how long the probe holds its locks: a lock timeout only bounds the wait to take one, and a transaction left open between tool calls would block other sessions for as long as the stage pauses (PR #113 review). The statement timeout bounds a slow query inside it. A rollback does not undo everything: a sequence advanced by an insert stays advanced, which harms no other session; a call that leaves the database is not undone at all, so it is a question. The note in spec-notes.md lets the run see what was done. A write that commits would change what other sessions test against, so it stays a question.
 
 ## Acceptance checks
 
