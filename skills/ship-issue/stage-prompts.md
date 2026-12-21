@@ -291,8 +291,9 @@ Next to the skill's required header, the plan needs:
   it is written, and the plan quotes the matches it counted.
 - each path a task names as existing (a file to modify, read or extend, a
   test file to add to) is checked with `git ls-files <path>` before it is
-  written; a path that prints nothing is corrected, or marked as created by
-  the task.
+  written; a path that prints nothing is corrected, unless this or an
+  earlier task creates it (say which task) or it exists untracked
+  (`ls <path>`; say so).
 - before writing a Scenarios command (a test filter, a runner flag), list
   the headings of <blockers> (`grep -n '^###' <blockers>`; a missing file is
   no error) and follow an entry that names that runner or flag.

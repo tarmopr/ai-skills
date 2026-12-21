@@ -6,7 +6,7 @@ The format, the tags and how to roll a change back are in
 
 ## 0.41.0 - 2026-12-21
 
-- ship-issue's Plan stage checks each existing path a task names with `git ls-files` before writing it; a path that prints nothing is corrected or marked as created by the task ([#115](https://github.com/tarmopr/ai-skills/pull/115), issue [#114](https://github.com/tarmopr/ai-skills/issues/114))
+- ship-issue's Plan stage checks each existing path a task names with `git ls-files` before writing it; a path that prints nothing is corrected, unless a task creates it or it exists untracked ([#115](https://github.com/tarmopr/ai-skills/pull/115), issue [#114](https://github.com/tarmopr/ai-skills/issues/114))
 - Reviewers, the task reviewer included, grade a fixed sleep before an assertion that something changed as Important and ask for the test framework's wait for the condition; a fixed wait stays right only to show that nothing happens ([#115](https://github.com/tarmopr/ai-skills/pull/115), issue [#114](https://github.com/tarmopr/ai-skills/issues/114))
 
 ## 0.40.0 - 2026-12-20
