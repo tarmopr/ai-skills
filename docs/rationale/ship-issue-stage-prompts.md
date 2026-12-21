@@ -58,6 +58,8 @@ Why no closing keyword before the key: on GitHub Issues it closes the issue at m
 
 Why existing-code claims are grepped: A plan once said every payment-failure log line already carried the error fields; several did not, and they surfaced across three review rounds.
 
+Why named paths are checked (#114): a plan named a file that did not exist under that path; the implementer had to search for the real one. `git ls-files` costs one call per path while the plan is written.
+
 ## Stage report
 
 Why the stage reads the tails of its files: a subagent once ended a written file with a stray `</content></invoke>`; nothing read the file's end, and the tag was committed.

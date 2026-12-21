@@ -231,7 +231,9 @@ const PHRASES = {
     "`thorough`'s on a risk diff (profiles.md *Risk*)",
     "every other agent, every round: `Review round` (default: **Model defaults**; `thorough`'s on a risk diff (profiles.md *Risk*))",
     // Security review as a subagent, test-gap rule (#62).
-    'with the Skill tool', 'Risk: none', 'only when the behaviour'],
+    'with the Skill tool', 'Risk: none', 'only when the behaviour',
+    // Fixed sleeps in tests (#114).
+    'a fixed sleep before an assertion'],
   // A downshift never lowers what blocks (#67).
   'verify-and-fix/review-comments.md': ['at every level, when a fix changes behaviour'],
   // analyze-run (#59).
@@ -252,6 +254,8 @@ const PHRASES = {
     'combined with spec (design doc)', 'risk paths:'],
   // Whole-run profiles (#61).
   'ship-issue/stage-prompts.md': ['closing keyword',
+    // Named paths are checked (#114).
+    '`git ls-files <path>`',
     // Whole-run profiles (#61).
     '## Row design: spec and plan from a design doc', 'Risk paths: <only from a Spec stage',
     'When the change touches a file a `## Risk paths` glob',
