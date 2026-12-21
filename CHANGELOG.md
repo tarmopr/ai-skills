@@ -4,6 +4,11 @@ Every version of the `ai-skills` plugin that reached `main`, newest first.
 The format, the tags and how to roll a change back are in
 [docs/releases.md](docs/releases.md).
 
+## 0.42.0 - 2026-12-21
+
+- ship-plan's implementer dispatch says that an attribution line the implementer's own harness reminder gives does not apply to the run's commits, so an implementer on another model keeps the run's commit trailers ([#117](https://github.com/tarmopr/ai-skills/pull/117), issue [#116](https://github.com/tarmopr/ai-skills/issues/116)).
+- verify-and-fix tells reviewers to keep a scratch worktree or scratch copy outside the checkout; a gate that failed only on files under such a copy is run again after the copy is removed ([#117](https://github.com/tarmopr/ai-skills/pull/117), issue [#116](https://github.com/tarmopr/ai-skills/issues/116)).
+
 ## 0.41.0 - 2026-12-21
 
 - ship-issue's Plan stage checks each existing path a task names with `git ls-files` before writing it; a path that prints nothing is corrected, unless a task creates it or it exists untracked ([#115](https://github.com/tarmopr/ai-skills/pull/115), issue [#114](https://github.com/tarmopr/ai-skills/issues/114))

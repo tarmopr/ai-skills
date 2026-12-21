@@ -197,7 +197,12 @@ Give each reviewer the ledger's `Ruling:` lines, telling it not to raise those s
 
 **Tell every reviewer, in its prompt: never run a gate or test command in this
 working tree, and never edit it** (a second gate run collides with the first). To
-prove a test fails, it uses its own scratch worktree, then removes it.
+prove a test fails, it uses its own scratch worktree, then removes it. **A scratch
+worktree or scratch copy lives outside this checkout** (the session's scratch
+folder), never under it, `.superpowers/` included: a test gate collects test
+files anywhere under the checkout. A gate that failed only on files under such a
+copy is not a result: remove the copy once the reviewers have finished, and run
+the gate again.
 
 **A reviewer agent unavailable (no Agent tool; a refusal for the session's seat
 is not this: end the turn as it says):** do its review yourself against the same checklist, ending with the security paragraph's
