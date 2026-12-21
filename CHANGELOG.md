@@ -4,6 +4,11 @@ Every version of the `ai-skills` plugin that reached `main`, newest first.
 The format, the tags and how to roll a change back are in
 [docs/releases.md](docs/releases.md).
 
+## 0.41.0 - 2026-12-21
+
+- ship-issue's Plan stage checks each existing path a task names with `git ls-files` before writing it; a path that prints nothing is corrected or marked as created by the task ([#115](https://github.com/tarmopr/ai-skills/pull/115), issue [#114](https://github.com/tarmopr/ai-skills/issues/114))
+- Reviewers, the task reviewer included, grade a fixed sleep before an assertion that something changed as Important and ask for the test framework's wait for the condition; a fixed wait stays right only to show that nothing happens ([#115](https://github.com/tarmopr/ai-skills/pull/115), issue [#114](https://github.com/tarmopr/ai-skills/issues/114))
+
 ## 0.40.0 - 2026-12-20
 
 - ship-issue's stage dispatch lists the values each stage gets (`blockers` goes to the Plan stage and to the `small` and `design` Spec rows, which write the plan too) and checks that each is filled before dispatching ([#113](https://github.com/tarmopr/ai-skills/pull/113), issue [#112](https://github.com/tarmopr/ai-skills/issues/112))
