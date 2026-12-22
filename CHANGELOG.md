@@ -4,6 +4,10 @@ Every version of the `ai-skills` plugin that reached `main`, newest first.
 The format, the tags and how to roll a change back are in
 [docs/releases.md](docs/releases.md).
 
+## 0.47.2 - 2026-12-23
+
+- ship-plan no longer switches a checkout that is dirty or on another branch to a run's lessons branch: an answer to a finished run stays pending, and the report says how to apply it (issue [#138](https://github.com/tarmopr/ai-skills/issues/138)).
+
 ## 0.47.1 - 2026-12-23
 
 - The usage report prices a Haiku 5.5 request with a prompt over 100,000 tokens at its higher price ([#135](https://github.com/tarmopr/ai-skills/pull/135), issue [#118](https://github.com/tarmopr/ai-skills/issues/118)).

@@ -75,8 +75,8 @@ user wants it back later: `mark.mjs <file> pending`.
   refused, or any other early stop), and wrote no new handoff: mark this one
   pending again,
   `node ${CLAUDE_SKILL_DIR}/../handoff/scripts/mark.mjs <file> pending`, so a
-  later session is offered it. Not when the run is already finished or its
-  answer was applied.
+  later session is offered it. Not when its answer was applied, or
+  the run is finished and waits for nothing.
 - **`mark.mjs` fails:** tell the user the handoff's path.
 - **No `resume:` line, or one that is no skill's command:** do **Next step**.
 

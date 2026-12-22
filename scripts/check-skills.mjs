@@ -218,7 +218,9 @@ const PHRASES = {
     // Acceptance criteria before the done status (#109).
     'whose done status is withheld',
     // Resume and handoff gaps (#77).
-    '**An answer names its run.**', '**Answers that name no run**', 'More than one fits: ask which', 'with no open one, say so and stop'],
+    '**An answer names its run.**', '**Answers that name no run**', 'More than one fits: ask which', 'with no open one, say so and stop',
+    // A finished run's answer and a busy checkout (#138).
+    "section 8's free-checkout check"],
   // Acceptance criteria before the done status (#109).
   'ship-plan/runner-session.md': ['Ruling: done status withheld', 'An item that starts with `Done means:` or `criteria not checked:` gets only `check again`',
     // Secrets, untrusted text and permissions (#74).
@@ -265,7 +267,10 @@ const PHRASES = {
     'add a comment to the issue it belongs to', 'An answer that does not fit its item', 'never the pasted one', 'to post by hand',
     'only once that succeeded',
     'gets every `Lesson:` and `Asked:` line again', "below that pass's last `Upkeep:` line", 'shows the branch at another path',
-    'is not on `origin`: read and merge the local branch', '`Seen` once per pass'],
+    'is not on `origin`: read and merge the local branch', '`Seen` once per pass',
+    // A finished run's answer and a busy checkout (#138).
+    'The checkout must be free before this section switches it', 'record and apply none of the answers',
+    'git worktree add ../<repo folder>-lessons'],
   // Long waits (#63).
   'ship-plan/long-waits.md': ['never `AskUserQuestion`', 'Waiting: handoff', '<your answers>', '5 minutes',
     'ship-issue\'s resume with no argument (`/ship-issue`) runs only there',
