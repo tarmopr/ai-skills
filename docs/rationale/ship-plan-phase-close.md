@@ -16,6 +16,8 @@ Why only the opening of a "Merged" comment counts: a run quotes other people's c
 
 Why open items are numbered: a bare `dropped` must not drop them all.
 
+Why whatever holds a status back is a numbered item: a parked task or a missing commit is a fact of a finished run, and a rule that asked for it again would leave a ticket no answer could close.
+
 Why text below the appended sections counts: a user adds wishes at the end of the description.
 
 Why the next-part line for an open criterion has no issue key or URL: both read as the finished issue.

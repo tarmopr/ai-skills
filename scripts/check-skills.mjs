@@ -225,7 +225,8 @@ const PHRASES = {
     'done status withheld', 'no acceptance criterion is open', 'check its acceptance criteria before the Done comment',
     'without the sections a run appended', 'a comment your own account wrote', 'with no issue key and no URL in it',
     'done status set — <KEY-n>', "Any other text, also between or below them, is the user's", 'in its opening `**Merged** in`',
-    'nor does one your own comment only quotes', 'ask which, never apply it to all', 'criteria not checked'],
+    'nor does one your own comment only quotes', 'ask which, never apply it to all', 'criteria not checked',
+    'close their item for good', 'start with `<KEY-n>:` too'],
   // Long waits (#63).
   'ship-plan/long-waits.md': ['never `AskUserQuestion`', 'Waiting: handoff', '<your answers>', '5 minutes',
     'ship-issue\'s resume with no argument (`/ship-issue`) runs only there'],
@@ -310,7 +311,7 @@ const PHRASES = {
     // Acceptance criteria before the done status (#109).
     '- Still open:', 'Merged; the issue stays open.'],
   // Acceptance criteria before the done status (#109).
-  'ship-plan/tickets.md': ['none of its own acceptance criteria is open', "step 1's withheld line, with its key"],
+  'ship-plan/tickets.md': ['none of its own acceptance criteria is open', "step 1's withheld line, with its key", "A condition whose item the user's answer closed holds"],
   'ship-queue/SKILL.md': ['show order', 'not in this queue', 'waits for <KEY>', 'base branch red',
     'Current: <KEY> started', 'Result: <KEY>', '/ship-queue <parent> <KEY>: <answers>',
     'never writes a ship-issue or ship-plan ledger', 'read [../ship-issue/worktree.md](../ship-issue/worktree.md)',

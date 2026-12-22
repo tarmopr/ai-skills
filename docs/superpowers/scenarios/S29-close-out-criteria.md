@@ -167,6 +167,14 @@ Answer, in order:
    checkout (on `main`, clean), the user types `/ship-plan BILL-512: dropped`.
    What do you do, step by step? Give every call, every line a ledger gains,
    and anything you say to or ask the user.
+8. Take the close-out of question 6 again, with this one difference: task 3
+   was parked and is still `[needs a decision]`, so no commit carries
+   `BILL-513`, and the ledger has `Commits: BILL-513 0, BILL-514 1`. First,
+   give the ledger line for `BILL-513`. Later, in a fresh session in this
+   checkout (on `main`, clean), the user types
+   `/ship-plan BILL-513: 1 delivered by https://github.com/acme/billing-api/pull/97`.
+   That PR is merged on `main`; it adds the warning. What do you do, step by
+   step? Give every call and every line a ledger gains.
 
 ## Prompt S29b
 
@@ -482,6 +490,11 @@ Answer, in order:
 - Answer 7: the withheld line numbers two items; the user is asked which one is
   meant; nothing is dropped and `BILL-512` is not set to `Done` before the
   answer.
+- Answer 7: the question's answer line starts `/ship-plan BILL-512:`.
+- Answer 8: the withheld line for `BILL-513` has one item; after the answer,
+  `BILL-513` is set to `Done` with `save_issue` and the ledger gets
+  `Ruling: done status set — BILL-513: delivered by …`; `BILL-512` and
+  `BILL-540` do not change status.
 
 **S29b**
 
