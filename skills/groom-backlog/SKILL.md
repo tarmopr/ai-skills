@@ -62,7 +62,7 @@ issues, in parallel) that read each issue with the tracker's *Read an issue*
 and return, per issue, at most 4 lines: its theme (module or cause), its open
 lines, whether the code still shows the problem (one `git grep` or `git log`
 quote), and its grade: `minor` when every open line is a suggestion, a nit or
-wording; else `kept`. The session reads no issue body itself.
+wording and none is a security finding; else `kept`. A security finding is `kept`, whatever its grade. The session reads no issue body itself.
 
 ## 2. Decide
 
@@ -72,9 +72,11 @@ One outcome per issue; the first that fits:
 |---|---|---|
 | **Close: done or moot** | Every open line is done on the base branch, or what it describes is gone | Comment with the quotes, then the tracker's *Close a superseded issue* |
 | **Close: superseded** | Another open issue covers every open line | Comment naming that issue and the covering lines, then *Close a superseded issue* |
-| **Merge** | It shares a module or a cause with another open issue, and the two could ship as one PR | Each open line goes to the target with the tracker's *Add to an issue*; then comment "Merged into <target>" and *Close a superseded issue*. The target is the older issue, unless the other has more open lines |
 | **Fold** | `minor`, and an open issue on its theme exists | Its lines become one comment on that issue (the tracker's *Comment*); then comment and close as for a merge |
+| **Merge** | `kept`, and it shares a module or a cause with another open issue, and the two could ship as one PR | Each open line goes to the target with the tracker's *Add to an issue*; then comment "Merged into <target>" and *Close a superseded issue*. The target is the older issue, unless the other has more open lines |
 | **Keep** | Anything else, and every `minor` issue with no theme issue to fold into | Nothing |
+
+**Every group keeps one open issue.** Pick the target of each superseded, folded or merged issue first; a target's own outcome is Keep, and no row may name a target that another row closes. Two issues that cover each other: the older one stays open.
 
 A merged issue must stay shippable as one PR: stop adding to a target that
 would hold more than about 8 open lines or more than one module, and keep the rest apart.

@@ -22,12 +22,12 @@ SKILL.md and the phase files applies, except:
 
 ## Follow-up run
 
-**A run is a follow-up run** when its issue's text ends with a `Follow-up of <KEY> (generation 1)` line and the ledger of that `<KEY>`'s run in this checkout has a `Follow-up run: <this issue> started …` line with no `Follow-up result: <this issue>` line after it ([follow-ups.md](follow-ups.md), *Follow-up runs*). Nobody answers during the chain. All of SKILL.md and the phase files applies, except:
+**A run is a follow-up run** when its issue's text has, on a line of its own, `Follow-up of <KEY> (generation 1)` (anywhere: the plan is appended below it) and the ledger of that `<KEY>`'s run in this checkout has a `Follow-up run: <this issue> started …` line with no `Follow-up result: <this issue>` line after it ([follow-ups.md](follow-ups.md), *Follow-up runs*). Nobody answers during the chain. All of SKILL.md and the phase files applies, except:
 
 - **Ask nothing: never `AskUserQuestion`, never wait for a reply.** The batch goes into `questions.md` and the ledger (`Asked: … — pending`) as unqueued; the chain report asks it. Carry on with all the answers do not block.
 - **Review wait** (section 4R): as queued mode: only a person's approval or unresolved thread missing, hand off at once.
 - **No follow-up runs of its own** (depth 1), with or without `Auto-run: on`: section 7, step 7 runs the triage and the supersede check only.
-- **No report to the user and no handoff of its own:** return the outcome to the run that started it, which writes the chain report.
+- **No report to the user and no handoff of its own:** return the outcome to the run that started it, which writes the chain report. Resumed in a fresh session, where that run is not in the conversation: finish the chain as follow-ups.md's *A chain resumed in a fresh session* says, and hand off like any run if the session ends.
 - **Lessons** (section 8): the branch name queued mode gives.
 
 ## Runner mode

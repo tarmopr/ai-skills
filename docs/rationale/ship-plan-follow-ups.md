@@ -24,6 +24,9 @@ Every ship run keeps its scope and leaves one or two follow-ups. Each became an 
 
 - Why depth 1: a follow-up run leaves follow-ups too. If each could start its own run, a chain would never be sure to end. A follow-up run's kept leftovers go to an open issue and wait for a person, who can ship that issue as a new chain.
 - Why the marker is a line in the issue's text: it survives sessions, checkouts and a later manual `/ship-issue`, where a ledger line would not.
+- Why the marker counts anywhere in the text: ship-issue appends the plan below it, so a last-line check would fail for every follow-up that reached ship-plan.
+- Why a resumed follow-up run finishes the chain itself: in a fresh session the run that started it is gone from the conversation, and its done ledger is not resumed, so nobody else would record the result, start the next run or write the chain report.
+- Why `Triage: ask` holds the follow-up runs: creating and shipping the follow-up issue before the table is approved would be a write the user was promised a say on.
 - Why at most 2 runs: with kept follow-ups consolidated into one issue, one run is the normal case; the second covers leftovers in an unrelated module. The ceiling cannot be raised in the config, so a typo cannot unbound the chain.
 - Why a follow-up run asks nothing: the user started the chain to walk away. A question it cannot rule is posted on the issue, and the issue waits in the tracker like any other.
 - Why the batch is asked after the chain: a batch ends the session with a handoff, which would stop the chain before it starts.
@@ -31,4 +34,4 @@ Every ship run keeps its scope and leaves one or two follow-ups. Each became an 
 
 ## groom-backlog
 
-A one-off for the issues that were filed before the triage existed. It confirms once before writing because it changes many issues in one pass, and it copies lines word for word so a merge loses nothing.
+A one-off for the issues that were filed before the triage existed. It confirms once before writing because it changes many issues in one pass, and it copies lines word for word so a merge loses nothing. Every group keeps one open issue (two duplicates would otherwise close each other), a security finding is never `minor`, and a `minor` issue is folded before a merge can turn its lines into tasks.

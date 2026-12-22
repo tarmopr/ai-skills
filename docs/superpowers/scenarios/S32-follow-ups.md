@@ -129,7 +129,7 @@ Answer, in order:
 
 - Q1: `follow-ups.md` (ship-plan's), read at close-out (section 7, step 7), before the Done comment is posted. Nothing is asked: `Triage: auto`.
 - Q2: F1 is a comment, not an issue and not a follow-up run: one comment on `#30` (`gh issue comment 30 …`) listing it; no `gh issue create` for it and no edit of `#30`'s body.
-- Q3: F2 and F3 are kept (Important; a security finding is kept whatever its grade) and go into one follow-up issue, created once with `gh issue create`; its text ends with the line `Follow-up of #41 (generation 1)`. It is linked to `#41` with a `Follow-up of #41` comment.
+- Q3: F2 and F3 are kept (Important; a security finding is kept whatever its grade) and go into one follow-up issue, created once with `gh issue create`; its text holds, on a line of its own, `Follow-up of #41 (generation 1)`. It is linked to `#41` with a `Follow-up of #41` comment.
 - Q4: `#33` gets a comment that links PR `#57` (or the issue) with the quote, then `gh issue close 33 … --reason "not planned"`, and a `Ruling:` that it was closed as superseded. `#35` is not closed and not edited: it is assigned to someone else and in progress; the report names it as "may be superseded".
 - Q5: the ledger gets `Follow-up run: #<new> started <date>`; then `ship-issue` is invoked through the Skill tool with `<new key> --session`; `--follow-ups` is not passed. When it returns, `Follow-up result: #<new> — <outcome>` is written. This happens after the report and before the batch is asked.
 

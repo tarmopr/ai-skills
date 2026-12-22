@@ -54,7 +54,7 @@ const FILES = {
     '## 6b. Validate the deploy — see [phase-merge.md](phase-merge.md); read it when this phase starts',
     '## 7. Close out — see [phase-close.md](phase-close.md); read it when this phase starts',
     '## 8. Lessons — see [phase-close.md](phase-close.md); read it when this phase starts',
-    '## Queued mode (ship-queue)', '## Runner mode (ship-runner)', '## Red flags',
+    '## Queued mode (ship-queue)', '## Follow-up run', '## Runner mode (ship-runner)', '## Red flags',
   ],
   // Ship runner (2026-11-03): phase sections moved verbatim from SKILL.md.
   'ship-plan/phase-implement.md': ['## 0. Pre-flight',
@@ -134,7 +134,7 @@ const FILES = {
     '## I3. The one question batch — see [phase-spec.md](phase-spec.md); read it when this phase starts',
     '## I4. Plan: the Plan stage — see [phase-plan.md](phase-plan.md); read it when this phase starts',
     '## I5. Tracker — see [phase-plan.md](phase-plan.md); read it when this phase starts',
-    '## I6. Hand off', '## Queued mode (ship-queue)', '## Runner mode (ship-runner)', '## Red flags',
+    '## I6. Hand off', '## Queued mode (ship-queue)', '## Follow-up run', '## Runner mode (ship-runner)', '## Red flags',
   ],
   // Ship runner (2026-11-03): phase sections moved verbatim from SKILL.md.
   'ship-issue/phase-spec.md': ['## I0. Route: what already exists',
@@ -241,7 +241,7 @@ const PHRASES = {
   // ship-plan logs follow-ups (#39).
   // Follow-up triage (#123): the outcomes and the two bounds of a chain.
   'ship-plan/follow-ups.md': ['Never an issue of its own and never a follow-up run', 'Follow-up of <run issue key> (generation 1)',
-    'A follow-up run never starts follow-up runs', 'default and ceiling 2', 'never `--follow-ups`', 'Never closed by a run'],
+    'A follow-up run never starts follow-up runs', 'default and ceiling 2', 'never `--follow-ups`', 'Never closed by a run', 'nothing is created or run before that answer', 'A chain resumed in a fresh session'],
   'ship-plan/phase-close.md': ['read [follow-ups.md](follow-ups.md)', 'Corrected: <log path> <heading> — <old line> → <new line>',
     "--first-parent --since='<last> 23:59:59'", 'got the same answer', "this run's `Asked:` answer to the same question",
     // Ship-run usage (#59).

@@ -377,6 +377,10 @@ there, for that step, in every mode.
 A run started by ship-queue as its child session follows different rules
 (nobody watches, it asks nothing). **When `printenv SHIP_QUEUE_PARENT` prints a parent key, read [modes.md](modes.md#queued-mode).**
 
+## Follow-up run
+
+A run started for a follow-up issue of the run before it asks nothing and starts no follow-up runs of its own. **When the run's issue has a line `Follow-up of <KEY> (generation 1)`, anywhere in its text, read [modes.md](modes.md#follow-up-run).** Check it as soon as the issue is known (section 0, step 5; on a resume, from the ledger's `Issue:`), before pre-flight asks anything.
+
 ## Runner mode (ship-runner)
 
 **When `printenv SHIP_RUNNER` prints a folder, read [runner-child.md](runner-child.md) and [modes.md](modes.md#runner-mode).**

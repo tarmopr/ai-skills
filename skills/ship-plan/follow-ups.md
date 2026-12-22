@@ -48,14 +48,17 @@ An open issue the `Explore` agent names is closed only when every part of it is 
 After a Done outcome the run can ship its own kept follow-ups, so nobody has to start them. Every condition must hold, else there are no follow-up runs and the **Add** / **New** outcomes apply:
 
 - `Auto-run: on` in `## Follow-ups`, or `--follow-ups` on this run (the ledger's `Follow-ups:` line);
+- the triage is the run's to apply: `Triage: auto`, `--follow-ups`, or the user's answer approved the table. Under `Triage: ask` nothing is created or run before that answer: the table's **Run** rows wait, and the run that brings the answer (section 7, step 6, on the done ledger) creates the follow-up issue and starts the follow-up runs then;
 - the outcome is Done, and the tracker is not `none`;
 - this is not a queued run or a runner child (their report names `/ship-issue <KEY>` instead);
 - **depth 1:** this run's own issue carries no `generation` line (below). A follow-up run never starts follow-up runs, whatever the config and the flag say: its kept follow-ups are added to an open issue or filed, and wait for a person;
 - **the chain's budget:** fewer `Follow-up run: … started` lines in this ledger than `Max runs:` (default and ceiling 2).
 
-**The follow-up issue.** One issue for all the kept follow-ups a run takes: title the outcome, body the template's problem paragraph, one `- [ ]` line per follow-up with its grade and file, a line `Covers <key>: <its line>` for each open-issue line it also settles, and as its last line exactly:
+**The follow-up issue.** One issue for all the kept follow-ups a run takes: title the outcome, body the template's problem paragraph, one `- [ ]` line per follow-up with its grade and file, a line `Covers <key>: <its line>` for each open-issue line it also settles, and, on a line of its own, exactly:
 
 `Follow-up of <run issue key> (generation 1)`
+
+The line stays where it is when a plan is appended below it; it counts wherever it stands in the text.
 
 A second follow-up issue only when two follow-ups share neither a module nor a cause, and only while the budget allows it; what the budget leaves out is added or filed as the table says. Link each to the run issue (the tracker's *Link two issues*).
 
@@ -66,4 +69,4 @@ A second follow-up issue only when two follow-ups share neither a module nor a c
 3. When it returns, write `Follow-up result: <KEY> — <Done | Awaiting review | Not merged | Base branch red | needs answers> <PR>`. `Base branch red` ends the chain. Otherwise start the next one, if any, from step 1.
 4. **The chain report,** once: one line per follow-up run (key, outcome, PR), then every batch still pending, this run's first, each under its own run's answer line. Then section 7, step 6 goes on as written.
 
-A session that ends mid-chain hands off as SKILL.md's ledger section says; the resume line is `/ship-issue <the follow-up's KEY>`, and the `started` line without a `result` line makes that run a follow-up run again.
+**A chain resumed in a fresh session.** A session that ends mid-chain hands off as SKILL.md's ledger section says; the resume line is `/ship-issue <the follow-up's KEY>`, and the `started` line without a `result` line makes that run a follow-up run again. The run that started it is no longer in the conversation, so the follow-up run finishes the chain itself when it ends: it writes step 3's `Follow-up result:` line in that run's ledger (found by the marker's key), starts the next follow-up run if that ledger has a `Follow-up: … — ships next as <KEY>` line with no `Follow-up run: <KEY> started` line and the budget allows, and writes step 4's chain report. It never reruns the finished plan of the run that started it.
