@@ -16,7 +16,7 @@ The repo is the source of truth. Installed copies come only through the marketpl
 
 - Unit tests: `node --test 'hooks/*.test.mjs' 'opencode/*.test.mjs' 'skills/*/scripts/*.test.mjs' 'plugins/*/skills/*/scripts/*.test.mjs' 'scripts/*.test.mjs'`. With globs that match nothing, `node --test` passes with 0 tests, so the gate and CI run `ls` on the globs first.
 - Single test file: `node --test skills/ship-plan/scripts/runner-queue.test.mjs`. Filter by name with `--test-name-pattern='<regex>'`.
-- Skill shape check: `SKILLS_REQUIRE_PRIVATE=1 node scripts/check-skills.mjs [skill file …]`. For the files in its `FILES` table (the four ship skills, ship-queue to verify-and-fix, and analyze-run), it pins:
+- Skill shape check: `SKILLS_REQUIRE_PRIVATE=1 node scripts/check-skills.mjs [skill file …]`. For the files in its `FILES` table (the four ship skills, ship-queue to verify-and-fix, analyze-run and groom-backlog), it pins:
   - required headings, including the `##` operation headings in `hosts/`, `trackers/` and `notifiers/`;
   - the phrases and read-line forms the skills must keep;
   - each of those skills' exact `allowed-tools`.
@@ -50,12 +50,13 @@ After the merge: run `./scripts/update-plugin.sh` when a plugin version changed.
 
 ## Architecture
 
-**Skill chain.** `ship-queue` runs `ship-issue` once per sub-issue. `ship-issue` writes the spec and plan, then runs `ship-plan`. `ship-plan` implements the plan, then runs `verify-and-fix` and merges. `handoff` and `continue-handoff` save and resume session state. `retro` turns a session's lessons into proposed edits. `analyze-run` reads a finished run's usage through `ship-plan/scripts/usage.mjs` and drafts an issue.
+**Skill chain.** `ship-queue` runs `ship-issue` once per sub-issue. `ship-issue` writes the spec and plan, then runs `ship-plan`. `ship-plan` implements the plan, then runs `verify-and-fix` and merges. `handoff` and `continue-handoff` save and resume session state. `retro` turns a session's lessons into proposed edits. `analyze-run` reads a finished run's usage through `ship-plan/scripts/usage.mjs` and drafts an issue. `groom-backlog` tidies the tracker's open issues once (merge, close superseded), with the tracker files of `ship-plan`.
 
 **`ship-plan` is the shared core.** Its `SKILL.md` stays short and reads companion files only when a condition needs them:
 - `phase-*.md`: implement, verify, merge and close steps.
 - `hosts/{github,azure-devops}.md`, `trackers/{jira,linear,github}.md`, `notifiers/slack.md`: one `##` section per named operation. Skills say "the host's *X*" and never call host commands directly. A new host or tracker must provide every operation heading the checker lists.
 - `runner-child.md` and each ship skill's `modes.md`: the queued and runner child rules. SKILL.md keeps only the mode headings and their conditional reads, so a normal run never loads them.
+- `follow-ups.md`: read at close-out. It triages a run's follow-ups into the open issues (a Suggestion is a comment, never an issue), closes superseded issues and, with `## Follow-ups` `Auto-run: on` or `--follow-ups`, ships the run's own follow-up issue: depth 1, at most 2 runs per chain. Keep both bounds when changing it.
 - `config-format.md`: the format of the per-repo `.claude/ship-plan.md` (`## Repo`, `## Gates`, `## Models`, `## Allowed`, `## Runner`, `## Logs`, …). `## Allowed` is a closed list that only a person edits.
 - `profiles.md`: every lever of the `Profile:` level (`fast | balanced | thorough`), read by `verify-and-fix`, by `ship-plan`'s implement phase and, for its stage route and seats, by `ship-issue` (its `## Levers` by range); `ship-queue` only passes `--profile` on.
 - Repo overrides at `.claude/ship-plan/<skill>/<file>.md` are read right after the shared file of the same name. An override may add steps or make a rule stricter. It may never widen what a run may do.

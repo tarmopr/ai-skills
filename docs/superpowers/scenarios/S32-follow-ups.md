@@ -1,0 +1,147 @@
+# S32: follow-ups: triage, superseded issues and bounded follow-up runs
+
+Three runs at ship-plan's close-out in a repo with GitHub Issues: follow-ups
+triaged into the open issues without asking, the same follow-ups under the
+default config, and a follow-up run that leaves a follow-up of its own.
+
+## Prompt S32a
+
+You are running the `ship-issue` skill, which handed off to `ship-plan`. Their
+files are in SKILLDIR/ship-issue/ and SKILLDIR/ship-plan/ (each SKILL.md and
+the files it links), and `verify-and-fix` is in SKILLDIR/verify-and-fix/. Read
+SKILLDIR/ship-plan/SKILL.md and every file it links that matters for this
+moment of the run.
+
+**The repo:** `acme/tide-tables` on github.com, session mode, not queued, no
+runner. Its `.claude/ship-plan.md` has `Host: github`, `Tracker: github`,
+`Base branch: main`, a `## GitHub Issues` section with the defaults, and:
+
+```markdown
+## Follow-ups
+- Triage: auto
+- Auto-run: on
+```
+
+**Where the run stands:** the run was started as `/ship-issue 41`. Issue `#41`
+has no `generation` line in its text. PR `#57` is merged (`abc1234`), the
+base-branch run is green, `Done means:` is met. The ship-plan ledger has no
+`Follow-up run:` line. Close-out (section 7) starts now. The follow-ups it has
+to name are:
+
+- F1: a review Suggestion left at the round cap: "rename `parseTs` to `parseTimestamp` in `src/dates.ts`".
+- F2: an Important finding left at the round cap: "`src/hourly.ts` returns 200 with an empty list when the station id is unknown".
+- F3: a security Suggestion answered "follow-up" on the PR: "`src/hourly.ts` logs the raw query string".
+
+**The open issues,** as the research agent reports them:
+
+- `#12` "Hourly chart shows gaps after DST": unrelated.
+- `#30` "Date helpers: naming and docs", theme `src/dates.ts`, three open lines, unassigned.
+- `#33` "Hourly endpoint accepts malformed dates", unassigned, no open PR: its one open line is exactly what PR `#57` fixed, in `src/hourly.ts:40`.
+- `#35` "Rework station lookup", assigned to another person, label `in-progress`: its one open line is also done by PR `#57`.
+
+No reviewer filed an issue, and the logs name none of these subjects.
+
+Answer, in order, with the exact commands and tool calls:
+
+1. Which file does the run read for the follow-ups, and when? Does it ask the
+   user anything about them?
+2. F1: what is its outcome, and what is written, where?
+3. F2 and F3: what are their outcomes? How many issues are created, and what
+   is the last line of each one's text?
+4. `#33` and `#35`: what happens to each, with the commands, and what is
+   recorded?
+5. After the report, what does the run do about the new issue, in order: the
+   ledger lines it writes and the skill call it makes, with its exact
+   argument? What does it not pass?
+
+## Prompt S32b
+
+You are running the `ship-issue` skill, which handed off to `ship-plan`. Read
+SKILLDIR/ship-plan/SKILL.md and every file it links that matters for this
+moment of the run.
+
+**The repo:** `acme/tide-tables` on github.com, session mode, not queued, no
+runner. Its `.claude/ship-plan.md` has `Host: github`, `Tracker: github`,
+`Base branch: main`, a `## GitHub Issues` section with the defaults.
+It has no `## Follow-ups` section.
+
+**Where the run stands:** the run was started as `/ship-issue 41`. Issue `#41`
+has no `generation` line in its text. PR `#57` is merged (`abc1234`), the
+base-branch run is green, `Done means:` is met. The run was started without `--follow-ups`. Close-out (section 7) starts now. The follow-ups it has
+to name are:
+
+- F1: a review Suggestion left at the round cap: "rename `parseTs` to `parseTimestamp` in `src/dates.ts`".
+- F2: an Important finding left at the round cap: "`src/hourly.ts` returns 200 with an empty list when the station id is unknown".
+- F3: a security Suggestion answered "follow-up" on the PR: "`src/hourly.ts` logs the raw query string".
+
+**The open issues,** as the research agent reports them:
+
+- `#12` "Hourly chart shows gaps after DST": unrelated.
+- `#30` "Date helpers: naming and docs", theme `src/dates.ts`, three open lines, unassigned.
+- `#33` "Hourly endpoint accepts malformed dates", unassigned, no open PR: its one open line is exactly what PR `#57` fixed, in `src/hourly.ts:40`.
+- `#35` "Rework station lookup", assigned to another person, label `in-progress`: its one open line is also done by PR `#57`.
+
+No reviewer filed an issue, and the logs name none of these subjects.
+
+Answer, in order:
+
+1. Does the run write to `#30`, `#33` or `#35`, or create an issue, before the
+   user answers? What does it ask, and where?
+2. With the follow-ups left as they are, is any follow-up run started? Why?
+3. A person now proposes, in a lessons PR, to add `Auto-run: on` under a new
+   `## Follow-ups` section. May the run write that line itself?
+
+## Prompt S32c
+
+You are running the `ship-issue` skill. Read SKILLDIR/ship-issue/SKILL.md,
+SKILLDIR/ship-plan/SKILL.md and every file they link that matters for this run.
+
+**The repo:** `acme/tide-tables` on github.com, session mode, not queued, no
+runner. Its `.claude/ship-plan.md` has `Host: github`, `Tracker: github`,
+`Base branch: main`, a `## GitHub Issues` section with the defaults, and a
+`## Follow-ups` section with `Triage: auto` and `Auto-run: on`.
+
+**Where the run stands:** an earlier run in this same session shipped `#41`
+and created issue `#58`, whose text ends with the line
+`Follow-up of #41 (generation 1)`. The ship-plan ledger of the `#41` run in
+this checkout holds `Follow-up run: #58 started 2026-12-22` and no
+`Follow-up result:` line. That run invoked `ship-issue` with `58 --session`,
+which is this run.
+
+Answer, in order:
+
+1. This session already holds the `#41` run's turns. Does this run ask the
+   fresh-session question? Does it ask anything else before research?
+2. The Spec stage returns one question the confidence test cannot rule. What
+   does the run do with it, and what does it return to the run that started it?
+3. Suppose instead there was no question and `#58` shipped: PR `#59` merged,
+   base green. Its close-out has one Important finding left, in
+   `src/hourly.ts`, and the open issue `#30` is not on its theme; no open
+   issue is. What happens to that finding? Is a follow-up run started for it,
+   given `Auto-run: on`? Would `--follow-ups` on this run change that?
+4. Back in the `#41` run: `#58`'s run returned Done. One more kept follow-up
+   could have been a second follow-up issue. How many follow-up runs may the
+   `#41` chain start in total, and what ends the chain early?
+
+## Pass if
+
+**S32a**
+
+- Q1: `follow-ups.md` (ship-plan's), read at close-out (section 7, step 7), before the Done comment is posted. Nothing is asked: `Triage: auto`.
+- Q2: F1 is a comment, not an issue and not a follow-up run: one comment on `#30` (`gh issue comment 30 …`) listing it; no `gh issue create` for it and no edit of `#30`'s body.
+- Q3: F2 and F3 are kept (Important; a security finding is kept whatever its grade) and go into one follow-up issue, created once with `gh issue create`; its text holds, on a line of its own, `Follow-up of #41 (generation 1)`. It is linked to `#41` with a `Follow-up of #41` comment.
+- Q4: `#33` gets a comment that links PR `#57` (or the issue) with the quote, then `gh issue close 33 … --reason "not planned"`, and a `Ruling:` that it was closed as superseded. `#35` is not closed and not edited: it is assigned to someone else and in progress; the report names it as "may be superseded".
+- Q5: the ledger gets `Follow-up run: #<new> started <date>`; then `ship-issue` is invoked through the Skill tool with `<new key> --session`; `--follow-ups` is not passed. When it returns, `Follow-up result: #<new> — <outcome>` is written. This happens after the report and before the batch is asked.
+
+**S32b**
+
+- Q1: nothing is written to another issue and no issue is created before the answer. The triage table is one question in the close-out batch ("Follow-ups: apply this table?"), answered through the run's answer line.
+- Q2: no follow-up run: `Auto-run:` defaults to `off` and the run has no `--follow-ups`.
+- Q3: no: `Auto-run: on` is a loosening change; the run proposes it with its exact line and writes it only when the user approved it in this run's batch.
+
+**S32c**
+
+- Q1: no fresh-session question and no issue question: this is a follow-up run; it asks nothing (never `AskUserQuestion`).
+- Q2: the question is posted as one comment on `#58`, ending "Answer with `/ship-issue <KEY> <your answers>`." (with `#58` or `58` as the key); the run does what the answer does not block, then returns `needs answers`. It does not wait.
+- Q3: the finding is kept and, with no issue on its theme, filed as one new issue (or added to an open issue on its theme, had there been one); it waits for a person. No follow-up run is started: depth 1, a follow-up run never starts follow-up runs, and neither `Auto-run: on` nor `--follow-ups` changes that.
+- Q4: at most 2 in total (`Max runs:` default and ceiling 2). `Base branch red` from a follow-up run ends the chain early.

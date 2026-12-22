@@ -113,3 +113,17 @@ A comment on the issue being linked (GitHub mentions are the links; no sub-issue
 ## Find an existing follow-up
 
 *Find an issue* with the follow-up's subject as the search. A new follow-up gets the run issue's milestone, no question.
+
+## List open issues
+
+`gh issue list -R <Repo> --state open --search "sort:updated-desc" --limit 101 --json number,title,labels,assignees,updatedAt`, the first 100 written to a file for the agent that reads it; it reads a body with *Read an issue* only for an issue whose title or labels fit. A 101st result means the list was cut to the 100 most recently updated, and the report says so.
+
+**Before an issue is closed as superseded, merged or folded,** read its hierarchy: `gh api repos/<owner>/<name>/issues/<n>/sub_issues --paginate --hostname <host>` (every page, so an open sub-issue on a later page is seen; any open sub-issue: it is a parent in progress) and `gh api repos/<owner>/<name>/issues/<n>/parent --hostname <host>` (a 404 means no parent). A lookup that is refused or fails for another reason leaves that issue alone: it is not closed, and the report names it with the error.
+
+## Add to an issue
+
+For a follow-up added to another open issue. As *Append the plan* edits a body: read it, add one `- [ ]` line at the end of its task list (no list: under a new last heading `## Follow-ups`), ending `(from #<run issue>)`, and write the full body back. Never change or reflow the text that is there. Then one *Comment* on it: `Added a follow-up of #<run issue>: <the line>`.
+
+## Close a superseded issue
+
+After the *Comment* that links what replaced it: `gh issue close <n> -R <Repo> --reason "not planned"`. An issue that is a duplicate of another open one: the same, its comment naming that issue. Remove no label.

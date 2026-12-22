@@ -17,7 +17,18 @@ SKILL.md and the phase files applies, except:
 - **Ask nothing: never `AskUserQuestion`, never wait for a reply** (section 0, step 10; section 3, step 5; section 7, step 6). The batch goes into `questions.md` and the ledger as unqueued (`Asked: … — pending`), and as one comment: the tracker's *Comment*; no issue, the host's *PR comment*; no PR either, the ledger only. Number the questions, each with its options, recommendation first, ending with **"Answer with `/ship-queue <parent> <KEY>: <your answers>`."** (`<parent>` is the queue ledger's `Parent:`); the queue resumes this run with `/ship-queue <parent> <KEY>: <answers>`. Carry on with all the answers do not block, as unqueued; the run then ends at section 7 as it would.
 - **Review wait** (section 4R): checks green and only a person's approval or unresolved thread missing: hand off at once (step 5), not after `Review wait:`. The AI-review wait (at most 20 minutes) and every CI wait stay. The queue polls once more after its last sub-issue.
 - **No handoffs of this run's own:** neither the session-end one (SKILL.md's ledger section) nor a next part's (section 7, step 2). The queue writes one for the whole queue and is the next part.
+- **Follow-ups** (section 7, step 7): the triage and the supersede check run as unqueued; a `Triage: ask` table goes in the batch comment. No follow-up runs: the report names `/ship-issue <KEY>` for each follow-up issue.
 - **Lessons** (section 8): branch `docs/ship-plan-lessons-<yyyy-mm-dd>-<KEY-n>`, so a queue's runs on one day do not collide (none under `## Logs` `Location: local`). Write `Lessons branch: <name>` on creating it; the queue reads it to know the branch is its own. Write `Lessons PR:` as unqueued. The rest of section 8 is unchanged.
+
+## Follow-up run
+
+**A run is a follow-up run** when its issue's text has, on a line of its own, `Follow-up of <KEY> (generation 1)` (anywhere: the plan is appended below it) and the ledger of that `<KEY>`'s run, in this checkout or any other that `git worktree list` shows (a follow-up moved to a worktree leaves it behind; keep its absolute path for the result line and the chain report), has a `Follow-up run: <this issue> started …` line with no `Follow-up result: <this issue>` line after it ([follow-ups.md](follow-ups.md), *Follow-up runs*). Nobody answers during the chain. All of SKILL.md and the phase files applies, except:
+
+- **Ask nothing: never `AskUserQuestion`, never wait for a reply.** The batch goes into `questions.md` and the ledger (`Asked: … — pending`) as unqueued; the chain report asks it. Carry on with all the answers do not block.
+- **Review wait** (section 4R): as queued mode: only a person's approval or unresolved thread missing, hand off at once.
+- **No follow-up runs of its own** (depth 1), with or without `Auto-run: on`: section 7, step 7 runs the triage and the supersede check only.
+- **No report to the user and no handoff of its own:** return the outcome to the run that started it, which writes the chain report. Resumed in a fresh session, where that run is not in the conversation: finish the chain as follow-ups.md's *A chain resumed in a fresh session* says, and hand off like any run if the session ends.
+- **Lessons** (section 8): the branch name queued mode gives.
 
 ## Runner mode
 
