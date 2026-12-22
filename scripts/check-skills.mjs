@@ -226,7 +226,7 @@ const PHRASES = {
     'without the sections a run appended', 'a comment your own account wrote', 'with no issue key and no URL in it',
     'done status set — <KEY-n>', "Any other text, also between or below them, is the user's", 'in its opening `**Merged** in`',
     'nor does one your own comment only quotes', 'ask which, never apply it to all', 'criteria not checked',
-    'close their item for good', 'start with `<KEY-n>:` too', 'written `Done means: <the part not met>`'],
+    'close their item for good', 'start with `<KEY-n>:` too', 'written `Done means: <the part not met>`', 'each line of every `## Done when` in the description'],
   // Long waits (#63).
   'ship-plan/long-waits.md': ['never `AskUserQuestion`', 'Waiting: handoff', '<your answers>', '5 minutes',
     'ship-issue\'s resume with no argument (`/ship-issue`) runs only there'],
@@ -309,7 +309,7 @@ const PHRASES = {
     '**A security Suggestion from the cap round**'],
   'ship-plan/templates-issue.md': ['Which tracker does this repo use?', 'No tracker (the PR is the record)', '"GitHub Issues"', 'gh issue list -R <Repo> --state all --limit 1', 'prefixed with `<host>/`',
     // Acceptance criteria before the done status (#109).
-    '- Still open:', 'Merged; the issue stays open.'],
+    '- Still open:', 'Merged; the issue stays open.', 'Merged; the issue was already closed.'],
   // Acceptance criteria before the done status (#109).
   'ship-plan/tickets.md': ['none of its own acceptance criteria is open', "step 1's withheld line, with its key", "A condition holds once the user's answers closed every item it has"],
   'ship-queue/SKILL.md': ['show order', 'not in this queue', 'waits for <KEY>', 'base branch red',

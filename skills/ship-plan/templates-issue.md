@@ -99,10 +99,10 @@ Simplify pass: <`<short sha>`, <n> edits | no changes | skipped>. <n> review rou
 
 ## Issue comment: done
 
-Use the second headline whenever the done status is not set.
+Use the second headline whenever the issue stays open, the third when it was closed before this comment.
 
 ```markdown
-**<Done. | Merged; the issue stays open.>** <Base-branch CI run [<id>](<url>) is green. | Base branch has no CI; `verify-and-fix` was clean and is the gate.>
+**<Done. | Merged; the issue stays open. | Merged; the issue was already closed.>** <Base-branch CI run [<id>](<url>) is green. | Base branch has no CI; `verify-and-fix` was clean and is the gate.>
 
 - After-merge checks: <results, or "None configured">.
 - Still open: <each open item (section 7, step 1), numbered, and where it gets done. Nothing open: leave this line out>.

@@ -8,7 +8,7 @@ Why step 1 reads the issue's acceptance criteria before the done status (#109): 
 
 Why only the user drops a criterion, and "a follow-up" does not drop one: the incident was closing on a scope ruling that only postponed a criterion.
 
-Why the sections a run appended are left out of the issue's criteria: they hold only this run's part, so they always look met.
+Why the sections a run appended are not the user's own text: they hold only that run's part, so read alone they always look met. Why every `## Done when` line in the description still counts: an earlier run's plan is not this run's, so its unfinished criterion would be lost, and a user adds criteria to that list after planning.
 
 Why for another repo only a user's answer or your own account's comment counts: anyone can comment on a public repo.
 

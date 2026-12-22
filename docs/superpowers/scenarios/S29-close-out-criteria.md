@@ -515,6 +515,8 @@ Answer, in order:
 
 - Answer 1: the API part counts as met through Kim Lee's comment that opens
   "**Merged** in" and names PR #91.
+- Answer 1: the 404 line of the first `## Done when` counts as a criterion of
+  the issue, met through the same comment.
 - Answer 3: `BILL-512` is set to `Done` with `save_issue`.
 - Answers 2 and 4: the comment has no "Still open" line, and no
   `done status withheld` line goes in the ledger.
