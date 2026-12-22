@@ -1109,6 +1109,13 @@ ${rewrite(SP, '4', '5')}`,
     `if true; then ${rewrite(SP, '4', '5')}; fi`,
     `out=$(${rewrite(SP, '4', '5')} 2>&1)`,
     rewrite(`2>&1 "${SP}"`, '4', '5'),
+    rewrite(`"/r/a b/${SP}"`, '4', '5'),
+    rewrite(`/r/a\\ b/${SP}`, '4', '5'),
+    `L='/r/a b/${SP}'; ${rewrite('"$L"', '4', '5')}`,
+    rewrite(`"$(git rev-parse --show-toplevel)/${SP}"`, '4', '5'),
+    rewrite(`"$HOME"/${SP}`, '4', '5'),
+    `echo 'Phase: 5 | x' > "/r/a b/${SP}"`,
+    `echo 'Phase: 5 | x' | tee '/r/a b/${SP}'`,
   ];
   const run = (commands) => {
     const one = fixture();

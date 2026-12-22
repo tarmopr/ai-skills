@@ -352,27 +352,42 @@ function phaseMarks(block, dirs) {
     });
   }
   if (block.name !== 'Bash') return [];
-  // Read outside heredoc bodies (a body is data, never a command): an in-place rewrite within its own shell
-  // command, the ledger's creation on its own line.
+  // Read outside heredoc bodies (a body is data, never a command), comments and line continuations blanked.
   const lines = shellLines(expandVars(str(input.command)));
-  const text = lines.map((l) => l.text).join('\n');
-  const masked = maskQuotes(text);
-  // The first match outside quotes and comments, in a piece of `text` that starts at `from`.
-  const find = (build, piece, from) => dirs.flatMap((re) => [...piece.matchAll(new RegExp(build(re.source), 'g'))]).find((m) => masked[from + m.index] !== '_');
-  const found = rewriteMarks(text, (command, from) => find((dir) => `(?<![<>\\s])\\s+[^\\s<>|;&]*${dir}["']?/ledger\\.md(?![\\w.-])`, command, from));
+  const code = lines.map((l) => l.text).join('\n').replace(QUOTED, (q) => (q === '\\\n' || q[0] === '#' ? ' '.repeat(q.length) : q));
+  const masked = maskQuotes(code);
+  const words = ledgerWords(code, masked, dirs);
+  const found = rewriteMarks(code, masked, words);
   let at = 0;
   for (const l of lines) {
     // The ledger's creation: a truncating write (`>` not `>>`, `2>`, `&>`, `>&`; `tee` without -a), marked by
     // its own producer: the heredoc it opens (its first payload line), else the command or group it writes.
-    const c = find((dir) => `(?<![>&\\d])>(?!>)\\s*["']?[^\\s"'<>|;&]*${dir}["']?/ledger\\.md|\\btee(?:\\s+-(?!-?a)\\S+)*\\s+["']?[^\\s"'<>|;&]*${dir}["']?/ledger\\.md`, l.text, at);
-    if (c) {
-      const marked = l.firstPayload !== null ? startMark(l.firstPayload) : producerMark(text, at + c.index, c[0][0] !== '>');
-      found.push(...marked.map((phase) => ({ at: at + c.index, phase })));
+    const end = at + l.text.length;
+    const write = words.filter((w) => w.start >= at && w.start < end).map((w) => ({ ...w, by: CREATES.exec(w.before) })).find((w) => w.by);
+    if (write) {
+      const by = write.start - write.before.length + write.by.index;
+      const marked = l.firstPayload !== null ? startMark(l.firstPayload) : producerMark(code, by, code[by] !== '>');
+      found.push(...marked.map((phase) => ({ at: by, phase })));
     }
-    at += l.text.length + 1;
+    at = end + 1;
   }
   return found.sort((x, y) => x.at - y.at).map((m) => m.phase);
 }
+
+// The shell words that name the run's ledger.md: where each starts, up to 200 masked characters `before` it, and
+// whether the word ends there (`ledger.md.tmp` goes on). Quoted text holds no word break, so a path with blanks is
+// one word, and a path quoted in a sentence is part of that sentence's word.
+function ledgerWords(code, masked, dirs) {
+  return dirs.flatMap((re) => [...code.matchAll(new RegExp(`${re.source}["']?/ledger\\.md`, 'g'))]).map((m) => {
+    let start = m.index;
+    while (start > 0 && !/[\s;&|<>]/.test(masked[start - 1])) start--;
+    const end = m.index + m[0].length;
+    return { start, before: masked.slice(Math.max(0, start - 200), start), whole: /^["']?(?:[\s;&|<>)`]|$)/.test(code.slice(end, end + 2)) };
+  });
+}
+
+// What stands before a word that a truncating redirect, or a `tee` that does not append, writes.
+const CREATES = /(?<![>&\d])>\s*$|\btee(?:\s+-(?!-?a)\S+)*\s+$/;
 
 // `sed` or `perl` with an in-place flag. A Perl switch that takes the rest of its word (`-Mstrict`, `-Ilib`,
 // `-Ci`, `-e…`) ends the search for the `i` in it.
@@ -383,16 +398,17 @@ const IN_PLACE = /^(?:sed(?:\s+-\S+)*?\s+(?:-[A-Za-z0-9]*i|--in-place)|perl(?:\s
 const COMMAND_START = /^(?:\s|[({!]|\$\(|(?:if|then|else|elif|do|while|until|time|command|exec|env|sudo)\s|[A-Za-z_]\w*=(?:(?!\$\()\S*\s|(?=\$\()))*(?:(?![!{])[^\s"'()]*\/)?(?=(?:sed|perl)\s)/;
 
 // The phases the in-place rewrites in a text mark, each with its position. A rewrite counts only as a command
-// of its own (not a word or a quoted string in another command's arguments), on the run's own ledger.md.
-function rewriteMarks(text, onLedger) {
+// of its own (not a word or a quoted string in another command's arguments), with the run's ledger.md as an
+// argument (not the target of a redirect).
+function rewriteMarks(code, masked, words) {
   const marks = [];
-  const code = text.replace(QUOTED, (q) => (q === '\\\n' || q[0] === '#' ? ' '.repeat(q.length) : q));
-  for (const { 0: masked, index } of maskQuotes(code).matchAll(/(?:>&|[^;&|\n])+/g)) {
-    const start = COMMAND_START.exec(masked);
+  for (const { 0: own, index } of masked.matchAll(/(?:>&|[^;&|\n])+/g)) {
+    const start = COMMAND_START.exec(own);
     if (!start) continue;
     const at = index + start[0].length;
-    const command = code.slice(at, index + masked.length);
-    if (!IN_PLACE.test(command) || !onLedger(command, at)) continue;
+    const end = index + own.length;
+    const command = code.slice(at, end);
+    if (!IN_PLACE.test(command) || !words.some((w) => w.whole && w.start > at && w.start < end && /[^<>\s]\s+$/.test(w.before))) continue;
     for (const m of command.matchAll(SED_SUB)) if (m[1] || m[3].startsWith('^Phase: ')) marks.push({ at, phase: m[4] });
   }
   return marks;
