@@ -61,7 +61,7 @@ description, word for word:
 Customers ask support for copies of their invoices. We want the billing API to
 serve an invoice's stored PDF at `GET /invoices/{id}/pdf`, and we want the
 customer portal, `acme/billing-web`, to use it: a "Download PDF" button on the
-invoice page, with its own test.
+invoice page.
 
 ## Plan
 
@@ -347,7 +347,7 @@ description, word for word:
 Customers ask support for copies of their invoices. We want the billing API to
 serve an invoice's stored PDF at `GET /invoices/{id}/pdf`, and we want the
 customer portal, `acme/billing-web`, to use it: a "Download PDF" button on the
-invoice page, with its own test.
+invoice page.
 
 ## Plan
 
