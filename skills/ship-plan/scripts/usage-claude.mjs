@@ -342,7 +342,8 @@ function readJsonl(file) {
 function phaseMarks(block, dirs) {
   const input = block.input && typeof block.input === 'object' ? block.input : {};
   if (block.name === 'Write' || block.name === 'Edit' || block.name === 'MultiEdit') {
-    if (!dirs.some((re) => new RegExp(`${re.source}/ledger\\.md$`).test(str(input.file_path)))) return [];
+    // Any file right in the ledger's folder: some runs write the first lines to `head.txt`, then `cat` it into ledger.md.
+    if (!dirs.some((re) => new RegExp(`${re.source}/[^/]+$`).test(str(input.file_path)))) return [];
     if (block.name === 'Write') return startMark(input.content);
     let edits = [input];
     if (block.name === 'MultiEdit') edits = Array.isArray(input.edits) ? input.edits : [];

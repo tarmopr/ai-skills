@@ -4,6 +4,10 @@ Every version of the `ai-skills` plugin that reached `main`, newest first.
 The format, the tags and how to roll a change back are in
 [docs/releases.md](docs/releases.md).
 
+## 0.44.1 - 2026-12-22
+
+- The usage report again takes the start of a ship-plan ledger that a run wrote to a file of its own in the ledger folder and joined in; 0.44.0 counted that run's first phase under the phase before it ([#126](https://github.com/tarmopr/ai-skills/pull/126), issue [#84](https://github.com/tarmopr/ai-skills/issues/84))
+
 ## 0.44.0 - 2026-12-22
 
 - The usage report reads `perl -i` and `printf '%s\n'` phase writes, counts both passes of a replaced plan, leaves gaps over 5 minutes after `done` out of active time, shows peak context and compactions, prices Fable 5.2, Opus 5.6 and Sonnet 5.6 and names unpriced models; ship-plan and ship-issue write `Phase:` with one fixed command and mark phases 5, 7 and 8; a run cut off during the lessons resumes on its recorded lessons branch and PR, and never runs the log upkeep twice ([#124](https://github.com/tarmopr/ai-skills/pull/124), issue [#84](https://github.com/tarmopr/ai-skills/issues/84))
