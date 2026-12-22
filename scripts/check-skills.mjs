@@ -381,10 +381,12 @@ const PHRASES = {
     // Secrets, untrusted text and permissions (#74).
     '+pull/<n>/head:refs/remotes/origin/pr/<n>', 'head not verified',
     // Resume and handoff gaps (#77).
-    'only the cut URL is matched', 'a PR of a host this file does not cover'],
+    'only the cut URL is matched', 'any URL that does not match, unless it is another host\'s PR',
+    '/[A-Za-z0-9_-]+/'],
   'ship-plan/hosts/azure-devops.md': ['git merge-base --is-ancestor', 'Full description in the first comment',
     // Resume and handoff gaps (#77).
-    'only the cut URL is matched', 'percent-decoded, case ignored'],
+    'only the cut URL is matched', 'percent-decoded, case ignored', 'any URL that does not match, unless it is another host\'s PR',
+    '\\.visualstudio\\.com/(DefaultCollection/)?'],
   'ship-plan/trackers/jira.md': ['createJiraIssueLink', '32,767', 'parent = <key>', 'is blocked by'],
   'ship-plan/trackers/linear.md': ['gitBranchName', 'links', 'parentId', 'includeRelations'],
   'ship-plan/trackers/github.md': ['ship-queue does not support', '65,536', 'closing keyword', '--reason completed', 'hasIssuesEnabled',
