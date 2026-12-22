@@ -180,6 +180,8 @@ For each sub-issue in order:
 | `not started` | queue stopped first: red base, cut-off child, busy checkout, session ended | fix what the summary names, then `/ship-queue <parent>` |
 | `not in this queue` | the argument listed other keys (Q1 step 1) | `/ship-queue <parent> <keys>` |
 
+**Left open:** when a `done` or `done, questions pending` sub-issue's ship-plan ledger has `Ruling: done status withheld` lines, its next action also quotes them. Its dependents still run: the merged code is on the base branch.
+
 **Base branch red** (ship-plan never merges red): **the queue stops.** Every
 sub-issue not yet run is `not started: base branch red`; write Q4 at once. A
 later `/ship-queue <parent>` continues once green.

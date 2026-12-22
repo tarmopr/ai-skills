@@ -4,6 +4,10 @@ Incidents and reasons moved out of skills/ship-plan/phase-close.md to keep it sh
 
 ## 7. Close out
 
+Why step 1 reads the issue's acceptance criteria before the done status (#109): a two-repo issue scoped to one repo was about to be closed with the other repo's criterion open. `Done means:` is CI and deploy state only, so nothing read the criteria, and a scope answer named no criterion it left out. Why it counts earlier merges, not only this run's: read as "what this run merged", the last PR of a multi-PR issue could never close it. Why a check that only a deploy, a person or later use can make does not hold the issue: `Done means:` already owns deploy state, and a "how we know it worked" line can only be seen later.
+
+Why only the user drops a criterion: closing on the run's own ruling is the incident. Why `Tickets:` issues are judged one by one, without waiting for the run issue: none is closed before all its own parts are done, and another key's open criterion says nothing about that.
+
 Why a follow-up issue is checked against the review items first: an approver once filed an issue that covered both follow-ups the I3 batch had approved; creating them as well would have split the work in two.
 
 Why the logs are grepped for the follow-up's subject too: a run once filed a duplicate of an issue that `interruptions.md` named, because that issue's summary said "fail once", not "flaky", and the tracker text search missed it.

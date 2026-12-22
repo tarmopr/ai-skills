@@ -16,22 +16,22 @@ Right before the merge (section 5, step 4): for each listed key, count the PR's 
 
 ## Close-out
 
-At section 7, step 1. Each `Tickets:` issue gets the done status with the run issue, and only when all of these hold: the run issue got it; every plan task whose heading names its key is committed, none parked, skipped or left `[needs a decision]`; and the ledger's `Commits:` line counts at least one commit for it. Then "Issue comment: done (batch ticket)" and the tracker's *Set status* to the done status. Otherwise "Issue comment: not done (batch ticket)", naming what is missing; its status stays, and it goes in the question batch. Under every other outcome, each `Tickets:` issue gets the run issue's comment for that outcome, and its status stays.
+At section 7, step 1, under the outcome Done. Each `Tickets:` issue gets the done status only when all of these hold: `Done means:` is met; every plan task whose heading names its key is committed, none parked, skipped or left `[needs a decision]`; the ledger's `Commits:` line counts at least one commit for it; and none of its own acceptance criteria is open (section 7, step 1's check, on its description; the run issue's open criteria do not hold a ticket). Then "Issue comment: done (batch ticket)" and the tracker's *Set status* to the done status. Otherwise "Issue comment: not done (batch ticket)", naming what is missing; its status stays, and it goes in the question batch. Under every other outcome, each `Tickets:` issue gets the run issue's comment for that outcome, and its status stays.
 
 ## Templates
 
 ### Issue comment: done (batch ticket)
 
-On each issue of the plan's `Tickets:` line that gets the done status with the run issue.
+On each issue of the plan's `Tickets:` line that gets the done status.
 
 ```markdown
-**Done** with <run issue key>, in <PR link> (merge `<sha>`): <n> commit(s) carry this key. <Base-branch CI run [<id>](<url>) is green. | Base branch has no CI.>
+**Done** in the run for <run issue key>, in <PR link> (merge `<sha>`): <n> commit(s) carry this key. <Base-branch CI run [<id>](<url>) is green. | Base branch has no CI.>
 ```
 
 ### Issue comment: not done (batch ticket)
 
-On each issue of the plan's `Tickets:` line that does not get the done status although the run issue does.
+On each issue of the plan's `Tickets:` line that does not get the done status although the outcome is Done.
 
 ```markdown
-**Not done.** <run issue key> merged in <PR link>, but this issue's part is not in it: <tasks parked or skipped, or "no commit carries this key">. It stays in its status.
+**Not done.** <run issue key>'s run merged <PR link>, but this issue is not complete: <tasks parked or skipped, "no commit carries this key", its open acceptance criteria, or "`Done means:` is not met">. It stays in its status.
 ```

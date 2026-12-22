@@ -214,7 +214,9 @@ const PHRASES = {
     // Ship-run usage (#59).
     "scripts/usage.mjs <this run's ledger dir>",
     // Long waits (#63).
-    '[long-waits.md](long-waits.md)'],
+    '[long-waits.md](long-waits.md)',
+    // Acceptance criteria before the done status (#109).
+    'done status withheld'],
   // Long waits (#63).
   'ship-plan/long-waits.md': ['never `AskUserQuestion`', 'Waiting: handoff', '<your answers>', '5 minutes',
     'ship-issue\'s resume with no argument (`/ship-issue`) runs only there'],
@@ -293,7 +295,9 @@ const PHRASES = {
     // Review depth by risk (#62).
     '**has fan-out:**', 'git grep -l -F -w -e <name>', 'built-in risk class', 'does not apply to a risk diff', 'is not a flag', 'A `repro:` that edits the code',
     '**A security Suggestion from the cap round**'],
-  'ship-plan/templates-issue.md': ['Which tracker does this repo use?', 'No tracker (the PR is the record)', '"GitHub Issues"', 'gh issue list -R <Repo> --state all --limit 1', 'prefixed with `<host>/`'],
+  'ship-plan/templates-issue.md': ['Which tracker does this repo use?', 'No tracker (the PR is the record)', '"GitHub Issues"', 'gh issue list -R <Repo> --state all --limit 1', 'prefixed with `<host>/`',
+    // Acceptance criteria before the done status (#109).
+    '- Still open:'],
   'ship-queue/SKILL.md': ['show order', 'not in this queue', 'waits for <KEY>', 'base branch red',
     'Current: <KEY> started', 'Result: <KEY>', '/ship-queue <parent> <KEY>: <answers>',
     'never writes a ship-issue or ship-plan ledger', 'read [../ship-issue/worktree.md](../ship-issue/worktree.md)',
@@ -302,7 +306,9 @@ const PHRASES = {
     // Token wave 1 (2026-11-02): child sessions.
     '## Child sessions', 'SHIP_QUEUE_PARENT', '`cut off`', 'Cost: <KEY> run <n>', 'not started: session limit',
     // Effort profiles (2026-12-05).
-    '--profile <level>'],
+    '--profile <level>',
+    // Acceptance criteria before the done status (#109).
+    'done status withheld'],
   'ship-issue/worktree.md': ['The ship-queue worktree'],
   'ship-plan/notifiers/slack.md': ['Merged reaction:', 'thread_ts', 'Slack: re-review', 'Slack: merged reaction'],
   'ship-plan/hosts/github.md': ['--hostname', 'contains("/issues/<n>)")'],

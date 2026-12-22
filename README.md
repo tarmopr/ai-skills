@@ -103,7 +103,7 @@ Update the plugin first (`claude plugin marketplace update tarmopr`, then `/relo
 `- Tracker: github` under `## Repo` in the repo's `.claude/ship-plan.md`. The next run drafts a
 `## GitHub Issues` section with the defaults (`in-progress` and `in-review` labels) if the config has none.
 Status is shown with labels, progress with issue comments, and the run closes the issue itself once
-`Done means:` is met; it never writes a closing keyword such as `Fixes #<n>`.
+`Done means:` is met and no acceptance criterion is open; it never writes a closing keyword such as `Fixes #<n>`.
 
 ## Repo-specific instructions
 

@@ -4,6 +4,10 @@ Every version of the `ai-skills` plugin that reached `main`, newest first.
 The format, the tags and how to roll a change back are in
 [docs/releases.md](docs/releases.md).
 
+## 0.43.0 - 2026-12-22
+
+- ship-plan checks each acceptance criterion of the issue before the done status; one that another repo or a later part still has to deliver is listed in the Done comment under "Still open" and the issue stays open. Batch tickets are judged one by one, a queue summary names what was left open, and ship-issue parks a criterion a scope answer leaves for later (issue [#109](https://github.com/tarmopr/ai-skills/issues/109))
+
 ## 0.42.0 - 2026-12-21
 
 - ship-plan's implementer dispatch says that an attribution line the implementer's own harness reminder gives does not apply to the run's commits, so an implementer on another model keeps the run's commit trailers ([#117](https://github.com/tarmopr/ai-skills/pull/117), issue [#116](https://github.com/tarmopr/ai-skills/issues/116)).
