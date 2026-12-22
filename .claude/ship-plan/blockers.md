@@ -14,17 +14,22 @@ Entry: `### <the symptom, with the exact error text>`, then at most 3 lines:
 
 ### The permission system refuses a compound Bash command that chains `git push origin <branch>`, a file write and several `gh api graphql` mutations ("Permission to use Bash with command … has been denied")
 - Fix: run each as its own command: `git push origin <branch>` alone, the reply body written with the Write tool, then one `gh api graphql -f query='mutation ReplyToThread…'` and one `resolveReviewThread` call per thread, each its own Bash call. Nothing ran from the refused command; the separate commands all succeeded. A single command that is still refused: put its exact `allowed-tools` line in the batch at once (phase-close.md, section 8), never retry it another way.
-- Seen: 2×, last 2026-12-22
+- Seen: 3×, last 2026-12-22
 
 ## CI
 
 ### `gh pr merge` says "the base branch policy prohibits the merge" with every check green (`mergeStateStatus` BLOCKED)
 - Fix: list the PR's review threads (`gh api graphql`, the host's *Fetch review items*); Copilot's re-review of a push can post new inline threads after the earlier ones were resolved. Run `verify-and-fix --comments --session`, reply, resolve, push, then wait for the `Copilot` workflow run on the new head (`gh run list --workflow Copilot --branch <branch> --limit 1`) and read the threads again before merging.
 - Cause: `main` requires conversation resolution, and the repo's ruleset `copilot_code_review` has `review_on_push: true`.
-- Seen: 4×, last 2026-12-22
+- Seen: 5×, last 2026-12-22
+
+### Copilot's review of a push says "Copilot encountered an error and was unable to review this pull request"
+- Fix: it is no review, though it has the state `COMMENTED` and the pushed commit. Leave out reviews whose body has "unable to review", wait for a real one until 20 minutes after the push, then go on without it, with a `Ruling:`, and say so in the Done comment. Never re-request Copilot.
+- Cause: a wait that only checks for a Copilot review on the head commit takes the error for a review.
+- Seen: 1×, last 2026-12-22
 
 ### `gh run list --commit <short sha>` returns `[]` though the base-branch run for that commit exists
 - Fix: pass the full sha: `gh run list --workflow=ci.yml --branch=main --commit $(git rev-parse <sha>) --json databaseId,status`.
-- Seen: 7×, last 2026-12-22
+- Seen: 8×, last 2026-12-22
 
 ## UI
