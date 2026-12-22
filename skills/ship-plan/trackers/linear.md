@@ -71,7 +71,7 @@ As templates-issue.md's "New issue" says. `save_issue`: `team` and `project` fro
 
 - **Start status:** `save_issue` with `assignee: "me"` and `state: <Start status>`. Applied again after a revert, back to the start status, with the failure in a comment.
 - **Review status:** `save_issue` with `state: <Review status>`, if the config names one. Absent: the issue stays in the start status.
-- **Done status:** `save_issue` with `state: <Done status>`, **only when `Done means:` is met** (with CI None, Done means is "merged").
+- **Done status:** `save_issue` with `state: <Done status>`, **only when `Done means:` is met** (with CI None, Done means is "merged") and section 7, step 1 leaves no acceptance criterion open.
 
 ## Link the PR
 

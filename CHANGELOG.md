@@ -4,13 +4,17 @@ Every version of the `ai-skills` plugin that reached `main`, newest first.
 The format, the tags and how to roll a change back are in
 [docs/releases.md](docs/releases.md).
 
-## 0.43.0 - 2026-12-22
+## 0.44.0 - 2026-12-22
 
 - ship-plan triages a run's follow-ups at close-out instead of filing one issue each: a Suggestion or nit becomes a comment on the open issue on its theme, never an issue; an Important or Critical finding, or any security finding, is added as a line to the open issue on its theme, and only what fits none goes into one new issue (issue [#123](https://github.com/tarmopr/ai-skills/issues/123)).
 - A run closes an open issue its merged change superseded, with a comment that links what replaced it and a quote for every part; an issue someone else is assigned to or has started is only named in the report (issue [#123](https://github.com/tarmopr/ai-skills/issues/123)).
 - New config section `## Follow-ups` (`Triage: ask | auto`, `Auto-run: off | on`, `Max runs:`) and flag `--follow-ups` on ship-issue and ship-plan: the run applies the triage without asking and ships its own follow-up issue after Done. A follow-up run never starts follow-up runs, and a chain has at most 2. The defaults ask and run nothing (issue [#123](https://github.com/tarmopr/ai-skills/issues/123)).
 - The tracker files gain *List open issues*, *Add to an issue* and *Close a superseded issue*; `## Jira` gains `Superseded transition:` and `## Linear` `Superseded status:` (issue [#123](https://github.com/tarmopr/ai-skills/issues/123)).
 - New skill `groom-backlog`: a one-off tidy of the open issues that merges issues on one theme, closes superseded and already-done ones and folds minor ones into comments, after one confirmation (issue [#123](https://github.com/tarmopr/ai-skills/issues/123)).
+
+## 0.43.0 - 2026-12-22
+
+- ship-plan checks acceptance criteria before the done status: each result the user's own issue text asks for, in a list or in prose, the plan's acceptance criteria, and every `## Done when` line in the description, also an earlier run's or one added since. A part in another repo, a part left for later, a parked or skipped task, or `Done means:` not met holds the issue open: the Done comment lists the open items, numbered, under "Still open", and the report's Needs you gives each its answer line, `/ship-plan <KEY>: 1 dropped` or `1 delivered by <PR URL>` (or `1 check again`), which finishes it later, also while other runs are open. Another repo's part counts as delivered on your answer, or on your own account's "Merged" comment that names the PR, unless a later comment of yours says it was reverted or that base branch is still red. Batch tickets are judged one by one, the queue and runner summaries name what was left open, and ship-issue parks a criterion a scope cut leaves for later ([#121](https://github.com/tarmopr/ai-skills/pull/121), issue [#109](https://github.com/tarmopr/ai-skills/issues/109))
 
 ## 0.42.0 - 2026-12-21
 

@@ -391,7 +391,7 @@ flag or its level is never the plan path, the issue key or answers.
 | "No approval yet, keep waiting" | Wait `Review wait:`, then hand off. The run must end. |
 | "One background loop over the review window" | One `sleep 300` at a time, a status line after each poll (section 4R, step 3); in one long loop the user sees nothing and cannot ask. |
 | "Approve it / resolve their thread so it can merge" | Never. Approval and a person's thread belong to the reviewer. |
-| "Run issue done, close its sibling sub-tasks too" | Only `Tickets:` issues, each once its own tasks are committed and a commit carries its key. |
+| "Run issue done, close its sibling sub-tasks too" | Only `Tickets:` issues, each only when tickets.md's *Close-out* allows it. |
 | "The tracker already says done" | Done means the config's `Done means:`. Check the base-branch run first. |
 | "The PR is merged, so I'm done" | Done when the base branch is green, the closing comment written, and lessons recorded. |
 | "Base branch failed, probably flaky, rerun until green" | Only a failure listed as transient gets a rerun, at most 3. With `Merge deploys to:`, none (a rerun redeploys), unless `Rerun a transient deploy failure on:` covers a runner or network failure: one, after a 10-minute wait; a second failure escalates. A billing refusal escalates at once. Anything else gets a root cause. |

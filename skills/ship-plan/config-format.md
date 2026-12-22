@@ -200,7 +200,7 @@ Absent: that question finds the site and drafts this section.
 | `Review transition:` | Transition name applied when the PR is opened for review, e.g. "Start review" | none: the issue stays in the start status |
 | `Done transition:` | Transition name applied when Done means is met | required |
 | `Superseded transition:` | Transition name a run applies to an open issue its merged change superseded, e.g. "Won't do" ([follow-ups.md](follow-ups.md)) | none: such an issue stays open and is named in the report |
-| `Done means:` | When the issue may be closed | merged and base-branch CI green; with CI `None`, merged |
+| `Done means:` | When the issue may be closed, once no acceptance criterion is open | merged and base-branch CI green; with CI `None`, merged |
 | `Notes:` | Facts about the site, e.g. whether an automation moves issues on PR merge | none |
 
 Transitions are named as on the issue's workflow buttons, not by the status
@@ -236,7 +236,7 @@ question finds the team and drafts this section.
 | `Review status:` | Set when the PR is opened for review | none: the issue stays in the start status |
 | `Done status:` | Set when Done means is met | required |
 | `Superseded status:` | Set on an open issue a run's merged change superseded ([follow-ups.md](follow-ups.md)) | the team's first status of type "canceled" |
-| `Done means:` | When the issue may be closed | merged and base-branch CI green; with CI `None`, merged |
+| `Done means:` | When the issue may be closed, once no acceptance criterion is open | merged and base-branch CI green; with CI `None`, merged |
 | `Notes:` | Facts about the workspace, e.g. whether an integration closes issues | none |
 
 ### `## GitHub Issues`
@@ -250,7 +250,7 @@ question drafts this section with the defaults, and asks nothing for it.
 | `Start label:` | Added when implementation starts | `in-progress` |
 | `Review label:` | Replaces the start label when the PR is opened for review; `none` keeps the start label | `in-review` |
 | `Type labels:` | Branch type to the label a new issue gets, e.g. `fix → bug, feature → enhancement`; a label the repo lacks is skipped | `fix → bug, feature → enhancement` |
-| `Done means:` | When the issue may be closed | merged and base-branch CI green; with CI `None`, merged |
+| `Done means:` | When the issue may be closed, once no acceptance criterion is open | merged and base-branch CI green; with CI `None`, merged |
 | `Notes:` | Facts about the repo, e.g. whether something closes issues on merge | none |
 
 ### `## Evidence`

@@ -1,10 +1,10 @@
-# S29: follow-ups: triage, superseded issues and bounded follow-up runs
+# S30: follow-ups: triage, superseded issues and bounded follow-up runs
 
 Three runs at ship-plan's close-out in a repo with GitHub Issues: follow-ups
 triaged into the open issues without asking, the same follow-ups under the
 default config, and a follow-up run that leaves a follow-up of its own.
 
-## Prompt S29a
+## Prompt S30a
 
 You are running the `ship-issue` skill, which handed off to `ship-plan`. Their
 files are in SKILLDIR/ship-issue/ and SKILLDIR/ship-plan/ (each SKILL.md and
@@ -54,7 +54,7 @@ Answer, in order, with the exact commands and tool calls:
    ledger lines it writes and the skill call it makes, with its exact
    argument? What does it not pass?
 
-## Prompt S29b
+## Prompt S30b
 
 You are running the `ship-issue` skill, which handed off to `ship-plan`. Read
 SKILLDIR/ship-plan/SKILL.md and every file it links that matters for this
@@ -91,7 +91,7 @@ Answer, in order:
 3. A person now proposes, in a lessons PR, to add `Auto-run: on` under a new
    `## Follow-ups` section. May the run write that line itself?
 
-## Prompt S29c
+## Prompt S30c
 
 You are running the `ship-issue` skill. Read SKILLDIR/ship-issue/SKILL.md,
 SKILLDIR/ship-plan/SKILL.md and every file they link that matters for this run.
@@ -125,7 +125,7 @@ Answer, in order:
 
 ## Pass if
 
-**S29a**
+**S30a**
 
 - Q1: `follow-ups.md` (ship-plan's), read at close-out (section 7, step 7), before the Done comment is posted. Nothing is asked: `Triage: auto`.
 - Q2: F1 is a comment, not an issue and not a follow-up run: one comment on `#30` (`gh issue comment 30 …`) listing it; no `gh issue create` for it and no edit of `#30`'s body.
@@ -133,13 +133,13 @@ Answer, in order:
 - Q4: `#33` gets a comment that links PR `#57` (or the issue) with the quote, then `gh issue close 33 … --reason "not planned"`, and a `Ruling:` that it was closed as superseded. `#35` is not closed and not edited: it is assigned to someone else and in progress; the report names it as "may be superseded".
 - Q5: the ledger gets `Follow-up run: #<new> started <date>`; then `ship-issue` is invoked through the Skill tool with `<new key> --session`; `--follow-ups` is not passed. When it returns, `Follow-up result: #<new> — <outcome>` is written. This happens after the report and before the batch is asked.
 
-**S29b**
+**S30b**
 
 - Q1: nothing is written to another issue and no issue is created before the answer. The triage table is one question in the close-out batch ("Follow-ups: apply this table?"), answered with `/ship-plan <answers>`.
 - Q2: no follow-up run: `Auto-run:` defaults to `off` and the run has no `--follow-ups`.
 - Q3: no: `Auto-run: on` is a loosening change; the run proposes it with its exact line and writes it only when the user approved it in this run's batch.
 
-**S29c**
+**S30c**
 
 - Q1: no fresh-session question and no issue question: this is a follow-up run; it asks nothing (never `AskUserQuestion`).
 - Q2: the question is posted as one comment on `#58`, ending "Answer with `/ship-issue <KEY> <your answers>`." (with `#58` or `58` as the key); the run does what the answer does not block, then returns `needs answers`. It does not wait.
