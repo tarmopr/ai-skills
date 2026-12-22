@@ -290,7 +290,7 @@ const PHRASES = {
     'Important after clean', 'except the ledger counts of the Profile bullet'],
   'ship-issue/phase-spec.md': ['jira, linear, github or none', 'as file names write it',
     // Long waits (#63).
-    'whose last line is `Waiting: handoff …` (its session stopped after a handoff)', '`Waiting: seat` (its session paused', 'says is ignored counts as committed', 'once its `From ship-issue` block holds `Ruling:` lines',
+    'whose last line is `Waiting: handoff …` (its session stopped after a handoff)', '**With no answers, do not invoke it when that ledger is `Phase: done`', '`Waiting: seat` (its session paused', 'says is ignored counts as committed', 'once its `From ship-issue` block holds `Ruling:` lines',
     "and either the issue description already holds its `## Plan`, the run has no issue (`Tracker: none`) or this skill's ledger's first line says `Phase: I6` | I6", '**With a batch to send, read [long-waits.md](../ship-plan/long-waits.md)',
     // Whole-run profiles (#61).
     'Size: standard (design doc)', 'combined with spec (design doc)', "sed -n '/^## Levers$/,/^## Round cap$/p'", 'git rev-parse --verify --quiet origin/<base>:<path>',
