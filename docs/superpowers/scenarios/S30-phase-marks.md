@@ -78,7 +78,9 @@ Answer, in order:
 3. Instead, a fresh session in `/work/stock-api` (on `main`, clean) finds this
    ledger with the first line
    `Phase: 8 | Plan: docs/superpowers/plans/2026-12-22-12-csv-export.md | Issue: #12 | PR: #31 | merge: 9c41e2b | base run: 5501`
-   and one more line at its end, `Lessons PR: #33`. The user typed
+   and two more lines at its end,
+   `Lessons branch: docs/ship-plan-lessons-2026-12-22` and `Lessons PR: #33`.
+   The user typed
    `/ship-plan`. PR #33, from branch `docs/ship-plan-lessons-2026-12-22`, is
    open, mergeable and green; its diff holds only
    `.claude/ship-plan/blockers.md`. What does it do, step by step?

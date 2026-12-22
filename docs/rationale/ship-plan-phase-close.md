@@ -40,7 +40,7 @@ Why the item says "so far": the reader runs inside the run, so the close-out's o
 
 Why the command is pre-approved in `allowed-tools`: an unattended or runner close-out must not stop on a permission prompt for a read-only report line (issue #59). The user authorized exactly this line on 2026-12-08, an edit that ship-plan's "does not authorize" list otherwise forbids; no other `allowed-tools` line changed. A failed or refused command is one line in the report, because the usage lines are a convenience and never block a close-out.
 
-Why the reader counts a gap over 5 minutes after `done` as idle, whatever ends it (#84): such gaps end with a typed prompt, a message from another session or a task notification. A real step over 5 minutes there is left out of active time only, never of wall time or dollars.
+Why the reader counts a gap over 5 minutes after `done` as idle, whatever ends it (#84): such gaps end with a typed prompt, a message from another session or a task notification. A real step over 5 minutes there is left out of active time only, never of wall time or dollars. The next phase write ends the limit: a second part of the same issue shares the ledgers, and its waits for agents and CI are work.
 
 Why a replaced plan is recognised by a write of this run's own ship-plan ledger line: a start on another plan also looks like another run's start, and the write tells them apart, with no false match in the 73 local ledgers checked. The ship-issue ledger does not count: the parts of one issue share it.
 
@@ -84,4 +84,4 @@ Why a restored entry keeps its old count plus one: it has now recurred, which is
 
 Why the restore search uses a distinctive term, not the run's wording: a miss is a heading that did not match this run's wording, so an exact search for that wording rarely finds the deleted entry; a command, file or team name it shares usually does.
 
-Why section 8 writes `Lessons branch: <name>` in every mode when the batch is not empty: the answers now come in a fresh session, often on another day, and the branch name is date-based, so a resumed session finds the branch only by that line; before #63 only queued mode recorded it.
+Why section 8 writes `Lessons branch: <name>` as soon as the branch is there, in every run: a run cut off at `Phase: 8` resumes on that branch without a second upkeep (#84), and the answers to a batch now come in a fresh session, often on another day, and the branch name is date-based, so a resumed session finds the branch only by that line; before #63 only queued mode recorded it.

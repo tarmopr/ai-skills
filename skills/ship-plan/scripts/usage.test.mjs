@@ -744,6 +744,7 @@ test('a quote of a phase is no mark', () => {
     asst('09:09', 'q9', { tools: [bashTool(`printf 'Ruling: %s\\n' 'Phase: 6' > ${SP}`)] }),
     asst('09:10', 'q10', { tools: [bashTool(`perl -Mstrict -ne 's/^Phase: 4 /Phase: 6 /; print' ${SP}`)] }),
     asst('09:11', 'q11', { tools: [bashTool(`perl -MList::Util=max -ne 's/^Phase: 4 /Phase: 6 /; print' ${SP}`)] }),
+    asst('09:12', 'q12', { tools: [bashTool(`perl -mstrict -Ilib -ne 's/^Phase: 4 /Phase: 6 /; print' ${SP}`)] }),
   ]);
   assert.deepEqual(readRun(fx).sessions[0].marks, []);
 });
