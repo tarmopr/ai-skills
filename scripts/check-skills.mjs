@@ -100,6 +100,8 @@ const FILES = {
   ],
   // Moved verbatim from SKILL.md sections; no headings are pinned.
   'ship-plan/red-base.md': [],
+  // Acceptance criteria before the done status (#109): listed so its phrase pin is checked.
+  'ship-plan/runner-session.md': [],
   // Lean wave 2: the batch-ticket rules, read only with a `Tickets:` line.
   'ship-plan/tickets.md': ['## Pre-flight', '## Start', '## Before the merge', '## Close-out', '### Issue comment: done (batch ticket)', '### Issue comment: not done (batch ticket)'],
   'ship-plan/log-formats.md': ['## interruptions.md seed', '## blockers.md seed'],
@@ -202,7 +204,9 @@ const PHRASES = {
     // Long waits (#63).
     'row "Before the verify loop"',
     // Acceptance criteria before the done status (#109).
-    'whose done status is withheld'],
+    'whose done status is withheld', 'with the key of a withheld line is an answer for that ledger'],
+  // Acceptance criteria before the done status (#109).
+  'ship-plan/runner-session.md': ['Ruling: done status withheld'],
   'ship-plan/phase-verify.md': ['no PR CI for this diff', '--profile <level>',
     // Long waits (#63).
     'Mid-run, read [long-waits.md](long-waits.md)'],
@@ -218,7 +222,9 @@ const PHRASES = {
     // Long waits (#63).
     '[long-waits.md](long-waits.md)',
     // Acceptance criteria before the done status (#109).
-    'done status withheld'],
+    'done status withheld', 'no acceptance criterion is open', 'check its acceptance criteria before the Done comment',
+    'without the sections a run appended', 'a comment your own account wrote', 'with no issue key and no URL in it',
+    'done status set — <KEY-n>'],
   // Long waits (#63).
   'ship-plan/long-waits.md': ['never `AskUserQuestion`', 'Waiting: handoff', '<your answers>', '5 minutes',
     'ship-issue\'s resume with no argument (`/ship-issue`) runs only there'],

@@ -6,7 +6,21 @@ Incidents and reasons moved out of skills/ship-plan/phase-close.md to keep it sh
 
 Why step 1 reads the issue's acceptance criteria before the done status (#109): a two-repo issue scoped to one repo was about to be closed with the other repo's criterion open. `Done means:` is CI and deploy state only, so nothing read the criteria, and a scope answer named no criterion it left out. Why it counts earlier merges, not only this run's: read as "what this run merged", the last PR of a multi-PR issue could never close it. Why a check that only a deploy, a person or later use can make does not hold the issue: `Done means:` already owns deploy state, and a "how we know it worked" line can only be seen later.
 
-Why only the user drops a criterion: closing on the run's own ruling is the incident. Why `Tickets:` issues are judged one by one, without waiting for the run issue: none is closed before all its own parts are done, and another key's open criterion says nothing about that.
+Why only the user drops a criterion, and "a follow-up" does not drop one: the incident was closing on a scope ruling that only postponed a criterion.
+
+Why the sections a run appended are left out of the issue's criteria: they hold only this run's part, so they always look met.
+
+Why for another repo only a user's answer or your own account's comment counts: anyone can comment on a public repo.
+
+Why the next-part line for an open criterion has no issue key or URL: both read as the finished issue.
+
+Why the answer line starts with the key: a withheld status can wait for weeks while other runs are open.
+
+Why ship-queue still runs the dependents of a sub-issue left open: the merged code is on the base branch.
+
+Why a part in another repo gets no handoff: a handoff resumes in this repo.
+
+Why `Tickets:` issues are judged one by one, without waiting for the run issue: none is closed before all its own parts are done, and another key's open criterion says nothing about that.
 
 Why a follow-up issue is checked against the review items first: an approver once filed an issue that covered both follow-ups the I3 batch had approved; creating them as well would have split the work in two.
 

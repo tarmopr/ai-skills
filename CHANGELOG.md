@@ -6,7 +6,7 @@ The format, the tags and how to roll a change back are in
 
 ## 0.43.0 - 2026-12-22
 
-- ship-plan checks each acceptance criterion of the issue before the done status; one that another repo or a later part still has to deliver is listed in the Done comment under "Still open" and the issue stays open. Batch tickets are judged one by one, a queue summary names what was left open, and ship-issue parks a criterion a scope answer leaves for later (issue [#109](https://github.com/tarmopr/ai-skills/issues/109))
+- ship-plan checks acceptance criteria before the done status: each result the user's own issue text asks for, in a list or in prose (not the sections a run appended), and the plan's acceptance criteria. A part in another repo, a part left for later, or a parked or skipped task holds the issue open: the Done comment lists it under "Still open" and the report's Needs you gives the answer line `/ship-plan <KEY>: dropped` or `delivered by <PR URL>`, which finishes it later, also while other runs are open. Another repo's part counts as delivered on your answer, or on your own account's comment that names the merged PR. Batch tickets are judged one by one, the queue and runner summaries name what was left open, and ship-issue parks a criterion a scope cut leaves for later (issue [#109](https://github.com/tarmopr/ai-skills/issues/109))
 
 ## 0.42.0 - 2026-12-21
 

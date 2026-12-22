@@ -180,7 +180,7 @@ For each sub-issue in order:
 | `not started` | queue stopped first: red base, cut-off child, busy checkout, session ended | fix what the summary names, then `/ship-queue <parent>` |
 | `not in this queue` | the argument listed other keys (Q1 step 1) | `/ship-queue <parent> <keys>` |
 
-**Left open:** when a `done` or `done, questions pending` sub-issue's ship-plan ledger has `Ruling: done status withheld` lines and no later `Ruling: done status set` line, its next action also quotes them. Its dependents still run: the merged code is on the base branch.
+**Left open:** when a key's latest `done status` line in a `done` or `done, questions pending` sub-issue's ship-plan ledger is `Ruling: done status withheld`, the summary lists it under **Needs you** (Q4): what is open, and its answer line `/ship-plan <KEY>: <dropped | delivered by <PR URL>>` (plus `--session` under `## Runner` `Mode: runner`). Its dependents still run.
 
 **Base branch red** (ship-plan never merges red): **the queue stops.** Every
 sub-issue not yet run is `not started: base branch red`; write Q4 at once. A
@@ -204,7 +204,7 @@ sweep changes no outcome.** Never sleep between sweeps.
 
 Once the loop and sweep are over, or at once when the queue stops:
 
-1. **Needs you,** first: each sub-issue with a next action, in queue order, one numbered line with the exact command or step. One command can carry several sub-issues' answers: `/ship-queue <parent> PROJ-124: 1A, 2B ; PROJ-127: …`.
+1. **Needs you,** first: each sub-issue with a next action or left open, in queue order, one numbered line with the exact command or step. One command can carry several sub-issues' answers: `/ship-queue <parent> PROJ-124: 1A, 2B ; PROJ-127: …`.
 2. **A table:** key, title, outcome, PR, merge SHA.
 3. **Shipped:** one line per `done` sub-issue, what it changed.
 4. **Decisions made for you:** the queue's `Ruling:` lines (order, tie-breaks, cycles), each with its cost if wrong, and every override line not applied.
@@ -258,7 +258,7 @@ writes a handoff.
     - `awaiting review`: not in the loop; Q3 polls it once, with its answers if any (`ship-issue <KEY> <answers>`).
     - `awaiting merge`, `not merged`, `blocked`, `cut off`: `ship-issue <KEY>` (or `ship-issue <KEY> <answers>`) in a child; it routes to ship-plan, which resumes.
     - `waits for <KEY>`, `not started`: as new.
-  - **Answers for a key with no pending question** (no `Waiting: batch` or `Asked: … — pending` in its ledgers): report as not used in the summary; never pass them to ship-issue.
+  - **Answers for a key with no pending question** (no `Waiting: batch` or `Asked: … — pending` in its ledgers): report as not used in the summary; never pass them to ship-issue. For a key whose done status is withheld, the report gives its **Left open** answer line.
   - Then Q3 and Q4.
 
 ## Runner or session
