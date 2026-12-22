@@ -188,6 +188,8 @@ const PHRASES = {
     'like any other question',
     // A resumed run no longer waits (#86).
     '`Resumed: <date>` right before the run\'s first step that goes on', 'A poll that ends with "still awaiting …" is none of these',
+    // Phase marks the usage report reads (#84).
+    "perl -i -pe 's/^Phase: [^|]*/Phase: <n> / if $. == 1'",
   ],
   'ship-plan/runner-child.md': RUNNER_PHRASES,
   'ship-plan/modes.md': ['Progress: task <n> done', 'Phase: 4R', 'git log <base>..HEAD --oneline',
@@ -213,7 +215,9 @@ const PHRASES = {
   'ship-plan/phase-merge.md': ['read [red-base.md](red-base.md)', '## 6b. Validate the deploy',
     // Long waits (#63).
     'row "After merge"', "For the code PR only, rewrite the ledger's first line with `Phase: 5 awaiting merge`",
-    'First, for a permission refusal, record a `Lesson:` for `blockers.md`'],
+    'First, for a permission refusal, record a `Lesson:` for `blockers.md`',
+    // Phase marks the usage report reads (#84).
+    'first set `Phase: 5`'],
   // ship-plan logs follow-ups (#39).
   'ship-plan/phase-close.md': ['Corrected: <log path> <heading> — <old line> → <new line>',
     "--first-parent --since='<last> 23:59:59'", 'got the same answer', "this run's `Asked:` answer to the same question",
@@ -227,7 +231,9 @@ const PHRASES = {
     'done status set — <KEY-n>', "Any other text, also between or below them, is the user's", 'in its opening `**Merged** in`',
     'nor does one your own comment only quotes', 'ask which, never apply it to all', 'criteria not checked',
     'close their item for good', 'start with `<KEY-n>:` too', 'written `Done means: <the part not met>`', 'each line of every `## Done when` in the description',
-    'a line that only asks that the merge, CI or the scenarios pass', 'the issue was already closed>`'],
+    'a line that only asks that the merge, CI or the scenarios pass', 'the issue was already closed>`',
+    // Phase marks the usage report reads (#84).
+    'First set `Phase: 7`', 'first set `Phase: 8`'],
   // Long waits (#63).
   'ship-plan/long-waits.md': ['never `AskUserQuestion`', 'Waiting: handoff', '<your answers>', '5 minutes',
     'ship-issue\'s resume with no argument (`/ship-issue`) runs only there'],
@@ -283,7 +289,9 @@ const PHRASES = {
     // ship-plan logs follow-ups (#39).
     'the question is ruled or asked like any other',
     // A resumed run no longer waits (#86).
-    "`Resumed: <date>`, right before this skill's first Agent call, commit or push after a resume"],
+    "`Resumed: <date>`, right before this skill's first Agent call, commit or push after a resume",
+    // Phase marks the usage report reads (#84).
+    "perl -i -pe 's/^Phase: [^|]*/Phase: I<n> / if $. == 1'"],
   'ship-plan/config-format.md': [
     'A missing `.github/` folder', 'Tracker:', 'Host:', 'read [config-drafting.md](config-drafting.md)',
     // Repo overrides and `## Allowed`: the override layout, the closed list, the loosening rule, the new fields.

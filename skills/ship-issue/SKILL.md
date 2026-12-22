@@ -150,7 +150,10 @@ titles and commit subjects drop ` (<KEY-n>)`.
 
 First line, rewritten as values become known:
 `Phase: I<n> | Issue: <KEY-n or none> | Branch: <b> | Spec: <path> | Plan: <path> | ship-plan ledger: <path>`.
-Below it, one line per event, in ship-plan's formats (its section 3):
+
+**When the run moves on to a later phase, set the first line's `Phase:` to it:** `perl -i -pe 's/^Phase: [^|]*/Phase: I<n> / if $. == 1' <ledger path>`, with the full path, or an Edit of that line with `old_string` starting `Phase: ` (where the permission mode prompts for the command), never with Python, Node, `awk` or a temp file, which the usage report cannot read. Only forward, never on a resume (I0 routes on this line); a step that names a value, such as a resize back to `Phase: I2`, still writes it.
+
+Below the first line, one line per event, in ship-plan's formats (its section 3):
 
 - `Ruling: <decision> — <evidence quoted> — <cost if wrong>`
 - `Parked: <question> — <options, recommendation> — <what it blocks>`
