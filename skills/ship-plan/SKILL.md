@@ -192,11 +192,13 @@ lines (`Bash(<command>)`) for the user to add, plus the allow line the host's
 *Rerun a base-branch run* gives, if any.
 
 The pre-approval clears when the user sends a message, so every question ends
-with **"Answer with `/ship-plan <your answers>`,"**: it restarts the skill,
-renews the pre-approval, and resumes from the ledger. With `## Runner`
+with **"Answer with `/ship-plan <run>: <your answers>`,"**: it restarts the skill,
+renews the pre-approval, and resumes from the ledger. `<run>` is the run issue's
+key as the tracker writes it, or with no issue the name of the ledger's folder
+(`fix-rounding`): other runs can be open when the answer comes. With `## Runner`
 `Mode: runner` and this run in session mode (`--session` given, or not given
 because the run has no plan file: "Runner or session"), the line is **"Answer
-with `/ship-plan <your answers> --session`,"** so the answers resume this run,
+with `/ship-plan <run>: <your answers> --session`,"** so the answers resume this run,
 not a new runner. A command still refused then goes into the batch (section 5, step 5).
 
 ## The run

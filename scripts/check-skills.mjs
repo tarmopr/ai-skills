@@ -192,6 +192,7 @@ const PHRASES = {
     "perl -i -pe 's/^Phase: [^|\\n]*/Phase: <n> / if $. == 1'",
     // Resume and handoff gaps (#77).
     'an edit of a file in the repo, a gate run',
+    '/ship-plan <run>: <your answers>',
   ],
   'ship-plan/runner-child.md': [...RUNNER_PHRASES, "never a channel's name"],
   'ship-plan/modes.md': ['Progress: task <n> done', 'Phase: 4R', 'git log <base>..HEAD --oneline',
@@ -208,7 +209,9 @@ const PHRASES = {
     // Long waits (#63).
     'row "Before the verify loop"',
     // Acceptance criteria before the done status (#109).
-    'whose done status is withheld', 'is withheld is an answer for that ledger'],
+    'whose done status is withheld',
+    // Resume and handoff gaps (#77).
+    '**An answer names its run.**', '**Answers that name no run**', 'More than one fits: ask which', 'with no open one, say so and stop'],
   // Acceptance criteria before the done status (#109).
   'ship-plan/runner-session.md': ['Ruling: done status withheld', 'An item that starts with `Done means:` or `criteria not checked:` gets only `check again`',
     // Secrets, untrusted text and permissions (#74).
@@ -242,7 +245,9 @@ const PHRASES = {
     'First set `Phase: 7`', 'first set `Phase: 8`', '`Upkeep: started`', '`Upkeep: done`'],
   // Long waits (#63).
   'ship-plan/long-waits.md': ['never `AskUserQuestion`', 'Waiting: handoff', '<your answers>', '5 minutes',
-    'ship-issue\'s resume with no argument (`/ship-issue`) runs only there'],
+    'ship-issue\'s resume with no argument (`/ship-issue`) runs only there',
+    // Resume and handoff gaps (#77).
+    'A `Phase: done` ledger has no next wait'],
   'verify-and-fix/lessons.md': ["this ledger's `Used:` and `Lesson:` lines"],
   'verify-and-fix/SKILL.md': ["or the risk floor's when that is higher", '`jira.md`, `linear.md` or `github.md`', 'closing keyword', 'read [review-comments.md](review-comments.md)', '.claude/ship-plan/verify-and-fix/',
     ...SKILL_RUNNER, 'Done: <HEAD sha>',
