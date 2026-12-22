@@ -342,7 +342,7 @@ function readJsonl(file) {
 function phaseMarks(block, dirs) {
   const input = block.input && typeof block.input === 'object' ? block.input : {};
   if (block.name === 'Write' || block.name === 'Edit' || block.name === 'MultiEdit') {
-    if (!dirs.some((re) => re.test(str(input.file_path)))) return [];
+    if (!dirs.some((re) => new RegExp(`${re.source}/ledger\\.md$`).test(str(input.file_path)))) return [];
     if (block.name === 'Write') return startMark(input.content);
     let edits = [input];
     if (block.name === 'MultiEdit') edits = Array.isArray(input.edits) ? input.edits : [];
@@ -357,7 +357,7 @@ function phaseMarks(block, dirs) {
   const lines = shellLines(expandVars(str(input.command)));
   const find = (build, text) => dirs.map((re) => new RegExp(build(re.source)).exec(text)).find(Boolean);
   const text = lines.map((l) => l.text).join('\n');
-  const found = rewriteMarks(text, (command) => find((dir) => `${IN_PLACE}[^]*?${dir}`, command));
+  const found = rewriteMarks(text, (command) => find((dir) => `${IN_PLACE}[^]*?(?<![<>\\s])\\s+[^\\s<>|;&]*${dir}["']?/ledger\\.md(?![\\w.-])`, command));
   let at = 0;
   for (const l of lines) {
     // The ledger's creation: a truncating write (`>` not `>>`, `2>`, `&>`, `>&`; `tee` without -a), marked by
@@ -376,24 +376,32 @@ function phaseMarks(block, dirs) {
 // `-Ci`, `-e…`) ends the search for the `i` in it.
 const IN_PLACE = '^(?:sed(?:\\s+-\\S+)*?\\s+(?:-[A-Za-z0-9]*i|--in-place)|perl(?:\\s+-\\S+)*?\\s+-(?:(?![CMmIeEFx])[A-Za-z0-9])*i)';
 
-// The phases the in-place rewrites in a text mark, each with its position. A rewrite is read within its own
-// command: neither one quoted in another command's argument nor another command's ledger path counts.
+// What may stand before a command's own word: blanks, a group or subshell, shell keywords and prefix commands,
+// assignments. The two forms of assignment never match the same text, so a long run of them stays cheap.
+const COMMAND_START = /^(?:\s|[({!]|\$\(|(?:if|then|else|elif|do|while|until|time|command|exec|env|sudo)\s|[A-Za-z_]\w*=(?:(?!\$\()\S*\s|(?=\$\()))*(?:[^\s"'()]*\/)?(?=(?:sed|perl)\s)/;
+
+// The phases the in-place rewrites in a text mark, each with its position. A rewrite counts only as a command
+// of its own (not a word or a quoted string in another command's arguments), on the run's own ledger.md.
 function rewriteMarks(text, onLedger) {
   const marks = [];
-  for (const { 0: masked, index } of maskQuotes(text).matchAll(/[^;&|\n]+/g)) {
-    const program = masked.search(/\b(?:sed|perl)\b/);
-    if (program < 0) continue;
-    const at = index + program;
-    const command = text.slice(at, index + masked.length).replaceAll('\\\n', '  ');
+  const code = text.replace(QUOTED, (q) => (q === '\\\n' || q[0] === '#' ? ' '.repeat(q.length) : q));
+  for (const { 0: masked, index } of maskQuotes(code).matchAll(/(?:>&|[^;&|\n])+/g)) {
+    const start = COMMAND_START.exec(masked);
+    if (!start) continue;
+    const at = index + start[0].length;
+    const command = code.slice(at, index + masked.length);
     if (!onLedger(command)) continue;
     for (const m of command.matchAll(SED_SUB)) if (m[1] || m[3].startsWith('^Phase: ')) marks.push({ at, phase: m[4] });
   }
   return marks;
 }
 
+// An escaped character, a quoted string or a comment of a shell text.
+const QUOTED = /\\[^]|\$'(?:\\[^]|[^'\\])*'|'[^']*'|"(?:\\[^]|[^"\\])*"|(?<![^\s;&|(])#[^\n]*/g;
+
 // A shell text of the same length with quoted strings, escaped characters and comments blanked out.
 function maskQuotes(text) {
-  return text.replace(/\\[^]|\$'(?:\\[^]|[^'\\])*'|'[^']*'|"(?:\\[^]|[^"\\])*"|(?<![^\s;&|(])#[^\n]*/g, (q) => (/^['"]/.test(q) ? q[0] + '_'.repeat(q.length - 2) + q[0] : '_'.repeat(q.length)));
+  return text.replace(QUOTED, (q) => (/^['"]/.test(q) ? q[0] + '_'.repeat(q.length - 2) + q[0] : '_'.repeat(q.length)));
 }
 
 // `1s/<anything>/Phase: b…/` marks the first line whatever it matches; an unaddressed `s/^Phase: …/Phase: b…/`

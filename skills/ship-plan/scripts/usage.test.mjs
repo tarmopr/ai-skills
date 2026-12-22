@@ -1085,6 +1085,12 @@ cat ${SP}`,
     `echo "Ruling: the \\"form\\"; ${rewrite(SP)}" >> notes.md`,
     `perl -ne "print if m{sed -i 's/^Phase: 4 /Phase: 6 /'}" ${SP}`,
     `perl -Ci -ne 's/^Phase: 4 /Phase: 6 /; print' ${SP}`,
+    rewrite(SP.replace('ledger.md', 'notes.md')),
+    rewrite(`${SP}.bak`),
+    `${rewrite(other)} > ${SP}`,
+    `${rewrite(other)} # like ${SP}`,
+    `echo ${rewrite(SP)} >> notes.md`,
+    `git commit -m perl -i 's/^Phase: 4 /Phase: 6 /' ${SP}`,
   ];
   const marked = [
     `${rewrite(other)}; ${rewrite(SP, '4', '5')}`,
@@ -1099,6 +1105,10 @@ ${rewrite(SP, '4', '5')}`,
     `perl -p -i -e 's/^Phase: 4 /Phase: 5 /' ${SP}`,
     `cd /r/pr#84 && ${rewrite(SP, '4', '5')}`,
     `printf $'don\\'t\\n'; ${rewrite(SP, '4', '5')}`,
+    `LC_ALL=C N="a b" /usr/bin/${rewrite(SP, '4', '5')}`,
+    `if true; then ${rewrite(SP, '4', '5')}; fi`,
+    `out=$(${rewrite(SP, '4', '5')} 2>&1)`,
+    rewrite(`2>&1 "${SP}"`, '4', '5'),
   ];
   const run = (commands) => {
     const one = fixture();
