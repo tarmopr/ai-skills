@@ -355,14 +355,16 @@ function phaseMarks(block, dirs) {
   // Read outside heredoc bodies (a body is data, never a command): an in-place rewrite within its own shell
   // command, the ledger's creation on its own line.
   const lines = shellLines(expandVars(str(input.command)));
-  const find = (build, text) => dirs.map((re) => new RegExp(build(re.source)).exec(text)).find(Boolean);
   const text = lines.map((l) => l.text).join('\n');
-  const found = rewriteMarks(text, (command) => find((dir) => `${IN_PLACE}[^]*?(?<![<>\\s])\\s+[^\\s<>|;&]*${dir}["']?/ledger\\.md(?![\\w.-])`, command));
+  const masked = maskQuotes(text);
+  // The first match outside quotes and comments, in a piece of `text` that starts at `from`.
+  const find = (build, piece, from) => dirs.flatMap((re) => [...piece.matchAll(new RegExp(build(re.source), 'g'))]).find((m) => masked[from + m.index] !== '_');
+  const found = rewriteMarks(text, (command, from) => find((dir) => `(?<![<>\\s])\\s+[^\\s<>|;&]*${dir}["']?/ledger\\.md(?![\\w.-])`, command, from));
   let at = 0;
   for (const l of lines) {
     // The ledger's creation: a truncating write (`>` not `>>`, `2>`, `&>`, `>&`; `tee` without -a), marked by
     // its own producer: the heredoc it opens (its first payload line), else the command or group it writes.
-    const c = find((dir) => `(?<![>&\\d])>(?!>)\\s*["']?[^\\s"'<>|;&]*${dir}["']?/ledger\\.md|\\btee(?:\\s+-(?!-?a)\\S+)*\\s+["']?[^\\s"'<>|;&]*${dir}["']?/ledger\\.md`, l.text);
+    const c = find((dir) => `(?<![>&\\d])>(?!>)\\s*["']?[^\\s"'<>|;&]*${dir}["']?/ledger\\.md|\\btee(?:\\s+-(?!-?a)\\S+)*\\s+["']?[^\\s"'<>|;&]*${dir}["']?/ledger\\.md`, l.text, at);
     if (c) {
       const marked = l.firstPayload !== null ? startMark(l.firstPayload) : producerMark(text, at + c.index, c[0][0] !== '>');
       found.push(...marked.map((phase) => ({ at: at + c.index, phase })));
@@ -374,11 +376,11 @@ function phaseMarks(block, dirs) {
 
 // `sed` or `perl` with an in-place flag. A Perl switch that takes the rest of its word (`-Mstrict`, `-Ilib`,
 // `-Ci`, `-e…`) ends the search for the `i` in it.
-const IN_PLACE = '^(?:sed(?:\\s+-\\S+)*?\\s+(?:-[A-Za-z0-9]*i|--in-place)|perl(?:\\s+-\\S+)*?\\s+-(?:(?![CMmIeEFx])[A-Za-z0-9])*i)';
+const IN_PLACE = /^(?:sed(?:\s+-\S+)*?\s+(?:-[A-Za-z0-9]*i|--in-place)|perl(?:\s+-\S+)*?\s+-(?:(?![CMmIeEFx])[A-Za-z0-9])*i)/;
 
 // What may stand before a command's own word: blanks, a group or subshell, shell keywords and prefix commands,
 // assignments. The two forms of assignment never match the same text, so a long run of them stays cheap.
-const COMMAND_START = /^(?:\s|[({!]|\$\(|(?:if|then|else|elif|do|while|until|time|command|exec|env|sudo)\s|[A-Za-z_]\w*=(?:(?!\$\()\S*\s|(?=\$\()))*(?:[^\s"'()]*\/)?(?=(?:sed|perl)\s)/;
+const COMMAND_START = /^(?:\s|[({!]|\$\(|(?:if|then|else|elif|do|while|until|time|command|exec|env|sudo)\s|[A-Za-z_]\w*=(?:(?!\$\()\S*\s|(?=\$\()))*(?:(?![!{])[^\s"'()]*\/)?(?=(?:sed|perl)\s)/;
 
 // The phases the in-place rewrites in a text mark, each with its position. A rewrite counts only as a command
 // of its own (not a word or a quoted string in another command's arguments), on the run's own ledger.md.
@@ -390,7 +392,7 @@ function rewriteMarks(text, onLedger) {
     if (!start) continue;
     const at = index + start[0].length;
     const command = code.slice(at, index + masked.length);
-    if (!onLedger(command)) continue;
+    if (!IN_PLACE.test(command) || !onLedger(command, at)) continue;
     for (const m of command.matchAll(SED_SUB)) if (m[1] || m[3].startsWith('^Phase: ')) marks.push({ at, phase: m[4] });
   }
   return marks;

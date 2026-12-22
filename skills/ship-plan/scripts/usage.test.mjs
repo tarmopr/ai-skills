@@ -1118,6 +1118,11 @@ ${rewrite(SP, '4', '5')}`,
   assert.deepEqual(run(none), []);
   assert.deepEqual(run(marked), marked.map(() => '5'));
   assert.deepEqual(run([`echo 'Phase: 5 | x' > ${SP}; ${rewrite(SP, '5', '6')}`]), ['5,6']);
+  assert.deepEqual(run([
+    `echo 'Phase: 6 | write > ${SP}' >> notes.md`,
+    `echo 'Phase: 6 | x' > notes.md # not > ${SP}`,
+    `echo 'see > ${SP}' | cat; echo 'Phase: 5 | x' > ${SP}`,
+  ]), ['5'], 'a redirect in quotes or a comment creates no ledger');
 });
 
 test('a replaced plan: the pass started with the old plan counts too', () => {
