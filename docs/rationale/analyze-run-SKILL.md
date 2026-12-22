@@ -24,7 +24,7 @@ No transcript or meta field names the `## Models` row an agent was dispatched un
 
 ## Why prices are a dated proxy
 
-The plan is billed in usage, not dollars, so dollars are API list prices used as a stand-in for relative size (issue #59). The prices are flat, with no long-context tier, and reproduce the cost-state figure of the earlier run to the cent where the tokens agree. The JSON carries `prices.asOf` and `prices.source`, and the report names them, so a reader sees the dollars are a proxy and how old the table is. Issue #58, "Direction agreed", set this: name the prices and cross-check them, so a drift in the dedup or the table shows.
+The plan is billed in usage, not dollars, so dollars are API list prices used as a stand-in for relative size (issue #59). Each request is priced on its own; only Haiku 5.5 has a second, higher price, for prompts over 100,000 tokens (issue #118). The prices reproduce the cost-state figure of the earlier run to the cent where the tokens agree. The JSON carries `prices.asOf` and `prices.source`, and the report names them, so a reader sees the dollars are a proxy and how old the table is. Issue #58, "Direction agreed", set this: name the prices and cross-check them, so a drift in the dedup or the table shows.
 
 ## Why the targets are copied without the issue number
 
