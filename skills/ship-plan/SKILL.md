@@ -324,8 +324,9 @@ own ledger in `.superpowers/verify-and-fix/<branch>/`; link to it, don't copy fr
 
 **When a resumed run's ledger still has a `Waiting:` line last, append
 `Resumed: <date>` right before the run's first step that goes on:** an Agent call, a
-`verify-and-fix` call, a commit, push or merge, or the start of a wait (the
-PR's checks, a new review window, a base-branch run). A poll that ends with "still awaiting …" is none of these.
+`verify-and-fix` call, an edit of a file in the repo, a gate run, a commit,
+push or merge, or the start of a wait (the PR's checks, a new review window,
+a base-branch run). A poll that ends with "still awaiting …" is none of these.
 Without the line the run reads as paused for the user: the Agent hook does not
 check its seat after a handoff or a batch, and ship-issue's live-run row lets a
 second session start on it.

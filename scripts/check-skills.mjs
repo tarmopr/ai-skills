@@ -190,6 +190,8 @@ const PHRASES = {
     '`Resumed: <date>` right before the run\'s first step that goes on', 'A poll that ends with "still awaiting …" is none of these',
     // Phase marks the usage report reads (#84).
     "perl -i -pe 's/^Phase: [^|\\n]*/Phase: <n> / if $. == 1'",
+    // Resume and handoff gaps (#77).
+    'an edit of a file in the repo, a gate run',
   ],
   'ship-plan/runner-child.md': [...RUNNER_PHRASES, "never a channel's name"],
   'ship-plan/modes.md': ['Progress: task <n> done', 'Phase: 4R', 'git log <base>..HEAD --oneline',
@@ -219,7 +221,9 @@ const PHRASES = {
     'row "After merge"', "For the code PR only, rewrite the ledger's first line with `Phase: 5 awaiting merge`",
     'First, for a permission refusal, record a `Lesson:` for `blockers.md`',
     // Phase marks the usage report reads (#84).
-    'first set `Phase: 5`'],
+    'first set `Phase: 5`',
+    // Resume and handoff gaps (#77).
+    '**Not when the run has gone on since its last handoff:**', 'A queued run or a runner child resumed here always ends with the line'],
   // ship-plan logs follow-ups (#39).
   'ship-plan/phase-close.md': ['Corrected: <log path> <heading> — <old line> → <new line>',
     "--first-parent --since='<last> 23:59:59'", 'got the same answer', "this run's `Asked:` answer to the same question",

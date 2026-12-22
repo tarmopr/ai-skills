@@ -10,7 +10,7 @@ Not in a queued run or a runner child: their modes.md rules apply (they ask noth
 
 The points: ship-issue's I3 batch, and a question found after it that blocks the spec or plan; ship-plan's mid-run batch (section 3, step 5), and its close-out (section 7, step 6) whenever the batch is not empty or the outcome is not Done (Awaiting review, Not merged, Base branch red, with or without a question).
 
-Not a point: a resumed awaiting-review run that ends with "still awaiting review: <what>" (section 4R, step 6, also each `/loop 30m /ship-plan` tick). It ends before section 7, writes no handoff and no `Waiting: handoff` line; the handoff the first close-out wrote still holds.
+Not a point: a resumed run that ends with "still awaiting review: <what>" or "still awaiting merge: <what>" (section 4R, step 6; section 5, step 3; also each `/loop 30m /ship-plan` tick). It ends before section 7, writes no handoff and no `Waiting: handoff` line; the handoff the first close-out wrote still holds, and `continue-handoff`, when it started the run, marks it pending again. A run that has gone on since that handoff does not end so: section 4R, step 6.
 
 In this order. With no question (the run waits only for a reviewer, a merge or a green base branch), skip steps 1–3.
 
