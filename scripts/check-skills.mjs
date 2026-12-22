@@ -206,7 +206,7 @@ const PHRASES = {
     // Acceptance criteria before the done status (#109).
     'whose done status is withheld', 'is withheld is an answer for that ledger'],
   // Acceptance criteria before the done status (#109).
-  'ship-plan/runner-session.md': ['Ruling: done status withheld'],
+  'ship-plan/runner-session.md': ['Ruling: done status withheld', 'a failed read gets only `check again`'],
   'ship-plan/phase-verify.md': ['no PR CI for this diff', '--profile <level>',
     // Long waits (#63).
     'Mid-run, read [long-waits.md](long-waits.md)'],
@@ -322,7 +322,7 @@ const PHRASES = {
     // Effort profiles (2026-12-05).
     '--profile <level>',
     // Acceptance criteria before the done status (#109).
-    'done status withheld'],
+    'done status withheld', 'a failed read gets only `check again`'],
   'ship-issue/worktree.md': ['The ship-queue worktree'],
   'ship-plan/notifiers/slack.md': ['Merged reaction:', 'thread_ts', 'Slack: re-review', 'Slack: merged reaction'],
   'ship-plan/hosts/github.md': ['--hostname', 'contains("/issues/<n>)")'],
