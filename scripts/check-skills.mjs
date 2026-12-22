@@ -192,7 +192,8 @@ const PHRASES = {
     "perl -i -pe 's/^Phase: [^|\\n]*/Phase: <n> / if $. == 1'",
     // Resume and handoff gaps (#77).
     'an edit of a file in the repo, a gate run',
-    '/ship-plan <run>: <your answers>',
+    '/ship-plan <run>: <your answers>', 'no `Resumed:` line below the last one', 'an answer recorded in the ledger',
+    'questions of section 0, answered in the same session',
   ],
   'ship-plan/runner-child.md': [...RUNNER_PHRASES, "never a channel's name"],
   'ship-plan/modes.md': ['Progress: task <n> done', 'Phase: 4R', 'git log <base>..HEAD --oneline',
@@ -226,7 +227,9 @@ const PHRASES = {
     // Phase marks the usage report reads (#84).
     'first set `Phase: 5`',
     // Resume and handoff gaps (#77).
-    '**Not when the run has gone on since its last handoff:**', 'A queued run or a runner child resumed here always ends with the line'],
+    '**Not when the run has gone on since its last handoff:**', 'A queued run or a runner child resumed here always ends with the line',
+    "a `Resumed:` line stands below the ledger's last `Waiting: handoff` line", 'or the ledger has no `Waiting: handoff` line at all',
+    'No other line counts', 'sets the first line back to `Phase: 4R awaiting review`', 'hand off (section 4R, step 5)'],
   // ship-plan logs follow-ups (#39).
   'ship-plan/phase-close.md': ['Corrected: <log path> <heading> — <old line> → <new line>',
     "--first-parent --since='<last> 23:59:59'", 'got the same answer', "this run's `Asked:` answer to the same question",

@@ -191,7 +191,8 @@ permission mode that prompts, list them in the pre-flight batch with exact allow
 lines (`Bash(<command>)`) for the user to add, plus the allow line the host's
 *Rerun a base-branch run* gives, if any.
 
-The pre-approval clears when the user sends a message, so every question ends
+The pre-approval clears when the user sends a message, so every question (not
+the tracker, issue and Slack channel questions of section 0, answered in the same session) ends
 with **"Answer with `/ship-plan <run>: <your answers>`,"**: it restarts the skill,
 renews the pre-approval, and resumes from the ledger. `<run>` is the run issue's
 key as the tracker writes it, or with no issue the name of the ledger's folder
@@ -324,14 +325,14 @@ line once the branch exists (section 1), which a resume switches to.
 memory.** `questions.md` sits next to it (section 3). `verify-and-fix` keeps its
 own ledger in `.superpowers/verify-and-fix/<branch>/`; link to it, don't copy from it.
 
-**When a resumed run's ledger still has a `Waiting:` line last, append
-`Resumed: <date>` right before the run's first step that goes on:** an Agent call, a
-`verify-and-fix` call, an edit of a file in the repo, a gate run, a commit,
+**When a resumed run's ledger has a `Waiting:` line with no `Resumed:` line below the last one, append
+`Resumed: <date>` right before the run's first step that goes on:** an answer recorded in the ledger,
+an Agent call, a `verify-and-fix` call, an edit of a file in the repo, a gate run, a commit,
 push or merge, or the start of a wait (the PR's checks, a new review window,
 a base-branch run). A poll that ends with "still awaiting …" is none of these.
 Without the line the run reads as paused for the user: the Agent hook does not
-check its seat after a handoff or a batch, and ship-issue's live-run row lets a
-second session start on it.
+check its seat after a handoff or a batch, ship-issue's live-run row lets a
+second session start on it, and section 4R, step 6 takes the old handoff for one that still fits.
 
 **When the session ends before the run does** (usage limit, context running
 out): update the ledger, then write a

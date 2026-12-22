@@ -69,11 +69,15 @@ user wants it back later: `mark.mjs <file> pending`.
 - **`resume:`** is a skill's slash command: invoke that skill with the Skill
   tool and its argument. If the skill can only be invoked by the user, give
   them the exact command to type and stop.
-- **The resumed ship run ends still waiting, or stops at once** ("still awaiting
-  review: …", "still awaiting merge: …", or another session or checkout holds
-  the run), and wrote no new handoff: mark this one pending again,
+- **The resumed ship run ends still waiting, or stops before its first step**
+  ("still awaiting review: …", "still awaiting merge: …", another session or
+  checkout holds the run, no ledger of that name, a session seat the hook
+  refused, or any other early stop), and wrote no new handoff: mark this one
+  pending again,
   `node ${CLAUDE_SKILL_DIR}/../handoff/scripts/mark.mjs <file> pending`, so a
-  later session is offered it.
+  later session is offered it. Not when the run is already finished or its
+  answer was applied.
+- **`mark.mjs` fails:** tell the user the handoff's path.
 - Otherwise, do **Next step**.
 
 Open with at most three lines: which handoff, what moved since it was written,
