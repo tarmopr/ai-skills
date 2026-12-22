@@ -284,7 +284,9 @@ const PHRASES = {
     // #109: a scope cut names the criterion.
     'is left for later',
     // Secrets, untrusted text and permissions (#74).
-    '>> <ledger dir>/links.md', '`links.md` holds nothing else but', "never a channel's name.", "by its letter, never a channel's name", 'is asked about once more', "then gets the next letter's line", 'committed on the branch at once, as its own commit', '`git ls-files --error-unmatch <plan path>`', 'exits exactly 1', "<letter>: Don't post to Slack"],
+    '>> <ledger dir>/links.md', '`links.md` holds nothing else but', "never a channel's name.", "by its letter, never a channel's name", 'is asked about once more', "then gets the next letter's line", 'committed on the branch at once, as its own commit', '`git ls-files --error-unmatch <plan path>`', 'exits exactly 1', "<letter>: Don't post to Slack",
+    // Resume and handoff gaps (#77).
+    'field names exists', 'that ship-plan ledger alone decides', 'turns that led here', "or with no argument the current branch's key"],
   // Long waits (#63).
   'ship-issue/phase-plan.md': ['the batch answers (the Slack item as I3 writes it, never a channel\'s name)', 'row "After the Plan stage"',
     // Whole-run profiles (#61).

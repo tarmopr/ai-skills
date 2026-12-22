@@ -262,7 +262,7 @@ A flag or its level is never the issue key, slug, description or answers.
 | Thought | Reality |
 |---|---|
 | "Ask this one now, the rest later" | One batch, at I3; then rule, park, or carry into the plan. |
-| "Ledger changed a minute ago: another session holds it" | Not if it ends `Waiting: batch …` and this run brings the answers, or ends `Waiting: handoff …` or `Waiting: seat`. |
+| "Ledger changed a minute ago: another session holds it" | Not if it ends `Waiting: batch …` and this run brings the answers, or ends `Waiting: handoff …` or `Waiting: seat`, or is at `Phase: I6` with a ship-plan ledger, which then decides. |
 | "Brainstorming wants design approval" | Invoking this skill is that approval: `Ruling:`, continue. |
 | "Should we deploy?" | Never a question: a Done-comment follow-up. |
 | "The issue says X, so X" | Verify; quote the evidence. |
