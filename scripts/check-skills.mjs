@@ -434,6 +434,8 @@ const GH_ISSUES = [
   'Bash(gh issue edit *)', 'Bash(gh issue comment *)', 'Bash(gh issue close *)',
   'Bash(gh issue reopen *)', 'Bash(gh label list *)', 'Bash(gh label create *)',
   'Bash(gh api repos/*/milestones*)',
+  // Follow-up triage (#123): read-only hierarchy reads before an issue is closed.
+  'Bash(gh api repos/*/issues/*/sub_issues*)', 'Bash(gh api repos/*/issues/*/parent*)',
 ];
 
 const SHIP_PLAN_ALLOWED_TOOLS = [
@@ -585,7 +587,7 @@ const ALLOWED_TOOLS = {
   'groom-backlog': [
     'Bash(git remote get-url origin)', 'Bash(git log *)', 'Bash(git grep *)', 'Bash(gh auth status)', 'Bash(gh repo view *)',
     'Bash(gh issue list *)', 'Bash(gh issue view *)', 'Bash(gh issue edit *)', 'Bash(gh issue comment *)', 'Bash(gh issue close *)',
-    'Bash(gh pr list *)', 'Bash(gh api repos/*/issues/*/sub_issues)', 'Bash(gh api repos/*/issues/*/parent)', 'Bash(az repos pr list *)',
+    'Bash(gh pr list *)', 'Bash(gh api repos/*/issues/*/sub_issues*)', 'Bash(gh api repos/*/issues/*/parent*)', 'Bash(az repos pr list *)',
     ...['getAccessibleAtlassianResources', 'atlassianUserInfo', 'getJiraIssue', 'searchJiraIssuesUsingJql', 'executeRead', 'executeWrite',
       'editJiraIssue', 'transitionJiraIssue', 'addOrEditJiraIssueComment'].map((o) => `mcp__plugin_atlassian_atlassian__${o}`),
     ...linear('get_issue', 'list_issues', 'list_comments', 'list_issue_statuses', 'save_issue', 'save_comment'),

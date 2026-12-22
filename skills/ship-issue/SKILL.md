@@ -62,6 +62,8 @@ allowed-tools:
   - Bash(gh label list *)
   - Bash(gh label create *)
   - Bash(gh api repos/*/milestones*)
+  - Bash(gh api repos/*/issues/*/sub_issues*)
+  - Bash(gh api repos/*/issues/*/parent*)
 ---
 
 # Ship an issue

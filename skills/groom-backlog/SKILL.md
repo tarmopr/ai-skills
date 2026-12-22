@@ -14,8 +14,8 @@ allowed-tools:
   - Bash(gh issue comment *)
   - Bash(gh issue close *)
   - Bash(gh pr list *)
-  - Bash(gh api repos/*/issues/*/sub_issues)
-  - Bash(gh api repos/*/issues/*/parent)
+  - Bash(gh api repos/*/issues/*/sub_issues*)
+  - Bash(gh api repos/*/issues/*/parent*)
   - Bash(az repos pr list *)
   - mcp__plugin_atlassian_atlassian__getAccessibleAtlassianResources
   - mcp__plugin_atlassian_atlassian__atlassianUserInfo
