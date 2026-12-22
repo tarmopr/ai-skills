@@ -352,7 +352,8 @@ function phaseMarks(block, dirs) {
     });
   }
   if (block.name !== 'Bash') return [];
-  // Each write is read on its own line, outside heredoc bodies: a body is data, never a command.
+  // Read outside heredoc bodies (a body is data, never a command): an in-place rewrite within its own shell
+  // command, the ledger's creation on its own line.
   const lines = shellLines(expandVars(str(input.command)));
   const find = (build, text) => dirs.map((re) => new RegExp(build(re.source)).exec(text)).find(Boolean);
   const text = lines.map((l) => l.text).join('\n');
@@ -372,8 +373,8 @@ function phaseMarks(block, dirs) {
 }
 
 // `sed` or `perl` with an in-place flag. A Perl switch that takes the rest of its word (`-Mstrict`, `-Ilib`,
-// `-e…`) ends the search for the `i` in it.
-const IN_PLACE = '^(?:sed(?:\\s+-\\S+)*?\\s+(?:-[A-Za-z0-9]*i|--in-place)|perl(?:\\s+-\\S+)*?\\s+-(?:(?![MmIeEFx])[A-Za-z0-9])*i)';
+// `-Ci`, `-e…`) ends the search for the `i` in it.
+const IN_PLACE = '^(?:sed(?:\\s+-\\S+)*?\\s+(?:-[A-Za-z0-9]*i|--in-place)|perl(?:\\s+-\\S+)*?\\s+-(?:(?![CMmIeEFx])[A-Za-z0-9])*i)';
 
 // The phases the in-place rewrites in a text mark, each with its position. A rewrite is read within its own
 // command: neither one quoted in another command's argument nor another command's ledger path counts.
@@ -392,7 +393,7 @@ function rewriteMarks(text, onLedger) {
 
 // A shell text of the same length with quoted strings, escaped characters and comments blanked out.
 function maskQuotes(text) {
-  return text.replace(/\\[^]|'[^']*'|"(?:\\[^]|[^"\\])*"|(?<![^\s;&|(])#[^\n]*/g, (q) => (/^['"]/.test(q) ? q[0] + '_'.repeat(q.length - 2) + q[0] : '_'.repeat(q.length)));
+  return text.replace(/\\[^]|\$'(?:\\[^]|[^'\\])*'|'[^']*'|"(?:\\[^]|[^"\\])*"|(?<![^\s;&|(])#[^\n]*/g, (q) => (/^['"]/.test(q) ? q[0] + '_'.repeat(q.length - 2) + q[0] : '_'.repeat(q.length)));
 }
 
 // `1s/<anything>/Phase: b…/` marks the first line whatever it matches; an unaddressed `s/^Phase: …/Phase: b…/`

@@ -1079,6 +1079,12 @@ ${rewrite(SP)}" >> notes.md`,
     `${rewrite(other)}; cat ${SP}`,
     `${rewrite(other)} && head -1 ${SP}`,
     `sed -i '' 's/^Phase: 4 /Phase: 6 /' ${other}; cat ${SP}`,
+    `${rewrite(other)}
+cat ${SP}`,
+    `${rewrite(other)} || cat ${SP}`,
+    `echo "Ruling: the \\"form\\"; ${rewrite(SP)}" >> notes.md`,
+    `perl -ne "print if m{sed -i 's/^Phase: 4 /Phase: 6 /'}" ${SP}`,
+    `perl -Ci -ne 's/^Phase: 4 /Phase: 6 /; print' ${SP}`,
   ];
   const marked = [
     `${rewrite(other)}; ${rewrite(SP, '4', '5')}`,
@@ -1087,6 +1093,12 @@ ${rewrite(SP, '4', '5')}`,
     `perl -i -pe 's/^Phase: [^|\\n]*/Phase: 5 / if $. == 1' \\
   '${SP}'`,
     `cd /r && { ${rewrite(SP, '4', '5')}; } && echo ok 2>&1`,
+    `sed -E -i '' 's/^Phase: 4 /Phase: 5 /' ${SP}`,
+    `sed -Ei 's/^Phase: 4 /Phase: 5 /' ${SP}`,
+    `sed --in-place 's/^Phase: 4 /Phase: 5 /' ${SP}`,
+    `perl -p -i -e 's/^Phase: 4 /Phase: 5 /' ${SP}`,
+    `cd /r/pr#84 && ${rewrite(SP, '4', '5')}`,
+    `printf $'don\\'t\\n'; ${rewrite(SP, '4', '5')}`,
   ];
   const run = (commands) => {
     const one = fixture();
@@ -1095,6 +1107,7 @@ ${rewrite(SP, '4', '5')}`,
   };
   assert.deepEqual(run(none), []);
   assert.deepEqual(run(marked), marked.map(() => '5'));
+  assert.deepEqual(run([`echo 'Phase: 5 | x' > ${SP}; ${rewrite(SP, '5', '6')}`]), ['5,6']);
 });
 
 test('a replaced plan: the pass started with the old plan counts too', () => {
