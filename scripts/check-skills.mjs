@@ -229,7 +229,7 @@ const PHRASES = {
     // Resume and handoff gaps (#77).
     '**Not when the run has gone on since its last handoff:**', 'A queued run or a runner child resumed here always ends with the line',
     "a `Resumed:` line stands below the ledger's last `Waiting: handoff` line", 'or the ledger has no `Waiting: handoff` line at all',
-    'No other line counts', 'sets the first line back to `Phase: 4R awaiting review`', '**A lessons PR is never handed off.**',
+    'No other line counts', 'sets the first line back to `Phase: 4R awaiting review`', '**A lessons PR is never handed off.**', 'or where section 4R would hand off',
     '"lessons PR, left open: <what blocks it>"', 'closes out again instead (section 7, "Not merged")',
     'a queued run or a runner child always ends with that line', 'hand off (section 4R, step 5)'],
   // ship-plan logs follow-ups (#39).
