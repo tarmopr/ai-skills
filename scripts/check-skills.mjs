@@ -391,11 +391,11 @@ const PHRASES = {
     '+pull/<n>/head:refs/remotes/origin/pr/<n>', 'head not verified',
     // Resume and handoff gaps (#77).
     'only the cut URL is matched', 'any URL that does not match, unless it is another host\'s PR',
-    '/[A-Za-z0-9_-]+/', 'no match: no command', 'up to the last `@` before the first `/`',
+    '/[A-Za-z0-9_-]+/', 'the number is its whole path segment', 'no match: no command', 'up to the last `@` before the first `/`',
     'must be `github.com` or the `<host>` of *Repo identity*, compared whole, case ignored'],
   'ship-plan/hosts/azure-devops.md': ['git merge-base --is-ancestor', 'Full description in the first comment',
     // Resume and handoff gaps (#77).
-    'only the cut URL is matched', 'percent-decoded, case ignored', 'project:repository.project.name', 'any URL that does not match, unless it is another host\'s PR',
+    'only the cut URL is matched', 'percent-decoded, case ignored', 'the number is its whole path segment', 'project:repository.project.name', 'any URL that does not match, unless it is another host\'s PR',
     'no match: no command', 'up to the last `@` before the first `/`', 'dev\\.azure\\.com/[A-Za-z0-9-]+/([A-Za-z0-9._%-]+/)?_git/',
     '\\.visualstudio\\.com/(DefaultCollection/)?([A-Za-z0-9._%-]+/)?_git/'],
   'ship-plan/trackers/jira.md': ['createJiraIssueLink', '32,767', 'parent = <key>', 'is blocked by'],
