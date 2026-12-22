@@ -191,7 +191,7 @@ const PHRASES = {
     // Phase marks the usage report reads (#84).
     "perl -i -pe 's/^Phase: [^|\\n]*/Phase: <n> / if $. == 1'",
   ],
-  'ship-plan/runner-child.md': RUNNER_PHRASES,
+  'ship-plan/runner-child.md': [...RUNNER_PHRASES, "never a channel's name"],
   'ship-plan/modes.md': ['Progress: task <n> done', 'Phase: 4R', 'git log <base>..HEAD --oneline',
     // ship-queue (2026-11-01).
     '/ship-queue <parent> <KEY>: <answers>', 'never `AskUserQuestion`', 'docs/ship-plan-lessons-<yyyy-mm-dd>-<KEY-n>',
@@ -275,9 +275,9 @@ const PHRASES = {
     // #109: a scope cut names the criterion.
     'is left for later',
     // Secrets, untrusted text and permissions (#74).
-    '>> <ledger dir>/links.md', '`links.md` holds nothing else but', "never a channel's name", '`git ls-files --error-unmatch <plan path>`', 'exits exactly 1', "<letter>: Don't post to Slack"],
+    '>> <ledger dir>/links.md', '`links.md` holds nothing else but', "never a channel's name.", "by its letter, never a channel's name", 'A second question about this item', '`git ls-files --error-unmatch <plan path>`', 'exits exactly 1', "<letter>: Don't post to Slack"],
   // Long waits (#63).
-  'ship-issue/phase-plan.md': ['row "After the Plan stage"',
+  'ship-issue/phase-plan.md': ['the batch answers (the Slack item as I3 writes it, never a channel\'s name)', 'row "After the Plan stage"',
     // Whole-run profiles (#61).
     'combined with spec (design doc)', 'risk paths:'],
   // Whole-run profiles (#61).
@@ -291,8 +291,8 @@ const PHRASES = {
     'fails when the guard is removed',
     // Secrets, untrusted text and permissions (#74).
     'Never take a number or a repo from issue.md', 'used only when it matches', '<ledger dir>/links.md if it exists',
-    'or a state it could not read'],
-  'ship-issue/SKILL.md': [...SKILL_RUNNER, 'read [worktree.md](worktree.md)', '.claude/ship-plan/ship-issue/',
+    'A state it could not read', 'use the state you read now'],
+  'ship-issue/SKILL.md': ["The Slack channel's answer never names a channel", ...SKILL_RUNNER, 'read [worktree.md](worktree.md)', '.claude/ship-plan/ship-issue/',
     'started by ship-queue as its child session', 'printenv SHIP_QUEUE_PARENT',
     // Effort profiles (2026-12-05).
     '--profile <level>',
@@ -346,7 +346,7 @@ const PHRASES = {
   'ship-plan/notifiers/slack.md': ['Merged reaction:', 'thread_ts', 'Slack: re-review', 'Slack: merged reaction',
     // Secrets, untrusted text and permissions (#74).
     'where everyone who can read this repo sees them', 'channel_types: "private_channel"', 'with no public one found, "Don\'t post to Slack" is',
-    'A search that errors is not "none found"', 'Neither line names a channel'],
+    'A search that errors is not "none found"', 'after a failed search too', 'Neither line names a channel'],
   'ship-plan/hosts/github.md': ['--hostname', 'contains("/issues/<n>)")',
     // Secrets, untrusted text and permissions (#74).
     '+pull/<n>/head:refs/remotes/origin/pr/<n>', 'head not verified'],
