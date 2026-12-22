@@ -34,7 +34,7 @@ Sections 7 and 8 of [ship-plan](SKILL.md). Everything in SKILL.md applies here.
 
 ## 8. Lessons
 
-With the outcome Done, first set `Phase: 8`. **Resumed at `Phase: 8`:** with a `Lessons PR: #<n>` line in the ledger, go on with that PR's checks and merge; with only a `Lessons branch:` line, switch to that branch and go on from what it holds, with no second upkeep; with neither, do this section from its start.
+With the outcome Done, first set `Phase: 8`. **Resumed at `Phase: 8`:** with a `Lessons PR: #<n>` line in the ledger, go on with that PR's checks and merge; with only a `Lessons branch:` line, switch to that branch and go on from what it holds, with no second upkeep; with neither, do this section from its start, but when the lessons branch already exists, switch to it and go on from what it holds instead, with no second upkeep.
 
 Last, after everything else: the merge, base-branch CI, validation (section
 6b) and the closing comment; then the report. On a branch from

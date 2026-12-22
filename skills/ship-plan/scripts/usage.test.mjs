@@ -754,7 +754,7 @@ test('first-line writes in the forms real runs use', () => {
     asst('09:04', 'f4', { tools: [bashTool(`sed -i '' "1s#^Phase: I5\\(.*\\)| x#Phase: I6\\1| x#" ${SI}`)] }),
     asst('09:05', 'f5', { tools: [bashTool(`cat > ${SI} <<EOF\nPhase: I2 | Issue: #42\nEOF`)] }),
     asst('09:06', 'f6', { tools: [edit(fx, SP, 'Phase: 3 |', 'Phase: 4 |')] }),
-    asst('09:07', 'f7', { tools: [bashTool(`perl -i -pe 's/^Phase: [^|]*/Phase: 5 / if $. == 1' ${SP}`)] }),
+    asst('09:07', 'f7', { tools: [bashTool(`perl -i -pe 's/^Phase: [^|\\n]*/Phase: 5 / if $. == 1' ${SP}`)] }),
     asst('09:08', 'f8', { tools: [bashTool(`L=${SP}; perl -pi -e 's/^Phase: 6 \\|/Phase: done |/ if $.==1' $L`)] }),
     asst('09:09', 'f9', { tools: [bashTool(`printf '%s\\n' "Phase: 2 | Plan: p" 'Branch: b' > ${SP}`)] }),
     asst('09:10', 'f10', { tools: [bashTool(`{ printf '%s\\n' "Phase: 2 | Plan: p" 'Branch: b'; } > ${SP}`)] }),
