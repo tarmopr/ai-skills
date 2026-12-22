@@ -302,9 +302,8 @@ const PHRASES = {
   'ship-plan/templates-issue.md': ['Which tracker does this repo use?', 'No tracker (the PR is the record)', '"GitHub Issues"', 'gh issue list -R <Repo> --state all --limit 1', 'prefixed with `<host>/`',
     // Acceptance criteria before the done status (#109).
     '- Still open:'],
-  'ship-plan/tickets.md': [
-    // Acceptance criteria before the done status (#109).
-    'none of its own acceptance criteria is open'],
+  // Acceptance criteria before the done status (#109).
+  'ship-plan/tickets.md': ['none of its own acceptance criteria is open'],
   'ship-queue/SKILL.md': ['show order', 'not in this queue', 'waits for <KEY>', 'base branch red',
     'Current: <KEY> started', 'Result: <KEY>', '/ship-queue <parent> <KEY>: <answers>',
     'never writes a ship-issue or ship-plan ledger', 'read [../ship-issue/worktree.md](../ship-issue/worktree.md)',
