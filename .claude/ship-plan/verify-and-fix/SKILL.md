@@ -12,8 +12,9 @@ When the diff touches how `skills/ship-plan/scripts/usage-claude.mjs` reads a ph
   distinct `Bash`, `Write`, `Edit` and `MultiEdit` call in `~/.claude/projects/**/*.jsonl` that names a
   ledger folder and `Phase`. Every mark lost, changed or gained is a finding until it is shown right: a
   lost one wrote no first line of a ledger, a gained one did.
-- **Print counts only.** The calls hold other repos' names and maybe secrets. To look at one, print its
-  shape with paths and quoted text masked. Raw calls go in no output, committed file or PR.
+- **Print counts only.** The calls hold other repos' names and maybe secrets. To look at one, print only
+  its command words, flags and `Phase: X` values, everything else masked. Raw calls go in no output, committed
+  file or PR.
 - **Ask `code-reviewer` to break the reader both ways,** with commands it runs in its own scratch copy:
   realistic ones that leave this run's `ledger.md` unchanged and still mark (quoted text, another file
   or ledger, a word that is only an argument, a path inside a program), and real writes that no longer
