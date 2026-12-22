@@ -84,4 +84,8 @@ Why a restored entry keeps its old count plus one: it has now recurred, which is
 
 Why the restore search uses a distinctive term, not the run's wording: a miss is a heading that did not match this run's wording, so an exact search for that wording rarely finds the deleted entry; a command, file or team name it shares usually does.
 
-Why section 8 writes `Lessons branch: <name>` as soon as the branch is there, in every run: a run cut off at `Phase: 8` resumes on that branch without a second upkeep (#84), and the answers to a batch now come in a fresh session, often on another day, and the branch name is date-based, so a resumed session finds the branch only by that line; before #63 only queued mode recorded it.
+Why section 8 writes `Lessons branch: <name>` as soon as the branch is there, in every run: a run cut off at `Phase: 8` resumes on that branch (#84), and the answers to a batch now come in a fresh session, often on another day, and the branch name is date-based, so a resumed session finds the branch only by that line; before #63 only queued mode recorded it.
+
+Why a resume at `Phase: 8` reads the lessons PR's state first: a run cut off between the merge and `Phase: done` would otherwise merge a merged PR again, or open a second one (#84).
+
+Why upkeep is dispatched at most once per run, and a cut-off one is neither rerun nor undone (`Upkeep: started`, `Upkeep: done`, #84): a rerun bumps `Seen` twice, and deletes an entry the first pass had just corrected, because it now carries `failed <date>`; under `Location: local` that loss is permanent. Undoing the half-done edits first (`git restore`) would discard edits a person made in the same checkout, and leaves a procedure already moved to an override file there twice. What a cut-off upkeep left undone costs little: a missed `Seen` bump or a log over budget for one more run.

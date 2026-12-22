@@ -233,7 +233,7 @@ const PHRASES = {
     'close their item for good', 'start with `<KEY-n>:` too', 'written `Done means: <the part not met>`', 'each line of every `## Done when` in the description',
     'a line that only asks that the merge, CI or the scenarios pass', 'the issue was already closed>`',
     // Phase marks the usage report reads (#84).
-    'First set `Phase: 7`', 'first set `Phase: 8`'],
+    'First set `Phase: 7`', 'first set `Phase: 8`', '`Upkeep: started`', '`Upkeep: done`'],
   // Long waits (#63).
   'ship-plan/long-waits.md': ['never `AskUserQuestion`', 'Waiting: handoff', '<your answers>', '5 minutes',
     'ship-issue\'s resume with no argument (`/ship-issue`) runs only there'],
