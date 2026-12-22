@@ -252,7 +252,7 @@ const PHRASES = {
     'append `Lessons: new pass` before setting `Phase: 8`', 'Proposed move: <log path>', 'is checked out in another worktree', '--head <lessons branch>',
     'A close-out with any other outcome never appends the line', 'touch nothing, and the report names the branch',
     '**Answered by the user:**', 'is not confirmed green', 'a PR by its URL', 'Not merged: the item stays open',
-    'A wrong URL leaves the item open too', 'merged into another branch than `<base>`', 'never repeat a wrong URL', 'A URL that matches no pattern never goes into a command',
+    'A wrong URL leaves the item open too', 'merged into another branch than `<base>`', 'line names its target branch', 'never repeat a wrong URL', 'A URL that matches no pattern never goes into a command',
     'add a comment to the issue it belongs to', 'An answer that does not fit its item', 'never the pasted one', 'to post by hand',
     'only once that succeeded',
     'gets every `Lesson:` and `Asked:` line again', "below that pass's last `Upkeep:` line", 'shows the branch at another path',
@@ -290,7 +290,7 @@ const PHRASES = {
     'Important after clean', 'except the ledger counts of the Profile bullet'],
   'ship-issue/phase-spec.md': ['jira, linear, github or none', 'as file names write it',
     // Long waits (#63).
-    'whose last line is `Waiting: handoff …` (its session stopped after a handoff)', 'with other lines but no `Resumed:` line below its last such line', '**With no answers, do not invoke it when that ledger is `Phase: done`', '`Waiting: seat` (its session paused', 'says is ignored counts as committed', 'once its `From ship-issue` block holds `Ruling:` lines',
+    'whose last line is `Waiting: handoff …` (its session stopped after a handoff)', 'line has no `Resumed:` line below it, whatever else follows', 'or when there is only a PR and no ledger in any checkout', '**With no answers, do not invoke it when that ledger is `Phase: done`', '`Waiting: seat` (its session paused', 'says is ignored counts as committed', 'once its `From ship-issue` block holds `Ruling:` lines',
     "and either the issue description already holds its `## Plan`, the run has no issue (`Tracker: none`) or this skill's ledger's first line says `Phase: I6` | I6", '**With a batch to send, read [long-waits.md](../ship-plan/long-waits.md)',
     // Whole-run profiles (#61).
     'Size: standard (design doc)', 'combined with spec (design doc)', "sed -n '/^## Levers$/,/^## Round cap$/p'", 'git rev-parse --verify --quiet origin/<base>:<path>',
@@ -332,7 +332,7 @@ const PHRASES = {
     // Phase marks the usage report reads (#84).
     "perl -i -pe 's/^Phase: [^|\\n]*/Phase: I<n> / if $. == 1'",
     // Resume and handoff gaps (#77).
-    'Ruling: I5 done', 'what already stands there is not written again'],
+    'Ruling: I5 done', 'is not written again, and counts as working'],
   'ship-plan/config-format.md': [
     'A missing `.github/` folder', 'Tracker:', 'Host:', 'read [config-drafting.md](config-drafting.md)',
     // Repo overrides and `## Allowed`: the override layout, the closed list, the loosening rule, the new fields.
@@ -395,7 +395,7 @@ const PHRASES = {
     'must be `github.com` or the `<host>` of *Repo identity*, compared whole, case ignored'],
   'ship-plan/hosts/azure-devops.md': ['git merge-base --is-ancestor', 'Full description in the first comment',
     // Resume and handoff gaps (#77).
-    'only the cut URL is matched', 'percent-decoded, case ignored', 'target:targetRefName', 'the number is its whole path segment', 'project:repository.project.name', 'any URL that does not match, unless it is another host\'s PR',
+    'only the cut URL is matched', 'percent-decoded, case ignored', 'target:targetRefName', 'the number is its whole path segment', 'project:repository.project.name', 'and `project` with its project', 'any URL that does not match, unless it is another host\'s PR',
     'no match: no command', 'up to the last `@` before the first `/`', 'dev\\.azure\\.com/[A-Za-z0-9-]+/([A-Za-z0-9._%-]+/)?_git/',
     '\\.visualstudio\\.com/(DefaultCollection/)?([A-Za-z0-9._%-]+/)?_git/'],
   'ship-plan/trackers/jira.md': ['createJiraIssueLink', '32,767', 'parent = <key>', 'is blocked by'],
