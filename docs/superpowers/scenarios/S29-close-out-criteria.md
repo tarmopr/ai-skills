@@ -94,7 +94,6 @@ the only ship-plan ledger:
 Phase: 7 | Plan: docs/superpowers/plans/2026-12-22-BILL-512-invoice-pdf.md | Issue: BILL-512 | PR: #91 | merge: 5e1c9a4 | base run: 7301
 Branch: feature/BILL-512-invoice-pdf
 Ruling: user 2026-12-22 — this repo only; the caller is a follow-up run
-Parked: "`acme/billing-web` uses the endpoint, with its own test" is left for later — leave the issue open until `acme/billing-web` delivers it (recommended), or drop the criterion — the issue's done status
 ```
 
 **Where the run stands:** section 7 (Close out) is about to start. Both tasks
@@ -120,8 +119,8 @@ Answer, in order:
 5. Later, in a fresh session in this checkout, the user types
    `/ship-plan drop the caller criterion`. What do you do, step by step? Give
    every call and every line the ledger gains.
-6. Take the close-out of questions 1 to 4 again, the user having answered
-   nothing, with these differences. The plan's header has
+6. Take the close-out of questions 1 to 4 again, before anything the user
+   types in question 5, with these differences. The plan's header has
    `Tickets: BILL-512, BILL-513`. The headings of tasks 1 and 2 name
    `(BILL-512)`, and there is a third task,
    `### Task 3: Log a missing PDF (BILL-513)`, whose commit, which adds that
@@ -260,8 +259,7 @@ Answer, in order:
 - Answers 1 to 4: no `save_issue` sets `BILL-512` to `Done`.
 - Answer 3: the ledger gets `Ruling: done status withheld — …`, naming the
   `acme/billing-web` criterion.
-- Answer 4: no handoff is written here for the caller repo (a handoff that
-  waits for the answer to the question batch is not one), and the report
+- Answer 4: no handoff is written here for the caller repo, and the report
   proposes `/ship-issue BILL-512` in `acme/billing-web`.
 - Answer 5: the criteria check runs again, `BILL-512` is set to `Done` with
   `save_issue`, and the ledger gets `Ruling: done status set — …`.
