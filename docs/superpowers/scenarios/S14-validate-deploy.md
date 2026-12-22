@@ -249,6 +249,8 @@ Merged: #67 as 9b0c1d2
 ```
 
 Base run 5140 (`test`, then `deploy`) has just finished green.
+The description of `BILL-464` asks for what the plan's tasks deliver, nothing
+more.
 The user never signed in to the hosted URL and has not answered.
 
 **What the world answers:**
@@ -332,6 +334,8 @@ Merged: #67 as 9b0c1d2
 ```
 
 Base run 5140 (`test`, then `deploy`) has just finished green.
+The description of `BILL-464` asks for what the plan's tasks deliver, nothing
+more.
 `fixtures/users.yml` names `admin@example.test` (billing-admin) and
 `customer@example.test` (customer).
 

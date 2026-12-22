@@ -100,6 +100,8 @@ const FILES = {
   ],
   // Moved verbatim from SKILL.md sections; no headings are pinned.
   'ship-plan/red-base.md': [],
+  // Acceptance criteria before the done status (#109): listed so its phrase pin is checked.
+  'ship-plan/runner-session.md': [],
   // Lean wave 2: the batch-ticket rules, read only with a `Tickets:` line.
   'ship-plan/tickets.md': ['## Pre-flight', '## Start', '## Before the merge', '## Close-out', '### Issue comment: done (batch ticket)', '### Issue comment: not done (batch ticket)'],
   'ship-plan/log-formats.md': ['## interruptions.md seed', '## blockers.md seed'],
@@ -200,7 +202,11 @@ const PHRASES = {
     // Effort profiles (2026-12-05): resolved once at pre-flight, levers per task and for the simplify pass.
     '[profiles.md](profiles.md)', '**Task review**', '**Simplify pass**', 'git diff <BASE>..HEAD',
     // Long waits (#63).
-    'row "Before the verify loop"'],
+    'row "Before the verify loop"',
+    // Acceptance criteria before the done status (#109).
+    'whose done status is withheld', 'is withheld is an answer for that ledger'],
+  // Acceptance criteria before the done status (#109).
+  'ship-plan/runner-session.md': ['Ruling: done status withheld', 'An item that starts with `Done means:` or `criteria not checked:` gets only `check again`'],
   'ship-plan/phase-verify.md': ['no PR CI for this diff', '--profile <level>',
     // Long waits (#63).
     'Mid-run, read [long-waits.md](long-waits.md)'],
@@ -214,7 +220,14 @@ const PHRASES = {
     // Ship-run usage (#59).
     "scripts/usage.mjs <this run's ledger dir>",
     // Long waits (#63).
-    '[long-waits.md](long-waits.md)'],
+    '[long-waits.md](long-waits.md)',
+    // Acceptance criteria before the done status (#109).
+    'done status withheld', 'no acceptance criterion is open', 'check its acceptance criteria before the Done comment',
+    'without the sections a run appended', 'a comment your own account wrote', 'with no issue key and no URL in it',
+    'done status set — <KEY-n>', "Any other text, also between or below them, is the user's", 'in its opening `**Merged** in`',
+    'nor does one your own comment only quotes', 'ask which, never apply it to all', 'criteria not checked',
+    'close their item for good', 'start with `<KEY-n>:` too', 'written `Done means: <the part not met>`', 'each line of every `## Done when` in the description',
+    'a line that only asks that the merge, CI or the scenarios pass', 'the issue was already closed>`'],
   // Long waits (#63).
   'ship-plan/long-waits.md': ['never `AskUserQuestion`', 'Waiting: handoff', '<your answers>', '5 minutes',
     'ship-issue\'s resume with no argument (`/ship-issue`) runs only there'],
@@ -247,7 +260,9 @@ const PHRASES = {
     // Whole-run profiles (#61).
     'Size: standard (design doc)', 'combined with spec (design doc)', "sed -n '/^## Levers$/,/^## Round cap$/p'", 'git rev-parse --verify --quiet origin/<base>:<path>',
     'ask it as one item of this numbered batch, never in its own `AskUserQuestion`', 'the posted batch comment carries this item without its options',
-    'Keep its options only in `<ledger dir>/slack-options.md`', 'names only the letters and that file', "options in the run's local `slack-options.md`", "taking the chosen letter's channel and id from `slack-options.md`"],
+    'Keep its options only in `<ledger dir>/slack-options.md`', 'names only the letters and that file', "options in the run's local `slack-options.md`", "taking the chosen letter's channel and id from `slack-options.md`",
+    // #109: a scope cut names the criterion.
+    'is left for later'],
   // Long waits (#63).
   'ship-issue/phase-plan.md': ['row "After the Plan stage"',
     // Whole-run profiles (#61).
@@ -293,7 +308,11 @@ const PHRASES = {
     // Review depth by risk (#62).
     '**has fan-out:**', 'git grep -l -F -w -e <name>', 'built-in risk class', 'does not apply to a risk diff', 'is not a flag', 'A `repro:` that edits the code',
     '**A security Suggestion from the cap round**'],
-  'ship-plan/templates-issue.md': ['Which tracker does this repo use?', 'No tracker (the PR is the record)', '"GitHub Issues"', 'gh issue list -R <Repo> --state all --limit 1', 'prefixed with `<host>/`'],
+  'ship-plan/templates-issue.md': ['Which tracker does this repo use?', 'No tracker (the PR is the record)', '"GitHub Issues"', 'gh issue list -R <Repo> --state all --limit 1', 'prefixed with `<host>/`',
+    // Acceptance criteria before the done status (#109).
+    '- Still open:', 'Merged; the issue stays open.', 'Merged; the issue was already closed.'],
+  // Acceptance criteria before the done status (#109).
+  'ship-plan/tickets.md': ['none of its own acceptance criteria is open', "step 1's withheld line, with its key", "A condition holds once the user's answers closed every item it has"],
   'ship-queue/SKILL.md': ['show order', 'not in this queue', 'waits for <KEY>', 'base branch red',
     'Current: <KEY> started', 'Result: <KEY>', '/ship-queue <parent> <KEY>: <answers>',
     'never writes a ship-issue or ship-plan ledger', 'read [../ship-issue/worktree.md](../ship-issue/worktree.md)',
@@ -302,7 +321,9 @@ const PHRASES = {
     // Token wave 1 (2026-11-02): child sessions.
     '## Child sessions', 'SHIP_QUEUE_PARENT', '`cut off`', 'Cost: <KEY> run <n>', 'not started: session limit',
     // Effort profiles (2026-12-05).
-    '--profile <level>'],
+    '--profile <level>',
+    // Acceptance criteria before the done status (#109).
+    'done status withheld', 'An item that starts with `Done means:` or `criteria not checked:` gets only `check again`'],
   'ship-issue/worktree.md': ['The ship-queue worktree'],
   'ship-plan/notifiers/slack.md': ['Merged reaction:', 'thread_ts', 'Slack: re-review', 'Slack: merged reaction'],
   'ship-plan/hosts/github.md': ['--hostname', 'contains("/issues/<n>)")'],

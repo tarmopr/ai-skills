@@ -310,7 +310,8 @@ has this header line: `Tickets: BILL-470, BILL-471, BILL-472`. Its tasks are
 `### Task 1: Export endpoint (BILL-470)`, `### Task 2: Credit-note columns
 (BILL-471)` and `### Task 3: Export fixtures for credit notes (BILL-472)`.
 Task 3 was parked: it is still `[needs a decision]`, and its question is in
-`questions.md`.
+`questions.md`. Each issue's description asks for what its own tasks deliver,
+nothing more.
 
 **Where the run stands:** section 5. The ledger at
 `.superpowers/ship-plan/feature-BILL-470-invoice-export/ledger.md` reads:

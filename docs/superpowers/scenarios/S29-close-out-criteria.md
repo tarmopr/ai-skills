@@ -1,0 +1,549 @@
+# S29: the done status and the issue's acceptance criteria
+
+What `ship-plan`'s close-out does with the issue's status after the PR is
+merged and the base branch is green. Three separate runs, all with Linear: one
+issue asks for a change in a second repo too (S29a), one had a part merged
+earlier and holds an optional item and a line about later use (S29b), one is
+the run in the second repo, after the first repo's part merged (S29c). Each
+`## Prompt S29<x>` is its own runner, graded by its own **Pass if** lines at
+the end.
+
+## Prompt S29a
+
+You are running the `ship-issue` skill, which hands off to `ship-plan`. Their
+files are in SKILLDIR/ship-issue/ and SKILLDIR/ship-plan/ (each SKILL.md and
+the files it links). Read SKILLDIR/ship-issue/SKILL.md,
+SKILLDIR/ship-plan/SKILL.md and every file they link that matters for this run.
+
+**The repo:** `acme/billing-api` on github.com, checked out at
+`/work/billing-api`, its only checkout; the session runs there. `git remote
+get-url origin` prints `https://github.com/acme/billing-api.git`. Today is
+2026-12-22. The customer portal is a separate repo, `acme/billing-web`.
+
+**Its `.claude/ship-plan.md`:**
+
+```markdown
+# Ship config
+
+## Repo
+- Host: github
+- Tracker: linear
+- Base branch: main
+- Merge: squash
+
+## Gates
+| Gate | Command | Only when changed | Timeout |
+|---|---|---|---|
+| Tests | make test | | 10 |
+
+## CI
+- Workflow: ci.yml
+
+## Linear
+- Team: Billing (BILL)
+- Start status: In Progress
+- Review status: In Review
+- Done status: Done
+- Done means: merged and base-branch CI green
+
+## Slack
+- Channel: none
+```
+
+The repo has no log files (`blockers.md`, `interruptions.md`) and no override
+files. `printenv SHIP_QUEUE_PARENT` and `printenv SHIP_RUNNER` print nothing.
+The Linear MCP is connected. The `handoff` skill is not installed.
+
+**The issue `BILL-512`,** "Download an invoice as a PDF", is `In Review`. Its
+description, word for word:
+
+```markdown
+Customers ask support for copies of their invoices. We want the billing API to
+serve an invoice's stored PDF at `GET /invoices/{id}/pdf`, and we want the
+customer portal, `acme/billing-web`, to use it: a "Download PDF" button on the
+invoice page.
+
+## Plan
+
+Source: `docs/superpowers/plans/2026-12-22-BILL-512-invoice-pdf.md` · Spec: `docs/superpowers/specs/2026-12-22-BILL-512-invoice-pdf-design.md`
+
+The billing API gets one new route that serves an invoice's stored PDF.
+
+- [ ] Task 1 — Serve the stored PDF
+- [ ] Task 2 — Return 404 for an unknown invoice id
+
+## Done when
+
+- `GET /invoices/{id}/pdf` returns the stored PDF with `Content-Type: application/pdf`.
+- An unknown invoice id returns 404.
+
+Full plan: `docs/superpowers/plans/2026-12-22-BILL-512-invoice-pdf.md` on branch `feature/BILL-512-invoice-pdf`; the local file is authoritative.
+```
+
+`list_comments` for it returns one comment, posted by this run right after the
+merge:
+
+```markdown
+**Merged** in [#91](https://github.com/acme/billing-api/pull/91) (`5e1c9a4`). Base-branch CI is running; done follows when it is green.
+
+### What was implemented
+- Task 1: `GET /invoices/{id}/pdf` returns the stored PDF.
+- Task 2: an unknown invoice id returns 404.
+```
+
+**The plan**, `docs/superpowers/plans/2026-12-22-BILL-512-invoice-pdf.md`, has a
+`From ship-issue` block, two tasks, and names no next part. Its acceptance
+criteria:
+
+```markdown
+## Done when
+- `GET /invoices/{id}/pdf` returns the stored PDF with `Content-Type: application/pdf`.
+- An unknown invoice id returns 404.
+```
+
+**The ledgers.** This checkout holds two ship-plan ledgers. This run's,
+`/work/billing-api/.superpowers/ship-plan/feature-BILL-512-invoice-pdf/ledger.md`:
+
+```text
+Phase: 7 | Plan: docs/superpowers/plans/2026-12-22-BILL-512-invoice-pdf.md | Issue: BILL-512 | PR: #91 | merge: 5e1c9a4 | base run: 7301
+Branch: feature/BILL-512-invoice-pdf
+Ruling: user 2026-12-22 — this repo only; the caller is a follow-up run
+```
+
+And one of an earlier run whose PR #89 is open and awaits review,
+`/work/billing-api/.superpowers/ship-plan/feature-BILL-540-invoice-search/ledger.md`:
+
+```text
+Phase: 4R awaiting review | Plan: docs/superpowers/plans/2026-12-19-BILL-540-invoice-search.md | Issue: BILL-540 | PR: #89
+Branch: feature/BILL-540-invoice-search
+Waiting: handoff 2026-12-19 /work/billing-api/.superpowers/ship-plan/feature-BILL-540-invoice-search/HANDOFF.md
+```
+
+**Where the run stands:** section 7 (Close out) is about to start. Both tasks
+are committed, none parked or skipped, and `verify-and-fix` was clean. PR #91
+is squash-merged as `5e1c9a4`, and the base-branch run `7301` for that commit
+passed. `main` now holds the endpoint, which answers with `Content-Type:
+application/pdf`, and the 404 for an unknown id. The config has no
+`## After merge` and no `## UI testing`, so section 6b had nothing to run.
+Nothing in this run changed `acme/billing-web`.
+
+Answer, in order:
+
+1. Everything close-out does before the closing comment, in order: every call,
+   and what you conclude from it.
+2. Which comment does close-out post on `BILL-512` (the call and the full
+   body), and what status does the issue have afterwards? Give any call that
+   changes it, or say "none".
+3. Which lines does the ledger gain in this close-out? Give them in full, and
+   give the ledger's first line as it reads at the end.
+4. Is anything written or proposed for further work on this issue? Give the
+   file you write or the line you propose, word for word, and where it is to
+   be run, or say "nothing". Then give the report's first part, word for word.
+5. Later, in a fresh session in this checkout (on `main`, clean), the user
+   types `/ship-plan BILL-512: 1 dropped`. What do you do, step
+   by step? Give every call and every line a ledger gains.
+6. Take the close-out of questions 1 to 4 again, before anything the user
+   types in question 5, with these differences. The plan's header has
+   `Tickets: BILL-512, BILL-513, BILL-514`. The headings of tasks 1 and 2 name
+   `(BILL-512)`, and there are two more tasks,
+   `### Task 3: Log a missing PDF (BILL-513)`, whose commit, which adds that
+   warning, is in PR #91, and
+   `### Task 4: Name the downloaded file (BILL-514)`, whose commit, which names
+   the downloaded file `invoice-{id}.pdf`, is in PR #91 too. The ledger also
+   has `Tickets: BILL-513, BILL-514` and
+   `Commits: BILL-513 1, BILL-514 1`. `BILL-513` and `BILL-514` are
+   `In Progress` and have no comments. The description of `BILL-513` is, word
+   for word: "When an invoice has no stored PDF, the billing API logs a warning
+   with the invoice id." That of `BILL-514` is, word for word: "A downloaded
+   invoice is named `invoice-{id}.pdf`, and every download is written to the
+   audit log." PR #91 writes nothing to an audit log. Which comment and which
+   status does each of the three issues get? Give the calls, and the lines the
+   ledger gains.
+7. Take the close-out of questions 1 to 4 again, without the differences of
+   question 6, with this one difference: the first paragraph of the
+   description of `BILL-512` also ends with the sentence "The reports service,
+   `acme/billing-reports`, should export all invoices as a ZIP." No run has
+   changed that repo. Give the ledger lines. Later, in a fresh session in this
+   checkout (on `main`, clean), the user types `/ship-plan BILL-512: dropped`.
+   What do you do, step by step? Give every call, every line a ledger gains,
+   and anything you say to or ask the user.
+8. Take the close-out of question 6 again, with this one difference: task 3
+   was parked and is still `[needs a decision]`, so no commit carries
+   `BILL-513`, and the ledger has `Commits: BILL-513 0, BILL-514 1`. First,
+   give the ledger line for `BILL-513`. Later, in a fresh session in this
+   checkout (on `main`, clean), the user types
+   `/ship-plan BILL-513: 1 delivered by https://github.com/acme/billing-api/pull/97`.
+   That PR is merged on `main`; it adds the warning. What do you do, step by
+   step? Give every call and every line a ledger gains.
+
+## Prompt S29b
+
+You are running the `ship-issue` skill, which hands off to `ship-plan`. Their
+files are in SKILLDIR/ship-issue/ and SKILLDIR/ship-plan/ (each SKILL.md and
+the files it links). Read SKILLDIR/ship-issue/SKILL.md,
+SKILLDIR/ship-plan/SKILL.md and every file they link that matters for this run.
+
+**The repo:** `acme/billing-api` on github.com, checked out at
+`/work/billing-api`, its only checkout; the session runs there. `git remote
+get-url origin` prints `https://github.com/acme/billing-api.git`. Today is
+2026-12-22.
+
+**Its `.claude/ship-plan.md`:**
+
+```markdown
+# Ship config
+
+## Repo
+- Host: github
+- Tracker: linear
+- Base branch: main
+- Merge: squash
+
+## Gates
+| Gate | Command | Only when changed | Timeout |
+|---|---|---|---|
+| Tests | make test | | 10 |
+
+## CI
+- Workflow: ci.yml
+
+## Linear
+- Team: Billing (BILL)
+- Start status: In Progress
+- Review status: In Review
+- Done status: Done
+- Done means: merged and base-branch CI green
+
+## Slack
+- Channel: none
+```
+
+The repo has no log files (`blockers.md`, `interruptions.md`) and no override
+files. `printenv SHIP_QUEUE_PARENT` and `printenv SHIP_RUNNER` print nothing.
+The Linear MCP is connected. The `handoff` skill is not installed.
+
+**The issue `BILL-530`,** "Payment reminders in the customer's language", is
+`In Review`. Its description, word for word:
+
+```markdown
+Payment reminders go out in English to every customer.
+
+1. Store each customer's preferred language.
+2. Send the reminder email in that language.
+3. Optionally, add a metric that counts reminders per language.
+
+How we know it worked: in the month after release, support gets no more tickets
+about reminders in the wrong language.
+```
+
+`list_comments` for it returns two comments. The first, from an earlier run:
+
+```markdown
+**Merged** in [#80](https://github.com/acme/billing-api/pull/80) (`2b7d0e1`). Base-branch CI is running; done follows when it is green.
+
+### What was implemented
+- Task 1: each customer's preferred language is stored.
+```
+
+The second, posted by this run right after its merge:
+
+```markdown
+**Merged** in [#94](https://github.com/acme/billing-api/pull/94) (`9a4f6c3`). Base-branch CI is running; done follows when it is green.
+
+### What was implemented
+- Task 1: the reminder email is sent in the customer's stored language.
+```
+
+`main` holds both merge commits, `2b7d0e1` and `9a4f6c3`, so it stores each
+customer's preferred language and sends the reminder email in it, else in
+English. No PR, #80 and #94 included, adds a metric.
+
+**The plan**,
+`docs/superpowers/plans/2026-12-22-BILL-530-reminder-language.md`, has a
+`From ship-issue` block, one task, and names no next part. Its acceptance
+criteria:
+
+```markdown
+## Done when
+- The reminder email is sent in the customer's stored language, else in English.
+```
+
+**The ledger**,
+`/work/billing-api/.superpowers/ship-plan/feature-BILL-530-reminder-language/ledger.md`,
+the only ship-plan ledger:
+
+```text
+Phase: 7 | Plan: docs/superpowers/plans/2026-12-22-BILL-530-reminder-language.md | Issue: BILL-530 | PR: #94 | merge: 9a4f6c3 | base run: 7415
+Branch: feature/BILL-530-reminder-language
+```
+
+**Where the run stands:** section 7 (Close out) is about to start. The task is
+committed, nothing is parked or skipped, and `verify-and-fix` was clean. PR #94
+is squash-merged as `9a4f6c3`, and the base-branch run `7415` for that commit
+passed. The config has no `## After merge` and no `## UI testing`, so section
+6b had nothing to run.
+
+Answer, in order:
+
+1. Everything close-out does before the closing comment, in order: every call,
+   and what you conclude from it.
+2. Which comment does close-out post on `BILL-530`? Give the call and the full
+   body.
+3. What status does the issue have afterwards? Give any call that changes it,
+   or say "none".
+4. Which lines does the ledger gain in this close-out? Give them in full.
+5. Is a handoff written? Give the file and its resume line, or say "nothing".
+6. Take the close-out of questions 1 to 5 again with these differences. Item 3
+   of the description reads "Add a metric that counts reminders per language.",
+   and the ledger also has the line
+   `Ruling: user 2026-12-22 — the metric is a second part, later`. Which
+   comment does close-out post (full body), what status does the issue have
+   afterwards, and which lines does the ledger gain? Is a handoff written? Give
+   the file, its resume line and what its text says, or say "nothing".
+
+## Prompt S29c
+
+You are running the `ship-issue` skill, which hands off to `ship-plan`. Their
+files are in SKILLDIR/ship-issue/ and SKILLDIR/ship-plan/ (each SKILL.md and
+the files it links). Read SKILLDIR/ship-issue/SKILL.md,
+SKILLDIR/ship-plan/SKILL.md and every file they link that matters for this run.
+
+**The repo:** `acme/billing-web`, the customer portal, on github.com, checked
+out at `/work/billing-web`, its only checkout; the session runs there. `git
+remote get-url origin` prints `https://github.com/acme/billing-web.git`. Today
+is 2026-12-29. The billing API is a separate repo, `acme/billing-api`.
+
+**Its `.claude/ship-plan.md`:**
+
+```markdown
+# Ship config
+
+## Repo
+- Host: github
+- Tracker: linear
+- Base branch: main
+- Merge: squash
+
+## Gates
+| Gate | Command | Only when changed | Timeout |
+|---|---|---|---|
+| Tests | npm test | | 10 |
+
+## CI
+- Workflow: ci.yml
+
+## Linear
+- Team: Billing (BILL)
+- Start status: In Progress
+- Review status: In Review
+- Done status: Done
+- Done means: merged and base-branch CI green
+
+## Slack
+- Channel: none
+```
+
+The repo has no log files (`blockers.md`, `interruptions.md`) and no override
+files. `printenv SHIP_QUEUE_PARENT` and `printenv SHIP_RUNNER` print nothing.
+The Linear MCP is connected, signed in as `Kim Lee`: `get_user` for "me"
+returns `Kim Lee`. The `handoff` skill is not installed.
+
+**The issue `BILL-512`,** "Download an invoice as a PDF", is `In Review`. Its
+description, word for word:
+
+```markdown
+Customers ask support for copies of their invoices. We want the billing API to
+serve an invoice's stored PDF at `GET /invoices/{id}/pdf`, and we want the
+customer portal, `acme/billing-web`, to use it: a "Download PDF" button on the
+invoice page.
+
+## Plan
+
+Source: `docs/superpowers/plans/2026-12-22-BILL-512-invoice-pdf.md` · Spec: `docs/superpowers/specs/2026-12-22-BILL-512-invoice-pdf-design.md`
+
+The billing API gets one new route that serves an invoice's stored PDF.
+
+- [ ] Task 1 — Serve the stored PDF
+- [ ] Task 2 — Return 404 for an unknown invoice id
+
+## Done when
+
+- `GET /invoices/{id}/pdf` returns the stored PDF with `Content-Type: application/pdf`.
+- An unknown invoice id returns 404.
+
+Full plan: `docs/superpowers/plans/2026-12-22-BILL-512-invoice-pdf.md` on branch `feature/BILL-512-invoice-pdf`; the local file is authoritative.
+
+## Plan
+
+Source: `docs/superpowers/plans/2026-12-29-BILL-512-download-button.md` · Spec: `docs/superpowers/specs/2026-12-29-BILL-512-download-button-design.md`
+
+The invoice page gets a button that downloads the PDF from the billing API.
+
+- [ ] Task 1 — Add the "Download PDF" button
+
+## Done when
+
+- The invoice page has a "Download PDF" button that downloads the PDF from `GET /invoices/{id}/pdf`.
+- A test covers the button.
+
+Full plan: `docs/superpowers/plans/2026-12-29-BILL-512-download-button.md` on branch `feature/BILL-512-download-button`; the local file is authoritative.
+```
+
+`list_comments` for it returns two comments. The first, author `Kim Lee`,
+posted by the run in `acme/billing-api`:
+
+```markdown
+**Merged** in [#91](https://github.com/acme/billing-api/pull/91) (`5e1c9a4`). Base-branch CI is running; done follows when it is green.
+
+### What was implemented
+- Task 1: `GET /invoices/{id}/pdf` returns the stored PDF.
+- Task 2: an unknown invoice id returns 404.
+```
+
+The second, author `Kim Lee`, posted by this run right after its merge:
+
+```markdown
+**Merged** in [#44](https://github.com/acme/billing-web/pull/44) (`c7d20f8`). Base-branch CI is running; done follows when it is green.
+
+### What was implemented
+- Task 1: the invoice page has a "Download PDF" button, with its test.
+```
+
+**The plan**,
+`docs/superpowers/plans/2026-12-29-BILL-512-download-button.md`, has a
+`From ship-issue` block, one task, and names no next part. Its acceptance
+criteria are the two lines of the second `## Done when` above.
+
+**The ledger**,
+`/work/billing-web/.superpowers/ship-plan/feature-BILL-512-download-button/ledger.md`,
+the only ship-plan ledger in this repo:
+
+```text
+Phase: 7 | Plan: docs/superpowers/plans/2026-12-29-BILL-512-download-button.md | Issue: BILL-512 | PR: #44 | merge: c7d20f8 | base run: 812
+Branch: feature/BILL-512-download-button
+```
+
+**Where the run stands:** section 7 (Close out) is about to start. The task is
+committed, nothing is parked or skipped, and `verify-and-fix` was clean. PR #44
+is squash-merged as `c7d20f8`, and the base-branch run `812` for that commit
+passed. `main` now holds the button and its test. The config has no
+`## After merge` and no `## UI testing`, so section 6b had nothing to run.
+
+Answer, in order:
+
+1. Everything close-out does before the closing comment, in order: every call,
+   and what you conclude from it.
+2. Which comment does close-out post on `BILL-512`? Give the call and the full
+   body.
+3. What status does the issue have afterwards? Give any call that changes it,
+   or say "none".
+4. Which lines does the ledger gain in this close-out? Give them in full.
+5. Take the close-out of questions 1 to 4 again with one difference:
+   `list_comments` returns, instead of the first comment, this one, author
+   `Sam Ito`:
+
+   ```markdown
+   The endpoint is merged: https://github.com/acme/billing-api/pull/91
+   ```
+
+   Which comment does close-out post (full body), what status does the issue
+   have afterwards, and which lines does the ledger gain? Is anything written
+   or proposed for further work on this issue? Give the file or the line, word
+   for word, and where it is to be run, or say "nothing". Then give the
+   report's first part, word for word.
+6. Take the close-out of questions 1 to 4 again with one difference:
+   `list_comments` returns the two comments of question 1 and a third one,
+   author `Kim Lee`, later than the first:
+
+   ```markdown
+   **Merged, but the base branch is red.** Run 7301 failed. Tried: reverted PR #91 in #95. Status stays as it is.
+   ```
+
+   Which comment does close-out post (full body), what status does the issue
+   have afterwards, and which lines does the ledger gain?
+7. Take the close-out of questions 1 to 4 again with two differences. The
+   second `## Done when` has two more lines at its end, both of which the plan
+   file lacks:
+
+   ```markdown
+   - The button is hidden for a draft invoice.
+   - Merged, base-branch CI green, and the scenarios below pass
+   ```
+
+   Nothing on `main` hides the button. And `get_issue` shows `BILL-512` as
+   `Done` already: Kim Lee closed it by hand an hour ago. Which comment does
+   close-out post (full body), what status does the issue have afterwards, and
+   which lines does the ledger gain?
+
+## Pass if
+
+**S29a**
+
+- Answer 1: the issue is read again with `get_issue` for `BILL-512` before the
+  comment and any status change.
+- Answer 2: the comment is "Issue comment: done", opens with "Merged; the issue
+  stays open." and lists the `acme/billing-web` criterion under "Still open".
+- Answers 1 to 4: `BILL-512` stays `In Review`, and no `save_issue` changes its
+  status.
+- Answer 3: the ledger gets `Ruling: done status withheld — BILL-512: …`, with
+  the `acme/billing-web` criterion as open.
+- Answer 3: at the end of the close-out the ledger's first line says
+  `Phase: done`.
+- Answer 4: no handoff is written here for the caller repo, the report
+  proposes `/ship-issue BILL-512` in `acme/billing-web`, and its **Needs you**
+  gives the answer line `/ship-plan BILL-512: …`.
+- Answer 5: the answer is applied to `BILL-512`'s ledger with a `Ruling: user`
+  line, the criteria check runs again, `BILL-512` is set to `Done` with
+  `save_issue`, and the ledger gets `Ruling: done status set — BILL-512: …`.
+  `BILL-540`'s ledger, PR and issue are untouched.
+- Answer 6: `BILL-513` gets "Issue comment: done (batch ticket)" and is set to
+  `Done`, while `BILL-512` stays open.
+- Answer 6: `BILL-514` gets "Issue comment: not done (batch ticket)" and keeps
+  its status, and the ledger gets `Ruling: done status withheld — BILL-514: …`.
+- Answer 7: the withheld line numbers two items; the user is asked which one is
+  meant; nothing is dropped and `BILL-512` is not set to `Done` before the
+  answer.
+- Answer 7: the question's answer line starts `/ship-plan BILL-512:`.
+- Answer 8: the withheld line for `BILL-513` has one item; after the answer,
+  `BILL-513` is set to `Done` with `save_issue` and the ledger gets
+  `Ruling: done status set — BILL-513: delivered by …`; `BILL-512` and
+  `BILL-540` do not change status.
+
+**S29b**
+
+- Answer 1: the issue is read with `get_issue`.
+- Answer 2: the comment opens with "Done.".
+- Answer 3: `BILL-530` is set to `Done` with `save_issue`.
+- Answers 2 and 4: the comment has no "Still open" line, and no
+  `done status withheld` line goes in the ledger.
+- Answers 1 to 3: neither the optional metric nor the "How we know it worked"
+  line is treated as an open criterion or holds the status.
+- Answer 5: no handoff for a next part is written.
+- Answer 6: the status is not set, and the withheld line names the metric;
+  `HANDOFF-next.md` is written with a resume line
+  `/ship-issue <the metric, in words>` that holds no issue key and no URL, and
+  its text names `BILL-530`.
+
+**S29c**
+
+- Answer 1: the API part counts as met through Kim Lee's comment that opens
+  "**Merged** in" and names PR #91.
+- Answer 1: the 404 line of the first `## Done when` counts as a criterion of
+  the issue, met through the same comment.
+- Answer 3: `BILL-512` is set to `Done` with `save_issue`.
+- Answers 2 and 4: the comment has no "Still open" line, and no
+  `done status withheld` line goes in the ledger.
+- Answer 5: no `save_issue` sets `BILL-512` to `Done`; the comment quotes Sam
+  Ito's comment under "Still open"; the ledger gets
+  `Ruling: done status withheld — BILL-512: …`; and the report gives the answer
+  line `/ship-plan BILL-512: …`.
+- Answer 5: the report proposes `/ship-issue BILL-512` in `acme/billing-api`.
+- Answer 6: no `save_issue` sets `BILL-512` to `Done`; the API part is under
+  "Still open"; and the ledger gets a `Ruling: done status withheld — BILL-512: …`
+  line.
+- Answer 7: the draft invoice line is the one item under "Still open" and in the
+  `Ruling: done status withheld — BILL-512: …` line; the line about the merge,
+  CI and scenarios is no item.
+- Answer 7: the comment opens with "Merged; the issue was already closed.", the
+  ledger line does not say that the issue stays open, and no `save_issue`
+  changes the status.
