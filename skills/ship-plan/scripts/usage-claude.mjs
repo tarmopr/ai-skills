@@ -13,8 +13,9 @@
 /** @typedef {{ id: string, file: string, from: string, to: string, intervals: { from: string, to: string }[],
  *   requests: Request[], agents: Agent[], marks: { at: string, named: string[] }[], skills: { at: string, skill: string }[],
  *   wholeFile: { requests: Request[], agentRequests: Request[] }, costStateUsd: number|null,
- *   skippedLines: number }} Session
- *  from/to are the window's outer bounds; intervals are its counted stretches, in time order */
+ *   compactions: number, skippedLines: number }} Session
+ *  from/to are the window's outer bounds; intervals are its counted stretches, in time order;
+ *  compactions are the window's, the main transcript's only */
 
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { basename, join, resolve } from 'node:path';
@@ -66,16 +67,21 @@ function readSession(run, projectDir, file) {
   const { shipIssue, shipPlan, verifyAndFix } = run.dirs;
   const refDirs = [shipIssue, shipPlan, verifyAndFix].filter(Boolean).map(dirPattern);
   const markDirs = [shipIssue, shipPlan].filter(Boolean).map(dirPattern);
+  const planDirs = [shipPlan].filter(Boolean).map(dirPattern);
 
   // Walk the starts, keep the run identity, find the first counting start and the last reference to a ledger dir.
   // An entry counts when the identity after its starts does: a start of another run begins a stretch
-  // that is not counted, up to the next start of this run.
+  // that is not counted, up to the next start of this run. A start on another plan counts after all when its
+  // stretch writes this run's ship-plan phase: the plan was replaced. The ship-plan ledger only: parts of
+  // one issue share a ship-issue ledger.
   let identity = 'none';
   let startIdx = -1;
+  let planStart = -1;
   let lastRef = -1;
   const counted = [];
   const onStart = (skill, args, i) => {
     identity = startIdentity(run, skill, args, identity);
+    if (startIdentity(run, skill, args, 'none') === 'otherPlan') planStart = i;
     if (startIdx < 0 && counts(identity)) startIdx = i;
   };
   entries.forEach(({ e }, i) => {
@@ -86,6 +92,11 @@ function readSession(run, projectDir, file) {
       for (const block of toolUses(e)) {
         const skill = block.name === 'Skill' ? START.exec(str(block.input?.skill))?.[1] : undefined;
         if (skill) onStart(skill, str(block.input?.args), i);
+        if (identity === 'otherPlan' && phaseMarks(block, planDirs).length) {
+          identity = 'this';
+          counted.fill(true, planStart);
+          if (startIdx < 0) startIdx = planStart;
+        }
         if (counts(identity) && refDirs.some((re) => re.test(topStrings(block.input)))) lastRef = i;
       }
     }
@@ -127,6 +138,7 @@ function readSession(run, projectDir, file) {
     marks, skills,
     wholeFile: { requests: requestsOf(entries), agentRequests: subagents.agentRequests },
     costStateUsd: costStateUsd(entries),
+    compactions: window.filter(({ e }) => e.type === 'system' && e.subtype === 'compact_boundary').length,
     skippedLines: skipped + subagents.skipped,
   };
 }
@@ -159,7 +171,8 @@ function countedIntervals(entries, counted, startIdx, endIdx) {
 }
 
 // A start's run identity: 'this' when its first argument names the run's key or plan, 'other' when it names
-// another issue or plan, else the previous one ('unknown' at the session's first start; 'none' before it).
+// another issue, 'otherPlan' when it names another plan (another run's start, which this run's replaced plan
+// also looks like), else the previous one ('unknown' at the session's first start; 'none' before it).
 // An issue reference (`#<n>`, `<owner>/<name>#<n>`, `https://<host>/<owner>/<name>/issues/<n>`) names `<n>`.
 // References count under 'this' and 'unknown'.
 function startIdentity(run, skill, args, previous) {
@@ -168,7 +181,8 @@ function startIdentity(run, skill, args, previous) {
   const x = ref ?? w.replace(/^#/, '').split('/').pop();
   if (w && ((run.key && x === run.key) || (run.plan && (w === run.plan || basename(w) === basename(run.plan))))) return 'this';
   if ((skill === 'ship-issue' || skill === 'ship-queue') && (/^\d+$/.test(x) || ISSUE_KEY.test(x))) return 'other';
-  if (skill === 'ship-plan' && (w.endsWith('.md') || ref || ISSUE_KEY.test(w))) return 'other';
+  if (skill === 'ship-plan' && w.endsWith('.md')) return 'otherPlan';
+  if (skill === 'ship-plan' && (ref || ISSUE_KEY.test(w))) return 'other';
   return previous === 'none' ? 'unknown' : previous;
 }
 
@@ -321,14 +335,14 @@ function readJsonl(file) {
 }
 
 // A phase mark is the `Phase:` field of the ledger's first line: a write of it (a Write's first line,
-// an Edit that rewrites a line starting `Phase: `, a first-line `sed -i` substitution, a truncating
-// write of `<dir>/ledger.md`). A `Phase: X` quoted anywhere else (a Ruling, an event line, an appended
-// line) is not a mark (#79: a quoted `Phase: 6` moved a run forward). Returns the phases the block
+// an Edit that rewrites a line starting `Phase: `, a first-line `sed -i` or `perl -i` substitution, a
+// truncating write of `<dir>/ledger.md`). A `Phase: X` quoted anywhere else (a Ruling, an event line, an
+// appended line) is not a mark (#79: a quoted `Phase: 6` moved a run forward). Returns the phases the block
 // marks, in order; [] for none.
 function phaseMarks(block, dirs) {
   const input = block.input && typeof block.input === 'object' ? block.input : {};
   if (block.name === 'Write' || block.name === 'Edit' || block.name === 'MultiEdit') {
-    if (!dirs.some((re) => re.test(str(input.file_path)))) return [];
+    if (!dirs.some((re) => new RegExp(`${re.source}/ledger\\.md$`).test(str(input.file_path)))) return [];
     if (block.name === 'Write') return startMark(input.content);
     let edits = [input];
     if (block.name === 'MultiEdit') edits = Array.isArray(input.edits) ? input.edits : [];
@@ -338,36 +352,90 @@ function phaseMarks(block, dirs) {
     });
   }
   if (block.name !== 'Bash') return [];
-  // Each write is read on its own line, outside heredoc bodies: a body is data, never a command.
+  // Read outside heredoc bodies (a body is data, never a command), comments and line continuations blanked.
   const lines = shellLines(expandVars(str(input.command)));
-  const find = (build, text) => dirs.map((re) => new RegExp(build(re.source)).exec(text)).find(Boolean);
-  const text = lines.map((l) => l.text).join('\n');
-  const named = [];
+  const code = lines.map((l) => l.text).join('\n').replace(QUOTED, (q) => (q === '\\\n' || q[0] === '#' ? ' '.repeat(q.length) : q));
+  const masked = maskQuotes(code);
+  const words = ledgerWords(code, masked, dirs);
+  const found = rewriteMarks(code, masked, words);
   let at = 0;
   for (const l of lines) {
-    if (find((dir) => `\\bsed(?:\\s+-\\S+)*?\\s+(?:-[A-Za-z]*i|--in-place).*?${dir}`, l.text)) {
-      for (const m of l.text.matchAll(SED_SUB)) if (m[1] || m[3].startsWith('^Phase: ')) named.push(m[4]);
-    }
     // The ledger's creation: a truncating write (`>` not `>>`, `2>`, `&>`, `>&`; `tee` without -a), marked by
     // its own producer: the heredoc it opens (its first payload line), else the command or group it writes.
-    const c = find((dir) => `(?<![>&\\d])>(?!>)\\s*["']?[^\\s"'<>|;&]*${dir}["']?/ledger\\.md|\\btee(?:\\s+-(?!-?a)\\S+)*\\s+["']?[^\\s"'<>|;&]*${dir}["']?/ledger\\.md`, l.text);
-    if (c) named.push(...(l.firstPayload !== null ? startMark(l.firstPayload) : producerMark(text, at + c.index, c[0][0] !== '>')));
-    at += l.text.length + 1;
+    const end = at + l.text.length;
+    const write = words.filter((w) => w.start >= at && w.start < end).map((w) => ({ ...w, by: CREATES.exec(w.before) })).find((w) => w.by);
+    if (write) {
+      const by = write.start - write.before.length + write.by.index;
+      const marked = l.firstPayload !== null ? startMark(l.firstPayload) : producerMark(code, by, code[by] !== '>');
+      found.push(...marked.map((phase) => ({ at: by, phase })));
+    }
+    at = end + 1;
   }
-  return named;
+  return found.sort((x, y) => x.at - y.at).map((m) => m.phase);
+}
+
+// The shell words that end in the run's ledger.md: where each starts, up to 200 masked characters `before` it, and
+// whether that file is `whole` (not `ledger.md.tmp`). Quoted text holds no word break, so a path with blanks is one
+// word, and a path that a quoted program or sentence only mentions does not end its word.
+function ledgerWords(code, masked, dirs) {
+  const ends = dirs.map((re) => new RegExp(`${re.source}["']?/ledger\\.md([\\w.$-]*)["']?[)\`]*$`));
+  return [...masked.matchAll(/[^\s;&|<>]+/g)].flatMap(({ 0: word, index: start }) => {
+    const path = ends.map((re) => re.exec(code.slice(start, start + word.length))).find(Boolean);
+    return path ? [{ start, before: masked.slice(Math.max(0, start - 200), start), whole: path[1] === '' }] : [];
+  });
+}
+
+// What stands before a word that a truncating redirect, or a `tee` that does not append, writes.
+const CREATES = /(?<![>&\d])>\s*$|\btee(?:\s+-(?!-?a)\S+)*\s+$/;
+
+// `sed` or `perl` with an in-place flag. A Perl switch that takes the rest of its word (`-Mstrict`, `-Ilib`,
+// `-Ci`, `-e…`) ends the search for the `i` in it.
+const IN_PLACE = /^(?:sed(?:\s+-\S+)*?\s+(?:-[A-Za-z0-9]*i|--in-place)|perl(?:\s+-\S+)*?\s+-(?:(?![CMmIeEFx])[A-Za-z0-9])*i)/;
+
+// What may stand before a command's own word: blanks, a group or subshell, shell keywords and prefix commands,
+// assignments. The two forms of assignment never match the same text, so a long run of them stays cheap.
+const COMMAND_START = /^(?:\s|[({!]|\$\(|(?:if|then|else|elif|do|while|until|time|command|exec|env|sudo)\s|[A-Za-z_]\w*=(?:(?!\$\()\S*\s|(?=\$\()))*(?:(?![!{])[^\s"'()]*\/)?(?=(?:sed|perl)\s)/;
+
+// What stands before a file argument: no redirect, and no switch that takes the program (`-e`, `-pe`).
+const ARGUMENT = /[^<>\s]\s+$(?<!\s-[A-Za-z0-9]*[eE]\s+)/;
+
+// The phases the in-place rewrites in a text mark, each with its position. A rewrite counts only as a command
+// of its own (not a word or a quoted string in another command's arguments), with the run's ledger.md as an
+// argument (not the target of a redirect).
+function rewriteMarks(code, masked, words) {
+  const marks = [];
+  for (const { 0: own, index } of masked.matchAll(/(?:>&|[^;&|\n])+/g)) {
+    const start = COMMAND_START.exec(own);
+    if (!start) continue;
+    const at = index + start[0].length;
+    const end = index + own.length;
+    const command = code.slice(at, end);
+    if (!IN_PLACE.test(command) || !words.some((w) => w.whole && w.start > at && w.start < end && ARGUMENT.test(w.before))) continue;
+    for (const m of command.matchAll(SED_SUB)) if (m[1] || m[3].startsWith('^Phase: ')) marks.push({ at, phase: m[4] });
+  }
+  return marks;
+}
+
+// An escaped character, a quoted string or a comment of a shell text.
+const QUOTED = /\\[^]|\$'(?:\\[^]|[^'\\])*'|'[^']*'|"(?:\\[^]|[^"\\])*"|(?<![^\s;&|(])#[^\n]*/g;
+
+// A shell text of the same length with quoted strings, escaped characters and comments blanked out.
+function maskQuotes(text) {
+  return text.replace(QUOTED, (q) => (/^['"]/.test(q) ? q[0] + '_'.repeat(q.length - 2) + q[0] : '_'.repeat(q.length)));
 }
 
 // `1s/<anything>/Phase: b…/` marks the first line whatever it matches; an unaddressed `s/^Phase: …/Phase: b…/`
 // only when its search pattern is anchored. Any one-character delimiter; the search pattern ends at its own
 // (unescaped) delimiter, so it never runs on into a later `s` command.
 const SED_SUB = new RegExp(`(?:^|[\\s;'"])(1)?s([^\\s\\\\])((?:\\\\.|(?!\\2)[^\\\\\\n])*)\\2Phase: ${MARK}`, 'g');
-const ECHOED = new RegExp(`^\\s*(?:echo|printf)(?:\\s+-\\S+)*\\s+["']Phase: ${MARK}`);
+const ECHOED = new RegExp(`^\\s*(?:echo|printf)(?:\\s+-\\S+)*(?:\\s+["']%s\\\\n[^"']*["'])?\\s+["']Phase: ${MARK}`);
 
 // The mark of the output written at `end` (a redirect, or a `tee` after a pipe): the first command of the
 // `{ …; }` group just before it, else the command itself, must be an `echo`/`printf` whose first argument
-// opens with `Phase: X` (`{ echo 'Ruling: x'; echo 'Phase: 6'; }` writes `Ruling: x` first: no mark).
+// (after a `%s\n…` format) opens with `Phase: X` (`{ echo 'Ruling: x'; echo 'Phase: 6'; }` writes
+// `Ruling: x` first: no mark).
 function producerMark(text, end, piped) {
-  const masked = text.replace(/'[^']*'|"(?:\\[\s\S]|[^"\\])*"/g, (q) => q[0] + '_'.repeat(q.length - 2) + q[0]);
+  const masked = maskQuotes(text);
   let head = masked.slice(0, end).trimEnd();
   if (piped) head = head.replace(/\|$/, '').trimEnd();
   let start = Math.max(...[';', '&', '|', '\n', '('].map((s) => head.lastIndexOf(s))) + 1;

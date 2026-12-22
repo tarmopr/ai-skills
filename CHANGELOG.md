@@ -4,6 +4,10 @@ Every version of the `ai-skills` plugin that reached `main`, newest first.
 The format, the tags and how to roll a change back are in
 [docs/releases.md](docs/releases.md).
 
+## 0.44.0 - 2026-12-22
+
+- The usage report reads `perl -i` and `printf '%s\n'` phase writes, counts both passes of a replaced plan, leaves gaps over 5 minutes after `done` out of active time, shows peak context and compactions, prices Fable 5.2, Opus 5.6 and Sonnet 5.6 and names unpriced models; ship-plan and ship-issue write `Phase:` with one fixed command and mark phases 5, 7 and 8; a run cut off during the lessons resumes on its recorded lessons branch and PR, and never runs the log upkeep twice ([#124](https://github.com/tarmopr/ai-skills/pull/124), issue [#84](https://github.com/tarmopr/ai-skills/issues/84))
+
 ## 0.43.0 - 2026-12-22
 
 - ship-plan checks acceptance criteria before the done status: each result the user's own issue text asks for, in a list or in prose, the plan's acceptance criteria, and every `## Done when` line in the description, also an earlier run's or one added since. A part in another repo, a part left for later, a parked or skipped task, or `Done means:` not met holds the issue open: the Done comment lists the open items, numbered, under "Still open", and the report's Needs you gives each its answer line, `/ship-plan <KEY>: 1 dropped` or `1 delivered by <PR URL>` (or `1 check again`), which finishes it later, also while other runs are open. Another repo's part counts as delivered on your answer, or on your own account's "Merged" comment that names the PR, unless a later comment of yours says it was reverted or that base branch is still red. Batch tickets are judged one by one, the queue and runner summaries name what was left open, and ship-issue parks a criterion a scope cut leaves for later ([#121](https://github.com/tarmopr/ai-skills/pull/121), issue [#109](https://github.com/tarmopr/ai-skills/issues/109))

@@ -40,6 +40,10 @@ Why the item says "so far": the reader runs inside the run, so the close-out's o
 
 Why the command is pre-approved in `allowed-tools`: an unattended or runner close-out must not stop on a permission prompt for a read-only report line (issue #59). The user authorized exactly this line on 2026-12-08, an edit that ship-plan's "does not authorize" list otherwise forbids; no other `allowed-tools` line changed. A failed or refused command is one line in the report, because the usage lines are a convenience and never block a close-out.
 
+Why the reader counts a gap over 5 minutes after `done` as idle, whatever ends it (#84): such gaps end with a typed prompt, a message from another session or a task notification. A real step over 5 minutes there is left out of active time only, never of wall time or dollars. The next phase write ends the limit: a second part of the same issue shares the ledgers, and its waits for agents and CI are work.
+
+Why a replaced plan is recognised by a write of this run's own ship-plan ledger line: a start on another plan also looks like another run's start, and the write tells them apart, with no false match in the 73 local ledgers checked. The ship-issue ledger does not count: the parts of one issue share it.
+
 ## 8. Lessons
 
 Why `git fetch origin <base>` right before `git switch -c`: an earlier fetch is stale, and a lessons PR branched from it conflicts with every lessons PR that merged meanwhile.
@@ -80,4 +84,8 @@ Why a restored entry keeps its old count plus one: it has now recurred, which is
 
 Why the restore search uses a distinctive term, not the run's wording: a miss is a heading that did not match this run's wording, so an exact search for that wording rarely finds the deleted entry; a command, file or team name it shares usually does.
 
-Why section 8 writes `Lessons branch: <name>` in every mode when the batch is not empty: the answers now come in a fresh session, often on another day, and the branch name is date-based, so a resumed session finds the branch only by that line; before #63 only queued mode recorded it.
+Why section 8 writes `Lessons branch: <name>` as soon as the branch is there, in every run: a run cut off at `Phase: 8` resumes on that branch (#84), and the answers to a batch now come in a fresh session, often on another day, and the branch name is date-based, so a resumed session finds the branch only by that line; before #63 only queued mode recorded it.
+
+Why a resume at `Phase: 8` reads the lessons PR's state first: a run cut off between the merge and `Phase: done` would otherwise merge a merged PR again, or open a second one (#84).
+
+Why upkeep is dispatched at most once per run, and a cut-off one is neither rerun nor undone (`Upkeep: started`, `Upkeep: done`, #84): a rerun bumps `Seen` twice, and deletes an entry the first pass had just corrected, because it now carries `failed <date>`; under `Location: local` that loss is permanent. Undoing the half-done edits first (`git restore`) would discard edits a person made in the same checkout, and leaves a procedure already moved to an override file there twice. What a cut-off upkeep left undone costs little: a missed `Seen` bump or a log over budget for one more run.

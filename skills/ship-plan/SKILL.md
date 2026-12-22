@@ -298,7 +298,20 @@ finds it (`.superpowers/` goes in `.git/info/exclude`, never `.gitignore`). Firs
 line, always:
 `Phase: <n> | Plan: <path> | Issue: <id or none> | PR: #<n> | merge: <sha> | base run: <id>`,
 rewritten as each value becomes known; a finished run ends with `Phase: done`.
-Below it, one line per event, one fact in at most about 300 characters (detail
+
+**When the run moves on to a later section, set the first line's `Phase:` to its number,** so its cost is not counted under the section before. The order is `0 1 2 2b 3 4 4R 5 6 6b 7 8 done`. Write it in one of two forms, never with Python, Node, `awk` or a temp file, which the usage report cannot read:
+- `perl -i -pe 's/^Phase: [^|\n]*/Phase: <n> / if $. == 1' '<ledger path>'`, with the full path, on one line;
+- an Edit of that line, `old_string` starting with `Phase: `: use it where the permission mode prompts for the command.
+
+Change other fields separately. Limits:
+- **Only forward.** A line that already names this section or a later one stays as it is, also on a resume and when a step sends the run back: `Phase: 5 awaiting merge` in section 5 and `Phase: 4R awaiting review` in section 4R keep their words. Only a value a step names itself (such as those two, `done` or a phase boundary's) is written as that step says.
+- Section 3 never sets it: a question can come up in any section. Section 4R sets it when section 4 hands over to it (checks green, or no PR CI), not at its steps 1 and 2, which run earlier.
+- `7` and `8` only when the outcome is Done: any other outcome keeps the phase it stopped at, where a resume goes on. One exception: the runner merge child's phase boundary, `Phase: 7` after section 6b (modes.md).
+- A lessons, fix-forward or revert PR that goes through sections 4 to 6 leaves the line as it is, except for the value a hand-off writes.
+
+Create the ledger with the Write tool or `cat > <ledger path> <<'EOF'`, its first line first.
+
+Below the first line, one line per event, one fact in at most about 300 characters (detail
 goes in the plan, a commit or the PR): phase changes, `Ruling:` lines, `Asked:`
 lines (every question put to the user, with its answer), questions parked, CI
 results, `Lesson:` lines (each names something a skill, prompt or repo file

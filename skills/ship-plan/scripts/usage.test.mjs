@@ -80,6 +80,7 @@ const use = ({ input = 0, output = 0, cacheRead = 0, w1h = 0, w5m = 0 } = {}) =>
   cache_creation: { ephemeral_1h_input_tokens: w1h, ephemeral_5m_input_tokens: w5m },
 });
 const costState = (usd, startTime) => ({ type: 'cost-state', totalCostUSD: usd, ...(startTime == null ? {} : { startTime }), modelUsage: {} });
+const boundary = (at) => ({ type: 'system', subtype: 'compact_boundary', timestamp: ts(at) });
 
 const write = (fx, rel, content = 'Phase: 1 |') => ({ name: 'Write', input: { file_path: `${fx.root}/${rel}`, content } });
 const read = (fx, rel) => ({ name: 'Read', input: { file_path: `${fx.root}/${rel}` } });
@@ -450,7 +451,9 @@ test('cross-check and unpriced: the whole file priced beside cost-state; an unkn
     asst('08:01', 'p0', { usage: use({ output: 1000000 }), text: 'before the run' }),
     cmd('09:00', 'ship-issue', '42'),
     asst('09:01', 'r1', { usage: use({ output: 1000000 }), tools: [write(fx, SI)] }),
+    boundary('09:01:30'),
     asst('09:02', 'r2', { model: 'claude-mystery-1', usage: use({ output: 1000000 }), text: 'x' }),
+    'not json',
     costState(30),
   ]);
   const r = report(fx);
@@ -462,6 +465,8 @@ test('cross-check and unpriced: the whole file priced beside cost-state; an unkn
   assert.deepEqual(r.totals.unpriced, ['claude-mystery-1']);
   assert.equal(r.totals.usd, 10);
   assert.equal(r.totals.requests, 2);
+  const [first] = summaryLines(r);
+  assert.ok(first.endsWith('(not priced: claude-mystery-1, 1 compactions, 1 lines skipped)'), first);
 });
 
 test('formatTokens: k above 999, M above 999999', () => {
@@ -531,7 +536,7 @@ test('deterministic: the same --json output twice', () => {
   const j = JSON.parse(a.stdout);
   assert.equal(j.v, 1);
   assert.equal(j.harness, 'claude-code');
-  assert.equal(j.prices.asOf, '2026-12-07');
+  assert.equal(j.prices.asOf, '2026-12-22');
   assert.equal(j.totals.usd, 5.41);
   assert.equal(j.phases[1].usd, 3.2);
 });
@@ -668,7 +673,7 @@ test('--json rows: the keys analyze-run reads', () => {
   assert.equal(r.status, 0, r.stderr);
   const j = JSON.parse(r.stdout);
   assert.deepEqual(Object.keys(j.sessions[0]), ['id', 'file', 'from', 'to', 'wallMin', 'requests', 'cacheLifetimeMin', 'context', 'byModel', 'usd', 'crossCheck', 'skippedLines']);
-  assert.deepEqual(Object.keys(j.sessions[0].context), ['start', 'end', 'mean']);
+  assert.deepEqual(Object.keys(j.sessions[0].context), ['start', 'end', 'mean', 'peak', 'compactions']);
   assert.deepEqual(Object.keys(j.sessions[0].crossCheck), ['transcriptUsd', 'costStateUsd']);
   assert.deepEqual(Object.keys(j.agents[0]), ['session', 'file', 'agentType', 'description', 'model', 'effort', 'phase', 'dispatchedAt', 'steps', 'wallMin', 'byModel', 'usd']);
   assert.deepEqual(Object.keys(j.phases[0]), ['name', 'from', 'to', 'wallMin', 'mainRequests', 'subagents', 'byModel', 'usd']);
@@ -733,6 +738,13 @@ test('a quote of a phase is no mark', () => {
     asst('09:03', 'q3', { tools: [edit(fx, SP, 'Ruling: a', 'Ruling: a, Phase: 6')] }),
     asst('09:04', 'q4', { tools: [write(fx, SP, 'Ruling: x\nPhase: 6 |')] }),
     asst('09:05', 'q5', { tools: [bashTool(`sed -i '' 's/Phase: 2/Phase: 6/' ${SP}`)] }),
+    asst('09:06', 'q6', { tools: [bashTool(`printf '%s\\n' 'Ruling: a' 'Phase: 6' > ${SP}`)] }),
+    asst('09:07', 'q7', { tools: [bashTool(`printf '%s\\n' "Phase: 6 |" >> ${SP}`)] }),
+    asst('09:08', 'q8', { tools: [bashTool(`perl -ne 's/^Phase: 4 /Phase: 6 /; print' ${SP}`)] }),
+    asst('09:09', 'q9', { tools: [bashTool(`printf 'Ruling: %s\\n' 'Phase: 6' > ${SP}`)] }),
+    asst('09:10', 'q10', { tools: [bashTool(`perl -Mstrict -ne 's/^Phase: 4 /Phase: 6 /; print' ${SP}`)] }),
+    asst('09:11', 'q11', { tools: [bashTool(`perl -MList::Util=max -ne 's/^Phase: 4 /Phase: 6 /; print' ${SP}`)] }),
+    asst('09:12', 'q12', { tools: [bashTool(`perl -mstrict -Ilib -ne 's/^Phase: 4 /Phase: 6 /; print' ${SP}`)] }),
   ]);
   assert.deepEqual(readRun(fx).sessions[0].marks, []);
 });
@@ -747,6 +759,11 @@ test('first-line writes in the forms real runs use', () => {
     asst('09:04', 'f4', { tools: [bashTool(`sed -i '' "1s#^Phase: I5\\(.*\\)| x#Phase: I6\\1| x#" ${SI}`)] }),
     asst('09:05', 'f5', { tools: [bashTool(`cat > ${SI} <<EOF\nPhase: I2 | Issue: #42\nEOF`)] }),
     asst('09:06', 'f6', { tools: [edit(fx, SP, 'Phase: 3 |', 'Phase: 4 |')] }),
+    asst('09:07', 'f7', { tools: [bashTool(`perl -i -pe 's/^Phase: [^|\\n]*/Phase: 5 / if $. == 1' ${SP}`)] }),
+    asst('09:08', 'f8', { tools: [bashTool(`L=${SP}; perl -pi -e 's/^Phase: 6 \\|/Phase: done |/ if $.==1' $L`)] }),
+    asst('09:09', 'f9', { tools: [bashTool(`printf '%s\\n' "Phase: 2 | Plan: p" 'Branch: b' > ${SP}`)] }),
+    asst('09:10', 'f10', { tools: [bashTool(`{ printf '%s\\n' "Phase: 2 | Plan: p" 'Branch: b'; } > ${SP}`)] }),
+    asst('09:11', 'f11', { tools: [bashTool(`perl -0pi -e 's/^Phase: 6 /Phase: 6b /' ${SP}`)] }),
   ]);
   assert.deepEqual(readRun(fx).sessions[0].marks, [
     { at: ts('09:01'), named: ['I4'] },
@@ -755,6 +772,11 @@ test('first-line writes in the forms real runs use', () => {
     { at: ts('09:04'), named: ['I6'] },
     { at: ts('09:05'), named: ['I2'] },
     { at: ts('09:06'), named: ['4'] },
+    { at: ts('09:07'), named: ['5'] },
+    { at: ts('09:08'), named: ['done'] },
+    { at: ts('09:09'), named: ['2'] },
+    { at: ts('09:10'), named: ['2'] },
+    { at: ts('09:11'), named: ['6b'] },
   ]);
 });
 
@@ -1043,4 +1065,211 @@ test('counted intervals end at the last counted assistant entry: idle time befor
   assert.equal(r.totals.wallMin, 2);
   assert.equal(r.totals.activeMin, 2);
   assert.deepEqual(r.waits, []);
+});
+
+test('an in-place rewrite marks only as a command of its own, on its own ledger', () => {
+  const other = '/r/.superpowers/ship-plan/feature-9-other/ledger.md';
+  const rewrite = (path, from = '4', to = '6') => `perl -i -pe 's/^Phase: ${from} /Phase: ${to} /' ${path}`;
+  const none = [
+    `perl -wMstrict -ne 's/^Phase: 4 /Phase: 6 /; print' ${SP}`,
+    `perl -nE 's/^Phase: 4 /Phase: 6 /; say if /i/' ${SP}`,
+    `echo "Ruling: ${rewrite('x')} is the form" >> ${SP}`,
+    `echo "Ruling: first line
+${rewrite(SP)}" >> notes.md`,
+    `${rewrite(other)}; cat ${SP}`,
+    `${rewrite(other)} && head -1 ${SP}`,
+    `sed -i '' 's/^Phase: 4 /Phase: 6 /' ${other}; cat ${SP}`,
+    `${rewrite(other)}
+cat ${SP}`,
+    `${rewrite(other)} || cat ${SP}`,
+    `echo "Ruling: the \\"form\\"; ${rewrite(SP)}" >> notes.md`,
+    `perl -ne "print if m{sed -i 's/^Phase: 4 /Phase: 6 /'}" ${SP}`,
+    `perl -Ci -ne 's/^Phase: 4 /Phase: 6 /; print' ${SP}`,
+    rewrite(SP.replace('ledger.md', 'notes.md')),
+    rewrite(`${SP}.bak`),
+    `${rewrite(other)} > ${SP}`,
+    `${rewrite(other)} # like ${SP}`,
+    `echo ${rewrite(SP)} >> notes.md`,
+    `git commit -m perl -i 's/^Phase: 4 /Phase: 6 /' ${SP}`,
+    `perl -i -pe 's#^Phase: 4 #Phase: 6 | Related: ${SP} | #' ${other}`,
+    `perl -i -pe 's/^Phase: 4 /Phase: 6 /; # as in ${SP}' ${other}`,
+    rewrite(`"$(cat ${SP})"`),
+    `echo 'Phase: 6 | x' > "$(dirname ${SP})/notes.md"`,
+  ];
+  const marked = [
+    `${rewrite(other)}; ${rewrite(SP, '4', '5')}`,
+    `# don't touch the rest
+${rewrite(SP, '4', '5')}`,
+    `perl -i -pe 's/^Phase: [^|\\n]*/Phase: 5 / if $. == 1' \\
+  '${SP}'`,
+    `cd /r && { ${rewrite(SP, '4', '5')}; } && echo ok 2>&1`,
+    `sed -E -i '' 's/^Phase: 4 /Phase: 5 /' ${SP}`,
+    `sed -Ei 's/^Phase: 4 /Phase: 5 /' ${SP}`,
+    `sed --in-place 's/^Phase: 4 /Phase: 5 /' ${SP}`,
+    `perl -p -i -e 's/^Phase: 4 /Phase: 5 /' ${SP}`,
+    `cd /r/pr#84 && ${rewrite(SP, '4', '5')}`,
+    `printf $'don\\'t\\n'; ${rewrite(SP, '4', '5')}`,
+    `LC_ALL=C N="a b" /usr/bin/${rewrite(SP, '4', '5')}`,
+    `if true; then ${rewrite(SP, '4', '5')}; fi`,
+    `out=$(${rewrite(SP, '4', '5')} 2>&1)`,
+    rewrite(`2>&1 "${SP}"`, '4', '5'),
+    rewrite(`"/r/a b/${SP}"`, '4', '5'),
+    rewrite(`/r/a\\ b/${SP}`, '4', '5'),
+    `L='/r/a b/${SP}'; ${rewrite('"$L"', '4', '5')}`,
+    rewrite(`"$(git rev-parse --show-toplevel)/${SP}"`, '4', '5'),
+    rewrite(`"$HOME"/${SP}`, '4', '5'),
+    `echo 'Phase: 5 | x' > "/r/a b/${SP}"`,
+    `echo 'Phase: 5 | x' | tee '/r/a b/${SP}'`,
+    rewrite(`$(git rev-parse --show-toplevel)/${SP}`, '4', '5'),
+    `{ echo 'Phase: 5 | x'; tail -n +2 ${SP}; } > ${SP}.tmp && mv ${SP}.tmp ${SP}`,
+  ];
+  const run = (commands) => {
+    const one = fixture();
+    one.session('s', [cmd('09:00', 'ship-issue', '42'), ...commands.map((c, i) => asst(`09:${10 + i}`, `r${i}`, { tools: [bashTool(c), read(one, SP)] }))]);
+    return readRun(one).sessions[0].marks.map((m) => m.named.join());
+  };
+  assert.deepEqual(run(none), []);
+  assert.deepEqual(run(marked), marked.map(() => '5'));
+  assert.deepEqual(run([`echo 'Phase: 5 | x' > ${SP}; ${rewrite(SP, '5', '6')}`]), ['5,6']);
+  assert.deepEqual(run([
+    `echo 'Phase: 6 | write > ${SP}' >> notes.md`,
+    `echo 'Phase: 6 | x' > notes.md # not > ${SP}`,
+    `echo 'see > ${SP}' | cat; echo 'Phase: 5 | x' > ${SP}`,
+  ]), ['5'], 'a redirect in quotes or a comment creates no ledger');
+});
+
+test('a replaced plan: the pass started with the old plan counts too', () => {
+  const fx = fixture();
+  fx.session('s', [
+    cmd('09:00', 'ship-plan', 'docs/plan-42-old.md'),
+    asst('09:00:30', 'r0', { text: 'reads the plan first' }),
+    asst('09:01', 'r1', { tools: [write(fx, SP, 'Phase: 1 | Plan: docs/plan-42-old.md'), { id: 'toolu_a', name: 'Agent', input: {} }] }),
+    asst('09:10', 'r2', { text: 'not clean' }),
+    cmd('09:20', 'ship-plan', 'docs/plan-42.md'),
+    asst('09:21', 'r3', { tools: [read(fx, SP)] }),
+  ]);
+  fx.agent('s', 'a', { toolUseId: 'toolu_a' }, [asst('09:02', 'a1')]);
+  const [s] = readRun(fx).sessions;
+  assert.equal(s.from, ts('09:00'));
+  assert.deepEqual(ids(s.requests), ['r0', 'r1', 'r2', 'r3']);
+  assert.equal(s.agents.length, 1);
+});
+
+test('a start on another plan that never writes this run\'s ship-plan first line stays another run', () => {
+  const fx = fixture();
+  fx.session('s', [
+    cmd('09:00', 'ship-plan', 'docs/plan-43.md'),
+    asst('09:01', 'r1', { tools: [read(fx, SP), bashTool(`echo 'Ruling: x' >> ${SP}`), write(fx, SI, 'Phase: I6 |')] }),
+  ]);
+  assert.deepEqual(readRun(fx).sessions, []);
+  const noPlanDir = { ...fx.run, dirs: { ...fx.run.dirs, shipPlan: null, verifyAndFix: null } };
+  assert.deepEqual(readClaudeCode(noPlanDir, { home: fx.home }).sessions, []);
+});
+
+test('two other plans in one session: only the stretch that writes this run\'s first line counts', () => {
+  const fx = fixture();
+  fx.session('s', [
+    cmd('09:00', 'ship-plan', 'docs/plan-43.md'),
+    asst('09:01', 'r1', { tools: [read(fx, SP)] }),
+    cmd('09:10', 'ship-plan', 'docs/plan-42-old.md'),
+    cmd('09:10:30', 'continue-handoff', ''), // names no plan: the stretch still starts at 09:10
+    asst('09:11', 'r2', { tools: [write(fx, SP, 'Phase: 1 |')] }),
+    cmd('09:20', 'ship-plan', 'docs/plan-42.md'),
+    asst('09:21', 'r3', { tools: [read(fx, SP)] }),
+  ]);
+  const [s] = readRun(fx).sessions;
+  assert.equal(s.from, ts('09:10'));
+  assert.deepEqual(ids(s.requests), ['r2', 'r3']);
+});
+
+test('active time: after done a gap over 5 minutes is idle; the same gap before it is not', () => {
+  const fx = fixture();
+  fx.session('s', [
+    cmd('09:00', 'ship-issue', '42'),
+    asst('09:00', 'r1', { usage: use({ w1h: 10 }), tools: [write(fx, SI, 'Phase: I6 |')] }),
+    asst('09:47', 'r2', { tools: [edit(fx, SP, 'Phase: 8 |', 'Phase: done |')] }),
+    asst('09:48', 'r3', { text: 'report' }),
+    prompt('10:35', 'what next?'),
+    asst('10:35', 'r4', { tools: [read(fx, SP)] }),
+    asst('10:36', 'r5', { text: 'ok' }),
+  ]);
+  const r = report(fx);
+  assert.equal(r.totals.wallMin, 96);
+  assert.equal(r.totals.activeMin, 49);
+  assert.deepEqual(r.waits, []);
+});
+
+test('active time: after done the limit is 5 minutes, from the request that wrote done', () => {
+  const fx = fixture();
+  fx.session('s', [
+    cmd('09:00', 'ship-issue', '42'),
+    asst('09:01', 'r1', { usage: use({ w1h: 10 }), tools: [write(fx, SP, 'Phase: done |')] }),
+    asst('09:07', 'r2', { text: 'after 6 minutes' }),
+    asst('09:11', 'r3', { tools: [read(fx, SP)] }),
+  ]);
+  assert.equal(report(fx).totals.activeMin, 5);
+});
+
+test('active time: a later pass that writes its phase after done ends the 5 minute limit', () => {
+  const fx = fixture();
+  fx.session('s', [
+    cmd('09:00', 'ship-issue', '42'),
+    asst('09:02', 'r1', { usage: use({ w1h: 10 }), tools: [write(fx, SI, 'Phase: done |')] }),
+    asst('09:20', 'r2', { tools: [write(fx, SP, 'Phase: 2 |')] }),
+    asst('09:40', 'r3', { text: 'waited for an agent' }),
+    asst('10:00', 'r4', { tools: [read(fx, SP)] }),
+  ]);
+  const r = report(fx);
+  assert.equal(r.totals.wallMin, 60);
+  assert.equal(r.totals.activeMin, 42);
+});
+
+test('active time: a gap after done that spans another run\'s stretch is not taken out twice', () => {
+  const fx = fixture();
+  fx.session('s', [
+    cmd('09:00', 'ship-issue', '42'),
+    asst('09:01', 'r1', { tools: [write(fx, SP, 'Phase: done |')] }),
+    cmd('09:10', 'ship-issue', '43'),
+    asst('09:11', 'o1', { text: 'other run' }),
+    cmd('09:20', 'ship-issue', '42'),
+    asst('09:21', 'r2', { tools: [read(fx, SP)] }),
+  ]);
+  assert.equal(report(fx).totals.activeMin, 2);
+});
+
+test('compaction: counted inside the window only, with the peak context', () => {
+  const fx = fixture();
+  fx.session('s', [
+    boundary('08:59'),
+    cmd('09:00', 'ship-issue', '42'),
+    asst('09:01', 'r1', { usage: use({ cacheRead: 300000 }), tools: [write(fx, SI)] }),
+    boundary('09:02'),
+    { type: 'system', subtype: 'turn_duration', timestamp: ts('09:02:30') },
+    asst('09:03', 'r2', { usage: use({ cacheRead: 20000 }), text: 'on' }),
+    prompt('09:10', 'bye'),
+    boundary('09:11'),
+  ]);
+  const r = report(fx);
+  assert.deepEqual(r.sessions[0].context, { start: 300000, end: 20000, mean: 160000, peak: 300000, compactions: 1 });
+  assert.ok(summaryLines(r)[0].endsWith('(1 compactions)'), summaryLines(r)[0]);
+});
+
+test('prices: the newest models are priced', () => {
+  const fx = fixture();
+  const all = use({ input: 1e6, output: 1e6, cacheRead: 1e6, w1h: 1e6, w5m: 1e6 });
+  fx.session('s', [
+    cmd('09:00', 'ship-issue', '42'),
+    asst('09:01', 'r1', { model: 'claude-fable-5-2', usage: all, tools: [write(fx, SI)] }),
+    asst('09:02', 'r2', { model: 'claude-opus-5-6', usage: all, text: 'a' }),
+    asst('09:03', 'r3', { model: 'claude-sonnet-5-6', usage: all, tools: [read(fx, SI)] }),
+  ]);
+  const { byModel, unpriced } = report(fx).totals;
+  assert.deepEqual(unpriced, []);
+  assert.deepEqual(Object.values(byModel).map((m) => m.usd.toFixed(2)), ['74.20', '37.20', '18.60']);
+});
+
+test('context: a window with no API request is all zeros', () => {
+  const fx = fixture();
+  fx.session('s', [cmd('09:00', 'ship-issue', '42'), asst('09:01', null, { tools: [read(fx, SI)] })]);
+  assert.deepEqual(report(fx).sessions[0].context, { start: 0, end: 0, mean: 0, peak: 0, compactions: 0 });
 });

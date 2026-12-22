@@ -101,6 +101,17 @@ be matched to a row, and refusing it would stop every run behind that gateway.
 Why still no per-run opt-out: runner mode already takes each phase's seat from `## Models`, and a
 session run's seat is now a config choice.
 
+### The ledger
+
+Why one fixed command for the `Phase:` field (#84): the usage report reads the phase from the run's
+transcript, and a rewrite by Python, Node, `awk` or a temp file is invisible to it, so a section's cost
+stayed under the one before. `perl` and not `sed -i`, whose syntax differs between macOS and Linux.
+The class excludes `\n`: without it a first line with no `|` loses its newline and takes the next line in.
+
+Why only forward: a resume reads `5 awaiting merge` and `4R awaiting review` from the line, so a step
+passed again must not overwrite them. Why `7` and `8` only with the outcome Done: every other outcome
+keeps the run open, and a resume goes on from the phase it stopped at.
+
 ## Red flags
 
 "One background loop over the whole review window is simpler": Through a two-hour loop the user sees nothing and cannot ask.
