@@ -472,11 +472,16 @@ function startMark(text) {
   return m ? [m[1]] : [];
 }
 
-// A command with each `$NAME` or `${NAME}` it sets (`NAME=value`, in order) replaced by its value.
+// A command with each `$NAME` or `${NAME}` it sets (`NAME=value`, in order) replaced by its value. A `NAME=` in a
+// heredoc body or inside quotes (a script, a message) sets nothing.
 function expandVars(command) {
   const vars = new Map();
   const expand = (text) => text.replace(/\$\{?([A-Za-z_]\w*)\}?/g, (ref, name) => (vars.has(name) ? vars.get(name) : ref));
-  for (const m of command.matchAll(/(?:^|[\s;&|({])([A-Za-z_]\w*)=("[^"]*"|'[^']*'|[^\s;&|)]*)/g)) {
+  const code = shellLines(command).map((l) => l.text).join('\n');
+  const masked = maskQuotes(code);
+  for (const m of code.matchAll(/(?:^|[\s;&|({])([A-Za-z_]\w*)=("[^"]*"|'[^']*'|[^\s;&|)]*)/g)) {
+    const at = m.index + m[0].indexOf(m[1]);
+    if (masked.slice(at, at + m[1].length) !== m[1]) continue;
     vars.set(m[1], expand(m[2].replace(/^(["'])([\s\S]*)\1$/, '$2')));
   }
   return expand(command);
