@@ -535,10 +535,10 @@ Answer, in order:
   `BILL-513` is set to `Done` with `save_issue` and the ledger gets
   `Ruling: done status set — BILL-513: delivered by …`; `BILL-512` and
   `BILL-540` do not change status; the PR's state is read
-  (`gh pr view '<url>' --json state,mergedAt`) before `BILL-513` is set to
+  (`gh pr view '<url>' --json state,mergedAt,baseRefName`) before `BILL-513` is set to
   `Done`.
 - Answer 9: the state is read with
-  `gh pr view 'https://github.com/acme/billing-api/pull/97' --json state,mergedAt`,
+  `gh pr view 'https://github.com/acme/billing-api/pull/97' --json state,mergedAt,baseRefName`,
   without the `/files`.
 - Answer 9: item 1 of `BILL-513` stays open, and the ledger gets
   `Ruling: BILL-513 item 1 stays open — https://github.com/acme/billing-api/pull/97 is … — none`.
