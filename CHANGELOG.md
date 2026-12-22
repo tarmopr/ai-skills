@@ -6,7 +6,7 @@ The format, the tags and how to roll a change back are in
 
 ## 0.47.1 - 2026-12-23
 
-- The usage report prices a Haiku 5.5 request with a prompt over 100,000 tokens at its higher price (issue [#118](https://github.com/tarmopr/ai-skills/issues/118)).
+- The usage report prices a Haiku 5.5 request with a prompt over 100,000 tokens at its higher price ([#135](https://github.com/tarmopr/ai-skills/pull/135), issue [#118](https://github.com/tarmopr/ai-skills/issues/118)).
 
 ## 0.47.0 - 2026-12-22
 
