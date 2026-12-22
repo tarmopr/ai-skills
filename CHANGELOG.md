@@ -4,6 +4,10 @@ Every version of the `ai-skills` plugin that reached `main`, newest first.
 The format, the tags and how to roll a change back are in
 [docs/releases.md](docs/releases.md).
 
+## 0.47.1 - 2026-12-23
+
+- The usage report prices a Haiku 5.5 request with a prompt over 100,000 tokens at its higher price ([#135](https://github.com/tarmopr/ai-skills/pull/135), issue [#118](https://github.com/tarmopr/ai-skills/issues/118)).
+
 ## 0.47.0 - 2026-12-22
 
 - ship-plan triages a run's follow-ups at close-out instead of filing one issue each: a Suggestion or nit becomes a comment on the open issue on its theme, never an issue; an Important or Critical finding, or any security finding, is added as a line to the open issue on its theme, and only what fits none goes into one new issue ([#134](https://github.com/tarmopr/ai-skills/pull/134), issue [#123](https://github.com/tarmopr/ai-skills/issues/123)).

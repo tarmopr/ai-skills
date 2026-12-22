@@ -13,9 +13,10 @@ import { basename, dirname, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { cmp, readClaudeCode } from './usage-claude.mjs';
 
-/** API list prices per million tokens, a proxy for plan usage. Model names match exactly. */
+/** API list prices per million tokens, a proxy for plan usage. Model names match exactly.
+ *  `longPrompt` replaces a row for a request whose prompt is over its `over` tokens. */
 export const PRICES = {
-  asOf: '2026-12-22',
+  asOf: '2026-12-23',
   source: 'API list prices, proxy for plan usage',
   perMTok: {
     'claude-fable-5-2': { input: 8, output: 40, cacheRead: 0.2, cacheWrite5m: 10, cacheWrite1h: 16 },
@@ -23,7 +24,10 @@ export const PRICES = {
     'claude-sonnet-5-6': { input: 2, output: 10, cacheRead: 0.1, cacheWrite5m: 2.5, cacheWrite1h: 4 },
     'claude-opus-5-5': { input: 4, output: 20, cacheRead: 0.2, cacheWrite5m: 5, cacheWrite1h: 8 },
     'claude-sonnet-5-5': { input: 2, output: 10, cacheRead: 0.1, cacheWrite5m: 2.5, cacheWrite1h: 4 },
-    'claude-haiku-5-5': { input: 0.1, output: 0.5, cacheRead: 0.01, cacheWrite5m: 0.125, cacheWrite1h: 0.2 },
+    'claude-haiku-5-5': {
+      input: 0.1, output: 0.5, cacheRead: 0.01, cacheWrite5m: 0.125, cacheWrite1h: 0.2,
+      longPrompt: { over: 100000, input: 0.5, output: 2.5, cacheRead: 0.05, cacheWrite5m: 0.625, cacheWrite1h: 1 },
+    },
   },
 };
 
@@ -138,16 +142,15 @@ export function aggregate(run, read) {
     for (const k of s.skills) skills.push({ at: k.at, skill: k.skill, phase: phaseAt(k.at) });
 
     const byModel = modelTotals(s.requests);
-    const size = (r) => r.input + r.cacheRead + r.cacheWrite1h + r.cacheWrite5m;
     const n = s.requests.length;
     sessionRows.push({
       id: s.id, file: s.file, from: s.from, to: s.to, wallMin: unionMin(counted), requests: n,
       cacheLifetimeMin: main.lifetimeMin,
       context: {
         ...(n
-          ? { start: size(s.requests[0]), end: size(s.requests[n - 1]), mean: Math.round(s.requests.reduce((t, r) => t + size(r), 0) / n) }
+          ? { start: promptTokens(s.requests[0]), end: promptTokens(s.requests[n - 1]), mean: Math.round(s.requests.reduce((t, r) => t + promptTokens(r), 0) / n) }
           : { start: 0, end: 0, mean: 0 }),
-        peak: s.requests.reduce((top, r) => Math.max(top, size(r)), 0),
+        peak: s.requests.reduce((top, r) => Math.max(top, promptTokens(r)), 0),
         compactions: s.compactions,
       },
       byModel, usd: usdOf(byModel),
@@ -271,19 +274,30 @@ function waitsOf(file, requests, counted, afterDone = () => false) {
   return { lifetimeMin, waits, idle };
 }
 
-// Token counts and dollars by model, models in name order; a model not in PRICES gets usd null.
+// A request's prompt, cached tokens included.
+const promptTokens = (r) => r.input + r.cacheRead + r.cacheWrite1h + r.cacheWrite5m;
+
+// The prices of one request: its model's row, or that row's `longPrompt`; null for a model not in PRICES.
+function priceOf(r) {
+  const price = Object.hasOwn(PRICES.perMTok, r.model) ? PRICES.perMTok[r.model] : null;
+  return price?.longPrompt && promptTokens(r) > price.longPrompt.over ? price.longPrompt : price;
+}
+
+// Token counts and dollars by model, models in name order; each request is priced on its own, and a
+// model not in PRICES gets usd null.
 function modelTotals(requests) {
   const totals = {};
   for (const r of requests) {
     const t = (totals[r.model] ??= { requests: 0, input: 0, output: 0, cacheRead: 0, cacheWrite1h: 0, cacheWrite5m: 0, usd: 0 });
     t.requests++;
     for (const k of TOKENS) t[k] += r[k];
+    const price = priceOf(r);
+    t.usd = price ? t.usd + TOKENS.reduce((sum, k) => sum + r[k] * price[k], 0) : null;
   }
   const out = {};
   for (const model of Object.keys(totals).sort()) {
     const t = totals[model];
-    const price = Object.hasOwn(PRICES.perMTok, model) ? PRICES.perMTok[model] : null;
-    out[model] = { ...t, usd: price ? TOKENS.reduce((sum, k) => sum + t[k] * price[k], 0) / 1e6 : null };
+    out[model] = { ...t, usd: t.usd === null ? null : t.usd / 1e6 };
   }
   return out;
 }

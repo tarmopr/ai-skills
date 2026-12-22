@@ -469,13 +469,29 @@ test('cross-check and unpriced: the whole file priced beside cost-state; an unkn
   assert.ok(first.endsWith('(not priced: claude-mystery-1, 1 compactions, 1 lines skipped)'), first);
 });
 
+test('Haiku 5.5: a prompt over 100,000 tokens pays the long price, cached tokens included', () => {
+  const cost = (...usages) => {
+    const fx = fixture();
+    fx.session('s', [
+      cmd('09:00', 'ship-issue', '42'),
+      ...usages.map((u, i) => asst(`09:0${i + 1}`, `r${i}`, { model: 'claude-haiku-5-5', usage: use(u), tools: i ? [] : [write(fx, SI)] })),
+    ]);
+    return report(fx).totals.usd;
+  };
+  const near = (got, want) => assert.ok(Math.abs(got - want) < 1e-9, `${got} != ${want}`);
+  near(cost({ cacheRead: 100000, output: 1000000 }), 0.501);
+  near(cost({ input: 1, cacheRead: 100000, output: 1000000 }), 2.5050005);
+  near(cost({ cacheRead: 100000, w1h: 1, output: 1000000 }), 2.505001);
+  near(cost({ cacheRead: 60000, output: 1000000 }, { cacheRead: 60000, output: 1000000 }), 1.0012);
+});
+
 test('formatTokens: k above 999, M above 999999', () => {
   assert.deepEqual([0, 999, 1000, 3000, 250000, 999999, 1000000, 2300000].map(formatTokens),
     ['0', '999', '1.0k', '3.0k', '250.0k', '1000.0k', '1.00M', '2.30M']);
 });
 
 // The summary fixture: one session, one haiku subagent. Prices from PRICES (per million tokens):
-// sonnet r1 = 0.002 + 1.0 + 0.1 + 1.0 = 2.102, r2 = r3 = 1.102; haiku a1 = 0.5, a2 = 0.5 + 0.1.
+// sonnet r1 = 0.002 + 1.0 + 0.1 + 1.0 = 2.102, r2 = r3 = 1.102; haiku a1 = 0.5, a2 = 2.5 + 0.5 (long prompt).
 function summaryFixture(extra = []) {
   const fx = fixture();
   const big = { input: 1000, output: 100000, cacheRead: 1000000 };
@@ -500,15 +516,15 @@ test('summary lines: the five lines as text', () => {
   const r = cli(fx, [join(fx.root, SI_DIR)]);
   assert.equal(r.status, 0, r.stderr);
   assert.equal(r.stdout, [
-    'Usage (Claude Code, API prices as a proxy): 21.0 min wall, 21.0 min active; 1 sessions, 3 main requests, 1 subagents; $5.41',
+    'Usage (Claude Code, API prices as a proxy): 21.0 min wall, 21.0 min active; 1 sessions, 3 main requests, 1 subagents; $7.81',
     'Tokens: output 2.30M, cache read 3.00M, cache write 1h 250.0k / 5m 800.0k, input 3.0k',
-    'Phases: start 1.0 min $0.00; I2 10.0 min $3.20; 4 10.0 min $2.20',
+    'Phases: start 1.0 min $0.00; I2 10.0 min $5.60; 4 10.0 min $2.20',
     'Waits past cache lifetime: none',
-    'Cross-check, whole sessions: transcripts $5.41, cost-state $5.52',
+    'Cross-check, whole sessions: transcripts $7.81, cost-state $5.52',
   ].join('\n') + '\n');
   const skipped = summaryFixture(['not json']);
   const first = cli(skipped, [join(skipped.root, SI_DIR)]).stdout.split('\n')[0];
-  assert.ok(first.endsWith('$5.41 (1 lines skipped)'), first);
+  assert.ok(first.endsWith('$7.81 (1 lines skipped)'), first);
 });
 
 test('summary lines: waits counted, cost-state none', () => {
@@ -536,9 +552,9 @@ test('deterministic: the same --json output twice', () => {
   const j = JSON.parse(a.stdout);
   assert.equal(j.v, 1);
   assert.equal(j.harness, 'claude-code');
-  assert.equal(j.prices.asOf, '2026-12-22');
-  assert.equal(j.totals.usd, 5.41);
-  assert.equal(j.phases[1].usd, 3.2);
+  assert.equal(j.prices.asOf, '2026-12-23');
+  assert.equal(j.totals.usd, 7.81);
+  assert.equal(j.phases[1].usd, 5.6);
 });
 
 test('a mark\'s own request is in the new phase, also when the write is a later entry of that request', () => {
