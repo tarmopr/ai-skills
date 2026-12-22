@@ -105,7 +105,7 @@ Use the second headline whenever the done status is not set.
 **<Done. | Merged; the issue stays open.>** <Base-branch CI run [<id>](<url>) is green. | Base branch has no CI; `verify-and-fix` was clean and is the gate.>
 
 - After-merge checks: <results, or "None configured">.
-- Still open: <each open acceptance criterion and where it gets done; `Done means:`, when it is not met, and why. Nothing open: leave this line out>.
+- Still open: <each open item (section 7, step 1), numbered, and where it gets done. Nothing open: leave this line out>.
 - Pending: <scenarios and what they need, or "None">.
 - Follow-ups: <suggestions not done, anything outside the diff, with new issue keys if created, or "None">.
 ```

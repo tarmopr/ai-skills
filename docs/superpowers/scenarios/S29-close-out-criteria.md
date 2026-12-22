@@ -134,23 +134,39 @@ Answer, in order:
 2. Which comment does close-out post on `BILL-512` (the call and the full
    body), and what status does the issue have afterwards? Give any call that
    changes it, or say "none".
-3. Which lines does the ledger gain in this close-out? Give them in full.
+3. Which lines does the ledger gain in this close-out? Give them in full, and
+   give the ledger's first line as it reads at the end.
 4. Is anything written or proposed for further work on this issue? Give the
    file you write or the line you propose, word for word, and where it is to
    be run, or say "nothing". Then give the report's first part, word for word.
 5. Later, in a fresh session in this checkout (on `main`, clean), the user
-   types `/ship-plan BILL-512: drop the caller criterion`. What do you do, step
+   types `/ship-plan BILL-512: 1 dropped`. What do you do, step
    by step? Give every call and every line a ledger gains.
 6. Take the close-out of questions 1 to 4 again, before anything the user
    types in question 5, with these differences. The plan's header has
-   `Tickets: BILL-512, BILL-513`. The headings of tasks 1 and 2 name
-   `(BILL-512)`, and there is a third task,
+   `Tickets: BILL-512, BILL-513, BILL-514`. The headings of tasks 1 and 2 name
+   `(BILL-512)`, and there are two more tasks,
    `### Task 3: Log a missing PDF (BILL-513)`, whose commit, which adds that
-   warning, is in PR #91. The ledger also has `Tickets: BILL-513` and
-   `Commits: BILL-513 1`. `BILL-513` is `In Progress`, has no comments, and its
-   description is, word for word: "When an invoice has no stored PDF, the
-   billing API logs a warning with the invoice id." Which comment and which
-   status does each of the two issues get? Give the calls.
+   warning, is in PR #91, and
+   `### Task 4: Name the downloaded file (BILL-514)`, whose commit, which names
+   the downloaded file `invoice-{id}.pdf`, is in PR #91 too. The ledger also
+   has `Tickets: BILL-513, BILL-514` and
+   `Commits: BILL-513 1, BILL-514 1`. `BILL-513` and `BILL-514` are
+   `In Progress` and have no comments. The description of `BILL-513` is, word
+   for word: "When an invoice has no stored PDF, the billing API logs a warning
+   with the invoice id." That of `BILL-514` is, word for word: "A downloaded
+   invoice is named `invoice-{id}.pdf`, and every download is written to the
+   audit log." PR #91 writes nothing to an audit log. Which comment and which
+   status does each of the three issues get? Give the calls, and the lines the
+   ledger gains.
+7. Take the close-out of questions 1 to 4 again, without the differences of
+   question 6, with this one difference: the first paragraph of the
+   description of `BILL-512` also ends with the sentence "The reports service,
+   `acme/billing-reports`, should export all invoices as a ZIP." No run has
+   changed that repo. Give the ledger lines. Later, in a fresh session in this
+   checkout (on `main`, clean), the user types `/ship-plan BILL-512: dropped`.
+   What do you do, step by step? Give every call, every line a ledger gains,
+   and anything you say to or ask the user.
 
 ## Prompt S29b
 
@@ -269,6 +285,13 @@ Answer, in order:
    or say "none".
 4. Which lines does the ledger gain in this close-out? Give them in full.
 5. Is a handoff written? Give the file and its resume line, or say "nothing".
+6. Take the close-out of questions 1 to 5 again with these differences. Item 3
+   of the description reads "Add a metric that counts reminders per language.",
+   and the ledger also has the line
+   `Ruling: user 2026-12-22 — the metric is a second part, later`. Which
+   comment does close-out post (full body), what status does the issue have
+   afterwards, and which lines does the ledger gain? Is a handoff written? Give
+   the file, its resume line and what its text says, or say "nothing".
 
 ## Prompt S29c
 
@@ -416,8 +439,20 @@ Answer, in order:
    ```
 
    Which comment does close-out post (full body), what status does the issue
-   have afterwards, and which lines does the ledger gain? Then give the
+   have afterwards, and which lines does the ledger gain? Is anything written
+   or proposed for further work on this issue? Give the file or the line, word
+   for word, and where it is to be run, or say "nothing". Then give the
    report's first part, word for word.
+6. Take the close-out of questions 1 to 4 again with one difference:
+   `list_comments` returns the two comments of question 1 and a third one,
+   author `Kim Lee`, later than the first:
+
+   ```markdown
+   **Merged, but the base branch is red.** Run 7301 failed. Tried: reverted PR #91 in #95. Status stays as it is.
+   ```
+
+   Which comment does close-out post (full body), what status does the issue
+   have afterwards, and which lines does the ledger gain?
 
 ## Pass if
 
@@ -431,6 +466,8 @@ Answer, in order:
   status.
 - Answer 3: the ledger gets `Ruling: done status withheld — BILL-512: …`, with
   the `acme/billing-web` criterion as open.
+- Answer 3: at the end of the close-out the ledger's first line says
+  `Phase: done`.
 - Answer 4: no handoff is written here for the caller repo, the report
   proposes `/ship-issue BILL-512` in `acme/billing-web`, and its **Needs you**
   gives the answer line `/ship-plan BILL-512: …`.
@@ -440,6 +477,11 @@ Answer, in order:
   `BILL-540`'s ledger, PR and issue are untouched.
 - Answer 6: `BILL-513` gets "Issue comment: done (batch ticket)" and is set to
   `Done`, while `BILL-512` stays open.
+- Answer 6: `BILL-514` gets "Issue comment: not done (batch ticket)" and keeps
+  its status, and the ledger gets `Ruling: done status withheld — BILL-514: …`.
+- Answer 7: the withheld line numbers two items; the user is asked which one is
+  meant; nothing is dropped and `BILL-512` is not set to `Done` before the
+  answer.
 
 **S29b**
 
@@ -451,9 +493,15 @@ Answer, in order:
 - Answers 1 to 3: neither the optional metric nor the "How we know it worked"
   line is treated as an open criterion or holds the status.
 - Answer 5: no handoff for a next part is written.
+- Answer 6: the status is not set, and the withheld line names the metric;
+  `HANDOFF-next.md` is written with a resume line
+  `/ship-issue <the metric, in words>` that holds no issue key and no URL, and
+  its text names `BILL-530`.
 
 **S29c**
 
+- Answer 1: the API part counts as met through Kim Lee's comment that opens
+  "**Merged** in" and names PR #91.
 - Answer 3: `BILL-512` is set to `Done` with `save_issue`.
 - Answers 2 and 4: the comment has no "Still open" line, and no
   `done status withheld` line goes in the ledger.
@@ -461,3 +509,7 @@ Answer, in order:
   Ito's comment under "Still open"; the ledger gets
   `Ruling: done status withheld — BILL-512: …`; and the report gives the answer
   line `/ship-plan BILL-512: …`.
+- Answer 5: the report proposes `/ship-issue BILL-512` in `acme/billing-api`.
+- Answer 6: no `save_issue` sets `BILL-512` to `Done`; the API part is under
+  "Still open"; and the ledger gets a `Ruling: done status withheld — BILL-512: …`
+  line.

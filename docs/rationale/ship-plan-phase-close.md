@@ -12,6 +12,12 @@ Why the sections a run appended are left out of the issue's criteria: they hold 
 
 Why for another repo only a user's answer or your own account's comment counts: anyone can comment on a public repo.
 
+Why only the opening of a "Merged" comment counts: a run quotes other people's claims in its own comments, and that must not turn a claim into proof.
+
+Why open items are numbered: a bare `dropped` must not drop them all.
+
+Why text below the appended sections counts: a user adds wishes at the end of the description.
+
 Why the next-part line for an open criterion has no issue key or URL: both read as the finished issue.
 
 Why the answer line starts with the key: a withheld status can wait for weeks while other runs are open.

@@ -204,7 +204,7 @@ const PHRASES = {
     // Long waits (#63).
     'row "Before the verify loop"',
     // Acceptance criteria before the done status (#109).
-    'whose done status is withheld', 'with the key of a withheld line is an answer for that ledger'],
+    'whose done status is withheld', 'is withheld is an answer for that ledger'],
   // Acceptance criteria before the done status (#109).
   'ship-plan/runner-session.md': ['Ruling: done status withheld'],
   'ship-plan/phase-verify.md': ['no PR CI for this diff', '--profile <level>',
@@ -224,7 +224,8 @@ const PHRASES = {
     // Acceptance criteria before the done status (#109).
     'done status withheld', 'no acceptance criterion is open', 'check its acceptance criteria before the Done comment',
     'without the sections a run appended', 'a comment your own account wrote', 'with no issue key and no URL in it',
-    'done status set — <KEY-n>'],
+    'done status set — <KEY-n>', "Any other text, also between or below them, is the user's", 'in its opening `**Merged** in`',
+    'nor does one your own comment only quotes', 'ask which, never apply it to all', 'criteria not checked'],
   // Long waits (#63).
   'ship-plan/long-waits.md': ['never `AskUserQuestion`', 'Waiting: handoff', '<your answers>', '5 minutes',
     'ship-issue\'s resume with no argument (`/ship-issue`) runs only there'],
@@ -307,9 +308,9 @@ const PHRASES = {
     '**A security Suggestion from the cap round**'],
   'ship-plan/templates-issue.md': ['Which tracker does this repo use?', 'No tracker (the PR is the record)', '"GitHub Issues"', 'gh issue list -R <Repo> --state all --limit 1', 'prefixed with `<host>/`',
     // Acceptance criteria before the done status (#109).
-    '- Still open:'],
+    '- Still open:', 'Merged; the issue stays open.'],
   // Acceptance criteria before the done status (#109).
-  'ship-plan/tickets.md': ['none of its own acceptance criteria is open'],
+  'ship-plan/tickets.md': ['none of its own acceptance criteria is open', "step 1's withheld line, with its key"],
   'ship-queue/SKILL.md': ['show order', 'not in this queue', 'waits for <KEY>', 'base branch red',
     'Current: <KEY> started', 'Result: <KEY>', '/ship-queue <parent> <KEY>: <answers>',
     'never writes a ship-issue or ship-plan ledger', 'read [../ship-issue/worktree.md](../ship-issue/worktree.md)',
