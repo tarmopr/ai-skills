@@ -66,16 +66,21 @@ function readSession(run, projectDir, file) {
   const { shipIssue, shipPlan, verifyAndFix } = run.dirs;
   const refDirs = [shipIssue, shipPlan, verifyAndFix].filter(Boolean).map(dirPattern);
   const markDirs = [shipIssue, shipPlan].filter(Boolean).map(dirPattern);
+  const planDirs = [shipPlan].filter(Boolean).map(dirPattern);
 
   // Walk the starts, keep the run identity, find the first counting start and the last reference to a ledger dir.
   // An entry counts when the identity after its starts does: a start of another run begins a stretch
-  // that is not counted, up to the next start of this run.
+  // that is not counted, up to the next start of this run. A start on another plan counts after all when its
+  // stretch writes this run's ship-plan phase: the plan was replaced. The ship-plan ledger only: parts of
+  // one issue share a ship-issue ledger.
   let identity = 'none';
   let startIdx = -1;
+  let planStart = -1;
   let lastRef = -1;
   const counted = [];
   const onStart = (skill, args, i) => {
     identity = startIdentity(run, skill, args, identity);
+    if (startIdentity(run, skill, args, 'none') === 'otherPlan') planStart = i;
     if (startIdx < 0 && counts(identity)) startIdx = i;
   };
   entries.forEach(({ e }, i) => {
@@ -86,6 +91,11 @@ function readSession(run, projectDir, file) {
       for (const block of toolUses(e)) {
         const skill = block.name === 'Skill' ? START.exec(str(block.input?.skill))?.[1] : undefined;
         if (skill) onStart(skill, str(block.input?.args), i);
+        if (identity === 'otherPlan' && phaseMarks(block, planDirs).length) {
+          identity = 'this';
+          counted.fill(true, planStart);
+          if (startIdx < 0) startIdx = planStart;
+        }
         if (counts(identity) && refDirs.some((re) => re.test(topStrings(block.input)))) lastRef = i;
       }
     }
@@ -159,7 +169,8 @@ function countedIntervals(entries, counted, startIdx, endIdx) {
 }
 
 // A start's run identity: 'this' when its first argument names the run's key or plan, 'other' when it names
-// another issue or plan, else the previous one ('unknown' at the session's first start; 'none' before it).
+// another issue, 'otherPlan' when it names another plan (another run's start, which this run's replaced plan
+// also looks like), else the previous one ('unknown' at the session's first start; 'none' before it).
 // An issue reference (`#<n>`, `<owner>/<name>#<n>`, `https://<host>/<owner>/<name>/issues/<n>`) names `<n>`.
 // References count under 'this' and 'unknown'.
 function startIdentity(run, skill, args, previous) {
@@ -168,7 +179,8 @@ function startIdentity(run, skill, args, previous) {
   const x = ref ?? w.replace(/^#/, '').split('/').pop();
   if (w && ((run.key && x === run.key) || (run.plan && (w === run.plan || basename(w) === basename(run.plan))))) return 'this';
   if ((skill === 'ship-issue' || skill === 'ship-queue') && (/^\d+$/.test(x) || ISSUE_KEY.test(x))) return 'other';
-  if (skill === 'ship-plan' && (w.endsWith('.md') || ref || ISSUE_KEY.test(w))) return 'other';
+  if (skill === 'ship-plan' && w.endsWith('.md')) return 'otherPlan';
+  if (skill === 'ship-plan' && (ref || ISSUE_KEY.test(w))) return 'other';
   return previous === 'none' ? 'unknown' : previous;
 }
 
@@ -321,9 +333,9 @@ function readJsonl(file) {
 }
 
 // A phase mark is the `Phase:` field of the ledger's first line: a write of it (a Write's first line,
-// an Edit that rewrites a line starting `Phase: `, a first-line `sed -i` substitution, a truncating
-// write of `<dir>/ledger.md`). A `Phase: X` quoted anywhere else (a Ruling, an event line, an appended
-// line) is not a mark (#79: a quoted `Phase: 6` moved a run forward). Returns the phases the block
+// an Edit that rewrites a line starting `Phase: `, a first-line `sed -i` or `perl -i` substitution, a
+// truncating write of `<dir>/ledger.md`). A `Phase: X` quoted anywhere else (a Ruling, an event line, an
+// appended line) is not a mark (#79: a quoted `Phase: 6` moved a run forward). Returns the phases the block
 // marks, in order; [] for none.
 function phaseMarks(block, dirs) {
   const input = block.input && typeof block.input === 'object' ? block.input : {};
@@ -345,7 +357,7 @@ function phaseMarks(block, dirs) {
   const named = [];
   let at = 0;
   for (const l of lines) {
-    if (find((dir) => `\\bsed(?:\\s+-\\S+)*?\\s+(?:-[A-Za-z]*i|--in-place).*?${dir}`, l.text)) {
+    if (find((dir) => `\\b(?:sed|perl)(?:\\s+-\\S+)*?\\s+(?:-[A-Za-z0-9]*i|--in-place).*?${dir}`, l.text)) {
       for (const m of l.text.matchAll(SED_SUB)) if (m[1] || m[3].startsWith('^Phase: ')) named.push(m[4]);
     }
     // The ledger's creation: a truncating write (`>` not `>>`, `2>`, `&>`, `>&`; `tee` without -a), marked by
@@ -361,11 +373,12 @@ function phaseMarks(block, dirs) {
 // only when its search pattern is anchored. Any one-character delimiter; the search pattern ends at its own
 // (unescaped) delimiter, so it never runs on into a later `s` command.
 const SED_SUB = new RegExp(`(?:^|[\\s;'"])(1)?s([^\\s\\\\])((?:\\\\.|(?!\\2)[^\\\\\\n])*)\\2Phase: ${MARK}`, 'g');
-const ECHOED = new RegExp(`^\\s*(?:echo|printf)(?:\\s+-\\S+)*\\s+["']Phase: ${MARK}`);
+const ECHOED = new RegExp(`^\\s*(?:echo|printf)(?:\\s+-\\S+)*(?:\\s+["']%s\\\\n[^"']*["'])?\\s+["']Phase: ${MARK}`);
 
 // The mark of the output written at `end` (a redirect, or a `tee` after a pipe): the first command of the
 // `{ …; }` group just before it, else the command itself, must be an `echo`/`printf` whose first argument
-// opens with `Phase: X` (`{ echo 'Ruling: x'; echo 'Phase: 6'; }` writes `Ruling: x` first: no mark).
+// (after a `%s\n…` format) opens with `Phase: X` (`{ echo 'Ruling: x'; echo 'Phase: 6'; }` writes
+// `Ruling: x` first: no mark).
 function producerMark(text, end, piped) {
   const masked = text.replace(/'[^']*'|"(?:\\[\s\S]|[^"\\])*"/g, (q) => q[0] + '_'.repeat(q.length - 2) + q[0]);
   let head = masked.slice(0, end).trimEnd();

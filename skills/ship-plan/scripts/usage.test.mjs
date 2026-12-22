@@ -733,6 +733,9 @@ test('a quote of a phase is no mark', () => {
     asst('09:03', 'q3', { tools: [edit(fx, SP, 'Ruling: a', 'Ruling: a, Phase: 6')] }),
     asst('09:04', 'q4', { tools: [write(fx, SP, 'Ruling: x\nPhase: 6 |')] }),
     asst('09:05', 'q5', { tools: [bashTool(`sed -i '' 's/Phase: 2/Phase: 6/' ${SP}`)] }),
+    asst('09:06', 'q6', { tools: [bashTool(`printf '%s\\n' 'Ruling: a' 'Phase: 6' > ${SP}`)] }),
+    asst('09:07', 'q7', { tools: [bashTool(`printf '%s\\n' "Phase: 6 |" >> ${SP}`)] }),
+    asst('09:08', 'q8', { tools: [bashTool(`perl -ne 's/^Phase: 4 /Phase: 6 /; print' ${SP}`)] }),
   ]);
   assert.deepEqual(readRun(fx).sessions[0].marks, []);
 });
@@ -747,6 +750,10 @@ test('first-line writes in the forms real runs use', () => {
     asst('09:04', 'f4', { tools: [bashTool(`sed -i '' "1s#^Phase: I5\\(.*\\)| x#Phase: I6\\1| x#" ${SI}`)] }),
     asst('09:05', 'f5', { tools: [bashTool(`cat > ${SI} <<EOF\nPhase: I2 | Issue: #42\nEOF`)] }),
     asst('09:06', 'f6', { tools: [edit(fx, SP, 'Phase: 3 |', 'Phase: 4 |')] }),
+    asst('09:07', 'f7', { tools: [bashTool(`perl -i -pe 's/^Phase: [^|]*/Phase: 5 / if $. == 1' ${SP}`)] }),
+    asst('09:08', 'f8', { tools: [bashTool(`L=${SP}; perl -pi -e 's/^Phase: 6 \\|/Phase: done |/ if $.==1' $L`)] }),
+    asst('09:09', 'f9', { tools: [bashTool(`printf '%s\\n' "Phase: 2 | Plan: p" 'Branch: b' > ${SP}`)] }),
+    asst('09:10', 'f10', { tools: [bashTool(`{ printf '%s\\n' "Phase: 2 | Plan: p" 'Branch: b'; } > ${SP}`)] }),
   ]);
   assert.deepEqual(readRun(fx).sessions[0].marks, [
     { at: ts('09:01'), named: ['I4'] },
@@ -755,6 +762,10 @@ test('first-line writes in the forms real runs use', () => {
     { at: ts('09:04'), named: ['I6'] },
     { at: ts('09:05'), named: ['I2'] },
     { at: ts('09:06'), named: ['4'] },
+    { at: ts('09:07'), named: ['5'] },
+    { at: ts('09:08'), named: ['done'] },
+    { at: ts('09:09'), named: ['2'] },
+    { at: ts('09:10'), named: ['2'] },
   ]);
 });
 
@@ -1043,4 +1054,47 @@ test('counted intervals end at the last counted assistant entry: idle time befor
   assert.equal(r.totals.wallMin, 2);
   assert.equal(r.totals.activeMin, 2);
   assert.deepEqual(r.waits, []);
+});
+
+test('a replaced plan: the pass started with the old plan counts too', () => {
+  const fx = fixture();
+  fx.session('s', [
+    cmd('09:00', 'ship-plan', 'docs/plan-42-old.md'),
+    asst('09:01', 'r1', { tools: [write(fx, SP, 'Phase: 1 | Plan: docs/plan-42-old.md'), { id: 'toolu_a', name: 'Agent', input: {} }] }),
+    asst('09:10', 'r2', { text: 'not clean' }),
+    cmd('09:20', 'ship-plan', 'docs/plan-42.md'),
+    asst('09:21', 'r3', { tools: [read(fx, SP)] }),
+  ]);
+  fx.agent('s', 'a', { toolUseId: 'toolu_a' }, [asst('09:02', 'a1')]);
+  const [s] = readRun(fx).sessions;
+  assert.equal(s.from, ts('09:00'));
+  assert.deepEqual(ids(s.requests), ['r1', 'r2', 'r3']);
+  assert.equal(s.agents.length, 1);
+});
+
+test('a start on another plan that never writes this run\'s ship-plan first line stays another run', () => {
+  const fx = fixture();
+  fx.session('s', [
+    cmd('09:00', 'ship-plan', 'docs/plan-43.md'),
+    asst('09:01', 'r1', { tools: [read(fx, SP), bashTool(`echo 'Ruling: x' >> ${SP}`), write(fx, SI, 'Phase: I6 |')] }),
+  ]);
+  assert.deepEqual(readRun(fx).sessions, []);
+  const noPlanDir = { ...fx.run, dirs: { ...fx.run.dirs, shipPlan: null, verifyAndFix: null } };
+  assert.deepEqual(readClaudeCode(noPlanDir, { home: fx.home }).sessions, []);
+});
+
+test('two other plans in one session: only the stretch that writes this run\'s first line counts', () => {
+  const fx = fixture();
+  fx.session('s', [
+    cmd('09:00', 'ship-plan', 'docs/plan-43.md'),
+    asst('09:01', 'r1', { tools: [read(fx, SP)] }),
+    cmd('09:10', 'ship-plan', 'docs/plan-42-old.md'),
+    cmd('09:10:30', 'continue-handoff', ''), // names no plan: the stretch still starts at 09:10
+    asst('09:11', 'r2', { tools: [write(fx, SP, 'Phase: 1 |')] }),
+    cmd('09:20', 'ship-plan', 'docs/plan-42.md'),
+    asst('09:21', 'r3', { tools: [read(fx, SP)] }),
+  ]);
+  const [s] = readRun(fx).sessions;
+  assert.equal(s.from, ts('09:10'));
+  assert.deepEqual(ids(s.requests), ['r2', 'r3']);
 });
