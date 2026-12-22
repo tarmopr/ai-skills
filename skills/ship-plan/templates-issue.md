@@ -99,6 +99,8 @@ Simplify pass: <`<short sha>`, <n> edits | no changes | skipped>. <n> review rou
 
 ## Issue comment: done
 
+The second headline whenever the done status is not set.
+
 ```markdown
 **<Done. | Merged; the issue stays open.>** <Base-branch CI run [<id>](<url>) is green. | Base branch has no CI; `verify-and-fix` was clean and is the gate.>
 
