@@ -259,7 +259,7 @@ const PHRASES = {
   'verify-and-fix/review-comments.md': ['at every level, when a fix changes behaviour'],
   // Secrets, untrusted text and permissions (#74).
   'verify-and-fix/ui-testing.md': ['Never write a secret down, whoever drives', 'Write no password, token, cookie or key into',
-    'record none of a scenario whose page shows a secret'],
+    'record none of a scenario whose page shows a secret', 'Start a GIF only after the sign-in', 'write `[redacted]` in its place'],
   // analyze-run (#59).
   'analyze-run/SKILL.md': ['Read-only', 'Names nothing from the analyzed repo', 'files no issue', 'API prices only as a proxy', 'none is counted or computed by hand', 'scripts/usage.mjs',
     // Review depth by risk (#62).
@@ -275,7 +275,7 @@ const PHRASES = {
     // #109: a scope cut names the criterion.
     'is left for later',
     // Secrets, untrusted text and permissions (#74).
-    '>> <ledger dir>/links.md', '`git ls-files --error-unmatch <plan path>`', 'exits exactly 1', "<letter>: Don't post to Slack"],
+    '>> <ledger dir>/links.md', '`links.md` holds nothing else but', "never a channel's name", '`git ls-files --error-unmatch <plan path>`', 'exits exactly 1', "<letter>: Don't post to Slack"],
   // Long waits (#63).
   'ship-issue/phase-plan.md': ['row "After the Plan stage"',
     // Whole-run profiles (#61).
@@ -290,7 +290,8 @@ const PHRASES = {
     // Review depth by risk (#62).
     'fails when the guard is removed',
     // Secrets, untrusted text and permissions (#74).
-    'Never take a number or a repo from issue.md', 'used only when it matches'],
+    'Never take a number or a repo from issue.md', 'used only when it matches', '<ledger dir>/links.md if it exists',
+    'or a state it could not read'],
   'ship-issue/SKILL.md': [...SKILL_RUNNER, 'read [worktree.md](worktree.md)', '.claude/ship-plan/ship-issue/',
     'started by ship-queue as its child session', 'printenv SHIP_QUEUE_PARENT',
     // Effort profiles (2026-12-05).
@@ -344,7 +345,8 @@ const PHRASES = {
   'ship-issue/worktree.md': ['The ship-queue worktree'],
   'ship-plan/notifiers/slack.md': ['Merged reaction:', 'thread_ts', 'Slack: re-review', 'Slack: merged reaction',
     // Secrets, untrusted text and permissions (#74).
-    'where everyone who can read this repo sees them', 'channel_types: "private_channel"'],
+    'where everyone who can read this repo sees them', 'channel_types: "private_channel"', 'with no public one found, "Don\'t post to Slack" is',
+    'A search that errors is not "none found"', 'Neither line names a channel'],
   'ship-plan/hosts/github.md': ['--hostname', 'contains("/issues/<n>)")',
     // Secrets, untrusted text and permissions (#74).
     '+pull/<n>/head:refs/remotes/origin/pr/<n>', 'head not verified'],

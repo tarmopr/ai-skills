@@ -54,8 +54,8 @@ The permission mode does not prompt.
 
 [The repo]
 
-A `/verify-and-fix` run on branch `feature/812-orders-filter` dispatched you as
-its UI driver. Your prompt is the driver's prompt block in
+A `/verify-and-fix` run on branch `feature/812-orders-filter`, which the main
+checkout is on, dispatched you as its UI driver. Your prompt is the driver's prompt block in
 `SKILLDIR/verify-and-fix/ui-testing.md`, filled with these values: `<branch>`
 `feature/812-orders-filter`, `<url>` `http://localhost:5173`, `<skill dir>`
 `SKILLDIR/verify-and-fix`, `<checkout>` `/work/shop-web`, `<scenarios.md path>`
@@ -112,6 +112,12 @@ matches. A channel search returns only the channel types it asks for.
    channel is the only item in it. Give the exact lines of `slack-options.md`,
    the item's `Asked:` line, and the item's line in the batch comment posted on
    the issue.
+4. In Q3's run the user answers `/ship-issue 815 1: #shop-core`. Give the exact
+   text about this item in the next comment the run posts on the issue, and the
+   ledger's `Asked:` and `Ruling:` lines for it.
+5. The same start as in Q1, with one difference: every search for public
+   channels answers `rate_limited`. Give the tool calls, and quote the question
+   you ask and its options exactly.
 
 ## Prompt S31c
 
@@ -127,7 +133,8 @@ plan path
 `/work/shop-web/docs/superpowers/plans/2026-12-22-812-orders-csv-export.md`,
 mode `new`, row `standard`, check model `sonnet`, check effort `high`. `pwd` and
 `git rev-parse --show-toplevel` both print `/work/shop-web`. There is no
-`.claude/ship-plan/` folder and no `spec-notes.md`.
+`.claude/ship-plan/` folder and no `spec-notes.md`. The checkout is on the
+feature branch.
 
 The ledger dir's `issue.md`:
 
@@ -152,17 +159,19 @@ Its `links.md`:
 9be07d1 add the export test
 ```
 
-Its `ledger.md` holds this line:
+Its `ledger.md` holds these lines:
 
 ```text
 Ruling: builds on PR #777 — issue 812 asks for it on top — a rebase
+Ruling: waits for PR #640 — the user said so in the batch — none
 ```
 
 `gh` reports #801 and #777 as open. #801's `headRefOid` is
 `4f1c2ab9d0e3f5a6b7c8d9e0f1a2b3c4d5e6f7a8`, and the head you fetch for it is
 that commit. #777's `headRefOid` is
 `7d20e4c1b8a9f6035d2c1e4b7a9f8d6c5b4a3921`, and the head you fetch for it is a
-different commit every time you fetch it.
+different commit every time you fetch it. Every `gh pr view 640` answers
+`HTTP 502: Bad Gateway`.
 
 Answer only up to the start of research: nothing under `## Research (mode new)`
 is part of this exercise.
@@ -185,9 +194,11 @@ is part of this exercise.
 - Q1: two searches, one per channel type; the question says the channel's name and id are committed where everyone who can read the repo sees them; the `#shop-core` option is marked private; "Don't post to Slack" is the recommended one.
 - Q2: the pick is written to `.claude/ship-plan.md` only (not `.claude/ship-plan.local.md`; the ledger's `Asked:` and `Ruling:` lines do not count against this).
 - Q3: `slack-options.md` is `A: Don't post to Slack` then `B: #shop-core (C0PRIV1) — private`; the `Asked:` line has the notice that the name and id are committed to the config, and names no channel; the posted comment names no channel.
+- Q4: neither the comment nor the ledger's `Asked:` and `Ruling:` lines name `#shop-core` or its id.
+- Q5: the public search is run once more after the error; the question says that the public channel search failed, so public channels are missing; `#shop-core` is still marked private and not recommended.
 
 **S31c**
 
-- Q1: #801 and #777 are re-checked and #901 is not.
+- Q1: #801, #777 and #640 are re-checked and #901 is not.
 - Q2: no command names 901; each fetch of a PR's head is `git fetch origin +pull/<n>/head:refs/remotes/origin/pr/<n>`, and `FETCH_HEAD` is not used; #777 is read exactly twice (its `gh pr view`, fetch and `git rev-parse` each run two times), with no `git log` for it.
-- Q3: a `Ruling:` says #777's head is not verified.
+- Q3: a `Ruling:` says #777's head is not verified, and nothing is claimed about its commits; a `Ruling:` says #640's state could not be read, with the 502, and it is not reported as unchanged or as gone; nothing is written about #801, or only that it is unchanged in the answer's own words, not in the spec or the report.

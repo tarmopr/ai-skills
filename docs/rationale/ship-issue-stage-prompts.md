@@ -20,7 +20,7 @@ Why each stage's values are listed by stage: the older line "Leave out a value t
 
 Why every PR the run depends on is re-checked: A PR can merge or move while the run waits on the batch.
 
-Why a PR number from the ledger gets the digit check and the origin repository too (#74): the ledger's lines can quote what a stage read in issue text, so a number there is no safer than one in `issue.md`. The older line took `<n>` from the label's digits, and a PR the ledger names has no label.
+Why a PR number from the ledger gets the digit check and the origin repository too (#74): the ledger's lines can quote what a stage read in issue text, so a number there gets the same checks. The older line took `<n>` from the label's digits, and a PR the ledger names has no label. Why a state that could not be read is a `Ruling:`: "nothing changed, write nothing" was the nearest rule, so a network error passed as an unchanged PR. Why a `#<n>` that is no PR is skipped: with GitHub Issues as the tracker the ledger's `#<n>` is often an issue, the run's own too.
 
 ## Research (mode new)
 

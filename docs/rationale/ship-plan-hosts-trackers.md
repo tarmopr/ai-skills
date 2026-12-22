@@ -43,8 +43,8 @@ Reasons moved out of `skills/ship-plan/hosts/`, `trackers/`, `notifiers/` and `t
 
 - `People:` is repo-wide because reviewers belong to the team (also in `config-format.md`).
 - *Choose the channel*: the question says that the channel is committed because its name and id land in `.claude/ship-plan.md`, a private one's too, where everyone who can read the repo sees them. The local file is not the way out: a run never writes it, and a worktree would not see it.
-- Two searches, one per channel type, so the run knows which channel is private; a private one is never the recommendation.
-- "Don't post to Slack" has its own line in `slack-options.md` because the runner's watching session labels the first line "(Recommended)": without that line it would label a private channel so.
+- Two searches, one per channel type, so the run knows which channel is private; a private one is never the recommendation. A failed search is said in the question: read as "none found", a passing error would recommend "Don't post to Slack", and `Channel: none` is then committed for every later run.
+- "Don't post to Slack" has its own line in `slack-options.md` because the runner's watching session labels the first line "(Recommended)": without that line it would label a private channel so when no public one was found.
 
 ## Slack post prefix and merged reaction
 

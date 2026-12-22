@@ -6,7 +6,7 @@ The format, the tags and how to roll a change back are in
 
 ## 0.45.0 - 2026-12-22
 
-- Ship runs write no password, token, cookie or key into UI scenario results, reports, the ledger or GIFs; the Slack channel question says that the name and id are committed, a private channel's too, and marks private ones; ship-issue keeps its own reference lines in `links.md`, so a comment cannot pose as a PR line; a named PR's head is fetched into its own ref, read once more, then recorded as not verified; a voided plan is deleted only when `git ls-files --error-unmatch` exits 1, run without `-C` so it does not prompt (issue [#74](https://github.com/tarmopr/ai-skills/issues/74))
+- Ship runs write no password, token, cookie or key into UI scenario results, reports, the ledger or GIFs; the Slack channel question says that the name and id are committed, a private channel's too, marks private ones and says when a search failed, and no issue comment, plan or PR names the channel; ship-issue keeps its own reference lines in `links.md`, so a comment cannot pose as a PR line; a named PR's head is fetched into its own ref; when the fetch fails or the head differs it is read once more, then recorded as not verified; a linked PR whose state cannot be read is reported, not taken as unchanged; a voided plan is deleted only when `git ls-files --error-unmatch` exits 1, run without `-C` so it does not prompt (issue [#74](https://github.com/tarmopr/ai-skills/issues/74))
 
 ## 0.44.2 - 2026-12-22
 
