@@ -208,7 +208,9 @@ const PHRASES = {
     // Acceptance criteria before the done status (#109).
     'whose done status is withheld', 'is withheld is an answer for that ledger'],
   // Acceptance criteria before the done status (#109).
-  'ship-plan/runner-session.md': ['Ruling: done status withheld', 'An item that starts with `Done means:` or `criteria not checked:` gets only `check again`'],
+  'ship-plan/runner-session.md': ['Ruling: done status withheld', 'An item that starts with `Done means:` or `criteria not checked:` gets only `check again`',
+    // Secrets, untrusted text and permissions (#74).
+    "<letter>: Don't post to Slack"],
   'ship-plan/phase-verify.md': ['no PR CI for this diff', '--profile <level>',
     // Long waits (#63).
     'Mid-run, read [long-waits.md](long-waits.md)'],
@@ -273,7 +275,7 @@ const PHRASES = {
     // #109: a scope cut names the criterion.
     'is left for later',
     // Secrets, untrusted text and permissions (#74).
-    '>> <ledger dir>/links.md', '`git ls-files --error-unmatch <plan path>`', 'exits exactly 1'],
+    '>> <ledger dir>/links.md', '`git ls-files --error-unmatch <plan path>`', 'exits exactly 1', "<letter>: Don't post to Slack"],
   // Long waits (#63).
   'ship-issue/phase-plan.md': ['row "After the Plan stage"',
     // Whole-run profiles (#61).
@@ -340,7 +342,9 @@ const PHRASES = {
     // Acceptance criteria before the done status (#109).
     'done status withheld', 'An item that starts with `Done means:` or `criteria not checked:` gets only `check again`'],
   'ship-issue/worktree.md': ['The ship-queue worktree'],
-  'ship-plan/notifiers/slack.md': ['Merged reaction:', 'thread_ts', 'Slack: re-review', 'Slack: merged reaction'],
+  'ship-plan/notifiers/slack.md': ['Merged reaction:', 'thread_ts', 'Slack: re-review', 'Slack: merged reaction',
+    // Secrets, untrusted text and permissions (#74).
+    'where everyone who can read this repo sees them', 'channel_types: "private_channel"'],
   'ship-plan/hosts/github.md': ['--hostname', 'contains("/issues/<n>)")',
     // Secrets, untrusted text and permissions (#74).
     '+pull/<n>/head:refs/remotes/origin/pr/<n>', 'head not verified'],
