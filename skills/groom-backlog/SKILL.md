@@ -58,7 +58,9 @@ say so in one line and stop.
 ## 1. Read the backlog
 
 The tracker's *List open issues*. Give the list to `Explore` agents (one per 25
-issues, in parallel) that read each issue with the tracker's *Read an issue*
+issues, in parallel), each dispatched with both `model` and `effort` from the
+config's `## Models` `Research` row (default `sonnet`, `medium`): the Agent hook
+refuses a dispatch missing either while a ship run is live in the checkout. The agents read each issue with the tracker's *Read an issue*
 and return, per issue, at most 4 lines: its theme (module or cause), its open
 lines, whether the code still shows the problem (one `git grep` or `git log`
 quote), and its grade: `minor` when every open line is a suggestion, a nit or
