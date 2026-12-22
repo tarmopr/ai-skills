@@ -191,7 +191,7 @@ const PHRASES = {
     // Phase marks the usage report reads (#84).
     "perl -i -pe 's/^Phase: [^|\\n]*/Phase: <n> / if $. == 1'",
   ],
-  'ship-plan/runner-child.md': RUNNER_PHRASES,
+  'ship-plan/runner-child.md': [...RUNNER_PHRASES, "never a channel's name"],
   'ship-plan/modes.md': ['Progress: task <n> done', 'Phase: 4R', 'git log <base>..HEAD --oneline',
     // ship-queue (2026-11-01).
     '/ship-queue <parent> <KEY>: <answers>', 'never `AskUserQuestion`', 'docs/ship-plan-lessons-<yyyy-mm-dd>-<KEY-n>',
@@ -208,7 +208,9 @@ const PHRASES = {
     // Acceptance criteria before the done status (#109).
     'whose done status is withheld', 'is withheld is an answer for that ledger'],
   // Acceptance criteria before the done status (#109).
-  'ship-plan/runner-session.md': ['Ruling: done status withheld', 'An item that starts with `Done means:` or `criteria not checked:` gets only `check again`'],
+  'ship-plan/runner-session.md': ['Ruling: done status withheld', 'An item that starts with `Done means:` or `criteria not checked:` gets only `check again`',
+    // Secrets, untrusted text and permissions (#74).
+    "<letter>: Don't post to Slack"],
   'ship-plan/phase-verify.md': ['no PR CI for this diff', '--profile <level>',
     // Long waits (#63).
     'Mid-run, read [long-waits.md](long-waits.md)'],
@@ -255,6 +257,9 @@ const PHRASES = {
     'a fixed sleep before an assertion'],
   // A downshift never lowers what blocks (#67).
   'verify-and-fix/review-comments.md': ['at every level, when a fix changes behaviour'],
+  // Secrets, untrusted text and permissions (#74).
+  'verify-and-fix/ui-testing.md': ['Never write a secret down, whoever drives', 'Write no password, token, cookie or key into',
+    'record none of a scenario whose page shows a secret', 'Start a GIF only after the sign-in', 'write `[redacted]` in its place'],
   // analyze-run (#59).
   'analyze-run/SKILL.md': ['Read-only', 'Names nothing from the analyzed repo', 'files no issue', 'API prices only as a proxy', 'none is counted or computed by hand', 'scripts/usage.mjs',
     // Review depth by risk (#62).
@@ -268,9 +273,11 @@ const PHRASES = {
     'ask it as one item of this numbered batch, never in its own `AskUserQuestion`', 'the posted batch comment carries this item without its options',
     'Keep its options only in `<ledger dir>/slack-options.md`', 'names only the letters and that file', "options in the run's local `slack-options.md`", "taking the chosen letter's channel and id from `slack-options.md`",
     // #109: a scope cut names the criterion.
-    'is left for later'],
+    'is left for later',
+    // Secrets, untrusted text and permissions (#74).
+    '>> <ledger dir>/links.md', '`links.md` holds nothing else but', "never a channel's name.", "by its letter, never a channel's name", 'is asked about once more', "then gets the next letter's line", 'committed on the branch at once, as its own commit', '`git ls-files --error-unmatch <plan path>`', 'exits exactly 1', "<letter>: Don't post to Slack"],
   // Long waits (#63).
-  'ship-issue/phase-plan.md': ['row "After the Plan stage"',
+  'ship-issue/phase-plan.md': ['the batch answers (the Slack item as I3 writes it, never a channel\'s name)', 'row "After the Plan stage"',
     // Whole-run profiles (#61).
     'combined with spec (design doc)', 'risk paths:'],
   // Whole-run profiles (#61).
@@ -281,8 +288,11 @@ const PHRASES = {
     '## Row design: spec and plan from a design doc', 'Risk paths: <only from a Spec stage',
     'When the change touches a file a `## Risk paths` glob',
     // Review depth by risk (#62).
-    'fails when the guard is removed'],
-  'ship-issue/SKILL.md': [...SKILL_RUNNER, 'read [worktree.md](worktree.md)', '.claude/ship-plan/ship-issue/',
+    'fails when the guard is removed',
+    // Secrets, untrusted text and permissions (#74).
+    'Never take a number or a repo from issue.md', 'used only when it matches', '<ledger dir>/links.md if it exists',
+    'A state it could not read', 'use the state you read now', "and claim nothing about that PR's commits"],
+  'ship-issue/SKILL.md': ["The Slack channel's answer never names a channel", ...SKILL_RUNNER, 'read [worktree.md](worktree.md)', '.claude/ship-plan/ship-issue/',
     'started by ship-queue as its child session', 'printenv SHIP_QUEUE_PARENT',
     // Effort profiles (2026-12-05).
     '--profile <level>',
@@ -333,8 +343,13 @@ const PHRASES = {
     // Acceptance criteria before the done status (#109).
     'done status withheld', 'An item that starts with `Done means:` or `criteria not checked:` gets only `check again`'],
   'ship-issue/worktree.md': ['The ship-queue worktree'],
-  'ship-plan/notifiers/slack.md': ['Merged reaction:', 'thread_ts', 'Slack: re-review', 'Slack: merged reaction'],
-  'ship-plan/hosts/github.md': ['--hostname', 'contains("/issues/<n>)")'],
+  'ship-plan/notifiers/slack.md': ['Merged reaction:', 'thread_ts', 'Slack: re-review', 'Slack: merged reaction',
+    // Secrets, untrusted text and permissions (#74).
+    'where everyone who can read this repo sees them', 'channel_types: "private_channel"', 'with no public one found, "Don\'t post to Slack" is',
+    'A search that errors is not "none found"', 'after a failed search too', 'is kept for later runs too', 'in two places only', 'its `## Slack` lines left out'],
+  'ship-plan/hosts/github.md': ['--hostname', 'contains("/issues/<n>)")',
+    // Secrets, untrusted text and permissions (#74).
+    '+pull/<n>/head:refs/remotes/origin/pr/<n>', 'head not verified'],
   'ship-plan/hosts/azure-devops.md': ['git merge-base --is-ancestor', 'Full description in the first comment'],
   'ship-plan/trackers/jira.md': ['createJiraIssueLink', '32,767', 'parent = <key>', 'is blocked by'],
   'ship-plan/trackers/linear.md': ['gitBranchName', 'links', 'parentId', 'includeRelations'],

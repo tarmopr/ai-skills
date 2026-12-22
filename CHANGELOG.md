@@ -4,6 +4,10 @@ Every version of the `ai-skills` plugin that reached `main`, newest first.
 The format, the tags and how to roll a change back are in
 [docs/releases.md](docs/releases.md).
 
+## 0.45.0 - 2026-12-22
+
+- UI scenario runs write no password, token, cookie or key into the results, the report, the ledger or a GIF; the Slack channel question says that the name and id are committed, a private channel's too, marks private ones, never recommends one and says when a search failed, and the answer is copied to the plan, the PR body and issue comments without the channel's name; ship-issue keeps its own reference lines in `links.md`, so a comment cannot pose as a PR line; on GitHub, a named PR's head is fetched into its own ref; when the fetch fails or the head differs it is read once more, then recorded as not verified; a PR whose state the Spec stage cannot read again is reported, not taken as unchanged; a voided plan is deleted only when `git ls-files --error-unmatch` exits 1, run without `-C` so it does not prompt ([#128](https://github.com/tarmopr/ai-skills/pull/128), issue [#74](https://github.com/tarmopr/ai-skills/issues/74))
+
 ## 0.44.2 - 2026-12-22
 
 - The usage report no longer takes a `NAME=` inside a heredoc body or a quoted script for a shell assignment, which hid a phase write to `$NAME/ledger.md` in the same command ([#127](https://github.com/tarmopr/ai-skills/pull/127), issue [#84](https://github.com/tarmopr/ai-skills/issues/84))
