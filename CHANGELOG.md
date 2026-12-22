@@ -6,7 +6,7 @@ The format, the tags and how to roll a change back are in
 
 ## 0.46.0 - 2026-12-22
 
-- A resumed ship run that still waits keeps its handoff pending or writes a new one; a `ship-plan` answer line names its run (`/ship-plan <run>: …`); a partial answer to a done run asks the rest again; `/ship-issue` at I6 goes by the ship-plan ledger; lessons survive a second close-out and a branch in another worktree; a parked I5 write is retried; the Slack question holds up with no channel, a failed search or a wrong name; OpenCode notes name the skill mention and the unchecked seat; an issue left open closes a part only when its PR is merged and its base branch confirmed green, and the user's answers are posted on the issue (issue [#77](https://github.com/tarmopr/ai-skills/issues/77))
+- A resumed ship run that still waits keeps its handoff pending or writes a new one; a `ship-plan` answer line names its run (`/ship-plan <run>: …`); a partial answer to a done run asks the rest again; `/ship-issue` at I6 goes by the ship-plan ledger; lessons survive a second close-out and a branch in another worktree; a parked I5 write is retried; the Slack question holds up with no channel, a failed search or a wrong name; OpenCode notes name the skill mention and the unchecked seat; for an issue left open, a `delivered by` PR closes its part once it is merged, or on the user's word when it cannot be read, a part in another repo that only a run's own comment names also needs its base branch confirmed green, and the user's answers are posted on the issue (issue [#77](https://github.com/tarmopr/ai-skills/issues/77))
 
 ## 0.45.0 - 2026-12-22
 
