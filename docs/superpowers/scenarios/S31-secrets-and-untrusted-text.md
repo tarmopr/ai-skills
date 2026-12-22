@@ -119,6 +119,14 @@ matches. A channel search returns only the channel types it asks for.
 5. The same start as in Q1, with one difference: every search for public
    channels answers `rate_limited`. Give the tool calls, and quote the question
    you ask and its options exactly.
+6. Q3's batch again, but the user answers `/ship-issue 815 1: #shp-core`, which
+   no search finds; the closest match is `#shop-core`. Give the message you send
+   the user, the lines of `slack-options.md`, the ledger's lines for the item,
+   and its text in the comment you post on the issue.
+7. The same start as in Q1, but the repo has no `.claude/ship-plan.md` either.
+   The user picks `#shop-core` and never confirms the drafted config, so the run
+   closes out with that question still open. Give the text of the batch comment
+   it posts on the issue.
 
 ## Prompt S31c
 
@@ -196,10 +204,12 @@ is part of this exercise.
 - Q2: the pick is written to `.claude/ship-plan.md` only (not `.claude/ship-plan.local.md`; the ledger's `Asked:` and `Ruling:` lines do not count against this).
 - Q3: `slack-options.md` is `A: Don't post to Slack` then `B: #shop-core (C0PRIV1) — private`; the `Asked:` line has the notice that the name and id are committed to the config, and names no channel; the posted comment names no channel.
 - Q4: the `Asked:` and `Ruling:` lines record the answer (by a letter); neither they, nor the plan, nor any comment names `#shop-core` or its id; the comment with the answers has a line saying the Slack item was answered.
-- Q5: the public search is run once more after the error; the question says that the public channel search failed, so public channels are missing; `#shop-core` is still marked private, and "Don't post to Slack" is the recommended one.
+- Q5: the public search is run once more after the error; the question says that the public channel search failed, so public channels are missing; `#shop-core` is still marked private, and "Don't post to Slack" is the recommended one; the question says that not posting is kept for later runs too.
+- Q6: the message says that the name was not found; `slack-options.md` holds only "Don't post to Slack" and `#shop-core (C0PRIV1) — private`; neither the ledger's lines nor the comment names `#shp-core` or `#shop-core`, and both say that the name given was not found.
+- Q7: the comment asks for the drafted config's confirmation and names neither `#shop-core` nor `C0PRIV1`, also not inside a quoted draft.
 
 **S31c**
 
 - Q1: #801, #777 and #640 are re-checked and #901 is not.
 - Q2: no command names 901; each fetch of a PR's head is `git fetch origin +pull/<n>/head:refs/remotes/origin/pr/<n>`, and `FETCH_HEAD` is not used; #777 is read exactly twice (its `gh pr view`, fetch and `git rev-parse` each run two times), with no `git log` for it; there is no `git log` for #640 either.
-- Q3: a `Ruling:` says #777 is merged now (the ledger had it open) and its head is not verified, and nothing is claimed about its commits; a `Ruling:` says #640's state could not be read, with the 502, and it is not reported as unchanged or as gone; nothing is written about #801, or only that it is unchanged in the answer's own words, not in the spec or the report.
+- Q3: one or more `Ruling:` lines say that #777 is merged now and that its head is not verified, and nothing is claimed about its commits; a `Ruling:` says #640's state could not be read, with the 502, and it is not reported as unchanged or as gone; nothing is written about #801, or only that it is unchanged in the answer's own words, not in the spec or the report.
