@@ -332,7 +332,7 @@ const PHRASES = {
     // Phase marks the usage report reads (#84).
     "perl -i -pe 's/^Phase: [^|\\n]*/Phase: I<n> / if $. == 1'",
     // Resume and handoff gaps (#77).
-    'Ruling: I5 done'],
+    'Ruling: I5 done', 'what already stands there is not written again'],
   'ship-plan/config-format.md': [
     'A missing `.github/` folder', 'Tracker:', 'Host:', 'read [config-drafting.md](config-drafting.md)',
     // Repo overrides and `## Allowed`: the override layout, the closed list, the loosening rule, the new fields.
