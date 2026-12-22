@@ -200,7 +200,9 @@ const PHRASES = {
     // Effort profiles (2026-12-05): resolved once at pre-flight, levers per task and for the simplify pass.
     '[profiles.md](profiles.md)', '**Task review**', '**Simplify pass**', 'git diff <BASE>..HEAD',
     // Long waits (#63).
-    'row "Before the verify loop"'],
+    'row "Before the verify loop"',
+    // Acceptance criteria before the done status (#109).
+    'whose done status is withheld'],
   'ship-plan/phase-verify.md': ['no PR CI for this diff', '--profile <level>',
     // Long waits (#63).
     'Mid-run, read [long-waits.md](long-waits.md)'],
