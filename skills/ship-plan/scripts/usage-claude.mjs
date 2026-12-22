@@ -13,8 +13,9 @@
 /** @typedef {{ id: string, file: string, from: string, to: string, intervals: { from: string, to: string }[],
  *   requests: Request[], agents: Agent[], marks: { at: string, named: string[] }[], skills: { at: string, skill: string }[],
  *   wholeFile: { requests: Request[], agentRequests: Request[] }, costStateUsd: number|null,
- *   skippedLines: number }} Session
- *  from/to are the window's outer bounds; intervals are its counted stretches, in time order */
+ *   compactions: number, skippedLines: number }} Session
+ *  from/to are the window's outer bounds; intervals are its counted stretches, in time order;
+ *  compactions are the window's, the main transcript's only */
 
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { basename, join, resolve } from 'node:path';
@@ -137,6 +138,7 @@ function readSession(run, projectDir, file) {
     marks, skills,
     wholeFile: { requests: requestsOf(entries), agentRequests: subagents.agentRequests },
     costStateUsd: costStateUsd(entries),
+    compactions: window.filter(({ e }) => e.type === 'system' && e.subtype === 'compact_boundary').length,
     skippedLines: skipped + subagents.skipped,
   };
 }

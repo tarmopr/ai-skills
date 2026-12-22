@@ -450,7 +450,9 @@ test('cross-check and unpriced: the whole file priced beside cost-state; an unkn
     asst('08:01', 'p0', { usage: use({ output: 1000000 }), text: 'before the run' }),
     cmd('09:00', 'ship-issue', '42'),
     asst('09:01', 'r1', { usage: use({ output: 1000000 }), tools: [write(fx, SI)] }),
+    { type: 'system', subtype: 'compact_boundary', timestamp: ts('09:01:30') },
     asst('09:02', 'r2', { model: 'claude-mystery-1', usage: use({ output: 1000000 }), text: 'x' }),
+    'not json',
     costState(30),
   ]);
   const r = report(fx);
@@ -462,6 +464,8 @@ test('cross-check and unpriced: the whole file priced beside cost-state; an unkn
   assert.deepEqual(r.totals.unpriced, ['claude-mystery-1']);
   assert.equal(r.totals.usd, 10);
   assert.equal(r.totals.requests, 2);
+  const [first] = summaryLines(r);
+  assert.ok(first.endsWith('(not priced: claude-mystery-1, 1 compactions, 1 lines skipped)'), first);
 });
 
 test('formatTokens: k above 999, M above 999999', () => {
@@ -531,7 +535,7 @@ test('deterministic: the same --json output twice', () => {
   const j = JSON.parse(a.stdout);
   assert.equal(j.v, 1);
   assert.equal(j.harness, 'claude-code');
-  assert.equal(j.prices.asOf, '2026-12-07');
+  assert.equal(j.prices.asOf, '2026-12-22');
   assert.equal(j.totals.usd, 5.41);
   assert.equal(j.phases[1].usd, 3.2);
 });
@@ -668,7 +672,7 @@ test('--json rows: the keys analyze-run reads', () => {
   assert.equal(r.status, 0, r.stderr);
   const j = JSON.parse(r.stdout);
   assert.deepEqual(Object.keys(j.sessions[0]), ['id', 'file', 'from', 'to', 'wallMin', 'requests', 'cacheLifetimeMin', 'context', 'byModel', 'usd', 'crossCheck', 'skippedLines']);
-  assert.deepEqual(Object.keys(j.sessions[0].context), ['start', 'end', 'mean']);
+  assert.deepEqual(Object.keys(j.sessions[0].context), ['start', 'end', 'mean', 'peak', 'compactions']);
   assert.deepEqual(Object.keys(j.sessions[0].crossCheck), ['transcriptUsd', 'costStateUsd']);
   assert.deepEqual(Object.keys(j.agents[0]), ['session', 'file', 'agentType', 'description', 'model', 'effort', 'phase', 'dispatchedAt', 'steps', 'wallMin', 'byModel', 'usd']);
   assert.deepEqual(Object.keys(j.phases[0]), ['name', 'from', 'to', 'wallMin', 'mainRequests', 'subagents', 'byModel', 'usd']);
@@ -1097,4 +1101,57 @@ test('two other plans in one session: only the stretch that writes this run\'s f
   const [s] = readRun(fx).sessions;
   assert.equal(s.from, ts('09:10'));
   assert.deepEqual(ids(s.requests), ['r2', 'r3']);
+});
+
+test('active time: after done a gap over 5 minutes is idle; the same gap before it is not', () => {
+  const fx = fixture();
+  fx.session('s', [
+    cmd('09:00', 'ship-issue', '42'),
+    asst('09:00', 'r1', { usage: use({ w1h: 10 }), tools: [write(fx, SI, 'Phase: I6 |')] }),
+    asst('09:47', 'r2', { tools: [edit(fx, SP, 'Phase: 8 |', 'Phase: done |')] }),
+    asst('09:48', 'r3', { text: 'report' }),
+    prompt('10:35', 'what next?'),
+    asst('10:35', 'r4', { tools: [read(fx, SP)] }),
+    asst('10:36', 'r5', { text: 'ok' }),
+  ]);
+  const r = report(fx);
+  assert.equal(r.totals.wallMin, 96);
+  assert.equal(r.totals.activeMin, 49);
+  assert.deepEqual(r.waits, []);
+});
+
+test('active time: a gap after done that spans another run\'s stretch is not taken out twice', () => {
+  const fx = fixture();
+  fx.session('s', [
+    cmd('09:00', 'ship-issue', '42'),
+    asst('09:01', 'r1', { tools: [write(fx, SP, 'Phase: done |')] }),
+    cmd('09:10', 'ship-issue', '43'),
+    asst('09:11', 'o1', { text: 'other run' }),
+    cmd('09:20', 'ship-issue', '42'),
+    asst('09:21', 'r2', { tools: [read(fx, SP)] }),
+  ]);
+  assert.equal(report(fx).totals.activeMin, 2);
+});
+
+test('compaction: counted inside the window only, with the peak context', () => {
+  const fx = fixture();
+  const boundary = (at) => ({ type: 'system', subtype: 'compact_boundary', timestamp: ts(at) });
+  fx.session('s', [
+    boundary('08:59'),
+    cmd('09:00', 'ship-issue', '42'),
+    asst('09:01', 'r1', { usage: use({ cacheRead: 300000 }), tools: [write(fx, SI)] }),
+    boundary('09:02'),
+    asst('09:03', 'r2', { usage: use({ cacheRead: 20000 }), text: 'on' }),
+    prompt('09:10', 'bye'),
+    boundary('09:11'),
+  ]);
+  const r = report(fx);
+  assert.deepEqual(r.sessions[0].context, { start: 300000, end: 20000, mean: 160000, peak: 300000, compactions: 1 });
+  assert.ok(summaryLines(r)[0].endsWith('(1 compactions)'), summaryLines(r)[0]);
+});
+
+test('context: a window with no API request is all zeros', () => {
+  const fx = fixture();
+  fx.session('s', [cmd('09:00', 'ship-issue', '42'), asst('09:01', null, { tools: [read(fx, SI)] })]);
+  assert.deepEqual(report(fx).sessions[0].context, { start: 0, end: 0, mean: 0, peak: 0, compactions: 0 });
 });
