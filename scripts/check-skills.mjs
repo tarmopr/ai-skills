@@ -247,7 +247,9 @@ const PHRASES = {
     'Lessons: new pass', 'Proposed move: <log path>', 'is checked out in another worktree',
     'A close-out with any other outcome never appends the line', 'touch nothing, and the report names the branch',
     '**Answered by the user:**', 'is not confirmed green', 'a PR by its URL', 'Not merged: the item stays open',
-    'A wrong URL leaves the item open too'],
+    'A wrong URL leaves the item open too', 'A URL that matches no pattern never goes into a command',
+    'add a comment to the issue it belongs to', 'An answer that does not fit its item', 'never the pasted one', 'to post by hand',
+    'only once that succeeded'],
   // Long waits (#63).
   'ship-plan/long-waits.md': ['never `AskUserQuestion`', 'Waiting: handoff', '<your answers>', '5 minutes',
     'ship-issue\'s resume with no argument (`/ship-issue`) runs only there',
@@ -382,11 +384,13 @@ const PHRASES = {
     '+pull/<n>/head:refs/remotes/origin/pr/<n>', 'head not verified',
     // Resume and handoff gaps (#77).
     'only the cut URL is matched', 'any URL that does not match, unless it is another host\'s PR',
-    '/[A-Za-z0-9_-]+/'],
+    '/[A-Za-z0-9_-]+/', 'no match: no command',
+    'must be `github.com` or the `<host>` of *Repo identity*, compared whole, case ignored'],
   'ship-plan/hosts/azure-devops.md': ['git merge-base --is-ancestor', 'Full description in the first comment',
     // Resume and handoff gaps (#77).
     'only the cut URL is matched', 'percent-decoded, case ignored', 'any URL that does not match, unless it is another host\'s PR',
-    '\\.visualstudio\\.com/(DefaultCollection/)?'],
+    'no match: no command', 'dev\\.azure\\.com/[A-Za-z0-9-]+/([A-Za-z0-9._%-]+/)?_git/',
+    '\\.visualstudio\\.com/(DefaultCollection/)?([A-Za-z0-9._%-]+/)?_git/'],
   'ship-plan/trackers/jira.md': ['createJiraIssueLink', '32,767', 'parent = <key>', 'is blocked by'],
   'ship-plan/trackers/linear.md': ['gitBranchName', 'links', 'parentId', 'includeRelations'],
   'ship-plan/trackers/github.md': ['ship-queue does not support', '65,536', 'closing keyword', '--reason completed', 'hasIssuesEnabled',
