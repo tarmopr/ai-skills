@@ -1091,6 +1091,10 @@ cat ${SP}`,
     `${rewrite(other)} # like ${SP}`,
     `echo ${rewrite(SP)} >> notes.md`,
     `git commit -m perl -i 's/^Phase: 4 /Phase: 6 /' ${SP}`,
+    `perl -i -pe 's#^Phase: 4 #Phase: 6 | Related: ${SP} | #' ${other}`,
+    `perl -i -pe 's/^Phase: 4 /Phase: 6 /; # as in ${SP}' ${other}`,
+    rewrite(`"$(cat ${SP})"`),
+    `echo 'Phase: 6 | x' > "$(dirname ${SP})/notes.md"`,
   ];
   const marked = [
     `${rewrite(other)}; ${rewrite(SP, '4', '5')}`,
@@ -1116,6 +1120,8 @@ ${rewrite(SP, '4', '5')}`,
     rewrite(`"$HOME"/${SP}`, '4', '5'),
     `echo 'Phase: 5 | x' > "/r/a b/${SP}"`,
     `echo 'Phase: 5 | x' | tee '/r/a b/${SP}'`,
+    rewrite(`$(git rev-parse --show-toplevel)/${SP}`, '4', '5'),
+    `{ echo 'Phase: 5 | x'; tail -n +2 ${SP}; } > ${SP}.tmp && mv ${SP}.tmp ${SP}`,
   ];
   const run = (commands) => {
     const one = fixture();

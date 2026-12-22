@@ -374,15 +374,14 @@ function phaseMarks(block, dirs) {
   return found.sort((x, y) => x.at - y.at).map((m) => m.phase);
 }
 
-// The shell words that name the run's ledger.md: where each starts, up to 200 masked characters `before` it, and
-// whether the word ends there (`ledger.md.tmp` goes on). Quoted text holds no word break, so a path with blanks is
-// one word, and a path quoted in a sentence is part of that sentence's word.
+// The shell words that end in the run's ledger.md: where each starts, up to 200 masked characters `before` it, and
+// whether that file is `whole` (not `ledger.md.tmp`). Quoted text holds no word break, so a path with blanks is one
+// word, and a path that a quoted program or sentence only mentions does not end its word.
 function ledgerWords(code, masked, dirs) {
-  return dirs.flatMap((re) => [...code.matchAll(new RegExp(`${re.source}["']?/ledger\\.md`, 'g'))]).map((m) => {
-    let start = m.index;
-    while (start > 0 && !/[\s;&|<>]/.test(masked[start - 1])) start--;
-    const end = m.index + m[0].length;
-    return { start, before: masked.slice(Math.max(0, start - 200), start), whole: /^["']?(?:[\s;&|<>)`]|$)/.test(code.slice(end, end + 2)) };
+  const ends = dirs.map((re) => new RegExp(`${re.source}["']?/ledger\\.md([\\w.$-]*)["']?[)\`]*$`));
+  return [...masked.matchAll(/[^\s;&|<>]+/g)].flatMap(({ 0: word, index: start }) => {
+    const path = ends.map((re) => re.exec(code.slice(start, start + word.length))).find(Boolean);
+    return path ? [{ start, before: masked.slice(Math.max(0, start - 200), start), whole: path[1] === '' }] : [];
   });
 }
 
@@ -397,6 +396,9 @@ const IN_PLACE = /^(?:sed(?:\s+-\S+)*?\s+(?:-[A-Za-z0-9]*i|--in-place)|perl(?:\s
 // assignments. The two forms of assignment never match the same text, so a long run of them stays cheap.
 const COMMAND_START = /^(?:\s|[({!]|\$\(|(?:if|then|else|elif|do|while|until|time|command|exec|env|sudo)\s|[A-Za-z_]\w*=(?:(?!\$\()\S*\s|(?=\$\()))*(?:(?![!{])[^\s"'()]*\/)?(?=(?:sed|perl)\s)/;
 
+// What stands before a file argument: no redirect, and no switch that takes the program (`-e`, `-pe`).
+const ARGUMENT = /[^<>\s]\s+$(?<!\s-[A-Za-z0-9]*[eE]\s+)/;
+
 // The phases the in-place rewrites in a text mark, each with its position. A rewrite counts only as a command
 // of its own (not a word or a quoted string in another command's arguments), with the run's ledger.md as an
 // argument (not the target of a redirect).
@@ -408,7 +410,7 @@ function rewriteMarks(code, masked, words) {
     const at = index + start[0].length;
     const end = index + own.length;
     const command = code.slice(at, end);
-    if (!IN_PLACE.test(command) || !words.some((w) => w.whole && w.start > at && w.start < end && /[^<>\s]\s+$/.test(w.before))) continue;
+    if (!IN_PLACE.test(command) || !words.some((w) => w.whole && w.start > at && w.start < end && ARGUMENT.test(w.before))) continue;
     for (const m of command.matchAll(SED_SUB)) if (m[1] || m[3].startsWith('^Phase: ')) marks.push({ at, phase: m[4] });
   }
   return marks;
