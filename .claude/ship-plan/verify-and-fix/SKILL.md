@@ -7,15 +7,18 @@ Extends the shared `verify-and-fix/SKILL.md`.
 When the diff touches how `skills/ship-plan/scripts/usage-claude.mjs` reads a phase mark
 (`phaseMarks` and what it calls), do both, in round 1 and again after each fix there:
 
-- **Compare old and new marks on real commands.** From a scratch copy, load `phaseMarks` of
-  `origin/main` and of the working tree. Run both on every distinct Bash command in
-  `~/.claude/projects/**/*.jsonl` that names a ledger and `Phase`. A mark that is lost or changed is a
-  finding until you have read the command. Print counts and at most the first 300 characters of a
-  command, and put no command in a committed file or a PR: other repos' names are in them.
+- **Compare the marks on real tool calls.** From a scratch copy, load `phaseMarks` of `origin/main`, of
+  the last reviewed commit and of the working tree. Run all three, with the same ledger matcher, on every
+  distinct `Bash`, `Write`, `Edit` and `MultiEdit` call in `~/.claude/projects/**/*.jsonl` that names a
+  ledger folder and `Phase`. Every mark lost, changed or gained is a finding until it is shown right: a
+  lost one wrote no first line of a ledger, a gained one did.
+- **Print counts only.** The calls hold other repos' names and maybe secrets. To look at one, print its
+  shape with paths and quoted text masked. Raw calls go in no output, committed file or PR.
 - **Ask `code-reviewer` to break the reader both ways,** with commands it runs in its own scratch copy:
   realistic ones that leave this run's `ledger.md` unchanged and still mark (quoted text, another file
   or ledger, a word that is only an argument, a path inside a program), and real writes that no longer
   mark (quoted paths with blanks, variables, groups, line continuations).
 
-Why: on #84 the AI review found four false marks in three rounds, one push each, and one fix lost every
-mark on a quoted path with a blank. Only trying real commands showed them.
+Why: on #84 the AI review found four false marks in three rounds, one fix lost every mark on a quoted path
+with a blank, and 0.44.0 shipped without the start mark of runs that write the ledger's head to a file of
+its own, because only `Bash` calls had been compared.
