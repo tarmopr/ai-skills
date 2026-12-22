@@ -338,7 +338,7 @@ function readJsonl(file) {
 // an Edit that rewrites a line starting `Phase: `, a first-line `sed -i` or `perl -i` substitution, a
 // truncating write of `<dir>/ledger.md`). A `Phase: X` quoted anywhere else (a Ruling, an event line, an
 // appended line) is not a mark (#79: a quoted `Phase: 6` moved a run forward). Returns the phases the block
-// marks, in order; [] for none. Perl's `-M`, `-m` and `-I` take a word that may hold an `i`: no in-place flag.
+// marks, in order; [] for none.
 function phaseMarks(block, dirs) {
   const input = block.input && typeof block.input === 'object' ? block.input : {};
   if (block.name === 'Write' || block.name === 'Edit' || block.name === 'MultiEdit') {
@@ -356,19 +356,43 @@ function phaseMarks(block, dirs) {
   const lines = shellLines(expandVars(str(input.command)));
   const find = (build, text) => dirs.map((re) => new RegExp(build(re.source)).exec(text)).find(Boolean);
   const text = lines.map((l) => l.text).join('\n');
-  const named = [];
+  const found = rewriteMarks(text, (command) => find((dir) => `${IN_PLACE}[^]*?${dir}`, command));
   let at = 0;
   for (const l of lines) {
-    if (find((dir) => `\\b(?:sed|perl)(?:\\s+-\\S+)*?\\s+(?:-(?![MmI])[A-Za-z0-9]*i|--in-place).*?${dir}`, l.text)) {
-      for (const m of l.text.matchAll(SED_SUB)) if (m[1] || m[3].startsWith('^Phase: ')) named.push(m[4]);
-    }
     // The ledger's creation: a truncating write (`>` not `>>`, `2>`, `&>`, `>&`; `tee` without -a), marked by
     // its own producer: the heredoc it opens (its first payload line), else the command or group it writes.
     const c = find((dir) => `(?<![>&\\d])>(?!>)\\s*["']?[^\\s"'<>|;&]*${dir}["']?/ledger\\.md|\\btee(?:\\s+-(?!-?a)\\S+)*\\s+["']?[^\\s"'<>|;&]*${dir}["']?/ledger\\.md`, l.text);
-    if (c) named.push(...(l.firstPayload !== null ? startMark(l.firstPayload) : producerMark(text, at + c.index, c[0][0] !== '>')));
+    if (c) {
+      const marked = l.firstPayload !== null ? startMark(l.firstPayload) : producerMark(text, at + c.index, c[0][0] !== '>');
+      found.push(...marked.map((phase) => ({ at: at + c.index, phase })));
+    }
     at += l.text.length + 1;
   }
-  return named;
+  return found.sort((x, y) => x.at - y.at).map((m) => m.phase);
+}
+
+// `sed` or `perl` with an in-place flag. A Perl switch that takes the rest of its word (`-Mstrict`, `-Ilib`,
+// `-e…`) ends the search for the `i` in it.
+const IN_PLACE = '^(?:sed(?:\\s+-\\S+)*?\\s+(?:-[A-Za-z0-9]*i|--in-place)|perl(?:\\s+-\\S+)*?\\s+-(?:(?![MmIeEFx])[A-Za-z0-9])*i)';
+
+// The phases the in-place rewrites in a text mark, each with its position. A rewrite is read within its own
+// command: neither one quoted in another command's argument nor another command's ledger path counts.
+function rewriteMarks(text, onLedger) {
+  const marks = [];
+  for (const { 0: masked, index } of maskQuotes(text).matchAll(/[^;&|\n]+/g)) {
+    const program = masked.search(/\b(?:sed|perl)\b/);
+    if (program < 0) continue;
+    const at = index + program;
+    const command = text.slice(at, index + masked.length).replaceAll('\\\n', '  ');
+    if (!onLedger(command)) continue;
+    for (const m of command.matchAll(SED_SUB)) if (m[1] || m[3].startsWith('^Phase: ')) marks.push({ at, phase: m[4] });
+  }
+  return marks;
+}
+
+// A shell text of the same length with quoted strings, escaped characters and comments blanked out.
+function maskQuotes(text) {
+  return text.replace(/\\[^]|'[^']*'|"(?:\\[^]|[^"\\])*"|(?<![^\s;&|(])#[^\n]*/g, (q) => (/^['"]/.test(q) ? q[0] + '_'.repeat(q.length - 2) + q[0] : '_'.repeat(q.length)));
 }
 
 // `1s/<anything>/Phase: b…/` marks the first line whatever it matches; an unaddressed `s/^Phase: …/Phase: b…/`
@@ -382,7 +406,7 @@ const ECHOED = new RegExp(`^\\s*(?:echo|printf)(?:\\s+-\\S+)*(?:\\s+["']%s\\\\n[
 // (after a `%s\n…` format) opens with `Phase: X` (`{ echo 'Ruling: x'; echo 'Phase: 6'; }` writes
 // `Ruling: x` first: no mark).
 function producerMark(text, end, piped) {
-  const masked = text.replace(/'[^']*'|"(?:\\[\s\S]|[^"\\])*"/g, (q) => q[0] + '_'.repeat(q.length - 2) + q[0]);
+  const masked = maskQuotes(text);
   let head = masked.slice(0, end).trimEnd();
   if (piped) head = head.replace(/\|$/, '').trimEnd();
   let start = Math.max(...[';', '&', '|', '\n', '('].map((s) => head.lastIndexOf(s))) + 1;

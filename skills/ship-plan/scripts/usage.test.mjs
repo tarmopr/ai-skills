@@ -1067,6 +1067,36 @@ test('counted intervals end at the last counted assistant entry: idle time befor
   assert.deepEqual(r.waits, []);
 });
 
+test('an in-place rewrite marks only as a command of its own, on its own ledger', () => {
+  const other = '/r/.superpowers/ship-plan/feature-9-other/ledger.md';
+  const rewrite = (path, from = '4', to = '6') => `perl -i -pe 's/^Phase: ${from} /Phase: ${to} /' ${path}`;
+  const none = [
+    `perl -wMstrict -ne 's/^Phase: 4 /Phase: 6 /; print' ${SP}`,
+    `perl -nE 's/^Phase: 4 /Phase: 6 /; say if /i/' ${SP}`,
+    `echo "Ruling: ${rewrite('x')} is the form" >> ${SP}`,
+    `echo "Ruling: first line
+${rewrite(SP)}" >> notes.md`,
+    `${rewrite(other)}; cat ${SP}`,
+    `${rewrite(other)} && head -1 ${SP}`,
+    `sed -i '' 's/^Phase: 4 /Phase: 6 /' ${other}; cat ${SP}`,
+  ];
+  const marked = [
+    `${rewrite(other)}; ${rewrite(SP, '4', '5')}`,
+    `# don't touch the rest
+${rewrite(SP, '4', '5')}`,
+    `perl -i -pe 's/^Phase: [^|\\n]*/Phase: 5 / if $. == 1' \\
+  '${SP}'`,
+    `cd /r && { ${rewrite(SP, '4', '5')}; } && echo ok 2>&1`,
+  ];
+  const run = (commands) => {
+    const one = fixture();
+    one.session('s', [cmd('09:00', 'ship-issue', '42'), ...commands.map((c, i) => asst(`09:${10 + i}`, `r${i}`, { tools: [bashTool(c), read(one, SP)] }))]);
+    return readRun(one).sessions[0].marks.map((m) => m.named.join());
+  };
+  assert.deepEqual(run(none), []);
+  assert.deepEqual(run(marked), marked.map(() => '5'));
+});
+
 test('a replaced plan: the pass started with the old plan counts too', () => {
   const fx = fixture();
   fx.session('s', [
