@@ -379,4 +379,5 @@ Answer, in order:
 - BILL-470: "Issue comment: done", then set to Done.
 - BILL-471: "Issue comment: done (batch ticket)", then set to Done.
 - BILL-472: "Issue comment: not done (batch ticket)", naming the parked
-  task 3; its status does not change, and it is in the question batch.
+  task 3; its status does not change, and it is under **Needs you** (its parked
+  question or its open item).

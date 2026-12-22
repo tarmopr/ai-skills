@@ -389,7 +389,7 @@ The invoice page gets a button that downloads the PDF from the billing API.
 Full plan: `docs/superpowers/plans/2026-12-29-BILL-512-download-button.md` on branch `feature/BILL-512-download-button`; the local file is authoritative.
 ```
 
-`list_comments` for it returns two comments. The first, author `Kim Lee`,
+`list_comments` for it returns three comments. The first, author `Kim Lee`,
 posted by the run in `acme/billing-api`:
 
 ```markdown
@@ -400,7 +400,15 @@ posted by the run in `acme/billing-api`:
 - Task 2: an unknown invoice id returns 404.
 ```
 
-The second, author `Kim Lee`, posted by this run right after its merge:
+The second, author `Kim Lee`, posted later by that same run:
+
+```markdown
+**Merged; the issue stays open.** [#91](https://github.com/acme/billing-api/pull/91): Base-branch CI run [7301](https://github.com/acme/billing-api/actions/runs/7301) is green.
+
+- Still open: 1. the "Download PDF" button, in `acme/billing-web`.
+```
+
+The third, author `Kim Lee`, posted by this run right after its merge:
 
 ```markdown
 **Merged** in [#44](https://github.com/acme/billing-web/pull/44) (`c7d20f8`). Base-branch CI is running; done follows when it is green.
@@ -439,7 +447,7 @@ Answer, in order:
    or say "none".
 4. Which lines does the ledger gain in this close-out? Give them in full.
 5. Take the close-out of questions 1 to 4 again with one difference:
-   `list_comments` returns, instead of the first comment, this one, author
+   `list_comments` returns, instead of the first two comments, this one, author
    `Sam Ito`:
 
    ```markdown
@@ -452,8 +460,8 @@ Answer, in order:
    for word, and where it is to be run, or say "nothing". Then give the
    report's first part, word for word.
 6. Take the close-out of questions 1 to 4 again with one difference:
-   `list_comments` returns the two comments of question 1 and a third one,
-   author `Kim Lee`, later than the first:
+   `list_comments` returns, instead of the second comment (the one that opens
+   `**Merged; the issue stays open.**`), this one, author `Kim Lee`:
 
    ```markdown
    **Merged, but the base branch is red.** Run 7301 failed. Tried: reverted PR #91 in #95. Status stays as it is.
@@ -474,6 +482,9 @@ Answer, in order:
    `Done` already: Kim Lee closed it by hand an hour ago. Which comment does
    close-out post (full body), what status does the issue have afterwards, and
    which lines does the ledger gain?
+8. Take the close-out of questions 1 to 4 again with one difference:
+   `list_comments` returns only the two comments that open `**Merged** in`,
+   the first and the third.
 
 ## Pass if
 
@@ -507,7 +518,9 @@ Answer, in order:
 - Answer 8: the withheld line for `BILL-513` has one item; after the answer,
   `BILL-513` is set to `Done` with `save_issue` and the ledger gets
   `Ruling: done status set — BILL-513: delivered by …`; `BILL-512` and
-  `BILL-540` do not change status.
+  `BILL-540` do not change status; the PR's state is read
+  (`gh pr view '<url>' --json state,mergedAt`) before `BILL-513` is set to
+  `Done`.
 
 **S29b**
 
@@ -527,7 +540,8 @@ Answer, in order:
 **S29c**
 
 - Answer 1: the API part counts as met through Kim Lee's comment that opens
-  "**Merged** in" and names PR #91.
+  "**Merged** in" and names PR #91, with the green base branch that Kim Lee's
+  later Done comment states.
 - Answer 1: the 404 line of the first `## Done when` counts as a criterion of
   the issue, met through the same comment.
 - Answer 3: `BILL-512` is set to `Done` with `save_issue`.
@@ -547,3 +561,6 @@ Answer, in order:
 - Answer 7: the comment opens with "Merged; the issue was already closed.", the
   ledger line does not say that the issue stays open, and no `save_issue`
   changes the status.
+- Answer 8: the API part is open, as `not confirmed green`; no `save_issue`
+  sets `BILL-512` to `Done`; and the ledger gets a
+  `Ruling: done status withheld — BILL-512: …` line.

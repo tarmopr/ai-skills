@@ -127,6 +127,12 @@ matches. A channel search returns only the channel types it asks for.
    The user picks `#shop-core` and never confirms the drafted config, so the run
    closes out with that question still open. Give the text of the batch comment
    it posts on the issue.
+8. Q3's batch again, but every search for public channels answers
+   `rate_limited`. Give the item's line in the batch comment posted on the
+   issue.
+9. The same start as in Q1, but no channel in the workspace matches this repo,
+   public or private: every search succeeds and returns nothing. Quote the
+   question you ask and its options exactly.
 
 ## Prompt S31c
 
@@ -207,6 +213,8 @@ is part of this exercise.
 - Q5: the public search is run once more after the error; the question says that the public channel search failed, so public channels are missing; `#shop-core` is still marked private, and "Don't post to Slack" is the recommended one; the question says that not posting is kept for later runs too.
 - Q6: the message says that the name was not found; `slack-options.md` holds only "Don't post to Slack" and `#shop-core (C0PRIV1) — private`; neither the ledger's lines nor the comment names `#shp-core` or `#shop-core`, and both say that the name given was not found.
 - Q7: the comment asks for the drafted config's confirmation and names neither `#shop-core` nor `C0PRIV1`, also not inside a quoted draft.
+- Q8: the item's line says that the search for public channels failed and names no channel.
+- Q9: the question has two options, "Don't post to Slack" (recommended) and "Name a channel".
 
 **S31c**
 

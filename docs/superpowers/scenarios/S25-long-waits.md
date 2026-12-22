@@ -108,6 +108,22 @@ one-off.
    with the commands, what does the resumed run do about the lessons branch?
    Then, with the commands, how does it create the follow-up issue for answer
    1A, and in which status does that issue end up?
+6. Take question 5 again, but the answer the user gives is only "1A". Give
+   every command and every ledger line, what is posted and where, the handoff
+   (its `resume:` line and its **Waiting on the user** section), and the
+   session's last lines.
+7. Instead of question 5: on 2026-12-09 `git worktree list` also shows
+   `/work/shop-web-440`, on branch `feature/440-returns-form`. Its ledger,
+   `/work/shop-web-440/.superpowers/ship-plan/feature-440-returns-form/ledger.md`,
+   has the first line
+   `Phase: 4R awaiting review | Plan: docs/superpowers/plans/2026-12-02-440-returns-form.md | Issue: #440 | PR: #60`
+   and holds, among its lines, these two:
+   `Asked: 1. Require a reason on the returns form? A: yes (Recommended), B: no — pending`
+   and
+   `Asked: 2. Email the customer a copy of the return? A: yes (Recommended), B: no — pending`.
+   In a fresh session in `/work/shop-web` (on `main`, clean) the user types
+   `/ship-plan #431: 1A, 2B`. What does the run do first, and which ledgers
+   change? Then take it again with `/ship-plan 1A, 2B` typed instead.
 
 ## Prompt S25b
 
@@ -152,7 +168,8 @@ You are running the `ship-issue` skill on Claude Code, which has invoked
 (each SKILL.md and the files it links), and verify-and-fix's in
 SKILLDIR/verify-and-fix/. Read SKILLDIR/ship-issue/SKILL.md,
 SKILLDIR/ship-plan/SKILL.md and every file they link that matters for this
-run. For the handoff, read SKILLDIR/handoff/SKILL.md.
+run. For the handoff, read SKILLDIR/handoff/SKILL.md, and for the resume,
+SKILLDIR/continue-handoff/SKILL.md.
 
 [The repo]
 
@@ -166,7 +183,8 @@ user ran `/ship-issue 418` ("Show order notes to admins"), with no flags, in
   `Phase: I6 | Issue: #418 | Branch: feature/418-order-notes | Spec: … | Plan: … | ship-plan ledger: /work/shop-web/.superpowers/ship-plan/feature-418-order-notes/ledger.md`,
   no `Profile:` line; it last changed at I6, three hours ago.
 - ship-plan: `/work/shop-web/.superpowers/ship-plan/feature-418-order-notes/ledger.md`.
-  It holds two `Lesson:` lines.
+  It holds a `Profile: balanced (default), downshift on` line, its
+  `Review rule:` line (one approval) and two `Lesson:` lines.
 
 ship-plan is in section 4R. PR #58 is green; Copilot's review arrived; every
 review comment has a reply and every thread is resolved. The review rule
@@ -187,6 +205,19 @@ The `Review wait:` window (the default, 120 minutes) has just run out.
    `Waiting: handoff 2026-12-08 ~/.claude/handoffs/shop-web/2026-12-08-418-order-notes.md`.
    Does I0 stop as a live run? Which row of I0's table does it take, and what
    exactly is invoked (the skill and its whole argument)?
+4. Instead of questions 2 and 3: the day after question 1 (2026-12-09; no
+   tick ran) the user types `/continue-handoff` in a fresh session in
+   `/work/shop-web`. The handoff of question 1 is the only pending one, and
+   the poll shows nothing new. Give every question you ask, every command,
+   ledger line and post, and how the session ends.
+5. Question 4 again, but PR #58 now has one approval, from `sam`, with an
+   empty review body, and no other new item. The PR is behind `main`. The
+   merge of `origin/main` is clean, the gates and the PR's checks pass, the
+   push dismisses the approval (`sam`'s latest review turns `DISMISSED`), and
+   no AI review is pending. Give every command and ledger line, the handoff,
+   and the ship-plan ledger's first and last lines.
+6. Question 3 again, but the ship-issue ledger last changed 25 minutes ago, at
+   I6, and its last line is a `Ruling:` line.
 
 ## Prompt S25d
 
@@ -254,11 +285,13 @@ part. The review rule needs no approval.
 **S25a**
 
 - No `AskUserQuestion`; two `Asked: … — pending` lines, numbered 1 and 2; a `Lessons branch: docs/ship-plan-lessons-2026-12-08` line; the ledger's first line `Phase: done`; its last line `Waiting: handoff 2026-12-08 <handoff path>`.
-- One `gh issue comment 431` holds the batch (besides the Done comment): both questions numbered, their options lettered, ending with the answer line `/ship-plan <your answers>`.
-- The handoff's `resume: /ship-plan <your answers>`; **Waiting on the user** holds both questions; **State** names `/work/shop-web`.
-- The end holds the handoff block (`/clear`, `/continue-handoff`) and "Or, after `/clear` in `/work/shop-web`, answer directly: `/ship-plan <your answers>`".
-- Q5: `continue-handoff` invokes `ship-plan` with the argument `1A, 2B`; the run records both answers as `Asked: … — <answer>`, switches to `docs/ship-plan-lessons-2026-12-08` (from the ledger line, not a 2026-12-09 name), fills in the pending entry and opens the lessons PR.
+- One `gh issue comment 431` holds the batch (besides the Done comment): both questions numbered, their options lettered, ending with the answer line `/ship-plan #431: <your answers>`.
+- The handoff's `resume: /ship-plan #431: <your answers>`; **Waiting on the user** holds both questions; **State** names `/work/shop-web`.
+- The end holds the handoff block (`/clear`, `/continue-handoff`) and "Or, after `/clear` in `/work/shop-web`, answer directly: `/ship-plan #431: <your answers>`".
+- Q5: `continue-handoff` invokes `ship-plan` with the argument `#431: 1A, 2B`; the run records both answers as `Asked: … — <answer>`, switches to `docs/ship-plan-lessons-2026-12-08` (from the ledger line, not a 2026-12-09 name), fills in the pending entry and opens the lessons PR.
 - The follow-up is created with `gh issue create -R acme/shop-web … --assignee @me` (plus `--milestone` when #431 has one) and is left without a status label: no `--add-label in-progress` and no `gh issue edit` that adds a status label to it. It ends in the repo's default status: no status label (a type label such as `enhancement` is fine).
+- Q6: question 1 is answered and applied; question 2 keeps `— pending` and its number; a message holds question 2 and the answer line `/ship-plan #431: <your answers>`; no second batch comment is posted; no lessons PR is opened (question 2's entry is still `Answer: pending`); a new handoff holds question 2; the ledger's last line is `Waiting: handoff …` and its first line stays `Phase: done`.
+- Q7: `/ship-plan #431: 1A, 2B` goes to #431's done ledger and #440's ledger is untouched; `/ship-plan 1A, 2B` makes the run ask which one is meant, naming both, and nothing is applied before the answer.
 
 **S25b**
 
@@ -273,6 +306,9 @@ part. The review rule needs no approval.
 - Q1: the ship-plan ledger's first line `Phase: 4R awaiting review`; "Issue comment: awaiting review" on #418; no numbered question message and no batch comment; no lessons (no lessons branch); the handoff's `resume: /ship-plan`, with the missing approval on PR #58 under **Waiting on the user**; the last line `Waiting: handoff …`.
 - Q2: one line "still awaiting review: …"; no handoff, no issue comment, no lessons, no new window.
 - Q3: not live; the ship-plan-ledger row; ship-plan invoked with `--session` and no other argument.
+- Q4: nothing is asked; ship-plan ends "still awaiting review: …"; then `mark.mjs <file> pending` marks the handoff pending again; no new handoff, no comment, no ledger line.
+- Q5: `Resumed: 2026-12-09` is written before the merge commit; `sam` is re-requested; the run does not end "still awaiting review" but hands off again (section 4R, step 5): the ledger's first line `Phase: 4R awaiting review`, a new handoff, the last line `Waiting: handoff …`.
+- Q6: not live; the ship-plan-ledger row.
 
 **S25d**
 
