@@ -293,7 +293,9 @@ const PHRASES = {
   // Long waits (#63).
   'ship-issue/phase-plan.md': ['the batch answers (the Slack item as I3 writes it, never a channel\'s name)', 'row "After the Plan stage"',
     // Whole-run profiles (#61).
-    'combined with spec (design doc)', 'risk paths:'],
+    'combined with spec (design doc)', 'risk paths:',
+    // Resume and handoff gaps (#77).
+    'Parked: I5'],
   // Whole-run profiles (#61).
   'ship-issue/stage-prompts.md': ['closing keyword',
     // Named paths are checked (#114).
@@ -315,7 +317,9 @@ const PHRASES = {
     // A resumed run no longer waits (#86).
     "`Resumed: <date>`, right before this skill's first Agent call, commit or push after a resume",
     // Phase marks the usage report reads (#84).
-    "perl -i -pe 's/^Phase: [^|\\n]*/Phase: I<n> / if $. == 1'"],
+    "perl -i -pe 's/^Phase: [^|\\n]*/Phase: I<n> / if $. == 1'",
+    // Resume and handoff gaps (#77).
+    'Ruling: I5 done'],
   'ship-plan/config-format.md': [
     'A missing `.github/` folder', 'Tracker:', 'Host:', 'read [config-drafting.md](config-drafting.md)',
     // Repo overrides and `## Allowed`: the override layout, the closed list, the loosening rule, the new fields.

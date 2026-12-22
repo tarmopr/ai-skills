@@ -199,6 +199,8 @@ named ship-plan section is in the phase file [ship-plan's index](../ship-plan/SK
 
 ## I6. Hand off
 
+**An I5 call that an earlier session parked** (a `Parked: I5 …` line with no `Ruling: I5 done` line for it): do it again first, once, as [phase-plan.md](phase-plan.md) I5 says; read the tracker's file if this session has not. It works: `Ruling: I5 done — <plan | comment> written on a later try — none`, and the `Parked: I5 …` line is left out of the plan's `From ship-issue` block, so ship-plan does not ask about it. It fails again: go on.
+
 Check the plan's `From ship-issue` block matches this ledger; update it (and its
 commit) if lines were added since I4. Then invoke **ship-plan** through the
 Skill tool **with the absolute plan file path**, not the issue key, and `--session`
