@@ -227,7 +227,7 @@ const PHRASES = {
     'done status set — <KEY-n>', "Any other text, also between or below them, is the user's", 'in its opening `**Merged** in`',
     'nor does one your own comment only quotes', 'ask which, never apply it to all', 'criteria not checked',
     'close their item for good', 'start with `<KEY-n>:` too', 'written `Done means: <the part not met>`', 'each line of every `## Done when` in the description',
-    'a line that only names the merge, CI or scenarios', 'the issue was already closed>`'],
+    'a line that only asks that the merge, CI or the scenarios pass', 'the issue was already closed>`'],
   // Long waits (#63).
   'ship-plan/long-waits.md': ['never `AskUserQuestion`', 'Waiting: handoff', '<your answers>', '5 minutes',
     'ship-issue\'s resume with no argument (`/ship-issue`) runs only there'],
