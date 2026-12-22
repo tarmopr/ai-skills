@@ -1149,6 +1149,17 @@ test('a Write of the ledger head to a file of its own in the ledger folder marks
   assert.deepEqual(readRun(fx).sessions[0].marks.map((m) => m.named.join()), ['2']);
 });
 
+test('an assignment in a heredoc body or a quoted program sets no shell variable', () => {
+  const dir = SP.replace('/ledger.md', '');
+  const fx = fixture();
+  fx.session('s', [
+    cmd('09:00', 'ship-issue', '42'),
+    asst('09:01', 'r1', { tools: [bashTool(`D=${dir}; cat > x.mjs <<'EOF'\nconst D=process.argv[2];\nEOF\nperl -i -pe 's/^Phase: 1 /Phase: 2 /' $D/ledger.md`)] }),
+    asst('09:02', 'r2', { tools: [bashTool(`D=${dir}; node -e 'const D=1' && perl -i -pe 's/^Phase: 2 /Phase: 4 /' "$D/ledger.md"`)] }),
+  ]);
+  assert.deepEqual(readRun(fx).sessions[0].marks.map((m) => m.named.join()), ['2', '4']);
+});
+
 test('a replaced plan: the pass started with the old plan counts too', () => {
   const fx = fixture();
   fx.session('s', [

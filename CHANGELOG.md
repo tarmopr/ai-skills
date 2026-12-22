@@ -4,6 +4,10 @@ Every version of the `ai-skills` plugin that reached `main`, newest first.
 The format, the tags and how to roll a change back are in
 [docs/releases.md](docs/releases.md).
 
+## 0.44.2 - 2026-12-22
+
+- The usage report no longer takes a `NAME=` inside a heredoc body or a quoted script for a shell assignment, which hid a phase write to `$NAME/ledger.md` in the same command ([#127](https://github.com/tarmopr/ai-skills/pull/127), issue [#84](https://github.com/tarmopr/ai-skills/issues/84))
+
 ## 0.44.1 - 2026-12-22
 
 - The usage report again takes the start of a ship-plan ledger that a run wrote to a file of its own in the ledger folder and joined in; 0.44.0 counted that run's first phase under the phase before it ([#126](https://github.com/tarmopr/ai-skills/pull/126), issue [#84](https://github.com/tarmopr/ai-skills/issues/84))
