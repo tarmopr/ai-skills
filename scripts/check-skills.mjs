@@ -249,7 +249,9 @@ const PHRASES = {
     // Whole-run profiles (#61).
     'Size: standard (design doc)', 'combined with spec (design doc)', "sed -n '/^## Levers$/,/^## Round cap$/p'", 'git rev-parse --verify --quiet origin/<base>:<path>',
     'ask it as one item of this numbered batch, never in its own `AskUserQuestion`', 'the posted batch comment carries this item without its options',
-    'Keep its options only in `<ledger dir>/slack-options.md`', 'names only the letters and that file', "options in the run's local `slack-options.md`", "taking the chosen letter's channel and id from `slack-options.md`"],
+    'Keep its options only in `<ledger dir>/slack-options.md`', 'names only the letters and that file', "options in the run's local `slack-options.md`", "taking the chosen letter's channel and id from `slack-options.md`",
+    // #109: a scope cut names the criterion.
+    'is left for later'],
   // Long waits (#63).
   'ship-issue/phase-plan.md': ['row "After the Plan stage"',
     // Whole-run profiles (#61).

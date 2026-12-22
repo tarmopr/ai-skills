@@ -100,7 +100,11 @@ With `## Runner` `Mode: runner` (a session-mode run there, SKILL.md's "Runner
 or session"), the form is `/ship-issue <KEY-n> <your answers> --session`.
 Carry on meanwhile with everything the
 answers don't block. **Empty batch: ask nothing.** **With a batch to send, read [long-waits.md](../ship-plan/long-waits.md) and do its *Before a wait for a person*.** Each answer becomes a
-`Ruling: user <date>` line. Answers to `Q<n>` lines go into the spec through
+`Ruling: user <date>` line. **A scope cut** (an answer, or any `Ruling:` of this run) that leaves one of the
+issue's acceptance criteria to later work also gets
+`Parked: "<criterion>" is left for later — leave the issue open until <the repo or part>
+delivers it (recommended), or drop the criterion — the issue's done status`; ship-plan asks it
+at close-out, and the issue stays open meanwhile. Answers to `Q<n>` lines go into the spec through
 the Spec stage in mode `revise` (same `## Models` row), never by editing the
 spec here; commit its result.
 A `small` or design row's revise also writes the plan, or updates one it wrote; take
