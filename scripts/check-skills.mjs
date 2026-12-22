@@ -250,7 +250,8 @@ const PHRASES = {
   'ship-plan/long-waits.md': ['never `AskUserQuestion`', 'Waiting: handoff', '<your answers>', '5 minutes',
     'ship-issue\'s resume with no argument (`/ship-issue`) runs only there',
     // Resume and handoff gaps (#77).
-    'A `Phase: done` ledger has no next wait'],
+    'A `Phase: done` ledger has no next wait',
+    'never with a channel\'s name'],
   'verify-and-fix/lessons.md': ["this ledger's `Used:` and `Lesson:` lines"],
   'verify-and-fix/SKILL.md': ["or the risk floor's when that is higher", '`jira.md`, `linear.md` or `github.md`', 'closing keyword', 'read [review-comments.md](review-comments.md)', '.claude/ship-plan/verify-and-fix/',
     ...SKILL_RUNNER, 'Done: <HEAD sha>',
@@ -289,7 +290,8 @@ const PHRASES = {
     // Secrets, untrusted text and permissions (#74).
     '>> <ledger dir>/links.md', '`links.md` holds nothing else but', "never a channel's name.", "by its letter, never a channel's name", 'is asked about once more', "then gets the next letter's line", 'committed on the branch at once, as its own commit', '`git ls-files --error-unmatch <plan path>`', 'exits exactly 1', "<letter>: Don't post to Slack",
     // Resume and handoff gaps (#77).
-    'field names exists', 'that ship-plan ledger alone decides', 'turns that led here', "or with no argument the current branch's key"],
+    'field names exists', 'that ship-plan ledger alone decides', 'turns that led here', "or with no argument the current branch's key",
+    'Until that second question is settled the item is not answered'],
   // Long waits (#63).
   'ship-issue/phase-plan.md': ['the batch answers (the Slack item as I3 writes it, never a channel\'s name)', 'row "After the Plan stage"',
     // Whole-run profiles (#61).
@@ -364,7 +366,9 @@ const PHRASES = {
   'ship-plan/notifiers/slack.md': ['Merged reaction:', 'thread_ts', 'Slack: re-review', 'Slack: merged reaction',
     // Secrets, untrusted text and permissions (#74).
     'where everyone who can read this repo sees them', 'channel_types: "private_channel"', 'with no public one found, "Don\'t post to Slack" is',
-    'A search that errors is not "none found"', 'after a failed search too', 'is kept for later runs too', 'in two places only', 'its `## Slack` lines left out'],
+    'A search that errors is not "none found"', 'after a failed search too', 'is kept for later runs too', 'in two places only', 'its `## Slack` lines left out',
+    // Resume and handoff gaps (#77).
+    'the second option is "Name a channel"'],
   'ship-plan/hosts/github.md': ['--hostname', 'contains("/issues/<n>)")',
     // Secrets, untrusted text and permissions (#74).
     '+pull/<n>/head:refs/remotes/origin/pr/<n>', 'head not verified'],
