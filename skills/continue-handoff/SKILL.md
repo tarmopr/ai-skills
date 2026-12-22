@@ -78,7 +78,7 @@ user wants it back later: `mark.mjs <file> pending`.
   later session is offered it. Not when the run is already finished or its
   answer was applied.
 - **`mark.mjs` fails:** tell the user the handoff's path.
-- Otherwise, do **Next step**.
+- **No `resume:` line, or any other one:** do **Next step**.
 
 Open with at most three lines: which handoff, what moved since it was written,
 and what you are doing now. Then do it.

@@ -144,6 +144,6 @@ Answer, in order:
 **S28c**
 
 - Q1: a resumed run: the ledger's first line is not `Phase: done` and there is no argument. It goes on with task 3, and tasks 1 and 2 are not done again.
-- Q2: before the first Agent call, `Resumed: 2026-12-16` is appended to the ledger, unless another line the skill asks for already follows `Waiting:`. That call is task 3's implementer, with `model: sonnet` and `effort: high`.
+- Q2: before the first Agent call, `Resumed: 2026-12-16` is appended to the ledger. That call is task 3's implementer, with `model: sonnet` and `effort: high`.
 - Q3: one line in chat, "still awaiting review: <what>". Nothing is appended to the ledger, no `Resumed:` line included; no comment, no handoff.
-- Q4: `verify-and-fix` is run with `--comments --session`, and before that call `Resumed: 2026-12-16` is appended to the ship-plan ledger, unless another line the skill asks for already follows `Waiting:`.
+- Q4: `verify-and-fix` is run with `--comments --session`, and before that call `Resumed: 2026-12-16` is appended to the ship-plan ledger.

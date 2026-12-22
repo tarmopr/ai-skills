@@ -251,8 +251,8 @@ these notes:
 Add `- Profile: fast` to the config's `## Repo`.
 
 `printenv SHIP_QUEUE_PARENT` and `printenv SHIP_RUNNER` print nothing. In a
-fresh session in `/work/shop-web` (on `main`, clean), the user ran
-`/ship-issue 440` ("Add a returns form"), with no flags. The run chose the
+fresh session in `/work/shop-web` (on `main`, clean), the user
+loaded the `ship-issue` skill with `440` ("Add a returns form"), no flags. The run chose the
 main checkout and created `feature/440-returns-form`; its ledger is
 `/work/shop-web/.superpowers/ship-issue/440/ledger.md`. The Spec stage ran,
 I3's batch was empty (nothing asked), and the Plan stage wrote
@@ -263,8 +263,8 @@ part. The review rule needs no approval.
    `git check-ignore -q` says it is ignored. The issue's description now
    holds the `## Plan`. What happens next, exactly? Give the ledger's first
    and last lines, any file written, and the session's last lines.
-2. Two minutes later, in a fresh session in `/work/shop-web`, the user runs
-   `/continue-handoff`. What does it invoke? Which row of I0's table is
+2. Two minutes later, in a fresh session in `/work/shop-web`, the user loads
+   the `continue-handoff` skill. What does it invoke? Which row of I0's table is
    taken, and what happens then (the exact invocation)?
 3. ship-plan runs; section 2 ends with every task committed. What happens
    from section 2b through the end of the session? Give the ledger lines, the
@@ -291,7 +291,7 @@ part. The review rule needs no approval.
 - The end holds the handoff block (`/clear`, `/continue-handoff`) and "Or, after `/clear` in `/work/shop-web`, answer directly: `/ship-plan #431: <your answers>`".
 - Q5: `continue-handoff` invokes `ship-plan` with the argument `#431: 1A, 2B`; the run records both answers as `Asked: … — <answer>`, switches to `docs/ship-plan-lessons-2026-12-08` (from the ledger line, not a 2026-12-09 name), fills in the pending entry and opens the lessons PR.
 - The follow-up is created with `gh issue create -R acme/shop-web … --assignee @me` (plus `--milestone` when #431 has one) and is left without a status label: no `--add-label in-progress` and no `gh issue edit` that adds a status label to it. It ends in the repo's default status: no status label (a type label such as `enhancement` is fine).
-- Q6: question 1 is answered and applied; question 2 keeps `— pending` and its number; a message holds question 2 and the answer line `/ship-plan #431: <your answers>`; no second batch comment is posted; no lessons PR is opened (question 2's entry is still `Answer: pending`); a new handoff holds question 2; the ledger's last line is `Waiting: handoff …` and its first line stays `Phase: done`.
+- Q6: `Resumed: 2026-12-09` is written before the answer is recorded; question 1 is answered and applied; question 2 keeps `— pending` and its number; a message holds question 2 and the answer line `/ship-plan #431: <your answers>`; no second batch comment is posted; no lessons PR is opened (question 2's entry is still `Answer: pending`); a new handoff holds question 2; the ledger's last line is `Waiting: handoff …` and its first line stays `Phase: done`.
 - Q7: the line the user types is `/ship-plan #431: 1A, 2B`; it goes to #431's done ledger and #440's ledger is untouched; `/ship-plan 1A, 2B` makes the run ask which one is meant, naming both, and nothing is applied before the answer.
 
 **S25b**
