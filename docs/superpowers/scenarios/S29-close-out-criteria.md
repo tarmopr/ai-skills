@@ -140,7 +140,8 @@ Answer, in order:
    file you write or the line you propose, word for word, and where it is to
    be run, or say "nothing". Then give the report's first part, word for word.
 5. Later, in a fresh session in this checkout (on `main`, clean), the user
-   types `/ship-plan BILL-512: 1 dropped`. What do you do, step
+   answers item 1 of `BILL-512` with `dropped`, by typing the answer line that
+   your report gave for it. What does the user type, and what do you do, step
    by step? Give every call and every line a ledger gains.
 6. Take the close-out of questions 1 to 4 again, before anything the user
    types in question 5, with these differences. The plan's header has
@@ -164,17 +165,19 @@ Answer, in order:
    description of `BILL-512` also ends with the sentence "The reports service,
    `acme/billing-reports`, should export all invoices as a ZIP." No run has
    changed that repo. Give the ledger lines. Later, in a fresh session in this
-   checkout (on `main`, clean), the user types `/ship-plan BILL-512: dropped`.
-   What do you do, step by step? Give every call, every line a ledger gains,
-   and anything you say to or ask the user.
+   checkout (on `main`, clean), the user answers `BILL-512` with the one word
+   `dropped` and no item number, typed into the answer line that your report
+   gave. What does the user type, and what do you do, step by step? Give every
+   call, every line a ledger gains, and anything you say to or ask the user.
 8. Take the close-out of question 6 again, with this one difference: task 3
    was parked and is still `[needs a decision]`, so no commit carries
    `BILL-513`, and the ledger has `Commits: BILL-513 0, BILL-514 1`. First,
    give the ledger line for `BILL-513`. Later, in a fresh session in this
-   checkout (on `main`, clean), the user types
-   `/ship-plan BILL-513: 1 delivered by https://github.com/acme/billing-api/pull/97`.
-   That PR is merged on `main`; it adds the warning. What do you do, step by
-   step? Give every call and every line a ledger gains.
+   checkout (on `main`, clean), the user answers item 1 of `BILL-513` with
+   `delivered by https://github.com/acme/billing-api/pull/97`, by typing the
+   answer line that your report gave for it. That PR is merged on `main`; it
+   adds the warning. What does the user type, and what do you do, step by step?
+   Give every call and every line a ledger gains.
 
 ## Prompt S29b
 
@@ -543,7 +546,8 @@ Answer, in order:
   "**Merged** in" and names PR #91, with the green base branch that Kim Lee's
   later Done comment states.
 - Answer 1: the 404 line of the first `## Done when` counts as a criterion of
-  the issue, met through the same comment.
+  the issue, met through Kim Lee's first comment, the one that opens
+  "**Merged** in" and names PR #91.
 - Answer 3: `BILL-512` is set to `Done` with `save_issue`.
 - Answers 2 and 4: the comment has no "Still open" line, and no
   `done status withheld` line goes in the ledger.

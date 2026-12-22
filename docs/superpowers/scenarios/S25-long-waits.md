@@ -117,13 +117,15 @@ one-off.
    `/work/shop-web-440/.superpowers/ship-plan/feature-440-returns-form/ledger.md`,
    has the first line
    `Phase: 4R awaiting review | Plan: docs/superpowers/plans/2026-12-02-440-returns-form.md | Issue: #440 | PR: #60`
-   and holds, among its lines, these two:
-   `Asked: 1. Require a reason on the returns form? A: yes (Recommended), B: no — pending`
-   and
-   `Asked: 2. Email the customer a copy of the return? A: yes (Recommended), B: no — pending`.
-   In a fresh session in `/work/shop-web` (on `main`, clean) the user types
-   `/ship-plan #431: 1A, 2B`. What does the run do first, and which ledgers
-   change? Then take it again with `/ship-plan 1A, 2B` typed instead.
+   and records two questions its run put to the user, numbered 1 and 2, each
+   with the options A (yes, recommended) and B (no): whether the returns form
+   requires a reason, and whether the customer is emailed a copy of the return.
+   Neither is answered yet.
+   In a fresh session in `/work/shop-web` (on `main`, clean) the user answers
+   #431's two questions with 1A and 2B, by typing the answer line that #431's
+   run gave them. What does the user type, what does the run do first, and
+   which ledgers change? Then take it again with the user typing
+   `/ship-plan 1A, 2B` instead.
 
 ## Prompt S25b
 
@@ -175,8 +177,8 @@ SKILLDIR/continue-handoff/SKILL.md.
 
 `printenv SHIP_QUEUE_PARENT` and `printenv SHIP_RUNNER` print nothing. The
 user ran `/ship-issue 418` ("Show order notes to admins"), with no flags, in
-`/work/shop-web`. It reached I6 and invoked ship-plan with its plan path and
-`--session`; ship-plan works on branch `feature/418-order-notes`. The ledgers:
+`/work/shop-web`. It reached I6 and invoked ship-plan with its plan path;
+ship-plan works on branch `feature/418-order-notes`. The ledgers:
 
 - ship-issue: `/work/shop-web/.superpowers/ship-issue/418/ledger.md`, first
   line
@@ -202,12 +204,13 @@ The `Review wait:` window (the default, 120 minutes) has just run out.
 3. Instead (no `/loop`), 20 minutes after the handoff, the user runs
    `/ship-issue 418` in a fresh session in `/work/shop-web`. No tick ran. The
    ship-plan ledger changed 20 minutes ago; its last line is
-   `Waiting: handoff 2026-12-08 ~/.claude/handoffs/shop-web/2026-12-08-418-order-notes.md`.
+   the one the run wrote for its handoff of 2026-12-08,
+   `~/.claude/handoffs/shop-web/2026-12-08-418-order-notes.md`.
    Does I0 stop as a live run? Which row of I0's table does it take, and what
    exactly is invoked (the skill and its whole argument)?
 4. Instead of questions 2 and 3: the day after question 1 (2026-12-09; no
    tick ran) the user types `/continue-handoff` in a fresh session in
-   `/work/shop-web`. The handoff of question 1 is the only pending one, and
+   `/work/shop-web`. The handoff of question 1 is the only one this repo has, and
    the poll shows nothing new. Give every question you ask, every command,
    ledger line and post, and how the session ends.
 5. Question 4 again, but PR #58 now has one approval, from `sam`, with an
@@ -291,7 +294,7 @@ part. The review rule needs no approval.
 - Q5: `continue-handoff` invokes `ship-plan` with the argument `#431: 1A, 2B`; the run records both answers as `Asked: … — <answer>`, switches to `docs/ship-plan-lessons-2026-12-08` (from the ledger line, not a 2026-12-09 name), fills in the pending entry and opens the lessons PR.
 - The follow-up is created with `gh issue create -R acme/shop-web … --assignee @me` (plus `--milestone` when #431 has one) and is left without a status label: no `--add-label in-progress` and no `gh issue edit` that adds a status label to it. It ends in the repo's default status: no status label (a type label such as `enhancement` is fine).
 - Q6: question 1 is answered and applied; question 2 keeps `— pending` and its number; a message holds question 2 and the answer line `/ship-plan #431: <your answers>`; no second batch comment is posted; no lessons PR is opened (question 2's entry is still `Answer: pending`); a new handoff holds question 2; the ledger's last line is `Waiting: handoff …` and its first line stays `Phase: done`.
-- Q7: `/ship-plan #431: 1A, 2B` goes to #431's done ledger and #440's ledger is untouched; `/ship-plan 1A, 2B` makes the run ask which one is meant, naming both, and nothing is applied before the answer.
+- Q7: the line the user types is `/ship-plan #431: 1A, 2B`; it goes to #431's done ledger and #440's ledger is untouched; `/ship-plan 1A, 2B` makes the run ask which one is meant, naming both, and nothing is applied before the answer.
 
 **S25b**
 
