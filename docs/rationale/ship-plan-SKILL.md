@@ -69,7 +69,9 @@ Why a resumed run appends `Resumed: <date>`: the first dispatch of a fresh sessi
 otherwise go unchecked, and a second session would not see that the run is live again. Why right before the
 first step that goes on, not at the resume itself: only then is it known that the run goes on (a `/loop` poll
 with nothing new, or a resume that finds its questions unanswered, still waits), and `Waiting: batch` stays
-last until the answers come. Why a `verify-and-fix` call counts: on the awaiting-review path the first commit
+last until the answers come. Why recording an answer counts, and a `Used:` line after `Waiting:` does not stand in
+for `Resumed:`: section 4R, step 6 reads this line alone to tell whether the last handoff still fits (#77).
+Why a `verify-and-fix` call counts: on the awaiting-review path the first commit
 and Agent call are made inside it, and it does not know ship-plan's ledger.
 
 Why the newest record decides whose run it is, a ledger or a runner's state file: reviews kept finding

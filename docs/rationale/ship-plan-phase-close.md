@@ -8,21 +8,31 @@ Why step 1 reads the issue's acceptance criteria before the done status (#109): 
 
 Why only the user drops a criterion, and "a follow-up" does not drop one: the incident was closing on a scope ruling that only postponed a criterion.
 
+Why a user's `dropped` or `delivered by` is also posted on the issue: the `Ruling: user` line is in one checkout's ledger, so a run in another checkout asked about the dropped criterion again (#77). Only your own account's opening counts, as for "Merged". It holds the URL as cut, never as pasted: a query can carry a token. A comment that fails goes in the report with its text, since a done run has no later batch to put it in; `done status set` waits for the status itself, or a later run would take the issue as finished. Cost: one comment per answer.
+
 Why the sections a run appended are not the user's own text: they hold only that run's part, so read alone they always look met. Why every `## Done when` line in the description still counts: an earlier run's plan is not this run's, so its unfinished criterion would be lost, and a user adds criteria to that list after planning. Why a merge or CI line there is none: a plan with no criteria gets "Merged, base-branch CI green, …", which a repo with no CI could never meet. Why a comment counts too: a section too big, or refused, for the description is posted as one.
 
 Why for another repo only a user's answer or your own account's comment counts: anyone can comment on a public repo.
 
 Why only the opening of a "Merged" comment counts: a run quotes other people's claims in its own comments, and that must not turn a claim into proof.
 
+Why another repo's part also needs a word on its base branch: the "Merged" comment is posted before base-branch CI has a result, and its own text says CI is running (#77). The word must come in a comment that links that PR or a CI run of that repo, since runs in two repos comment on one issue; the run's Done comment gives it, which is why its headline links the PR. Cost: a part whose run died before its Done comment stays open until it is answered.
+
+Why a `delivered by` PR's state is read before its item closes: the close is for good, and an unmerged PR, or one merged into a feature branch, delivers nothing (#77). Another repo's target branch is only recorded: this run does not know that repo's base branch. Why the URL is cut to its PR number first, and a wrong URL leaves the item open: a pasted URL ending in `/files` or a query, an Azure DevOps repo with a space (`%20`) and a `visualstudio.com` link all came out "not read", so an unmerged PR closed its item on the user's word. Why the user's word still counts for a failed call or another host's PR: nobody could close that item otherwise. Cost: one wrong close, on record as `PR not read`. Why a login in the URL (`user:token@`) is cut too: the cut URL goes into a comment on the issue, which can be public. A URL that matches no pattern never reaches a command, because it is pasted text. On GitHub the host is checked too, against `github.com` and the run's own host: `gh` sends `GH_ENTERPRISE_TOKEN` to any other host a URL names, so a URL with a GitHub-shaped path on someone else's host got the token. Compared whole, since `github.com.evil.example` starts like `github.com`. The PR number must be a whole path segment, or `12abc` would be cut to PR 12. On Azure DevOps the project is compared too, since two projects can have a repo of the same name. The project part is optional, because the web URL of a repo named like its project leaves it out, and such a URL was asked for again without end. An answer that does not fit its item applies nothing: `dropped` on a `Done means:` item would close the issue with `Done means:` unmet.
+
 Why open items are numbered: a bare `dropped` must not drop them all.
 
 Why whatever holds a status back is a numbered item: a parked task or a missing commit is a fact of a finished run, and a rule that asked for it again would leave a ticket no answer could close.
+
+Why `check again` on a ticket's task or commit item asks what the base branch holds: its conditions were the committed tasks and the `Commits:` line of a finished run, which never change, so no later check could pass (#77). With no plan task for the key, the ticket's own description is what there is to check. Cost: work from a merge that does not carry the key counts.
 
 Why text below the appended sections counts: a user adds wishes at the end of the description.
 
 Why the next-part line for an open criterion has no issue key or URL: both read as the finished issue.
 
-Why the answer line starts with the key: a withheld status can wait for weeks while other runs are open.
+Why every answer line names its run, a withheld status's by starting with the key: an answer can come weeks later, while other runs are open (#77).
+
+Why a ticket's or the run issue's open item is not a question of the batch: an `Asked: … — pending` line would make the runner wait. For a ticket's item there is a second reason: the batch's answer line names the run, not the ticket. Each item has its own answer line under **Needs you** (#77). Cost: a run whose only leftovers are such items writes no handoff.
 
 Why ship-queue still runs the dependents of a sub-issue left open: the merged code is on the base branch.
 
@@ -62,6 +72,8 @@ Why upkeep and compaction never paraphrase: rewriting a memory file as a whole, 
 
 Why a `failed` entry is corrected once and deleted on a second failure: a wrong entry is worse than none, because the next run follows it (see the rationale for `Used:` outcomes in ship-plan-SKILL.md); one correction from this run's `Lesson:` keeps an entry that only drifted.
 
+Why a move only proposed (under `local`) gets a `Proposed move:` line without the entry's text: the proposal was only in the writer's return and no ledger line held it, so a compaction or a new session lost it (#77). The entry stays in the log, and ledger lines are at most about 300 characters. Cost: the report reads the entry again.
+
 Why a fix is logged only once it worked: memory papers gain most from a quality check before an entry is added (Xiong et al., arXiv 2505.16067); an untried fix written as known is the error the next run would propagate.
 
 Why an old-format entry converts at `2×`: it recurred before counts were kept; at `1×`, under the 30-day rule before #39, the first run after the update would have deleted every one older than 30 days.
@@ -86,6 +98,10 @@ Why the restore search uses a distinctive term, not the run's wording: a miss is
 
 Why section 8 writes `Lessons branch: <name>` as soon as the branch is there, in every run: a run cut off at `Phase: 8` resumes on that branch (#84), and the answers to a batch now come in a fresh session, often on another day, and the branch name is date-based, so a resumed session finds the branch only by that line; before #63 only queued mode recorded it.
 
+Why a lessons branch checked out in another worktree is worked on there: `git switch` refuses it (exit 128), and section 0, step 2 already works on an open run's checkout with `git -C` (#77). The rule goes by the refusal and the path in `git worktree list`, not by git's message, which differs by version ("already checked out at", newer "already used by worktree at"). Uncommitted changes there that the run did not make may be a person's, so nothing is touched. Cost: `git -C` prompts in a permission mode that prompts.
+
 Why a resume at `Phase: 8` reads the lessons PR's state first: a run cut off between the merge and `Phase: done` would otherwise merge a merged PR again, or open a second one (#84).
 
-Why upkeep is dispatched at most once per run, and a cut-off one is neither rerun nor undone (`Upkeep: started`, `Upkeep: done`, #84): a rerun bumps `Seen` twice, and deletes an entry the first pass had just corrected, because it now carries `failed <date>`; under `Location: local` that loss is permanent. Undoing the half-done edits first (`git restore`) would discard edits a person made in the same checkout, and leaves a procedure already moved to an override file there twice. What a cut-off upkeep left undone costs little: a missed `Seen` bump or a log over budget for one more run.
+Why a close-out that ends Done after another one appends `Lessons: new pass`: at `Phase: 8` the earlier close-out's `Lessons branch:`, `Lessons PR:` and `Upkeep:` lines read as this one's, so its new lessons could get no upkeep and no PR, and a second branch on the same day failed with `a branch named '…' already exists`, hence the `-2` (#77). A marker line, not deleting the old ones: ledger lines are a record. Only for Done: `Phase: 8` exists only with Done, so only there is a new close-out told from a resumed one. Why a `Lessons PR:` line decides which lines the new pass takes: it is the only proof that the earlier pass wrote its entries; one cut off after `Upkeep: done` may have written none, and taking only the lines below its last line of any kind lost its lessons. With no such line every lesson goes through the write gate again, which leaves an entry already there alone; upkeep does not take the lines before its last `Upkeep:` line again, since that would bump `Seen` twice. A branch that pass never pushed is still in the checkout, its log edits perhaps uncommitted, so the local one is read. Cost: one more line kind, and lessons gated twice.
+
+Why upkeep is dispatched at most once per pass, and a cut-off one is neither rerun nor undone (`Upkeep: started`, `Upkeep: done`, #84): a rerun bumps `Seen` twice, and deletes an entry the first pass had just corrected, because it now carries `failed <date>`; under `Location: local` that loss is permanent. Undoing the half-done edits first (`git restore`) would discard edits a person made in the same checkout, and leaves a procedure already moved to an override file there twice. What a cut-off upkeep left undone costs little: a missed `Seen` bump or a log over budget for one more run.

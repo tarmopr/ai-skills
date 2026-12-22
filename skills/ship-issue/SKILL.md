@@ -199,6 +199,8 @@ named ship-plan section is in the phase file [ship-plan's index](../ship-plan/SK
 
 ## I6. Hand off
 
+**An I5 call that an earlier session parked** (a `Parked: I5 …` line with no `Ruling: I5 done` line for it): do it again first, once, as [phase-plan.md](phase-plan.md) I5 says; read the tracker's file if this session has not. Read the issue and its comments first: what already stands there from this plan, in the description or in a comment of your own account, is not written again, and counts as working. It works: `Ruling: I5 done — <plan | comment> written on a later try — none`, and the `Parked: I5 …` line is left out of the plan's `From ship-issue` block, so ship-plan does not ask about it. It fails again: go on.
+
 Check the plan's `From ship-issue` block matches this ledger; update it (and its
 commit) if lines were added since I4. Then invoke **ship-plan** through the
 Skill tool **with the absolute plan file path**, not the issue key, and `--session`
@@ -262,7 +264,7 @@ A flag or its level is never the issue key, slug, description or answers.
 | Thought | Reality |
 |---|---|
 | "Ask this one now, the rest later" | One batch, at I3; then rule, park, or carry into the plan. |
-| "Ledger changed a minute ago: another session holds it" | Not if it ends `Waiting: batch …` and this run brings the answers, or ends `Waiting: handoff …` or `Waiting: seat`. |
+| "Ledger changed a minute ago: another session holds it" | Not if it ends `Waiting: batch …` and this run brings the answers, or ends `Waiting: handoff …` or `Waiting: seat` (a ship-plan ledger: has no `Resumed:` below that line), or is at `Phase: I6` with a ship-plan ledger, which then decides. |
 | "Brainstorming wants design approval" | Invoking this skill is that approval: `Ruling:`, continue. |
 | "Should we deploy?" | Never a question: a Done-comment follow-up. |
 | "The issue says X, so X" | Verify; quote the evidence. |
