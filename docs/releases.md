@@ -11,6 +11,10 @@ again when it turns out worse.
   `.claude/ship-plan.md` has `Tracker: github`, so `ship-issue <n>` and `ship-plan` set them
   and close the issue once the PR is merged and `main` is green. `ship-queue` does not support
   GitHub Issues: ship each issue on its own.
+- Priority is a label: `P1` (wrong results, lost runs or security; next), `P2` (worth
+  shipping, nothing breaks without it), `P3` (take an item with other work in its area).
+- One theme per issue. A run's follow-ups are added as `- [ ]` lines to the open issue on
+  their theme, never filed as one list per run; a wording nit stays in the PR.
 - `retro` proposals that are not done in the same session become `idea` issues.
 - This repo is public, and so are its issues. A name from another repo (a ticket key, a repo,
   a host) never goes in an issue, a PR or a commit: describe the case in neutral words.

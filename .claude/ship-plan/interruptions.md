@@ -21,5 +21,5 @@ proposed `## Allowed` line), `- Seen: <n>×, last <yyyy-mm-dd>` (plus `, failed 
 - Seen: 5×, last 2026-12-08
 
 ### Should the run file GitHub issues for the PR's follow-ups?
-- Answer: yes: file one grouped GitHub issue listing every follow-up the PR body and Done comment name, after searching open issues for one that already covers them; link it with a `Follow-up of #<run issue>` comment and name it on the run issue. The user said so on 2026-12-08.
+- Answer: never one issue that lists a run's leftovers. For each follow-up the PR body and Done comment name, find the open issue on its theme (`gh issue list --state open --label idea`) and add one `- [ ]` line to its body: what happens now, and the file. Fits none, and someone would ship it on its own: a new issue with `idea`, its `skill:` labels and a `P1` to `P3` label, linked with a `Follow-up of #<run issue>` comment. A wording nit or an accepted limit stays in the PR only. Name every issue touched on the run issue. The user said so on 2026-12-22 (#119).
 - Seen: 6×, last 2026-12-16
