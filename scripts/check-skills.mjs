@@ -192,7 +192,7 @@ const PHRASES = {
     "perl -i -pe 's/^Phase: [^|\\n]*/Phase: <n> / if $. == 1'",
     // Resume and handoff gaps (#77).
     'an edit of a file in the repo, a gate run',
-    '/ship-plan <run>: <your answers>', 'no `Resumed:` line below the last one', 'an answer recorded in the ledger',
+    'with **"Answer with `/ship-plan <run>: <your answers>`,"**', 'no `Resumed:` line below the last one', 'an answer recorded in the ledger',
     'questions of section 0, answered in the same session',
   ],
   'ship-plan/runner-child.md': [...RUNNER_PHRASES, "never a channel's name"],
@@ -229,7 +229,8 @@ const PHRASES = {
     // Resume and handoff gaps (#77).
     '**Not when the run has gone on since its last handoff:**', 'A queued run or a runner child resumed here always ends with the line',
     "a `Resumed:` line stands below the ledger's last `Waiting: handoff` line", 'or the ledger has no `Waiting: handoff` line at all',
-    'No other line counts', 'sets the first line back to `Phase: 4R awaiting review` (for the run\'s own PR only',
+    'No other line counts', 'sets the first line back to `Phase: 4R awaiting review`', '**A lessons PR is never handed off.**',
+    '"lessons PR, left open: <what blocks it>"', 'closes out again instead (section 7, "Not merged")',
     'a queued run or a runner child always ends with that line', 'hand off (section 4R, step 5)'],
   // ship-plan logs follow-ups (#39).
   'ship-plan/phase-close.md': ['Corrected: <log path> <heading> — <old line> → <new line>',
@@ -390,12 +391,12 @@ const PHRASES = {
     '+pull/<n>/head:refs/remotes/origin/pr/<n>', 'head not verified',
     // Resume and handoff gaps (#77).
     'only the cut URL is matched', 'any URL that does not match, unless it is another host\'s PR',
-    '/[A-Za-z0-9_-]+/', 'no match: no command', 'first cut a login before the host',
+    '/[A-Za-z0-9_-]+/', 'no match: no command', 'up to the last `@` before the first `/`',
     'must be `github.com` or the `<host>` of *Repo identity*, compared whole, case ignored'],
   'ship-plan/hosts/azure-devops.md': ['git merge-base --is-ancestor', 'Full description in the first comment',
     // Resume and handoff gaps (#77).
     'only the cut URL is matched', 'percent-decoded, case ignored', 'any URL that does not match, unless it is another host\'s PR',
-    'no match: no command', 'first cut a login before the host', 'dev\\.azure\\.com/[A-Za-z0-9-]+/([A-Za-z0-9._%-]+/)?_git/',
+    'no match: no command', 'up to the last `@` before the first `/`', 'dev\\.azure\\.com/[A-Za-z0-9-]+/([A-Za-z0-9._%-]+/)?_git/',
     '\\.visualstudio\\.com/(DefaultCollection/)?([A-Za-z0-9._%-]+/)?_git/'],
   'ship-plan/trackers/jira.md': ['createJiraIssueLink', '32,767', 'parent = <key>', 'is blocked by'],
   'ship-plan/trackers/linear.md': ['gitBranchName', 'links', 'parentId', 'includeRelations'],

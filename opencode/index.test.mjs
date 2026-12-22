@@ -95,7 +95,7 @@ test('readSkills: every skill of the plugin, with notes, and ${CLAUDE_SKILL_DIR}
 });
 
 test('notes: name the OpenCode tools the skills need', () => {
-  for (const tool of ['`question`', '`skill`', '`subagent`', '`model`', 'worktree_create', 'session mode', '5 minutes', 'long-waits.md', 'continue-handoff', '@continue-handoff', '@ship-plan', 'seat']) assert.match(OPENCODE_NOTES, new RegExp(tool));
+  for (const tool of ['`question`', '`skill`', '`subagent`', '`model`', 'worktree_create', 'session mode', '5 minutes', 'long-waits.md', 'continue-handoff', '@continue-handoff', '@ship-plan', '@ship-issue', 'keeps its form', 'no hook refuses']) assert.match(OPENCODE_NOTES, new RegExp(tool));
 });
 
 // ---- plugin list
