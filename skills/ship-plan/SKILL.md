@@ -193,12 +193,15 @@ permission mode that prompts, list them in the pre-flight batch with exact allow
 lines (`Bash(<command>)`) for the user to add, plus the allow line the host's
 *Rerun a base-branch run* gives, if any.
 
-The pre-approval clears when the user sends a message, so every question ends
-with **"Answer with `/ship-plan <your answers>`,"**: it restarts the skill,
-renews the pre-approval, and resumes from the ledger. With `## Runner`
+The pre-approval clears when the user sends a message, so every question (not
+the tracker, issue and Slack channel questions of section 0, answered in the same session) ends
+with **"Answer with `/ship-plan <run>: <your answers>`,"**: it restarts the skill,
+renews the pre-approval, and resumes from the ledger. `<run>` is the run issue's
+key as the tracker writes it, or with no issue the name of the ledger's folder
+(`fix-rounding`): other runs can be open when the answer comes. With `## Runner`
 `Mode: runner` and this run in session mode (`--session` given, or not given
 because the run has no plan file: "Runner or session"), the line is **"Answer
-with `/ship-plan <your answers> --session`,"** so the answers resume this run,
+with `/ship-plan <run>: <your answers> --session`,"** so the answers resume this run,
 not a new runner. A command still refused then goes into the batch (section 5, step 5).
 
 ## The run
@@ -300,24 +303,38 @@ finds it (`.superpowers/` goes in `.git/info/exclude`, never `.gitignore`). Firs
 line, always:
 `Phase: <n> | Plan: <path> | Issue: <id or none> | PR: #<n> | merge: <sha> | base run: <id>`,
 rewritten as each value becomes known; a finished run ends with `Phase: done`.
-Below it, one line per event, one fact in at most about 300 characters (detail
+
+**When the run moves on to a later section, set the first line's `Phase:` to its number,** so its cost is not counted under the section before. The order is `0 1 2 2b 3 4 4R 5 6 6b 7 8 done`. Write it in one of two forms, never with Python, Node, `awk` or a temp file, which the usage report cannot read:
+- `perl -i -pe 's/^Phase: [^|\n]*/Phase: <n> / if $. == 1' '<ledger path>'`, with the full path, on one line;
+- an Edit of that line, `old_string` starting with `Phase: `: use it where the permission mode prompts for the command.
+
+Change other fields separately. Limits:
+- **Only forward.** A line that already names this section or a later one stays as it is, also on a resume and when a step sends the run back: `Phase: 5 awaiting merge` in section 5 and `Phase: 4R awaiting review` in section 4R keep their words. Only a value a step names itself (such as those two, `done` or a phase boundary's) is written as that step says.
+- Section 3 never sets it: a question can come up in any section. Section 4R sets it when section 4 hands over to it (checks green, or no PR CI), not at its steps 1 and 2, which run earlier.
+- `7` and `8` only when the outcome is Done: any other outcome keeps the phase it stopped at, where a resume goes on. One exception: the runner merge child's phase boundary, `Phase: 7` after section 6b (modes.md).
+- A lessons, fix-forward or revert PR that goes through sections 4 to 6 leaves the line as it is, except for the value a hand-off writes (a lessons PR has none).
+
+Create the ledger with the Write tool or `cat > <ledger path> <<'EOF'`, its first line first.
+
+Below the first line, one line per event, one fact in at most about 300 characters (detail
 goes in the plan, a commit or the PR): phase changes, `Ruling:` lines, `Asked:`
 lines (every question put to the user, with its answer), questions parked, CI
 results, `Lesson:` lines (each names something a skill, prompt or repo file
 should change; a re-check that found nothing changed is not one), `Used:`,
-`Removed:`, `Corrected:` and `Missed:` lines, and a `Branch: <name>` line once the
-branch exists (section 1), which a resume switches to.
+`Removed:`, `Corrected:`, `Missed:` and `Proposed move:` lines, and a `Branch: <name>`
+line once the branch exists (section 1), which a resume switches to.
 **After a context compaction, resume from the ledger and `git log`, not from
 memory.** `questions.md` sits next to it (section 3). `verify-and-fix` keeps its
 own ledger in `.superpowers/verify-and-fix/<branch>/`; link to it, don't copy from it.
 
-**When a resumed run's ledger still has a `Waiting:` line last, append
-`Resumed: <date>` right before the run's first step that goes on:** an Agent call, a
-`verify-and-fix` call, a commit, push or merge, or the start of a wait (the
-PR's checks, a new review window, a base-branch run). A poll that ends with "still awaiting …" is none of these.
+**When a resumed run's ledger has a `Waiting:` line with no `Resumed:` line below the last one, append
+`Resumed: <date>` right before the run's first step that goes on:** an answer recorded in the ledger,
+an Agent call, a `verify-and-fix` call, an edit of a file in the repo, a gate run, a commit,
+push or merge, or the start of a wait (the PR's checks, a new review window,
+a base-branch run). A poll that ends with "still awaiting …" is none of these.
 Without the line the run reads as paused for the user: the Agent hook does not
-check its seat after a handoff or a batch, and ship-issue's live-run row lets a
-second session start on it.
+check its seat after a handoff or a batch, ship-issue's live-run row lets a
+second session start on it, and section 4R, step 6 takes the old handoff for one that still fits.
 
 **When the session ends before the run does** (usage limit, context running
 out): update the ledger, then write a

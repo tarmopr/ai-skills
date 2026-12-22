@@ -4,13 +4,33 @@ Every version of the `ai-skills` plugin that reached `main`, newest first.
 The format, the tags and how to roll a change back are in
 [docs/releases.md](docs/releases.md).
 
-## 0.44.0 - 2026-12-22
+## 0.47.0 - 2026-12-22
 
 - ship-plan triages a run's follow-ups at close-out instead of filing one issue each: a Suggestion or nit becomes a comment on the open issue on its theme, never an issue; an Important or Critical finding, or any security finding, is added as a line to the open issue on its theme, and only what fits none goes into one new issue (issue [#123](https://github.com/tarmopr/ai-skills/issues/123)).
 - A run closes an open issue its merged change superseded, with a comment that links what replaced it and a quote for every part; an issue someone else is assigned to or has started is only named in the report (issue [#123](https://github.com/tarmopr/ai-skills/issues/123)).
 - New config section `## Follow-ups` (`Triage: ask | auto`, `Auto-run: off | on`, `Max runs:`) and flag `--follow-ups` on ship-issue and ship-plan: the run applies the triage without asking and ships its own follow-up issue after Done. A follow-up run never starts follow-up runs, and a chain has at most 2. The defaults ask and run nothing (issue [#123](https://github.com/tarmopr/ai-skills/issues/123)).
 - The tracker files gain *List open issues*, *Add to an issue* and *Close a superseded issue*; `## Jira` gains `Superseded transition:` and `## Linear` `Superseded status:` (issue [#123](https://github.com/tarmopr/ai-skills/issues/123)).
 - New skill `groom-backlog`: a one-off tidy of the open issues that merges issues on one theme, closes superseded and already-done ones and folds minor ones into comments, after one confirmation (issue [#123](https://github.com/tarmopr/ai-skills/issues/123)).
+
+## 0.46.0 - 2026-12-22
+
+- A resumed ship run that still waits keeps its handoff pending or writes a new one; a `ship-plan` answer line names its run (`/ship-plan <run>: …`); a partial answer to a done run asks the rest again; `/ship-issue` at I6 goes by the ship-plan ledger; lessons survive a second close-out and a branch in another worktree; a parked I5 write is retried; the Slack question holds up with no channel, a failed search or a wrong name; OpenCode notes name the skill mention and the unchecked seat; for an issue left open, a `delivered by` PR closes its part once it is merged (this repo's: into the base branch), or on the user's word when it cannot be read, a part in another repo that only a run's own comment names also needs its base branch confirmed green, and the user's answers are posted on the issue ([#130](https://github.com/tarmopr/ai-skills/pull/130), issue [#77](https://github.com/tarmopr/ai-skills/issues/77))
+
+## 0.45.0 - 2026-12-22
+
+- UI scenario runs write no password, token, cookie or key into the results, the report, the ledger or a GIF; the Slack channel question says that the name and id are committed, a private channel's too, marks private ones, never recommends one and says when a search failed, and the answer is copied to the plan, the PR body and issue comments without the channel's name; ship-issue keeps its own reference lines in `links.md`, so a comment cannot pose as a PR line; on GitHub, a named PR's head is fetched into its own ref; when the fetch fails or the head differs it is read once more, then recorded as not verified; a PR whose state the Spec stage cannot read again is reported, not taken as unchanged; a voided plan is deleted only when `git ls-files --error-unmatch` exits 1, run without `-C` so it does not prompt ([#128](https://github.com/tarmopr/ai-skills/pull/128), issue [#74](https://github.com/tarmopr/ai-skills/issues/74))
+
+## 0.44.2 - 2026-12-22
+
+- The usage report no longer takes a `NAME=` inside a heredoc body or a quoted script for a shell assignment, which hid a phase write to `$NAME/ledger.md` in the same command ([#127](https://github.com/tarmopr/ai-skills/pull/127), issue [#84](https://github.com/tarmopr/ai-skills/issues/84))
+
+## 0.44.1 - 2026-12-22
+
+- The usage report again takes the start of a ship-plan ledger that a run wrote to a file of its own in the ledger folder and joined in; 0.44.0 counted that run's first phase under the phase before it ([#126](https://github.com/tarmopr/ai-skills/pull/126), issue [#84](https://github.com/tarmopr/ai-skills/issues/84))
+
+## 0.44.0 - 2026-12-22
+
+- The usage report reads `perl -i` and `printf '%s\n'` phase writes, counts both passes of a replaced plan, leaves gaps over 5 minutes after `done` out of active time, shows peak context and compactions, prices Fable 5.2, Opus 5.6 and Sonnet 5.6 and names unpriced models; ship-plan and ship-issue write `Phase:` with one fixed command and mark phases 5, 7 and 8; a run cut off during the lessons resumes on its recorded lessons branch and PR, and never runs the log upkeep twice ([#124](https://github.com/tarmopr/ai-skills/pull/124), issue [#84](https://github.com/tarmopr/ai-skills/issues/84))
 
 ## 0.43.0 - 2026-12-22
 

@@ -194,8 +194,14 @@ const PHRASES = {
     'like any other question',
     // A resumed run no longer waits (#86).
     '`Resumed: <date>` right before the run\'s first step that goes on', 'A poll that ends with "still awaiting …" is none of these',
+    // Phase marks the usage report reads (#84).
+    "perl -i -pe 's/^Phase: [^|\\n]*/Phase: <n> / if $. == 1'",
+    // Resume and handoff gaps (#77).
+    'an edit of a file in the repo, a gate run',
+    'with **"Answer with `/ship-plan <run>: <your answers>`,"**', 'no `Resumed:` line below the last one', 'an answer recorded in the ledger',
+    'questions of section 0, answered in the same session',
   ],
-  'ship-plan/runner-child.md': RUNNER_PHRASES,
+  'ship-plan/runner-child.md': [...RUNNER_PHRASES, "never a channel's name"],
   'ship-plan/modes.md': ['Progress: task <n> done', 'Phase: 4R', 'git log <base>..HEAD --oneline',
     // ship-queue (2026-11-01).
     '/ship-queue <parent> <KEY>: <answers>', 'never `AskUserQuestion`', 'docs/ship-plan-lessons-<yyyy-mm-dd>-<KEY-n>',
@@ -210,16 +216,28 @@ const PHRASES = {
     // Long waits (#63).
     'row "Before the verify loop"',
     // Acceptance criteria before the done status (#109).
-    'whose done status is withheld', 'is withheld is an answer for that ledger'],
+    'whose done status is withheld',
+    // Resume and handoff gaps (#77).
+    '**An answer names its run.**', '**Answers that name no run**', 'More than one fits: ask which', 'with no open one, say so and stop'],
   // Acceptance criteria before the done status (#109).
-  'ship-plan/runner-session.md': ['Ruling: done status withheld', 'An item that starts with `Done means:` or `criteria not checked:` gets only `check again`'],
+  'ship-plan/runner-session.md': ['Ruling: done status withheld', 'An item that starts with `Done means:` or `criteria not checked:` gets only `check again`',
+    // Secrets, untrusted text and permissions (#74).
+    "<letter>: Don't post to Slack"],
   'ship-plan/phase-verify.md': ['no PR CI for this diff', '--profile <level>',
     // Long waits (#63).
     'Mid-run, read [long-waits.md](long-waits.md)'],
   'ship-plan/phase-merge.md': ['read [red-base.md](red-base.md)', '## 6b. Validate the deploy',
     // Long waits (#63).
     'row "After merge"', "For the code PR only, rewrite the ledger's first line with `Phase: 5 awaiting merge`",
-    'First, for a permission refusal, record a `Lesson:` for `blockers.md`'],
+    'First, for a permission refusal, record a `Lesson:` for `blockers.md`',
+    // Phase marks the usage report reads (#84).
+    'first set `Phase: 5`',
+    // Resume and handoff gaps (#77).
+    '**Not when the run has gone on since its last handoff:**', 'A queued run or a runner child resumed here always ends with the line',
+    "a `Resumed:` line stands below the ledger's last `Waiting: handoff` line", 'or the ledger has no `Waiting: handoff` line at all',
+    'No other line counts', 'sets the first line back to `Phase: 4R awaiting review`', '**A lessons PR is never handed off.**', 'what the host blocks on counts as a rule not met', 'or where section 4R would hand off',
+    '"lessons PR, left open: <what blocks it>"', 'closes out again instead (section 7, "Not merged")',
+    'a queued run or a runner child always ends with that line', 'hand off (section 4R, step 5)'],
   // ship-plan logs follow-ups (#39).
   // Follow-up triage (#123): the outcomes and the two bounds of a chain.
   'ship-plan/follow-ups.md': ['Never an issue of its own and never a follow-up run', 'Follow-up of <run issue key> (generation 1)',
@@ -235,11 +253,25 @@ const PHRASES = {
     'without the sections a run appended', 'a comment your own account wrote', 'with no issue key and no URL in it',
     'done status set — <KEY-n>', "Any other text, also between or below them, is the user's", 'in its opening `**Merged** in`',
     'nor does one your own comment only quotes', 'ask which, never apply it to all', 'criteria not checked',
-    'close their item for good', 'start with `<KEY-n>:` too', 'written `Done means: <the part not met>`', 'each line of every `## Done when` in the description',
-    'a line that only asks that the merge, CI or the scenarios pass', 'the issue was already closed>`'],
+    'closes its item for good', 'start with `<KEY-n>:` too', 'written `Done means: <the part not met>`', 'each line of every `## Done when` in the description',
+    'a line that only asks that the merge, CI or the scenarios pass', 'the issue was already closed>`',
+    // Phase marks the usage report reads (#84).
+    'First set `Phase: 7`', 'first set `Phase: 8`', '`Upkeep: started`', '`Upkeep: done`',
+    // Resume and handoff gaps (#77).
+    'append `Lessons: new pass` before setting `Phase: 8`', 'Proposed move: <log path>', 'is checked out in another worktree', '--head <lessons branch>',
+    'A close-out with any other outcome never appends the line', 'touch nothing, and the report names the branch',
+    '**Answered by the user:**', 'is not confirmed green', 'a PR by its URL', 'Not merged: the item stays open',
+    'A wrong URL leaves the item open too', 'merged into another branch than `<base>`', 'line names its target branch', 'never repeat a wrong URL', 'A URL that matches no pattern never goes into a command',
+    'add a comment to the issue it belongs to', 'An answer that does not fit its item', 'never the pasted one', 'to post by hand',
+    'only once that succeeded',
+    'gets every `Lesson:` and `Asked:` line again', "below that pass's last `Upkeep:` line", 'shows the branch at another path',
+    'is not on `origin`: read and merge the local branch', '`Seen` once per pass'],
   // Long waits (#63).
   'ship-plan/long-waits.md': ['never `AskUserQuestion`', 'Waiting: handoff', '<your answers>', '5 minutes',
-    'ship-issue\'s resume with no argument (`/ship-issue`) runs only there'],
+    'ship-issue\'s resume with no argument (`/ship-issue`) runs only there',
+    // Resume and handoff gaps (#77).
+    'A `Phase: done` ledger has no next wait',
+    'never with a channel\'s name', 'is no question of this batch'],
   'verify-and-fix/lessons.md': ["this ledger's `Used:` and `Lesson:` lines"],
   'verify-and-fix/SKILL.md': ["or the risk floor's when that is higher", '`jira.md`, `linear.md` or `github.md`', 'closing keyword', 'read [review-comments.md](review-comments.md)', '.claude/ship-plan/verify-and-fix/',
     ...SKILL_RUNNER, 'Done: <HEAD sha>',
@@ -258,24 +290,34 @@ const PHRASES = {
     'a fixed sleep before an assertion'],
   // A downshift never lowers what blocks (#67).
   'verify-and-fix/review-comments.md': ['at every level, when a fix changes behaviour'],
+  // Secrets, untrusted text and permissions (#74).
+  'verify-and-fix/ui-testing.md': ['Never write a secret down, whoever drives', 'Write no password, token, cookie or key into',
+    'record none of a scenario whose page shows a secret', 'Start a GIF only after the sign-in', 'write `[redacted]` in its place'],
   // analyze-run (#59).
   'analyze-run/SKILL.md': ['Read-only', 'Names nothing from the analyzed repo', 'files no issue', 'API prices only as a proxy', 'none is counted or computed by hand', 'scripts/usage.mjs',
     // Review depth by risk (#62).
     'Important after clean', 'except the ledger counts of the Profile bullet'],
   'ship-issue/phase-spec.md': ['jira, linear, github or none', 'as file names write it',
     // Long waits (#63).
-    'whose last line is `Waiting: handoff …` (its session stopped after a handoff)', '`Waiting: seat` (its session paused', 'says is ignored counts as committed', 'once its `From ship-issue` block holds `Ruling:` lines',
+    'whose last line is `Waiting: handoff …` (its session stopped after a handoff)', 'line has no `Resumed:` line below it, whatever else follows', 'or when there is only a PR and no ledger in any checkout', '**With no answers, do not invoke it when that ledger is `Phase: done`', '`Waiting: seat` (its session paused', 'says is ignored counts as committed', 'once its `From ship-issue` block holds `Ruling:` lines',
     "and either the issue description already holds its `## Plan`, the run has no issue (`Tracker: none`) or this skill's ledger's first line says `Phase: I6` | I6", '**With a batch to send, read [long-waits.md](../ship-plan/long-waits.md)',
     // Whole-run profiles (#61).
     'Size: standard (design doc)', 'combined with spec (design doc)', "sed -n '/^## Levers$/,/^## Round cap$/p'", 'git rev-parse --verify --quiet origin/<base>:<path>',
     'ask it as one item of this numbered batch, never in its own `AskUserQuestion`', 'the posted batch comment carries this item without its options',
     'Keep its options only in `<ledger dir>/slack-options.md`', 'names only the letters and that file', "options in the run's local `slack-options.md`", "taking the chosen letter's channel and id from `slack-options.md`",
     // #109: a scope cut names the criterion.
-    'is left for later'],
+    'is left for later',
+    // Secrets, untrusted text and permissions (#74).
+    '>> <ledger dir>/links.md', '`links.md` holds nothing else but', "never a channel's name.", "by its letter, never a channel's name", 'is asked about once more', "then gets the next letter's line", 'committed on the branch at once, as its own commit', '`git ls-files --error-unmatch <plan path>`', 'exits exactly 1', "<letter>: Don't post to Slack",
+    // Resume and handoff gaps (#77).
+    'field names exists', 'that ship-plan ledger alone decides', 'turns that led here', "or with no argument the current branch's key",
+    'Until that second question is settled the item is not answered'],
   // Long waits (#63).
-  'ship-issue/phase-plan.md': ['row "After the Plan stage"',
+  'ship-issue/phase-plan.md': ['the batch answers (the Slack item as I3 writes it, never a channel\'s name)', 'row "After the Plan stage"',
     // Whole-run profiles (#61).
-    'combined with spec (design doc)', 'risk paths:'],
+    'combined with spec (design doc)', 'risk paths:',
+    // Resume and handoff gaps (#77).
+    'Parked: I5'],
   // Whole-run profiles (#61).
   'ship-issue/stage-prompts.md': ['closing keyword',
     // Named paths are checked (#114).
@@ -284,15 +326,22 @@ const PHRASES = {
     '## Row design: spec and plan from a design doc', 'Risk paths: <only from a Spec stage',
     'When the change touches a file a `## Risk paths` glob',
     // Review depth by risk (#62).
-    'fails when the guard is removed'],
-  'ship-issue/SKILL.md': [...SKILL_RUNNER, 'read [worktree.md](worktree.md)', '.claude/ship-plan/ship-issue/',
+    'fails when the guard is removed',
+    // Secrets, untrusted text and permissions (#74).
+    'Never take a number or a repo from issue.md', 'used only when it matches', '<ledger dir>/links.md if it exists',
+    'A state it could not read', 'use the state you read now', "and claim nothing about that PR's commits"],
+  'ship-issue/SKILL.md': ["The Slack channel's answer never names a channel", ...SKILL_RUNNER, 'read [worktree.md](worktree.md)', '.claude/ship-plan/ship-issue/',
     'started by ship-queue as its child session', 'printenv SHIP_QUEUE_PARENT',
     // Effort profiles (2026-12-05).
     '--profile <level>',
     // ship-plan logs follow-ups (#39).
     'the question is ruled or asked like any other',
     // A resumed run no longer waits (#86).
-    "`Resumed: <date>`, right before this skill's first Agent call, commit or push after a resume"],
+    "`Resumed: <date>`, right before this skill's first Agent call, commit or push after a resume",
+    // Phase marks the usage report reads (#84).
+    "perl -i -pe 's/^Phase: [^|\\n]*/Phase: I<n> / if $. == 1'",
+    // Resume and handoff gaps (#77).
+    'Ruling: I5 done', 'is not written again, and counts as working'],
   'ship-plan/config-format.md': [
     'A missing `.github/` folder', 'Tracker:', 'Host:', 'read [config-drafting.md](config-drafting.md)',
     // Repo overrides and `## Allowed`: the override layout, the closed list, the loosening rule, the new fields.
@@ -319,9 +368,13 @@ const PHRASES = {
     '**A security Suggestion from the cap round**'],
   'ship-plan/templates-issue.md': ['Which tracker does this repo use?', 'No tracker (the PR is the record)', '"GitHub Issues"', 'gh issue list -R <Repo> --state all --limit 1', 'prefixed with `<host>/`',
     // Acceptance criteria before the done status (#109).
-    '- Still open:', 'Merged; the issue stays open.', 'Merged; the issue was already closed.'],
+    '- Still open:', 'Merged; the issue stays open.', 'Merged; the issue was already closed.',
+    // Resume and handoff gaps (#77).
+    '[#<n>](<pr url>):'],
   // Acceptance criteria before the done status (#109).
-  'ship-plan/tickets.md': ['none of its own acceptance criteria is open', "step 1's withheld line, with its key", "A condition holds once the user's answers closed every item it has"],
+  'ship-plan/tickets.md': ['none of its own acceptance criteria is open', "step 1's withheld line, with its key", "A condition holds once the user's answers closed every item it has",
+    // Resume and handoff gaps (#77).
+    'are not asked again'],
   'ship-queue/SKILL.md': ['show order', 'not in this queue', 'waits for <KEY>', 'base branch red',
     'Current: <KEY> started', 'Result: <KEY>', '/ship-queue <parent> <KEY>: <answers>',
     'never writes a ship-issue or ship-plan ledger', 'read [../ship-issue/worktree.md](../ship-issue/worktree.md)',
@@ -332,11 +385,28 @@ const PHRASES = {
     // Effort profiles (2026-12-05).
     '--profile <level>',
     // Acceptance criteria before the done status (#109).
-    'done status withheld', 'An item that starts with `Done means:` or `criteria not checked:` gets only `check again`'],
+    'done status withheld', 'An item that starts with `Done means:` or `criteria not checked:` gets only `check again`',
+    // Resume and handoff gaps (#77).
+    'never from an earlier summary'],
   'ship-issue/worktree.md': ['The ship-queue worktree'],
-  'ship-plan/notifiers/slack.md': ['Merged reaction:', 'thread_ts', 'Slack: re-review', 'Slack: merged reaction'],
-  'ship-plan/hosts/github.md': ['--hostname', 'contains("/issues/<n>)")'],
-  'ship-plan/hosts/azure-devops.md': ['git merge-base --is-ancestor', 'Full description in the first comment'],
+  'ship-plan/notifiers/slack.md': ['Merged reaction:', 'thread_ts', 'Slack: re-review', 'Slack: merged reaction',
+    // Secrets, untrusted text and permissions (#74).
+    'where everyone who can read this repo sees them', 'channel_types: "private_channel"', 'with no public one found, "Don\'t post to Slack" is',
+    'A search that errors is not "none found"', 'after a failed search too', 'is kept for later runs too', 'in two places only', 'its `## Slack` lines left out',
+    // Resume and handoff gaps (#77).
+    'the second option is "Name a channel"'],
+  'ship-plan/hosts/github.md': ['--hostname', 'contains("/issues/<n>)")',
+    // Secrets, untrusted text and permissions (#74).
+    '+pull/<n>/head:refs/remotes/origin/pr/<n>', 'head not verified',
+    // Resume and handoff gaps (#77).
+    'only the cut URL is matched', 'any URL that does not match, unless it is another host\'s PR',
+    '/[A-Za-z0-9_-]+/', '--json state,mergedAt,baseRefName', 'the number is its whole path segment', 'no match: no command', 'up to the last `@` before the first `/`',
+    'must be `github.com` or the `<host>` of *Repo identity*, compared whole, case ignored'],
+  'ship-plan/hosts/azure-devops.md': ['git merge-base --is-ancestor', 'Full description in the first comment',
+    // Resume and handoff gaps (#77).
+    'only the cut URL is matched', 'percent-decoded, case ignored', 'target:targetRefName', 'the number is its whole path segment', 'project:repository.project.name', 'and `project` with its project', 'any URL that does not match, unless it is another host\'s PR',
+    'no match: no command', 'up to the last `@` before the first `/`', 'dev\\.azure\\.com/[A-Za-z0-9-]+/([A-Za-z0-9._%-]+/)?_git/',
+    '\\.visualstudio\\.com/(DefaultCollection/)?([A-Za-z0-9._%-]+/)?_git/'],
   'ship-plan/trackers/jira.md': ['createJiraIssueLink', '32,767', 'parent = <key>', 'is blocked by'],
   'ship-plan/trackers/linear.md': ['gitBranchName', 'links', 'parentId', 'includeRelations'],
   'ship-plan/trackers/github.md': ['ship-queue does not support', '65,536', 'closing keyword', '--reason completed', 'hasIssuesEnabled',

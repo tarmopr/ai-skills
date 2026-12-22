@@ -390,7 +390,7 @@ run's main session on a seat below the floor (**The session's seat**). Not check
 subagents, runner and queue children (their rows set their seat), a session
 that watches a runner or watched one that stopped, a session that loaded none of `ship-issue`, `ship-plan` and
 `verify-and-fix`, and a run whose newest ledger ends `Waiting: handoff …` or
-`Waiting: batch …` (a resumed run appends `Resumed: <date>` before its first dispatch, and its seat is checked again). A refused run ends its ledgers with `Waiting: seat`, and its
+`Waiting: batch …` (a resumed run appends `Resumed: <date>` before its first step that goes on, and its seat is checked again). A refused run ends its ledgers with `Waiting: seat`, and its
 command typed again resumes it.
 
 **The session's seat.** The floor is the lowest effort a run's main session

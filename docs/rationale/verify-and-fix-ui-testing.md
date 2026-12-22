@@ -36,6 +36,8 @@ Why the checkout's `## Allowed` decides a sign-in on `Hosted URL:`: these scenar
 
 ## 3. Drive each scenario
 
+Why no secret is written down, by the driver or the session (#74): `scenarios.md` and the report feed the PR body and issue comments, which others read. A GIF records the typed sign-in, so it starts after it, and a scenario whose page shows a secret gets none.
+
 Why `find` refs or `javascript_tool`, not screenshot coordinates: coordinates can miss.
 
 Why never a native `alert` / `confirm`: it freezes the browser extension.

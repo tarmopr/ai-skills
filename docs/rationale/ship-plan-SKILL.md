@@ -69,7 +69,9 @@ Why a resumed run appends `Resumed: <date>`: the first dispatch of a fresh sessi
 otherwise go unchecked, and a second session would not see that the run is live again. Why right before the
 first step that goes on, not at the resume itself: only then is it known that the run goes on (a `/loop` poll
 with nothing new, or a resume that finds its questions unanswered, still waits), and `Waiting: batch` stays
-last until the answers come. Why a `verify-and-fix` call counts: on the awaiting-review path the first commit
+last until the answers come. Why recording an answer counts, and a `Used:` line after `Waiting:` does not stand in
+for `Resumed:`: section 4R, step 6 reads this line alone to tell whether the last handoff still fits (#77).
+Why a `verify-and-fix` call counts: on the awaiting-review path the first commit
 and Agent call are made inside it, and it does not know ship-plan's ledger.
 
 Why the newest record decides whose run it is, a ledger or a runner's state file: reviews kept finding
@@ -100,6 +102,17 @@ be matched to a row, and refusing it would stop every run behind that gateway.
 
 Why still no per-run opt-out: runner mode already takes each phase's seat from `## Models`, and a
 session run's seat is now a config choice.
+
+### The ledger
+
+Why one fixed command for the `Phase:` field (#84): the usage report reads the phase from the run's
+transcript, and a rewrite by Python, Node, `awk` or a temp file is invisible to it, so a section's cost
+stayed under the one before. `perl` and not `sed -i`, whose syntax differs between macOS and Linux.
+The class excludes `\n`: without it a first line with no `|` loses its newline and takes the next line in.
+
+Why only forward: a resume reads `5 awaiting merge` and `4R awaiting review` from the line, so a step
+passed again must not overwrite them. Why `7` and `8` only with the outcome Done: every other outcome
+keeps the run open, and a resume goes on from the phase it stopped at.
 
 ## Red flags
 

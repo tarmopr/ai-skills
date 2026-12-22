@@ -24,7 +24,9 @@ export const OPENCODE_NOTES = `**OpenCode notes.** This skill was written for Cl
 - \`run_in_background\`, \`Monitor\` and \`PushNotification\` have no direct equivalent: run long commands with \`shell\` and \`background: true\`, and do not poll; you are told when they finish.
 - \`EnterWorktree\` is \`tools.opencode.worktree_create\` inside \`execute\`; \`ToolSearch\` is the \`search\` function inside \`execute\`.
 - Runner mode (\`--runner\`, \`Mode: runner\`) and \`ship-queue\` start \`claude -p\` children and need the \`claude\` CLI. In OpenCode use session mode, and \`ship-queue\` is not available.
-- The main session's prompt cache lasts 5 minutes: a turn after a longer wait writes the whole context again. \`ship-issue\` and \`ship-plan\` stop with a handoff at their phase boundaries (ship-plan's \`long-waits.md\`); continue with \`continue-handoff\` in a fresh session.`;
+- The main session's prompt cache lasts 5 minutes: a turn after a longer wait writes the whole context again. \`ship-issue\` and \`ship-plan\` stop with a handoff at their phase boundaries (ship-plan's \`long-waits.md\`); continue with \`continue-handoff\` in a fresh session.
+- A skill is not a slash command here. Where an end line, an answer line or a handoff says \`/continue-handoff\`, \`/ship-plan …\` or \`/ship-issue …\`, write \`@continue-handoff\`, \`@ship-plan …\` or \`@ship-issue …\` in what you tell the user; \`/clear\` starts a new session, as \`/new\` does. The \`resume:\` line in a handoff file keeps its form.
+- The main session's model and effort (its seat) are not checked here: no hook refuses a dispatch for them. Start a ship run on a strong model at high effort yourself.`;
 
 /** name and description of a SKILL.md's frontmatter, and the body after it. Plain scalars only. */
 export function splitSkill(text) {

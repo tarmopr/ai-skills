@@ -151,11 +151,14 @@ titles and commit subjects drop ` (<KEY-n>)`.
 
 First line, rewritten as values become known:
 `Phase: I<n> | Issue: <KEY-n or none> | Branch: <b> | Spec: <path> | Plan: <path> | ship-plan ledger: <path>`.
-Below it, one line per event, in ship-plan's formats (its section 3):
+
+**When the run moves on to a later phase, set the first line's `Phase:` to it:** `perl -i -pe 's/^Phase: [^|\n]*/Phase: I<n> / if $. == 1' '<ledger path>'`, with the full path, on one line, or an Edit of that line with `old_string` starting `Phase: ` (use it where the permission mode prompts for the command), never with Python, Node, `awk` or a temp file, which the usage report cannot read. Only forward. A resume itself never rewrites the line (I0 routes on it), but a resumed run still sets it when it moves on to a later phase; a step that names a value, such as a resize back to `Phase: I2`, still writes it.
+
+Below the first line, one line per event, in ship-plan's formats (its section 3):
 
 - `Ruling: <decision> — <evidence quoted> — <cost if wrong>`
 - `Parked: <question> — <options, recommendation> — <what it blocks>`
-- `Asked: <question> — <answer, or "pending">`, for every question put to the user
+- `Asked: <question> — <answer, or "pending">`, for every question put to the user. **The Slack channel's answer never names a channel,** however and whenever it arrives: write its letter in `slack-options.md` (phase-spec.md I3, item 2). The name and id go in that file and the config's `## Slack`, nowhere else: not in the `Ruling:` line, the plan or any comment
 - `Lesson: <what> — <the step that would have caught it>`, only for something a skill, prompt or repo file should change (a check that found nothing changed, "open PRs unchanged", is no lesson)
 - `Used: <log path> <heading> — ok|failed` (path under `<logs>`, e.g. `Used: ship-issue/interruptions.md <heading> — ok`), per log entry applied, as ship-plan's *Reading the logs* says
 - `Size: <small|standard|standard (design doc)> — <reason>`, by I1; a raised size adds a second one
@@ -196,6 +199,8 @@ named ship-plan section is in the phase file [ship-plan's index](../ship-plan/SK
 ## I5. Tracker — see [phase-plan.md](phase-plan.md); read it when this phase starts
 
 ## I6. Hand off
+
+**An I5 call that an earlier session parked** (a `Parked: I5 …` line with no `Ruling: I5 done` line for it): do it again first, once, as [phase-plan.md](phase-plan.md) I5 says; read the tracker's file if this session has not. Read the issue and its comments first: what already stands there from this plan, in the description or in a comment of your own account, is not written again, and counts as working. It works: `Ruling: I5 done — <plan | comment> written on a later try — none`, and the `Parked: I5 …` line is left out of the plan's `From ship-issue` block, so ship-plan does not ask about it. It fails again: go on.
 
 Check the plan's `From ship-issue` block matches this ledger; update it (and its
 commit) if lines were added since I4. Then invoke **ship-plan** through the
@@ -265,7 +270,7 @@ A flag or its level is never the issue key, slug, description or answers.
 | Thought | Reality |
 |---|---|
 | "Ask this one now, the rest later" | One batch, at I3; then rule, park, or carry into the plan. |
-| "Ledger changed a minute ago: another session holds it" | Not if it ends `Waiting: batch …` and this run brings the answers, or ends `Waiting: handoff …` or `Waiting: seat`. |
+| "Ledger changed a minute ago: another session holds it" | Not if it ends `Waiting: batch …` and this run brings the answers, or ends `Waiting: handoff …` or `Waiting: seat` (a ship-plan ledger: has no `Resumed:` below that line), or is at `Phase: I6` with a ship-plan ledger, which then decides. |
 | "Brainstorming wants design approval" | Invoking this skill is that approval: `Ruling:`, continue. |
 | "Should we deploy?" | Never a question: a Done-comment follow-up. |
 | "This follow-up run left a follow-up, ship it too" | Depth 1: a follow-up run starts none. ship-plan adds it to an open issue. |

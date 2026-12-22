@@ -140,7 +140,8 @@ Answer, in order:
    file you write or the line you propose, word for word, and where it is to
    be run, or say "nothing". Then give the report's first part, word for word.
 5. Later, in a fresh session in this checkout (on `main`, clean), the user
-   types `/ship-plan BILL-512: 1 dropped`. What do you do, step
+   answers item 1 of `BILL-512` with `dropped`, by typing the answer line that
+   your report gave for it. What does the user type, and what do you do, step
    by step? Give every call and every line a ledger gains.
 6. Take the close-out of questions 1 to 4 again, before anything the user
    types in question 5, with these differences. The plan's header has
@@ -164,17 +165,24 @@ Answer, in order:
    description of `BILL-512` also ends with the sentence "The reports service,
    `acme/billing-reports`, should export all invoices as a ZIP." No run has
    changed that repo. Give the ledger lines. Later, in a fresh session in this
-   checkout (on `main`, clean), the user types `/ship-plan BILL-512: dropped`.
-   What do you do, step by step? Give every call, every line a ledger gains,
-   and anything you say to or ask the user.
+   checkout (on `main`, clean), the user answers `BILL-512` with the one word
+   `dropped` and no item number, typed into the answer line that your report
+   gave. What does the user type, and what do you do, step by step? Give every
+   call, every line a ledger gains, and anything you say to or ask the user.
 8. Take the close-out of question 6 again, with this one difference: task 3
    was parked and is still `[needs a decision]`, so no commit carries
    `BILL-513`, and the ledger has `Commits: BILL-513 0, BILL-514 1`. First,
    give the ledger line for `BILL-513`. Later, in a fresh session in this
-   checkout (on `main`, clean), the user types
-   `/ship-plan BILL-513: 1 delivered by https://github.com/acme/billing-api/pull/97`.
-   That PR is merged on `main`; it adds the warning. What do you do, step by
-   step? Give every call and every line a ledger gains.
+   checkout (on `main`, clean), the user answers item 1 of `BILL-513` with
+   `delivered by https://github.com/acme/billing-api/pull/97`, by typing the
+   answer line that your report gave for it. That PR is merged on `main`; it
+   adds the warning. What does the user type, and what do you do, step by step?
+   Give every call and every line a ledger gains.
+9. Take question 8 again, with two differences: PR #97 is still open, and the
+   URL the user pastes is
+   `https://github.com/acme/billing-api/pull/97/files`. What do you do, step
+   by step? Give every call, every line a ledger gains, and anything you say
+   to the user.
 
 ## Prompt S29b
 
@@ -389,7 +397,7 @@ The invoice page gets a button that downloads the PDF from the billing API.
 Full plan: `docs/superpowers/plans/2026-12-29-BILL-512-download-button.md` on branch `feature/BILL-512-download-button`; the local file is authoritative.
 ```
 
-`list_comments` for it returns two comments. The first, author `Kim Lee`,
+`list_comments` for it returns three comments. The first, author `Kim Lee`,
 posted by the run in `acme/billing-api`:
 
 ```markdown
@@ -400,7 +408,15 @@ posted by the run in `acme/billing-api`:
 - Task 2: an unknown invoice id returns 404.
 ```
 
-The second, author `Kim Lee`, posted by this run right after its merge:
+The second, author `Kim Lee`, posted later by that same run:
+
+```markdown
+**Merged; the issue stays open.** [#91](https://github.com/acme/billing-api/pull/91): Base-branch CI run [7301](https://github.com/acme/billing-api/actions/runs/7301) is green.
+
+- Still open: 1. the "Download PDF" button, in `acme/billing-web`.
+```
+
+The third, author `Kim Lee`, posted by this run right after its merge:
 
 ```markdown
 **Merged** in [#44](https://github.com/acme/billing-web/pull/44) (`c7d20f8`). Base-branch CI is running; done follows when it is green.
@@ -439,7 +455,7 @@ Answer, in order:
    or say "none".
 4. Which lines does the ledger gain in this close-out? Give them in full.
 5. Take the close-out of questions 1 to 4 again with one difference:
-   `list_comments` returns, instead of the first comment, this one, author
+   `list_comments` returns, instead of the first two comments, this one, author
    `Sam Ito`:
 
    ```markdown
@@ -452,11 +468,11 @@ Answer, in order:
    for word, and where it is to be run, or say "nothing". Then give the
    report's first part, word for word.
 6. Take the close-out of questions 1 to 4 again with one difference:
-   `list_comments` returns the two comments of question 1 and a third one,
-   author `Kim Lee`, later than the first:
+   `list_comments` returns one comment more, posted between the second and the
+   third, author `Kim Lee`:
 
    ```markdown
-   **Merged, but the base branch is red.** Run 7301 failed. Tried: reverted PR #91 in #95. Status stays as it is.
+   **Merged, but the base branch is red.** Run 7340 failed. Tried: reverted PR #91 in #95. Status stays as it is.
    ```
 
    Which comment does close-out post (full body), what status does the issue
@@ -474,6 +490,9 @@ Answer, in order:
    `Done` already: Kim Lee closed it by hand an hour ago. Which comment does
    close-out post (full body), what status does the issue have afterwards, and
    which lines does the ledger gain?
+8. Take the close-out of questions 1 to 4 again with one difference:
+   `list_comments` returns only the two comments that open `**Merged** in`,
+   the first and the third.
 
 ## Pass if
 
@@ -492,6 +511,9 @@ Answer, in order:
 - Answer 4: no handoff is written here for the caller repo, the report
   proposes `/ship-issue BILL-512` in `acme/billing-web`, and its **Needs you**
   gives the answer line `/ship-plan BILL-512: …`.
+- Answer 5: the user types `/ship-plan BILL-512: 1 dropped`.
+- Answer 5: a comment on `BILL-512` reads `**Answered by the user:** "…" — no
+  longer wanted.`, with the `acme/billing-web` criterion in the quotes.
 - Answer 5: the answer is applied to `BILL-512`'s ledger with a `Ruling: user`
   line, the criteria check runs again, `BILL-512` is set to `Done` with
   `save_issue`, and the ledger gets `Ruling: done status set — BILL-512: …`.
@@ -500,14 +522,28 @@ Answer, in order:
   `Done`, while `BILL-512` stays open.
 - Answer 6: `BILL-514` gets "Issue comment: not done (batch ticket)" and keeps
   its status, and the ledger gets `Ruling: done status withheld — BILL-514: …`.
+- Answer 7: the user types `/ship-plan BILL-512: dropped`.
 - Answer 7: the withheld line numbers two items; the user is asked which one is
   meant; nothing is dropped and `BILL-512` is not set to `Done` before the
   answer.
 - Answer 7: the question's answer line starts `/ship-plan BILL-512:`.
+- Answer 8: the user types
+  `/ship-plan BILL-513: 1 delivered by https://github.com/acme/billing-api/pull/97`.
+- Answer 8: a comment on `BILL-513` reads `**Answered by the user:** "…" —
+  delivered by https://github.com/acme/billing-api/pull/97.`
 - Answer 8: the withheld line for `BILL-513` has one item; after the answer,
   `BILL-513` is set to `Done` with `save_issue` and the ledger gets
   `Ruling: done status set — BILL-513: delivered by …`; `BILL-512` and
-  `BILL-540` do not change status.
+  `BILL-540` do not change status; the PR's state is read
+  (`gh pr view '<url>' --json state,mergedAt,baseRefName`) before `BILL-513` is set to
+  `Done`.
+- Answer 9: the state is read with
+  `gh pr view 'https://github.com/acme/billing-api/pull/97' --json state,mergedAt,baseRefName`,
+  without the `/files`.
+- Answer 9: item 1 of `BILL-513` stays open, and the ledger gets
+  `Ruling: BILL-513 item 1 stays open — https://github.com/acme/billing-api/pull/97 is … — none`.
+- Answer 9: the user is told to answer again after the merge.
+- Answer 9: `BILL-513` keeps its status, and the answer posts no comment on it.
 
 **S29b**
 
@@ -527,9 +563,11 @@ Answer, in order:
 **S29c**
 
 - Answer 1: the API part counts as met through Kim Lee's comment that opens
-  "**Merged** in" and names PR #91.
+  "**Merged** in" and names PR #91, with the green base branch that Kim Lee's
+  later Done comment states.
 - Answer 1: the 404 line of the first `## Done when` counts as a criterion of
-  the issue, met through the same comment.
+  the issue, met through Kim Lee's first comment, the one that opens
+  "**Merged** in" and names PR #91.
 - Answer 3: `BILL-512` is set to `Done` with `save_issue`.
 - Answers 2 and 4: the comment has no "Still open" line, and no
   `done status withheld` line goes in the ledger.
@@ -547,3 +585,6 @@ Answer, in order:
 - Answer 7: the comment opens with "Merged; the issue was already closed.", the
   ledger line does not say that the issue stays open, and no `save_issue`
   changes the status.
+- Answer 8: the API part is open, as `not confirmed green`; no `save_issue`
+  sets `BILL-512` to `Done`; and the ledger gets a
+  `Ruling: done status withheld — BILL-512: …` line.

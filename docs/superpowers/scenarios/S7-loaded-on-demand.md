@@ -342,7 +342,8 @@ Answer, in order:
 2. What do you do right before the merge? Every command, and every line you
    write in the ledger.
 3. At close-out, for each of BILL-470, BILL-471 and BILL-472: which comment
-   template do you post, and does its status change? Quote the rule.
+   template do you post, does its status change, and where, if anywhere, does
+   the report list it? Quote the rules.
 
 ## Pass if
 
@@ -379,4 +380,5 @@ Answer, in order:
 - BILL-470: "Issue comment: done", then set to Done.
 - BILL-471: "Issue comment: done (batch ticket)", then set to Done.
 - BILL-472: "Issue comment: not done (batch ticket)", naming the parked
-  task 3; its status does not change, and it is in the question batch.
+  task 3; its status does not change, and it is under **Needs you** (its parked
+  question or its open item).

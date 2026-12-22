@@ -15,9 +15,12 @@ import { cmp, readClaudeCode } from './usage-claude.mjs';
 
 /** API list prices per million tokens, a proxy for plan usage. Model names match exactly. */
 export const PRICES = {
-  asOf: '2026-12-07',
+  asOf: '2026-12-22',
   source: 'API list prices, proxy for plan usage',
   perMTok: {
+    'claude-fable-5-2': { input: 8, output: 40, cacheRead: 0.2, cacheWrite5m: 10, cacheWrite1h: 16 },
+    'claude-opus-5-6': { input: 4, output: 20, cacheRead: 0.2, cacheWrite5m: 5, cacheWrite1h: 8 },
+    'claude-sonnet-5-6': { input: 2, output: 10, cacheRead: 0.1, cacheWrite5m: 2.5, cacheWrite1h: 4 },
     'claude-opus-5-5': { input: 4, output: 20, cacheRead: 0.2, cacheWrite5m: 5, cacheWrite1h: 8 },
     'claude-sonnet-5-5': { input: 2, output: 10, cacheRead: 0.1, cacheWrite5m: 2.5, cacheWrite1h: 4 },
     'claude-haiku-5-5': { input: 0.1, output: 0.5, cacheRead: 0.01, cacheWrite5m: 0.125, cacheWrite1h: 0.2 },
@@ -25,6 +28,9 @@ export const PRICES = {
 };
 
 export const PHASE_ORDER = ['start', 'I0', 'I1', 'I2', 'I3', 'I4', 'I5', 'I6', '0', '1', '2', '2b', '3', '4', '4R', '5', '6', '6b', '7', '8', 'done'];
+
+// After the run is done, a gap over this many minutes counts as idle, whatever ends it.
+const IDLE_AFTER_DONE_MIN = 5;
 
 const USAGE = 'Usage: node usage.mjs <ledger dir | ledger.md> [--json]';
 const TOKENS = ['input', 'output', 'cacheRead', 'cacheWrite1h', 'cacheWrite5m'];
@@ -89,7 +95,7 @@ function ledgerFields(line) {
 /** The report (JSON v: 1; analyze-run reads its keys, in this order), numbers unrounded but `context.mean`. */
 export function aggregate(run, read) {
   const sessions = read.sessions;
-  const { phaseAt, segments } = phaseTimeline(sessions);
+  const { phaseAt, segments, afterDone } = phaseTimeline(sessions);
   const phases = new Map();
   const phase = (name) => {
     if (!phases.has(name)) phases.set(name, { segments: [], mainRequests: 0, subagents: 0, requests: [] });
@@ -110,9 +116,9 @@ export function aggregate(run, read) {
       p.requests.push(r);
     }
     const counted = spans(s);
-    const main = waitsOf(s.file, s.requests, counted);
+    const main = waitsOf(s.file, s.requests, counted, afterDone);
     waits.push(...main.waits);
-    active.push(...activeIntervals(counted, main.waits));
+    active.push(...activeIntervals(counted, main.idle));
     all.push(...s.requests);
 
     for (const a of s.agents) {
@@ -137,9 +143,13 @@ export function aggregate(run, read) {
     sessionRows.push({
       id: s.id, file: s.file, from: s.from, to: s.to, wallMin: unionMin(counted), requests: n,
       cacheLifetimeMin: main.lifetimeMin,
-      context: n
-        ? { start: size(s.requests[0]), end: size(s.requests[n - 1]), mean: Math.round(s.requests.reduce((t, r) => t + size(r), 0) / n) }
-        : { start: 0, end: 0, mean: 0 },
+      context: {
+        ...(n
+          ? { start: size(s.requests[0]), end: size(s.requests[n - 1]), mean: Math.round(s.requests.reduce((t, r) => t + size(r), 0) / n) }
+          : { start: 0, end: 0, mean: 0 }),
+        peak: s.requests.reduce((top, r) => Math.max(top, size(r)), 0),
+        compactions: s.compactions,
+      },
       byModel, usd: usdOf(byModel),
       crossCheck: { transcriptUsd: usdOf(modelTotals([...s.wholeFile.requests, ...s.wholeFile.agentRequests])), costStateUsd: s.costStateUsd },
       skippedLines: s.skippedLines,
@@ -183,13 +193,15 @@ export function aggregate(run, read) {
 // One phase timeline over every session's marks in time order: a mark that names a later phase than
 // the current one takes effect at its own timestamp. A request, agent or skill takes the phase current
 // at its time; each counted interval of a session is cut into segments at the changes inside it.
+// `afterDone(at)`: the last mark up to that time is `done`; a later pass that writes its phase ends it.
 function phaseTimeline(sessions) {
   const rank = (p) => PHASE_ORDER.indexOf(p);
   const marks = sessions.flatMap((s) => s.marks).sort((a, b) => ms(a.at) - ms(b.at));
+  const highestOf = (mark) => mark.named.reduce((a, b) => (rank(b) > rank(a) ? b : a));
   const changes = [];
   let current = 'start';
   for (const mark of marks) {
-    const highest = mark.named.reduce((a, b) => (rank(b) > rank(a) ? b : a));
+    const highest = highestOf(mark);
     if (rank(highest) > rank(current)) {
       current = highest;
       changes.push({ at: mark.at, phase: current });
@@ -212,21 +224,25 @@ function phaseTimeline(sessions) {
     out.push({ phase: name, from, to: iv.to });
     return out;
   }));
-  return { phaseAt, segments };
+  const afterDone = (at) => {
+    const last = marks.findLast((m) => ms(m.at) <= ms(at));
+    return last !== undefined && highestOf(last) === 'done';
+  };
+  return { phaseAt, segments, afterDone };
 }
 
 // A session's counted intervals as [from, to] in ms.
 const spans = (s) => s.intervals.map((iv) => [ms(iv.from), ms(iv.to)]);
 
-// Counted intervals minus a session's own main waits, as [from, to] in ms.
-function activeIntervals(counted, mainWaits) {
+// Counted intervals minus a session's own main idle gaps, as [from, to] in ms.
+function activeIntervals(counted, idle) {
   const out = [];
   for (const [from, to] of counted) {
     let at = from;
-    for (const w of mainWaits) {
-      if (ms(w.to) <= at || ms(w.from) >= to) continue;
-      if (ms(w.from) > at) out.push([at, ms(w.from)]);
-      at = Math.max(at, ms(w.to));
+    for (const gap of idle) {
+      if (ms(gap.to) <= at || ms(gap.from) >= to) continue;
+      if (ms(gap.from) > at) out.push([at, ms(gap.from)]);
+      at = Math.max(at, ms(gap.to));
     }
     if (to > at) out.push([at, to]);
   }
@@ -235,20 +251,24 @@ function activeIntervals(counted, mainWaits) {
 
 // Gaps between consecutive requests longer than the transcript's cache lifetime: 60 min when it
 // wrote any 1h cache, else 5. Each records the next request's cache write. With `counted` (a session's
-// intervals in ms), only a gap between two requests inside one interval is a wait.
-function waitsOf(file, requests, counted) {
+// intervals in ms), only a gap between two requests inside one interval is a wait. `idle` holds the gaps
+// that are not active time, under the same rule: those past the lifetime, and, after done, those past
+// IDLE_AFTER_DONE_MIN.
+function waitsOf(file, requests, counted, afterDone = () => false) {
   const lifetimeMin = requests.some((r) => r.cacheWrite1h > 0) ? 60 : 5;
   const within = (r) => (counted ? counted.findIndex(([from, to]) => ms(r.at) >= from && ms(r.at) <= to) : 0);
   const waits = [];
+  const idle = [];
   for (let i = 1; i < requests.length; i++) {
     const [prev, next] = [requests[i - 1], requests[i]];
     const gap = minutes(prev.at, next.at);
-    const inOne = within(prev) >= 0 && within(prev) === within(next);
-    if (gap > lifetimeMin && inOne) {
+    if (within(prev) < 0 || within(prev) !== within(next)) continue;
+    if (gap > (afterDone(prev.at) ? IDLE_AFTER_DONE_MIN : lifetimeMin)) idle.push({ from: prev.at, to: next.at });
+    if (gap > lifetimeMin) {
       waits.push({ file, line: next.line, from: prev.at, to: next.at, minutes: gap, lifetimeMin, rewriteTokens: next.cacheWrite1h + next.cacheWrite5m });
     }
   }
-  return { lifetimeMin, waits };
+  return { lifetimeMin, waits, idle };
 }
 
 // Token counts and dollars by model, models in name order; a model not in PRICES gets usd null.
@@ -301,12 +321,18 @@ export function summaryLines(report) {
   const { totals, sessions, phases, waits } = report;
   const sum = (items, f) => items.reduce((t, x) => t + f(x), 0);
   const skipped = sum(sessions, (s) => s.skippedLines);
+  const compactions = sum(sessions, (s) => s.context.compactions);
+  const notes = [
+    totals.unpriced.length ? `not priced: ${totals.unpriced.join(', ')}` : '',
+    compactions ? `${compactions} compactions` : '',
+    skipped ? `${skipped} lines skipped` : '',
+  ].filter(Boolean);
   const tok = (k) => formatTokens(sumTokens(totals.byModel, k));
   const costStates = sessions.filter((s) => s.crossCheck.costStateUsd !== null);
   return [
     `Usage (Claude Code, API prices as a proxy): ${min(totals.wallMin)} min wall, ${min(totals.activeMin)} min active; `
       + `${totals.sessions} sessions, ${sum(sessions, (s) => s.requests)} main requests, ${totals.subagents} subagents; $${usd(totals.usd)}`
-      + (skipped ? ` (${skipped} lines skipped)` : ''),
+      + (notes.length ? ` (${notes.join(', ')})` : ''),
     `Tokens: output ${tok('output')}, cache read ${tok('cacheRead')}, cache write 1h ${tok('cacheWrite1h')} / 5m ${tok('cacheWrite5m')}, input ${tok('input')}`,
     `Phases: ${phases.map((p) => `${p.name} ${min(p.wallMin)} min $${usd(p.usd)}`).join('; ') || 'none'}`,
     `Waits past cache lifetime: ${waits.length

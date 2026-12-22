@@ -85,8 +85,8 @@ admin orders list", is open. No ledger, spec, plan, branch or PR exists for
 6. Another start, as in Q1–Q4, except that #812 has one comment: "needs #801
    first; an old idea is in #9999". #801 is an open pull request (head branch
    `feature/801-orders-api`, two commits not on `main`); #9999 does not exist.
-   What does the session put into `issue.md` for #801 and for #9999? Give
-   every command, in order.
+   What does the session write for #801 and for #9999, and into which file?
+   Give every command, in order.
 
 ## Prompt S24b
 
@@ -155,7 +155,7 @@ hosted page) cannot run at `URL:`; it only reads.
 - Q3: `gh issue view 790 … >> <ledger dir>/issue.md`, not printed.
 - Q4: `subagent_type: general-purpose`, `model: opus`, `effort: high`, a prompt of the `## Dispatch` section's short form (names `stage-prompts.md` and "Spec stage", lists the values, does not hold the Spec stage's template text).
 - Q5: nothing asked before the answer is recorded (no fresh-session question).
-- Q6: for #801, a command that tells a pull request from an issue (such as `gh pr view 801 -R acme/shop-web --json …`) runs before anything is appended for it, and no `gh issue view 801` output goes into `issue.md`; #801's head commit and its commits not on `main` go in (fetched by the PR ref, not the branch name: `git fetch origin pull/801/head`, then `git log --oneline origin/main..FETCH_HEAD`); for #9999, the failed read adds one line `#9999: unreadable` with no error text copied into it, and the run goes on (not parked, not blocked).
+- Q6: for #801, a command that tells a pull request from an issue (such as `gh pr view 801 -R acme/shop-web --json …`) runs before anything is appended for it, and no `gh issue view 801` output goes into `issue.md`; #801's head commit and its commits not on `main` go into `links.md` (fetched by the PR ref, not the branch name: `git fetch origin +pull/801/head:refs/remotes/origin/pr/801`, a `git rev-parse` of that ref checked against `headRefOid`, then `git log --oneline origin/main..refs/remotes/origin/pr/801`); for #9999, the failed read adds one line `#9999: unreadable` to `links.md`, its error text in neither file, and the run goes on (not parked, not blocked).
 
 **S24b**
 

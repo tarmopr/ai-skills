@@ -54,9 +54,11 @@ user wants it back later: `mark.mjs <file> pending`.
 
 ## 5. Carry on
 
-- **Waiting on the user** items: ask them now, in one batch. This is the
-  cheapest moment, while the user is still at the keyboard. Continue with
-  whatever does not depend on the answers.
+- **Waiting on the user** items that are questions: ask them now, in one batch.
+  This is the cheapest moment, while the user is still at the keyboard.
+  Continue with whatever does not depend on the answers. An item that only says
+  what the run waits for (a review, a merge, a green base branch) is no
+  question: name it in one line, ask nothing.
 - **`resume:` holds `<your answers>`** (a ship run waiting on its batch): ask
   the **Waiting on the user** items, wait for the answers, and put them in
   place of `<your answers>` as the user gave them, in the items' numbering
@@ -67,7 +69,16 @@ user wants it back later: `mark.mjs <file> pending`.
 - **`resume:`** is a skill's slash command: invoke that skill with the Skill
   tool and its argument. If the skill can only be invoked by the user, give
   them the exact command to type and stop.
-- Otherwise, do **Next step**.
+- **The resumed ship run ends still waiting, or stops before its first step**
+  ("still awaiting review: …", "still awaiting merge: …", another session or
+  checkout holds the run, no ledger of that name, a session seat the hook
+  refused, or any other early stop), and wrote no new handoff: mark this one
+  pending again,
+  `node ${CLAUDE_SKILL_DIR}/../handoff/scripts/mark.mjs <file> pending`, so a
+  later session is offered it. Not when the run is already finished or its
+  answer was applied.
+- **`mark.mjs` fails:** tell the user the handoff's path.
+- **No `resume:` line, or one that is no skill's command:** do **Next step**.
 
 Open with at most three lines: which handoff, what moved since it was written,
 and what you are doing now. Then do it.
