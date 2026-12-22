@@ -4,6 +4,10 @@ Every version of the `ai-skills` plugin that reached `main`, newest first.
 The format, the tags and how to roll a change back are in
 [docs/releases.md](docs/releases.md).
 
+## 0.46.0 - 2026-12-22
+
+- A resumed ship run that still waits keeps its handoff pending or writes a new one; a `ship-plan` answer line names its run (`/ship-plan <run>: …`); a partial answer to a done run asks the rest again; `/ship-issue` at I6 goes by the ship-plan ledger; lessons survive a second close-out and a branch in another worktree; a parked I5 write is retried; the Slack question holds up with no channel, a failed search or a wrong name; OpenCode notes name the skill mention and the unchecked seat; an issue left open closes a part only when its PR is merged and its base branch confirmed green, and the user's answers are posted on the issue (issue [#77](https://github.com/tarmopr/ai-skills/issues/77))
+
 ## 0.45.0 - 2026-12-22
 
 - UI scenario runs write no password, token, cookie or key into the results, the report, the ledger or a GIF; the Slack channel question says that the name and id are committed, a private channel's too, marks private ones, never recommends one and says when a search failed, and the answer is copied to the plan, the PR body and issue comments without the channel's name; ship-issue keeps its own reference lines in `links.md`, so a comment cannot pose as a PR line; on GitHub, a named PR's head is fetched into its own ref; when the fetch fails or the head differs it is read once more, then recorded as not verified; a PR whose state the Spec stage cannot read again is reported, not taken as unchanged; a voided plan is deleted only when `git ls-files --error-unmatch` exits 1, run without `-C` so it does not prompt ([#128](https://github.com/tarmopr/ai-skills/pull/128), issue [#74](https://github.com/tarmopr/ai-skills/issues/74))

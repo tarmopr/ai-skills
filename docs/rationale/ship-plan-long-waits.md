@@ -26,4 +26,12 @@ Why `Waiting: handoff` ends a ship-plan ledger, while ship-issue keeps `Waiting:
 
 Why the run never marks an older handoff consumed: `mark.mjs` is not in ship-plan's or ship-issue's `allowed-tools`. The next handoff supersedes it, and `continue-handoff` consumes the one it picks up.
 
+Why `continue-handoff` marks its handoff pending again when the resumed run still waits and writes none: it marks a handoff consumed before it starts the run, so the one that "still holds" was offered to no later session (#77). Cost: an old handoff offered once more.
+
+Why a resumed run that has gone on since its last handoff does not end "still awaiting": a resume can do work and end waiting again (it merges the base branch in, and the push dismisses the approval), and the old handoff no longer says where the run stands (#77). `Used:` lines do not count, or a `/loop` tick that applies a log entry would post and hand off each time. Cost: one more comment and handoff after a resume that did work.
+
 Why ship-issue's `/ship-issue` resume with no argument runs only in the recorded checkout: I0 takes the key from the current branch only when this skill's ledger for it is in that checkout, so in another worktree on the base branch the resume fell to I1. An answer line names the run, so I0 finds its ledger in any checkout `git worktree list` shows (#63, PR review).
+
+Why every ship-plan answer line names its run: the answers come in a fresh session, and with another run open, `/ship-plan 1A` meant for a done run's question was applied to the open one (#77). `/ship-plan <KEY-n>: …` already worked for a withheld done status, and an answer that names no run still works when one ledger fits. With no issue the name is the ledger's folder: it exists, is unique in a checkout and has no `/`. Cost: a longer line, a long word to type with no issue, and an old handoff's unnamed line may lead to one question.
+
+Why a done run asks the rest of a partly answered batch at once: it has no next wait, so the unanswered questions were never put again (#77). No second comment, since the first one still asks them. Cost: the lessons PR, which waits for every `Answer: pending` entry, stays unopened longer.

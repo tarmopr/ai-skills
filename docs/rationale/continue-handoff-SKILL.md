@@ -3,3 +3,7 @@
 Reasons moved out of skills/continue-handoff/SKILL.md to keep it short. Read when changing a rule, not when running the skill.
 
 Why a ship run's handoff is marked pending again when the user has no answers yet: step 4 already marked it consumed, so no pending handoff would remain and the SessionStart hook would never offer the run again; the run itself cannot mark it, since `mark.mjs` is not in the ship skills' `allowed-tools` (#63 review).
+
+Why also when the resumed run ends still waiting, or stops at once, and wrote no new handoff: it is the same loss, step 4 having consumed the only handoff that leads back to the run (#77). Cost: an old handoff offered once more.
+
+Why a **Waiting on the user** item that only says what the run waits for is not asked: with no question, long-waits.md step 5 puts "what the run waits for" under that heading, so a review or a merge was put to the user as a question (#77).
