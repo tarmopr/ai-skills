@@ -16,7 +16,11 @@ Right before the merge (section 5, step 4): for each listed key, count the PR's 
 
 ## Close-out
 
-At section 7, step 1, under the outcome Done. Each `Tickets:` issue gets the done status only when all of these hold: `Done means:` is met; every plan task whose heading names its key is committed, none parked, skipped or left `[needs a decision]`; the ledger's `Commits:` line counts at least one commit for it; and none of its own acceptance criteria is open (section 7, step 1's check, on its description; the run issue's open criteria do not hold a ticket). Then "Issue comment: done (batch ticket)" and the tracker's *Set status* to the done status. Otherwise "Issue comment: not done (batch ticket)", naming what is missing; its status stays, and it goes in the question batch. The ledger also gets step 1's withheld line, with its key: each condition that does not hold, or a failed read, is an item; a task not delivered, the commit it lacks and the criterion it was to deliver are one item. A condition holds once the user's answers closed every item it has. Under every other outcome, each `Tickets:` issue gets the run issue's comment for that outcome, and its status stays.
+At section 7, step 1, under the outcome Done. Each `Tickets:` issue gets the done status only when all of these hold: `Done means:` is met; every plan task whose heading names its key is committed, none parked, skipped or left `[needs a decision]`; the ledger's `Commits:` line counts at least one commit for it; and none of its own acceptance criteria is open (section 7, step 1's check, on its description; the run issue's open criteria do not hold a ticket). Then "Issue comment: done (batch ticket)" and the tracker's *Set status* to the done status. Otherwise "Issue comment: not done (batch ticket)", naming what is missing; its status stays, and its open items go under the report's **Needs you**, with the answer line step 1 gives, starting with this ticket's key. The ledger also gets step 1's withheld line, with its key: each condition that does not hold, or a failed read, is an item; a task not delivered, the commit it lacks and the criterion it was to deliver are one item. A condition holds once the user's answers closed every item it has.
+
+**`check again`** on an item about a task or a commit asks whether the base branch now holds what that task was to deliver, from any merge; the finished run's plan and `Commits:` line are not asked again.
+
+Under every other outcome, each `Tickets:` issue gets the run issue's comment for that outcome, and its status stays.
 
 ## Templates
 
@@ -25,7 +29,7 @@ At section 7, step 1, under the outcome Done. Each `Tickets:` issue gets the don
 On each issue of the plan's `Tickets:` line that gets the done status.
 
 ```markdown
-**Done** in the run for <run issue key>, in <PR link> (merge `<sha>`): <n> commit(s) carry this key. <Base-branch CI run [<id>](<url>) is green. | Base branch has no CI.>
+**Done** in the run for <run issue key>, in <PR link> (merge `<sha>`): <<n> commit(s) carry this key. | Completed after the run: <each item, "dropped by the user", "delivered by <PR URL>" or "found on the base branch">.> <Base-branch CI run [<id>](<url>) is green. | Base branch has no CI.>
 ```
 
 ### Issue comment: not done (batch ticket)

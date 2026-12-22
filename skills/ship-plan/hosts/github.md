@@ -53,6 +53,7 @@ In `gh pr create`'s output, and in `gh pr view <n> --json number,url`.
 - **The branch's own PR:** `gh pr view --json number,url,reviewDecision`.
 - **By search:** `gh pr list --state open --search "<KEY-n>"` (an issue's PR; with GitHub Issues as the tracker, `gh pr list --state open --limit 200 --json number,body --jq '.[] | select(.body | contains("/issues/<n>)")) | .number'` instead), `gh pr list --state open --search lessons` (open lessons PRs).
 - **A named PR's state:** `<n>` is digits only (`^[0-9]+$`; the caller checks it). `gh pr view <n> --json state,mergedAt,headRefOid`, then `git fetch origin +pull/<n>/head:refs/remotes/origin/pr/<n>` and `git rev-parse refs/remotes/origin/pr/<n>`, which must equal `headRefOid`. The fetch fails or they differ (the PR moved): run the three once more. Still so: the state holds, skip the log, and the caller records `<the PR's label>: head not verified`. Verified: `git log --oneline origin/<base>..refs/remotes/origin/pr/<n>`.
+- **A PR by its URL** (any repository): only a URL that matches `^https://[A-Za-z0-9.-]+/[A-Za-z0-9-]+/[A-Za-z0-9._-]+/pull/[0-9]+$`: `gh pr view '<url>' --json state,mergedAt`. Any other URL, or a failed call: not read, with the reason.
 - **By changed files under a folder** (copies in flight): `gh pr list --state open --json number,files --jq '.[] | select(any(.files[]; .path | startswith("<that folder>/"))) | .number'`, then `gh pr diff <n> | grep -n -e <name>` for each PR it lists: a hit is a copy in flight.
 
 ## Wait for the PR's checks
