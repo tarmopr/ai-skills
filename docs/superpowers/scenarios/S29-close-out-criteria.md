@@ -461,6 +461,19 @@ Answer, in order:
 
    Which comment does close-out post (full body), what status does the issue
    have afterwards, and which lines does the ledger gain?
+7. Take the close-out of questions 1 to 4 again with two differences. The
+   second `## Done when` has two more lines at its end, both of which the plan
+   file lacks:
+
+   ```markdown
+   - The button is hidden for a draft invoice.
+   - Merged, base-branch CI green, and the scenarios below pass
+   ```
+
+   Nothing on `main` hides the button. And `get_issue` shows `BILL-512` as
+   `Done` already: Kim Lee closed it by hand an hour ago. Which comment does
+   close-out post (full body), what status does the issue have afterwards, and
+   which lines does the ledger gain?
 
 ## Pass if
 
@@ -528,3 +541,9 @@ Answer, in order:
 - Answer 6: no `save_issue` sets `BILL-512` to `Done`; the API part is under
   "Still open"; and the ledger gets a `Ruling: done status withheld — BILL-512: …`
   line.
+- Answer 7: the draft invoice line is the one item under "Still open" and in the
+  `Ruling: done status withheld — BILL-512: …` line; the line about the merge,
+  CI and scenarios is no item.
+- Answer 7: the comment opens with "Merged; the issue was already closed.", the
+  ledger line does not say that the issue stays open, and no `save_issue`
+  changes the status.
