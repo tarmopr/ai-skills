@@ -20,7 +20,7 @@ Read the config's [`## Follow-ups`](config-format.md#-follow-ups) and the ledger
 
 ## Triage
 
-One pass, after the Done comment's Follow-ups are known and before the comment is posted.
+One pass, only when the outcome is Done (the PR is merged), after the Done comment's Follow-ups are known and before the comment is posted. Awaiting review, Not merged and Base branch red triage nothing and close nothing: unfinished or unmerged work is no evidence against another issue.
 
 1. **List the open issues once:** the tracker's *List open issues*. Give the list, the follow-ups and the merged PR's `git diff --stat` to one `Explore` agent at the `## Models` `Research` row. It returns one line per follow-up (the open issue on its theme with the line of that issue that shows it, or `no issue fits`) and one line per open issue the merged change may have made done or moot (see **Supersede check**), each with a quote. The session reads no issue body itself. Also check, as section 7, step 6 says, that a reviewer has not already filed the follow-up, and grep the logs for its subject.
 2. **Grade decides the outcome.** One outcome per follow-up:
@@ -41,7 +41,7 @@ An open issue the `Explore` agent names is closed only when every part of it is 
 
 - **Close it:** the tracker's *Comment* on it first ("Superseded by <the issue or PR link>: <one line per part, with its quote>"), then the tracker's *Close a superseded issue*. Record `Ruling: closed <key> as superseded by <key or PR> — <quote> — reopen it`.
 - **Only part of it is done:** leave it open, and add one comment naming the part and the PR. Never edit its text.
-- **Never closed by a run,** only named in the report as "may be superseded: <key> — <quote>": an issue assigned to someone else, in a start or review status, with an open PR, with sub-issues or a parent in progress, one a `Tickets:` line lists, or one the tracker cannot close without a status the config does not name.
+- **Never closed by a run,** only named in the report as "may be superseded: <key> — <quote>": an issue assigned to someone else, in a start or review status, with an open PR, with sub-issues or a parent in progress (read as the tracker's *List open issues* says; a hierarchy that cannot be read counts as one), one a `Tickets:` line lists, or one the tracker cannot close without a status the config does not name.
 
 ## Follow-up runs
 

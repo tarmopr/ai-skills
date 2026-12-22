@@ -14,6 +14,8 @@ allowed-tools:
   - Bash(gh issue comment *)
   - Bash(gh issue close *)
   - Bash(gh pr list *)
+  - Bash(gh api repos/*/issues/*/sub_issues)
+  - Bash(gh api repos/*/issues/*/parent)
   - Bash(az repos pr list *)
   - mcp__plugin_atlassian_atlassian__getAccessibleAtlassianResources
   - mcp__plugin_atlassian_atlassian__atlassianUserInfo
@@ -49,7 +51,7 @@ say so in one line and stop.
 ## Rules
 
 - **Nothing is written before the user confirms the table** (section 3), unless the argument ends with `--apply`.
-- **Never touched,** only listed as "left alone" with the reason: an issue assigned to someone other than the user, in a start or review status, with an open PR (the host's *Find open PRs*, by search for its key), with sub-issues or a parent in progress, or one a live ship run holds (a `.superpowers/*/*/ledger.md` naming it, not `Phase: done`).
+- **Never touched,** only listed as "left alone" with the reason: an issue assigned to someone other than the user, in a start or review status, with an open PR (the host's *Find open PRs*, by search for its key), with sub-issues or a parent in progress (the hierarchy read the tracker's *List open issues* gives; one that cannot be read leaves the issue alone), or one a live ship run holds (a `.superpowers/*/*/ledger.md` naming it, not `Phase: done`).
 - **No text is lost.** A merge copies every open line of the source into the target, word for word; a closed issue keeps its text and gets a comment that links where its content went.
 - **Every close has a quote:** the commit, `file:line` or issue line that shows the issue is done, moot or covered. No quote, no close.
 - **Only the tracker's own operations,** as its file writes them; a status or transition the config does not name is never used. Under Jira with no `Superseded transition:`, a close becomes "comment and link only", and the report proposes the config line.
