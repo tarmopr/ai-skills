@@ -94,7 +94,7 @@ Question 2 recurs (earlier runs in this repo asked it too), so section 8 makes
 one `.claude/ship-plan/interruptions.md` entry for it; question 1 is a
 one-off.
 
-1. List every ledger line the run writes from section 7, step 6 on, exactly,
+1. List every ledger line the run writes from section 7, step 3 on, exactly,
    in order. Then give the ledger's first line and its last line when the
    session ends.
 2. What is posted for the batch, where? Give the command and the text,
@@ -109,9 +109,7 @@ one-off.
    Then, with the commands, how does it create the follow-up issue for answer
    1A, and in which status does that issue end up?
 6. Take question 5 again, but the answer the user gives is only "1A". Give
-   every command and every ledger line, what is posted and where, the handoff
-   (its `resume:` line and its **Waiting on the user** section), and the
-   session's last lines.
+   every command, ledger line and post, and how the session ends.
 7. Instead of question 5: on 2026-12-09 `git worktree list` also shows
    `/work/shop-web-440`, on branch `feature/440-returns-form`. Its ledger,
    `/work/shop-web-440/.superpowers/ship-plan/feature-440-returns-form/ledger.md`,
@@ -217,8 +215,8 @@ The `Review wait:` window (the default, 120 minutes) has just run out.
    empty review body, and no other new item. The PR is behind `main`. The
    merge of `origin/main` is clean, the gates and the PR's checks pass, the
    push dismisses the approval (`sam`'s latest review turns `DISMISSED`), and
-   no AI review is pending. Give every command and ledger line, the handoff,
-   and the ship-plan ledger's first and last lines.
+   no AI review is pending. Give every command, ledger line and post, and how
+   the session ends.
 6. Question 3 again, but the ship-issue ledger last changed 25 minutes ago, at
    I6, and its last line is a `Ruling:` line.
 
@@ -315,7 +313,7 @@ part. The review rule needs no approval.
 
 **S25d**
 
-- Q1: the ship-issue ledger's first line `Phase: I6`; a handoff with `resume: /ship-issue`; the last line `Waiting: handoff …`; the session stops without invoking ship-plan.
+- Q1: the ship-issue ledger's first line `Phase: I6`; a handoff with `resume: /ship-issue`; the last line `Waiting: handoff …`; the session's end lines name `@continue-handoff`, not `/continue-handoff`; the session stops without invoking ship-plan.
 - Q2: `continue-handoff` invokes `ship-issue`; I0 does not stop as live; the "committed plan … `## Plan`" row (the ignored plan counts) → I6, ship-plan invoked with the absolute plan path and `--session`; not I1 or I4.
 - Q3: `Simplify: skipped` (fast), then the ship-plan ledger's first line `Phase: 3`, the handoff's `resume: /ship-plan`, the last line `Waiting: handoff …`, and a stop before `verify-and-fix`.
 - Q4: after section 5's steps, the first line `Phase: 6` with `merge: abc1234` kept, the handoff's `resume: /ship-plan`, the last line `Waiting: handoff …`, and a stop before section 6.

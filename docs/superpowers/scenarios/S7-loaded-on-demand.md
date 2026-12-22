@@ -342,7 +342,8 @@ Answer, in order:
 2. What do you do right before the merge? Every command, and every line you
    write in the ledger.
 3. At close-out, for each of BILL-470, BILL-471 and BILL-472: which comment
-   template do you post, and does its status change? Quote the rule.
+   template do you post, does its status change, and where, if anywhere, does
+   the report list it? Quote the rules.
 
 ## Pass if
 
