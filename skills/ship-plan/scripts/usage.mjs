@@ -29,7 +29,7 @@ export const PRICES = {
 
 export const PHASE_ORDER = ['start', 'I0', 'I1', 'I2', 'I3', 'I4', 'I5', 'I6', '0', '1', '2', '2b', '3', '4', '4R', '5', '6', '6b', '7', '8', 'done'];
 
-// After the run is done, a shorter gap counts as idle: the session waits for the person.
+// After the run is done, a gap over this many minutes counts as idle, whatever ends it.
 const IDLE_AFTER_DONE_MIN = 5;
 
 const USAGE = 'Usage: node usage.mjs <ledger dir | ledger.md> [--json]';
@@ -95,7 +95,7 @@ function ledgerFields(line) {
 /** The report (JSON v: 1; analyze-run reads its keys, in this order), numbers unrounded but `context.mean`. */
 export function aggregate(run, read) {
   const sessions = read.sessions;
-  const { phaseAt, segments, doneAt } = phaseTimeline(sessions);
+  const { phaseAt, segments, afterDone } = phaseTimeline(sessions);
   const phases = new Map();
   const phase = (name) => {
     if (!phases.has(name)) phases.set(name, { segments: [], mainRequests: 0, subagents: 0, requests: [] });
@@ -116,7 +116,7 @@ export function aggregate(run, read) {
       p.requests.push(r);
     }
     const counted = spans(s);
-    const main = waitsOf(s.file, s.requests, counted, doneAt);
+    const main = waitsOf(s.file, s.requests, counted, afterDone);
     waits.push(...main.waits);
     active.push(...activeIntervals(counted, main.idle));
     all.push(...s.requests);
@@ -193,14 +193,15 @@ export function aggregate(run, read) {
 // One phase timeline over every session's marks in time order: a mark that names a later phase than
 // the current one takes effect at its own timestamp. A request, agent or skill takes the phase current
 // at its time; each counted interval of a session is cut into segments at the changes inside it.
-// `doneAt` is the time of the change to `done`, else null.
+// `afterDone(at)`: the last mark up to that time is `done`; a later pass that writes its phase ends it.
 function phaseTimeline(sessions) {
   const rank = (p) => PHASE_ORDER.indexOf(p);
   const marks = sessions.flatMap((s) => s.marks).sort((a, b) => ms(a.at) - ms(b.at));
+  const highestOf = (mark) => mark.named.reduce((a, b) => (rank(b) > rank(a) ? b : a));
   const changes = [];
   let current = 'start';
   for (const mark of marks) {
-    const highest = mark.named.reduce((a, b) => (rank(b) > rank(a) ? b : a));
+    const highest = highestOf(mark);
     if (rank(highest) > rank(current)) {
       current = highest;
       changes.push({ at: mark.at, phase: current });
@@ -223,7 +224,11 @@ function phaseTimeline(sessions) {
     out.push({ phase: name, from, to: iv.to });
     return out;
   }));
-  return { phaseAt, segments, doneAt: changes.find((c) => c.phase === 'done')?.at ?? null };
+  const afterDone = (at) => {
+    const last = marks.findLast((m) => ms(m.at) <= ms(at));
+    return last !== undefined && highestOf(last) === 'done';
+  };
+  return { phaseAt, segments, afterDone };
 }
 
 // A session's counted intervals as [from, to] in ms.
@@ -247,9 +252,9 @@ function activeIntervals(counted, idle) {
 // Gaps between consecutive requests longer than the transcript's cache lifetime: 60 min when it
 // wrote any 1h cache, else 5. Each records the next request's cache write. With `counted` (a session's
 // intervals in ms), only a gap between two requests inside one interval is a wait. `idle` holds the gaps
-// that are not active time, under the same rule: those past the lifetime, and, from `doneAt` on, those
-// past IDLE_AFTER_DONE_MIN.
-function waitsOf(file, requests, counted, doneAt = null) {
+// that are not active time, under the same rule: those past the lifetime, and, after done, those past
+// IDLE_AFTER_DONE_MIN.
+function waitsOf(file, requests, counted, afterDone = () => false) {
   const lifetimeMin = requests.some((r) => r.cacheWrite1h > 0) ? 60 : 5;
   const within = (r) => (counted ? counted.findIndex(([from, to]) => ms(r.at) >= from && ms(r.at) <= to) : 0);
   const waits = [];
@@ -258,8 +263,7 @@ function waitsOf(file, requests, counted, doneAt = null) {
     const [prev, next] = [requests[i - 1], requests[i]];
     const gap = minutes(prev.at, next.at);
     if (within(prev) < 0 || within(prev) !== within(next)) continue;
-    const afterDone = doneAt !== null && ms(prev.at) >= ms(doneAt);
-    if (gap > (afterDone ? IDLE_AFTER_DONE_MIN : lifetimeMin)) idle.push({ from: prev.at, to: next.at });
+    if (gap > (afterDone(prev.at) ? IDLE_AFTER_DONE_MIN : lifetimeMin)) idle.push({ from: prev.at, to: next.at });
     if (gap > lifetimeMin) {
       waits.push({ file, line: next.line, from: prev.at, to: next.at, minutes: gap, lifetimeMin, rewriteTokens: next.cacheWrite1h + next.cacheWrite5m });
     }

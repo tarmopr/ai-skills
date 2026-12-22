@@ -34,12 +34,14 @@ Sections 7 and 8 of [ship-plan](SKILL.md). Everything in SKILL.md applies here.
 
 ## 8. Lessons
 
-With the outcome Done, first set `Phase: 8`. **Resumed at `Phase: 8`:** with a `Lessons PR: #<n>` line in the ledger, go on with that PR's checks and merge; with only a `Lessons branch:` line, switch to that branch and go on from what it holds, with no second upkeep; with neither, do this section from its start, but when a lessons branch whose commit names this run's issue or PR already exists, switch to it and go on from what it holds instead, with no second upkeep.
+With the outcome Done, first set `Phase: 8`, unless the line already says 8 or later. **Resumed at `Phase: 8`:** with a `Lessons PR: #<n>` line in the ledger, go on with that PR's checks and merge; with only a `Lessons branch:` line, switch to that branch: when it holds a commit of its own, go on from what it holds, with no second upkeep, else do this section on it from upkeep on; with neither, do this section from its start.
 
 Last, after everything else: the merge, base-branch CI, validation (section
 6b) and the closing comment; then the report. On a branch from
 `origin/<base>` (`docs/ship-plan-lessons-<yyyy-mm-dd>`), never on the feature branch.
-Run `git fetch origin <base>` right before `git switch -c`. Then merge
+Run `git fetch origin <base>` right before `git switch -c`, and write
+`Lessons branch: <name>` in the ledger once the branch is there (a resumed
+session finds it by that line). Then merge
 the branch of every open lessons PR
 (the host's *Find open PRs*, by search) that the lessons-PR guard (below)
 allows into the new branch.
@@ -71,7 +73,7 @@ these rules say.
 - **A rule for the whole repo,** not for this loop: propose a change to the repo's agent instructions file (for example `CLAUDE.md`) in the report, with the exact text. Never edit it.
 - **The lessons-PR guard:** before merging a lessons PR, or its branch into a new lessons branch, this run's or one an earlier session opened, `git fetch origin <lessons branch>`, then read its diff (`git diff origin/<base>...origin/<lessons branch>`). When it touches `## Allowed` or `## Logs`, or changes the config in a way not on the "may be written" list ([Loosening changes](config-format.md#loosening-changes)) that this run's batch did not approve, never merge it, even when it is green and mergeable, and leave its branch as it is: it stays open, without holding the run open, and the report links it as "lessons PR, left open: <line> — <why>" (`## Allowed` and `## Logs` are sections only a person edits; or the config change needs an approval in this run's batch).
 - **Batch empty:** open a docs-only PR, record `Lessons PR: #<n>` in the ledger, and wait for its checks. A PR the guard stops is reported as the guard says. Otherwise, if the review rule (section 4R, step 1) needs no approval, merge it through sections 5–6; if it needs one, request the AI review (the host's *Request an AI review*), leave it open for review, and link it in the report as "lessons PR, needs approval"; it never holds the run open. Right before the report, read its review state again (the host's *Review state*). Approved, checks green and every review item answered: merge it through sections 5–6 instead of reporting it as needing approval.
-- **Batch not empty:** commit and push the branch with those entries marked `Answer: pending` *before* you ask. Write `Lessons branch: <name>` in the ledger, unless queued mode already has (a resumed session finds the branch by it). A failed entry upkeep set to `Answer: pending` is that entry, not a second one. When the answers come, fill them in on that branch (a resumed session switches to the ledger's `Lessons branch:` first), completing each `Corrected:` line with its answer (drop an entry answered "ask each time" or one-off; a dropped failed entry's `Corrected:` line becomes a `Removed:` line), then open the PR and merge it the same way.
+- **Batch not empty:** commit and push the branch with those entries marked `Answer: pending` *before* you ask. A failed entry upkeep set to `Answer: pending` is that entry, not a second one. When the answers come, fill them in on that branch (a resumed session switches to the ledger's `Lessons branch:` first), completing each `Corrected:` line with its answer (drop an entry answered "ask each time" or one-off; a dropped failed entry's `Corrected:` line becomes a `Removed:` line), then open the PR and merge it the same way.
 
 During the run, write lessons in the ledger as `Lesson:` lines, never in the
 log files on the feature branch.

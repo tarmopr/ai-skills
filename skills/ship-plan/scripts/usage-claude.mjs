@@ -338,7 +338,7 @@ function readJsonl(file) {
 // an Edit that rewrites a line starting `Phase: `, a first-line `sed -i` or `perl -i` substitution, a
 // truncating write of `<dir>/ledger.md`). A `Phase: X` quoted anywhere else (a Ruling, an event line, an
 // appended line) is not a mark (#79: a quoted `Phase: 6` moved a run forward). Returns the phases the block
-// marks, in order; [] for none.
+// marks, in order; [] for none. Perl's `-M`, `-m` and `-I` take a word that may hold an `i`: no in-place flag.
 function phaseMarks(block, dirs) {
   const input = block.input && typeof block.input === 'object' ? block.input : {};
   if (block.name === 'Write' || block.name === 'Edit' || block.name === 'MultiEdit') {
@@ -359,7 +359,7 @@ function phaseMarks(block, dirs) {
   const named = [];
   let at = 0;
   for (const l of lines) {
-    if (find((dir) => `\\b(?:sed|perl)(?:\\s+-\\S+)*?\\s+(?:-[A-Za-z0-9]*i|--in-place).*?${dir}`, l.text)) {
+    if (find((dir) => `\\b(?:sed|perl)(?:\\s+-\\S+)*?\\s+(?:-(?![MmI])[A-Za-z0-9]*i|--in-place).*?${dir}`, l.text)) {
       for (const m of l.text.matchAll(SED_SUB)) if (m[1] || m[3].startsWith('^Phase: ')) named.push(m[4]);
     }
     // The ledger's creation: a truncating write (`>` not `>>`, `2>`, `&>`, `>&`; `tee` without -a), marked by
