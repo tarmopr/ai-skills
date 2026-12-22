@@ -80,6 +80,7 @@ const use = ({ input = 0, output = 0, cacheRead = 0, w1h = 0, w5m = 0 } = {}) =>
   cache_creation: { ephemeral_1h_input_tokens: w1h, ephemeral_5m_input_tokens: w5m },
 });
 const costState = (usd, startTime) => ({ type: 'cost-state', totalCostUSD: usd, ...(startTime == null ? {} : { startTime }), modelUsage: {} });
+const boundary = (at) => ({ type: 'system', subtype: 'compact_boundary', timestamp: ts(at) });
 
 const write = (fx, rel, content = 'Phase: 1 |') => ({ name: 'Write', input: { file_path: `${fx.root}/${rel}`, content } });
 const read = (fx, rel) => ({ name: 'Read', input: { file_path: `${fx.root}/${rel}` } });
@@ -450,7 +451,7 @@ test('cross-check and unpriced: the whole file priced beside cost-state; an unkn
     asst('08:01', 'p0', { usage: use({ output: 1000000 }), text: 'before the run' }),
     cmd('09:00', 'ship-issue', '42'),
     asst('09:01', 'r1', { usage: use({ output: 1000000 }), tools: [write(fx, SI)] }),
-    { type: 'system', subtype: 'compact_boundary', timestamp: ts('09:01:30') },
+    boundary('09:01:30'),
     asst('09:02', 'r2', { model: 'claude-mystery-1', usage: use({ output: 1000000 }), text: 'x' }),
     'not json',
     costState(30),
@@ -1135,7 +1136,6 @@ test('active time: a gap after done that spans another run\'s stretch is not tak
 
 test('compaction: counted inside the window only, with the peak context', () => {
   const fx = fixture();
-  const boundary = (at) => ({ type: 'system', subtype: 'compact_boundary', timestamp: ts(at) });
   fx.session('s', [
     boundary('08:59'),
     cmd('09:00', 'ship-issue', '42'),

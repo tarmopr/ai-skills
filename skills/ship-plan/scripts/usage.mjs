@@ -258,8 +258,8 @@ function waitsOf(file, requests, counted, doneAt = null) {
     const [prev, next] = [requests[i - 1], requests[i]];
     const gap = minutes(prev.at, next.at);
     if (within(prev) < 0 || within(prev) !== within(next)) continue;
-    const done = doneAt !== null && ms(prev.at) >= ms(doneAt);
-    if (gap > (done ? IDLE_AFTER_DONE_MIN : lifetimeMin)) idle.push({ from: prev.at, to: next.at });
+    const afterDone = doneAt !== null && ms(prev.at) >= ms(doneAt);
+    if (gap > (afterDone ? IDLE_AFTER_DONE_MIN : lifetimeMin)) idle.push({ from: prev.at, to: next.at });
     if (gap > lifetimeMin) {
       waits.push({ file, line: next.line, from: prev.at, to: next.at, minutes: gap, lifetimeMin, rewriteTokens: next.cacheWrite1h + next.cacheWrite5m });
     }
