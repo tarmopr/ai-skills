@@ -20,6 +20,8 @@ Why each stage's values are listed by stage: the older line "Leave out a value t
 
 Why every PR the run depends on is re-checked: A PR can merge or move while the run waits on the batch.
 
+Why a PR number from the ledger gets the digit check and the origin repository too (#74): the ledger's lines can quote what a stage read in issue text, so a number there is no safer than one in `issue.md`. The older line took `<n>` from the label's digits, and a PR the ledger names has no label.
+
 ## Research (mode new)
 
 Why the ~80 tool-call budget: A spec stage once ran 240 turns and filled its context.

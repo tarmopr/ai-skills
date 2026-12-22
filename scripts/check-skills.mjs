@@ -268,7 +268,9 @@ const PHRASES = {
     'ask it as one item of this numbered batch, never in its own `AskUserQuestion`', 'the posted batch comment carries this item without its options',
     'Keep its options only in `<ledger dir>/slack-options.md`', 'names only the letters and that file', "options in the run's local `slack-options.md`", "taking the chosen letter's channel and id from `slack-options.md`",
     // #109: a scope cut names the criterion.
-    'is left for later'],
+    'is left for later',
+    // Secrets, untrusted text and permissions (#74).
+    '>> <ledger dir>/links.md', '`git ls-files --error-unmatch <plan path>`', 'exits exactly 1'],
   // Long waits (#63).
   'ship-issue/phase-plan.md': ['row "After the Plan stage"',
     // Whole-run profiles (#61).
@@ -281,7 +283,9 @@ const PHRASES = {
     '## Row design: spec and plan from a design doc', 'Risk paths: <only from a Spec stage',
     'When the change touches a file a `## Risk paths` glob',
     // Review depth by risk (#62).
-    'fails when the guard is removed'],
+    'fails when the guard is removed',
+    // Secrets, untrusted text and permissions (#74).
+    'Never take a number or a repo from issue.md', 'used only when it matches'],
   'ship-issue/SKILL.md': [...SKILL_RUNNER, 'read [worktree.md](worktree.md)', '.claude/ship-plan/ship-issue/',
     'started by ship-queue as its child session', 'printenv SHIP_QUEUE_PARENT',
     // Effort profiles (2026-12-05).
@@ -334,7 +338,9 @@ const PHRASES = {
     'done status withheld', 'An item that starts with `Done means:` or `criteria not checked:` gets only `check again`'],
   'ship-issue/worktree.md': ['The ship-queue worktree'],
   'ship-plan/notifiers/slack.md': ['Merged reaction:', 'thread_ts', 'Slack: re-review', 'Slack: merged reaction'],
-  'ship-plan/hosts/github.md': ['--hostname', 'contains("/issues/<n>)")'],
+  'ship-plan/hosts/github.md': ['--hostname', 'contains("/issues/<n>)")',
+    // Secrets, untrusted text and permissions (#74).
+    '+pull/<n>/head:refs/remotes/origin/pr/<n>', 'head not verified'],
   'ship-plan/hosts/azure-devops.md': ['git merge-base --is-ancestor', 'Full description in the first comment'],
   'ship-plan/trackers/jira.md': ['createJiraIssueLink', '32,767', 'parent = <key>', 'is blocked by'],
   'ship-plan/trackers/linear.md': ['gitBranchName', 'links', 'parentId', 'includeRelations'],
