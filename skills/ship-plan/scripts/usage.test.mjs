@@ -1138,12 +1138,12 @@ ${rewrite(SP, '4', '5')}`,
   ]), ['5'], 'a redirect in quotes or a comment creates no ledger');
 });
 
-test('a Write of the ledger head to a file of its own in the ledger folder marks; one in another folder does not', () => {
+test('a Write of the ledger head to a file of its own in the ledger folder marks; one in any other folder does not', () => {
   const fx = fixture();
-  const other = '.superpowers/ship-plan/feature-9-other/head.txt';
+  const others = ['feature-9-other', 'fix-42-x (copy)', 'fix-42-x/archive'].map((dir) => `.superpowers/ship-plan/${dir}/head.txt`);
   fx.session('s', [
     cmd('09:00', 'ship-issue', '42'),
-    asst('09:01', 'r1', { tools: [write(fx, other, 'Phase: 6 | Plan: x'), read(fx, SP)] }),
+    asst('09:01', 'r1', { tools: [...others.map((path) => write(fx, path, 'Phase: 6 | Plan: x')), read(fx, SP)] }),
     asst('09:02', 'r2', { tools: [write(fx, SP.replace('ledger.md', 'head.txt'), 'Phase: 2 | Plan: docs/plan-42.md'), bashTool(`cd ${SP.replace('/ledger.md', '')} && cat head.txt from-issue.txt > ledger.md`)] }),
   ]);
   assert.deepEqual(readRun(fx).sessions[0].marks.map((m) => m.named.join()), ['2']);
