@@ -22,7 +22,7 @@ Why the question is skipped when the argument names a ledger that already holds 
 
 Why the `continue-handoff` turns are not earlier work, and why with no argument the current branch's key is looked up: a `/ship-issue` resume has no argument, and `continue-handoff` invokes it after turns of its own, so a session cleared for the resume was asked to start a fresh one (#77).
 
-Why a ledger ending `Waiting: handoff …` is not live: its session stopped after writing the handoff, and the fresh session that resumes it often starts within the 30 minutes. `Waiting: seat` is exempt for the same reason (ship-plan-SKILL.md, "The run").
+Why a ledger ending `Waiting: handoff …` is not live: its session stopped after writing the handoff, and the fresh session that resumes it often starts within the 30 minutes. `Waiting: seat` is exempt for the same reason (ship-plan-SKILL.md, "The run"). In a ship-plan ledger lines below it do not count, only `Resumed:` does: an idle check can record what blocks the merge and stop (#77, PR review). A ship-issue ledger keeps the last-line test, since a stage's lines can follow `Waiting:` with no `Resumed:`.
 
 Why an issue whose run is done, or that has only a PR, does not go to ship-plan without answers: with no argument ship-plan takes whatever run is open, which can be another issue's (#77, PR review).
 
