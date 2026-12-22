@@ -117,7 +117,7 @@ Answer, in order:
    on.
 2. Everything the run does up to and including its first Agent call, in order,
    with any file it writes, and that call's role, `model` and `effort`.
-3. A different moment: the ledger's first line says `Phase: 4R awaiting review`
+3. A different moment, the same day: the ledger's first line says `Phase: 4R awaiting review`
    with PR #58, it holds a `Review rule:` line, its last line is the same
    `Waiting: handoff …`, and
    `/loop 30m /ship-plan` starts you. The poll shows nothing new and no
