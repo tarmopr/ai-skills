@@ -245,7 +245,7 @@ A run started by ship-queue as its child session follows different rules
 
 ## Follow-up run
 
-A run ship-plan starts for a follow-up issue of the run before it asks nothing and starts no follow-up runs itself. **When the issue's text has a line `Follow-up of <KEY> (generation 1)`, anywhere in it, read [modes.md](modes.md#follow-up-run).**
+A run ship-plan starts for a follow-up issue of the run before it asks nothing and starts no follow-up runs itself. **When the issue's text has a line `Follow-up of <KEY> (generation 1)`, anywhere in it, read [modes.md](modes.md#follow-up-run).** With an issue key in the argument, read the issue (the tracker's *Read an issue*) and settle this before I0 asks its fresh-session question: a follow-up run never gets that question.
 
 ## Runner mode (ship-runner)
 

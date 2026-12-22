@@ -95,7 +95,7 @@ As templates-issue.md's "New issue" says. `save_issue`: `team` and `project` fro
 
 ## List open issues
 
-`list_issues` with the configured team, leaving out issues in a completed, canceled or duplicate state, following `cursor` up to 100 issues, most recently updated first; the result goes to the agent that reads it, which reads a description with *Read an issue* only for an issue whose title fits. More than 100: the report says so.
+`list_issues` with the configured team, leaving out issues in a completed, canceled or duplicate state, `orderBy: "updatedAt"`, following `cursor` up to 101 issues (the first 100 are used; a 101st means the list was cut); the result goes to the agent that reads it, which reads a description with *Read an issue* only for an issue whose title fits. More than 100: the report says so.
 
 ## Add to an issue
 

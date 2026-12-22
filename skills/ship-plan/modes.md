@@ -22,7 +22,7 @@ SKILL.md and the phase files applies, except:
 
 ## Follow-up run
 
-**A run is a follow-up run** when its issue's text has, on a line of its own, `Follow-up of <KEY> (generation 1)` (anywhere: the plan is appended below it) and the ledger of that `<KEY>`'s run in this checkout has a `Follow-up run: <this issue> started …` line with no `Follow-up result: <this issue>` line after it ([follow-ups.md](follow-ups.md), *Follow-up runs*). Nobody answers during the chain. All of SKILL.md and the phase files applies, except:
+**A run is a follow-up run** when its issue's text has, on a line of its own, `Follow-up of <KEY> (generation 1)` (anywhere: the plan is appended below it) and the ledger of that `<KEY>`'s run, in this checkout or any other that `git worktree list` shows (a follow-up moved to a worktree leaves it behind; keep its absolute path for the result line and the chain report), has a `Follow-up run: <this issue> started …` line with no `Follow-up result: <this issue>` line after it ([follow-ups.md](follow-ups.md), *Follow-up runs*). Nobody answers during the chain. All of SKILL.md and the phase files applies, except:
 
 - **Ask nothing: never `AskUserQuestion`, never wait for a reply.** The batch goes into `questions.md` and the ledger (`Asked: … — pending`) as unqueued; the chain report asks it. Carry on with all the answers do not block.
 - **Review wait** (section 4R): as queued mode: only a person's approval or unresolved thread missing, hand off at once.

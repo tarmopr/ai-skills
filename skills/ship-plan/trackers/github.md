@@ -116,7 +116,7 @@ A comment on the issue being linked (GitHub mentions are the links; no sub-issue
 
 ## List open issues
 
-`gh issue list -R <Repo> --state open --limit 100 --json number,title,labels,assignees,updatedAt`, written to a file for the agent that reads it; it reads a body with *Read an issue* only for an issue whose title or labels fit. More than 100 open: the 100 most recently updated, and the report says so.
+`gh issue list -R <Repo> --state open --search "sort:updated-desc" --limit 101 --json number,title,labels,assignees,updatedAt`, the first 100 written to a file for the agent that reads it; it reads a body with *Read an issue* only for an issue whose title or labels fit. A 101st result means the list was cut to the 100 most recently updated, and the report says so.
 
 ## Add to an issue
 

@@ -117,11 +117,11 @@ None: see *Integration*.
 
 ## List open issues
 
-`searchJiraIssuesUsingJql` with `project = <Project:> AND statusCategory != Done ORDER BY updated DESC`, the fields `summary, status, assignee, labels, parent, updated`, up to 100; the result goes to the agent that reads it, which reads a description with *Read an issue* only for an issue whose summary fits. No `Project:` in the config: the run issue's project. More than 100: the report says so.
+`searchJiraIssuesUsingJql` with `project = <Project:> AND statusCategory != Done ORDER BY updated DESC`, the fields `summary, status, assignee, labels, parent, updated`, up to 100; the result goes to the agent that reads it, which reads a description with *Read an issue* only for an issue whose summary fits. No `Project:` in the config: the run issue's project; with no run issue (`groom-backlog`), the project the user's argument names, else ask which project and search nothing until it is named. Ask for 101: the first 100 are used, and a 101st means the list was cut, which the report says.
 
 ## Add to an issue
 
-For a follow-up added to another open issue. As *Append the plan* edits a description (read as HTML, written back as HTML): add one task line at the end of its task list (no list: under a new last heading "Follow-ups"), ending `(from <run issue key>)`. Never change the text that is there. If the HTML format is rejected, post the line as a *Comment* instead. Then link the two as *Link two issues* says for a related issue.
+For a follow-up added to another open issue. As *Append the plan* edits a description (read as HTML, written back as HTML): add one task line at the end of its task list (no list: under a new last heading "Follow-ups"), ending `(from <run issue key>)`. Never change the text that is there. If the HTML format is rejected, the add has failed: never substitute a comment. Say so with the exact error; the caller then treats the line as not added (a follow-up is filed as the triage's **New** row says; a grooming merge leaves its source open). After a successful add, link the two as *Link two issues* says for a related issue.
 
 ## Close a superseded issue
 
