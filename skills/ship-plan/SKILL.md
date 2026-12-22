@@ -1,7 +1,7 @@
 ---
 name: ship-plan
 description: Use when a written implementation plan exists and the user wants it carried, unsupervised, all the way to a merged PR on a green base branch in a GitHub, GitHub Enterprise or Azure DevOps repo that tracks work in Jira, in Linear, in GitHub Issues or in no tracker (config .claude/ship-plan.md) — "ship the plan", "ship this", "implement and merge", "take this plan to the base branch". Also use to resume such a run after a context compaction.
-argument-hint: '[plan file path, or issue key] [--runner | --session] [--profile <level>]'
+argument-hint: '[plan file path, or issue key] [--runner | --session] [--profile <level>] [--follow-ups]'
 allowed-tools:
   - Bash(printenv SHIP_QUEUE_PARENT)
   - Bash(printenv SHIP_RUNNER)
@@ -159,7 +159,9 @@ Invoking the skill is the user's standing authorization, for this run, to:
 - in the `## Slack` channel only, never another: post a review request per PR it opens (section 4R, step 2), reply in that post's thread asking for a re-review (section 4R, step 3), add the `Merged reaction:` to it (section 5);
 - read and write the run's issue (found or chosen in section 0, step 5): create it where the user chose, link it to the related issue the user chose, assign, set status, append to its description, comment;
 - each issue the plan's `Tickets:` line lists (section 0, step 5): read, assign, set status as section 1 and section 7, step 1 say, comment. Nothing else: no description edit, no link, no other issue;
-- open, push, merge the docs-only lessons branch (section 8).
+- open, push, merge the docs-only lessons branch (section 8);
+- only under `## Follow-ups` `Triage: auto` or `--follow-ups` ([follow-ups.md](follow-ups.md)), for this run's follow-ups: comment on an open issue, add a line to its text, file one follow-up issue, and close an issue the merged change superseded, with a comment linking what replaced it. Otherwise these go in the batch;
+- only under `Auto-run: on` or `--follow-ups`: ship this run's follow-up issue with ship-issue, at most `Max runs:` times (never more than 2), never from a follow-up run.
 
 Not authorized; each goes into the question batch (section 3), never done on your own:
 
@@ -364,13 +366,14 @@ A run started by ship-queue as its child session follows different rules
 
 ## Runner or session
 
-**Flags:** `--runner`, `--session` and `--profile <level>` (two words: the flag,
+**Flags:** `--runner`, `--session`, `--follow-ups` and `--profile <level>` (two words: the flag,
 then its level) are flags only as whole words at the start or end of the
 argument (`docs/plan.md --runner`, `--session 1A, 2B`, `docs/plan.md --profile fast`);
 read the argument without them. Elsewhere, or inside a word, they are text. A
 flag or its level is never the plan path, the issue key or answers.
 
 - **`--profile <level>` (`<level>` one of `fast`, `balanced`, `thorough`; any other word is not a flag, [profiles.md](profiles.md)):** pins the run's level, here its review depth ([profiles.md](profiles.md)); section 0 resolves the level once. Every phase, a runner child's included (it skips section 0), first compares the flag with the ledger's `Profile:` line: a differing level, or no line, is replaced by a new line `Profile: <level> (flag), downshift off`, before anything is forwarded.
+- **`--follow-ups`:** for this run, `Triage: auto` and `Auto-run: on` ([follow-ups.md](follow-ups.md)), whatever `## Follow-ups` says. Write the ledger line `Follow-ups: auto (flag)` when the flag is first seen; with no flag, section 7 writes `Follow-ups: <triage>, auto-run <on|off> (config|default)`. The flag is never passed to a follow-up run.
 - **`--session`, or a runner child:** session mode, whatever `Mode:` says. Another ship skill passes `--session` when it invokes this one from its run (ship-issue's I6 and its I0 resume row); a session-mode answer line carries it.
 - **Otherwise, with `## Runner` `Mode: runner` or `--runner`:** the ship runner runs the phases and this session only watches and relays: follow [runner-session.md](runner-session.md) with `start plan <path>` (and `--profile <level>` when given), `<path>` the plan file (the argument; with an issue key or no argument, the `Plan:` of the open ledger the run resumes, section 0, step 2). With no plan file (an issue key with no open ledger, its description the plan; a resumed ledger whose `Plan:` names none), stay in session mode and say so in one line.
 - **Every nested ship skill** this run invokes (verify-and-fix in sections 4 and 4R and in red-base.md's fix-forward) gets `--session`: it runs inside this run, never as its own runner. It gets `--profile <level>` only when the ledger's `Profile:` line says `flag`: a config or default level is never passed on (that would pin it and switch its downshift off).
@@ -401,4 +404,6 @@ flag or its level is never the plan path, the issue key or answers.
 | "No checks reported, keep waiting" | Host's *Has CI* finds none: CI None. Otherwise 10 minutes, then park. |
 | "No checks is not checks passing, can't merge" | With CI None, `verify-and-fix` clean is the gate: merge, report "base branch has no CI". |
 | "The tracker failed, work around it" | Park it as the tracker's *Auth* says, continue without it, say so in the report. |
+| "Each leftover finding gets its own issue" | Triage first ([follow-ups.md](follow-ups.md)): a nit is a comment, an open issue on the theme gets the line, one new issue at most. |
+| "The follow-up run left a follow-up: run that too" | Depth 1, at most 2 runs per chain. It is added to an open issue and waits for a person. |
 | "Ask the batch with AskUserQuestion and wait here" | Mid-run or at close-out: post the batch, hand off, stop ([long-waits.md](long-waits.md)); the answer comes in a fresh session. Pre-flight questions still use AskUserQuestion. |

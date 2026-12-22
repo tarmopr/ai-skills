@@ -1,0 +1,34 @@
+# ship-plan follow-ups.md: rationale
+
+Reasons behind skills/ship-plan/follow-ups.md, the `## Follow-ups` config section and the `groom-backlog` skill. Read when changing a rule, not when running the skill.
+
+## The problem
+
+Every ship run keeps its scope and leaves one or two follow-ups. Each became an issue, the only check was a duplicate search, and nothing merged or closed older issues, so the backlog only grew. Each follow-up also needed a person to start it.
+
+## Triage
+
+- Why the grade decides: a Suggestion or nit costs a spec, a PR and a review to ship on its own, more than it is worth; as a comment on the theme's issue it is done when that issue ships, or never. An Important or Critical finding, and any security finding whatever its grade, is real work and is kept. A security Suggestion is kept because one left as a follow-up once came back from another reviewer as Important.
+- Why an open issue on the theme gets the line, and a new issue is the last choice: one issue per theme can ship as one PR; one issue per leftover cannot be planned and is never picked up.
+- Why one new issue per run at most (two only for unrelated modules and causes): the count of new issues a run may add is the growth rate of the backlog.
+- Why one `Explore` agent reads the open issues: the session reads little itself, and a list of 100 issues would stay in its context for the rest of the close-out.
+- Why `Triage: ask` is the default: writing to issues other than the run's own widens what a run may do, so a repo opts in, as for every loosening change.
+
+## Supersede check
+
+- Why every part needs a quote: closing an issue on a likeness loses work. A commit, a `file:line` or the absence of what the issue describes can be checked by the person reading the comment.
+- Why an assigned, started or parent issue is never closed by a run: someone is working from it, and a close would take it off their board.
+- Why Jira needs a named transition: a run uses only transitions the config names, and the done transition would record work under an issue that did none.
+
+## Follow-up runs
+
+- Why depth 1: a follow-up run leaves follow-ups too. If each could start its own run, a chain would never be sure to end. A follow-up run's kept leftovers go to an open issue and wait for a person, who can ship that issue as a new chain.
+- Why the marker is a line in the issue's text: it survives sessions, checkouts and a later manual `/ship-issue`, where a ledger line would not.
+- Why at most 2 runs: with kept follow-ups consolidated into one issue, one run is the normal case; the second covers leftovers in an unrelated module. The ceiling cannot be raised in the config, so a typo cannot unbound the chain.
+- Why a follow-up run asks nothing: the user started the chain to walk away. A question it cannot rule is posted on the issue, and the issue waits in the tracker like any other.
+- Why the batch is asked after the chain: a batch ends the session with a handoff, which would stop the chain before it starts.
+- Why not in a queued run or a runner child: each runs one named phase or item and ends its turn; the queue and the runner pick the next item themselves.
+
+## groom-backlog
+
+A one-off for the issues that were filed before the triage existed. It confirms once before writing because it changes many issues in one pass, and it copies lines word for word so a merge loses nothing.

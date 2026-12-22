@@ -16,6 +16,15 @@ Nobody watches. All of SKILL.md and the phase files applies, except:
 - **No session-end handoff** of its own: the queue writes one for the whole queue.
 - **ship-plan** runs in its own queued mode ([its modes.md](../ship-plan/modes.md#queued-mode)), found the same way.
 
+## Follow-up run
+
+**A run is a follow-up run** when its issue's text ends with a `Follow-up of <KEY> (generation 1)` line and the ship-plan ledger of that `<KEY>`'s run in this checkout has a `Follow-up run: <this issue> started …` line with no `Follow-up result: <this issue>` line after it (ship-plan's [follow-ups.md](../ship-plan/follow-ups.md), *Follow-up runs*). The run before it started this one in the same session, and nobody answers during the chain. Without that ledger line the issue is shipped as any issue, asking as usual; **either way a run on an issue with a `generation` line starts no follow-up runs.** All of SKILL.md and the phase files applies, except:
+
+- **Ask nothing: never `AskUserQuestion`, never wait for a reply.** No fresh-session question (I0): this session holds the earlier run on purpose. No issue question (I1): the key is given. A question the confidence test cannot rule goes in the I3 batch, posted as one issue comment (the tracker's *Comment*): questions numbered, each with options, recommendation first, ending **"Answer with `/ship-issue <KEY> <your answers>`."** Do everything the answers do not block (the Spec stage and its commit), then return `needs answers`: the issue waits in the tracker for the user.
+- **No `--follow-ups`** is passed to ship-plan, whatever this run was given; ship-plan runs as [its follow-up run](../ship-plan/modes.md#follow-up-run).
+- **The live-run row** (I0) skips the ledgers of the run that started this one.
+- **No session-end handoff and no report of its own:** return the outcome to the run that started it, which writes the chain report.
+
 ## Runner mode
 
 A runner child as [runner-child.md](../ship-plan/runner-child.md) defines it;

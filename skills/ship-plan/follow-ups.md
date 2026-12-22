@@ -1,0 +1,69 @@
+# Ship a plan: follow-ups
+
+Read at close-out (section 7, step 7) of [ship-plan](SKILL.md), with a tracker. It keeps the
+backlog from growing: every follow-up is first matched against the open
+issues, a minor one never becomes an issue, and an issue the run made stale is
+closed. With `Tracker: none` none of this applies: the follow-ups stay in the
+PR's Done comment.
+
+**A follow-up** is each line the Done comment's Follow-ups would name: a review
+finding left unfixed (with its grade), a review comment answered "follow-up", a
+`Simplify finding:`, an alternative beyond the spec, anything outside the diff.
+A deploy, a pending scenario and a question are not follow-ups.
+
+## Who decides
+
+Read the config's [`## Follow-ups`](config-format.md#-follow-ups) and the ledger's `Follow-ups:` line.
+
+- **`Triage: auto`, or `--follow-ups`:** the run applies the triage and the supersede check itself, asking nothing. Each write is a `Ruling:`.
+- **`Triage: ask`** (the default): the run works out the same table and puts it in the batch as one question, "Follow-ups: apply this table?", the table below it; a standing answer settles it like any question. It writes nothing to another issue until the answer comes.
+
+## Triage
+
+One pass, after the Done comment's Follow-ups are known and before the comment is posted.
+
+1. **List the open issues once:** the tracker's *List open issues*. Give the list, the follow-ups and the merged PR's `git diff --stat` to one `Explore` agent at the `## Models` `Research` row. It returns one line per follow-up (the open issue on its theme with the line of that issue that shows it, or `no issue fits`) and one line per open issue the merged change may have made done or moot (see **Supersede check**), each with a quote. The session reads no issue body itself. Also check, as section 7, step 6 says, that a reviewer has not already filed the follow-up, and grep the logs for its subject.
+2. **Grade decides the outcome.** One outcome per follow-up:
+
+   | Follow-up | Outcome |
+   |---|---|
+   | Suggestion, nit, wording, an accepted limit (never a security finding) | **Comment.** Never an issue of its own and never a follow-up run. An open issue on its theme gets one comment (the tracker's *Comment*) listing all of this run's minor follow-ups for it; with no such issue they stay in the run issue's Done comment. |
+   | Important or Critical, or any security finding, already covered by an open issue | **Covered.** Create nothing; name that issue in the Done comment and quote its covering line in a `Ruling:`. |
+   | Important or Critical, or any security finding, and a follow-up run takes it (**Follow-up runs**) | **Run.** It goes into the follow-up issue the run ships next. |
+   | Important or Critical, or any security finding, otherwise | **Add** one `- [ ]` line (what happens now, and the file) to the open issue on its theme, with the tracker's *Add to an issue*. Only when no issue fits: **New**, one issue for all of this run's follow-ups that fit none, as the tracker's *Create an issue* says, linked to the run issue as the tracker's *Link two issues* says for a follow-up. A second new issue only when two follow-ups share neither a module nor a cause. |
+
+   A follow-up with no grade (a `Simplify finding:`, an alternative beyond the spec) is graded here, by verify-and-fix's grades; in doubt it is a Suggestion.
+3. **The Done comment's Follow-ups line** names every outcome with its issue key: `commented on`, `covered by`, `added to`, `new`, `ships next as`, `closed as superseded`. Write each as a ledger line `Follow-up: <one line> — <outcome> <key>`.
+
+## Supersede check
+
+An open issue the `Explore` agent names is closed only when every part of it is done or no longer valid, each part shown by a quote: the commit or `file:line` of the merged change that does it, or the absence of what it describes (the file, flag or behaviour is gone). A new follow-up issue that takes over all of an older issue's open lines supersedes it the same way.
+
+- **Close it:** the tracker's *Comment* on it first ("Superseded by <the issue or PR link>: <one line per part, with its quote>"), then the tracker's *Close a superseded issue*. Record `Ruling: closed <key> as superseded by <key or PR> — <quote> — reopen it`.
+- **Only part of it is done:** leave it open, and add one comment naming the part and the PR. Never edit its text.
+- **Never closed by a run,** only named in the report as "may be superseded: <key> — <quote>": an issue assigned to someone else, in a start or review status, with an open PR, with sub-issues or a parent in progress, one a `Tickets:` line lists, or one the tracker cannot close without a status the config does not name.
+
+## Follow-up runs
+
+After a Done outcome the run can ship its own kept follow-ups, so nobody has to start them. Every condition must hold, else there are no follow-up runs and the **Add** / **New** outcomes apply:
+
+- `Auto-run: on` in `## Follow-ups`, or `--follow-ups` on this run (the ledger's `Follow-ups:` line);
+- the outcome is Done, and the tracker is not `none`;
+- this is not a queued run or a runner child (their report names `/ship-issue <KEY>` instead);
+- **depth 1:** this run's own issue carries no `generation` line (below). A follow-up run never starts follow-up runs, whatever the config and the flag say: its kept follow-ups are added to an open issue or filed, and wait for a person;
+- **the chain's budget:** fewer `Follow-up run: … started` lines in this ledger than `Max runs:` (default and ceiling 2).
+
+**The follow-up issue.** One issue for all the kept follow-ups a run takes: title the outcome, body the template's problem paragraph, one `- [ ]` line per follow-up with its grade and file, a line `Covers <key>: <its line>` for each open-issue line it also settles, and as its last line exactly:
+
+`Follow-up of <run issue key> (generation 1)`
+
+A second follow-up issue only when two follow-ups share neither a module nor a cause, and only while the budget allows it; what the budget leaves out is added or filed as the table says. Link each to the run issue (the tracker's *Link two issues*).
+
+**Running it.** After section 8 and the report (section 7, step 4, which ends "Follow-up runs next: <keys>. Questions are asked after them."), and before step 6 asks anything:
+
+1. Write `Follow-up run: <KEY> started <date>` in this run's ledger.
+2. Invoke **ship-issue** through the Skill tool with `<KEY> --session` (and `--profile <level>` when this ledger's `Profile:` line says `flag`), never `--follow-ups`. It runs as [ship-issue's follow-up run](../ship-issue/modes.md#follow-up-run): it asks nothing.
+3. When it returns, write `Follow-up result: <KEY> — <Done | Awaiting review | Not merged | Base branch red | needs answers> <PR>`. `Base branch red` ends the chain. Otherwise start the next one, if any, from step 1.
+4. **The chain report,** once: one line per follow-up run (key, outcome, PR), then every batch still pending, this run's first, each under its own run's answer line. Then section 7, step 6 goes on as written.
+
+A session that ends mid-chain hands off as SKILL.md's ledger section says; the resume line is `/ship-issue <the follow-up's KEY>`, and the `started` line without a `result` line makes that run a follow-up run again.

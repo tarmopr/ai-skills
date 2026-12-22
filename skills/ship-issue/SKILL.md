@@ -1,7 +1,7 @@
 ---
 name: ship-issue
 description: Use when the user wants an issue, or a problem described in words, taken all the way from idea to a merged PR on a green base branch without supervision, including the design, spec and plan — "ship PROJ-123 end to end", "from issue to merge", "brainstorm, plan and ship this". Also use to resume such a run after a context compaction.
-argument-hint: '[issue key | a description of the problem] [answers to a parked batch] [--small] [--runner | --session] [--profile <level>]'
+argument-hint: '[issue key | a description of the problem] [answers to a parked batch] [--small] [--runner | --session] [--profile <level>] [--follow-ups]'
 allowed-tools:
   - Bash(printenv SHIP_QUEUE_PARENT)
   - Bash(printenv SHIP_RUNNER)
@@ -127,6 +127,7 @@ Everything ship-plan's "What invoking this skill authorizes" lists, plus:
 - creating the issue in the tracker when none was given, and writing to it (no tracker step with `Tracker: none`);
 - creating the feature branch and committing on it the spec, the plan and a confirmed draft config;
 - creating and preparing a worktree when the current checkout is busy, only with section W's setup steps (ship-plan's "do not create a worktree on your own" covers its own run);
+- with `--follow-ups` or the config's `## Follow-ups`, what ship-plan's list says for follow-ups: triage them into the open issues, close a superseded issue, and ship this run's follow-up issue, at most twice and never from a follow-up run ([follow-ups.md](../ship-plan/follow-ups.md));
 - **skipping the approval stops** of superpowers:brainstorming (design sections, written spec) and superpowers:writing-plans (plan review, execution-method choice): invoking this skill is the user's explicit instruction to skip them. Each skipped stop becomes a `Ruling:` line. The execution method is always ship-plan (subagent-driven-development).
 
 Not authorized: anything on ship-plan's "does not authorize" list or under the
@@ -199,7 +200,7 @@ named ship-plan section is in the phase file [ship-plan's index](../ship-plan/SK
 Check the plan's `From ship-issue` block matches this ledger; update it (and its
 commit) if lines were added since I4. Then invoke **ship-plan** through the
 Skill tool **with the absolute plan file path**, not the issue key, and `--session`
-(then `--profile <level>` when this ledger has a `Profile:` line, never otherwise):
+(then `--profile <level>` when this ledger has a `Profile:` line, never otherwise; then `--follow-ups` when it has a `Follow-ups: auto (flag)` line, never in a follow-up run):
 
 ```
 ship-plan <checkout>/docs/superpowers/plans/<yyyy-mm-dd>-<KEY-n>-<slug>.md --session
@@ -237,13 +238,17 @@ main checkout or a worktree): stay. **When the current checkout is dirty or on a
 A run started by ship-queue as its child session follows different rules
 (nobody watches, it asks nothing). **When `printenv SHIP_QUEUE_PARENT` prints a parent key, read [modes.md](modes.md#queued-mode).**
 
+## Follow-up run
+
+A run ship-plan starts for a follow-up issue of the run before it asks nothing and starts no follow-up runs itself. **When the issue's text ends with a `Follow-up of <KEY> (generation 1)` line, read [modes.md](modes.md#follow-up-run).**
+
 ## Runner mode (ship-runner)
 
 **When `printenv SHIP_RUNNER` prints a folder, read [../ship-plan/runner-child.md](../ship-plan/runner-child.md) and [modes.md](modes.md#runner-mode).**
 
 ## Runner or session
 
-**Flags:** `--runner`, `--session`, `--small` and `--profile <level>` (two words:
+**Flags:** `--runner`, `--session`, `--small`, `--follow-ups` and `--profile <level>` (two words:
 the flag, then its level) are flags only as whole words at the start or end of
 the argument (`--session BILL-7 1A, 2B`, `BILL-7 --small --runner`, `BILL-7 --profile fast`);
 read the argument without them (I0). Elsewhere, or inside a word, they are text.
@@ -251,6 +256,7 @@ A flag or its level is never the issue key, slug, description or answers.
 
 - **`--small`:** the user sizes the issue `small` (I1 says how): the light Spec stage writes spec and plan in one dispatch.
 - **`--profile <level>`:** the run's level ([profiles.md](../ship-plan/profiles.md)): it also sets this skill's stage route and seats (phase-spec.md I1). Write the ledger's `Profile:` line, and pass `--profile <level>` to ship-plan wherever this run invokes it (I6, I0's resume row) only while that line exists. With no flag, pass none: ship-plan resolves its own level and can downshift.
+- **`--follow-ups`:** this run triages its follow-ups without asking and ships its own follow-up issue after Done ([follow-ups.md](../ship-plan/follow-ups.md): depth 1, at most 2 runs). Write the ledger line `Follow-ups: auto (flag)` and pass `--follow-ups` to ship-plan wherever this run invokes it (I6, I0's resume row). A runner run ignores it and says so in one line.
 - **`--session`, or a runner child:** session mode, whatever `Mode:` says. A session-mode run's answer line (I3) carries `--session`.
 - **Otherwise, with `## Runner` `Mode: runner` or `--runner`:** the ship runner runs the phases; this session only watches and relays: follow [../ship-plan/runner-session.md](../ship-plan/runner-session.md) with `start issue <KEY>` (an issue key, or the slug of an existing no-issue ledger; with `--small`, `start issue '<KEY>' --small`; with `--profile <level>`, that last). A run from a description alone (no key yet, or `Tracker: none` with no ledger yet) stays in session mode throughout: I6 (and I0's resume row) pass `--session` to ship-plan, and I3's answer line carries `--session`.
 
@@ -262,6 +268,7 @@ A flag or its level is never the issue key, slug, description or answers.
 | "Ledger changed a minute ago: another session holds it" | Not if it ends `Waiting: batch …` and this run brings the answers, or ends `Waiting: handoff …` or `Waiting: seat`. |
 | "Brainstorming wants design approval" | Invoking this skill is that approval: `Ruling:`, continue. |
 | "Should we deploy?" | Never a question: a Done-comment follow-up. |
+| "This follow-up run left a follow-up, ship it too" | Depth 1: a follow-up run starts none. ship-plan adds it to an open issue. |
 | "The issue says X, so X" | Verify; quote the evidence. |
 | "The branch name has a key, so that's the issue" | Only a key from the argument, or a branch this skill's ledger shows it started. |
 | "Two issues look close, I'll take the better" | The user picks, in the issue question. |

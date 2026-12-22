@@ -4,6 +4,14 @@ Every version of the `ai-skills` plugin that reached `main`, newest first.
 The format, the tags and how to roll a change back are in
 [docs/releases.md](docs/releases.md).
 
+## 0.43.0 - 2026-12-22
+
+- ship-plan triages a run's follow-ups at close-out instead of filing one issue each: a Suggestion or nit becomes a comment on the open issue on its theme, never an issue; an Important or Critical finding, or any security finding, is added as a line to the open issue on its theme, and only what fits none goes into one new issue (issue [#123](https://github.com/tarmopr/ai-skills/issues/123)).
+- A run closes an open issue its merged change superseded, with a comment that links what replaced it and a quote for every part; an issue someone else is assigned to or has started is only named in the report (issue [#123](https://github.com/tarmopr/ai-skills/issues/123)).
+- New config section `## Follow-ups` (`Triage: ask | auto`, `Auto-run: off | on`, `Max runs:`) and flag `--follow-ups` on ship-issue and ship-plan: the run applies the triage without asking and ships its own follow-up issue after Done. A follow-up run never starts follow-up runs, and a chain has at most 2. The defaults ask and run nothing (issue [#123](https://github.com/tarmopr/ai-skills/issues/123)).
+- The tracker files gain *List open issues*, *Add to an issue* and *Close a superseded issue*; `## Jira` gains `Superseded transition:` and `## Linear` `Superseded status:` (issue [#123](https://github.com/tarmopr/ai-skills/issues/123)).
+- New skill `groom-backlog`: a one-off tidy of the open issues that merges issues on one theme, closes superseded and already-done ones and folds minor ones into comments, after one confirmation (issue [#123](https://github.com/tarmopr/ai-skills/issues/123)).
+
 ## 0.42.0 - 2026-12-21
 
 - ship-plan's implementer dispatch says that an attribution line the implementer's own harness reminder gives does not apply to the run's commits, so an implementer on another model keeps the run's commit trailers ([#117](https://github.com/tarmopr/ai-skills/pull/117), issue [#116](https://github.com/tarmopr/ai-skills/issues/116)).

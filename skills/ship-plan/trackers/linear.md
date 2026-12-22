@@ -92,3 +92,15 @@ As templates-issue.md's "New issue" says. `save_issue`: `team` and `project` fro
 ## Find an existing follow-up
 
 *Find an issue* with the follow-up's subject as the `query`.
+
+## List open issues
+
+`list_issues` with the configured team, leaving out issues in a completed, canceled or duplicate state, following `cursor` up to 100 issues, most recently updated first; the result goes to the agent that reads it, which reads a description with *Read an issue* only for an issue whose title fits. More than 100: the report says so.
+
+## Add to an issue
+
+For a follow-up added to another open issue: `save_issue` on it with `patch: [{op: "append", text: "\n- [ ] <the line> (from <run issue key>)"}]` and `relatedTo: [<run issue key>]`.
+
+## Close a superseded issue
+
+After the *Comment* that links what replaced it: `save_issue` with `state: <Superseded status>`, the `## Linear` field of that name; the config names none: the team's first status of type "canceled" from `list_issue_statuses`, recorded as a `Ruling:`. A team with no such status: the issue stays open, and the report names it "may be superseded: <key>".

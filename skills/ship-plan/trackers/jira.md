@@ -114,3 +114,15 @@ None: see *Integration*.
 ## Find an existing follow-up
 
 `searchJiraIssuesUsingJql` with `project = <key> AND text ~ "<the follow-up's subject>" AND created >= -14d`.
+
+## List open issues
+
+`searchJiraIssuesUsingJql` with `project = <Project:> AND statusCategory != Done ORDER BY updated DESC`, the fields `summary, status, assignee, labels, parent, updated`, up to 100; the result goes to the agent that reads it, which reads a description with *Read an issue* only for an issue whose summary fits. No `Project:` in the config: the run issue's project. More than 100: the report says so.
+
+## Add to an issue
+
+For a follow-up added to another open issue. As *Append the plan* edits a description (read as HTML, written back as HTML): add one task line at the end of its task list (no list: under a new last heading "Follow-ups"), ending `(from <run issue key>)`. Never change the text that is there. If the HTML format is rejected, post the line as a *Comment* instead. Then link the two as *Link two issues* says for a related issue.
+
+## Close a superseded issue
+
+After the *Comment* that links what replaced it: `transitionJiraIssue` with `transitionName: <Superseded transition>`, the `## Jira` field of that name. The config names none: the issue stays open, and the report names it "may be superseded: <key>", with that field as a proposed config line. Never the `Done transition:` (the work was not done under this issue), and never a transition the config does not name.

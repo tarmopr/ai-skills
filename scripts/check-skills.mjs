@@ -27,6 +27,8 @@ const TRACKER_OPS = [
   'Auth', 'Issue keys', 'Integration', 'Find an issue', 'Read an issue',
   'Where a new issue goes', 'Create an issue', 'Append the plan', 'Assign', 'Set status',
   'Link the PR', 'Comment', 'Link two issues', 'Find an existing follow-up', 'List sub-issues',
+  // Follow-up triage (#123).
+  'List open issues', 'Add to an issue', 'Close a superseded issue',
 ];
 const NOTIFIER_OPS = [
   'Choose the channel', 'People', 'Review request', 'Re-review request', 'Mark merged', 'Failures',
@@ -85,8 +87,8 @@ const FILES = {
   // Lean wave 1 (2026-11-10): queued and runner mode text moved out of the SKILL.md files.
   'ship-plan/runner-child.md': ['## Is this a runner child', '## Questions and answers', '## Ledger lines',
     '## Never touch what the runner guards', '## The final line'],
-  'ship-plan/modes.md': ['## Queued mode', '## Runner mode'],
-  'ship-issue/modes.md': ['## Queued mode', '## Runner mode'],
+  'ship-plan/modes.md': ['## Queued mode', '## Follow-up run', '## Runner mode'],
+  'ship-issue/modes.md': ['## Queued mode', '## Follow-up run', '## Runner mode'],
   'verify-and-fix/modes.md': ['## Runner mode'],
   'verify-and-fix/lessons.md': [],
   'ship-plan/templates.md': ['## PR body'],
@@ -101,6 +103,8 @@ const FILES = {
   // Moved verbatim from SKILL.md sections; no headings are pinned.
   'ship-plan/red-base.md': [],
   // Lean wave 2: the batch-ticket rules, read only with a `Tickets:` line.
+  // Follow-up triage and bounded follow-up runs (#123), read at close-out only.
+  'ship-plan/follow-ups.md': ['## Who decides', '## Triage', '## Supersede check', '## Follow-up runs'],
   'ship-plan/tickets.md': ['## Pre-flight', '## Start', '## Before the merge', '## Close-out', '### Issue comment: done (batch ticket)', '### Issue comment: not done (batch ticket)'],
   'ship-plan/log-formats.md': ['## interruptions.md seed', '## blockers.md seed'],
   'ship-plan/hosts/github.md': h2(HOST_OPS),
@@ -152,6 +156,8 @@ const FILES = {
   ],
   // analyze-run (#59): a read-only report on a ship run's usage.
   'analyze-run/SKILL.md': ['## Rules', '## 1. The numbers', '## 2. Samples', '## 3. Report', '## 4. Draft issue'],
+  // groom-backlog (#123): a one-off tidy of the open issues.
+  'groom-backlog/SKILL.md': ['## Rules', '## 1. Read the backlog', '## 2. Decide', '## 3. Confirm', '## 4. Apply and report', '## Red flags'],
 };
 
 // C2: headings that moved out and must not be left behind (prefix match, outside fences).
@@ -209,7 +215,10 @@ const PHRASES = {
     'row "After merge"', "For the code PR only, rewrite the ledger's first line with `Phase: 5 awaiting merge`",
     'First, for a permission refusal, record a `Lesson:` for `blockers.md`'],
   // ship-plan logs follow-ups (#39).
-  'ship-plan/phase-close.md': ['Corrected: <log path> <heading> — <old line> → <new line>',
+  // Follow-up triage (#123): the outcomes and the two bounds of a chain.
+  'ship-plan/follow-ups.md': ['Never an issue of its own and never a follow-up run', 'Follow-up of <run issue key> (generation 1)',
+    'A follow-up run never starts follow-up runs', 'default and ceiling 2', 'never `--follow-ups`', 'Never closed by a run'],
+  'ship-plan/phase-close.md': ['read [follow-ups.md](follow-ups.md)', 'Corrected: <log path> <heading> — <old line> → <new line>',
     "--first-parent --since='<last> 23:59:59'", 'got the same answer', "this run's `Asked:` answer to the same question",
     // Ship-run usage (#59).
     "scripts/usage.mjs <this run's ledger dir>",
@@ -482,6 +491,14 @@ const ALLOWED_TOOLS = {
   'ship-issue': SHIP_ISSUE_ALLOWED_TOOLS,
   'verify-and-fix': VERIFY_AND_FIX_ALLOWED_TOOLS,
   'analyze-run': ['Bash(node ${CLAUDE_SKILL_DIR}/../ship-plan/scripts/usage.mjs *)'],
+  'groom-backlog': [
+    'Bash(git remote get-url origin)', 'Bash(git log *)', 'Bash(git grep *)', 'Bash(gh auth status)', 'Bash(gh repo view *)',
+    'Bash(gh issue list *)', 'Bash(gh issue view *)', 'Bash(gh issue edit *)', 'Bash(gh issue comment *)', 'Bash(gh issue close *)',
+    'Bash(gh pr list *)', 'Bash(az repos pr list *)',
+    ...['getAccessibleAtlassianResources', 'atlassianUserInfo', 'getJiraIssue', 'searchJiraIssuesUsingJql', 'executeRead', 'executeWrite',
+      'editJiraIssue', 'transitionJiraIssue', 'addOrEditJiraIssueComment'].map((o) => `mcp__plugin_atlassian_atlassian__${o}`),
+    ...linear('get_issue', 'list_issues', 'list_comments', 'list_issue_statuses', 'save_issue', 'save_comment'),
+  ],
 };
 // Never pre-approved, on any host.
 const NEVER_ALLOWED = /(--admin\b|--bypass-policy\b|\baz pipelines run\b)/;

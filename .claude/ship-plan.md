@@ -21,6 +21,10 @@
 ## CI
 - Workflow: ci.yml
 
+## Follow-ups
+- Triage: auto
+- Auto-run: on
+
 ## Slack
 - Channel: none
 

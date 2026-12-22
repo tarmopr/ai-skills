@@ -104,7 +104,7 @@ Simplify pass: <`<short sha>`, <n> edits | no changes | skipped>. <n> review rou
 
 - After-merge checks: <results, or "None configured">.
 - Pending: <scenarios and what they need, or "None">.
-- Follow-ups: <suggestions not done, anything outside the diff, with new issue keys if created, or "None">.
+- Follow-ups: <each one with its outcome and issue key, as follow-ups.md names them: commented on, covered by, added to, new, ships next as, closed as superseded; or "None">.
 ```
 
 ## Issue comment: base branch red

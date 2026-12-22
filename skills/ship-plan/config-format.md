@@ -199,6 +199,7 @@ Absent: that question finds the site and drafts this section.
 | `Start transition:` | Transition name applied when implementation starts | required |
 | `Review transition:` | Transition name applied when the PR is opened for review, e.g. "Start review" | none: the issue stays in the start status |
 | `Done transition:` | Transition name applied when Done means is met | required |
+| `Superseded transition:` | Transition name a run applies to an open issue its merged change superseded, e.g. "Won't do" ([follow-ups.md](follow-ups.md)) | none: such an issue stays open and is named in the report |
 | `Done means:` | When the issue may be closed | merged and base-branch CI green; with CI `None`, merged |
 | `Notes:` | Facts about the site, e.g. whether an automation moves issues on PR merge | none |
 
@@ -234,6 +235,7 @@ question finds the team and drafts this section.
 | `Start status:` | Set when implementation starts | required |
 | `Review status:` | Set when the PR is opened for review | none: the issue stays in the start status |
 | `Done status:` | Set when Done means is met | required |
+| `Superseded status:` | Set on an open issue a run's merged change superseded ([follow-ups.md](follow-ups.md)) | the team's first status of type "canceled" |
 | `Done means:` | When the issue may be closed | merged and base-branch CI green; with CI `None`, merged |
 | `Notes:` | Facts about the workspace, e.g. whether an integration closes issues | none |
 
@@ -294,6 +296,26 @@ therefore reaches only new runs. `bypassPermissions` is used by the runner
 only when the user started the session with `SHIP_RUNNER_ALLOW_BYPASS=1` in
 its environment (children never inherit it); otherwise it falls back to
 `auto`, which the run then keeps.
+
+### `## Follow-ups`
+
+Read by `ship-plan` at close-out ([follow-ups.md](follow-ups.md)) and by
+`groom-backlog`. It says what a run may do with its follow-ups on its own. The
+triage rules themselves always apply: a Suggestion or nit is a comment, never an
+issue; an Important or Critical finding or a security finding goes to the open
+issue on its theme, or into one new issue.
+
+| Field | Meaning | Default |
+|---|---|---|
+| `Triage:` | `ask`: the triage table (comments, added lines, a new issue, issues to close as superseded) is one question in the batch. `auto`: the run applies it without asking | `ask` |
+| `Auto-run:` | `on`: after a Done outcome the run ships its own follow-up issue with `ship-issue`, asking nothing. `off`: the follow-up waits in the tracker | `off` |
+| `Max runs:` | Follow-up runs one chain may start: `0`, `1` or `2`. A larger number is read as `2` and named in the report | `2` |
+
+The flag `--follow-ups` (ship-issue, ship-plan) sets `Triage: auto` and
+`Auto-run: on` for one run. Two bounds no field or flag lifts: a follow-up run
+never starts follow-up runs (depth 1), and a chain never has more than 2. Follow-up
+runs need a tracker and session mode: a queued run or a runner child names the
+follow-up's start line in its report instead.
 
 ### `## Runner`
 
@@ -475,6 +497,7 @@ A config change that loosens what a run checks or may do. These are:
 - a removed `## Risk paths` glob;
 - `Child permission mode: bypassPermissions`;
 - a gate `Notes` entry that changes how the gate is judged;
+- `## Follow-ups` `Triage: auto`, `Auto-run: on` or a larger `Max runs:`;
 - a lower `Profile:` level, a `## Profile` lever row naming a level below `Profile:` (default `balanced`), `Downshift: on` where it was `off`, or a larger `Downshift lines:`.
 
 A run proposes each one in the report with its exact line, and never writes it,
