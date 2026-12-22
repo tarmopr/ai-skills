@@ -180,7 +180,7 @@ For each sub-issue in order:
 | `not started` | queue stopped first: red base, cut-off child, busy checkout, session ended | fix what the summary names, then `/ship-queue <parent>` |
 | `not in this queue` | the argument listed other keys (Q1 step 1) | `/ship-queue <parent> <keys>` |
 
-**Left open:** when a key's latest `done status` line in a `done` or `done, questions pending` sub-issue's ship-plan ledger is `Ruling: done status withheld`, the summary lists it under **Needs you** (Q4): its open items, numbered as in the line, and its answer line `/ship-plan <KEY>: <item> <dropped | delivered by <PR URL> | check again>` (plus `--session` under `## Runner` `Mode: runner`). An item whose reason is `Done means:` not met or a failed read gets only `check again` in its answer line. Its dependents still run.
+**Left open:** when a key's latest `done status` line in a `done` or `done, questions pending` sub-issue's ship-plan ledger is `Ruling: done status withheld`, the summary lists it under **Needs you** (Q4): its open items, numbered as in the line, and its answer line `/ship-plan <KEY>: <item> <dropped | delivered by <PR URL> | check again>` (plus `--session` under `## Runner` `Mode: runner`). An item that starts with `Done means:` or `criteria not checked:` gets only `check again` in its answer line. Its dependents still run.
 
 **Base branch red** (ship-plan never merges red): **the queue stops.** Every
 sub-issue not yet run is `not started: base branch red`; write Q4 at once. A

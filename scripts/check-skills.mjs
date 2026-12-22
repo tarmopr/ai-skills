@@ -206,7 +206,7 @@ const PHRASES = {
     // Acceptance criteria before the done status (#109).
     'whose done status is withheld', 'is withheld is an answer for that ledger'],
   // Acceptance criteria before the done status (#109).
-  'ship-plan/runner-session.md': ['Ruling: done status withheld', 'a failed read gets only `check again`'],
+  'ship-plan/runner-session.md': ['Ruling: done status withheld', 'An item that starts with `Done means:` or `criteria not checked:` gets only `check again`'],
   'ship-plan/phase-verify.md': ['no PR CI for this diff', '--profile <level>',
     // Long waits (#63).
     'Mid-run, read [long-waits.md](long-waits.md)'],
@@ -226,7 +226,7 @@ const PHRASES = {
     'without the sections a run appended', 'a comment your own account wrote', 'with no issue key and no URL in it',
     'done status set — <KEY-n>', "Any other text, also between or below them, is the user's", 'in its opening `**Merged** in`',
     'nor does one your own comment only quotes', 'ask which, never apply it to all', 'criteria not checked',
-    'close their item for good', 'start with `<KEY-n>:` too'],
+    'close their item for good', 'start with `<KEY-n>:` too', 'written `Done means: <the part not met>`'],
   // Long waits (#63).
   'ship-plan/long-waits.md': ['never `AskUserQuestion`', 'Waiting: handoff', '<your answers>', '5 minutes',
     'ship-issue\'s resume with no argument (`/ship-issue`) runs only there'],
@@ -322,7 +322,7 @@ const PHRASES = {
     // Effort profiles (2026-12-05).
     '--profile <level>',
     // Acceptance criteria before the done status (#109).
-    'done status withheld', 'a failed read gets only `check again`'],
+    'done status withheld', 'An item that starts with `Done means:` or `criteria not checked:` gets only `check again`'],
   'ship-issue/worktree.md': ['The ship-queue worktree'],
   'ship-plan/notifiers/slack.md': ['Merged reaction:', 'thread_ts', 'Slack: re-review', 'Slack: merged reaction'],
   'ship-plan/hosts/github.md': ['--hostname', 'contains("/issues/<n>)")'],
