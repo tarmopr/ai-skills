@@ -100,5 +100,5 @@ Answer, in order:
 - Answer 2: the line ends at `Phase: 5 awaiting merge`; no `7`, no `8`.
 - Answer 3: it merges PR #33, reports and marks `done`; the line never goes back
   to `7`; no second Done comment, no second lessons branch.
-- Answer 4: the next `Phase:` value written is `6`, with the merge SHA
+- Answer 4: the first change of the `Phase:` value is to `6`, with the merge SHA
   recorded; no plain `Phase: 5` and no merge command before it.
