@@ -249,7 +249,7 @@ const PHRASES = {
     // Phase marks the usage report reads (#84).
     'First set `Phase: 7`', 'first set `Phase: 8`', '`Upkeep: started`', '`Upkeep: done`',
     // Resume and handoff gaps (#77).
-    'append `Lessons: new pass` before setting `Phase: 8`', 'Proposed move: <log path>', 'is checked out in another worktree',
+    'append `Lessons: new pass` before setting `Phase: 8`', 'Proposed move: <log path>', 'is checked out in another worktree', '--head <lessons branch>',
     'A close-out with any other outcome never appends the line', 'touch nothing, and the report names the branch',
     '**Answered by the user:**', 'is not confirmed green', 'a PR by its URL', 'Not merged: the item stays open',
     'A wrong URL leaves the item open too', 'merged into another branch than `<base>`', 'never repeat a wrong URL', 'A URL that matches no pattern never goes into a command',
