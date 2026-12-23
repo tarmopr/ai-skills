@@ -318,7 +318,7 @@ const PHRASES = {
   'verify-and-fix/lessons.md': ["this ledger's `Used:` and `Lesson:` lines"],
   'verify-and-fix/SKILL.md': [
     // A person's staged change stays out of a fix commit (#138).
-    'commit with `git commit … -- <the same files>` (a merge excepted)',
+    'commit with `git commit … -- <the same files>` (a merge excepted)', 'holds an uncommitted change this run did not make',
     "or the risk floor's when that is higher", '`jira.md`, `linear.md` or `github.md`', 'closing keyword', 'read [review-comments.md](review-comments.md)', '.claude/ship-plan/verify-and-fix/',
     ...SKILL_RUNNER, 'Done: <HEAD sha>',
     // Effort profiles (2026-12-05).
@@ -439,8 +439,8 @@ const PHRASES = {
     'a `cut off` key at `Phase: 7` or `8` first', 'A `cut off` key at `Phase: 7` or `8` is resumed first',
     '`Lessons: not written` line of every key', 'First matching row below wins', 'nothing after the colon without answers',
     // 6: no worktree path in a comment, an entry written since, the lessons branch of a run cut short (#138).
-    'name a worktree by its folder, never its whole path', 'unless its file holds the entry by now',
-    'whose ledger has no `Lessons: held` line', 'after `answers not recorded`, what that quotes instead',
+    'name a worktree by its folder and a home folder as `~`, never a whole path', 'unless its file holds the entry by now',
+    'whose ledger has no `Lessons: held` line below its last `Lessons branch:` line', 'after `answers not recorded`, what that quotes instead',
     'show order', 'not in this queue', 'waits for <KEY>', 'base branch red',
     'Current: <KEY> started', 'Result: <KEY>', '/ship-queue <parent> <KEY>: <answers>',
     'never writes a ship-issue or ship-plan ledger', 'read [../ship-issue/worktree.md](../ship-issue/worktree.md)',

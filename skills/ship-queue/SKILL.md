@@ -214,7 +214,7 @@ Once the loop and sweep are over, or at once when the queue stops:
 3. **Shipped:** one line per `done` sub-issue (`done, questions pending` and `done, lessons pending` too), what it changed.
 4. **Decisions made for you:** the queue's `Ruling:` lines (order, tie-breaks, cycles), each with its cost if wrong, and every override line not applied.
 
-In every comment (this summary, Q2 step 7), name a worktree by its folder, never its whole path, also in a quote from a child's result or a ledger.
+In every comment (this summary, Q2 step 7), name a worktree by its folder and a home folder as `~`, never a whole path, also in a quote from a child's result or a ledger.
 
 Post it as one comment on the parent, then write `Summary: posted <time>` as
 the ledger's last line. All of `Order:` `done` (`Order: none` counts): first
@@ -223,7 +223,7 @@ line `Phase: done`; else a handoff (*Resume and session end*).
 ## Checkout
 
 - **At pre-flight:** main checkout on `<base>` and clean (`git status --porcelain` empty): use it. **Busy: read [../ship-issue/worktree.md](../ship-issue/worktree.md)**; make one worktree by its recipe, steps 0–7, at `<main>/.claude/worktrees/<parent key>` on a detached `origin/<base>`, and enter it. Every sub-issue runs there (worktree.md's "The ship-queue worktree" row lets ship-issue branch in it).
-- **Before each run:** **the queue's own** branches are those a `Ledger:`-named ledger records (ship-issue's first-line `Branch:`; ship-plan's `Branch:` and `Lessons branch:`) and `docs/ship-plan-lessons-<yyyy-mm-dd>-<KEY-n>` for a key in `Order:`. Own branch, clean tree: `git switch <base>` (main checkout), or `git fetch origin <base>` then `git switch --detach origin/<base>` (worktree). Already there: nothing. A `cut off` key at `Phase: 7` or `8` is resumed first. The `Lessons branch:` of a key at `Phase: 8` whose ledger has no `Lessons: held` line, holding only its uncommitted log, override and config edits, is not busy: stay on it and resume that key first. **Anything else** (dirty tree, a branch no ledger names): stop the queue (`not started: checkout busy`); the summary names branch and files. Never `git switch -f`, `--discard-changes`, stash, commit or reset.
+- **Before each run:** **the queue's own** branches are those a `Ledger:`-named ledger records (ship-issue's first-line `Branch:`; ship-plan's `Branch:` and `Lessons branch:`) and `docs/ship-plan-lessons-<yyyy-mm-dd>-<KEY-n>` for a key in `Order:`. Own branch, clean tree: `git switch <base>` (main checkout), or `git fetch origin <base>` then `git switch --detach origin/<base>` (worktree). Already there: nothing. A `cut off` key at `Phase: 7` or `8` is resumed first. The `Lessons branch:` of a key at `Phase: 8` whose ledger has no `Lessons: held` line below its last `Lessons branch:` line, holding only its uncommitted log, override and config edits, is not busy: stay on it and resume that key first. **Anything else** (dirty tree, a branch no ledger names): stop the queue (`not started: checkout busy`); the summary names branch and files. Never `git switch -f`, `--discard-changes`, stash, commit or reset.
 - **Resuming a sub-issue whose unmerged branch exists** (its ship-issue ledger's first line): switch to it first, so ship-issue's section W finds "on this issue's branch: stay".
 
 ## Child sessions
