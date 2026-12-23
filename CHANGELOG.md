@@ -4,6 +4,10 @@ Every version of the `ai-skills` plugin that reached `main`, newest first.
 The format, the tags and how to roll a change back are in
 [docs/releases.md](docs/releases.md).
 
+## 0.48.0 - 2026-12-23
+
+- ship-issue's spec also names the existing tests a change breaks: those that pin a rule it replaces, and those that mock a whole module from which the changed code imports something new ([#142](https://github.com/tarmopr/ai-skills/pull/142), issue [#141](https://github.com/tarmopr/ai-skills/issues/141)).
+
 ## 0.47.2 - 2026-12-23
 
 - ship-plan no longer switches a checkout that someone else is using to a run's lessons branch: on a branch that is neither the base branch nor the run's own, or when an answer would need that switch over uncommitted changes the run did not make, nothing is switched or recorded. An answer also waits while a file that holds its pending entry has such a change, or while the lessons branch's own worktree has such changes or is gone, and the report says how to go on ([#140](https://github.com/tarmopr/ai-skills/pull/140), issue [#138](https://github.com/tarmopr/ai-skills/issues/138)).
