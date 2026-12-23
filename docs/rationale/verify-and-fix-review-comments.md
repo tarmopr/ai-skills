@@ -8,9 +8,9 @@ Why a bot is never re-requested: a ruleset that wants it re-reviews on push by i
 
 Why `--comments` mode reviews only the fix commits: reviewers already saw the rest of the branch.
 
-Why a comment that waits on a file takes the grade "Needs the user" (#143): that grade already holds the merge and leads to a hand-off.
+Why a comment that waits on a file takes the grade "Needs the user" (#143): that grade already holds the merge and leads to a hand-off. A Suggestion that is not an approver's own request keeps its grade: it holds nothing.
 
-Why it is answered at once, before any push: the reply writes the `Replied: … waits on <file>` line, and without that line the comment is never taken up again. Its fix has nothing to push, so a run that replies only after a push would never send it.
+Why it is answered at once, before any push: the reply writes the `Replied: … waits on <file>` line, and that line is what makes the comment "new again" in the comment fetch. Its fix has nothing to push, so a run that replies only after a push would never send it.
 
 Why a bot's thread on it stays open: resolving it would hide an open defect.
 

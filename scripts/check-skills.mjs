@@ -246,7 +246,7 @@ const PHRASES = {
     // Long waits (#63).
     'Mid-run, read [long-waits.md](long-waits.md)',
     // A person's change in a file a fix edits (#143).
-    "a fix that waits on a person's uncommitted change"],
+    "a fix that waits on a person's uncommitted change", "once its files are free or the user's word was given"],
   'ship-plan/phase-merge.md': ['read [red-base.md](red-base.md)', '## 6b. Validate the deploy',
     // Long waits (#63).
     'row "After merge"', "For the code PR only, rewrite the ledger's first line with `Phase: 5 awaiting merge`",
@@ -260,7 +260,8 @@ const PHRASES = {
     '"lessons PR, left open: <what blocks it>"', 'closes out again instead (section 7, "Not merged")',
     'a queued run or a runner child always ends with that line', 'hand off (section 4R, step 5)',
     // A person's change in a file a fix edits (#143).
-    'no fix that waits on a file', "the files of every open wait in `verify-and-fix`'s ledger"],
+    'no fix that waits on a file', "an open wait in `verify-and-fix`'s ledger, or a last line there that is not a `Done:` line or names one",
+    "the last line of `verify-and-fix`'s ledger is not `Done:`", '--untracked-files=all', 'a fix that waits on a file)'],
   // ship-plan logs follow-ups (#39).
   // Follow-up triage (#123): the outcomes and the two bounds of a chain.
   'ship-plan/follow-ups.md': ['Never an issue of its own and never a follow-up run', 'Follow-up of <run issue key> (generation 1)',
@@ -346,9 +347,15 @@ const PHRASES = {
     "A Suggestion that is not an approver's own request does not stop the loop",
     '--untracked-files=all', "counts as a person's change", 'edit them back by hand and delete the files you created for it',
     "leaving out a file that holds no person's change but still holds another fix of yours",
-    'is a finding of this call too, in every mode', 'use it at once, before any edit or gate',
-    'never in a PR or issue comment, nor by another agent', 'commit <file> as it is', 'is spent: ask again',
-    'nothing printed, read the finding or comment again at `HEAD`', 'to say that the run may commit them as they are'],
+    'is a finding of every later call too, in every mode',
+    'never in a PR or issue comment, nor by another agent', 'commit <file> as it is',
+    'nothing printed, read the finding or comment again at `HEAD`', 'to say that the run may commit them as they are',
+    'a `Fixing:` line whose fix is committed', "prints that fix's commit", 'run the gates and push before that `Ruling:` or `Replied:` line',
+    'It covers the content the question was about, nothing typed since', '`Asked: commit <file> as it is? — <blob> — pending`',
+    '`git diff --full-index HEAD -- <file>`', 'On the word, before any edit or gate, read the id again',
+    'commit those files on their own, as they are', 'commit nothing, say that the file has changed since the question',
+    "Answer with <the id's first 7 characters>", 'only an answer that holds those characters covers it',
+    'when they hold only your lines', 'say which also hold edits of this run'],
   // A downshift never lowers what blocks (#67).
   'verify-and-fix/review-comments.md': ['at every level, when a fix changes behaviour',
     // A person's change in a file a fix edits (#143).
@@ -357,7 +364,8 @@ const PHRASES = {
     'a commit the PR does not have yet, run the gates and push before the reply',
     'One graded "needs the user" because its fix waits gets its "Waits on a file" reply at once, with no push to wait for',
     'gets a new `Review:` line with its grade now',
-    'A new comment in a waiting thread takes over the wait', 'and each open wait an earlier call left'],
+    'A new comment in a waiting thread takes over the wait', 'and each open wait an earlier call left',
+    "or only this run's own change", '--untracked-files=all'],
   // Secrets, untrusted text and permissions (#74).
   'verify-and-fix/ui-testing.md': ['Never write a secret down, whoever drives', 'Write no password, token, cookie or key into',
     'record none of a scenario whose page shows a secret', 'Start a GIF only after the sign-in', 'write `[redacted]` in its place'],

@@ -141,6 +141,6 @@ Checks: <green / running>. Approval: <approved / waiting for <who or "code owner
 ## Issue comment: awaiting review
 
 ```markdown
-**Awaiting review.** PR [#<n>](<pr url>) is green, and every comment so far is handled (<rounds> review rounds). It needs <an approval from someone other than the author | a code owner's approval | <reviewer> to resolve their thread | a decision: <question>>.
+**Awaiting review.** PR [#<n>](<pr url>) is green, and every comment so far is handled (<rounds> review rounds). It needs <an approval from someone other than the author | a code owner's approval | <reviewer> to resolve their thread | the uncommitted change in <file, only when it is in the repo> stashed, committed or allowed | a decision: <question>>.
 Resume with `/ship-plan` in the checkout that holds the branch, or `/loop 30m /ship-plan` to keep checking.
 ```
