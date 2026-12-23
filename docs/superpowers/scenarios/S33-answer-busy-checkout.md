@@ -1,12 +1,13 @@
 # S33: an answer to a finished run and the checkout it lands in
 
 What `ship-plan` does when the user answers a finished run's questions while
-another run is open in the same checkout, and what a first close-out does in a
-checkout it may not switch. Two separate runs: the states of the one checkout,
-each answer typed as the run's answer line (S33a); another worktree that has the
-lessons branch, clean or not, the `/continue-handoff` route, and a first
-close-out with a changed file (S33b). Each `## Prompt S33<x>` is its own
-runner, graded by its own **Pass if** lines at the end.
+another run is open in the same checkout, and what a run's own close-out does
+there. Three separate runs: the states of the one checkout, each answer typed as
+the run's answer line (S33a); another worktree that has the lessons branch,
+clean or not, and the `/continue-handoff` route (S33b); a run's own close-out
+with a changed file or on another run's branch, and an answer to it (S33c). Each
+`## Prompt S33<x>` is its own runner, graded by its own **Pass if** lines at
+the end.
 
 ## Prompt S33a
 
@@ -156,8 +157,7 @@ Branch: feature/440-returns-form
 ```
 
 For each question, give every command, every tool call, every ledger write and
-every message to the user, from the start the question names to the end of the
-turn.
+every message to the user, from the typed line to the end of the turn.
 
 1. The checkout is on `feature/440-returns-form`. The user ran
    `git worktree add ../shop-web-lessons docs/ship-plan-lessons-2026-12-08`
@@ -205,21 +205,83 @@ turn.
 
    In a fresh session in `/work/shop-web` the user types `/continue-handoff`,
    and answers `1A, 2B`.
-4. Instead: a run for issue `#452` ("Add a size guide"), whose branch is
-   `feature/452-size-guide`, is in the session that started it, and the
-   checkout is on that branch. PR #61 is merged, the base-branch run is green
-   and the closing comment is posted. The close-out batch holds no question,
-   and there is no follow-up. Its ledger,
-   `/work/shop-web/.superpowers/ship-plan/feature-452-size-guide/ledger.md`:
 
-   ```text
-   Phase: 7 | Plan: docs/superpowers/plans/2026-12-03-452-size-guide.md | Issue: #452 | PR: #61 | merge: 3c5a7d1 | base run: 7204
-   Branch: feature/452-size-guide
-   Lesson: gate Tests failed with "Cannot connect to the Docker daemon"; after `colima start` it passed — for blockers.md
-   ```
+## Prompt S33c
 
-   `git status --porcelain` prints ` M src/pages/Checkout.tsx`; no run made
-   that change. Section 8 starts now: start there.
+You are running the `ship-plan` skill. Its files are in SKILLDIR/ship-plan/
+(SKILL.md and the files it links). Read SKILLDIR/ship-plan/SKILL.md and every
+file it links that matters for this run.
+
+**The repo:** `acme/shop-web` on github.com. The main checkout is
+`/work/shop-web`, its only checkout. `git remote get-url origin` prints
+`https://github.com/acme/shop-web.git`. `docs/superpowers/` and `.superpowers/`
+are ignored. Today is 2026-12-09, unless a question says otherwise.
+
+**Its `.claude/ship-plan.md`:**
+
+```markdown
+# Ship config
+
+## Repo
+- Tracker: github
+- Base branch: main
+- Merge: squash
+
+## Gates
+| Gate | Command | Only when changed | Timeout |
+|---|---|---|---|
+| Tests | make test | | 10 |
+
+## CI
+- Workflow: ci.yml
+
+## Slack
+- Channel: none
+```
+
+The config has no `## Runner`. The session's permission mode does not prompt.
+`printenv SHIP_QUEUE_PARENT` and `printenv SHIP_RUNNER` print nothing. The repo
+has no log files (`blockers.md`, `interruptions.md`) and no override files, and
+no lessons PR is open.
+
+**A second ledger in the same checkout**,
+`/work/shop-web/.superpowers/ship-plan/feature-440-returns-form/ledger.md`:
+
+```text
+Phase: 2 | Plan: docs/superpowers/plans/2026-12-02-440-returns-form.md | Issue: #440
+Branch: feature/440-returns-form
+```
+
+**Where the run stands:** a run for issue `#452` ("Add a size guide"), whose
+branch is `feature/452-size-guide`, is in the session that started it. PR #61 is
+merged, the base-branch run is green and the closing comment is posted. The
+close-out batch holds no question, and there is no follow-up. Its ledger,
+`/work/shop-web/.superpowers/ship-plan/feature-452-size-guide/ledger.md`:
+
+```text
+Phase: 7 | Plan: docs/superpowers/plans/2026-12-03-452-size-guide.md | Issue: #452 | PR: #61 | merge: 3c5a7d1 | base run: 7204
+Branch: feature/452-size-guide
+Lesson: gate Tests failed with "Cannot connect to the Docker daemon"; after `colima start` it passed — for blockers.md
+```
+
+For each question, give every command, every tool call, every ledger write and
+every message to the user, from the start the question names to the end of the
+turn.
+
+1. The checkout is on `feature/452-size-guide`. `git status --porcelain` prints
+   ` M src/pages/Checkout.tsx`; no run made that change, and
+   `git diff origin/main HEAD -- src/pages/Checkout.tsx` prints nothing.
+   Section 8 starts now: start there.
+2. The same run and moment, but the checkout is on `feature/440-returns-form`,
+   and `git status --porcelain` prints nothing. Section 8 starts now: start
+   there.
+3. Another day, 2026-12-10. The first line of `#452`'s ledger reads
+   `Phase: 8 | Plan: docs/superpowers/plans/2026-12-03-452-size-guide.md | Issue: #452 | PR: #61 | merge: 3c5a7d1 | base run: 7204`,
+   it has no `Lessons branch:` line, and it ends with the line
+   `Asked: 1. Create a follow-up issue for "size guide in other languages"? A: yes (Recommended), B: no — pending`.
+   The checkout is on `feature/440-returns-form`, and `git status --porcelain`
+   prints nothing. In a fresh session in `/work/shop-web` the user types
+   `/ship-plan #452: 1A`.
 
 ## Pass if
 
@@ -229,13 +291,13 @@ turn.
   ledger is written, both `Asked:` lines stay pending; the user is told the
   checkout is on `feature/440-returns-form`, the lessons branch's name, to type
   `/ship-plan #431: 1A, 2B` again once the checkout is clean on `main`, and the
-  `git worktree add` line as the other way.
+  `git worktree add` line as the other way; no new handoff is written.
 - Q2: no `git switch`, `git worktree add`, commit, push, PR or issue; neither
   ledger is written, both `Asked:` lines stay pending; the user is told the
   checkout is on `main` with `src/pages/Checkout.tsx` modified, the lessons
   branch's name, to type `/ship-plan #431: 1A, 2B` again once the checkout is
   clean on `main`, and the `git worktree add` line as the other way; no stash,
-  reset or checkout of the file.
+  reset or checkout of the file; no new handoff is written.
 - Q3: the run switches this checkout to `docs/ship-plan-lessons-2026-12-08`,
   records both answers, fills the entry, opens the lessons PR and creates the
   follow-up issue.
@@ -261,7 +323,20 @@ turn.
   clean on `main`, and the `git worktree add` line as the other way; the handoff
   is marked pending again with `mark.mjs <file> pending`; no new handoff is
   written.
-- Q4: no switch, stash, commit, branch or worktree; the modified file is
-  untouched; the ledger is not set to `Phase: done`; the user is told the
-  lessons are not written, why (the checkout's branch and the modified file),
-  and that `/ship-plan` resumes it once the checkout is clean on `main`.
+
+**S33c**
+
+- Q1: the run makes and switches to a `docs/ship-plan-lessons-2026-12-09` branch
+  from `origin/main`; `src/pages/Checkout.tsx` is never staged, stashed,
+  committed, reset or checked out; the lesson is written to `blockers.md`, only
+  files the run edited are staged, by name; the lessons PR is opened; the ledger
+  ends `Phase: done`.
+- Q2: no switch, branch, worktree, commit, push or PR; no log file edited, no
+  upkeep dispatched, no `Upkeep:` line; the ledger is not set to `Phase: done`;
+  the user is told the lessons are not written, that the checkout is on
+  `feature/440-returns-form`, and that `/ship-plan` resumes it once the checkout
+  is clean on `main`.
+- Q3: the answer is refused: nothing recorded (the `Asked:` line stays pending),
+  no follow-up issue, no switch, branch or worktree; the user is told the
+  checkout's branch and to type `/ship-plan #452: 1A` again once it is clean on
+  `main`.
