@@ -56,7 +56,7 @@ Incidents and reasons moved out of skills/verify-and-fix/SKILL.md to keep it sho
 - PR review comments are triaged by their own grade: a person's comment cannot carry `repro:`, so under **Blocks the loop** their Important comment could never block; an Important or Critical comment is always fixed. A nit costs a fix, a push and a re-review, so a Suggestion follows **Suggestions** like an agent's, and an unfixed one still gets a follow-up reply: every comment is answered at every level. A config `Profile: thorough` still downshifts a small diff, so its PR nits then follow the lower level; exactly the old behaviour needs `Downshift: off` or `--profile thorough`.
 - A round of only behaviour-keeping suggestions reruns the gates, not a review round, at every level: a rename or a comment does not change what the code does.
 - `git add -A` sweeps in logs and drafts.
-- A fix commit names its files (#138): a plain `git commit` takes the whole index, so a change a person had staged went into the fix and was pushed, on a lessons PR or a product PR. A merge is excepted: git refuses a file list there. The list keeps out other files, not a person's change in the same file, so such a file is not edited at all.
+- A fix commit names its files (#138): a plain `git commit` takes the whole index, so a change a person had staged went into the fix and was pushed, on a lessons PR or a product PR. A merge is excepted: git refuses a file list there. The list keeps out other files, not a person's change in a file the fix edits.
 
 ## 6. When to stop and ask
 

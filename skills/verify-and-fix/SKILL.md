@@ -249,9 +249,7 @@ reason; with `Tracker: github`, never a closing keyword (`Fixes`, `Closes`, `Res
 comment** for review fixes (`fix(review): <what>`), so each reply names its
 commit. Stage only the files you fixed, by name (never `git add -A`), and
 commit with `git commit … -- <the same files>` (a merge excepted), never without
-that list; let hooks run (never `--no-verify`). A file that holds an uncommitted change this run did not make
-(`git status --porcelain -- <file>`, before the run's first edit of it) is left alone: its finding or
-comment waits for the user, at the top of the report, and the run ends `not clean`. With an open PR, push once the
+that list; let hooks run (never `--no-verify`). With an open PR, push once the
 round's gates pass, then reply (review-comments.md).
 
 ## 6. When to stop and ask

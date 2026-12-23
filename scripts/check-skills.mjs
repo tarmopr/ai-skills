@@ -318,7 +318,7 @@ const PHRASES = {
   'verify-and-fix/lessons.md': ["this ledger's `Used:` and `Lesson:` lines"],
   'verify-and-fix/SKILL.md': [
     // A person's staged change stays out of a fix commit (#138).
-    'commit with `git commit … -- <the same files>` (a merge excepted)', 'holds an uncommitted change this run did not make',
+    'commit with `git commit … -- <the same files>` (a merge excepted)',
     "or the risk floor's when that is higher", '`jira.md`, `linear.md` or `github.md`', 'closing keyword', 'read [review-comments.md](review-comments.md)', '.claude/ship-plan/verify-and-fix/',
     ...SKILL_RUNNER, 'Done: <HEAD sha>',
     // Effort profiles (2026-12-05).
