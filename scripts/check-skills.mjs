@@ -271,7 +271,7 @@ const PHRASES = {
     "the last line of `verify-and-fix`'s ledger other than a `Gated:` line is not a `Done:` line", "runs that section's check on each open wait's files", 'The user frees the files, never this run', 'When a check is red only for such a fix', 'a fix that waits on a file)',
     // The merge command fails (#131).
     "Read the PR's state first", "**A lessons PR's refusal blocks nothing:**", '**Not merged for any other reason: the merge is refused**',
-    '**Not merged after a passing failure**', '**Its state cannot be read:**', '`state not read: <the error, on one line>` in place of `merge refused: …`'],
+    '**Not merged after a passing failure**', '**Its state cannot be read:**', 'before any other ledger line of this refusal, append `Lessons: left open', '`state not read: <the error, on one line>` in place of `merge refused: …`'],
   // ship-plan logs follow-ups (#39).
   // Follow-up triage (#123): the outcomes and the two bounds of a chain.
   'ship-plan/follow-ups.md': ['Never an issue of its own and never a follow-up run', 'Follow-up of <run issue key> (generation 1)',
