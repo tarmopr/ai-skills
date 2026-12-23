@@ -202,7 +202,7 @@ az devops invoke --area git --resource pullRequestThreadComments --route-paramet
 
 ## Resolve a bot's thread
 
-Only a bot's thread, once it has a reply; one that needs a decision or waits on a file stays open. Azure DevOps has no Copilot reviewer, so in practice never. A person's thread is theirs to resolve.
+Only a bot's thread, once it has a reply. Azure DevOps has no Copilot reviewer, so in practice never. One that needs a decision or waits on a file stays open. A person's thread is theirs to resolve.
 
 The command sets the thread's status. Write `{"status": "fixed"}` to a JSON file in `verify-and-fix`'s ledger folder, then:
 

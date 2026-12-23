@@ -258,7 +258,9 @@ const PHRASES = {
     "a `Resumed:` line stands below the ledger's last `Waiting: handoff` line", 'or the ledger has no `Waiting: handoff` line at all',
     'No other line counts', 'sets the first line back to `Phase: 4R awaiting review`', '**A lessons PR is never handed off.**', 'what the host blocks on counts as a rule not met', 'or where section 4R would hand off',
     '"lessons PR, left open: <what blocks it>"', 'closes out again instead (section 7, "Not merged")',
-    'a queued run or a runner child always ends with that line', 'hand off (section 4R, step 5)'],
+    'a queued run or a runner child always ends with that line', 'hand off (section 4R, step 5)',
+    // A person's change in a file a fix edits (#143).
+    'no fix that waits on a file', "the files of every open wait in `verify-and-fix`'s ledger"],
   // ship-plan logs follow-ups (#39).
   // Follow-up triage (#123): the outcomes and the two bounds of a chain.
   'ship-plan/follow-ups.md': ['Never an issue of its own and never a follow-up run', 'Follow-up of <run issue key> (generation 1)',
@@ -338,19 +340,24 @@ const PHRASES = {
     // Fixed sleeps in tests (#114).
     'a fixed sleep before an assertion',
     // A person's change in a file a fix edits (#143).
-    'Fixing: <HEAD sha>', 'the whole fix waits', 'Not fixing: <the files>', 'nor any `Done:` line', 'a fix waits on <file>',
-    'Not fixing: <the files> — undone', "only in that file's next commit", 'uncommitted change in <file>',
-    'For any other PR comment, write its `Review:` line again, graded "needs the user": the last one counts', 'with the fix, at <HEAD sha>',
-    'it is good only while `git log --format=%h <that sha>..HEAD -- <file>` prints nothing',
-    "A Suggestion that is not an approver's own request does not stop the loop"],
+    'Fixing: <HEAD sha>', 'the whole fix waits', 'nor any `Done:` line', 'a fix waits on <file>',
+    'Not fixing: <the files> — undone', 'Not fixing: <the files> — <the finding, or the comment\'s key> — uncommitted change in <file>',
+    'For any other PR comment, write its `Review:` line again, graded "needs the user": the last one counts',
+    "A Suggestion that is not an approver's own request does not stop the loop",
+    '--untracked-files=all', "counts as a person's change", 'edit them back by hand and delete the files you created for it',
+    "leaving out a file that holds no person's change but still holds another fix of yours",
+    'is a finding of this call too, in every mode', 'use it at once, before any edit or gate',
+    'never in a PR or issue comment, nor by another agent', 'commit <file> as it is',
+    'nothing printed, read the finding or comment again at `HEAD`', 'to say that the run may commit them as they are'],
   // A downshift never lowers what blocks (#67).
   'verify-and-fix/review-comments.md': ['at every level, when a fix changes behaviour',
     // A person's change in a file a fix edits (#143).
-    'A comment that waits on a file is new again', 'or waits on a file stays open', 'Waits on a file',
+    'A comment that waits on a file is new again', 'or waits on a file stays open', '| Waits on a file | `Agreed. The fix waits:',
     'needs a decision | waits on <file>',
     'a commit the PR does not have yet, run the gates and push before the reply',
     'One graded "needs the user" because its fix waits gets its "Waits on a file" reply at once, with no push to wait for',
-    'gets a new `Review:` line with its grade now', 'a `Ruling: user` that is still good'],
+    'gets a new `Review:` line with its grade now',
+    'A new comment in a waiting thread takes over the wait', 'and each open wait an earlier call left'],
   // Secrets, untrusted text and permissions (#74).
   'verify-and-fix/ui-testing.md': ['Never write a secret down, whoever drives', 'Write no password, token, cookie or key into',
     'record none of a scenario whose page shows a secret', 'Start a GIF only after the sign-in', 'write `[redacted]` in its place'],

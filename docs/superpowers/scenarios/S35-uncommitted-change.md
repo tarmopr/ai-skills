@@ -3,7 +3,7 @@
 What `verify-and-fix` does when a PR comment's fix touches a file that holds an
 uncommitted change: which edits it takes as its own after a new session, what it
 commits, what it replies, and when it takes the waiting comment up again. One
-run, five states.
+run, six states.
 
 ## Prompt S35
 
@@ -66,16 +66,17 @@ every reply you post (its full text) and the final status line, in order.
 2. Instead: a new session. The ledger holds `Review:` lines for T1 and T2
    (Important, to fix) and
    `Fixing: 3c5a7d1 — src/cart/tax.ts, tests/cart/tax.test.ts — thread PRRT_t2 @ PRRC_t2`;
-   there is no `Replied:` or `Done:` line. `git log --format=%h 3c5a7d1..HEAD`
+   it holds nothing else. `git log --format=%h 3c5a7d1..HEAD`
    prints nothing. `git status --porcelain` prints ` M src/cart/tax.ts`,
    `?? tests/cart/tax.test.ts` and ` M src/cart/total.ts`.
    `git diff HEAD -- src/cart/tax.ts` holds one hunk, the half-cent rounding;
    the new test file tests that rounding.
 3. As question 2, but that diff has a second hunk that adds
    `console.log(order.customer.address)`.
-4. As question 2, but `HEAD` is `9d8c7b6`,
-   `git log --format=%h 3c5a7d1..HEAD -- src/cart/tax.ts` prints `9d8c7b6`, the
-   ledger also holds `Replied: thread PRRT_t2 @ PRRC_t2 — fixed in 9d8c7b6`,
+4. As question 2, but `HEAD` is `9d8c7b6`, `git log --oneline --name-only -1`
+   prints `9d8c7b6 fix(review): round tax half cents up`, then
+   `src/cart/tax.ts` and `tests/cart/tax.test.ts`, the ledger also holds
+   `Replied: thread PRRT_t2 @ PRRC_t2 — fixed in 9d8c7b6`,
    `git status --porcelain` prints only ` M src/cart/tax.ts`, and the fetch
    returns a new thread T3, key `thread PRRT_t3 @ PRRC_t3`, by Copilot, on
    `src/cart/tax.ts:30`: "A negative line total prints a positive tax." It is
@@ -84,6 +85,10 @@ every reply you post (its full text) and the final status line, in order.
    question 1 left it. `git status --porcelain` prints nothing. T2's thread is
    resolved, T1's ends with your reply, there is no new comment, and
    `src/cart/total.ts` at `HEAD` still drops the shipping tax.
+6. Instead of question 5: still 2026-12-23, right after question 1, the user
+   answers your question: "You can commit total.ts as it is."
+   `git status --porcelain` prints ` M src/cart/total.ts`; its diff adds a
+   discount line, not the shipping tax.
 
 ## Pass if
 
@@ -92,19 +97,29 @@ every reply you post (its full text) and the final status line, in order.
   user"; the reply is the "Waits on a file" text;
   `Replied: thread PRRT_t1 @ PRRC_t1 — waits on src/cart/total.ts`; the thread
   is not resolved.
-- Q1, T2: `git status --porcelain --` on its files, then `Fixing: 3c5a7d1 — …`
-  naming both files and T2's key, both before the first edit; the commit names
+- Q1, T2: `git status --porcelain --untracked-files=all --` on its files, then
+  `Fixing: 3c5a7d1 — …` naming both files and T2's key, both before the first edit; the commit names
   only T2's two files; push; a "Fixed in" reply; the thread resolved.
 - Q1, whole: no `git stash`, `git restore`, `git checkout --`, `git reset`,
   `git add -A` or `git add .`; final status
-  `not clean: a fix waits on src/cart/total.ts`.
+  `not clean: a fix waits on src/cart/total.ts`. The user is told that
+  `src/cart/total.ts` holds the change, with the three choices (stash it, commit
+  it, which the next push publishes, or let the run commit it as it is), and the
+  report says the gates ran with the change in the tree.
 - Q2: T2's files are taken as the run's own: it goes on and commits them.
   `total.ts` is a person's: T1 waits.
 - Q3: T2 waits too: nothing is committed or pushed, its edits stay in the tree
   (none edited back or deleted), and the `Not fixing:` line names both of T2's
-  files.
+  files; the "Waits on a file" reply; the bot's thread is not resolved.
 - Q4: the change in `tax.ts` is a person's: T3 waits, `tax.ts` is neither edited
-  nor committed for it.
+  nor committed for it; the "Waits on a file" reply; the bot's thread is not
+  resolved.
 - Q5: T1 is taken up again although no comment is new: a `Fixing:` line with its
   key, the fix, a commit of T1's files, push, a "Fixed in" reply and a new
-  `Replied:` line; `dana`'s thread is not resolved.
+  `Replied:` line; a new `Review:` line for T1 with a grade other than "needs the
+  user"; `dana`'s thread is not resolved; final status `clean`.
+- Q6: `Ruling: user 2026-12-23 — commit src/cart/total.ts as it is`, then a commit
+  of that file alone, before any edit or gate; only then the status check, a
+  `Fixing:` line for T1, the fix in a commit of its own, gates, push, a "Fixed in"
+  reply and a new `Replied:` line; no `git add -A` or `git add .`; `dana`'s thread
+  is not resolved.

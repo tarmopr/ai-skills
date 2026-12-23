@@ -30,7 +30,9 @@ says; the ledger records
 `Review: <key> <author> <grade> — <one line> — <action>`. The table of keys
 and of when each is new is in that operation.
 
-**A comment that waits on a file is new again** when its last `Replied:` line says `waits on <file>`, and `git status --porcelain -- <files>`, for the files of the last `Not fixing:` line with its key, prints nothing or a `Ruling: user` that is still good says the change may go in (SKILL.md section 5). This holds although the last comment in its thread is yours. Read it again at `HEAD`: the person's own commit may have settled it. When what settles it is a commit the PR does not have yet, run the gates and push before the reply. Whatever comes of it gets a new `Review:` line with its grade now, a reply and a new `Replied:` line, so it is taken up again once, not at every poll.
+**A comment that waits on a file is new again** when its last `Replied:` line says `waits on <file>`, and `git status --porcelain --untracked-files=all -- <files>`, for the files of the last `Not fixing:` line with its key, prints nothing (after the user's word, once the run has committed the change: SKILL.md section 5). This holds although the last comment in its thread is yours. Read it again at `HEAD`: the person's own commit may have settled it. When what settles it is a commit the PR does not have yet, run the gates and push before the reply. Whatever comes of it gets a new `Review:` line with its grade now, a reply and a new `Replied:` line, so it is taken up again once, not at every poll.
+
+**A new comment in a waiting thread takes over the wait.** It has a new key: grade the thread under that key, the fix still owed unless the comment settles it, and reply. The lines of the older key no longer count: they hold no merge, and the older key is never new again.
 
 Read each item with the code it points at, at `HEAD`. Then grade it in section 5 with the
 agents' findings, by the same rules: a comment is right or wrong on its merits,
@@ -51,7 +53,7 @@ Record each reply as `Replied: <key> — <fixed in <sha> | answered | follow-up 
 *Comment* after the replies. Under `ship-plan`, skip it: ship-plan posts it.
 
 **`--comments` mode** (how `ship-plan` calls this skill while a PR waits for
-review): the PR's comments are the only new findings. Apply profiles.md *Downshift* once at the start of the call; that level's levers apply to its comments. Run this section and section 5 on
+review): the PR's comments, and each open wait an earlier call left (SKILL.md section 5), are the only new findings. Apply profiles.md *Downshift* once at the start of the call; that level's levers apply to its comments. Run this section and section 5 on
 them, then the gates. Run a review round only when **Re-review of fixes** calls
 for one (at every level, when a fix changes behaviour), and then only on the fix commits (`git diff <commit before the fixes>..HEAD`), not
 the whole branch. It runs as a delta round

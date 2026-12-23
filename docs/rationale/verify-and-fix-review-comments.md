@@ -10,7 +10,7 @@ Why `--comments` mode reviews only the fix commits: reviewers already saw the re
 
 Why a comment that waits on a file takes the grade "Needs the user" (#143): that grade already holds the merge and leads to a hand-off.
 
-Why it is answered at once: an unanswered item stays new and would use up ship-plan's 5 review rounds, one per poll.
+Why it is answered at once, before any push: the reply writes the `Replied: … waits on <file>` line, and without that line the comment is never taken up again. Its fix has nothing to push, so a run that replies only after a push would never send it.
 
 Why a bot's thread on it stays open: resolving it would hide an open defect.
 
@@ -20,11 +20,11 @@ Why `waits on <file>` is a form of its own: with `needs a decision`, a comment t
 
 Why the host files name the same exception: a run at *Resolve a bot's thread* reads that line, and "a reply of any kind" alone would resolve the waiting thread.
 
-Why a commit that settles it is pushed before the reply: the reply ends the hold on the merge, and the PR could be merged without the commit.
-
-Why the waiting reply does not wait for a push: its fix has nothing to push, so a run that replies only after a push never sends it.
+Why a commit that settles it is pushed before the reply: the new `Review:` line ends the hold on the merge, and without the push the PR could then merge without the commit.
 
 Why a comment taken up again gets a new `Review:` line: the last one counts, so without it a settled comment stays graded "needs the user" and holds the merge.
+
+Why a new comment in a waiting thread takes over the wait: it has a key of its own, so both keys would hold the merge, and both would be answered once the file is free.
 
 ## Review reply
 

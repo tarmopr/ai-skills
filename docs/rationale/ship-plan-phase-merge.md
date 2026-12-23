@@ -12,6 +12,8 @@ Why the hand-off makes no lessons branch: the checkout stays on the feature bran
 
 Why a resumed run with nothing new ends with one line and no comment, lessons or window: so a `/loop` does not pile up.
 
+Why a fix that waits on a file holds the merge by the `Done:` line, and each poll checks its files (#143): a waiting finding that is no PR comment has no reply and no grade the merge check reads, so the PR could merge without the fix, and no fetch would show that its file is free.
+
 ## 5. Merge
 
 Why the PR branch is fetched first: the user may already have updated it on the host.

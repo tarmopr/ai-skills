@@ -6,7 +6,7 @@ The format, the tags and how to roll a change back are in
 
 ## 0.49.0 - 2026-12-23
 
-- verify-and-fix no longer commits an uncommitted change it did not make without the user's word: a fix that needs such a file waits, a PR comment that waits on it gets an answer, holds the merge and is taken up again once the file is free, and the report names the file (issue [#143](https://github.com/tarmopr/ai-skills/issues/143)).
+- verify-and-fix no longer commits an uncommitted change it did not make: a fix that needs such a file waits, ship-plan does not merge while it does, and the fix is taken up once the file is free or the user says the change may be committed. A PR comment that waits on it gets an answer. A bot's thread that needs a decision or waits on a file stays open (issue [#143](https://github.com/tarmopr/ai-skills/issues/143)).
 
 ## 0.48.0 - 2026-12-23
 
