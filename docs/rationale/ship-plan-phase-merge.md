@@ -6,7 +6,7 @@ Incidents and reasons moved out of skills/ship-plan/phase-merge.md to keep it sh
 
 What the section is for: most repos require an approval from someone other than the author, and reviewers, people or an AI reviewer, leave comments. Section 4R waits for them and has `verify-and-fix` handle every comment. Steps 1 and 2 run as soon as the PR opens so the review request and the AI review go out right away.
 
-Why one `sleep 300` at a time, never one background loop over the whole window: the user sees nothing until the loop ends, and cannot ask for status meanwhile.
+Why one `sleep 300` at a time, never one background loop over the whole window: the user sees nothing until the loop ends, and cannot ask for status meanwhile. A signal wait (#105) may be silent until the watched run ends, at most what is left of the 20 minutes, because the run's end is what the user waits for.
 
 Why the hand-off makes no lessons branch: the checkout stays on the feature branch, so the ledger is found again on resume.
 

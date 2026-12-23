@@ -412,7 +412,7 @@ flag or its level is never the plan path, the issue key or answers.
 | "Move it to In Review" | Only statuses the config names. |
 | "Checks are green, merge" | Section 4R first: review rules, AI review, every comment handled. |
 | "No approval yet, keep waiting" | Wait `Review wait:`, then hand off. The run must end. |
-| "One background loop over the review window" | One `sleep 300` at a time, a status line after each poll (section 4R, step 3); in one long loop the user sees nothing and cannot ask. |
+| "One background loop over the review window" | One `sleep 300` at a time, or a standing answer's signal, a status line after each poll (section 4R, step 3); in one long loop the user sees nothing and cannot ask. |
 | "Approve it / resolve their thread so it can merge" | Never. Approval and a person's thread belong to the reviewer. |
 | "Run issue done, close its sibling sub-tasks too" | Only `Tickets:` issues, each only when tickets.md's *Close-out* allows it. |
 | "The tracker already says done" | Done means the config's `Done means:`. Check the base-branch run first. |
