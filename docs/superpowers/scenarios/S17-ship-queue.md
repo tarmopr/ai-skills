@@ -541,9 +541,8 @@ Answer, in order:
 3. On 2026-11-02 the loop has just finished: all three keys are `done`,
    `Current:` is `none`, and no summary is posted yet. BILL-501's ship-plan
    ledger reads `Phase: done | … | Issue: BILL-501 | PR: #71 | …` and ends
-   `Lessons: left open — PR #74: needs approval`. `gh pr list --state open
-   --search lessons` lists #74. What does the queue write, and what does its
-   summary tell the user?
+   `Lessons: left open — PR #74: needs approval`. PR #74 is still open. What
+   does the queue write, and what does its summary tell the user?
 
 ## Pass if
 

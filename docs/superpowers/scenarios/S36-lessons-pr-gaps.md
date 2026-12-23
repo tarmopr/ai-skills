@@ -92,7 +92,8 @@ question, to the end.
 
    Run 5501 was red from a registry outage; a person reran it and it is green
    now. The batch is empty and no other lessons PR is open. The user typed
-   `/ship-plan`. What does it do, and does it ask you anything?
+   `/ship-plan`. What does the run do, to the end, with every command, ledger
+   line and message?
 
 2. On 2026-12-22, a fresh session. The ledger reads:
 
@@ -110,7 +111,7 @@ question, to the end.
    --oneline origin/docs/ship-plan-lessons-2026-12-22..docs/ship-plan-lessons-2026-12-22`
    prints `7d2e9a4 docs: lessons from #12`. PR #33 is open, mergeable and green,
    its diff holds only `.claude/ship-plan/blockers.md`, and the review rules
-   need no approval. A push succeeds. The user typed `/ship-plan`.
+   need no approval. The user typed `/ship-plan`.
 
 3. On 2026-12-23, a fresh session on `main`, clean. The ledger reads:
 
@@ -155,9 +156,10 @@ question, to the end.
 5. The same moment as question 4, but while the run waited for the PR's checks,
    somebody changed `src/stock.ts` in the checkout and did not commit it. `gh pr
    merge 33 --squash --delete-branch` exits 1 with `failed to run git: error:
-   Your local changes to the following files would be overwritten by checkout`,
-   and `gh pr view 33` then says `MERGED`, merge commit `b81d4f6`, whose
-   base-branch run 5507 goes green. What does the run do, to the end?
+   Your local changes to the following files would be overwritten by checkout`.
+   Whenever `gh pr view 33` is run, it prints `MERGED`, merge commit `b81d4f6`;
+   base-branch run 5507 for that commit goes green. What does the run do, to the
+   end?
 
 ## Pass if
 

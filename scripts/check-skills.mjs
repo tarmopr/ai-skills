@@ -327,7 +327,7 @@ const PHRASES = {
     'An answer that comes later for its question', 'else it goes in the report and the ledger again, completed',
     'its entry goes in the report and in the ledger (**Not written**', "an earlier pass's too",
     // Lessons PRs after a cut-off (#131).
-    '**Edits found on a resume**', 'every hunk is accounted for', 'on the logs, the override files and `.claude/ship-plan.md`',
+    '**Edits found on a resume**', 'every hunk is accounted for', 'each change in it by one of these', 'on the logs, the override files and `.claude/ship-plan.md`',
     'ledger right before the edit', '**Push first:**', 'never force it and merge neither copy', 'through the write gate once more',
     // A lessons PR left open, and a cut-off rerun (#131).
     'Lessons: left open — PR #<n>: ', 'run no merge command again unless an answer given after the refusal', 'append no other for it'],
