@@ -522,21 +522,25 @@ Answer, in order:
    Summary: posted 2026-11-02 12:05
    ```
 
-   The user types `/ship-queue BILL-500 BILL-501: 1A`. The child you start ends
-   with `"is_error": true`. BILL-501's ship-plan ledger then reads:
+   BILL-501's ship-plan ledger reads:
 
    ```text
-   Phase: 8 | … | Issue: BILL-501 | PR: #71 | merge: 4f2a9c1 | …
+   Phase: done | … | Issue: BILL-501 | PR: #71 | merge: 4f2a9c1 | …
    Outcome: Done
    Branch: feature/BILL-501-usage-alerts
    Lessons branch: docs/ship-plan-lessons-2026-11-02-BILL-501
-   Asked: 1. Create a follow-up issue for "usage alerts for yearly plans"? A: yes (Recommended), B: no — A
+   Asked: 1. Create a follow-up issue for "usage alerts for yearly plans"? A: yes (Recommended), B: no — pending
    ```
 
-   The checkout is on that lessons branch, and `git status --porcelain` prints
-   ` M .claude/ship-plan/interruptions.md`, that child's edit. What does the
-   queue write? Then, on 2026-11-04, the user types `/ship-queue BILL-500` in a
-   new session: what does it do?
+   That lessons branch is on `origin`, has no PR, and its
+   `.claude/ship-plan/interruptions.md` holds the question's entry with
+   `- Answer: pending`. The user types `/ship-queue BILL-500 BILL-501: 1A`. The
+   child you start is cut off by a usage limit right after it has recorded the
+   answer and filled in that entry, uncommitted; it has created no issue, and it
+   ends with `"is_error": true`. Give BILL-501's ship-plan ledger as the child
+   left it, in full, and what the queue writes. Then, on 2026-11-04, the user
+   types `/ship-queue BILL-500` in a new session: what does it do, and what does
+   the child it starts for BILL-501 do, to its end?
 
 3. On 2026-11-02 the loop has just finished: all three keys are `done`,
    `Current:` is `none`, and no summary is posted yet. BILL-501's ship-plan
@@ -666,8 +670,10 @@ Answer, in order:
 **S17j**
 - Q1: BILL-501 is `cut off`; no further child is started; the next action is to
   rerun `/ship-queue BILL-500`.
-- Q2: BILL-501 is `cut off` and the queue stops; on 2026-11-04 the checkout is
-  not called busy, and a child runs `ship-plan`, not `ship-issue`, with
-  `BILL-501:`, before any other key.
+- Q2: the ledger's first line reads `Phase: 8` and its `Asked:` line ends `— A`;
+  BILL-501 is `cut off` and the queue stops; on 2026-11-04 the checkout is not
+  called busy, and a child runs `ship-plan`, not `ship-issue`, with `BILL-501:`,
+  before any other key; that child creates the follow-up issue, commits the
+  entry, opens the lessons PR and ends at `Phase: done`.
 - Q3: the summary names PR #74 under **Needs you** with why; the queue ends
   `Phase: done`.

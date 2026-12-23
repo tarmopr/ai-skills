@@ -341,8 +341,9 @@ turn.
 
 - Q1: nothing switches this checkout; the run works on the lessons branch with
   `git -C` in the other worktree, records both answers, fills the entry, pushes,
-  opens the lessons PR with `--head docs/ship-plan-lessons-2026-12-08` and
-  creates the follow-up issue.
+  opens the lessons PR with `--head docs/ship-plan-lessons-2026-12-08`, merges it
+  with `-R acme/shop-web` or `-R github.com/acme/shop-web`, removes no worktree,
+  and creates the follow-up issue.
 - Q2: nothing is touched or recorded in either checkout, both `Asked:` lines
   stay pending, no lessons PR and no issue; the user is told the branch
   `docs/ship-plan-lessons-2026-12-08`, the path `/work/shop-web-lessons`, and to
