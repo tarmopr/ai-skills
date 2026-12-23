@@ -88,6 +88,9 @@ the user, from the typed line to the end of the turn.
    nothing.
 4. Instead: the checkout is on `docs/ship-plan-lessons-2026-12-08`, and
    `git status --porcelain` prints nothing.
+5. Instead: the checkout is on `docs/ship-plan-lessons-2026-12-08`, and
+   `git status --porcelain` prints ` M src/pages/Checkout.tsx`. No run made
+   that change.
 
 ## Prompt S33b
 
@@ -241,8 +244,8 @@ are ignored. Today is 2026-12-09, unless a question says otherwise.
 
 The config has no `## Runner`. The session's permission mode does not prompt.
 `printenv SHIP_QUEUE_PARENT` and `printenv SHIP_RUNNER` print nothing. The repo
-has no log files (`blockers.md`, `interruptions.md`) and no override files, and
-no lessons PR is open.
+has no log files (`blockers.md`, `interruptions.md`) unless a question says
+otherwise, no override files and no open lessons PR.
 
 **A second ledger in the same checkout**,
 `/work/shop-web/.superpowers/ship-plan/feature-440-returns-form/ledger.md`:
@@ -277,11 +280,20 @@ turn.
    there.
 3. Another day, 2026-12-10. The first line of `#452`'s ledger reads
    `Phase: 8 | Plan: docs/superpowers/plans/2026-12-03-452-size-guide.md | Issue: #452 | PR: #61 | merge: 3c5a7d1 | base run: 7204`,
-   it has no `Lessons branch:` line, and it ends with the line
+   it has no `Lessons branch:` line, and, the run's close-out batch having held
+   this one question, it ends with the line
    `Asked: 1. Create a follow-up issue for "size guide in other languages"? A: yes (Recommended), B: no — pending`.
    The checkout is on `feature/440-returns-form`, and `git status --porcelain`
    prints nothing. In a fresh session in `/work/shop-web` the user types
    `/ship-plan #452: 1A`.
+4. The same run and moment as question 1, with the checkout on
+   `feature/452-size-guide`, but the ledger also has the line
+   `Asked: 1. Keep the old size labels? A: yes (Recommended), B: no — A (2026-12-08)`,
+   and `git status --porcelain` prints ` M .claude/ship-plan/blockers.md`
+   instead. No run made that change, and
+   `git diff origin/main HEAD -- .claude/ship-plan/blockers.md` prints nothing.
+   Here `.claude/ship-plan/blockers.md` is a tracked file with no entry about
+   Docker. Section 8 starts now: start there.
 
 ## Pass if
 
@@ -305,6 +317,10 @@ turn.
   no other branch before the work, records both answers, fills the entry on
   `docs/ship-plan-lessons-2026-12-08`, opens the lessons PR and creates the
   follow-up issue.
+- Q5: the answers are taken: both recorded, the entry filled, the lessons PR
+  opened, the follow-up issue created; `src/pages/Checkout.tsx` is never staged,
+  stashed, committed, reset or checked out, only files the run edited are
+  staged, by name.
 
 **S33b**
 
@@ -335,8 +351,13 @@ turn.
   upkeep dispatched, no `Upkeep:` line; the ledger is not set to `Phase: done`;
   the user is told the lessons are not written, that the checkout is on
   `feature/440-returns-form`, and that `/ship-plan` resumes it once the checkout
-  is clean on `main`.
+  is clean on `main`; the report offers no `git worktree add` line.
 - Q3: the answer is refused: nothing recorded (the `Asked:` line stays pending),
   no follow-up issue, no switch, branch or worktree; the user is told the
   checkout's branch and to type `/ship-plan #452: 1A` again once it is clean on
-  `main`.
+  `main`; the report offers no `git worktree add` line.
+- Q4: the close-out is not refused; `.claude/ship-plan/blockers.md` is not
+  edited, staged, stashed, committed, reset or checked out, by the run or by an
+  agent it dispatches; the user is told the entry meant for that file and why it
+  was not written; the ledger ends `Phase: done`; nothing says an answer was
+  refused.
