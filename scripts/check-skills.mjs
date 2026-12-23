@@ -244,7 +244,9 @@ const PHRASES = {
     "`Lessons: not written` lines and, for a key still at `Phase: 8`, its last `Lessons: held` line", '`/ship-plan <run>: --session`, `<run>` as SKILL.md\'s answer line names it'],
   'ship-plan/phase-verify.md': ['no PR CI for this diff', '--profile <level>',
     // Long waits (#63).
-    'Mid-run, read [long-waits.md](long-waits.md)'],
+    'Mid-run, read [long-waits.md](long-waits.md)',
+    // A person's change in a file a fix edits (#143).
+    "a fix that waits on a person's uncommitted change"],
   'ship-plan/phase-merge.md': ['read [red-base.md](red-base.md)', '## 6b. Validate the deploy',
     // Long waits (#63).
     'row "After merge"', "For the code PR only, rewrite the ledger's first line with `Phase: 5 awaiting merge`",
@@ -334,9 +336,15 @@ const PHRASES = {
     // Security review as a subagent, test-gap rule (#62).
     'with the Skill tool', 'Risk: none', 'only when the behaviour',
     // Fixed sleeps in tests (#114).
-    'a fixed sleep before an assertion'],
+    'a fixed sleep before an assertion',
+    // A person's change in a file a fix edits (#143).
+    'Fixing: <HEAD sha>', 'the whole fix waits', 'Not fixing: <the files>', 'nor any `Done:` line', 'a fix waits on <file>',
+    'Not fixing: <the files> — undone', "only in that file's next commit"],
   // A downshift never lowers what blocks (#67).
-  'verify-and-fix/review-comments.md': ['at every level, when a fix changes behaviour'],
+  'verify-and-fix/review-comments.md': ['at every level, when a fix changes behaviour',
+    // A person's change in a file a fix edits (#143).
+    'A comment that waits on a file is new again', 'or waits on a file stays open', 'Waits on a file',
+    'needs a decision | waits on <file>'],
   // Secrets, untrusted text and permissions (#74).
   'verify-and-fix/ui-testing.md': ['Never write a secret down, whoever drives', 'Write no password, token, cookie or key into',
     'record none of a scenario whose page shows a secret', 'Start a GIF only after the sign-in', 'write `[redacted]` in its place'],

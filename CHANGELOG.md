@@ -4,6 +4,10 @@ Every version of the `ai-skills` plugin that reached `main`, newest first.
 The format, the tags and how to roll a change back are in
 [docs/releases.md](docs/releases.md).
 
+## 0.49.0 - 2026-12-23
+
+- verify-and-fix no longer commits an uncommitted change it did not make without the user's word: a fix that needs such a file waits, a PR comment that waits on it gets an answer, holds the merge and is taken up again once the file is free, and the report names the file (issue [#143](https://github.com/tarmopr/ai-skills/issues/143)).
+
 ## 0.48.0 - 2026-12-23
 
 - ship-issue's spec also names the existing tests a change breaks: those that pin a rule it replaces, and those that mock a whole module from which the changed code imports something new ([#142](https://github.com/tarmopr/ai-skills/pull/142), issue [#141](https://github.com/tarmopr/ai-skills/issues/141)).

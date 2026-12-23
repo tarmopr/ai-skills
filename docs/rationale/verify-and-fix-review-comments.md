@@ -8,6 +8,16 @@ Why a bot is never re-requested: a ruleset that wants it re-reviews on push by i
 
 Why `--comments` mode reviews only the fix commits: reviewers already saw the rest of the branch.
 
+Why a comment that waits on a file takes the grade "Needs the user" (#143): that grade already holds the merge and leads to a hand-off.
+
+Why it is answered at once: an unanswered item stays new and would use up ship-plan's 5 review rounds, one per poll.
+
+Why a bot's thread on it stays open: resolving it would hide an open defect.
+
+Why its reply names no file: the PR may be public.
+
+Why `waits on <file>` is a form of its own: with `needs a decision`, a comment that turned into a product question would be new at every poll.
+
 ## Review reply
 
 Why a promised change names a place grepped first: a reply once promised a README line the README already had, and the correction took a second comment and an edit of the Done comment.

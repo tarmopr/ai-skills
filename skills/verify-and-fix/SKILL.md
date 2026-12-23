@@ -226,7 +226,7 @@ Grade each finding by what a user would get if it shipped, not by the reviewer's
 | Suggestion | Fix it or list it in the report, as **Suggestions** says. **A PR comment from a non-approver while the PR has approvals:** reply that it is a follow-up ("Follow-up while approved" reply), don't push: a push can dismiss approvals. **Any other PR comment that lever leaves unfixed, not an approver's own request:** reply `Good point. I've noted it as a follow-up<: <KEY-n> comment>.` ("Follow-up" reply); no fix for it. **An approver's own request** is their condition: fix, push, re-request them. One they mark non-blocking ("non-blocking", "nit", "optional") is not: reply "Follow-up while approved", don't push. |
 | Question (PR comment) | A request for information: answer, quoting the code. One proposing a change ("why not use the existing helper?") is a Suggestion: make it if it fits, else say why. |
 | Not a real issue | A `Ruling:` quoting the code that proves it; without a quote, it is a finding. A PR comment also gets a reply with that quote. |
-| Needs the user (PR comment) | A product decision, widened access, money, or beyond the spec (section 6). Reply that it needs the author's decision; stop on it as section 6 says. |
+| Needs the user (PR comment) | A product decision, widened access, money, beyond the spec (section 6), or a fix that waits on a person's uncommitted change (below). Reply that it needs the author's decision (for a waiting fix, the "Waits on a file" reply); stop on it as section 6 says. |
 | Outside the diff | List it in the report; do not widen the branch. A PR comment also gets a reply naming it a follow-up. |
 
 A round whose only fixes are behaviour-keeping suggestions (a rename, a comment, dead code) reruns the gates, not a review round, at every level. Every other fix gets the gates and the review **Re-review of fixes** calls for.
@@ -252,6 +252,16 @@ commit with `git commit … -- <the same files>` (a merge excepted), never witho
 that list; let hooks run (never `--no-verify`). With an open PR, push once the
 round's gates pass, then reply (review-comments.md).
 
+**A person's uncommitted change is never committed,** and `-- <file>` takes everything in the file. So before the first edit of each fix (a finding's, a gate's, a scenario's, a comment's), run `git status --porcelain -- <every file it will edit or create>`; a file the fix turns out to need later gets the same check before its own first edit.
+
+- **Nothing printed:** write `Fixing: <HEAD sha> — <the files> — <the finding, or the comment's key>` in the ledger, then edit. A commit's file list holds only files on such a line.
+- **A file is printed:** it is this run's own change only when, for the last `Fixing:` line that names it, `git log --format=%h <that sha>..HEAD -- <file>` prints nothing and no later `Not fixing:` line naming it, nor any `Done:` line, stands below. Then go on with it, with a `Fixing:` line for the new fix. Otherwise it is a person's.
+- **Before the commit,** read `git diff HEAD -- <the files>` (a new file: the file itself). A hunk that neither you nor a command you ran (a formatter) made, or after a cut-off or compaction one that no `Fixing:` line's finding or comment explains, is a person's too.
+- **A person's change in any of its files: the whole fix waits.** Edit and commit none of its files, and never stash, restore, move or commit the change. Edits of this fix you already made: edit them back by hand and delete the files you created for it; after a cut-off or compaction, or when you cannot tell them apart, leave them all in the tree. Write `Not fixing: <the files> — <the finding, or the comment's key> — uncommitted change in <file>`, leaving out a file that holds no person's change but still holds another fix of yours. It starts no round; go on with everything else, then stop on it as section 6 says. A Suggestion does not stop the loop: it goes in the report (a PR comment's gets its follow-up reply), unless it is an approver's own request.
+- **A fix you undid:** write `Not fixing: <the files> — undone`, leaving out such a file too.
+
+Only the user's word for that file, recorded as `Ruling: user <date> — commit <file> with the fix`, lets the run commit it, and only in that file's next commit. Write it in this ledger, also when `ship-plan` took the answer.
+
 ## 6. When to stop and ask
 
 Only these stop the loop:
@@ -266,6 +276,7 @@ Only these stop the loop:
   conflict and the spec does not settle it.
 - **A fix whose test still fails** after one root-cause attempt
   (superpowers:systematic-debugging). Report what you tried.
+- **A fix that waits on a person's uncommitted change** (section 5), once nothing else is left. Run `git status --porcelain -- <files>` once more for the files of its `Not fixing:` line: nothing printed, fix it and go on with the loop. Else name those files and ask the user to stash the changes in them, to commit them (the run's next push publishes that commit), or to say they may go in with the fix; and end `not clean: a fix waits on <file>`, at every level, whatever the round cap says.
 - **The cap round still has a finding that blocks** (**Review round cap**). At `thorough`, that stops the loop: `not clean`. At `fast` and `balanced`, by profiles.md *Round cap*: fix the cap round's blocking findings, test first, rerun the gates (a fix **Re-review of fixes** calls a review for gets its one uncounted delta review), and end; a Critical left is `not clean`, any other finding left goes in the report as a follow-up and the status is `clean` if the rest of section 7 holds.
 
 A failing gate is not a reason to stop; it is the loop's input.
@@ -288,6 +299,8 @@ ends (also in `--comments` mode).
 
 **Everything not tested gets its own section at the end of the report**: the
 scenarios, what was missing, and whether the user declined to provide it.
+
+**A fix that waits on a file, and edits of this run left uncommitted,** go at the top: the file, the finding or comment, and that the gates ran with those changes in the tree.
 
 Keep it short: the line `Profile: <level> (<source>); rounds <n> of <cap>; <n> findings left as follow-ups` (`<level>` the level in force at the end, after any downshift; `<source>` where the starting level came from: `flag`, `config` or `default`; so `Profile: fast (default)` after a downshift) with the level's `Ruling:` lines, the Follow-ups (each with its grade), the gate table (pass / fail / skipped / not run, with the
 reason), the scenario table from `scenarios.md` with the GIF paths, rounds run,
