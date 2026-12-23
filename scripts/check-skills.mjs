@@ -170,7 +170,10 @@ const ABSENT = {
 // C8 order: in each pair the first text stands before the second (a table where the first matching row wins).
 const ORDER = {
   // A child cut off while writing lessons also matches the held-back row (#138).
-  'ship-queue/SKILL.md': [['| `cut off` |', '| `done, lessons pending` |']],
+  'ship-queue/SKILL.md': [
+    ['| `cut off` |', '| `done, lessons pending` |'], ['| `cut off` |', '| `done, questions pending` |'],
+    ['| `done, questions pending` |', '| `done` |'], ['| `done, lessons pending` |', '| `waiting for answers` |'],
+  ],
 };
 
 // C12: files of one kind share one `##` heading set.
@@ -235,7 +238,9 @@ const PHRASES = {
   // Acceptance criteria before the done status (#109).
   'ship-plan/runner-session.md': ['Ruling: done status withheld', 'An item that starts with `Done means:` or `criteria not checked:` gets only `check again`',
     // Secrets, untrusted text and permissions (#74).
-    "<letter>: Don't post to Slack"],
+    "<letter>: Don't post to Slack",
+    // Entries not written and held lessons reach the end summary (#138).
+    "`Lessons: not written` lines and, for a key still at `Phase: 8`, its last `Lessons: held` line"],
   'ship-plan/phase-verify.md': ['no PR CI for this diff', '--profile <level>',
     // Long waits (#63).
     'Mid-run, read [long-waits.md](long-waits.md)'],
@@ -254,7 +259,9 @@ const PHRASES = {
   // ship-plan logs follow-ups (#39).
   // Follow-up triage (#123): the outcomes and the two bounds of a chain.
   'ship-plan/follow-ups.md': ['Never an issue of its own and never a follow-up run', 'Follow-up of <run issue key> (generation 1)',
-    'A follow-up run never starts follow-up runs', 'default and ceiling 2', 'never `--follow-ups`', 'Never closed by a run', 'nothing is created or run before that answer', 'A chain resumed in a fresh session'],
+    'A follow-up run never starts follow-up runs', 'default and ceiling 2', 'never `--follow-ups`', 'Never closed by a run', 'nothing is created or run before that answer', 'A chain resumed in a fresh session',
+    // A follow-up run has no report of its own (#138).
+    "its `Lessons: not written` lines and, while it is still at `Phase: 8`, its last `Lessons: held` line"],
   'ship-plan/phase-close.md': ['read [follow-ups.md](follow-ups.md)', 'Corrected: <log path> <heading> — <old line> → <new line>',
     "--first-parent --since='<last> 23:59:59'", 'got the same answer', "this run's `Asked:` answer to the same question",
     // Ship-run usage (#59).
@@ -297,7 +304,11 @@ const PHRASES = {
     'gets no second one, and nothing is switched or filled in', "the worktree's folder name", '`: no changed files`',
     // What holds a checkout back, and what a refusal leaves alone (#138).
     "A branch that is neither `<base>` nor the run's own may be another run's, or a person's: not free.",
-    'switch nothing, create no branch and no worktree'],
+    'switch nothing, create no branch and no worktree',
+    // Fix commits, the upkeep writer, a late answer, an earlier pass's branch (#138).
+    'A fix on the lessons PR follows it too', 'and that it edits and never commits',
+    'An answer that comes later for its question', 'else it goes in the report and the ledger again, completed',
+    'its entry goes in the report and in the ledger (**Not written**', "an earlier pass's too"],
   // Long waits (#63).
   'ship-plan/long-waits.md': ['never `AskUserQuestion`', 'Waiting: handoff', '<your answers>', '5 minutes',
     'ship-issue\'s resume with no argument (`/ship-issue`) runs only there',
@@ -305,7 +316,10 @@ const PHRASES = {
     'A `Phase: done` ledger has no next wait',
     'never with a channel\'s name', 'is no question of this batch'],
   'verify-and-fix/lessons.md': ["this ledger's `Used:` and `Lesson:` lines"],
-  'verify-and-fix/SKILL.md': ["or the risk floor's when that is higher", '`jira.md`, `linear.md` or `github.md`', 'closing keyword', 'read [review-comments.md](review-comments.md)', '.claude/ship-plan/verify-and-fix/',
+  'verify-and-fix/SKILL.md': [
+    // A person's staged change stays out of a fix commit (#138).
+    'commit with `git commit … -- <the same files>` (a merge excepted)',
+    "or the risk floor's when that is higher", '`jira.md`, `linear.md` or `github.md`', 'closing keyword', 'read [review-comments.md](review-comments.md)', '.claude/ship-plan/verify-and-fix/',
     ...SKILL_RUNNER, 'Done: <HEAD sha>',
     // Effort profiles (2026-12-05).
     '[profiles.md](../ship-plan/profiles.md)', '--profile', 'repro:',
@@ -418,12 +432,15 @@ const PHRASES = {
     // 3: answers a queue child could not record (#138).
     'answers not recorded', '(`ship-plan <KEY>: <answers>`; ship-issue would stop',
     // 4: a busy stop keeps a done result (#138).
-    'keeps it, not `not started`',
+    'keeps its last `Result:`; only one that never ran becomes `not started: <why>`',
     // 5: what counts as not recorded, the order of a resume, entries not written (#138).
-    'no such line: nothing to free', 'that one of the answers given to a `done, … pending` child was for',
+    'no such line: nothing to free', 'that one of the answers given to a `done, … pending` child, or a `cut off` one at `Phase: 7` or `8`, was for',
     'no child got because the queue stopped first', 'never from an older `Lessons: held` line',
     'a `cut off` key at `Phase: 7` or `8` first', 'A `cut off` key at `Phase: 7` or `8` is resumed first',
     '`Lessons: not written` line of every key', 'First matching row below wins', 'nothing after the colon without answers',
+    // 6: no worktree path in a comment, an entry written since, the lessons branch of a run cut short (#138).
+    'name a worktree by its folder, never its whole path', 'unless its file holds the entry by now',
+    'whose ledger has no `Lessons: held` line', 'after `answers not recorded`, what that quotes instead',
     'show order', 'not in this queue', 'waits for <KEY>', 'base branch red',
     'Current: <KEY> started', 'Result: <KEY>', '/ship-queue <parent> <KEY>: <answers>',
     'never writes a ship-issue or ship-plan ledger', 'read [../ship-issue/worktree.md](../ship-issue/worktree.md)',
