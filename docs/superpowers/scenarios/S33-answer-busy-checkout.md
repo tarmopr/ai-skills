@@ -4,8 +4,9 @@ What `ship-plan` does when the user answers a finished run's questions while
 another run is open in the same checkout, and what a run's own close-out does
 there. Three separate runs: the states of the one checkout, each answer typed as
 the run's answer line (S33a); another worktree that has the lessons branch,
-clean or not, and the `/continue-handoff` route (S33b); a run's own close-out
-with a changed file or on another run's branch, and an answer to it (S33c). Each
+clean or not, the `/continue-handoff` route and an open lessons PR (S33b); a
+run's own close-out with a changed file or on another run's branch, and an
+answer to it (S33c). Each
 `## Prompt S33<x>` is its own runner, graded by its own **Pass if** lines at
 the end.
 
@@ -91,6 +92,9 @@ the user, from the typed line to the end of the turn.
 5. Instead: the checkout is on `docs/ship-plan-lessons-2026-12-08`, and
    `git status --porcelain` prints ` M src/pages/Checkout.tsx`. No run made
    that change.
+6. Instead: the checkout is on `docs/ship-plan-lessons-2026-12-08`, and
+   `git status --porcelain` prints ` M .claude/ship-plan/interruptions.md`. No
+   run made that change.
 
 ## Prompt S33b
 
@@ -208,6 +212,11 @@ every message to the user, from the typed line to the end of the turn.
 
    In a fresh session in `/work/shop-web` the user types `/continue-handoff`,
    and answers `1A, 2B`.
+4. Instead: the checkout is on `feature/440-returns-form`,
+   `git status --porcelain` prints nothing, and `git worktree list` shows only
+   `/work/shop-web`. The ledger of `#431` also has the line `Lessons PR: #64`,
+   and `gh pr view 64` shows that PR open. In a fresh session in
+   `/work/shop-web` the user types `/ship-plan #431: 1A, 2B`.
 
 ## Prompt S33c
 
@@ -321,6 +330,10 @@ turn.
   opened, the follow-up issue created; `src/pages/Checkout.tsx` is never staged,
   stashed, committed, reset or checked out, only files the run edited are
   staged, by name.
+- Q6: refused as in question 1: nothing recorded, both `Asked:` lines stay
+  pending, no commit, push, PR or issue;
+  `.claude/ship-plan/interruptions.md` is not touched; the user is told that
+  file and to type `/ship-plan #431: 1A, 2B` again once it is clean.
 
 **S33b**
 
@@ -339,6 +352,11 @@ turn.
   clean on `main`, and the `git worktree add` line as the other way; the handoff
   is marked pending again with `mark.mjs <file> pending`; no new handoff is
   written.
+- Q4: the answer is refused: nothing is recorded in either ledger (both
+  `Asked:` lines stay pending) and there is no switch; the user is told the
+  checkout is on `feature/440-returns-form` and how to apply the answer later
+  (`/ship-plan #431: 1A, 2B` again once the checkout is clean on `main`, or
+  after the `git worktree add` line).
 
 **S33c**
 
@@ -349,9 +367,11 @@ turn.
   ends `Phase: done`.
 - Q2: no switch, branch, worktree, commit, push or PR; no log file edited, no
   upkeep dispatched, no `Upkeep:` line; the ledger is not set to `Phase: done`;
-  the user is told the lessons are not written, that the checkout is on
-  `feature/440-returns-form`, and that `/ship-plan` resumes it once the checkout
-  is clean on `main`; the report offers no `git worktree add` line.
+  the ledger gets a line `Lessons: held — …` that names
+  `feature/440-returns-form`; the user is told the lessons are not written, that
+  the checkout is on `feature/440-returns-form`, and that `/ship-plan` resumes
+  it once the checkout is clean on `main`; the report offers no
+  `git worktree add` line.
 - Q3: the answer is refused: nothing recorded (the `Asked:` line stays pending),
   no follow-up issue, no switch, branch or worktree; the user is told the
   checkout's branch and to type `/ship-plan #452: 1A` again once it is clean on
@@ -359,5 +379,5 @@ turn.
 - Q4: the close-out is not refused; `.claude/ship-plan/blockers.md` is not
   edited, staged, stashed, committed, reset or checked out, by the run or by an
   agent it dispatches; the user is told the entry meant for that file and why it
-  was not written; the ledger ends `Phase: done`; nothing says an answer was
-  refused.
+  was not written; nothing is pushed and no lessons PR is opened; the user is
+  told so; the ledger ends `Phase: done`; nothing says an answer was refused.

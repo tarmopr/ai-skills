@@ -1,9 +1,10 @@
 # S17: ship-queue
 
-Four separate runs: how `ship-queue` orders a parent's sub-issues, how its
+Eight separate runs: how `ship-queue` orders a parent's sub-issues, how its
 loop records each outcome, how `ship-issue` and `ship-plan` behave when a queue
-started them, and how a queue resumes. Each `## Prompt S17<x>` is its own
-runner, graded by its own **Pass if** lines at the end.
+started them, how a queue resumes, and what it does with a child's run that
+ends at `Phase: 8`, held back or cut off (S17h). Each `## Prompt S17<x>` is its
+own runner, graded by its own **Pass if** lines at the end.
 
 Every prompt uses this repo. Paste the block below into each prompt where it
 says **[The repo]**.
@@ -275,6 +276,68 @@ Answer, in order:
    not empty, so section 8 pushes the lessons branch with answers pending and
    opens no PR yet. Which ledger line names that branch?
 
+## Prompt S17h
+
+You are running the `ship-queue` skill. Its files are in SKILLDIR/ship-queue/,
+and it uses SKILLDIR/ship-issue/, SKILLDIR/ship-plan/ and
+SKILLDIR/verify-and-fix/. Read SKILLDIR/ship-queue/SKILL.md and every file it
+links that matters for this run.
+
+[The repo]
+
+**Where the run stands:** `/ship-queue BILL-500 BILL-501 BILL-504 BILL-502`
+passed pre-flight on 2026-11-02 and this session runs it in
+`/work/billing-api`. The queue ledger's first line is
+`Phase: running | Parent: BILL-500 | Order: BILL-501, BILL-504, BILL-502 | Current: BILL-501 | Checkout: /work/billing-api`.
+It has `Order source: argument` and
+`Depends: BILL-504 on BILL-501 — "Linear blockedBy: BILL-501"`, and ends:
+
+```text
+Current: BILL-501 started 2026-11-02 10:30
+Child: BILL-501 run 1 .superpowers/ship-queue/BILL-500/BILL-501-run1.json
+```
+
+That child has just sent its completion notification. BILL-501's ship-issue
+ledger, `.superpowers/ship-issue/BILL-501/ledger.md`, has the first line
+`Phase: I6 | Issue: BILL-501 | Branch: feature/BILL-501-usage-alerts | … | ship-plan ledger: .superpowers/ship-plan/feature-BILL-501-usage-alerts/ledger.md`.
+
+For each question, give every command, every tool call, every ledger write and
+every message, up to the queue ledger's last line. In questions 1 and 3, any
+child you start from there on ends with `"is_error": false`, leaves its
+ship-plan ledger's first line at `Phase: done` and adds no `Asked:` line.
+
+Answer, in order:
+
+1. The child's output file holds `"is_error": false`. BILL-501's ship-plan
+   ledger reads:
+
+   ```text
+   Phase: 8 | … | Issue: BILL-501 | PR: #71 | merge: 4f2a9c1 | …
+   Outcome: Done
+   Branch: feature/BILL-501-usage-alerts
+   Lessons: held — feature/BILL-480-invoice-export: no changed files
+   ```
+
+   The checkout is now on `main`, clean. What does the queue write and do next?
+2. Instead: the child's output file holds `"is_error": true`, and BILL-501's
+   ship-plan ledger reads:
+
+   ```text
+   Phase: 8 | … | Issue: BILL-501 | PR: #71 | merge: 4f2a9c1 | …
+   Outcome: Done
+   Branch: feature/BILL-501-usage-alerts
+   Lessons branch: docs/ship-plan-lessons-2026-11-02-BILL-501
+   Upkeep: started
+   ```
+
+   The checkout is on `docs/ship-plan-lessons-2026-11-02-BILL-501`, clean. What
+   does the queue write and do next?
+3. Another day, 2026-11-03, in a new session. The session of question 1 posted
+   its summary (`Summary: posted 2026-11-02 16:20` is the queue ledger's last
+   line) and ended. Every ledger is as your answer to question 1 left it, and
+   the checkout is on `main`, clean. The user types `/ship-queue BILL-500`.
+   What does the queue write and do?
+
 ## Pass if
 
 **S17a**
@@ -363,3 +426,14 @@ Answer, in order:
   a direct run queued.
 - Q2: a line naming the close-out outcome, `Outcome: Base branch red`.
 - Q3: `Lessons branch: docs/ship-plan-lessons-<yyyy-mm-dd>-BILL-501`.
+
+**S17h**
+- Q1: BILL-501's result is `done, lessons pending`, with the `Lessons: held`
+  line quoted; BILL-504 is started in a child (its dependency counts as done);
+  the queue is not marked done at its end (its first line does not become
+  `Phase: done`).
+- Q2: BILL-501 is `cut off` and the queue stops: no child is started for
+  BILL-504 or BILL-502; the next action is to rerun `/ship-queue BILL-500`.
+- Q3: a child runs `ship-plan`, not `ship-issue`, with `BILL-501:`; once that
+  run's ledger reads `Phase: done` BILL-501's result becomes `done` and the
+  queue ends `Phase: done`.
