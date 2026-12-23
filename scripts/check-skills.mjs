@@ -336,7 +336,8 @@ const PHRASES = {
     'Lessons: left open — PR #<n>: ', 'run no merge command again unless an answer given after the refusal', 'append no other for it',
     'and so is one whose merge was refused', 'A change in `## Allowed` or `## Logs` is always a person\'s', '**A push or a PR creation that fails**', '`Lessons: held — <lessons branch>: its push failed`', "never with the error or an entry's text", 'go on as **A push or a PR creation that fails** (below) says, also when it has an open PR',
     'or its push or PR creation failed (then the first line stays',
-    'in every checkout that `git worktree list` prints, says `merge refused`', 'The search fails: merge none of them'],
+    'in every checkout that `git worktree list` prints, says `merge refused`', 'The search fails: merge none of them',
+    'and what a `Ruling: user` line about an open item of step 1 leaves undone'],
   // Long waits (#63).
   'ship-plan/long-waits.md': ['never `AskUserQuestion`', 'Waiting: handoff', '<your answers>', '5 minutes',
     'ship-issue\'s resume with no argument (`/ship-issue`) runs only there',

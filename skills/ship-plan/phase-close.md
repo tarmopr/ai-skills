@@ -4,7 +4,7 @@ Sections 7 and 8 of [ship-plan](SKILL.md). Everything in SKILL.md applies here.
 
 ## 7. Close out
 
-**Resumed at `Phase: 8`:** steps 1 and 2 are done. First do what each answered `Asked:` line asks for that neither the ledger nor the tracker shows done (a follow-up issue by step 6's search, a scenario, the comment with the answers). Then finish section 8, then go on with step 4.
+**Resumed at `Phase: 8`:** steps 1 and 2 are done. First do what each answered `Asked:` line asks for that neither the ledger nor the tracker shows done (a follow-up issue by step 6's search, a scenario, the comment with the answers), and what a `Ruling: user` line about an open item of step 1 leaves undone (its comment on the issue, step 1's criteria check with the done status it allows). Then finish section 8, then go on with step 4.
 
 1. **Closing comment.**
    Four outcomes, one template each (templates-issue.md with an issue, templates-pr.md without):
