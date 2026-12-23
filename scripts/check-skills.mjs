@@ -393,7 +393,7 @@ const PHRASES = {
     // Resume and handoff gaps (#77).
     'Parked: I5'],
   // Whole-run profiles (#61).
-  'ship-issue/stage-prompts.md': ['closing keyword',
+  'ship-issue/stage-prompts.md': ['or git-state claim', '"Request binding", "Git state")', 'closing keyword',
     // Named paths are checked (#114).
     '`git ls-files <path>`',
     // Whole-run profiles (#61).

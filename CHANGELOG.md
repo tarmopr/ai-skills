@@ -4,6 +4,10 @@ Every version of the `ai-skills` plugin that reached `main`, newest first.
 The format, the tags and how to roll a change back are in
 [docs/releases.md](docs/releases.md).
 
+## 0.50.0 - 2026-12-23
+
+- ship-issue's spec tries `git status` and `git diff` on hidden, ignored, deleted and mode-only files in a scratch repository before it relies on what they print (issue [#146](https://github.com/tarmopr/ai-skills/issues/146)).
+
 ## 0.49.0 - 2026-12-23
 
 - verify-and-fix no longer commits an uncommitted change it did not make: a fix that needs such a file waits, ship-plan does not merge while it does (an optional suggestion holds nothing), the run asks the user to commit or stash the change, and takes the fix up once the file is free. A PR comment that waits on it gets an answer. A bot's thread that needs a decision or waits on a file stays open ([#144](https://github.com/tarmopr/ai-skills/pull/144), issue [#143](https://github.com/tarmopr/ai-skills/issues/143)).

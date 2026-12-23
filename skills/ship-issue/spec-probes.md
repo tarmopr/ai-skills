@@ -54,3 +54,19 @@ Send the value repeated, empty and absent, and quote what the handler
 receives for each. Some web frameworks join a repeated parameter into one
 string, which can carry a second value past a check that only sees the first.
 The spec names how each case is bound and answered.
+
+## Git state
+
+**Trigger:** the design decides something from what `git status` or `git diff` prints, or from its printing nothing.
+
+In a scratch repository outside the checkout, run the exact command on a file
+in each state, and quote what it prints and its exit code:
+
+- changed and unstaged, staged, new, deleted;
+- ignored;
+- changed or deleted, but marked `assume-unchanged` or `skip-worktree`;
+- only its mode changed, also with `core.fileMode=false`.
+
+Then run what the design does next (a commit, a stash) on each state that
+printed nothing. The spec names how each state is handled: empty output and a
+failed command are not proof that nothing changed.

@@ -178,9 +178,9 @@ anything else, or anything that would commit there, is a question.
    observed output, expected output), whose failing test is the plan's first
    task, not research.
 4. Prove claims the design rests on before they go in the spec. For a
-   concurrency, build-time code generation, schema or request-binding claim,
+   concurrency, build-time code generation, schema, request-binding or git-state claim,
    read that section of <skill dir>/spec-probes.md ("Concurrency",
-   "Build-time code generation", "Schema", "Request binding") and run its
+   "Build-time code generation", "Schema", "Request binding", "Git state") and run its
    probe. Read no section whose trigger does
    not apply.
 

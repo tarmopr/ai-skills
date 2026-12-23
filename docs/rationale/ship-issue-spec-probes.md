@@ -25,3 +25,7 @@ A column-classification query was once written but never run; it would also have
 ## Request binding
 
 A spec once bound a redirect target as a single string. The framework joined a repeated query parameter into one comma-separated value, which could have carried a second URL past an allowlist that checked only the first.
+
+## Git state
+
+A spec once took an empty `git status` for "this file holds no one's change" and had tried only changed, staged and new files (#143). `git status` and `git diff HEAD` both print nothing for a changed file marked `assume-unchanged`, and `git commit -- <file>` still commits the change. That case, ignored files, hidden deletions and mode-only changes came up one at a time in review, each with its own fix (#146).
