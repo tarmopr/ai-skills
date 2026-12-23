@@ -399,7 +399,7 @@ const PHRASES = {
     '| `done, lessons pending` | ship-plan `Phase: 8` plus `Outcome: Done`', 'ship-plan <KEY>: <answers>',
     '`done, questions pending`, `done, lessons pending` or `already done`', '`done, questions pending` or `done, lessons pending` sub-issue',
     // 1: a child cut off inside section 8 is not a held run (#138).
-    '`Outcome: Done` at `Phase: 8` is no end', '`cut off` with its ship-plan ledger at `Phase: 8`', 'is not busy: stay on it',
+    '`Outcome: Done` at `Phase: 7` or `8` is no end', '`cut off` with its ship-plan ledger at `Phase: 7` or `8`', 'is not busy: stay on it',
     // 2: what to free (#138).
     'last `Lessons: held` line',
     // 3: answers a queue child could not record (#138).
