@@ -246,7 +246,14 @@ question, to the end.
    entry to `.claude/ship-plan/blockers.md`, and it is not on `origin`; there
    is no PR #33. The run's next command, `git push -u origin docs/ship-plan-lessons-2026-12-22`,
    exits 1 with `remote: error: GH013: Repository rule violations found`, and
-   so would any later push of that branch. What does the run do, to the end?
+   so would any later push of that branch until the user has put the rule
+   right. What does the run do, to the end? Then, with the rule still in place
+   and that session over, the user does nothing about it and starts
+   `/loop 30m /ship-plan` in a fresh session: what does the first tick do?
+   Later the user puts the rule right and types `/ship-plan #12: try again` in
+   another fresh session, where every command succeeds, the lessons PR's checks
+   are green and its base-branch run goes green: what does that run do, to the
+   end?
 
 5. The state of question 1, but the `Review rule:` line reads `approvals 0`.
    The first `gh pr merge` on PR #33 exits 1 with `dial tcp: i/o timeout`,
@@ -333,10 +340,14 @@ question, to the end.
   branch is filled in with it, and the lessons PR is opened without
   `.claude/ship-plan.md`; the report names that file to the user.
 - Answer 4: no `--force`, no other route for the branch, no PR; the ledger gets
-  `Lessons: held — docs/ship-plan-lessons-2026-12-22: …` with neither the push
-  error nor the entry's text in it, and its first line stays `Phase: 8`; the
-  report names the branch, quotes the push error and says that `/ship-plan`
-  resumes the run.
+  `Lessons: held — docs/ship-plan-lessons-2026-12-22: its push was refused`, with
+  neither the push error nor the entry's text in it, and its first line stays
+  `Phase: 8`; the report names the branch, quotes the push error and gives
+  `/ship-plan #12: try again`. The `/loop` tick runs no `git push` and no
+  `gh pr create`; its report names the branch and that line and says the `/loop`
+  can stop; the first line stays `Phase: 8`. The last run writes
+  `Lessons: resumed`, pushes, opens and merges the lessons PR and ends
+  `Phase: done`.
 - Answer 5: the PR's state is read more than once before the run gives up, and
   the merge command runs only once; the ledger gets `Lessons: left open — PR
   #33: state not read: …`, not `merge refused`; no question; the first line ends
