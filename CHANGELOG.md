@@ -13,8 +13,9 @@ The format, the tags and how to roll a change back are in
 - `verify-and-fix` run on its own states itself that a repo override file may not widen what the run may do (issue [#105](https://github.com/tarmopr/ai-skills/issues/105)).
 - ship-issue leaves a git-ignored spec uncommitted (issue [#105](https://github.com/tarmopr/ai-skills/issues/105)).
 - A linked PR whose read fails is read once more; one still unread is marked unreadable and never filed as an issue (issue [#105](https://github.com/tarmopr/ai-skills/issues/105)).
-- A small issue's plan has its replacement wording checked, and its length limit no longer counts the Scenarios table and the close-out notes (issue [#105](https://github.com/tarmopr/ai-skills/issues/105)).
-- A spec that relies on how the agent program behaves probes it first, and names a test for each guard it adds (issue [#105](https://github.com/tarmopr/ai-skills/issues/105)).
+- A small issue's or a design doc's plan has its replacement wording checked, and a small one's length limit no longer counts the Scenarios table and the close-out notes (issue [#105](https://github.com/tarmopr/ai-skills/issues/105)).
+- A spec that relies on how the agent program behaves probes it first (issue [#105](https://github.com/tarmopr/ai-skills/issues/105)).
+- Every spec names a test for each guard it adds (issue [#105](https://github.com/tarmopr/ai-skills/issues/105)).
 - verify-and-fix lists every entry point before it fixes a "when X, do Y" rule (issue [#105](https://github.com/tarmopr/ai-skills/issues/105)).
 
 ## 0.52.0 - 2026-12-23

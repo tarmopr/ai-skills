@@ -8,7 +8,9 @@ config's `Host:` is `azure-devops`. Write each command exactly as shown: the
 
 `<n>` is the PR number (`pullRequestId`), `<id>` a pipeline run id,
 `<pipeline>` the config's `Workflow:` (a pipeline definition id),
-`<base>` the base branch, `<branch>` the PR's source branch, `<sha>` a commit,
+`<base>` the base branch, `<branch>` the PR's source branch, `<sha>` a commit's
+full SHA, all 40 characters, as *Merge the PR* reads it (for a merge the ledger
+holds shortened, read it there again: a shortened one matches no run),
 and `<repo>` and `<project>` the names in the remote URL
 (`https://dev.azure.com/<org>/<project>/_git/<repo>`).
 
@@ -269,6 +271,7 @@ az pipelines runs list --pipeline-ids <pipeline> --branch refs/heads/<base> --to
 
 - Keep `--query-order QueueTimeDesc` and `--branch`: without either, the run can fall outside `--top`.
 - No `Workflow:` configured: leave out `--pipeline-ids` and watch every run on the SHA.
+- A command that fails is not "no run": run it again.
 
 **Batched CI** (`reason: batchedCI`) builds only the newest commit when several merges land together, so a run on `<sha>` may never exist. Find the run that contains it:
 

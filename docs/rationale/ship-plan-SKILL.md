@@ -17,7 +17,7 @@ case, not a reason to raise the limit.
 
 Why config-format.md is read by its reading rules and then by section (#105): the file is 37,904 bytes and its
 reading rules 1,104 (about 1,500 with the headings); 4 of 32 ship sessions in this repo read it whole, and the
-first request of those sessions held 52,170 to 99,804 tokens. ship-issue reads no range at its start: scenario
+first request of all 32 sessions, not only those 4, held 52,170 to 99,804 tokens. ship-issue reads no range at its start: scenario
 S24a requires that the file is not read there. `ship-queue` and `groom-backlog` keep their links: the issue
 names three skills.
 
@@ -127,5 +127,5 @@ keeps the run open, and a resume goes on from the phase it stopped at.
 ## Removed rules
 
 - **The `ship` migration shim** (2026-11-10, lean wave 2): ship-plan, ship-issue and verify-and-fix stopped when `.claude/ship.md` existed without `.claude/ship-plan.md`, telling the user to move the config. Every repo had migrated, so the line cost every run tokens for nothing. A repo still on `.claude/ship.md` now gets a drafted config like any unconfigured repo. Scenario S9 retired with it.
-- **The held-spec docs PR** (2026-11-10, lean wave 2): when a repo's agent instructions kept docs and code in separate PRs, ship-issue held the spec in the ledger directory and ship-plan's close-out opened a docs PR after the merge (`docs-pr.md`, a `Docs PR:` ledger line, a `Docs branch:` line for the queue). Only one repo used it. The spec is now always committed on the feature branch; a repo that needs the split adds it in its own override.
+- **The held-spec docs PR** (2026-11-10, lean wave 2): when a repo's agent instructions kept docs and code in separate PRs, ship-issue held the spec in the ledger directory and ship-plan's close-out opened a docs PR after the merge (`docs-pr.md`, a `Docs PR:` ledger line, a `Docs branch:` line for the queue). Only one repo used it. The spec is now always committed on the feature branch, except a git-ignored one, which stays uncommitted (#105); a repo that needs the split adds it in its own override.
 - **Batch-ticket rules moved to `tickets.md`** (2026-11-10, lean wave 2): about 600 words across phase-implement, phase-merge, phase-close and templates-issue were read on every run, though few plans carry a `Tickets:` line. Each phase file now reads `tickets.md` only when the plan header or the ledger has one. `Location: local` stayed inline: its text is short and spread over many files, so read lines would cost about what they save.

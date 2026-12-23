@@ -51,7 +51,7 @@ The configured team and project, from the config's `## Linear`. No question is a
 - **Project:** `list_projects` for the chosen team (the default, or the team of the most relevant candidate).
 - **Start, Review and Done status:** `list_issue_statuses` for that team: the first "started" status, a review status if the team has one, and the first "completed" status.
 
-Ask them in the issue question's batch, one question each (Team, Project, Start status, Review status, Done status), with that question's option rules. More than 4 questions in the batch: ask the rest in a second `AskUserQuestion` call right after. The answers are the drafted `## Linear` (`Done means:` and `Notes:` left at their defaults), each a `Ruling: user <date>`. It goes in the question batch like any draft config; once confirmed it is committed on the feature branch (ship-plan: with the product change; ship-issue: with the spec). "No issue": no draft.
+Ask them in the issue question's batch, one question each (Team, Project, Start status, Review status, Done status), with that question's option rules. More than 4 questions in the batch: ask the rest in a second `AskUserQuestion` call right after. The answers are the drafted `## Linear` (`Done means:` and `Notes:` left at their defaults), each a `Ruling: user <date>`. It goes in the question batch like any draft config; once confirmed it is committed on the feature branch (ship-plan: with the product change; ship-issue: with the spec, or on its own when the spec is git-ignored). "No issue": no draft.
 
 ## Create an issue
 

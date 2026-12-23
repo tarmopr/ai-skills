@@ -144,7 +144,7 @@ Merge with the configured method: `gh pr merge <n> --squash --delete-branch` (or
 
 ## Find the base-branch run
 
-`gh run list --workflow=<config Workflow> --branch=<base> --commit <full sha> --json databaseId,status` (no `Workflow:` configured: `gh run list --branch <base> --commit <full sha> --json databaseId,status,workflowName`, and watch every run). It may take a few seconds to appear. `<full sha>` is all 40 characters, as *Merge the PR* reads it; for a merge the ledger holds shortened, read it there again. A shortened one prints `[]`, which looks like no run.
+`gh run list --workflow=<config Workflow> --branch=<base> --commit <full sha> --json databaseId,status` (no `Workflow:` configured: `gh run list --branch <base> --commit <full sha> --json databaseId,status,workflowName`, and watch every run). It may take a few seconds to appear. `<full sha>` is all 40 characters, as *Merge the PR* reads it; for a merge the ledger holds shortened, read it there again. A shortened one prints `[]`, which looks like no run. A command that fails is not "no run" either: run it again.
 
 The base branch's last runs: `gh run list --branch <base> --workflow <config Workflow> --limit 3`.
 

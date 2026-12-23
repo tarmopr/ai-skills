@@ -137,6 +137,12 @@ was last recorded. A ledger reference to another repository, or a `#<n>` the
 host says is no PR: skip it. Otherwise, when nothing changed, write nothing
 about it.
 
+Each line `<label>: unreadable` in links.md is a linked issue or PR this run
+could not read: say in a Ruling: that the spec was written without it. When
+issue.md says this work builds on it or waits for it, make it a question for
+the user instead (`[pending Q<n>: …]`, as "Design and spec" says), unless a
+ledger line or an answer already settles it.
+
 ## Research (mode new)
 First read `<ledger dir>/spec-notes.md` if it exists: an earlier dispatch that
 was stopped left its findings there; do not repeat that reading. As you go,

@@ -22,6 +22,8 @@ Why every PR the run depends on is re-checked: A PR can merge or move while the 
 
 Why a PR number from the ledger gets the digit check and the origin repository too (#74): the ledger's lines can quote what a stage read in issue text, so a number there gets the same checks. The older line took `<n>` from the label's digits, and a PR the ledger names has no label. Why a state that could not be read is a `Ruling:`: "nothing changed, write nothing" was the nearest rule, so a network error passed as an unchanged PR. Why an unverified head keeps the state just read: `gh pr view` did answer, and a PR that has merged must not be described as open because its head could not be fetched. Why a `#<n>` that is no PR is skipped: with GitHub Issues as the tracker the ledger's `#<n>` is often an issue, the run's own too.
 
+Why an unreadable linked issue or PR is said (#105): a failed read left its `unreadable` line in links.md and no step said what to do with it, so the spec could be written as if nothing were linked; work that builds on it or waits for it cannot be designed without knowing what it holds.
+
 ## Research (mode new)
 
 Why the ~80 tool-call budget: A spec stage once ran 240 turns and filled its context.
@@ -50,7 +52,7 @@ Why commit order is checked: A spec once put a new constant after the commit who
 
 ## Row small
 
-Why the plan's wording is checked (#105): both real mistakes of one run were sentences the small plan supplied, and the small route has no builder check, so the stage rereads each supplied sentence inside its paragraph. The standard Plan stage gets no such check: the issue names the small route.
+Why the plan's wording is checked (#105): both real mistakes of one run were sentences the small plan supplied, and the small route has no builder check, so the stage rereads each supplied sentence inside its paragraph. The design row takes the check too, since its plan is written as "Row small" says. The standard Plan stage gets no such check: the issue names the small route.
 
 Why the cap counts only the header and the tasks: a `small` plan had 207 lines, 39 of them the Scenarios table and the close-out notes.
 
