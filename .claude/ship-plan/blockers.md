@@ -33,8 +33,4 @@ Entry: `### <the symptom, with the exact error text>`, then at most 3 lines:
 - Cause: a wait that only checks for a Copilot review on the head commit takes the error for a review.
 - Seen: 1×, last 2026-12-22
 
-### `gh run list --commit <short sha>` returns `[]` though the base-branch run for that commit exists
-- Fix: pass the full sha: `gh run list --workflow=ci.yml --branch=main --commit $(git rev-parse <sha>) --json databaseId,status`.
-- Seen: 12×, last 2026-12-23
-
 ## UI

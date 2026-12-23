@@ -427,7 +427,9 @@ const PHRASES = {
     '>> <ledger dir>/links.md', '`links.md` holds nothing else but', "never a channel's name.", "by its letter, never a channel's name", 'is asked about once more', "then gets the next letter's line", 'committed on the branch at once, as its own commit', '`git ls-files --error-unmatch <plan path>`', 'exits exactly 1', "<letter>: Don't post to Slack",
     // Resume and handoff gaps (#77).
     'field names exists', 'that ship-plan ledger alone decides', 'turns that led here', "or with no argument the current branch's key",
-    'Until that second question is settled the item is not answered'],
+    'Until that second question is settled the item is not answered',
+    // Cheaper and more careful runs (#105).
+    'git check-ignore -q <spec path>', 'a state not read gets the line'],
   // Long waits (#63).
   'ship-issue/phase-plan.md': ['the batch answers (the Slack item as I3 writes it, never a channel\'s name)', 'row "After the Plan stage"',
     // Whole-run profiles (#61).
@@ -548,14 +550,18 @@ const PHRASES = {
     // A person's change in a file a fix edits (#143).
     'needs a decision or waits on a file stays open',
     // A merge from another worktree, or one that failed (#131).
-    '--search "head:docs/ship-plan-lessons" --limit 200', "**Another worktree has the PR's branch**", '-R <host>/<o>/<r> --squash --delete-branch', '**A failed command can be a merged PR:**'],
+    '--search "head:docs/ship-plan-lessons" --limit 200', "**Another worktree has the PR's branch**", '-R <host>/<o>/<r> --squash --delete-branch', '**A failed command can be a merged PR:**',
+    // Cheaper and more careful runs (#105).
+    '--commit <full sha>', 'is no PR; any other failure: run it once more'],
   'ship-plan/hosts/azure-devops.md': ['git merge-base --is-ancestor', 'Full description in the first comment',
     // Resume and handoff gaps (#77).
     'only the cut URL is matched', 'percent-decoded, case ignored', 'target:targetRefName', 'the number is its whole path segment', 'project:repository.project.name', 'and `project` with its project', 'any URL that does not match, unless it is another host\'s PR',
     'no match: no command', 'up to the last `@` before the first `/`', 'dev\\.azure\\.com/[A-Za-z0-9-]+/([A-Za-z0-9._%-]+/)?_git/',
     '\\.visualstudio\\.com/(DefaultCollection/)?([A-Za-z0-9._%-]+/)?_git/',
     // A person's change in a file a fix edits (#143).
-    'needs a decision or waits on a file stays open'],
+    'needs a decision or waits on a file stays open',
+    // Cheaper and more careful runs (#105).
+    'is no PR; any other failure: run it once more'],
   'ship-plan/trackers/jira.md': ['createJiraIssueLink', '32,767', 'parent = <key>', 'is blocked by'],
   'ship-plan/trackers/linear.md': ['gitBranchName', 'links', 'parentId', 'includeRelations'],
   'ship-plan/trackers/github.md': ['ship-queue does not support', '65,536', 'closing keyword', '--reason completed', 'hasIssuesEnabled',

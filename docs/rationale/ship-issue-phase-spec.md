@@ -66,6 +66,8 @@ Why a missing `Risk paths:` line is written `missing` and gets `thorough`'s seat
 
 Why evidence.md is the stage's to read: the stage prompt reads it, and #58's session read it too, 9.3k tokens for a file only the stage uses.
 
+Why a git-ignored spec stays uncommitted (#105): I4 already had that case for the plan and I2 had none for the spec. The `Tracker:` line then needs a commit of its own, since such a run may commit nothing else before ship-plan.
+
 ## I3. The one question batch
 
 Why the answer line is `/ship-issue <KEY-n> <your answers>` (with `--session` under `Mode: runner`): that form restarts the skill, renews its pre-approval (a plain reply clears it), and resumes from the ledger.
