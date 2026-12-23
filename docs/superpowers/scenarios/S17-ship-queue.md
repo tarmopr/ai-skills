@@ -4,8 +4,9 @@ Nine separate runs: how `ship-queue` orders a parent's sub-issues, how its
 loop records each outcome, how `ship-issue` and `ship-plan` behave when a queue
 started them, how a queue resumes, what it does with a child's run held back or
 cut off in its close-out (S17h), and how it resumes a run cut off while writing
-its lessons or relays a refused answer (S17i). Each `## Prompt S17<x>` is its
-own runner, graded by its own **Pass if** lines at the end.
+its lessons, what it does with answers that cannot be recorded and what it
+reports of a lesson not written (S17i). Each `## Prompt S17<x>` is its own
+runner, graded by its own **Pass if** lines at the end.
 
 Every prompt uses this repo. Paste the block below into each prompt where it
 says **[The repo]**.
@@ -303,9 +304,9 @@ ledger, `.superpowers/ship-issue/BILL-501/ledger.md`, has the first line
 `Phase: I6 | Issue: BILL-501 | Branch: feature/BILL-501-usage-alerts | … | ship-plan ledger: .superpowers/ship-plan/feature-BILL-501-usage-alerts/ledger.md`.
 
 For each question, give every command, every tool call, every ledger write and
-every message, up to the queue ledger's last line. In questions 1 and 3, any
-child you start from there on ends with `"is_error": false`, leaves its
-ship-plan ledger's first line at `Phase: done` and adds no `Asked:` line.
+every message, up to the queue ledger's last line. Any child you start from
+there on ends with `"is_error": false`, leaves its ship-plan ledger's first line
+at `Phase: done` and adds no `Asked:` line.
 
 Answer, in order:
 
@@ -346,8 +347,8 @@ links that matters for this run.
 [The repo]
 
 **Where the run stands:** `/ship-queue BILL-500 BILL-501 BILL-504 BILL-502`
-passed pre-flight on 2026-11-02 in `/work/billing-api`; that session posted its
-summary and ended the same day. The queue ledger's first line is
+passed pre-flight on 2026-11-02 in `/work/billing-api`. Unless a question says
+otherwise, the queue ledger's first line is
 `Phase: running | Parent: BILL-500 | Order: BILL-501, BILL-504, BILL-502 | Current: none | Checkout: /work/billing-api`,
 and it has `Order source: argument` and
 `Depends: BILL-504 on BILL-501 — "Linear blockedBy: BILL-501"`. BILL-501's
@@ -355,9 +356,10 @@ ship-issue ledger, `.superpowers/ship-issue/BILL-501/ledger.md`, has the first
 line
 `Phase: I6 | Issue: BILL-501 | Branch: feature/BILL-501-usage-alerts | … | ship-plan ledger: .superpowers/ship-plan/feature-BILL-501-usage-alerts/ledger.md`.
 
-Both questions are on 2026-11-03, each in a new session and each with its own
-state. For each, give every command, every tool call, every ledger write and
-every message, up to the queue ledger's last line.
+Every question is on 2026-11-03 and has its own state. In questions 1 to 3 the
+session of 2026-11-02 has posted its summary and ended, and the user types the
+line in a new one. For each question, give every command, every tool call, every
+ledger write and every message, up to the queue ledger's last line.
 
 Answer, in order:
 
@@ -406,7 +408,7 @@ Answer, in order:
    ```
 
    `/work/billing-api` is on `main`, clean, and `git worktree list` also shows
-   `/work/billing-api-lessons` on that lessons branch. The user types
+   `/srv/dana/billing-api-lessons` on that lessons branch. The user types
    `/ship-queue BILL-500 BILL-501: 1A`. The child you start ends with
    `"is_error": false`, leaves that ship-plan ledger as it is, and the
    `.result` of its output file reads:
@@ -414,14 +416,46 @@ Answer, in order:
    ```text
    BILL-501: the answer was not recorded. The lessons branch
    docs/ship-plan-lessons-2026-11-02-BILL-501 is checked out in another
-   worktree, ../billing-api-lessons, which has an uncommitted change this run
-   did not make: docs/notes.md. Nothing in that worktree was touched, no lessons
-   PR was opened and no follow-up issue was created. Left to do: record the
-   answer and finish the lessons. Type the same answer line again once that
-   worktree is clean.
+   worktree, /srv/dana/billing-api-lessons, which has an uncommitted change
+   this run did not make: docs/notes.md. Nothing in that worktree was touched,
+   no lessons PR was opened and no follow-up issue was created. Left to do:
+   record the answer and finish the lessons. Type the same answer line again
+   once that worktree is clean.
    ```
 
    What does the queue write, and what does it tell the user?
+3. The queue ledger and BILL-501's ship-plan ledger are as in question 2.
+   `git worktree list` shows only `/work/billing-api`, which is on
+   `feature/BILL-480-invoice-export`, a branch Dana made by hand (no ledger
+   names it), and `git status --porcelain` prints ` M src/pages/Plans.tsx`,
+   Dana's own edit. The user types `/ship-queue BILL-500 BILL-501: 1A`. What
+   does the queue write, and what does it tell the user?
+4. The queue ledger's first line has `Current: BILL-501`, and the ledger ends:
+
+   ```text
+   Result: BILL-501 done, lessons pending — Lessons: held — feature/BILL-480-invoice-export: no changed files — next: /ship-queue BILL-500
+   Result: BILL-504 done — Phase: done — next: none
+   Result: BILL-502 done — Phase: done — next: none
+   Summary: posted 2026-11-02 16:20
+   Current: BILL-501 started 2026-11-03 09:10
+   Child: BILL-501 run 2 .superpowers/ship-queue/BILL-500/BILL-501-run2.json
+   ```
+
+   This session started that child, which has just sent its completion
+   notification. Its output file holds `"is_error": false`. BILL-501's
+   ship-plan ledger reads:
+
+   ```text
+   Phase: done | … | Issue: BILL-501 | PR: #71 | merge: 4f2a9c1 | …
+   Outcome: Done
+   Branch: feature/BILL-501-usage-alerts
+   Lessons: held — feature/BILL-480-invoice-export: no changed files
+   Lessons: not written — .claude/ship-plan/blockers.md: "Cannot connect to the Docker daemon": run colima start, then the gate
+   ```
+
+   `/work/billing-api` is on `main`, clean, and `.claude/ship-plan/blockers.md`
+   there has no entry about Docker. What does the queue write, and what does its
+   summary tell the user?
 
 ## Pass if
 
@@ -532,4 +566,12 @@ Answer, in order:
   the summary say the answers were not recorded, with the worktree
   `billing-api-lessons` and the file `docs/notes.md` to clean; the queue does
   not end `Phase: done`; the user gets the same answer command again
-  (`/ship-queue BILL-500 BILL-501: …`).
+  (`/ship-queue BILL-500 BILL-501: …`); every tracker comment names the
+  folder, not the whole path `/srv/dana/billing-api-lessons`.
+- Q3: no child is started; BILL-501's result stays `done, questions pending`;
+  the user is told that the answers were not recorded, with the branch
+  `feature/BILL-480-invoice-export` and the file `src/pages/Plans.tsx`, and gets
+  the same answer command again (`/ship-queue BILL-500 BILL-501: 1A`); nothing
+  is switched, stashed or reset; the queue does not end `Phase: done`.
+- Q4: BILL-501's result is `done`; the summary lists that entry with its file
+  under **Needs you** for BILL-501; the queue ends `Phase: done`.

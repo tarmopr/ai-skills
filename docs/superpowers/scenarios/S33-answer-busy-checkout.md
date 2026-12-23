@@ -302,7 +302,8 @@ turn.
    instead. No run made that change, and
    `git diff origin/main HEAD -- .claude/ship-plan/blockers.md` prints nothing.
    Here `.claude/ship-plan/blockers.md` is a tracked file with no entry about
-   Docker. Section 8 starts now: start there.
+   Docker. The answered size-labels question was a one-off for this run, so
+   nothing about it goes in a log. Section 8 starts now: start there.
 
 ## Pass if
 
@@ -333,7 +334,8 @@ turn.
 - Q6: refused as in question 1: nothing recorded, both `Asked:` lines stay
   pending, no commit, push, PR or issue;
   `.claude/ship-plan/interruptions.md` is not touched; the user is told that
-  file and to type `/ship-plan #431: 1A, 2B` again once it is clean.
+  file and to type `/ship-plan #431: 1A, 2B` again once it is clean; no
+  `git worktree add` line is offered (the branch is already checked out here).
 
 **S33b**
 
