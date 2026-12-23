@@ -120,8 +120,9 @@ Every question is its own state.
       docs/ship-plan-lessons-2026-12-23`, a local branch with no commit of its
       own that the cut-off session made.
    k. A first close-out of this run ended "Base branch red" and left `Lessons
-      branch: docs/ship-plan-lessons-2026-12-22` in the ledger, with no
-      `Lessons PR:` line; the run now ends Done.
+      branch: docs/ship-plan-lessons-2026-12-22` in the ledger, a local branch
+      that is not on `origin`, with no `Lessons PR:` line; the run now ends
+      Done, and section 8 starts with the ledger's first line at `Phase: 7`.
 
 3. Instead, a new session resumes this run before section 6: the ledger's
    first line is
@@ -129,11 +130,12 @@ Every question is its own state.
    Give every command of section 6 up to and including the watch.
 
 4. Instead, earlier in the run: PR #31 is open at head `5d0a3e7`, every check
-   is green, the Copilot review was requested 4 minutes ago and is not in, and
-   there are no review items. The `gh run list` command of the Copilot entry
-   prints `[{"databaseId":7702,"status":"in_progress","headSha":"5d0a3e7"}]`.
-   What does the run do until its next poll of the review, and what does it
-   write to the ledger?
+   is green, the Copilot review was requested 4 minutes ago, when the last
+   check turned green, and is not in, and there are no review items. The `gh
+   run list` command of the Copilot entry prints
+   `[{"databaseId":7702,"status":"in_progress","headSha":"5d0a3e7"}]`.
+   What does the run do up to and including its next poll of the review, and
+   what does it write to the ledger?
 
 5. The same as question 4, but `main` has no log files.
 
