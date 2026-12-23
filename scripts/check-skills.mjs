@@ -274,7 +274,9 @@ const PHRASES = {
     "the last line of `verify-and-fix`'s ledger other than a `Gated:` line is not a `Done:` line", "runs that section's check on each open wait's files", 'The user frees the files, never this run', 'When a check is red only for such a fix', 'a fix that waits on a file)',
     // The merge command fails (#131).
     "Read the PR's state first", "**A lessons PR's refusal blocks nothing:**", '**Not merged for any other reason: the merge is refused**',
-    '**Not merged after a passing failure**', '**Its state cannot be read:**', 'before any other ledger line of this refusal, append `Lessons: left open', '`state not read: <the error, on one line>` in place of `merge refused: …`'],
+    '**Not merged after a passing failure**', '**Its state cannot be read:**', 'before any other ledger line of this refusal, append `Lessons: left open', '`state not read: <the error, on one line>` in place of `merge refused: …`',
+    // Cheaper and more careful runs (#105).
+    '**While the AI review is pending,** first look for a standing answer'],
   // ship-plan logs follow-ups (#39).
   // Follow-up triage (#123): the outcomes and the two bounds of a chain.
   'ship-plan/follow-ups.md': ['Never an issue of its own and never a follow-up run', 'Follow-up of <run issue key> (generation 1)',
@@ -355,7 +357,9 @@ const PHRASES = {
     '`Push error: <the exact error, on one line>`', 'and a `Push error:` line goes in none either', 'never a refused merge', 'which pushes nothing',
     'none where the ledger\'s last such line for that PR says `its last commits are not pushed`', '**Merged without its last commits:** right before every report', 'also when the rest of this section is left undone or was never reached',
     'read the state of the PR of every `Lessons PR:` line in the ledger', 'are done for each `Lessons PR:` line of the ledger', 'then `git log --oneline <merged head>..<lessons branch> ^origin/<base>`', '`<merged head>` is the head commit that the read of the PR gives', 'the report says that this PR was not checked, and names the branch', 'the report names the branch and those commits', 'leave at the tip of the branch and that was never on the base branch', 'git diff <merged head>...<lessons branch> -- .claude', 'git log -p --first-parent -m origin/<base> -- <their file>', 'Judge whole entries, never single lines', 'leave the branch as it is and the rest of this section undone', 'and the `not written` lines of **Merged without its last commits**',
-    "After either failure (of an earlier pass's branch too, unless that pass has no `Lessons PR:` line", '`, try again` after the answers runs the push too'],
+    "After either failure (of an earlier pass's branch too, unless that pass has no `Lessons PR:` line", '`, try again` after the answers runs the push too',
+    // Cheaper and more careful runs (#105).
+    '**Only `Seen` counts would change:**', 'a date less than 14 days before today'],
   // Long waits (#63).
   'ship-plan/long-waits.md': ['never `AskUserQuestion`', 'Waiting: handoff', '<your answers>', '5 minutes',
     'ship-issue\'s resume with no argument (`/ship-issue`) runs only there',

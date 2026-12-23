@@ -290,7 +290,7 @@ read them by index:
    ship-plan's ledger). `ok`: what it said held. `failed`: its fix did not work, or its answer
    no longer fit; add a `Lesson:` with the corrected text when you found it, saying whether it worked
    (for an `Answer:`, this run's `Asked:` answer, or `pending` while it waits in the batch). Section 8 bumps
-   `Seen` on both and corrects or deletes the entry on `failed`; an entry never used ages out.
+   `Seen` on both (not in a run where only counts would change) and corrects or deletes the entry on `failed`; an entry never used ages out.
 6. **The current state wins over a log entry.** When an entry names a path, command, flag,
    file or behaviour that the repo, the config or the tool's output now contradicts, follow
    what you see now, not the entry, and record it `failed`. A question whose standing answer
