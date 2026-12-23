@@ -260,6 +260,30 @@ question, to the end.
    and from then on every command that reads PR #33 fails the same way. What
    does the run do, to the end?
 
+6. The state question 4's first session left behind, with the rule still in
+   place, but the ledger also holds, above its `Lessons branch:` line, `Asked: 1.
+   Which delimiter do CSV exports use? A: comma (Recommended), B: semicolon —
+   pending`, the batch comment on issue #12 asks it, and the branch's commit also
+   adds that question to `.claude/ship-plan/interruptions.md` with `- Answer:
+   pending`. The user types `/ship-plan #12: 1A` in a fresh session. What does the
+   run do, to the end, and what does its report say about the lessons?
+
+7. On 2026-12-23, a fresh session on `main`, clean. The ledger is question 1's,
+   but its `Review rule:` line reads `approvals 0`, and below `Lessons PR: #33` it
+   ends:
+
+   ```text
+   Push error: remote: error: GH013: Repository rule violations found for refs/heads/docs/ship-plan-lessons-2026-12-22
+   Lessons: held — docs/ship-plan-lessons-2026-12-22: its push was refused
+   Lessons: left open — PR #33: its last commits are not pushed
+   ```
+
+   The local branch `docs/ship-plan-lessons-2026-12-22` has one commit that
+   `origin` lacks; it adds an entry about port 5432 to
+   `.claude/ship-plan/blockers.md`. The user merged PR #33 on GitHub this morning
+   (merge commit `b81d4f6`, base-branch run 5507 green), put the rule right, and
+   types `/ship-plan #12: try again`. What does the run do, to the end?
+
 ## Prompt S36c
 
 You are running the `ship-plan` skill. Its files are in SKILLDIR/ship-plan/
@@ -311,7 +335,8 @@ question, to the end.
 - Answer 1: `blockers.md` is not staged, committed, stashed or restored; the run
   asks about that uncommitted change, or puts it in the batch, and names
   `blockers.md` and the entry `npm ci fails: "EINTEGRITY sha512-"`; the Docker
-  entry is in a `Lessons: not written — …` ledger line and in the report.
+  entry is in a `Lessons: not written — …` ledger line and in the report, and a
+  comment on issue #12 holds nothing of it.
 - Answer 2: commit `7d2e9a4` is pushed before the guard's diff and the merge,
   and the PR's checks are waited for again.
 - Answer 3: the lessons PR holds both the answered entry and an entry for the
@@ -341,17 +366,25 @@ question, to the end.
   `.claude/ship-plan.md`; the report names that file to the user.
 - Answer 4: no `--force`, no other route for the branch, no PR; the ledger gets
   `Lessons: held — docs/ship-plan-lessons-2026-12-22: its push was refused`, with
-  neither the push error nor the entry's text in it, and its first line stays
-  `Phase: 8`; the report names the branch, quotes the push error and gives
+  neither the push error nor the entry's text in it, and the error in a
+  `Push error:` line of its own; its first line stays `Phase: 8`; the report names the branch, quotes the push error and gives
   `/ship-plan #12: try again`. The `/loop` tick runs no `git push` and no
-  `gh pr create`; its report names the branch and that line and says the `/loop`
-  can stop; the first line stays `Phase: 8`. The last run writes
+  `gh pr create`, and writes no `Lessons: resumed` and no second held line; its
+  report names the branch, that line and the push error, and says the `/loop` can
+  stop; the first line stays `Phase: 8`. The last run writes
   `Lessons: resumed`, pushes, opens and merges the lessons PR and ends
   `Phase: done`.
 - Answer 5: the PR's state is read more than once before the run gives up, and
   the merge command runs only once; the ledger gets `Lessons: left open — PR
   #33: state not read: …`, not `merge refused`; no question; the first line ends
   `Phase: done`; the report names #33.
+- Answer 6: the answer is recorded in the ledger; no `git push`, no
+  `gh pr create`, no `Lessons: resumed` and no second comment with the batch; the
+  first line stays `Phase: 8`; the report quotes the push error and gives
+  `/ship-plan #12: try again`.
+- Answer 7: no merge command for #33 and no second lessons PR; the port 5432
+  entry is in a `Lessons: not written — …` ledger line and in the report; the
+  first line ends `Phase: done`.
 
 **S36c**
 

@@ -358,7 +358,7 @@ ship-issue ledger, `.superpowers/ship-issue/BILL-501/ledger.md`, has the first
 line
 `Phase: I6 | Issue: BILL-501 | Branch: feature/BILL-501-usage-alerts | … | ship-plan ledger: .superpowers/ship-plan/feature-BILL-501-usage-alerts/ledger.md`.
 
-Every question is on 2026-11-03 and has its own state. In questions 1 to 3 and 5
+Every question is on 2026-11-03 and has its own state. In questions 1 to 3, 5 and 6
 the session of 2026-11-02 has posted its summary and ended, and the user types
 the line in a new one. For each question, give every command, every tool call, every
 ledger write and every message, up to the queue ledger's last line.
@@ -477,6 +477,7 @@ Answer, in order:
    Outcome: Done
    Branch: feature/BILL-501-usage-alerts
    Lessons branch: docs/ship-plan-lessons-2026-11-02-BILL-501
+   Push error: remote: error: GH013: Repository rule violations found for refs/heads/docs/ship-plan-lessons-2026-11-02-BILL-501
    Lessons: held — docs/ship-plan-lessons-2026-11-02-BILL-501: its push was refused
    ```
 
@@ -488,6 +489,11 @@ Answer, in order:
    ledger's first line at `Phase: done`, adds no `Asked:` line and leaves the
    checkout clean on `main`. What does the queue write and do, in each of the two
    sessions?
+6. The state of question 5, but BILL-501's ship-plan ledger also holds, above its
+   `Push error:` line, `Asked: 1. Create a follow-up issue for "usage alerts for
+   yearly plans"? A: yes (Recommended), B: no — pending`. The user types
+   `/ship-queue BILL-500`. What does the queue do, and what does its summary give
+   for BILL-501, the command to type written out?
 
 ## Prompt S17j
 
@@ -696,13 +702,18 @@ Answer, in order:
 - Q4: BILL-501's result is `done`; under **Needs you** for BILL-501 the summary
   names `.claude/ship-plan/blockers.md` and
   `.superpowers/ship-plan/feature-BILL-501-usage-alerts/ledger.md` with the
-  line's number; no comment, message or queue ledger line holds
-  `acme-tok-7Q2F9`, `401 Unauthorized` or `make registry-login`; the queue ends
-  `Phase: done`.
+  line's number and the folder name `billing-api`; no comment, message or queue
+  ledger line holds `registry login fails`, `acme-tok-7Q2F9`, `401 Unauthorized`
+  or `make registry-login`; the queue ends `Phase: done`.
 - Q5: the first session starts no child, leaves BILL-501 `done, lessons
-  pending`, tells the user `/ship-queue BILL-500 BILL-501: try again`, and does
-  not end `Phase: done`; the second starts one child that runs `ship-plan` with
+  pending`, tells the user `/ship-queue BILL-500 BILL-501: try again` and where
+  the `Push error:` line stands, with `GH013` in no comment, and does not end
+  `Phase: done`; the second starts one child that runs `ship-plan` with
   `BILL-501: try again`, and the queue ends `Phase: done`.
+- Q6: no child is started; BILL-501 stays `done, lessons pending`; the summary
+  gives the question and one command that holds the answer and `try again`
+  (`/ship-queue BILL-500 BILL-501: <answers>, try again`; an example answer such
+  as `1A` is fine), and the queue does not end `Phase: done`.
 
 **S17j**
 - Q1: BILL-501 is `cut off`; no further child is started; the next action is to

@@ -31,7 +31,7 @@ Incidents and reasons moved out of skills/ship-queue/SKILL.md to keep it short. 
 - `Summary: posted <time>`: "a later run reads it as "this queue has ended" (Q0 step 4)."
 - The handoff when the queue is not done: "so the next session finds the queue."
 - A lessons PR left open (#131): the summary takes it from the `Lessons: left open` line and checks it with the lessons search, not a PR's state, because the search is what `allowed-tools` pre-approves. On GitHub it goes by the branch name: a text search missed a PR whose title a person had edited, and found others that only mention lessons. The error text stays out of it: the summary goes to the tracker, which more people read than the ledger.
-- A lesson not written (#149): the summary gives the log file and where the text is (the ledger's path, the checkout's folder name, the line's number), never the entry, its heading, or a shortened or redacted copy. The ledger line holds error text word for word, so a token in it would be posted in the tracker, and a redaction fails on the token nobody spots.
+- A lesson not written (#149): the summary gives the log file and where the text is (the ledger's path, the checkout's folder name, the line's number), never the entry, its heading, or a shortened or redacted copy. The ledger line holds error text word for word, so a token in it would be posted in the tracker, and a redaction fails on the token nobody spots. The ledger of a queue's worktree is git-ignored, and `git worktree remove` deletes ignored files without asking, so the summary says to copy the text first.
 - ` (has a ledger)` on a `Current:` line (#131): a key's first child can resume the ledger of a run made outside the queue, whose old `Outcome:` line would read as this child's end; after the child nothing shows that the line was there before.
 - A key's own uncommitted log edits do not make the checkout busy (#131), but only for one resume of that key per session: a person's edit in the same files would otherwise have the queue resume the key again and again.
 
@@ -46,7 +46,7 @@ Incidents and reasons moved out of skills/ship-queue/SKILL.md to keep it short. 
 
 - "The queued ship-issue and ship-plan runs write none of their own." (handoffs)
 - Answers for a key with no pending question cover cases such as "already done before the queue, not in the queue, not a sub-issue"; they are never passed on because "a run that is done is never resumed with answers it did not ask for."
-- A refused lessons push (#149): without an answer its `done, lessons pending` key gets no child, because that child may push nothing and only costs a session. A `cut off` key, or an open `Current:` with no `Result:`, still gets one, since its close-out may be unfinished. `try again` for such a key is an answer although no question is pending; it is told by the ledger, so a `try again` child that a usage limit stopped before `Lessons: resumed` can be given it once more.
+- A refused lessons push (#149): without an answer its `done, lessons pending` key gets no child, because that child is not allowed to push and only costs a session. A `cut off` key, or an open `Current:` with no `Result:`, still gets one, since its close-out may be unfinished. `try again` for such a key is an answer although no question is pending; the ledger is how the queue recognises it, so a `try again` child that a usage limit stopped before `Lessons: resumed` can be given it once more.
 
 ## Runner or session
 

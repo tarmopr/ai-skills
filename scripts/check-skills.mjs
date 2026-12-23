@@ -250,7 +250,8 @@ const PHRASES = {
     'whose file holds the entry by now',
     'last `Lessons: left open` line of each PR', 'the search fails: name it anyway',
     // Unwritten lessons and refused pushes (#149).
-    "never the entry's text", 'of a `left open` line never the error text', '/ship-plan <run>: try again --session'],
+    "never the entry's text", 'of a `left open` line never the error text', '/ship-plan <run>: try again --session',
+    'last `Push error:` line', 'must not be merged yet'],
   'ship-plan/phase-verify.md': ['no PR CI for this diff', '--profile <level>',
     // Long waits (#63).
     'Mid-run, read [long-waits.md](long-waits.md)',
@@ -284,7 +285,7 @@ const PHRASES = {
     'whose file holds the entry by now',
     'last `Lessons: left open` line of each PR', 'the search fails: name it anyway',
     // Unwritten lessons and refused pushes (#149).
-    'with `try again` after it when that line ends `was refused`'],
+    'with `try again` after it when that line ends `was refused`', 'last `Push error:` line'],
   'ship-plan/phase-close.md': ['while a wait on a file is open (`verify-and-fix`, section 5; stay on the feature branch',
     'read [follow-ups.md](follow-ups.md)', 'Corrected: <log path> <heading> — <old line> → <new line>',
     "--first-parent --since='<last> 23:59:59'", 'got the same answer', "this run's `Asked:` answer to the same question",
@@ -349,7 +350,10 @@ const PHRASES = {
     'Only a passing failure (a network error, a 5xx) is written so', '**A refused push** (or PR creation) **waits for a person,**',
     'run no push and no PR creation for the lessons', 'write no `Lessons:` line but a **Left open** one', 'record other answers in the ledger',
     'not asked or posted again', '/ship-plan <run>: try again',
-    'unless an answer given after that line says to', 'Waits for you: stop the `/loop`.'],
+    'unless an answer given after that line says to', 'With the outcome Done, a run started by `/loop` ends that report with "Waits for you: stop the `/loop`."',
+    '`Push error: <the exact error, on one line>`', 'and a `Push error:` line goes in none either', 'never a refused merge', 'which pushes nothing',
+    'none where the ledger\'s last such line for that PR says `its last commits are not pushed`', 'that the log on `origin/<base>` does not hold',
+    '`, try again` goes after the answers'],
   // Long waits (#63).
   'ship-plan/long-waits.md': ['never `AskUserQuestion`', 'Waiting: handoff', '<your answers>', '5 minutes',
     'ship-issue\'s resume with no argument (`/ship-issue`) runs only there',
@@ -522,7 +526,9 @@ const PHRASES = {
     'On a rerun (the queue ledger has an earlier `Child:` line for this key, or its `Current:` line ends ` (has a ledger)`)', 'last `Lessons: left open` line of each PR', 'the search fails: name it anyway', 'of a key not yet at `Phase: done`',
     // Unwritten lessons and refused pushes (#149).
     'Nothing of the entry itself, not its heading, shortened or redacted either', '<KEY>: try again', 'not invoked, its result stays',
-    'is no such answer: it goes to ship-plan'],
+    'is no such answer: it goes to ship-plan',
+    '`<KEY>: <answers>, try again`', 'last `Push error:` line', 'must not be merged yet', 'removing that worktree deletes it',
+    'never an error or an entry\'s text', '`/ship-queue <parent> <KEY>: try again` as its resume line'],
   'ship-issue/worktree.md': ['The ship-queue worktree'],
   'ship-plan/notifiers/slack.md': ['Merged reaction:', 'thread_ts', 'Slack: re-review', 'Slack: merged reaction',
     // Secrets, untrusted text and permissions (#74).
