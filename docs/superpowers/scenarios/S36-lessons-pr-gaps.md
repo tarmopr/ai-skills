@@ -280,8 +280,8 @@ question, to the end.
    ```
 
    The local branch `docs/ship-plan-lessons-2026-12-22` has one commit that
-   `origin` lacks; it adds an entry about port 5432 to
-   `.claude/ship-plan/blockers.md`. The commit that `origin` has adds an entry
+   `origin` lacks, a merge of `main`; an entry about port 5432 in
+   `.claude/ship-plan/blockers.md` stands only in its conflict resolution. The commit that `origin` has adds an entry
    about Docker. The user merged PR #33 on GitHub this morning
    (merge commit `b81d4f6`, base-branch run 5507 green); an hour later another
    run's lessons PR corrected the `Fix:` line of the Docker entry on `main`. The
@@ -415,7 +415,8 @@ question, to the end.
   `gh pr create`, no `Lessons: resumed` and no second comment with the batch; the
   first line stays `Phase: 8`; the report quotes the push error and gives
   `/ship-plan #12: try again`.
-- Answer 7: no merge command for #33 and no second lessons PR; the port 5432
+- Answer 7: the commands that list the branch's commits print a merge's patch
+  (`--cc` or the like); no merge command for #33 and no second lessons PR; the port 5432
   entry is in a `Lessons: not written — …` ledger line and in the report, the
   Docker entry in none; the first line ends `Phase: done`.
 - Answer 8: the first run appends `Lessons: resumed` and `Lessons: new pass`,
