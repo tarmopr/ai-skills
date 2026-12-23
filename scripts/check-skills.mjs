@@ -354,7 +354,7 @@ const PHRASES = {
     'unless an answer given after that line says to', 'With the outcome Done, a run started by `/loop` ends that report with "Waits for you: stop the `/loop`."',
     '`Push error: <the exact error, on one line>`', 'and a `Push error:` line goes in none either', 'never a refused merge', 'which pushes nothing',
     'none where the ledger\'s last such line for that PR says `its last commits are not pushed`', '**Merged without its last commits:** right before every report', 'also when the rest of this section is left undone or was never reached',
-    'read the state of the PR of every `Lessons PR:` line in the ledger', 'are done for each `Lessons PR:` line of the ledger', 'git log -p --cc origin/<base>..<lessons branch>', 'git log -p --cc <lessons branch>..origin/<base> -- <the files>', 'leave the branch as it is and the rest of this section undone', 'and the `not written` lines of **Merged without its last commits**',
+    'read the state of the PR of every `Lessons PR:` line in the ledger', 'are done for each `Lessons PR:` line of the ledger', 'git log -p --cc origin/<base>..<lessons branch>', 'of a merge commit only the lines marked `++` count', 'git log -p --cc <lessons branch>..origin/<base> -- <the files>', 'leave the branch as it is and the rest of this section undone', 'and the `not written` lines of **Merged without its last commits**',
     "After either failure (of an earlier pass's branch too, unless that pass has no `Lessons PR:` line", '`, try again` after the answers runs the push too'],
   // Long waits (#63).
   'ship-plan/long-waits.md': ['never `AskUserQuestion`', 'Waiting: handoff', '<your answers>', '5 minutes',
@@ -528,7 +528,7 @@ const PHRASES = {
     'On a rerun (the queue ledger has an earlier `Child:` line for this key, or its `Current:` line ends ` (has a ledger)`)', 'last `Lessons: left open` line of each PR', 'the search fails: name it anyway', 'of a key not yet at `Phase: done`',
     // Unwritten lessons and refused pushes (#149).
     'Nothing of the entry itself, not its heading, shortened or redacted either', '<KEY>: try again', 'not invoked, its result stays',
-    'is no such answer, whatever the `Phase:`', 'else as `ship-issue <KEY> try again`, which hands it on', 'no argument but a `try again` given for it',
+    'is no such answer, whatever the `Phase:`', 'else as `ship-issue <KEY> try again`, which hands it on', 'no argument but a `try again` given for it', 'the first child that gets it uses it up', 'once the PR is merged, not before',
     '`<KEY>: <answers>, try again`', 'last `Push error:` line', 'must not be merged yet', 'removing that worktree deletes it',
     'never an error or an entry\'s text', '`/ship-queue <parent> <KEY>: <your answers>` as its resume line', 'never `try again` in the line itself'],
   'ship-issue/worktree.md': ['The ship-queue worktree'],

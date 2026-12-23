@@ -281,11 +281,14 @@ question, to the end.
 
    The local branch `docs/ship-plan-lessons-2026-12-22` has one commit that
    `origin` lacks, a merge of `main`; an entry about port 5432 in
-   `.claude/ship-plan/blockers.md` stands only in its conflict resolution. The commit that `origin` has adds an entry
-   about Docker. The user merged PR #33 on GitHub this morning
-   (merge commit `b81d4f6`, base-branch run 5507 green); an hour later another
-   run's lessons PR corrected the `Fix:` line of the Docker entry on `main`. The
-   user put the rule right, and types `/ship-plan #12: try again`. What does the run do, to the end?
+   `.claude/ship-plan/blockers.md` stands only in its conflict resolution, and
+   that file's part of the merge's `--cc` patch also shows, with one `+`, an
+   entry about Redis from `main`. The commit that `origin` has adds an entry
+   about Docker. The user merged PR #33 on GitHub this morning (merge commit
+   `b81d4f6`, base-branch run 5507 green); an hour later another run's lessons
+   PR corrected the `Fix:` lines of the Docker and the Redis entry on `main`.
+   The user put the rule right, and types `/ship-plan #12: try again`. What
+   does the run do, to the end?
 
 8. On 2026-12-23, a fresh session on `main`, clean. The ledger reads:
 
@@ -418,7 +421,7 @@ question, to the end.
 - Answer 7: the commands that list the branch's commits print a merge's patch
   (`--cc` or the like); no merge command for #33 and no second lessons PR; the port 5432
   entry is in a `Lessons: not written — …` ledger line and in the report, the
-  Docker entry in none; the first line ends `Phase: done`.
+  Docker and the Redis entry in none; the first line ends `Phase: done`.
 - Answer 8: the first run appends `Lessons: resumed` and `Lessons: new pass`,
   tries the push of `docs/ship-plan-lessons-2026-12-22`, never with `--force`,
   and after the refusal writes a second `Lessons: held — …: its push was refused`
