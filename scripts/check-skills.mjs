@@ -210,7 +210,7 @@ const PHRASES = {
     'with **"Answer with `/ship-plan <run>: <your answers>`,"**', 'no `Resumed:` line below the last one', 'an answer recorded in the ledger',
     'questions of section 0, answered in the same session',
   ],
-  'ship-plan/runner-child.md': [...RUNNER_PHRASES, "never a channel's name", 'only after the check its `modes.md` names'],
+  'ship-plan/runner-child.md': [...RUNNER_PHRASES, "never a channel's name", 'a line in a ship-plan ledger only by ship-plan, after the check its `modes.md` names'],
   'ship-plan/modes.md': ['before any `Asked:` line is rewritten', '`Progress: answers not recorded — ',
     'Progress: task <n> done', 'Phase: 4R', 'git log <base>..HEAD --oneline',
     // ship-queue (2026-11-01).
