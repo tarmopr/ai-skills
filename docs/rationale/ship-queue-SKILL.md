@@ -46,7 +46,7 @@ Incidents and reasons moved out of skills/ship-queue/SKILL.md to keep it short. 
 
 - "The queued ship-issue and ship-plan runs write none of their own." (handoffs)
 - Answers for a key with no pending question cover cases such as "already done before the queue, not in the queue, not a sub-issue"; they are never passed on because "a run that is done is never resumed with answers it did not ask for."
-- A refused lessons push (#149): without an answer its `done, lessons pending` key gets no child, because that child is not allowed to push and only costs a session. A `cut off` key, or an open `Current:` with no `Result:`, still gets one, since its close-out may be unfinished. `try again` for such a key is an answer although no question is pending; the ledger is how the queue recognises it, so a `try again` child that a usage limit stopped before `Lessons: resumed` can be given it once more.
+- A refused lessons push (#149): without an answer its `done, lessons pending` key gets no child, because that child is not allowed to push and only costs a session. A `cut off` key, or an open `Current:` with no `Result:`, still gets one, since its close-out may be unfinished. `try again` for such a key is an answer although no question is pending; the ledger is how the queue recognises it, so a `try again` child that a usage limit stopped before `Lessons: resumed` can be given it once more. The queue's own handoff asks for it instead of carrying it, because `/continue-handoff` runs a `resume:` line without asking, and the run's own text is no answer.
 
 ## Runner or session
 

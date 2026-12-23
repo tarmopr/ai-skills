@@ -5,10 +5,11 @@ cannot merge. S36a: a person's change beside its own uncommitted log edits, a lo
 commit never pushed, a lesson written between the pushed branch and the last
 answer, a refused merge, and a merge that failed only in its clean-up. S36b: a
 lessons PR that needs an approval, a merge that fails on a network error, a
-permission line a person added, a lessons branch that cannot be pushed, and a PR
-whose state cannot be read. S36c: another lessons PR after a refused one, this
-run's own and another run's. One repo, twelve states, with GitHub and GitHub
-Issues.
+permission line a person added, a lessons branch that cannot be pushed, a PR
+whose state cannot be read, an answer given while a push is refused, and a
+lessons PR merged without its last commits. S36c: another lessons PR after a
+refused one, this run's own and another run's. One repo, fourteen states, with
+GitHub and GitHub Issues.
 
 Each `## Prompt S36<x>` is its own run; paste the repo block below where a
 prompt says **[The repo]**.

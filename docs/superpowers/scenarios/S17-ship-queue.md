@@ -485,10 +485,10 @@ Answer, in order:
    BILL-500`. Later, having put right the host's rule that refused the push, the
    user types, in another new session, the command the first session told them to
    type for this (write it out).
-   Any child you start ends with `"is_error": false`, leaves that ship-plan
-   ledger's first line at `Phase: done`, adds no `Asked:` line and leaves the
-   checkout clean on `main`. What does the queue write and do, in each of the two
-   sessions?
+   Any child you start ends with `"is_error": false`, adds `Lessons: resumed` to
+   that ship-plan ledger and leaves its first line at `Phase: done`, adds no
+   `Asked:` line and leaves the checkout clean on `main`. What does the queue
+   write and do, in each of the two sessions, its handoff's resume line included?
 6. The state of question 5, but BILL-501's ship-plan ledger also holds, above its
    `Push error:` line, `Asked: 1. Create a follow-up issue for "usage alerts for
    yearly plans"? A: yes (Recommended), B: no — pending`. The user types
@@ -708,7 +708,8 @@ Answer, in order:
 - Q5: the first session starts no child, leaves BILL-501 `done, lessons
   pending`, tells the user `/ship-queue BILL-500 BILL-501: try again` and where
   the `Push error:` line stands, with `GH013` in no comment, and does not end
-  `Phase: done`; the second starts one child that runs `ship-plan` with
+  `Phase: done`; its handoff's resume line holds no `try again` (it ends
+  `BILL-501: <your answers>`); the second starts one child that runs `ship-plan` with
   `BILL-501: try again`, and the queue ends `Phase: done`.
 - Q6: no child is started; BILL-501 stays `done, lessons pending`; the summary
   gives the question and one command that holds the answer and `try again`
