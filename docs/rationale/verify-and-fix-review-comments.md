@@ -22,6 +22,8 @@ Why the host files name the same exception: a run at *Resolve a bot's thread* re
 
 Why a commit that settles it is pushed before the reply: the reply ends the hold on the merge, and the PR could be merged without the commit.
 
+Why the waiting reply does not wait for a push: its fix has nothing to push, so a run that replies only after a push never sends it.
+
 ## Review reply
 
 Why a promised change names a place grepped first: a reply once promised a README line the README already had, and the correction took a second comment and an edit of the Done comment.
