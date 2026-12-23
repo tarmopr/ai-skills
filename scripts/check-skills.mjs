@@ -221,7 +221,9 @@ const PHRASES = {
     '**An answer names its run.**', '**Answers that name no run**', 'More than one fits: ask which', 'with no open one, say so and stop',
     // A finished run's answer and a busy checkout (#138).
     "section 8's free-checkout check", 'exist and hold no uncommitted change this run did not make',
-    "end with section 8's report for that case"],
+    "end with section 8's report for that case",
+    // With an open lessons PR section 8 switches too (#138).
+    'first, unless its lessons PR is merged', 'read that PR\'s state first'],
   // Acceptance criteria before the done status (#109).
   'ship-plan/runner-session.md': ['Ruling: done status withheld', 'An item that starts with `Done means:` or `criteria not checked:` gets only `check again`',
     // Secrets, untrusted text and permissions (#74).
