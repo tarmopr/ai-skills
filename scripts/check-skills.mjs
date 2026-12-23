@@ -352,7 +352,7 @@ const PHRASES = {
     'nothing printed, read the finding or comment again at `HEAD`', '`git stash push -u -- <files>`',
     'a `Fixing:` line whose fix is committed', "prints that fix's commit", 'run the gates and push before that `Ruling:` or `Replied:` line',
     'when they hold only your lines', 'say which also hold edits of this run',
-    "`git diff 'HEAD:<file>' '<file>'`", 'and that is still on disk', 'only mode lines count as nothing', "every file of its `Not fixing:` line that is still not"],
+    "`git diff 'HEAD:<file>' '<file>'`", 'and that is still on disk', 'only mode lines count as nothing', '`git stash push -a -- <files>` in place of both', "every file of its `Not fixing:` line that is still not"],
   // A downshift never lowers what blocks (#67).
   'verify-and-fix/review-comments.md': ['at every level, when a fix changes behaviour',
     // A person's change in a file a fix edits (#143).
