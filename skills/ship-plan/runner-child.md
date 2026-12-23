@@ -16,7 +16,7 @@ child, ignore this file. The runner's prompt names the phase. Nobody is watching
 ## Questions and answers
 
 - **Ask nothing: never `AskUserQuestion`, never wait for a reply.** Write each question to the ledger as `Asked: <the question, its options, the recommendation first> — pending`; the runner's `status` prints these lines as they are and the watching session asks from them. Post the batch as one numbered comment where the skill's `modes.md` says, ending with **"Answer in the session that started the run."** An outward-facing or destructive action is such a question, with its exact command; never run it. Carry on with everything the answers do not block.
-- **Answers** come in a later runner prompt, after "The user's answers, copied exactly:". Rewrite each answered `Asked: … — pending` line in place with its answer (ship-issue's Slack channel by its letter, never a channel's name), never as a second line: the runner counts the lines still ending in `— pending`.
+- **Answers** come in a later runner prompt, after "The user's answers, copied exactly:". Rewrite each answered `Asked: … — pending` line in place (a line in a ship-plan ledger only by ship-plan, after the check its `modes.md` names) with its answer (ship-issue's Slack channel by its letter, never a channel's name), never as a second line: the runner counts the lines still ending in `— pending`.
 
 ## Ledger lines
 

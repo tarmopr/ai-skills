@@ -167,6 +167,15 @@ const ABSENT = {
   'ship-plan/templates.md': ['## PR comment:', '## Review reply', '## Jira', '## Issue', '## Slack:'],
 };
 
+// C8 order: in each pair the first text stands before the second (a table where the first matching row wins).
+const ORDER = {
+  // A child cut off while writing lessons also matches the held-back row (#138).
+  'ship-queue/SKILL.md': [
+    ['| `cut off` |', '| `done, lessons pending` |'], ['| `cut off` |', '| `done, questions pending` |'],
+    ['| `done, questions pending` |', '| `done` |'], ['| `done, lessons pending` |', '| `waiting for answers` |'],
+  ],
+};
+
 // C12: files of one kind share one `##` heading set.
 const KINDS = [
   ['ship-plan/hosts/github.md', 'ship-plan/hosts/azure-devops.md'],
@@ -201,11 +210,14 @@ const PHRASES = {
     'with **"Answer with `/ship-plan <run>: <your answers>`,"**', 'no `Resumed:` line below the last one', 'an answer recorded in the ledger',
     'questions of section 0, answered in the same session',
   ],
-  'ship-plan/runner-child.md': [...RUNNER_PHRASES, "never a channel's name"],
-  'ship-plan/modes.md': ['Progress: task <n> done', 'Phase: 4R', 'git log <base>..HEAD --oneline',
+  'ship-plan/runner-child.md': [...RUNNER_PHRASES, "never a channel's name", 'a line in a ship-plan ledger only by ship-plan, after the check its `modes.md` names'],
+  'ship-plan/modes.md': ['before any `Asked:` line is rewritten', '`Progress: answers not recorded — ',
+    'Progress: task <n> done', 'Phase: 4R', 'git log <base>..HEAD --oneline',
     // ship-queue (2026-11-01).
     '/ship-queue <parent> <KEY>: <answers>', 'never `AskUserQuestion`', 'docs/ship-plan-lessons-<yyyy-mm-dd>-<KEY-n>',
     'Outcome: <Done|Base branch red|Awaiting review|Not merged>', 'Lessons branch: <name>', 'started by ship-queue as its child session',
+    // The queue resumes a held-back lessons run with or without answers (#138).
+    'or ran this skill directly, on a resume',
     '[runner-child.md](runner-child.md)'],
   'ship-issue/modes.md': ['/ship-queue <parent> <KEY>: <answers>', 'never `AskUserQuestion`', 'started by ship-queue as its child session', 'Phase: I6'],
   'verify-and-fix/modes.md': ['`kind` `verify`', 'Done:'],
@@ -218,11 +230,18 @@ const PHRASES = {
     // Acceptance criteria before the done status (#109).
     'whose done status is withheld',
     // Resume and handoff gaps (#77).
-    '**An answer names its run.**', '**Answers that name no run**', 'More than one fits: ask which', 'with no open one, say so and stop'],
+    '**An answer names its run.**', '**Answers that name no run**', 'More than one fits: ask which', 'with no open one, say so and stop',
+    // A finished run's answer and a busy checkout (#138).
+    "section 8's free-checkout check", 'exist and hold no uncommitted change this run did not make',
+    "end with section 8's report for that case",
+    // With an open lessons PR section 8 switches too (#138).
+    'first, unless its lessons PR is merged or closed', 'read that PR\'s state first'],
   // Acceptance criteria before the done status (#109).
   'ship-plan/runner-session.md': ['Ruling: done status withheld', 'An item that starts with `Done means:` or `criteria not checked:` gets only `check again`',
     // Secrets, untrusted text and permissions (#74).
-    "<letter>: Don't post to Slack"],
+    "<letter>: Don't post to Slack",
+    // Entries not written and held lessons reach the end summary (#138).
+    "`Lessons: not written` lines and, for a key still at `Phase: 8`, its last `Lessons: held` line", '`/ship-plan <run>: --session`, `<run>` as SKILL.md\'s answer line names it'],
   'ship-plan/phase-verify.md': ['no PR CI for this diff', '--profile <level>',
     // Long waits (#63).
     'Mid-run, read [long-waits.md](long-waits.md)'],
@@ -241,7 +260,9 @@ const PHRASES = {
   // ship-plan logs follow-ups (#39).
   // Follow-up triage (#123): the outcomes and the two bounds of a chain.
   'ship-plan/follow-ups.md': ['Never an issue of its own and never a follow-up run', 'Follow-up of <run issue key> (generation 1)',
-    'A follow-up run never starts follow-up runs', 'default and ceiling 2', 'never `--follow-ups`', 'Never closed by a run', 'nothing is created or run before that answer', 'A chain resumed in a fresh session'],
+    'A follow-up run never starts follow-up runs', 'default and ceiling 2', 'never `--follow-ups`', 'Never closed by a run', 'nothing is created or run before that answer', 'A chain resumed in a fresh session',
+    // A follow-up run has no report of its own (#138).
+    "its `Lessons: not written` lines and, while it is still at `Phase: 8`, its last `Lessons: held` line"],
   'ship-plan/phase-close.md': ['read [follow-ups.md](follow-ups.md)', 'Corrected: <log path> <heading> — <old line> → <new line>',
     "--first-parent --since='<last> 23:59:59'", 'got the same answer', "this run's `Asked:` answer to the same question",
     // Ship-run usage (#59).
@@ -265,7 +286,30 @@ const PHRASES = {
     'add a comment to the issue it belongs to', 'An answer that does not fit its item', 'never the pasted one', 'to post by hand',
     'only once that succeeded',
     'gets every `Lesson:` and `Asked:` line again', "below that pass's last `Upkeep:` line", 'shows the branch at another path',
-    'is not on `origin`: read and merge the local branch', '`Seen` once per pass'],
+    'is not on `origin`: read and merge the local branch', '`Seen` once per pass',
+    // A finished run's answer and a busy checkout (#138).
+    'The checkout must be free before this section switches it', 'record and apply none of the answers (**Not free**, below)',
+    'record and apply none of the answers (every `Asked:` line stays',
+    'git worktree add ../<repo folder>-lessons', 'its `Branch:` or `Lessons branch:`',
+    'A refused answer writes no ledger line and no new handoff', 'or a path that is gone',
+    'hold back only an answer still to be recorded', 'unless section 8 left its work undone because a checkout was not free',
+    'A file this section would write that holds such a change is left alone',
+    "a file that holds one of that branch's `Answer: pending` entries",
+    // A new lessons branch gets its commit before it is checked for one (#138).
+    "first commit this run's own log, override and config edits", "commit this run's edits as above",
+    // A held close-out says what to free; a closed lessons PR (#138).
+    '`Lessons: held — ', 'first writes `Lessons: resumed`', 'closed without a merge gets no second one', 'If the branch then still has no commit of its own: no push, no PR',
+    // A person's staged change stays out of the run's commits; an entry not written is kept in the ledger (#138).
+    '`git commit -m "<subject>" -- <the same files>`, never a commit without the file list',
+    '`Lessons: not written — <file>: <the entry, on one line>`', 'It does not hold back `Phase: done`',
+    'gets no second one, and nothing is switched or filled in', "the worktree's folder name", '`: no changed files`',
+    // What holds a checkout back, and what a refusal leaves alone (#138).
+    "A branch that is neither `<base>` nor the run's own may be another run's, or a person's: not free.",
+    'switch nothing, create no branch and no worktree',
+    // Fix commits, the upkeep writer, a late answer, an earlier pass's branch (#138).
+    'A fix on the lessons PR follows it too', 'and that it edits and never commits',
+    'An answer that comes later for its question', 'else it goes in the report and the ledger again, completed',
+    'its entry goes in the report and in the ledger (**Not written**', "an earlier pass's too"],
   // Long waits (#63).
   'ship-plan/long-waits.md': ['never `AskUserQuestion`', 'Waiting: handoff', '<your answers>', '5 minutes',
     'ship-issue\'s resume with no argument (`/ship-issue`) runs only there',
@@ -273,7 +317,10 @@ const PHRASES = {
     'A `Phase: done` ledger has no next wait',
     'never with a channel\'s name', 'is no question of this batch'],
   'verify-and-fix/lessons.md': ["this ledger's `Used:` and `Lesson:` lines"],
-  'verify-and-fix/SKILL.md': ["or the risk floor's when that is higher", '`jira.md`, `linear.md` or `github.md`', 'closing keyword', 'read [review-comments.md](review-comments.md)', '.claude/ship-plan/verify-and-fix/',
+  'verify-and-fix/SKILL.md': [
+    // A person's staged change stays out of a fix commit (#138).
+    'commit with `git commit … -- <the same files>` (a merge excepted)',
+    "or the risk floor's when that is higher", '`jira.md`, `linear.md` or `github.md`', 'closing keyword', 'read [review-comments.md](review-comments.md)', '.claude/ship-plan/verify-and-fix/',
     ...SKILL_RUNNER, 'Done: <HEAD sha>',
     // Effort profiles (2026-12-05).
     '[profiles.md](../ship-plan/profiles.md)', '--profile', 'repro:',
@@ -375,7 +422,27 @@ const PHRASES = {
   'ship-plan/tickets.md': ['none of its own acceptance criteria is open', "step 1's withheld line, with its key", "A condition holds once the user's answers closed every item it has",
     // Resume and handoff gaps (#77).
     'are not asked again'],
-  'ship-queue/SKILL.md': ['show order', 'not in this queue', 'waits for <KEY>', 'base branch red',
+  'ship-queue/SKILL.md': [
+    // A done run whose lessons wait for a free checkout (#138).
+    '| `done, lessons pending` | ship-plan `Phase: 8` plus `Outcome: Done`', 'ship-plan <KEY>: <answers>',
+    '`done, questions pending`, `done, lessons pending` or `already done`', '`done, questions pending` or `done, lessons pending` sub-issue',
+    // 1: a child cut off inside section 8 is not a held run (#138).
+    'at `Phase: 7` or `8` none is an end', '`cut off` with its ship-plan ledger at `Phase: 7` or `8`', 'is not busy: stay on it',
+    // 2: what to free (#138).
+    'last `Lessons: held` line',
+    // 3: answers a queue child could not record (#138).
+    'answers not recorded', '(`ship-plan <KEY>: <answers>`; ship-issue would stop',
+    // 4: a busy stop keeps a done result (#138).
+    'keeps its last `Result:`; only one that never ran becomes `not started: <why>`',
+    // 5: what counts as not recorded, the order of a resume, entries not written (#138).
+    'no such line: nothing to free', 'that one of the answers given to a `done, … pending` child, or a `cut off` one at `Phase: 7` or `8`, was for',
+    'no child got because the queue stopped first', 'never from an older `Lessons: held` line',
+    'a `cut off` key at `Phase: 7` or `8` first', 'A `cut off` key at `Phase: 7` or `8` is resumed first',
+    '`Lessons: not written` line of every key', 'First matching row below wins', 'nothing after the colon without answers',
+    // 6: no worktree path in a comment, an entry written since, the lessons branch of a run cut short (#138).
+    'name a worktree by its folder and a home folder as `~`, never a whole path', 'unless its file holds the entry by now',
+    'whose ledger has no `Lessons: held` line without a `Lessons: resumed` line below it', 'after `answers not recorded`, what that quotes instead',
+    'show order', 'not in this queue', 'waits for <KEY>', 'base branch red',
     'Current: <KEY> started', 'Result: <KEY>', '/ship-queue <parent> <KEY>: <answers>',
     'never writes a ship-issue or ship-plan ledger', 'read [../ship-issue/worktree.md](../ship-issue/worktree.md)',
     // Final review fixes (2026-11-02).
@@ -762,6 +829,10 @@ for (const file of targets) {
   const bodyStart = fm ? fm[0].split('\n').length - 1 : 0;
   for (const p of PHRASES[file] || []) {
     if (!text.includes(p)) fail(file, 'C8 phrase', `missing "${p}"`);
+  }
+  for (const [first, then] of ORDER[file] || []) {
+    const i = text.indexOf(first);
+    if (i < 0 || text.indexOf(then) < i) fail(file, 'C8 order', `"${first}" must stand before "${then}"`);
   }
   for (const h of FILES[file]) {
     if (!text.split('\n').some((l) => l.trim() === h)) fail(file, 'C2 heading', `missing "${h}"`);

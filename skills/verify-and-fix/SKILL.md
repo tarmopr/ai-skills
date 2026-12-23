@@ -247,9 +247,10 @@ Fix rules: the config's `## Fix rules`, plus: never weaken or delete a test to
 make it pass; never change an expected value without a separately justified
 reason; with `Tracker: github`, never a closing keyword (`Fixes`, `Closes`, `Resolves`…) before an issue reference in a commit message (`../ship-plan/trackers/github.md` *Integration*). Commit once per round for the agents' findings, and **once per PR
 comment** for review fixes (`fix(review): <what>`), so each reply names its
-commit. Stage only the files you fixed, by name (never `git add -A`); let hooks
-run (never `--no-verify`). With an open PR, push once the round's gates pass,
-then reply (review-comments.md).
+commit. Stage only the files you fixed, by name (never `git add -A`), and
+commit with `git commit … -- <the same files>` (a merge excepted), never without
+that list; let hooks run (never `--no-verify`). With an open PR, push once the
+round's gates pass, then reply (review-comments.md).
 
 ## 6. When to stop and ask
 

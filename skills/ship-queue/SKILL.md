@@ -155,7 +155,7 @@ order`, show it with each `Depends:` and `Ruling:`, and `AskUserQuestion`:
 
 For each sub-issue in order:
 
-1. **Dependencies.** A hard dependency whose last `Result:` is not `done` or `already done`: write `Result:` `waits for <KEY>`, and comment once on the sub-issue what it waits for and that `/ship-queue <parent>` runs it after. Next sub-issue.
+1. **Dependencies.** A hard dependency whose last `Result:` is not `done`, `done, questions pending`, `done, lessons pending` or `already done`: write `Result:` `waits for <KEY>`, and comment once on the sub-issue what it waits for and that `/ship-queue <parent>` runs it after. Next sub-issue.
 2. **The checkout back to `<base>`** (*Checkout*).
 3. **Write `Current: <KEY> started <time>`** and rewrite the first line's `Current:`.
 4. **Run `ship-issue <KEY>` in a child session** (*Child sessions*), with its answers from the argument if any (`ship-issue <KEY> <answers>`), in queued mode (ship-issue's and ship-plan's "Queued mode (ship-queue)"): it never waits for the user and ends when it can do nothing more. On its completion notification, write `Cost:`.
@@ -166,8 +166,9 @@ For each sub-issue in order:
 
 | Outcome | How it is read | Next action in the summary |
 |---|---|---|
-| `cut off` | output file has `"is_error": true`, is missing or not JSON, and no end reached: ship-plan ledger lacks `Phase: done`, `Outcome:`, `Phase: 4R awaiting review`, `Phase: 5 awaiting merge`; ship-issue ledger does not end `Waiting: batch …`. A pending `Asked:` or stage `blocked` in a run still working does not count | rerun `/ship-queue <parent>` once the limit resets; **the queue stops** |
+| `cut off` | output file has `"is_error": true`, is missing or not JSON, and no end reached: ship-plan ledger lacks `Phase: done`, `Outcome:` (at `Phase: 7` or `8` none is an end), `Phase: 4R awaiting review`, `Phase: 5 awaiting merge`; ship-issue ledger does not end `Waiting: batch …`. A pending `Asked:` or stage `blocked` in a run still working does not count | rerun `/ship-queue <parent>` once the limit resets; **the queue stops** |
 | `done, questions pending` | ship-plan `Phase: done` plus `Asked: … — pending` (close-out: sign-in, follow-up, lessons) | the questions, answered by `/ship-queue <parent> <KEY>: <answers>`. `done` for dependencies; the queue's `Phase: done` waits for answers |
+| `done, lessons pending` | ship-plan `Phase: 8` plus `Outcome: Done`: a checkout that was not free holds the lessons back | free what the ledger's last `Lessons: held` line names (the `Result:` reason quotes it; no such line: nothing to free, nor with `Lessons: resumed` below it; after `answers not recorded`, what that quotes instead), then `/ship-queue <parent>`, with `<KEY>: <answers>` when questions are pending. `done` for dependencies; the queue's `Phase: done` waits for it |
 | `done` | ship-plan `Phase: done` | none |
 | `base branch red` | ship-plan `Outcome: Base branch red` (queued close-out line) | its report's reason; **the queue stops** |
 | `awaiting review` | ship-plan `Phase: 4R awaiting review` | who must approve, the PR, every pending `Asked:` question with the answer line |
@@ -177,18 +178,22 @@ For each sub-issue in order:
 | `blocked` | a stage `blocked`; a tracker call failed; ship-issue I0 stopped (another session, branch checked out elsewhere); not code (vendor dashboard setting); Q0 step 7 | what the user must do, quoted |
 | `waits for <KEY>` | step 1 | finish `<KEY>` first |
 | `already done` | tracker status | none |
-| `not started` | queue stopped first: red base, cut-off child, busy checkout, session ended | fix what the summary names, then `/ship-queue <parent>` |
+| `not started` | never ran, the queue stopped first: red base, cut-off child, busy checkout, session ended | fix what the summary names, then `/ship-queue <parent>` |
 | `not in this queue` | the argument listed other keys (Q1 step 1) | `/ship-queue <parent> <keys>` |
 
-**Left open:** when a key's latest `done status` line in a `done` or `done, questions pending` sub-issue's ship-plan ledger is `Ruling: done status withheld`, the summary lists it under **Needs you** (Q4): its open items, numbered as in the line, and its answer line `/ship-plan <KEY>: <item> <dropped | delivered by <PR URL> | check again>` (plus `--session` under `## Runner` `Mode: runner`). An item that starts with `Done means:` or `criteria not checked:` gets only `check again` in its answer line. Its dependents still run. Read each done sub-issue's ship-plan ledger again for this at every Q4, on a resume too, never from an earlier summary: the user may have answered through `/ship-plan` meanwhile.
+**Left open:** when a key's latest `done status` line in a `done`, `done, questions pending` or `done, lessons pending` sub-issue's ship-plan ledger is `Ruling: done status withheld`, the summary lists it under **Needs you** (Q4): its open items, numbered as in the line, and its answer line `/ship-plan <KEY>: <item> <dropped | delivered by <PR URL> | check again>` (plus `--session` under `## Runner` `Mode: runner`). An item that starts with `Done means:` or `criteria not checked:` gets only `check again` in its answer line. Its dependents still run. Read each done sub-issue's ship-plan ledger again for this at every Q4, on a resume too, never from an earlier summary: the user may have answered through `/ship-plan` meanwhile.
 
-**Base branch red** (ship-plan never merges red): **the queue stops.** Every
-sub-issue not yet run is `not started: base branch red`; write Q4 at once. A
-later `/ship-queue <parent>` continues once green.
+**A stopped queue** (base branch red, a cut-off child, a busy checkout): a
+sub-issue that has a run (a `Child:` line)
+keeps its last `Result:`; only one that never ran becomes `not started: <why>`.
 
-**Cut off** (a usage limit hits every child): **the queue stops.** Every
-sub-issue not yet run is `not started: session limit`; then Q4 and a handoff
-(*Resume and session end*). The cut-off one resumes from its ledgers next time.
+**Base branch red** (ship-plan never merges red): **the queue stops**
+(`not started: base branch red`); write Q4 at once. A later
+`/ship-queue <parent>` continues once green.
+
+**Cut off** (a usage limit hits every child): **the queue stops**
+(`not started: session limit`); then Q4 and a handoff (*Resume and session
+end*). The cut-off one resumes from its ledgers next time.
 
 ## Q3. The review sweep
 
@@ -197,17 +202,19 @@ in queue order: `Current: <KEY> started <time>` (Q2 step 3, so it runs
 queued), then `ship-issue <KEY>` once in a child. ship-plan polls once (its
 section 4R, step 6), merging if review rules are met; read the outcome again
 (Q2 steps 5–7). Newly `done`
-unblocks `waits for` ones: run them through Q2, sweep again. **Stop when a
+(pending kinds too) unblocks `waits for` ones: run them through Q2, sweep again. **Stop when a
 sweep changes no outcome.** Never sleep between sweeps.
 
 ## Q4. Summary
 
 Once the loop and sweep are over, or at once when the queue stops:
 
-1. **Needs you,** first: each sub-issue with a next action or left open, in queue order, one numbered line with the exact command or step. One command can carry several sub-issues' answers: `/ship-queue <parent> PROJ-124: 1A, 2B ; PROJ-127: …`.
+1. **Needs you,** first: each sub-issue with a next action or left open, in queue order, one numbered line with the exact command or step. One command can carry several sub-issues' answers: `/ship-queue <parent> PROJ-124: 1A, 2B ; PROJ-127: …`. Then every `Lessons: not written` line of every key's ship-plan ledger, under that key, unless its file holds the entry by now.
 2. **A table:** key, title, outcome, PR, merge SHA.
-3. **Shipped:** one line per `done` sub-issue, what it changed.
+3. **Shipped:** one line per `done` sub-issue (`done, questions pending` and `done, lessons pending` too), what it changed.
 4. **Decisions made for you:** the queue's `Ruling:` lines (order, tie-breaks, cycles), each with its cost if wrong, and every override line not applied.
+
+In every comment (this summary, Q2 step 7), name a worktree by its folder and a home folder as `~`, never a whole path, also in a quote from a child's result or a ledger.
 
 Post it as one comment on the parent, then write `Summary: posted <time>` as
 the ledger's last line. All of `Order:` `done` (`Order: none` counts): first
@@ -216,7 +223,7 @@ line `Phase: done`; else a handoff (*Resume and session end*).
 ## Checkout
 
 - **At pre-flight:** main checkout on `<base>` and clean (`git status --porcelain` empty): use it. **Busy: read [../ship-issue/worktree.md](../ship-issue/worktree.md)**; make one worktree by its recipe, steps 0–7, at `<main>/.claude/worktrees/<parent key>` on a detached `origin/<base>`, and enter it. Every sub-issue runs there (worktree.md's "The ship-queue worktree" row lets ship-issue branch in it).
-- **Before each run:** **the queue's own** branches are those a `Ledger:`-named ledger records (ship-issue's first-line `Branch:`; ship-plan's `Branch:` and `Lessons branch:`) and `docs/ship-plan-lessons-<yyyy-mm-dd>-<KEY-n>` for a key in `Order:`. Own branch, clean tree: `git switch <base>` (main checkout), or `git fetch origin <base>` then `git switch --detach origin/<base>` (worktree). Already there: nothing. **Anything else** (dirty tree, a branch no ledger names): stop the queue; every sub-issue not yet run is `not started: checkout busy`; the summary names branch and files. Never `git switch -f`, `--discard-changes`, stash, commit or reset.
+- **Before each run:** **the queue's own** branches are those a `Ledger:`-named ledger records (ship-issue's first-line `Branch:`; ship-plan's `Branch:` and `Lessons branch:`) and `docs/ship-plan-lessons-<yyyy-mm-dd>-<KEY-n>` for a key in `Order:`. Own branch, clean tree: `git switch <base>` (main checkout), or `git fetch origin <base>` then `git switch --detach origin/<base>` (worktree). Already there: nothing. A `cut off` key at `Phase: 7` or `8` is resumed first. The `Lessons branch:` of a key at `Phase: 8` whose ledger has no `Lessons: held` line without a `Lessons: resumed` line below it, holding only its uncommitted log, override and config edits, is not busy: stay on it and resume that key first. **Anything else** (dirty tree, a branch no ledger names): stop the queue (`not started: checkout busy`); the summary names branch and files. Never `git switch -f`, `--discard-changes`, stash, commit or reset.
 - **Resuming a sub-issue whose unmerged branch exists** (its ship-issue ledger's first line): switch to it first, so ship-issue's section W finds "on this issue's branch: stay".
 
 ## Child sessions
@@ -249,14 +256,16 @@ writes a handoff.
 
 - **Session ends before the queue** (usage limit, context out): update the ledger, then write one handoff (`handoff` skill, else `HANDOFF.md` next to the ledger): checkout, current sub-issue, resume line `/ship-queue <parent>`.
 - **`/ship-queue <parent>` with this parent's ledger present** is a resume. Read the first line.
-  - **`Current: <KEY>` with no `Result:` after it:** cut off. Rerun `ship-issue <KEY>` in a child, no argument; it resumes from its ledger (the queued exemption in ship-issue's "Queued mode (ship-queue)" covers its I0 live-run check). Continue the loop.
+  - **`Current: <KEY>` with no `Result:` after it:** cut off. With its ship-plan ledger at `Phase: 7` or `8`, take the `done, lessons pending` route below. Else rerun `ship-issue <KEY>` in a child, no argument; it resumes from its ledger (the queued exemption in ship-issue's "Queued mode (ship-queue)" covers its I0 live-run check). Continue the loop.
   - **Re-read the sub-issues.** Worked-out order: kept; new ones join at the end in analysis order. Argument order: nothing added.
   - **Work out the dependencies again** (Q1's *Hard dependencies only*) from the parent and sub-issues as they read now: a new `Depends:` line each, and a `Ruling:` naming each earlier `Depends:` that no longer holds. An earlier `Ruling:`, `Stopped:` line or start command is never evidence for one. Runner mode: `start queue` takes this full set (*Runner or session*), never the earlier command's.
-  - **Rerun the loop** over every sub-issue whose last `Result:` is not `done` or `already done`:
+  - **Rerun the loop** over every sub-issue whose last `Result:` is not `done` or `already done`, a `cut off` key at `Phase: 7` or `8` first:
     - `waiting for answers`: with answers here, `ship-issue <KEY> <answers>`; none: not invoked.
-    - `done, questions pending` with answers: write `Current: <KEY> started <time>`, run **ship-plan** in a child (`ship-plan <answers>`; ship-issue would stop at I0 for a Done issue); its queued mode takes this done ledger, its section 0, step 2 applies the answers. Read the outcome again (Q2 steps 5–7). None: stays.
+    - `done, questions pending` with answers: write `Current: <KEY> started <time>`, run **ship-plan** in a child (`ship-plan <KEY>: <answers>`; ship-issue would stop at I0 for a Done issue); its queued mode takes this done ledger, its section 0, step 2 applies the answers. Read the outcome again (Q2 steps 5–7). None: stays.
+    - `done, lessons pending`, or `cut off` with its ship-plan ledger at `Phase: 7` or `8`: write `Current: <KEY> started <time>`, run **ship-plan** in a child (`ship-plan <KEY>: <answers>`, nothing after the colon without answers; ship-issue would stop at I0 for a Done issue). Read the outcome again (Q2 steps 5–7); a checkout still not free leaves it as it is.
+    - **Answers not recorded:** an `Asked:` line that one of the answers given to a `done, … pending` child, or a `cut off` one at `Phase: 7` or `8`, was for is still `— pending` (a partial answer is no refusal), or answers from the argument that no child got because the queue stopped first. The `Result:` reason and the summary's **Needs you** say `answers not recorded`; what to free is quoted from the full result of the child that got them (`jq -r .result <output file>`), never from an older `Lessons: held` line.
     - `awaiting review`: not in the loop; Q3 polls it once, with its answers if any (`ship-issue <KEY> <answers>`).
-    - `awaiting merge`, `not merged`, `blocked`, `cut off`: `ship-issue <KEY>` (or `ship-issue <KEY> <answers>`) in a child; it routes to ship-plan, which resumes.
+    - `awaiting merge`, `not merged`, `blocked`, any other `cut off`: `ship-issue <KEY>` (or `ship-issue <KEY> <answers>`) in a child; it routes to ship-plan, which resumes.
     - `waits for <KEY>`, `not started`: as new.
   - **Answers for a key with no pending question** (no `Waiting: batch` or `Asked: … — pending` in its ledgers): report as not used in the summary; never pass them to ship-issue. For a key whose done status is withheld, the report gives its **Left open** answer line.
   - Then Q3 and Q4.
