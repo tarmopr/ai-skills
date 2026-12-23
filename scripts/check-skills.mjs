@@ -167,6 +167,12 @@ const ABSENT = {
   'ship-plan/templates.md': ['## PR comment:', '## Review reply', '## Jira', '## Issue', '## Slack:'],
 };
 
+// C8 order: in each pair the first text stands before the second (a table where the first matching row wins).
+const ORDER = {
+  // A child cut off while writing lessons also matches the held-back row (#138).
+  'ship-queue/SKILL.md': [['| `cut off` |', '| `done, lessons pending` |']],
+};
+
 // C12: files of one kind share one `##` heading set.
 const KINDS = [
   ['ship-plan/hosts/github.md', 'ship-plan/hosts/azure-devops.md'],
@@ -284,7 +290,14 @@ const PHRASES = {
     // A new lessons branch gets its commit before it is checked for one (#138).
     "first commit this run's own log, override and config edits", "commit this run's edits as above",
     // A held close-out says what to free; a closed lessons PR (#138).
-    '`Lessons: held — ', 'closed without a merge gets no second one', 'If the branch then still has no commit of its own: no push, no PR'],
+    '`Lessons: held — ', 'closed without a merge gets no second one', 'If the branch then still has no commit of its own: no push, no PR',
+    // A person's staged change stays out of the run's commits; an entry not written is kept in the ledger (#138).
+    '`git commit -m "<subject>" -- <the same files>`, never a commit without the file list',
+    '`Lessons: not written — <file>: <the entry, on one line>`', 'It does not hold back `Phase: done`',
+    'gets no second one, and nothing is switched or filled in', "the worktree's folder name", '`: no changed files`',
+    // What holds a checkout back, and what a refusal leaves alone (#138).
+    "A branch that is neither `<base>` nor the run's own may be another run's, or a person's: not free.",
+    'switch nothing, create no branch and no worktree'],
   // Long waits (#63).
   'ship-plan/long-waits.md': ['never `AskUserQuestion`', 'Waiting: handoff', '<your answers>', '5 minutes',
     'ship-issue\'s resume with no argument (`/ship-issue`) runs only there',
@@ -399,13 +412,18 @@ const PHRASES = {
     '| `done, lessons pending` | ship-plan `Phase: 8` plus `Outcome: Done`', 'ship-plan <KEY>: <answers>',
     '`done, questions pending`, `done, lessons pending` or `already done`', '`done, questions pending` or `done, lessons pending` sub-issue',
     // 1: a child cut off inside section 8 is not a held run (#138).
-    '`Outcome: Done` at `Phase: 7` or `8` is no end', '`cut off` with its ship-plan ledger at `Phase: 7` or `8`', 'is not busy: stay on it',
+    'at `Phase: 7` or `8` none is an end', '`cut off` with its ship-plan ledger at `Phase: 7` or `8`', 'is not busy: stay on it',
     // 2: what to free (#138).
     'last `Lessons: held` line',
     // 3: answers a queue child could not record (#138).
     'answers not recorded', '(`ship-plan <KEY>: <answers>`; ship-issue would stop',
     // 4: a busy stop keeps a done result (#138).
     'keeps it, not `not started`',
+    // 5: what counts as not recorded, the order of a resume, entries not written (#138).
+    'no such line: nothing to free', 'that one of the answers given to a `done, … pending` child was for',
+    'no child got because the queue stopped first', 'never from an older `Lessons: held` line',
+    'a `cut off` key at `Phase: 7` or `8` first', 'A `cut off` key at `Phase: 7` or `8` is resumed first',
+    '`Lessons: not written` line of every key', 'First matching row below wins', 'nothing after the colon without answers',
     'show order', 'not in this queue', 'waits for <KEY>', 'base branch red',
     'Current: <KEY> started', 'Result: <KEY>', '/ship-queue <parent> <KEY>: <answers>',
     'never writes a ship-issue or ship-plan ledger', 'read [../ship-issue/worktree.md](../ship-issue/worktree.md)',
@@ -793,6 +811,10 @@ for (const file of targets) {
   const bodyStart = fm ? fm[0].split('\n').length - 1 : 0;
   for (const p of PHRASES[file] || []) {
     if (!text.includes(p)) fail(file, 'C8 phrase', `missing "${p}"`);
+  }
+  for (const [first, then] of ORDER[file] || []) {
+    const i = text.indexOf(first);
+    if (i < 0 || text.indexOf(then) < i) fail(file, 'C8 order', `"${first}" must stand before "${then}"`);
   }
   for (const h of FILES[file]) {
     if (!text.split('\n').some((l) => l.trim() === h)) fail(file, 'C2 heading', `missing "${h}"`);
