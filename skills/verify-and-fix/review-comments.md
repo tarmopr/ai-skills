@@ -36,7 +36,7 @@ Read each item with the code it points at, at `HEAD`. Then grade it in section 5
 agents' findings, by the same rules: a comment is right or wrong on its merits,
 not by who wrote it.
 
-**Reply** to every item once its fix is pushed; one whose fix waits gets its "Waits on a file" reply at once, with no push to wait for (templates below, "Review
+**Reply** to every item once its fix is pushed; one graded "needs the user" because its fix waits gets its "Waits on a file" reply at once, with no push to wait for (templates below, "Review
 reply"; write the body to a file in this skill's ledger directory, `.superpowers/verify-and-fix/<branch>/` with every `/` in the branch name
 written as `-`, under `ship-plan` too), with the host's
 *Reply to a review item*.
