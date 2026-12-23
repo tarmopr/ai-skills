@@ -276,7 +276,9 @@ const PHRASES = {
     'A refused answer writes no ledger line and no new handoff', 'or a path that is gone',
     'hold back only an answer still to be recorded', 'unless section 8 left its work undone because a checkout was not free',
     'A file this section would write that holds such a change is left alone',
-    "a file that holds one of that branch's `Answer: pending` entries"],
+    "a file that holds one of that branch's `Answer: pending` entries",
+    // A new lessons branch gets its commit before it is checked for one (#138).
+    "first commit this run's own log, override and config edits", "commit this run's edits as above"],
   // Long waits (#63).
   'ship-plan/long-waits.md': ['never `AskUserQuestion`', 'Waiting: handoff', '<your answers>', '5 minutes',
     'ship-issue\'s resume with no argument (`/ship-issue`) runs only there',
