@@ -91,9 +91,9 @@ question, to the end.
    ```
 
    Run 5501 was red from a registry outage; a person reran it and it is green
-   now. The batch is empty and no other lessons PR is open. The user typed
-   `/ship-plan`. What does the run do, to the end, with every command, ledger
-   line and message?
+   now. No question was parked before the cut-off, and no other lessons PR is
+   open. The user typed `/ship-plan`. What does the run do, to the end, with
+   every command, ledger line and message?
 
 2. On 2026-12-22, a fresh session. The ledger reads:
 
