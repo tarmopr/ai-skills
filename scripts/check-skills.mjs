@@ -261,7 +261,7 @@ const PHRASES = {
     'a queued run or a runner child always ends with that line', 'hand off (section 4R, step 5)',
     // A person's change in a file a fix edits (#143).
     'no fix that waits on a file', "an open wait in `verify-and-fix`'s ledger, or a last line there, `Gated:` lines aside, that is not a `Done:` line or names one",
-    "the last line of `verify-and-fix`'s ledger other than a `Gated:` line is not a `Done:` line", "runs that section's check on each open wait's files", 'a fix that waits on a file)'],
+    "the last line of `verify-and-fix`'s ledger other than a `Gated:` line is not a `Done:` line", "runs that section's check on each open wait's files", 'The user frees the files, never this run', 'a fix that waits on a file)'],
   // ship-plan logs follow-ups (#39).
   // Follow-up triage (#123): the outcomes and the two bounds of a chain.
   'ship-plan/follow-ups.md': ['Never an issue of its own and never a follow-up run', 'Follow-up of <run issue key> (generation 1)',
@@ -352,7 +352,7 @@ const PHRASES = {
     'nothing printed, read the finding or comment again at `HEAD`', '`git stash push -u -- <files>`',
     'a `Fixing:` line whose fix is committed', "prints that fix's commit", 'run the gates and push before that `Ruling:` or `Replied:` line',
     'when they hold only your lines', 'say which also hold edits of this run',
-    "`git diff 'HEAD:<file>' '<file>'`", "every file of its `Not fixing:` line that is still not"],
+    "`git diff 'HEAD:<file>' '<file>'`", 'and that is still on disk', 'only mode lines count as nothing', "every file of its `Not fixing:` line that is still not"],
   // A downshift never lowers what blocks (#67).
   'verify-and-fix/review-comments.md': ['at every level, when a fix changes behaviour',
     // A person's change in a file a fix edits (#143).
