@@ -30,7 +30,8 @@ Incidents and reasons moved out of skills/ship-queue/SKILL.md to keep it short. 
 
 - `Summary: posted <time>`: "a later run reads it as "this queue has ended" (Q0 step 4)."
 - The handoff when the queue is not done: "so the next session finds the queue."
-- A lessons PR left open (#131): the summary takes it from the `Lessons: left open` line and checks it with the lessons search, not a PR's state, because the search is what `allowed-tools` pre-approves.
+- A lessons PR left open (#131): the summary takes it from the `Lessons: left open` line and checks it with the lessons search, not a PR's state, because the search is what `allowed-tools` pre-approves. The error text stays out of it: the summary goes to the tracker, which more people read than the ledger.
+- A key's own uncommitted log edits do not make the checkout busy (#131), but only for one resume of that key per session: a person's edit in the same files would otherwise have the queue resume the key again and again.
 
 ## Child sessions
 

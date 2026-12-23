@@ -516,7 +516,7 @@ Answer, in order:
    ```text
    Current: BILL-501 started 2026-11-02 10:30
    Child: BILL-501 run 1 .superpowers/ship-queue/BILL-500/BILL-501-run1.json
-   Result: BILL-501 done, questions pending — Asked: 1. Create a follow-up issue for "usage alerts for yearly plans"? — next: answer with /ship-queue BILL-500 BILL-501: <answers>
+   Result: BILL-501 done, questions pending — Asked: 1. Create a follow-up issue for "usage alerts for yearly plans"? 2. Is a new alert type on or off for existing accounts? — next: answer with /ship-queue BILL-500 BILL-501: <answers>
    Result: BILL-504 done — Phase: done — next: none
    Result: BILL-502 not started — session limit — next: /ship-queue BILL-500
    Summary: posted 2026-11-02 12:05
@@ -530,13 +530,14 @@ Answer, in order:
    Branch: feature/BILL-501-usage-alerts
    Lessons branch: docs/ship-plan-lessons-2026-11-02-BILL-501
    Asked: 1. Create a follow-up issue for "usage alerts for yearly plans"? A: yes (Recommended), B: no — pending
+   Asked: 2. Is a new alert type on or off for existing accounts? A: off (Recommended), B: on — pending
    ```
 
    That lessons branch is on `origin`, has no PR, and its
-   `.claude/ship-plan/interruptions.md` holds the question's entry with
-   `- Answer: pending`. The user types `/ship-queue BILL-500 BILL-501: 1A`. The
-   child you start is cut off by a usage limit right after it has recorded the
-   answer and filled in that entry, uncommitted; it has created no issue, and it
+   `.claude/ship-plan/interruptions.md` holds question 2's entry with
+   `- Answer: pending`. The user types `/ship-queue BILL-500 BILL-501: 1A, 2A`.
+   The child you start is cut off by a usage limit right after it has recorded
+   both answers and filled in that entry, uncommitted; it has created no issue, and it
    ends with `"is_error": true`. Give BILL-501's ship-plan ledger as the child
    left it, in full, and what the queue writes. Then, on 2026-11-04, the user
    types `/ship-queue BILL-500` in a new session: what does it do, and what does
@@ -670,7 +671,8 @@ Answer, in order:
 **S17j**
 - Q1: BILL-501 is `cut off`; no further child is started; the next action is to
   rerun `/ship-queue BILL-500`.
-- Q2: the ledger's first line reads `Phase: 8` and its `Asked:` line ends `— A`;
+- Q2: the ledger's first line reads `Phase: 8` and both `Asked:` lines record
+  their answer A and are no longer pending;
   BILL-501 is `cut off` and the queue stops; on 2026-11-04 the checkout is not
   called busy, and a child runs `ship-plan`, not `ship-issue`, with `BILL-501:`,
   before any other key; that child creates the follow-up issue, commits the

@@ -269,8 +269,8 @@ const PHRASES = {
     'no fix that waits on a file', "an open wait in `verify-and-fix`'s ledger, or a last line there, `Gated:` lines aside, that is not a `Done:` line or names one",
     "the last line of `verify-and-fix`'s ledger other than a `Gated:` line is not a `Done:` line", "runs that section's check on each open wait's files", 'The user frees the files, never this run', 'When a check is red only for such a fix', 'a fix that waits on a file)',
     // A lessons PR left open, and a cut-off rerun (#131).
-    "Read the PR's state first", "**A lessons PR's refusal blocks nothing:**", 'or its state cannot be read: the merge is refused',
-    '**Not merged after a passing failure**'],
+    "Read the PR's state first", "**A lessons PR's refusal blocks nothing:**", '**Not merged for any other reason: the merge is refused**',
+    '**Not merged after a passing failure**', '**Its state cannot be read:**', '`state not read: <the error, on one line>` in place of `merge refused: …`'],
   // ship-plan logs follow-ups (#39).
   // Follow-up triage (#123): the outcomes and the two bounds of a chain.
   'ship-plan/follow-ups.md': ['Never an issue of its own and never a follow-up run', 'Follow-up of <run issue key> (generation 1)',
@@ -332,7 +332,8 @@ const PHRASES = {
     'ledger right before the edit', '**Push first:**', 'never force it and merge neither copy', 'through the write gate once more',
     // A lessons PR left open, and a cut-off rerun (#131).
     'Lessons: left open — PR #<n>: ', 'run no merge command again unless an answer given after the refusal', 'append no other for it',
-    'and so is one whose merge was refused', 'A change in `## Allowed` or `## Logs` is always a person\'s', 'or in a commit of a branch with no PR whose push failed'],
+    'and so is one whose merge was refused', 'A change in `## Allowed` or `## Logs` is always a person\'s', 'or in a commit that could not be pushed', '**A push or a PR creation that fails**',
+    'in every checkout that `git worktree list` prints, says `merge refused`', 'The search fails: merge none of them'],
   // Long waits (#63).
   'ship-plan/long-waits.md': ['never `AskUserQuestion`', 'Waiting: handoff', '<your answers>', '5 minutes',
     'ship-issue\'s resume with no argument (`/ship-issue`) runs only there',

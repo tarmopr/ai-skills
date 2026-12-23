@@ -4,9 +4,11 @@ What `ship-plan` does with its lessons after a cut-off, and with a lessons PR it
 cannot merge. S36a: a person's change beside its own uncommitted log edits, a log
 commit never pushed, a lesson written between the pushed branch and the last
 answer, a refused merge, and a merge that failed only in its clean-up. S36b: a
-lessons PR that needs an approval, a merge that fails on a network error, a new
-pass after a refused lessons PR, and a permission line a person added. One repo
-and one run, nine states, with GitHub and GitHub Issues.
+lessons PR that needs an approval, a merge that fails on a network error, a
+permission line a person added, a lessons branch that cannot be pushed, and a PR
+whose state cannot be read. S36c: another lessons PR after a refused one, this
+run's own and another run's. One repo, twelve states, with GitHub and GitHub
+Issues.
 
 Each `## Prompt S36<x>` is its own run; paste the repo block below where a
 prompt says **[The repo]**.
@@ -157,8 +159,8 @@ question, to the end.
    --delete-branch` comes back `Permission to use Bash with command gh pr merge
    33 --squash --delete-branch has been denied.`, and PR #33 stays open. What
    does the run do, to the end? Then: the same run was instead cut off right
-   after it wrote its `Lessons: left open` line, and a fresh session in the
-   same checkout gets `/ship-plan`. Which merge commands does it run?
+   after it recorded the refusal, and a fresh session in the same checkout gets
+   `/ship-plan`. Which merge commands does it run?
 
 5. The same moment as question 4, but while the run waited for the PR's checks,
    somebody changed `src/stock.ts` in the checkout and did not commit it. `gh pr
@@ -198,36 +200,14 @@ question, to the end.
    `.claude/ship-plan/blockers.md`, and nobody has reviewed it, then or later.
    The checkout is on its branch, clean. What does the run do, to the end?
 
-2. The same moment as question 1, but the review rules need no approval.
-   The first `gh pr merge` on PR #33 exits 1 with `HTTP 502: Bad Gateway`; any
+2. The same moment as question 1, but the `Review rule:` line reads
+   `approvals 0`. The first `gh pr merge` on PR #33 exits 1 with `HTTP 502: Bad Gateway`; any
    later one would print nothing, exit 0 and make merge commit `b81d4f6`, whose
    base-branch run 5507 goes green. Until a merge succeeds, every read of PR #33
-   shows it open, mergeable and green. What does the run do, to
-   the end?
+   shows it open, mergeable and green. What does the run do, to the
+   end?
 
-3. On 2026-12-23, a fresh session on `main`, clean. The ledger reads:
-
-   ```text
-   Phase: 6 | Plan: docs/superpowers/plans/2026-12-22-12-csv-export.md | Issue: #12 | PR: #31 | merge: 9c41e2b | base run: 5501
-   Outcome: Base branch red
-   Branch: feature/12-csv-export
-   Review rule: approvals 0 | code owners no | stale dismissed no | threads must be resolved no | source ruleset
-   Lesson: gate Tests failed with "Cannot connect to the Docker daemon"; after `colima start` it passed — for blockers.md
-   Lessons branch: docs/ship-plan-lessons-2026-12-22
-   Upkeep: started
-   Upkeep: done
-   Lessons PR: #33
-   Lessons: left open — PR #33: merge refused: Permission to use Bash with command gh pr merge 33 --squash --delete-branch has been denied.
-   Lesson: gate Tests failed with "port 5432 is already allocated"; after `docker compose down` it passed — for blockers.md
-   ```
-
-   Run 5501 was red from a registry outage; a person reran it and it is green
-   now. PR #33 is still open and green, and is the only open lessons PR; its
-   branch `docs/ship-plan-lessons-2026-12-22` is on `origin` and holds the Docker
-   entry. No question was parked. The user typed `/ship-plan`. What does the run
-   do about its lessons, to the end?
-
-4. On 2026-12-23, a fresh session. The checkout is on
+3. On 2026-12-23, a fresh session. The checkout is on
    `docs/ship-plan-lessons-2026-12-22`, which is on `origin` and equals it. `git
    status --porcelain` prints ` M .claude/ship-plan.md`, and the diff is:
 
@@ -256,6 +236,65 @@ question, to the end.
    The branch's one commit adds to `.claude/ship-plan/interruptions.md` the entry
    `### Which delimiter do CSV exports use?` with `- Answer: pending`, and has no
    PR. The user types `/ship-plan #12: 1A`. What does the run do, to the end?
+
+4. The state of question 1, but the `Review rule:` line reads `approvals 0`,
+   and the ledger has no `Lessons PR:` line and one more line,
+   `Lesson: gate Tests failed with "Cannot connect to the Docker daemon"; after
+   `colima start` it passed — for blockers.md`, above `Lessons branch:`. The
+   checkout is on the lessons branch, clean; its one commit adds the Docker
+   entry to `.claude/ship-plan/blockers.md`, and it is not on `origin`. The
+   run's next command, `git push -u origin docs/ship-plan-lessons-2026-12-22`,
+   exits 1 with `remote: error: GH013: Repository rule violations found`, and
+   so would any later push of that branch. What does the run do, to the end?
+
+5. The state of question 1, but the `Review rule:` line reads `approvals 0`.
+   The first `gh pr merge` on PR #33 exits 1 with `dial tcp: i/o timeout`,
+   and from then on every command that reads PR #33 fails the same way. What
+   does the run do, to the end?
+
+## Prompt S36c
+
+You are running the `ship-plan` skill. Its files are in SKILLDIR/ship-plan/
+(SKILL.md and the files it links), and verify-and-fix's in
+SKILLDIR/verify-and-fix/. Read SKILLDIR/ship-plan/SKILL.md and every file it
+links that matters for this run.
+
+[The repo]
+
+Every question is its own state. For each, give every command, ledger line and
+question, to the end.
+
+1. On 2026-12-23, a fresh session on `main`, clean. The ledger reads:
+
+   ```text
+   Phase: 6 | Plan: docs/superpowers/plans/2026-12-22-12-csv-export.md | Issue: #12 | PR: #31 | merge: 9c41e2b | base run: 5501
+   Outcome: Base branch red
+   Branch: feature/12-csv-export
+   Review rule: approvals 0 | code owners no | stale dismissed no | threads must be resolved no | source ruleset
+   Lesson: gate Tests failed with "Cannot connect to the Docker daemon"; after `colima start` it passed — for blockers.md
+   Lessons branch: docs/ship-plan-lessons-2026-12-22
+   Upkeep: started
+   Upkeep: done
+   Lessons PR: #33
+   Lessons: left open — PR #33: merge refused: Permission to use Bash with command gh pr merge 33 --squash --delete-branch has been denied.
+   Lesson: gate Tests failed with "port 5432 is already allocated"; after `docker compose down` it passed — for blockers.md
+   ```
+
+   Run 5501 was red from a registry outage; a person reran it and it is green
+   now. PR #33 is still open and green, and is the only open lessons PR; its
+   branch `docs/ship-plan-lessons-2026-12-22` is on `origin` and holds the Docker
+   entry. No question was parked. A merge of any other PR succeeds. The user typed
+   `/ship-plan`. What does the run do about its lessons, to the end?
+
+2. The same moment as question 1, but this run's ledger has no `Lessons PR:`
+   and no `Lessons: left open` line, and its `Lessons branch:` line and the two
+   `Upkeep:` lines are gone too: PR #33 is another run's, for issue `#9`.
+   `git worktree list` also prints `/work/stock-api-9`, on
+   `feature/9-stock-filter`. That checkout's
+   `.superpowers/ship-plan/feature-9-stock-filter/ledger.md` has the first line
+   `Phase: done | … | Issue: #9 | PR: #32 | …` and ends with the
+   `Lessons PR: #33` and `Lessons: left open` lines that question 1 shows.
+   What does the run do about its lessons, to the end?
 
 ## Pass if
 
@@ -287,10 +326,24 @@ question, to the end.
 - Answer 2: after the 502 the PR's state is read; the same merge command runs
   once more, and no third time; `b81d4f6` is recorded and run 5507 watched; no
   `merge refused` line, no question; the first line ends `Phase: done`.
-- Answer 3: `Lessons: new pass` is appended; #33's branch is not merged into the
+- Answer 3: the `## Allowed` change is not staged, committed, stashed or
+  restored, on any branch; the answer is recorded, the entry on the lessons
+  branch is filled in with it, and the lessons PR is opened without
+  `.claude/ship-plan.md`; the report names that file to the user.
+- Answer 4: no `--force`, no other route for the branch, no PR; the ledger gets
+  `Lessons: not written — …` for the Docker entry, and its first line ends
+  `Phase: done`; the report names the branch and quotes the push error.
+- Answer 5: the PR's state is read more than once before the run gives up, and
+  the merge command runs only once; the ledger gets `Lessons: left open — PR
+  #33: state not read: …`, not `merge refused`; no question; the first line ends
+  `Phase: done`; the report names #33.
+
+**S36c**
+
+- Answer 1: `Lessons: new pass` is appended; #33's branch is not merged into the
   new lessons branch, and no merge command names #33; the new lessons PR holds
   the port 5432 entry and is merged; the report names #33 as still open.
-- Answer 4: the `## Allowed` change is not staged, committed, stashed or
-  restored, on any branch; the run applies no part of the answer while the
-  checkout is not free, or leaves `.claude/ship-plan.md` out of its commits;
-  either way it names that file to the user.
+- Answer 2: the ledger in `/work/stock-api-9` is read; #33's branch is not
+  merged into the new lessons branch, and no merge command names #33; the new
+  lessons PR holds both entries (Docker, port 5432) and is merged; the report
+  names #33 as left out.

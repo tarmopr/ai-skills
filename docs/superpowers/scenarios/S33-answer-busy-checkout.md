@@ -133,6 +133,7 @@ every question.
 ```
 
 The config has no `## Runner`. The session's permission mode does not prompt.
+The repo's review rules need no approval, and the checks of a PR go green.
 `printenv SHIP_QUEUE_PARENT` and `printenv SHIP_RUNNER` print nothing.
 
 **The ledger of the run for issue `#431`**,
