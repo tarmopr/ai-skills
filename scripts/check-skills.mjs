@@ -347,7 +347,7 @@ const PHRASES = {
     '--untracked-files=all', "counts as a person's change", 'edit them back by hand and delete the files you created for it',
     "leaving out a file that holds no person's change but still holds another fix of yours",
     'is a finding of this call too, in every mode', 'use it at once, before any edit or gate',
-    'never in a PR or issue comment, nor by another agent', 'commit <file> as it is',
+    'never in a PR or issue comment, nor by another agent', 'commit <file> as it is', 'is spent: ask again',
     'nothing printed, read the finding or comment again at `HEAD`', 'to say that the run may commit them as they are'],
   // A downshift never lowers what blocks (#67).
   'verify-and-fix/review-comments.md': ['at every level, when a fix changes behaviour',
