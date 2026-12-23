@@ -220,7 +220,8 @@ const PHRASES = {
     // Resume and handoff gaps (#77).
     '**An answer names its run.**', '**Answers that name no run**', 'More than one fits: ask which', 'with no open one, say so and stop',
     // A finished run's answer and a busy checkout (#138).
-    "section 8's free-checkout check", 'exist and hold no uncommitted change this run did not make'],
+    "section 8's free-checkout check", 'exist and hold no uncommitted change this run did not make',
+    "end with section 8's **Not free** report"],
   // Acceptance criteria before the done status (#109).
   'ship-plan/runner-session.md': ['Ruling: done status withheld', 'An item that starts with `Done means:` or `criteria not checked:` gets only `check again`',
     // Secrets, untrusted text and permissions (#74).
@@ -271,7 +272,8 @@ const PHRASES = {
     // A finished run's answer and a busy checkout (#138).
     'The checkout must be free before this section switches it', 'record and apply none of the answers',
     'git worktree add ../<repo folder>-lessons', 'its `Branch:` or `Lessons branch:`',
-    'A refused answer writes no ledger line and no new handoff', 'or a path that is gone'],
+    'A refused answer writes no ledger line and no new handoff', 'or a path that is gone',
+    'hold back only a session that brings answers', 'unless section 8 left its work undone because a checkout was not free'],
   // Long waits (#63).
   'ship-plan/long-waits.md': ['never `AskUserQuestion`', 'Waiting: handoff', '<your answers>', '5 minutes',
     'ship-issue\'s resume with no argument (`/ship-issue`) runs only there',

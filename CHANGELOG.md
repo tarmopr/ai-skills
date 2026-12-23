@@ -6,7 +6,7 @@ The format, the tags and how to roll a change back are in
 
 ## 0.47.2 - 2026-12-23
 
-- ship-plan no longer switches a checkout that is dirty or on a branch the run did not make to a run's lessons branch: an answer to a finished run stays pending, and the report says how to apply it (issue [#138](https://github.com/tarmopr/ai-skills/issues/138)).
+- ship-plan no longer switches a checkout that someone else is using to a run's lessons branch: on a branch that is neither the base branch nor the run's own, or when an answer meets uncommitted changes the run did not make, nothing is switched or recorded, and the report says how to apply the answer (issue [#138](https://github.com/tarmopr/ai-skills/issues/138)).
 - continue-handoff keeps offering the handoff of a finished run that still waits for an answer (issue [#138](https://github.com/tarmopr/ai-skills/issues/138)).
 
 ## 0.47.1 - 2026-12-23
