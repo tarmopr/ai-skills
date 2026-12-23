@@ -354,7 +354,7 @@ const PHRASES = {
     'unless an answer given after that line says to', 'With the outcome Done, a run started by `/loop` ends that report with "Waits for you: stop the `/loop`."',
     '`Push error: <the exact error, on one line>`', 'and a `Push error:` line goes in none either', 'never a refused merge', 'which pushes nothing',
     'none where the ledger\'s last such line for that PR says `its last commits are not pushed`', '**Merged without its last commits:** right before every report', 'also when the rest of this section is left undone or was never reached',
-    'read the state of the PR of every `Lessons PR:` line in the ledger', 'are done for each `Lessons PR:` line of the ledger', 'and the `not written` lines of **Merged without its last commits**',
+    'read the state of the PR of every `Lessons PR:` line in the ledger', 'are done for each `Lessons PR:` line of the ledger', 'git log -p <lessons branch>..origin/<base> -- <the files>', 'leave the branch as it is and the rest of this section undone', 'and the `not written` lines of **Merged without its last commits**',
     "After either failure (of an earlier pass's branch too, unless that pass has no `Lessons PR:` line", '`, try again` after the answers runs the push too'],
   // Long waits (#63).
   'ship-plan/long-waits.md': ['never `AskUserQuestion`', 'Waiting: handoff', '<your answers>', '5 minutes',

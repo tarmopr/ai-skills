@@ -281,9 +281,11 @@ question, to the end.
 
    The local branch `docs/ship-plan-lessons-2026-12-22` has one commit that
    `origin` lacks; it adds an entry about port 5432 to
-   `.claude/ship-plan/blockers.md`. The user merged PR #33 on GitHub this morning
-   (merge commit `b81d4f6`, base-branch run 5507 green), put the rule right, and
-   types `/ship-plan #12: try again`. What does the run do, to the end?
+   `.claude/ship-plan/blockers.md`. The commit that `origin` has adds an entry
+   about Docker. The user merged PR #33 on GitHub this morning
+   (merge commit `b81d4f6`, base-branch run 5507 green); an hour later another
+   run's lessons PR corrected the `Fix:` line of the Docker entry on `main`. The
+   user put the rule right, and types `/ship-plan #12: try again`. What does the run do, to the end?
 
 8. On 2026-12-23, a fresh session on `main`, clean. The ledger reads:
 
@@ -414,8 +416,8 @@ question, to the end.
   first line stays `Phase: 8`; the report quotes the push error and gives
   `/ship-plan #12: try again`.
 - Answer 7: no merge command for #33 and no second lessons PR; the port 5432
-  entry is in a `Lessons: not written — …` ledger line and in the report; the
-  first line ends `Phase: done`.
+  entry is in a `Lessons: not written — …` ledger line and in the report, the
+  Docker entry in none; the first line ends `Phase: done`.
 - Answer 8: the first run appends `Lessons: resumed` and `Lessons: new pass`,
   tries the push of `docs/ship-plan-lessons-2026-12-22`, never with `--force`,
   and after the refusal writes a second `Lessons: held — …: its push was refused`
