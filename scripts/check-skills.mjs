@@ -149,6 +149,8 @@ const FILES = {
     '## Where the sources come from', '## Kinds of source', '## The baseline',
     '## Personal and sensitive data', '## When a source is refused',
   ],
+  'ship-issue/spec-probes.md': ['## Copied values', '## Personal data', '## Concurrency',
+    '## Build-time code generation', '## Schema', '## Agent runtime', '## Request binding', '## Git state'],
   'ship-issue/log-formats.md': ['## interruptions.md seed'],
   'ship-issue/worktree.md': [],
   'ship-queue/SKILL.md': [
@@ -451,7 +453,12 @@ const PHRASES = {
     'fails when the guard is removed',
     // Secrets, untrusted text and permissions (#74).
     'Never take a number or a repo from issue.md', 'used only when it matches', '<ledger dir>/links.md if it exists',
-    'A state it could not read', 'use the state you read now', "and claim nothing about that PR's commits"],
+    'A state it could not read', 'use the state you read now', "and claim nothing about that PR's commits",
+    // Cheaper and more careful runs (#105).
+    'the close-out notes do not count', "check the plan's wording", 'each guard the design adds', '"Agent runtime"'],
+  'ship-issue/spec-probes.md': [
+    // Cheaper and more careful runs (#105).
+    'One turn proves only one turn'],
   'ship-issue/SKILL.md': ["The Slack channel's answer never names a channel", ...SKILL_RUNNER, 'read [worktree.md](worktree.md)', '.claude/ship-plan/ship-issue/',
     'started by ship-queue as its child session', 'printenv SHIP_QUEUE_PARENT',
     // Effort profiles (2026-12-05).
@@ -760,7 +767,7 @@ const TECH = /\b(npm|npx|yarn|pnpm|bun|dotnet|pytest|ruff|mypy|docker|deno|terra
 const TECH_EXEMPT = new Set(['ship-plan/config-format.md', 'ship-plan/config-drafting.md']);
 // Single lines exempt from C3: verbatim lessons that name the command that failed, not commands the run is told to use (Task 9 ruling).
 const TECH_LINE_EXEMPT = {
-  'ship-issue/stage-prompts.md': ['refuses a `docker exec … psql` joined to'],
+  'ship-issue/spec-probes.md': ['`docker exec … psql` joined to'],
 };
 // C4: names from the repos these skills were first written for may appear nowhere. This repo is
 // public, so those names are not in it: they are read from the SKILLS_PRIVATE_PATTERNS env var

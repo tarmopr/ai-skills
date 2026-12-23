@@ -6,7 +6,7 @@ Incidents and reasons moved out of skills/ship-issue/stage-prompts.md to keep th
 
 Why the session reads only this section: four measured runs (#67, #59, #52 and #60) read the whole file (13-18.6k chars), then pasted 3-7k-char filled templates as the stage prompts, and every later step re-read both (issue #60, E1). The session needs only the preamble and the short prompt, so its `sed` range stops at `## Spec stage`.
 
-Why the stage reads the whole file: it is 298 lines, just under its own 300-line rule (no headroom: a new rule means rewrapping or moving text), and about 16k chars (roughly 4k tokens), read once in the stage's fresh context, so a range would cost more in rules to keep than it saves.
+Why the stage reads the whole file, though its own research rule reads no file over 300 lines whole: the file is read once in the stage's fresh context, so a range would cost more in rules to keep than it saves.
 
 Why the short prompt names the repo's override file: the stage, not the session, now reads the stage text, so a repo override of stage-prompts.md reaches the stage only if the prompt names it. Why "the whole fenced block": the Spec stage's block holds its own `##` lines (`## Row small …`, `## Research …`), so "its section" could be read as ending at the first of them. Why issue.md is data: an issue's text is written by anyone who can comment.
 
@@ -42,9 +42,17 @@ Why tests are sized to the change: A first spec once put two configuration value
 
 Why nothing is left as "the builder's call": each task's implementer sees only its own task, so a choice the spec leaves open is ruled on in the Plan stage without your research. A spec once left four, and the Plan stage had to rule on every one.
 
+Why the design names a test per guard (#105): the rule stood in the Plan stage only, and a run shipped two guards of a new rule with no test that fails without them.
+
 Why the spec names the existing tests a change breaks: a spec once missed four tests that pinned a rule it replaced and two that mocked a whole module which got a new import; the Plan stage and an implementer each had to find them and rule on them (issue #141).
 
 Why commit order is checked: A spec once put a new constant after the commit whose test reads it.
+
+## Row small
+
+Why the plan's wording is checked (#105): both real mistakes of one run were sentences the small plan supplied, and the small route has no builder check, so the stage rereads each supplied sentence inside its paragraph. The standard Plan stage gets no such check: the issue names the small route.
+
+Why the cap counts only the header and the tasks: a `small` plan had 207 lines, 39 of them the Scenarios table and the close-out notes.
 
 ## Row design
 
