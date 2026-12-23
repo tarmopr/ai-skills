@@ -340,14 +340,17 @@ const PHRASES = {
     // A person's change in a file a fix edits (#143).
     'Fixing: <HEAD sha>', 'the whole fix waits', 'Not fixing: <the files>', 'nor any `Done:` line', 'a fix waits on <file>',
     'Not fixing: <the files> — undone', "only in that file's next commit", 'uncommitted change in <file>',
-    'For any other PR comment, write its `Review:` line again, graded "needs the user": the last one counts', 'with the fix, at <HEAD sha>'],
+    'For any other PR comment, write its `Review:` line again, graded "needs the user": the last one counts', 'with the fix, at <HEAD sha>',
+    'it is good only while `git log --format=%h <that sha>..HEAD -- <file>` prints nothing',
+    "A Suggestion that is not an approver's own request does not stop the loop"],
   // A downshift never lowers what blocks (#67).
   'verify-and-fix/review-comments.md': ['at every level, when a fix changes behaviour',
     // A person's change in a file a fix edits (#143).
     'A comment that waits on a file is new again', 'or waits on a file stays open', 'Waits on a file',
     'needs a decision | waits on <file>',
     'a commit the PR does not have yet, run the gates and push before the reply',
-    'one graded "needs the user" because its fix waits gets its "Waits on a file" reply at once, with no push to wait for', 'a `Ruling: user` that is still good'],
+    'One graded "needs the user" because its fix waits gets its "Waits on a file" reply at once, with no push to wait for',
+    'gets a new `Review:` line with its grade now', 'a `Ruling: user` that is still good'],
   // Secrets, untrusted text and permissions (#74).
   'verify-and-fix/ui-testing.md': ['Never write a secret down, whoever drives', 'Write no password, token, cookie or key into',
     'record none of a scenario whose page shows a secret', 'Start a GIF only after the sign-in', 'write `[redacted]` in its place'],

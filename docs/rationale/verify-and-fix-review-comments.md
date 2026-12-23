@@ -24,6 +24,8 @@ Why a commit that settles it is pushed before the reply: the reply ends the hold
 
 Why the waiting reply does not wait for a push: its fix has nothing to push, so a run that replies only after a push never sends it.
 
+Why a comment taken up again gets a new `Review:` line: the last one counts, so without it a settled comment stays graded "needs the user" and holds the merge.
+
 ## Review reply
 
 Why a promised change names a place grepped first: a reply once promised a README line the README already had, and the correction took a second comment and an edit of the Done comment.
