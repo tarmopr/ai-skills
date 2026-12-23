@@ -74,7 +74,7 @@ A guarded one is left out,
 and so is one whose merge was refused: the last `Lessons: left open` line for that PR in any run's ledger,
 `.superpowers/ship-plan/*/ledger.md` in every checkout that `git worktree list` prints, says `merge refused`, and no answer after it says to merge.
 One whose last such line, in another run's ledger, says `its last commits are not pushed` is left out too: that run pushes them and merges it.
-When that list or one of its ledgers cannot be read, the report says so.
+When that list or one of its ledgers cannot be read (a worktree whose folder is gone holds none), merge no open lessons PR's branch but this run's own, and the report says so.
 Its PR stays open, and the report names it as left
 out, with the reason. Each `Lesson:` line in the
 ledger, `verify-and-fix`'s included (they name their target file), goes where
