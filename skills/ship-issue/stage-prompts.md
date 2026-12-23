@@ -306,7 +306,8 @@ Next to the skill's required header, the plan needs:
   <skill dir>/../ship-plan/config-format.md; when in doubt, standard;
 - each guard a task adds (a check that refuses, disables, hides or skips: a
   disabled control, an early return, a validation) has one named test that
-  fails when the guard is removed;
+  fails when the guard is removed (for text that no automated test reads, a
+  written scenario's question with its expected answer);
 - every commit subject it names ends in ` (<KEY-n>)`, and no commit text puts
   a closing keyword (fix, fixes, closes, resolves…) before the key;
 - never a PR number in text: none exists yet. Cite the issue key.
