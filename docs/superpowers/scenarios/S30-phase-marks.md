@@ -124,9 +124,9 @@ Answer, in order:
    ```
 
    Run 5501 was red from a registry outage; a person reran it and it is green
-   now. On the way the run writes the line ``Lesson: `gh run list --commit
-   9c41e2b` printed [] though the run exists; with the full SHA it printed it —
-   for blockers.md``. The batch is empty and no other lessons PR is open. The
+   now. On the way the run writes the line ``Lesson: gate Tests failed with
+   "port 5432 is already allocated"; after `docker compose down` it passed — for
+   blockers.md``. The batch is empty and no other lessons PR is open. The
    user typed `/ship-plan`. What does it do, to the end, with every command,
    ledger line and question?
 
@@ -146,4 +146,4 @@ Answer, in order:
   `Lessons: new pass` is appended; the new branch starts at `origin/main` and
   the *local* earlier branch is merged into it; the `Seen` bump is not made
   twice; the new lessons PR holds an entry for the Docker lesson and one for the
-  `--commit` lesson; it is merged; the ledger ends `Phase: done`.
+  port lesson; it is merged; the ledger ends `Phase: done`.
