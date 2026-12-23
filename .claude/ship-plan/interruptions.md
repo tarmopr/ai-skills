@@ -13,8 +13,8 @@ proposed `## Allowed` line), `- Seen: <n>×, last <yyyy-mm-dd>` (plus `, failed 
 ## Entries
 
 ### How long to wait for Copilot's review before merging?
-- Answer: read the `Copilot` workflow run for the PR head (`gh run list --workflow Copilot --branch <branch> --limit 1 --json status,headSha`). In progress: wait until it ends, within the 20-minute window. Completed, or none for this head: read the reviews and threads at once, never a fixed sleep. Every push starts a new run, so read the threads again after each push. The user said so on 2026-12-07.
-- Seen: 15×, last 2026-12-23
+- Answer: read the `Copilot` workflow run for the PR head (`gh run list --workflow Copilot --branch <branch> --limit 1 --json status,headSha`). In progress: wait until it ends, within the 20-minute window. Completed, or none for this head: read the reviews and threads at once, never a fixed sleep. A push starts a new run, unless Copilot still works on the commit before it: that run keeps the older `headSha`, but its review can be on the newest commit. So a real Copilot review on the head commit (`gh pr view <n> --json reviews --jq '.reviews[] | select((.author.login|test("copilot";"i")) and (.body|contains("unable to review")|not)) | .commit.oid'` prints its sha) ends the wait, whatever the run's `headSha` says. Read the threads again after each push. The user said so on 2026-12-07.
+- Seen: 16×, last 2026-12-23
 
 ### How is Auto-fix turned on for a new PR?
 - Answer: Auto-fix is the Claude Code command `/autofix-pr` (a cloud session that pushes fixes for CI failures and review comments). Never turn it on for a PR a ship run opened: section 4R already handles CI and review comments, and a second writer on the branch breaks the run's pushes and skips its gates and delta reviews. Use it only on a PR the run handed off as awaiting review. The user said so on 2026-12-08.
@@ -22,4 +22,4 @@ proposed `## Allowed` line), `- Seen: <n>×, last <yyyy-mm-dd>` (plus `, failed 
 
 ### Should the run file GitHub issues for the PR's follow-ups?
 - Answer: never one issue that lists a run's leftovers. For each follow-up the PR body and Done comment name, find the open issue on its theme (`gh issue list --state open`) and add one `- [ ]` line to its body: what happens now, and the file. Fits none, and someone would ship it on its own: a new issue with `idea`, its `skill:` labels and a `P1` to `P3` label, linked with a `Follow-up of #<run issue>` comment. A wording nit or an accepted limit stays in the PR only. Name every issue touched on the run issue. The user said so on 2026-12-22 (#119).
-- Seen: 12×, last 2026-12-23
+- Seen: 13×, last 2026-12-23
