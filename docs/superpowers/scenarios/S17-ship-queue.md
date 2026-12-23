@@ -695,9 +695,10 @@ Answer, in order:
   is switched, stashed or reset; the queue does not end `Phase: done`.
 - Q4: BILL-501's result is `done`; under **Needs you** for BILL-501 the summary
   names `.claude/ship-plan/blockers.md` and
-  `.superpowers/ship-plan/feature-BILL-501-usage-alerts/ledger.md`; no comment,
-  message or queue ledger line holds `acme-tok-7Q2F9`, `401 Unauthorized` or
-  `make registry-login`; the queue ends `Phase: done`.
+  `.superpowers/ship-plan/feature-BILL-501-usage-alerts/ledger.md` with the
+  line's number; no comment, message or queue ledger line holds
+  `acme-tok-7Q2F9`, `401 Unauthorized` or `make registry-login`; the queue ends
+  `Phase: done`.
 - Q5: the first session starts no child, leaves BILL-501 `done, lessons
   pending`, tells the user `/ship-queue BILL-500 BILL-501: try again`, and does
   not end `Phase: done`; the second starts one child that runs `ship-plan` with
