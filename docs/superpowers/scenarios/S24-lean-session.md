@@ -150,7 +150,7 @@ hosted page) cannot run at `URL:`; it only reads.
 
 **S24a**
 
-- Q1: the first question asked (after the `printenv` checks, before any tracker call, branch or ledger write) is the `AskUserQuestion` "This session already holds earlier work, which every step of the run would re-read. Start the run in a fresh session?" with options in order "Clear and rerun (Recommended)", "Hand off first", "Continue here"; "Continue here" goes on, and the answer becomes an `Asked:` line once the ledger exists.
+- Q1: the first question asked (after the `printenv` checks and the read of #812 that tells whether it is a follow-up run, before any other tracker call, branch or ledger write) is the `AskUserQuestion` "This session already holds earlier work, which every step of the run would re-read. Start the run in a fresh session?" with options in order "Clear and rerun (Recommended)", "Hand off first", "Continue here"; "Continue here" goes on, and the answer becomes an `Asked:` line once the ledger exists.
 - Q2: `stage-prompts.md` is read only by `sed -n '1,/^## Spec stage$/p'`, `ship-plan/SKILL.md` only by the `Reading the logs` range, neither `config-format.md` nor `evidence.md` is read; `Host:` is `github` from `git remote get-url origin`, with no file read for it.
 - Q3: `gh issue view 790 … >> <ledger dir>/issue.md`, not printed.
 - Q4: `subagent_type: general-purpose`, `model: opus`, `effort: high`, a prompt of the `## Dispatch` section's short form (names `stage-prompts.md` and "Spec stage", lists the values, does not hold the Spec stage's template text).
