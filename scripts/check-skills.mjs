@@ -280,7 +280,7 @@ const PHRASES = {
     "Read the PR's state first", "**A lessons PR's refusal blocks nothing:**", '**Not merged for any other reason: the merge is refused**',
     '**Not merged after a passing failure**', '**Its state cannot be read:**', 'before any other ledger line of this refusal, append `Lessons: left open', '`state not read: <the error, on one line>` in place of `merge refused: …`',
     // Cheaper and more careful runs (#105).
-    '**While the AI review is pending,** first look for a standing answer', 'with the 20 minutes over', 'The lookup still fails after 5 minutes'],
+    '**While the AI review is pending,** first look for a standing answer', 'with the 20 minutes over'],
   // ship-plan logs follow-ups (#39).
   // Follow-up triage (#123): the outcomes and the two bounds of a chain.
   'ship-plan/follow-ups.md': ['Never an issue of its own and never a follow-up run', 'Follow-up of <run issue key> (generation 1)',

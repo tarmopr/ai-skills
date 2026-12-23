@@ -4,10 +4,10 @@ Read when posting a comment on the PR. The PR body and the other templates are i
 
 ## PR comment: done
 
-Without an issue, at close-out when the outcome is Done.
+Without an issue, at close-out once base-branch CI is green.
 
 ```markdown
-**Done.** <Base-branch CI run [<id>](<url>) is green. | Base branch has no CI; `verify-and-fix` was clean and is the gate. | No base-branch run for `<short sha>`; `verify-and-fix` was clean. | The base-branch run for `<short sha>` was not read.> Merged as `<short sha>`.
+**Done.** <Base-branch CI run [<id>](<url>) is green. | Base branch has no CI; `verify-and-fix` was clean and is the gate. | No base-branch run for `<short sha>`; `verify-and-fix` was clean.> Merged as `<short sha>`.
 
 - After-merge checks: <results, or "None configured">.
 - Pending: <scenarios and what they need, or "None">.
