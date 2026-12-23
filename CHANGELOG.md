@@ -6,7 +6,7 @@ The format, the tags and how to roll a change back are in
 
 ## 0.48.0 - 2026-12-23
 
-- ship-issue's spec also names the existing tests a change breaks: those that pin a rule it replaces, and those that mock a whole module from which the changed code imports something new ([#PRNUM](https://github.com/tarmopr/ai-skills/pull/PRNUM), issue [#141](https://github.com/tarmopr/ai-skills/issues/141)).
+- ship-issue's spec also names the existing tests a change breaks: those that pin a rule it replaces, and those that mock a whole module from which the changed code imports something new ([#142](https://github.com/tarmopr/ai-skills/pull/142), issue [#141](https://github.com/tarmopr/ai-skills/issues/141)).
 
 ## 0.47.2 - 2026-12-23
 
