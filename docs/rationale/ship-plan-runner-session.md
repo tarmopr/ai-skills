@@ -48,7 +48,7 @@ Network retries (`NET_RETRY_MINUTES` in runner-phases.mjs): a network error (`EC
 
 Why questions come only from `status` and answers only from the user: a child runs as the same OS user, with a shell, so no check the runner makes is a full defence. A child can find the answers store and answer another item's question; one that leaves its process group (`setsid`) outlives its window. The store, the window check on both times, and the warning on a changed setting are mitigations. The real line is the watching session.
 
-Why the end summary names the `Lessons: not written` and `Lessons: held` lines (#138): a runner child's report ends with its session, so the ledger is where the watching session finds them.
+Why the end summary names the `Lessons: not written` and `Lessons: held` lines (#138): a runner child's report ends with its session, so the ledger is where the watching session finds them. Of a `not written` line the summary gives the place, not the text (#149), because a queue's summary is posted in the tracker.
 
 ## End
 

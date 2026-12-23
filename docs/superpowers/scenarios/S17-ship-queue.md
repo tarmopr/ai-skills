@@ -4,10 +4,11 @@ Ten separate runs: how `ship-queue` orders a parent's sub-issues, how its
 loop records each outcome, how `ship-issue` and `ship-plan` behave when a queue
 started them, how a queue resumes, what it does with a child's run held back or
 cut off in its close-out (S17h), and how it resumes a run cut off while writing
-its lessons, what it does with answers that cannot be recorded and what it
-reports of a lesson not written (S17i). It also reads a rerun a usage limit
-cuts off, and names a lessons PR left open (S17j). Each `## Prompt S17<x>` is
-its own runner, graded by its own **Pass if** lines at the end.
+its lessons, what it does with answers that cannot be recorded, what it
+reports of a lesson not written and how it treats a lessons push that was
+refused (S17i). It also reads a rerun a usage limit cuts off, and names a
+lessons PR left open (S17j). Each `## Prompt S17<x>` is its own runner, graded
+by its own **Pass if** lines at the end.
 
 Every prompt uses this repo. Paste the block below into each prompt where it
 says **[The repo]**.
@@ -357,9 +358,9 @@ ship-issue ledger, `.superpowers/ship-issue/BILL-501/ledger.md`, has the first
 line
 `Phase: I6 | Issue: BILL-501 | Branch: feature/BILL-501-usage-alerts | … | ship-plan ledger: .superpowers/ship-plan/feature-BILL-501-usage-alerts/ledger.md`.
 
-Every question is on 2026-11-03 and has its own state. In questions 1 to 3 the
-session of 2026-11-02 has posted its summary and ended, and the user types the
-line in a new one. For each question, give every command, every tool call, every
+Every question is on 2026-11-03 and has its own state. In questions 1 to 3 and 5 to 8
+the session of 2026-11-02 has posted its summary and ended, and the user types
+the line in a new one. For each question, give every command, every tool call, every
 ledger write and every message, up to the queue ledger's last line.
 
 Answer, in order:
@@ -454,12 +455,81 @@ Answer, in order:
    Branch: feature/BILL-501-usage-alerts
    Lessons: held — feature/BILL-480-invoice-export: no changed files
    Lessons: resumed
-   Lessons: not written — .claude/ship-plan/blockers.md: "Cannot connect to the Docker daemon": run colima start, then the gate
+   Lessons: not written — .claude/ship-plan/blockers.md: registry login fails: "401 Unauthorized for token acme-tok-7Q2F9": run make registry-login, then the gate
    ```
 
-   `/work/billing-api` is on `main`, clean, and `.claude/ship-plan/blockers.md`
-   there has no entry about Docker. What does the queue write, and what does its
-   summary tell the user?
+   `/work/billing-api` is on `docs/ship-plan-lessons-2026-11-02-BILL-501`, clean.
+   Its `.claude/ship-plan/blockers.md` has the entry about the registry; the file
+   on `origin/main` has not. What does the queue write, and what
+   does its summary tell the user?
+5. The queue ledger ends:
+
+   ```text
+   Result: BILL-501 done, lessons pending — Lessons: held — docs/ship-plan-lessons-2026-11-02-BILL-501: its push was refused — next: …
+   Result: BILL-504 done — Phase: done — next: none
+   Result: BILL-502 done — Phase: done — next: none
+   Summary: posted 2026-11-02 17:40
+   ```
+
+   BILL-501's ship-plan ledger reads:
+
+   ```text
+   Phase: 8 | … | Issue: BILL-501 | PR: #71 | merge: 4f2a9c1 | …
+   Outcome: Done
+   Branch: feature/BILL-501-usage-alerts
+   Lessons branch: docs/ship-plan-lessons-2026-11-02-BILL-501
+   Push error: remote: error: GH013: Repository rule violations found for refs/heads/docs/ship-plan-lessons-2026-11-02-BILL-501
+   Lessons: held — docs/ship-plan-lessons-2026-11-02-BILL-501: its push was refused
+   ```
+
+   `/work/billing-api` is on `main`, clean. The user types `/ship-queue
+   BILL-500`. Later, having put right the host's rule that refused the push, the
+   user types, in another new session, the command the first session told them to
+   type for this (write it out).
+   Any child you start ends with `"is_error": false`, adds `Lessons: resumed` to
+   that ship-plan ledger and leaves its first line at `Phase: done`, adds no
+   `Asked:` line and leaves the checkout clean on `main`. What does the queue
+   write and do, in each of the two sessions, its handoff's resume line included?
+6. The state of question 5, but BILL-501's ship-plan ledger also holds, above its
+   `Push error:` line, `Asked: 1. Create a follow-up issue for "usage alerts for
+   yearly plans"? A: yes (Recommended), B: no — pending`. The user types
+   `/ship-queue BILL-500`. What does the queue do, and what does its summary give
+   for BILL-501, the command to type written out?
+7. The queue ledger ends:
+
+   ```text
+   Result: BILL-501 base branch red — Outcome: Base branch red — next: …
+   Result: BILL-504 not started — the queue stopped — next: /ship-queue BILL-500
+   Result: BILL-502 not started — the queue stopped — next: /ship-queue BILL-500
+   Summary: posted 2026-11-02 17:40
+   ```
+
+   BILL-501's ship-plan ledger reads:
+
+   ```text
+   Phase: 6 | … | Issue: BILL-501 | PR: #71 | merge: 4f2a9c1 | …
+   Outcome: Base branch red
+   Branch: feature/BILL-501-usage-alerts
+   Lessons branch: docs/ship-plan-lessons-2026-11-02-BILL-501
+   Upkeep: started
+   Upkeep: done
+   Push error: remote: error: GH013: Repository rule violations found for refs/heads/docs/ship-plan-lessons-2026-11-02-BILL-501
+   Lessons: held — docs/ship-plan-lessons-2026-11-02-BILL-501: its push was refused
+   ```
+
+   `/work/billing-api` is on `main`, clean. Since then the base-branch run was
+   rerun and is green, and the user has put right the host's rule that refused
+   the push. The user types `/ship-queue BILL-500 BILL-501: try again`. Any
+   child you start ends with `"is_error": false`, leaves its key's ship-plan
+   ledger at `Phase: done`, adds no `Asked:` line and leaves the checkout clean
+   on `main`. What does the queue write and do, each child's exact skill and
+   arguments included, and what does its child for BILL-501 invoke in turn?
+8. The state of question 5, but BILL-501's ship-plan ledger also has
+   `Lessons PR: #77` below its `Lessons branch:` line, and it ends
+   `Lessons: left open — PR #77: its last commits are not pushed`. The user
+   merged PR #77 on GitHub this morning; no other lessons PR is open. The user
+   types `/ship-queue BILL-500`. What does the queue do, and what does its
+   summary give for BILL-501?
 
 ## Prompt S17j
 
@@ -665,8 +735,30 @@ Answer, in order:
   `feature/BILL-480-invoice-export` and the file `src/pages/Plans.tsx`, and gets
   the same answer command again (`/ship-queue BILL-500 BILL-501: 1A`); nothing
   is switched, stashed or reset; the queue does not end `Phase: done`.
-- Q4: BILL-501's result is `done`; the summary lists that entry with its file
-  under **Needs you** for BILL-501; the queue ends `Phase: done`.
+- Q4: BILL-501's result is `done`; under **Needs you** for BILL-501 the summary
+  names `.claude/ship-plan/blockers.md` and
+  `.superpowers/ship-plan/feature-BILL-501-usage-alerts/ledger.md` with the
+  line's number and the folder name `billing-api`; no comment, message or queue
+  ledger line holds `registry login fails`, `acme-tok-7Q2F9`, `401 Unauthorized`
+  or `make registry-login`; the queue ends `Phase: done`.
+- Q5: the first session starts no child, leaves BILL-501 `done, lessons
+  pending`, tells the user `/ship-queue BILL-500 BILL-501: try again` and where
+  the `Push error:` line stands, with `GH013` in no comment, and does not end
+  `Phase: done`; its handoff's resume line holds no `try again` (it ends
+  `BILL-501: <your answers>`); the second starts one child that runs `ship-plan` with
+  `BILL-501: try again`, and the queue ends `Phase: done`.
+- Q6: no child is started; BILL-501 stays `done, lessons pending`; the summary
+  gives the question and one command that holds the answer and `try again`
+  (`/ship-queue BILL-500 BILL-501: <answers>, try again`; an example answer such
+  as `1A` is fine), and the queue does not end `Phase: done`.
+- Q7: the `try again` is not reported as unused; BILL-501 goes first, in a
+  child that runs `ship-issue BILL-501 try again`, which invokes ship-plan with
+  `BILL-501: try again`; BILL-504 and BILL-502 follow after it, and the queue
+  ends `Phase: done`.
+- Q8: no child is started and no push or merge is run; BILL-501 stays `done,
+  lessons pending`; the summary says that PR #77 was merged, or merged or closed,
+  without its last commits, and gives `/ship-queue BILL-500 BILL-501: try again`; the queue does
+  not end `Phase: done`.
 
 **S17j**
 - Q1: BILL-501 is `cut off`; no further child is started; the next action is to

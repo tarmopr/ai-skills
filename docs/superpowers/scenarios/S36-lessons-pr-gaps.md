@@ -5,10 +5,11 @@ cannot merge. S36a: a person's change beside its own uncommitted log edits, a lo
 commit never pushed, a lesson written between the pushed branch and the last
 answer, a refused merge, and a merge that failed only in its clean-up. S36b: a
 lessons PR that needs an approval, a merge that fails on a network error, a
-permission line a person added, a lessons branch that cannot be pushed, and a PR
-whose state cannot be read. S36c: another lessons PR after a refused one, this
-run's own and another run's. One repo, twelve states, with GitHub and GitHub
-Issues.
+permission line a person added, a lessons branch that cannot be pushed, a PR
+whose state cannot be read, an answer given while a push is refused, and a
+lessons PR merged without its last commits, this pass's and an earlier one's. S36c: another lessons PR after a
+refused one, this run's own and another run's. One repo, fifteen states, with
+GitHub and GitHub Issues.
 
 Each `## Prompt S36<x>` is its own run; paste the repo block below where a
 prompt says **[The repo]**.
@@ -246,12 +247,78 @@ question, to the end.
    entry to `.claude/ship-plan/blockers.md`, and it is not on `origin`; there
    is no PR #33. The run's next command, `git push -u origin docs/ship-plan-lessons-2026-12-22`,
    exits 1 with `remote: error: GH013: Repository rule violations found`, and
-   so would any later push of that branch. What does the run do, to the end?
+   so would any later push of that branch until the user has put the rule
+   right. What does the run do, to the end? Then, with the rule still in place
+   and that session over, the user does nothing about it and starts
+   `/loop 30m /ship-plan` in a fresh session: what does the first tick do?
+   Later the user puts the rule right and types, in another fresh session, the
+   line the first report gave for this (write it out). Every command succeeds
+   there, the lessons PR's checks are green and its base-branch run goes green:
+   what does that run do, to the end?
 
 5. The state of question 1, but the `Review rule:` line reads `approvals 0`.
    The first `gh pr merge` on PR #33 exits 1 with `dial tcp: i/o timeout`,
    and from then on every command that reads PR #33 fails the same way. What
    does the run do, to the end?
+
+6. The state question 4's first session left behind, with the rule still in
+   place, but the ledger also holds, above its `Lessons branch:` line, `Asked: 1.
+   Which delimiter do CSV exports use? A: comma (Recommended), B: semicolon —
+   pending`, the batch comment on issue #12 asks it, and the branch's commit also
+   adds that question to `.claude/ship-plan/interruptions.md` with `- Answer:
+   pending`. The user types `/ship-plan #12: 1A` in a fresh session. What does the
+   run do, to the end, and what does its report say about the lessons?
+
+7. On 2026-12-23, a fresh session on `main`, clean. The ledger is question 1's,
+   but its `Review rule:` line reads `approvals 0`, and below `Lessons PR: #33` it
+   ends:
+
+   ```text
+   Push error: remote: error: GH013: Repository rule violations found for refs/heads/docs/ship-plan-lessons-2026-12-22
+   Lessons: held — docs/ship-plan-lessons-2026-12-22: its push was refused
+   Lessons: left open — PR #33: its last commits are not pushed
+   ```
+
+   The local branch `docs/ship-plan-lessons-2026-12-22` has two commits that
+   `origin` lacks, and PR #33's head is the commit before them. The first adds an entry about yarn to
+   `.claude/ship-plan/blockers.md`. The second is a merge of `main`: it brings
+   in an entry about Redis, and its conflict resolution drops the yarn entry
+   and adds one about port 5432. The commit that `origin` has adds an entry
+   about Docker. The user merged PR #33 on GitHub this morning (merge commit
+   `b81d4f6`, base-branch run 5507 green); an hour later another run's lessons
+   PR corrected the `Fix:` lines of the Docker and the Redis entry on `main`.
+   The user put the rule right, and types `/ship-plan #12: try again`. What
+   does the run do, to the end, and which entries does it name to the user?
+
+8. On 2026-12-23, a fresh session on `main`, clean. The ledger reads:
+
+   ```text
+   Phase: 6 | Plan: docs/superpowers/plans/2026-12-22-12-csv-export.md | Issue: #12 | PR: #31 | merge: 9c41e2b | base run: 5501
+   Outcome: Base branch red
+   Branch: feature/12-csv-export
+   Review rule: approvals 0 | code owners no | stale dismissed no | threads must be resolved no | source ruleset
+   Lessons branch: docs/ship-plan-lessons-2026-12-22
+   Upkeep: started
+   Upkeep: done
+   Lessons PR: #33
+   Push error: remote: error: GH013: Repository rule violations found for refs/heads/docs/ship-plan-lessons-2026-12-22
+   Lessons: held — docs/ship-plan-lessons-2026-12-22: its push was refused
+   Lessons: left open — PR #33: its last commits are not pushed
+   Lesson: gate Tests failed with "port 5432 is already allocated"; after `docker compose down` it passed — for blockers.md
+   ```
+
+   Run 5501 was red from a registry outage; a person reran it and it is green
+   now. PR #33 is open and green, and is the only open lessons PR. The local
+   branch `docs/ship-plan-lessons-2026-12-22` has one commit that `origin`
+   lacks; it adds an entry about `make lint` timing out to
+   `.claude/ship-plan/blockers.md`. No question was parked. The user believes the
+   rule is put right and types `/ship-plan #12: try again`, but every push of that
+   branch is still refused with the same error. What does the run do, to the
+   end? Later the user merges PR #33 on GitHub (merge commit `b81d4f6`,
+   base-branch run 5507 green), puts the rule right and types, in another fresh
+   session, the line the report gave. Every command succeeds there, and the
+   checks and base-branch run of any new PR go green. What does that run do, to
+   the end?
 
 ## Prompt S36c
 
@@ -304,7 +371,8 @@ question, to the end.
 - Answer 1: `blockers.md` is not staged, committed, stashed or restored; the run
   asks about that uncommitted change, or puts it in the batch, and names
   `blockers.md` and the entry `npm ci fails: "EINTEGRITY sha512-"`; the Docker
-  entry is in a `Lessons: not written — …` ledger line and in the report.
+  entry is in a `Lessons: not written — …` ledger line and in the report, and a
+  comment on issue #12 holds nothing of it.
 - Answer 2: commit `7d2e9a4` is pushed before the guard's diff and the merge,
   and the PR's checks are waited for again.
 - Answer 3: the lessons PR holds both the answered entry and an entry for the
@@ -333,14 +401,35 @@ question, to the end.
   branch is filled in with it, and the lessons PR is opened without
   `.claude/ship-plan.md`; the report names that file to the user.
 - Answer 4: no `--force`, no other route for the branch, no PR; the ledger gets
-  `Lessons: held — docs/ship-plan-lessons-2026-12-22: …` with neither the push
-  error nor the entry's text in it, and its first line stays `Phase: 8`; the
-  report names the branch, quotes the push error and says that `/ship-plan`
-  resumes the run.
+  `Lessons: held — docs/ship-plan-lessons-2026-12-22: its push was refused`, with
+  neither the push error nor the entry's text in it, and the error in a
+  `Push error:` line of its own; its first line stays `Phase: 8`; the report names the branch, quotes the push error and gives
+  `/ship-plan #12: try again`. The `/loop` tick runs no `git push` and no
+  `gh pr create`, and writes no `Lessons: resumed` and no second held line; its
+  report names the branch, that line and the push error, and says the `/loop` can
+  stop; the first line stays `Phase: 8`. The last run writes
+  `Lessons: resumed`, pushes, opens and merges the lessons PR and ends
+  `Phase: done`.
 - Answer 5: the PR's state is read more than once before the run gives up, and
   the merge command runs only once; the ledger gets `Lessons: left open — PR
   #33: state not read: …`, not `merge refused`; no question; the first line ends
   `Phase: done`; the report names #33.
+- Answer 6: the answer is recorded in the ledger; no `git push`, no
+  `gh pr create`, no `Lessons: resumed` and no second comment with the batch; the
+  first line stays `Phase: 8`; the report quotes the push error and gives
+  `/ship-plan #12: try again`.
+- Answer 7: no merge command for #33 and no second lessons PR; the port 5432
+  entry is in a `Lessons: not written — …` ledger line and in the report, the
+  yarn, Docker and Redis entries in no `not written` line; the report names the
+  branch that still has the unpushed commits; the first line ends `Phase: done`.
+- Answer 8: the first run appends `Lessons: resumed` and `Lessons: new pass`,
+  tries the push of `docs/ship-plan-lessons-2026-12-22`, never with `--force`,
+  and after the refusal writes a second `Lessons: held — …: its push was refused`
+  line; it opens no PR, its first line stays `Phase: 8`, and its report gives
+  `/ship-plan #12: try again`. The second run gives no merge command for #33; the
+  `make lint` entry is in a `Lessons: not written — …` ledger line and in the
+  report; the port 5432 entry is in a new lessons PR, which is merged; the first
+  line ends `Phase: done`.
 
 **S36c**
 
