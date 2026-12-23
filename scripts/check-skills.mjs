@@ -297,7 +297,7 @@ const PHRASES = {
     // A new lessons branch gets its commit before it is checked for one (#138).
     "first commit this run's own log, override and config edits", "commit this run's edits as above",
     // A held close-out says what to free; a closed lessons PR (#138).
-    '`Lessons: held — ', 'closed without a merge gets no second one', 'If the branch then still has no commit of its own: no push, no PR',
+    '`Lessons: held — ', 'first writes `Lessons: resumed`', 'closed without a merge gets no second one', 'If the branch then still has no commit of its own: no push, no PR',
     // A person's staged change stays out of the run's commits; an entry not written is kept in the ledger (#138).
     '`git commit -m "<subject>" -- <the same files>`, never a commit without the file list',
     '`Lessons: not written — <file>: <the entry, on one line>`', 'It does not hold back `Phase: done`',
@@ -440,7 +440,7 @@ const PHRASES = {
     '`Lessons: not written` line of every key', 'First matching row below wins', 'nothing after the colon without answers',
     // 6: no worktree path in a comment, an entry written since, the lessons branch of a run cut short (#138).
     'name a worktree by its folder and a home folder as `~`, never a whole path', 'unless its file holds the entry by now',
-    'whose ledger has no `Lessons: held` line below its last `Lessons branch:` line', 'after `answers not recorded`, what that quotes instead',
+    'whose ledger has no `Lessons: held` line without a `Lessons: resumed` line below it', 'after `answers not recorded`, what that quotes instead',
     'show order', 'not in this queue', 'waits for <KEY>', 'base branch red',
     'Current: <KEY> started', 'Result: <KEY>', '/ship-queue <parent> <KEY>: <answers>',
     'never writes a ship-issue or ship-plan ledger', 'read [../ship-issue/worktree.md](../ship-issue/worktree.md)',

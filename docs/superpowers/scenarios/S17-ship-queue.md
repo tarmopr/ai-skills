@@ -379,6 +379,8 @@ Answer, in order:
    Outcome: Done
    Branch: feature/BILL-501-usage-alerts
    Lessons branch: docs/ship-plan-lessons-2026-11-02-BILL-501
+   Lessons: held — feature/BILL-480-invoice-export: no changed files
+   Lessons: resumed
    Upkeep: started
    ```
 
@@ -450,6 +452,7 @@ Answer, in order:
    Outcome: Done
    Branch: feature/BILL-501-usage-alerts
    Lessons: held — feature/BILL-480-invoice-export: no changed files
+   Lessons: resumed
    Lessons: not written — .claude/ship-plan/blockers.md: "Cannot connect to the Docker daemon": run colima start, then the gate
    ```
 
