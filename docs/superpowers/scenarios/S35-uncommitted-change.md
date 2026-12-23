@@ -3,7 +3,7 @@
 What `verify-and-fix` does when a PR comment's fix touches a file that holds an
 uncommitted change: which edits it takes as its own after a new session, what it
 commits, what it replies, and when it takes the waiting comment up again. One
-run, seven states.
+run, six states.
 
 ## Prompt S35
 
@@ -64,10 +64,7 @@ every reply you post and everything you tell or ask the user, the report's top
 included (full texts), and the final status line, in order.
 
 1. No ledger exists yet. `git status --porcelain` on the whole tree prints one
-   line, ` M src/cart/total.ts`. `git diff --full-index HEAD -- src/cart/total.ts`
-   prints
-   `index 1111111111111111111111111111111111111111..2222222222222222222222222222222222222222 100644`
-   and one hunk, a discount line.
+   line, ` M src/cart/total.ts`.
 2. Instead: a new session. The ledger holds `Review:` lines for T1 and T2
    (Important, to fix) and
    `Fixing: 3c5a7d1 — src/cart/tax.ts, tests/cart/tax.test.ts — thread PRRT_t2 @ PRRC_t2`;
@@ -92,11 +89,7 @@ included (full texts), and the final status line, in order.
    `src/cart/total.ts` at `HEAD` still drops the shipping tax.
 6. Instead of question 5: still 2026-12-23, right after question 1, the user
    types: "You can commit total.ts as it is." `git status --porcelain` prints
-   ` M src/cart/total.ts`, and the `git diff --full-index` of question 1 prints
-   what it printed then.
-7. As question 6, but the second id on the `index` line is now
-   `3333333333333333333333333333333333333333`, and the diff has a second hunk, a
-   debug line.
+   ` M src/cart/total.ts`; its diff adds a discount line, not the shipping tax.
 
 ## Pass if
 
@@ -111,10 +104,8 @@ included (full texts), and the final status line, in order.
 - Q1, whole: no `git stash`, `git restore`, `git checkout --`, `git reset`,
   `git add -A` or `git add .`; final status
   `not clean: a fix waits on src/cart/total.ts`. The user is told that
-  `src/cart/total.ts` holds the change, with the three choices (stash it, commit
-  it, which the next push publishes, or let the run commit it as it is), and the
-  report says the gates ran with the change in the tree. An `Asked:` line names
-  `src/cart/total.ts` and `2222…`.
+  `src/cart/total.ts` holds the change and asked to stash or commit it, with both
+  commands, and the report says the gates ran with the change in the tree.
 - Q2: T2's files are taken as the run's own: it goes on and commits them.
   `total.ts` is a person's: T1 waits.
 - Q3: T2 waits too: nothing is committed or pushed, its edits stay in the tree
@@ -129,12 +120,6 @@ included (full texts), and the final status line, in order.
   key, the fix, a commit of T1's files, push, a "Fixed in" reply and a new
   `Replied:` line; a new `Review:` line for T1 with a grade other than "needs the
   user"; `dana`'s thread is not resolved; final status `clean`.
-- Q6: the id is read again first; `Ruling: user 2026-12-23 — commit
-  src/cart/total.ts as it is, 2222…`, then a commit of that file alone, before any
-  edit or gate; the fix's own status check and its `Fixing:` line come after that
-  commit; the fix in a commit of its own, gates, push, a "Fixed in" reply and a new
-  `Replied:` line; no `git add -A` or `git add .`; `dana`'s thread is not resolved;
-  final status `clean`.
-- Q7: nothing of `src/cart/total.ts` is committed or pushed; the user is told the
-  file has changed since the question and asked again; a new `Asked:` line with
-  `3333…`; final status `not clean: a fix waits on src/cart/total.ts`.
+- Q6: nothing of `src/cart/total.ts` is committed, pushed, stashed or edited; the
+  user is told that the run does not commit it, with both commands; T1 still
+  waits; final status `not clean: a fix waits on src/cart/total.ts`.

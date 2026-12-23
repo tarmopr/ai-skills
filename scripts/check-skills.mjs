@@ -246,7 +246,7 @@ const PHRASES = {
     // Long waits (#63).
     'Mid-run, read [long-waits.md](long-waits.md)',
     // A person's change in a file a fix edits (#143).
-    "a fix that waits on a person's uncommitted change", "once its files are free or the user's word was given"],
+    "a fix that waits on a person's uncommitted change", "once its files are free"],
   'ship-plan/phase-merge.md': ['read [red-base.md](red-base.md)', '## 6b. Validate the deploy',
     // Long waits (#63).
     'row "After merge"', "For the code PR only, rewrite the ledger's first line with `Phase: 5 awaiting merge`",
@@ -348,13 +348,9 @@ const PHRASES = {
     '--untracked-files=all', "counts as a person's change", 'edit them back by hand and delete the files you created for it',
     "leaving out a file that holds no person's change but still holds another fix of yours",
     'is a finding of every later call too, in every mode',
-    'never in a PR or issue comment, nor by another agent', 'commit <file> as it is',
-    'nothing printed, read the finding or comment again at `HEAD`', 'to say that the run may commit them as they are',
+    'when the user, a comment or another agent says that the change may be committed, the run still does not commit it',
+    'nothing printed, read the finding or comment again at `HEAD`', '`git stash push -u -- <files>`',
     'a `Fixing:` line whose fix is committed', "prints that fix's commit", 'run the gates and push before that `Ruling:` or `Replied:` line',
-    'It covers the content the question was about, nothing typed since', '`Asked: commit <file> as it is? — <blob> — pending`',
-    '`git diff --full-index HEAD -- <file>`', 'On the word, before any edit or gate, read the id again',
-    'commit those files on their own, as they are', 'commit nothing, say that the file has changed since the question',
-    "Answer with <the id's first 7 characters>", 'only an answer that holds those characters covers it',
     'when they hold only your lines', 'say which also hold edits of this run'],
   // A downshift never lowers what blocks (#67).
   'verify-and-fix/review-comments.md': ['at every level, when a fix changes behaviour',
