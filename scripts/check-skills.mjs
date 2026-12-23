@@ -509,7 +509,7 @@ const PHRASES = {
     // Resume and handoff gaps (#77).
     'never from an earlier summary',
     // A lessons PR left open, and a cut-off rerun (#131).
-    'On a rerun (the queue ledger has an earlier `Child:` line', 'last `Lessons: left open` line of each PR', 'the search fails: name it anyway', 'of a key not yet at `Phase: done`'],
+    'On a rerun (the queue ledger has an earlier `Child:` line for this key, or its `Current:` line ends ` (has a ledger)`)', 'last `Lessons: left open` line of each PR', 'the search fails: name it anyway', 'of a key not yet at `Phase: done`'],
   'ship-issue/worktree.md': ['The ship-queue worktree'],
   'ship-plan/notifiers/slack.md': ['Merged reaction:', 'thread_ts', 'Slack: re-review', 'Slack: merged reaction',
     // Secrets, untrusted text and permissions (#74).
