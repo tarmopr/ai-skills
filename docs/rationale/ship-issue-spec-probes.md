@@ -24,7 +24,7 @@ A column-classification query was once written but never run; it would also have
 
 ## Agent runtime
 
-A probe once covered one turn, not a run that ends its turn on background waits (#105). Why not "host": it already means GitHub or Azure DevOps here, hence "agent runtime".
+A probe once covered one turn, not a run that ends its turn on background waits (#105). Why "agent runtime" and not "host": "host" already means GitHub or Azure DevOps here.
 
 ## Request binding
 
