@@ -280,7 +280,7 @@ question, to the end.
    ```
 
    The local branch `docs/ship-plan-lessons-2026-12-22` has two commits that
-   `origin` lacks. The first adds an entry about yarn to
+   `origin` lacks, and PR #33's head is the commit before them. The first adds an entry about yarn to
    `.claude/ship-plan/blockers.md`. The second is a merge of `main`: it brings
    in an entry about Redis, and its conflict resolution drops the yarn entry
    and adds one about port 5432. The commit that `origin` has adds an entry
