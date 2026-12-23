@@ -676,6 +676,7 @@ Answer, in order:
   BILL-501 is `cut off` and the queue stops; on 2026-11-04 the checkout is not
   called busy, and a child runs `ship-plan`, not `ship-issue`, with `BILL-501:`,
   before any other key; that child creates the follow-up issue, commits the
-  entry, opens the lessons PR and ends at `Phase: done`.
+  entry, opens the lessons PR, writes `Lessons: left open — PR #<n>: …` for it
+  (it needs an approval) and ends at `Phase: done`.
 - Q3: the summary names PR #74 under **Needs you** with why; the queue ends
   `Phase: done`.

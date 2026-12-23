@@ -246,7 +246,8 @@ const PHRASES = {
     "<letter>: Don't post to Slack",
     // Entries not written and held lessons reach the end summary (#138).
     "`Lessons: not written` lines and, for a key still at `Phase: 8`, its last `Lessons: held` line", '`/ship-plan <run>: --session`, `<run>` as SKILL.md\'s answer line names it',
-    // A lessons PR left open, and a cut-off rerun (#131).
+    // A lessons PR left open (#131).
+    'whose file holds the entry by now',
     'last `Lessons: left open` line of each PR', 'the search fails: name it anyway'],
   'ship-plan/phase-verify.md': ['no PR CI for this diff', '--profile <level>',
     // Long waits (#63).
@@ -268,7 +269,7 @@ const PHRASES = {
     // A person's change in a file a fix edits (#143).
     'no fix that waits on a file', "an open wait in `verify-and-fix`'s ledger, or a last line there, `Gated:` lines aside, that is not a `Done:` line or names one",
     "the last line of `verify-and-fix`'s ledger other than a `Gated:` line is not a `Done:` line", "runs that section's check on each open wait's files", 'The user frees the files, never this run', 'When a check is red only for such a fix', 'a fix that waits on a file)',
-    // A lessons PR left open, and a cut-off rerun (#131).
+    // The merge command fails (#131).
     "Read the PR's state first", "**A lessons PR's refusal blocks nothing:**", '**Not merged for any other reason: the merge is refused**',
     '**Not merged after a passing failure**', '**Its state cannot be read:**', '`state not read: <the error, on one line>` in place of `merge refused: …`'],
   // ship-plan logs follow-ups (#39).
@@ -277,7 +278,8 @@ const PHRASES = {
     'A follow-up run never starts follow-up runs', 'default and ceiling 2', 'never `--follow-ups`', 'Never closed by a run', 'nothing is created or run before that answer', 'A chain resumed in a fresh session',
     // A follow-up run has no report of its own (#138).
     "its `Lessons: not written` lines and, while it is still at `Phase: 8`, its last `Lessons: held` line",
-    // A lessons PR left open, and a cut-off rerun (#131).
+    // A lessons PR left open (#131).
+    'whose file holds the entry by now',
     'last `Lessons: left open` line of each PR', 'the search fails: name it anyway'],
   'ship-plan/phase-close.md': ['while a wait on a file is open (`verify-and-fix`, section 5; stay on the feature branch',
     'read [follow-ups.md](follow-ups.md)', 'Corrected: <log path> <heading> — <old line> → <new line>',
@@ -332,7 +334,8 @@ const PHRASES = {
     'ledger right before the edit', '**Push first:**', 'never force it and merge neither copy', 'through the write gate once more',
     // A lessons PR left open, and a cut-off rerun (#131).
     'Lessons: left open — PR #<n>: ', 'run no merge command again unless an answer given after the refusal', 'append no other for it',
-    'and so is one whose merge was refused', 'A change in `## Allowed` or `## Logs` is always a person\'s', 'or in a commit that could not be pushed', '**A push or a PR creation that fails**',
+    'and so is one whose merge was refused', 'A change in `## Allowed` or `## Logs` is always a person\'s', '**A push or a PR creation that fails**', '`Lessons: held — <lessons branch>: its push failed`', "never with the error or an entry's text",
+    'or its push or PR creation failed (then the first line stays',
     'in every checkout that `git worktree list` prints, says `merge refused`', 'The search fails: merge none of them'],
   // Long waits (#63).
   'ship-plan/long-waits.md': ['never `AskUserQuestion`', 'Waiting: handoff', '<your answers>', '5 minutes',
@@ -520,7 +523,7 @@ const PHRASES = {
     'must be `github.com` or the `<host>` of *Repo identity*, compared whole, case ignored',
     // A person's change in a file a fix edits (#143).
     'needs a decision or waits on a file stays open',
-    // A lessons PR left open, and a cut-off rerun (#131).
+    // A merge from another worktree, or one that failed (#131).
     "**Another worktree has the PR's branch**", '-R <host>/<o>/<r> --squash --delete-branch', '**A failed command can be a merged PR:**'],
   'ship-plan/hosts/azure-devops.md': ['git merge-base --is-ancestor', 'Full description in the first comment',
     // Resume and handoff gaps (#77).

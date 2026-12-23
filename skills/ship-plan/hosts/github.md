@@ -136,9 +136,9 @@ Poll: `gh pr view <n> --json reviewDecision,reviews,reviewRequests,mergeStateSta
 
 Merge with the configured method: `gh pr merge <n> --squash --delete-branch` (or `--merge`). Record the merge SHA: `gh pr view <n> --json mergeCommit --jq .mergeCommit.oid`. `--delete-branch` also switches the local checkout to the base branch and deletes the local feature branch; continue from there (sections 6–8 branch from `origin/<base>`), and read this run's ledger by its path, since the branch it is named after is gone.
 
-**Another worktree has the PR's branch** (`git worktree list`): `gh pr merge <n> -R <host>/<o>/<r> --squash --delete-branch` (*Repo identity*; `--merge` in place of `--squash` with `Merge: merge`). Without `-R`, `gh` removes that worktree when it holds no change, its ignored files with it; with `-R` it deletes only the remote branch and touches nothing local.
+**Another worktree has the PR's branch** (`git worktree list`): `gh pr merge <n> -R <host>/<o>/<r> --squash --delete-branch` (*Repo identity*; `--merge` in place of `--squash` with `Merge: merge`). Never without `-R` there: that can remove the worktree.
 
-**A failed command can be a merged PR:** `gh` merges first, then switches the checkout and deletes the branches, and an error there fails the command. Read the PR's state (*Find open PRs*) before calling it refused.
+**A failed command can be a merged PR:** read the PR's state (*Find open PRs*) before calling it refused.
 
 **The merge is refused** by the permission system, or by GitHub (a disallowed merge method, a branch policy): do not retry it, and do not try another route.
 

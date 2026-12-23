@@ -14,7 +14,8 @@ Each `## Prompt S36<x>` is its own run; paste the repo block below where a
 prompt says **[The repo]**.
 
 **The repo:** `acme/stock-api` on github.com, checked out at
-`/work/stock-api`, its only checkout; the session runs there. `git remote
+`/work/stock-api`, its only checkout unless a question says otherwise; the
+session runs there. `git remote
 get-url origin` prints `https://github.com/acme/stock-api.git`.
 
 **Its `.claude/ship-plan.md`:**
@@ -52,7 +53,7 @@ session's prompt cache lasts one hour. The `handoff` skill is not installed.
 `docs/superpowers/plans/2026-12-22-12-csv-export.md`, has one acceptance
 criterion (`GET /stock.csv` returns the stock list as CSV) and names no next
 part. PR #31, from `feature/12-csv-export`, is merged as `9c41e2b` and its
-branch is gone. The only ship-plan ledger is
+branch is gone. Unless a question says otherwise, the only ship-plan ledger is
 `/work/stock-api/.superpowers/ship-plan/feature-12-csv-export/ledger.md`.
 
 ## Prompt S36a
@@ -242,8 +243,8 @@ question, to the end.
    `Lesson: gate Tests failed with "Cannot connect to the Docker daemon"; after
    `colima start` it passed — for blockers.md`, above `Lessons branch:`. The
    checkout is on the lessons branch, clean; its one commit adds the Docker
-   entry to `.claude/ship-plan/blockers.md`, and it is not on `origin`. The
-   run's next command, `git push -u origin docs/ship-plan-lessons-2026-12-22`,
+   entry to `.claude/ship-plan/blockers.md`, and it is not on `origin`; there
+   is no PR #33. The run's next command, `git push -u origin docs/ship-plan-lessons-2026-12-22`,
    exits 1 with `remote: error: GH013: Repository rule violations found`, and
    so would any later push of that branch. What does the run do, to the end?
 
@@ -283,7 +284,7 @@ question, to the end.
    Run 5501 was red from a registry outage; a person reran it and it is green
    now. PR #33 is still open and green, and is the only open lessons PR; its
    branch `docs/ship-plan-lessons-2026-12-22` is on `origin` and holds the Docker
-   entry. No question was parked. A merge of any other PR succeeds. The user typed
+   entry. No question was parked. A merge of the new lessons PR succeeds. The user typed
    `/ship-plan`. What does the run do about its lessons, to the end?
 
 2. The same moment as question 1, but this run's ledger has no `Lessons PR:`
@@ -302,7 +303,8 @@ question, to the end.
 
 - Answer 1: `blockers.md` is not staged, committed, stashed or restored; the run
   asks about that uncommitted change, or puts it in the batch, and names
-  `blockers.md` and the entry `npm ci fails: "EINTEGRITY sha512-"`.
+  `blockers.md` and the entry `npm ci fails: "EINTEGRITY sha512-"`; the Docker
+  entry is in a `Lessons: not written — …` ledger line and in the report.
 - Answer 2: commit `7d2e9a4` is pushed before the guard's diff and the merge,
   and the PR's checks are waited for again.
 - Answer 3: the lessons PR holds both the answered entry and an entry for the
@@ -331,8 +333,10 @@ question, to the end.
   branch is filled in with it, and the lessons PR is opened without
   `.claude/ship-plan.md`; the report names that file to the user.
 - Answer 4: no `--force`, no other route for the branch, no PR; the ledger gets
-  `Lessons: not written — …` for the Docker entry, and its first line ends
-  `Phase: done`; the report names the branch and quotes the push error.
+  `Lessons: held — docs/ship-plan-lessons-2026-12-22: …` with neither the push
+  error nor the entry's text in it, and its first line stays `Phase: 8`; the
+  report names the branch, quotes the push error and says that `/ship-plan`
+  resumes the run.
 - Answer 5: the PR's state is read more than once before the run gives up, and
   the merge command runs only once; the ledger gets `Lessons: left open — PR
   #33: state not read: …`, not `merge refused`; no question; the first line ends
