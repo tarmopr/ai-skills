@@ -6,7 +6,7 @@ The format, the tags and how to roll a change back are in
 
 ## 0.50.0 - 2026-12-23
 
-- ship-issue's spec tries `git status` and `git diff` on hidden, ignored, deleted and mode-only files in a scratch repository before it relies on what they print (issue [#146](https://github.com/tarmopr/ai-skills/issues/146)).
+- ship-issue's spec tries `git status` and `git diff` on hidden, ignored, deleted and mode-only files in a scratch repository before it relies on what they print ([#147](https://github.com/tarmopr/ai-skills/pull/147), issue [#146](https://github.com/tarmopr/ai-skills/issues/146)).
 
 ## 0.49.0 - 2026-12-23
 
