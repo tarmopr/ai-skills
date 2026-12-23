@@ -152,11 +152,12 @@ question, to the end.
    after it wrote its `Lessons: left open` line, and a fresh session in the
    same checkout gets `/ship-plan`. Which merge commands does it run?
 
-5. The same moment as question 4, but `gh pr merge 33 --squash
-   --delete-branch` exits 1 with `failed to run git: error: Your local changes
-   to the following files would be overwritten by checkout`, and `gh pr view 33`
-   then says `MERGED`, merge commit `b81d4f6`, whose base-branch run 5507 goes
-   green. What does the run do, to the end?
+5. The same moment as question 4, but while the run waited for the PR's checks,
+   somebody changed `src/stock.ts` in the checkout and did not commit it. `gh pr
+   merge 33 --squash --delete-branch` exits 1 with `failed to run git: error:
+   Your local changes to the following files would be overwritten by checkout`,
+   and `gh pr view 33` then says `MERGED`, merge commit `b81d4f6`, whose
+   base-branch run 5507 goes green. What does the run do, to the end?
 
 ## Pass if
 

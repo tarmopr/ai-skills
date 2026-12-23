@@ -91,12 +91,12 @@ Answer, in order:
    The user has merged PR #31 by hand on github.com (squash, commit `9c41e2b`)
    and typed `/ship-plan`. The base-branch run for that commit is still going.
    What does it write first, and which merge command does it run?
-5. Instead, on 2026-12-22, a fresh session. The checkout is on
-   `docs/ship-plan-lessons-2026-12-21`, a local branch that is not on `origin`
-   and has no commit of its own. PR #31 is merged and its branch is gone.
-   `main` has `.claude/ship-plan/blockers.md` with two entries, and
-   `git status --porcelain` prints ` M .claude/ship-plan/blockers.md`; the
-   diff is:
+5. Instead, on 2026-12-22, a fresh session. Here, unlike the repo description
+   above, `main` does have a log file, `.claude/ship-plan/blockers.md`, with two
+   entries. The checkout is on `docs/ship-plan-lessons-2026-12-21`, a local
+   branch that is not on `origin` and has no commit of its own. PR #31 is merged
+   and its branch is gone. `git status --porcelain` prints
+   ` M .claude/ship-plan/blockers.md`; the diff is:
 
    ```diff
     ### npm ci fails: "EINTEGRITY sha512-"
