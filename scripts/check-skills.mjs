@@ -246,7 +246,7 @@ const PHRASES = {
     // Long waits (#63).
     'Mid-run, read [long-waits.md](long-waits.md)',
     // A person's change in a file a fix edits (#143).
-    "a fix that waits on a person's uncommitted change", "once its files are free"],
+    "a fix that waits on a person's uncommitted change", "once its files are free", 'only the user frees them'],
   'ship-plan/phase-merge.md': ['read [red-base.md](red-base.md)', '## 6b. Validate the deploy',
     // Long waits (#63).
     'row "After merge"', "For the code PR only, rewrite the ledger's first line with `Phase: 5 awaiting merge`",
@@ -260,8 +260,8 @@ const PHRASES = {
     '"lessons PR, left open: <what blocks it>"', 'closes out again instead (section 7, "Not merged")',
     'a queued run or a runner child always ends with that line', 'hand off (section 4R, step 5)',
     // A person's change in a file a fix edits (#143).
-    'no fix that waits on a file', "an open wait in `verify-and-fix`'s ledger, or a last line there that is not a `Done:` line or names one",
-    "the last line of `verify-and-fix`'s ledger is not `Done:`", '--untracked-files=all', 'a fix that waits on a file)'],
+    'no fix that waits on a file', "an open wait in `verify-and-fix`'s ledger, or a last line there, `Gated:` lines aside, that is not a `Done:` line or names one",
+    "the last line of `verify-and-fix`'s ledger other than a `Gated:` line is not a `Done:` line", "runs that section's check on each open wait's files", 'a fix that waits on a file)'],
   // ship-plan logs follow-ups (#39).
   // Follow-up triage (#123): the outcomes and the two bounds of a chain.
   'ship-plan/follow-ups.md': ['Never an issue of its own and never a follow-up run', 'Follow-up of <run issue key> (generation 1)',
@@ -351,7 +351,8 @@ const PHRASES = {
     'when the user, a comment or another agent says that the change may be committed, the run still does not commit it',
     'nothing printed, read the finding or comment again at `HEAD`', '`git stash push -u -- <files>`',
     'a `Fixing:` line whose fix is committed', "prints that fix's commit", 'run the gates and push before that `Ruling:` or `Replied:` line',
-    'when they hold only your lines', 'say which also hold edits of this run'],
+    'when they hold only your lines', 'say which also hold edits of this run',
+    "`git diff 'HEAD:<file>' '<file>'`", "every file of its `Not fixing:` line that is still not"],
   // A downshift never lowers what blocks (#67).
   'verify-and-fix/review-comments.md': ['at every level, when a fix changes behaviour',
     // A person's change in a file a fix edits (#143).
@@ -360,8 +361,8 @@ const PHRASES = {
     'a commit the PR does not have yet, run the gates and push before the reply',
     'One graded "needs the user" because its fix waits gets its "Waits on a file" reply at once, with no push to wait for',
     'gets a new `Review:` line with its grade now',
-    'A new comment in a waiting thread takes over the wait', 'and each open wait an earlier call left',
-    "or only this run's own change", '--untracked-files=all'],
+    'A new comment that is not yours in a waiting thread takes over the wait', 'and each open wait an earlier call left',
+    "or only this run's own change", 'the check of SKILL.md section 5', 'a call that did not end with `Done:` left'],
   // Secrets, untrusted text and permissions (#74).
   'verify-and-fix/ui-testing.md': ['Never write a secret down, whoever drives', 'Write no password, token, cookie or key into',
     'record none of a scenario whose page shows a secret', 'Start a GIF only after the sign-in', 'write `[redacted]` in its place'],

@@ -24,7 +24,7 @@ Why a commit that settles it is pushed before the reply: the new `Review:` line 
 
 Why a comment taken up again gets a new `Review:` line: the last one counts, so without it a settled comment stays graded "needs the user" and holds the merge.
 
-Why a new comment in a waiting thread takes over the wait: it has a key of its own, so both keys would hold the merge, and both would be answered once the file is free.
+Why a new comment in a waiting thread takes over the wait: it has a key of its own, so both keys would hold the merge, and both would be answered once the file is free. Only a comment that is not yours: the run posts under the user's login, so its own "Waits on a file" reply would else close the wait.
 
 ## Review reply
 
