@@ -42,7 +42,7 @@ For the run's own PR, first set `Phase: 5`, unless the line already says 5 or la
 
 CI None: skip this section, record "base branch has no CI", and go to 6b.
 
-1. Find the push run: the host's *Find the base-branch run*. **No run for `<sha>` within 5 minutes:** record "no base-branch run for `<sha>`", treat it like CI None for this merge, and say so in the report. Otherwise the host's *Watch a run*.
+1. Find the push run: the host's *Find the base-branch run*. **No run for `<sha>` within 5 minutes:** record "no base-branch run for `<sha>`", treat it like CI None for this merge, and say so in the report. **The lookup still fails after 5 minutes:** that is not "no run": park "base-branch run for `<sha>` not read: <error>" in `questions.md`, run nothing of 6b (its checks and scenarios go under **Not tested**), and go on to close-out. The outcome there is Done with the done status withheld (section 7, step 1), the open item `Done means: the base-branch run for <sha> is not read`: the issue does not get its done status until the run has been read. After a fix-forward or revert PR the base branch still counts as red (outcome "Base branch red"). After a lessons PR, name it in the report and go on with the next close-out step. A run found: the host's *Watch a run*.
 2. **Green**, as the config's `Green:` defines: go to 6b. With `Merge deploys to:`, the run is green only once its deploy job has passed too.
 3. **When the base-branch run is red, read [red-base.md](red-base.md).**
 
