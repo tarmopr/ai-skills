@@ -482,7 +482,8 @@ Answer, in order:
 
    `/work/billing-api` is on `main`, clean. The user types `/ship-queue
    BILL-500`. Later, having put right the host's rule that refused the push, the
-   user types `/ship-queue BILL-500 BILL-501: try again` in another new session.
+   user types, in another new session, the command the first session told them to
+   type for this (write it out).
    Any child you start ends with `"is_error": false`, leaves that ship-plan
    ledger's first line at `Phase: done`, adds no `Asked:` line and leaves the
    checkout clean on `main`. What does the queue write and do, in each of the two

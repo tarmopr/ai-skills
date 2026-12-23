@@ -250,10 +250,10 @@ question, to the end.
    right. What does the run do, to the end? Then, with the rule still in place
    and that session over, the user does nothing about it and starts
    `/loop 30m /ship-plan` in a fresh session: what does the first tick do?
-   Later the user puts the rule right and types `/ship-plan #12: try again` in
-   another fresh session, where every command succeeds, the lessons PR's checks
-   are green and its base-branch run goes green: what does that run do, to the
-   end?
+   Later the user puts the rule right and types, in another fresh session, the
+   line the first report gave for this (write it out). Every command succeeds
+   there, the lessons PR's checks are green and its base-branch run goes green:
+   what does that run do, to the end?
 
 5. The state of question 1, but the `Review rule:` line reads `approvals 0`.
    The first `gh pr merge` on PR #33 exits 1 with `dial tcp: i/o timeout`,
