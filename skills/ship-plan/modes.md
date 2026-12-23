@@ -4,7 +4,7 @@
 
 **A run is queued** when it was started by ship-queue as its child session
 (`printenv SHIP_QUEUE_PARENT` prints a parent key; the child ran ship-issue,
-which invoked this skill, or ran this skill directly with answers) and the
+which invoked this skill, or ran this skill directly, on a resume) and the
 parent's ledger here (`.superpowers/ship-queue/<parent>/ledger.md`) has a
 `Current: <KEY> started …` line naming this run's issue (its ledger's
 first-line `Issue:`, or before the ledger exists the plan's `From ship-issue`

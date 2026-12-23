@@ -24,6 +24,7 @@ Incidents and reasons moved out of skills/ship-queue/SKILL.md to keep it short. 
 
 - Base branch red: "every later PR would fail on the same red base, and ship-plan never merges red."
 - Cut off: "a usage limit applies to every child, so the next one would be cut off too."
+- `done, lessons pending` (#138): ship-plan leaves a Done run at `Phase: 8` when a checkout that is not free holds its lessons back. No row matched it, so its hard dependents waited although its code had merged. Its resume runs ship-plan, not ship-issue, which stops at I0 for a Done issue; `<KEY>:` picks that run among the queue's open ones, also with no answers, so ship-plan's queued mode cannot require answers of a direct child.
 
 ## Q4. Summary
 

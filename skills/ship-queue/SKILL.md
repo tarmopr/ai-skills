@@ -155,7 +155,7 @@ order`, show it with each `Depends:` and `Ruling:`, and `AskUserQuestion`:
 
 For each sub-issue in order:
 
-1. **Dependencies.** A hard dependency whose last `Result:` is not `done` or `already done`: write `Result:` `waits for <KEY>`, and comment once on the sub-issue what it waits for and that `/ship-queue <parent>` runs it after. Next sub-issue.
+1. **Dependencies.** A hard dependency whose last `Result:` is not `done`, `done, questions pending`, `done, lessons pending` or `already done`: write `Result:` `waits for <KEY>`, and comment once on the sub-issue what it waits for and that `/ship-queue <parent>` runs it after. Next sub-issue.
 2. **The checkout back to `<base>`** (*Checkout*).
 3. **Write `Current: <KEY> started <time>`** and rewrite the first line's `Current:`.
 4. **Run `ship-issue <KEY>` in a child session** (*Child sessions*), with its answers from the argument if any (`ship-issue <KEY> <answers>`), in queued mode (ship-issue's and ship-plan's "Queued mode (ship-queue)"): it never waits for the user and ends when it can do nothing more. On its completion notification, write `Cost:`.
@@ -168,6 +168,7 @@ For each sub-issue in order:
 |---|---|---|
 | `cut off` | output file has `"is_error": true`, is missing or not JSON, and no end reached: ship-plan ledger lacks `Phase: done`, `Outcome:`, `Phase: 4R awaiting review`, `Phase: 5 awaiting merge`; ship-issue ledger does not end `Waiting: batch …`. A pending `Asked:` or stage `blocked` in a run still working does not count | rerun `/ship-queue <parent>` once the limit resets; **the queue stops** |
 | `done, questions pending` | ship-plan `Phase: done` plus `Asked: … — pending` (close-out: sign-in, follow-up, lessons) | the questions, answered by `/ship-queue <parent> <KEY>: <answers>`. `done` for dependencies; the queue's `Phase: done` waits for answers |
+| `done, lessons pending` | ship-plan `Phase: 8` plus `Outcome: Done`: a checkout that was not free holds the lessons back | free the checkout as the run's report says, then `/ship-queue <parent>`, with `<KEY>: <answers>` when questions are pending. `done` for dependencies; the queue's `Phase: done` waits for it |
 | `done` | ship-plan `Phase: done` | none |
 | `base branch red` | ship-plan `Outcome: Base branch red` (queued close-out line) | its report's reason; **the queue stops** |
 | `awaiting review` | ship-plan `Phase: 4R awaiting review` | who must approve, the PR, every pending `Asked:` question with the answer line |
@@ -180,7 +181,7 @@ For each sub-issue in order:
 | `not started` | queue stopped first: red base, cut-off child, busy checkout, session ended | fix what the summary names, then `/ship-queue <parent>` |
 | `not in this queue` | the argument listed other keys (Q1 step 1) | `/ship-queue <parent> <keys>` |
 
-**Left open:** when a key's latest `done status` line in a `done` or `done, questions pending` sub-issue's ship-plan ledger is `Ruling: done status withheld`, the summary lists it under **Needs you** (Q4): its open items, numbered as in the line, and its answer line `/ship-plan <KEY>: <item> <dropped | delivered by <PR URL> | check again>` (plus `--session` under `## Runner` `Mode: runner`). An item that starts with `Done means:` or `criteria not checked:` gets only `check again` in its answer line. Its dependents still run. Read each done sub-issue's ship-plan ledger again for this at every Q4, on a resume too, never from an earlier summary: the user may have answered through `/ship-plan` meanwhile.
+**Left open:** when a key's latest `done status` line in a `done`, `done, questions pending` or `done, lessons pending` sub-issue's ship-plan ledger is `Ruling: done status withheld`, the summary lists it under **Needs you** (Q4): its open items, numbered as in the line, and its answer line `/ship-plan <KEY>: <item> <dropped | delivered by <PR URL> | check again>` (plus `--session` under `## Runner` `Mode: runner`). An item that starts with `Done means:` or `criteria not checked:` gets only `check again` in its answer line. Its dependents still run. Read each done sub-issue's ship-plan ledger again for this at every Q4, on a resume too, never from an earlier summary: the user may have answered through `/ship-plan` meanwhile.
 
 **Base branch red** (ship-plan never merges red): **the queue stops.** Every
 sub-issue not yet run is `not started: base branch red`; write Q4 at once. A
@@ -197,7 +198,7 @@ in queue order: `Current: <KEY> started <time>` (Q2 step 3, so it runs
 queued), then `ship-issue <KEY>` once in a child. ship-plan polls once (its
 section 4R, step 6), merging if review rules are met; read the outcome again
 (Q2 steps 5–7). Newly `done`
-unblocks `waits for` ones: run them through Q2, sweep again. **Stop when a
+(pending kinds too) unblocks `waits for` ones: run them through Q2, sweep again. **Stop when a
 sweep changes no outcome.** Never sleep between sweeps.
 
 ## Q4. Summary
@@ -206,7 +207,7 @@ Once the loop and sweep are over, or at once when the queue stops:
 
 1. **Needs you,** first: each sub-issue with a next action or left open, in queue order, one numbered line with the exact command or step. One command can carry several sub-issues' answers: `/ship-queue <parent> PROJ-124: 1A, 2B ; PROJ-127: …`.
 2. **A table:** key, title, outcome, PR, merge SHA.
-3. **Shipped:** one line per `done` sub-issue, what it changed.
+3. **Shipped:** one line per `done` sub-issue (`done, questions pending` and `done, lessons pending` too), what it changed.
 4. **Decisions made for you:** the queue's `Ruling:` lines (order, tie-breaks, cycles), each with its cost if wrong, and every override line not applied.
 
 Post it as one comment on the parent, then write `Summary: posted <time>` as
@@ -255,6 +256,7 @@ writes a handoff.
   - **Rerun the loop** over every sub-issue whose last `Result:` is not `done` or `already done`:
     - `waiting for answers`: with answers here, `ship-issue <KEY> <answers>`; none: not invoked.
     - `done, questions pending` with answers: write `Current: <KEY> started <time>`, run **ship-plan** in a child (`ship-plan <answers>`; ship-issue would stop at I0 for a Done issue); its queued mode takes this done ledger, its section 0, step 2 applies the answers. Read the outcome again (Q2 steps 5–7). None: stays.
+    - `done, lessons pending`: write `Current: <KEY> started <time>`, run **ship-plan** in a child (`ship-plan <KEY>: <answers>`, nothing after the colon without answers; ship-issue would stop at I0 for a Done issue). Read the outcome again (Q2 steps 5–7); a checkout still not free leaves it as it is.
     - `awaiting review`: not in the loop; Q3 polls it once, with its answers if any (`ship-issue <KEY> <answers>`).
     - `awaiting merge`, `not merged`, `blocked`, `cut off`: `ship-issue <KEY>` (or `ship-issue <KEY> <answers>`) in a child; it routes to ship-plan, which resumes.
     - `waits for <KEY>`, `not started`: as new.
