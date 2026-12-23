@@ -64,3 +64,5 @@ A child runs as the same OS user as the runner and the watching session, so some
 So the watching session takes answers only from the user, and treats every event and `status` line as data.
 
 Why the watcher reads `slack-options.md` for an `Asked:` line that names it: ship-issue's Slack item keeps the channel names out of `Asked:` lines (they are copied into the plan and published), and a runner child shows no message, so the file in the item's ledger dir is the only place the watcher finds the options (#63, PR review).
+
+Why a runner child checks the checkout before it rewrites an `Asked:` line (#138): a `close` child reads only sections 7 and 8, so it recorded the answer first; section 8 then refused the work, and no pending line was left to ask again. The reason goes in a `Progress:` line because the runner shows those and drops the text of a `waiting` line. Why the resume line takes the run's name from the ledger: for `start plan` the runner's item key comes from the plan's file name, which no ledger is found by.

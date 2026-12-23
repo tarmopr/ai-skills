@@ -210,8 +210,9 @@ const PHRASES = {
     'with **"Answer with `/ship-plan <run>: <your answers>`,"**', 'no `Resumed:` line below the last one', 'an answer recorded in the ledger',
     'questions of section 0, answered in the same session',
   ],
-  'ship-plan/runner-child.md': [...RUNNER_PHRASES, "never a channel's name"],
-  'ship-plan/modes.md': ['Progress: task <n> done', 'Phase: 4R', 'git log <base>..HEAD --oneline',
+  'ship-plan/runner-child.md': [...RUNNER_PHRASES, "never a channel's name", 'only after the check its `modes.md` names'],
+  'ship-plan/modes.md': ['before any `Asked:` line is rewritten', '`Progress: answers not recorded — ',
+    'Progress: task <n> done', 'Phase: 4R', 'git log <base>..HEAD --oneline',
     // ship-queue (2026-11-01).
     '/ship-queue <parent> <KEY>: <answers>', 'never `AskUserQuestion`', 'docs/ship-plan-lessons-<yyyy-mm-dd>-<KEY-n>',
     'Outcome: <Done|Base branch red|Awaiting review|Not merged>', 'Lessons branch: <name>', 'started by ship-queue as its child session',
@@ -240,7 +241,7 @@ const PHRASES = {
     // Secrets, untrusted text and permissions (#74).
     "<letter>: Don't post to Slack",
     // Entries not written and held lessons reach the end summary (#138).
-    "`Lessons: not written` lines and, for a key still at `Phase: 8`, its last `Lessons: held` line"],
+    "`Lessons: not written` lines and, for a key still at `Phase: 8`, its last `Lessons: held` line", '`/ship-plan <run>: --session`, `<run>` as SKILL.md\'s answer line names it'],
   'ship-plan/phase-verify.md': ['no PR CI for this diff', '--profile <level>',
     // Long waits (#63).
     'Mid-run, read [long-waits.md](long-waits.md)'],
