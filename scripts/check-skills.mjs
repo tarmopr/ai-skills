@@ -218,7 +218,9 @@ const PHRASES = {
     'Outcome: <Done|Base branch red|Awaiting review|Not merged>', 'Lessons branch: <name>', 'started by ship-queue as its child session',
     // The queue resumes a held-back lessons run with or without answers (#138).
     'or ran this skill directly, on a resume',
-    '[runner-child.md](runner-child.md)'],
+    '[runner-child.md](runner-child.md)',
+    // Lessons PRs after a cut-off (#131).
+    'do its `Phase: 8` too'],
   'ship-issue/modes.md': ['/ship-queue <parent> <KEY>: <answers>', 'never `AskUserQuestion`', 'started by ship-queue as its child session', 'Phase: I6'],
   'verify-and-fix/modes.md': ['`kind` `verify`', 'Done:'],
   'ship-plan/phase-implement.md': ['and, always, its *Risk* check', 'read [templates-issue.md](templates-issue.md)', 'read [notifiers/slack.md](notifiers/slack.md)',
@@ -235,7 +237,9 @@ const PHRASES = {
     "section 8's free-checkout check", 'exist and hold no uncommitted change this run did not make',
     "end with section 8's report for that case",
     // With an open lessons PR section 8 switches too (#138).
-    'first, unless its lessons PR is merged or closed', 'read that PR\'s state first'],
+    'first, unless its lessons PR is merged or closed', 'read that PR\'s state first',
+    // Lessons PRs after a cut-off (#131).
+    "on that ledger's own `Lessons branch:`", 'set the first line to `Phase: 8`', '(under `Location: local` too)'],
   // Acceptance criteria before the done status (#109).
   'ship-plan/runner-session.md': ['Ruling: done status withheld', 'An item that starts with `Done means:` or `criteria not checked:` gets only `check again`',
     // Secrets, untrusted text and permissions (#74).
@@ -315,13 +319,18 @@ const PHRASES = {
     // Fix commits, the upkeep writer, a late answer, an earlier pass's branch (#138).
     'A fix on the lessons PR follows it too', 'and that it edits and never commits',
     'An answer that comes later for its question', 'else it goes in the report and the ledger again, completed',
-    'its entry goes in the report and in the ledger (**Not written**', "an earlier pass's too"],
+    'its entry goes in the report and in the ledger (**Not written**', "an earlier pass's too",
+    // Lessons PRs after a cut-off (#131).
+    '**Edits found on a resume**', 'every hunk is accounted for', 'on the logs, the override files and `.claude/ship-plan.md`',
+    'ledger right before the edit', '**Push first:**', 'never force it and merge neither copy', 'through the write gate once more'],
   // Long waits (#63).
   'ship-plan/long-waits.md': ['never `AskUserQuestion`', 'Waiting: handoff', '<your answers>', '5 minutes',
     'ship-issue\'s resume with no argument (`/ship-issue`) runs only there',
     // Resume and handoff gaps (#77).
     'A `Phase: done` ledger has no next wait',
-    'never with a channel\'s name', 'is no question of this batch'],
+    'never with a channel\'s name', 'is no question of this batch',
+    // Lessons PRs after a cut-off (#131).
+    'nor has one an answer set back to `Phase: 8`'],
   'verify-and-fix/lessons.md': ["this ledger's `Used:` and `Lesson:` lines"],
   'verify-and-fix/SKILL.md': [
     // A person's staged change stays out of a fix commit (#138).

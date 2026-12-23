@@ -4,6 +4,11 @@ Every version of the `ai-skills` plugin that reached `main`, newest first.
 The format, the tags and how to roll a change back are in
 [docs/releases.md](docs/releases.md).
 
+## 0.51.0 - 2026-12-23
+
+- ship-plan keeps a run's lessons through a cut-off: a lesson written between a red close-out and the last answer reaches the lessons PR, an unpushed commit on the lessons branch is pushed before it is merged, and a resumed run commits only the log edits it can account for, leaves a person's alone and no longer asks about its own (issue [#131](https://github.com/tarmopr/ai-skills/issues/131)).
+- An answer to a finished ship-plan run sets its ledger back to `Phase: 8` while it is applied, so a run cut off there is resumed (issue [#131](https://github.com/tarmopr/ai-skills/issues/131)).
+
 ## 0.50.0 - 2026-12-23
 
 - ship-issue's spec tries `git status` and `git diff` on hidden, ignored, deleted and mode-only files in a scratch repository before it relies on what they print ([#147](https://github.com/tarmopr/ai-skills/pull/147), issue [#146](https://github.com/tarmopr/ai-skills/issues/146)).
