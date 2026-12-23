@@ -225,7 +225,7 @@ const PHRASES = {
     "section 8's free-checkout check", 'exist and hold no uncommitted change this run did not make',
     "end with section 8's report for that case",
     // With an open lessons PR section 8 switches too (#138).
-    'first, unless its lessons PR is merged', 'read that PR\'s state first'],
+    'first, unless its lessons PR is merged or closed', 'read that PR\'s state first'],
   // Acceptance criteria before the done status (#109).
   'ship-plan/runner-session.md': ['Ruling: done status withheld', 'An item that starts with `Done means:` or `criteria not checked:` gets only `check again`',
     // Secrets, untrusted text and permissions (#74).
@@ -282,7 +282,9 @@ const PHRASES = {
     'A file this section would write that holds such a change is left alone',
     "a file that holds one of that branch's `Answer: pending` entries",
     // A new lessons branch gets its commit before it is checked for one (#138).
-    "first commit this run's own log, override and config edits", "commit this run's edits as above"],
+    "first commit this run's own log, override and config edits", "commit this run's edits as above",
+    // A held close-out says what to free; a closed lessons PR (#138).
+    '`Lessons: held — ', 'closed without a merge gets no second one', 'If the branch then still has no commit of its own: no push, no PR'],
   // Long waits (#63).
   'ship-plan/long-waits.md': ['never `AskUserQuestion`', 'Waiting: handoff', '<your answers>', '5 minutes',
     'ship-issue\'s resume with no argument (`/ship-issue`) runs only there',
@@ -396,6 +398,14 @@ const PHRASES = {
     // A done run whose lessons wait for a free checkout (#138).
     '| `done, lessons pending` | ship-plan `Phase: 8` plus `Outcome: Done`', 'ship-plan <KEY>: <answers>',
     '`done, questions pending`, `done, lessons pending` or `already done`', '`done, questions pending` or `done, lessons pending` sub-issue',
+    // 1: a child cut off inside section 8 is not a held run (#138).
+    '`Outcome: Done` at `Phase: 8` is no end', '`cut off` with its ship-plan ledger at `Phase: 8`', 'is not busy: stay on it',
+    // 2: what to free (#138).
+    'last `Lessons: held` line',
+    // 3: answers a queue child could not record (#138).
+    'answers not recorded', '(`ship-plan <KEY>: <answers>`; ship-issue would stop',
+    // 4: a busy stop keeps a done result (#138).
+    'keeps it, not `not started`',
     'show order', 'not in this queue', 'waits for <KEY>', 'base branch red',
     'Current: <KEY> started', 'Result: <KEY>', '/ship-queue <parent> <KEY>: <answers>',
     'never writes a ship-issue or ship-plan ledger', 'read [../ship-issue/worktree.md](../ship-issue/worktree.md)',
