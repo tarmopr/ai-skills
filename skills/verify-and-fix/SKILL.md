@@ -63,9 +63,9 @@ included) after which no finding that blocks the loop is left.** Rounds are not 
 reports; never stop between them to ask whether to go on.
 
 **Before round 1, read the repo's `.claude/ship-plan.md`
-([format](../ship-plan/config-format.md)) in full and `<logs>/ship-plan/blockers.md` by index
+in full, by its reading rules (`sed -n '/^## Reading rules$/,/^## Repo override files$/p;/^### .## /p' ${CLAUDE_SKILL_DIR}/../ship-plan/config-format.md`, unless that output is already in this conversation), and `<logs>/ship-plan/blockers.md` by index
 ([Reading the logs](../ship-plan/SKILL.md#reading-the-logs), which defines `<logs>`).**
-The config is the only source of commands.
+The config is the only source of commands. Never read config-format.md whole: when a step needs a section's fields or defaults, read that section alone, such as ``sed -n '/^### `## CI`$/,/^### /p' ${CLAUDE_SKILL_DIR}/../ship-plan/config-format.md``.
 
 ## The loop
 
@@ -125,7 +125,7 @@ user can see or trigger the change: the scenarios go in the report's
 **Each round's level:** at its start, apply profiles.md *Downshift* (each change of level a `Ruling:`); the round runs that level's levers (**Blocks the loop** excepted, section 1), and so do the PR comments fetched after it (in `--comments` mode, review-comments.md). Check the round's diff for risk at the same time (profiles.md *Risk*).
 
 Launch the reviews in parallel. Pass each agent the `model` and
-`effort` of its `## Models` row ([format](../ship-plan/config-format.md))
+`effort` of its `## Models` row ([format](../ship-plan/config-format.md#-models))
 explicitly:
 
 - round 1's `code-reviewer`: `Final review` (default: **Model defaults**; `thorough`'s on a risk diff (profiles.md *Risk*)); not in `--comments` mode ([review-comments.md](review-comments.md)), and a small diff (the **Round 1 panel** lever's test, at every level) takes `Review round`;
@@ -251,6 +251,8 @@ commit. Stage only the files you fixed, by name (never `git add -A`), and
 commit with `git commit … -- <the same files>` (a merge excepted), never without
 that list; let hooks run (never `--no-verify`). With an open PR, push once the
 round's gates pass, then reply (review-comments.md).
+
+**A rule of the form "when X, do Y"** (in a skill, a doc or code): before the first edit of its fix, list every entry point that reaches X, found with `git grep` for X's names, not from memory: a first start, a resume, each mode, each caller, an early exit, a failure. Write `Entry points: <the rule> — <each one>: <what the fixed rule does there>` in the ledger. The fix covers all of them in one commit, and a delta review gets that line.
 
 **A person's uncommitted change is never committed,** and `-- <file>` takes everything in the file. So before the first edit of each fix (a finding's, a gate's, a scenario's, a comment's), run the check from the repo's root: `git status --porcelain --untracked-files=all -- <every file it will edit or create>`, and for each of them that `HEAD` holds and that is still on disk `git diff 'HEAD:<file>' '<file>'` (it also shows a change git was told to hide; only mode lines count as nothing). What either prints counts as printed. A file the fix turns out to need later gets the check before its own first edit. A command of the check that fails, or a file with nothing printed that is in `HEAD` but not on disk, or on disk but not in `HEAD` (git hides or ignores it), counts as a person's change, never as "nothing printed".
 

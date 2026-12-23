@@ -15,6 +15,12 @@ cold, explores again, and its report is read here anyway. A search that fills
 its 50 lines was cut, so its list of callers is not complete: that is the wide
 case, not a reason to raise the limit.
 
+Why config-format.md is read by its reading rules and then by section (#105): the file is 37,904 bytes and its
+reading rules 1,104 (about 1,500 with the headings); 4 of 32 ship sessions in this repo read it whole, and the
+first request of those sessions held 52,170 to 99,804 tokens. ship-issue reads no range at its start: scenario
+S24a requires that the file is not read there. `ship-queue` and `groom-backlog` keep their links: the issue
+names three skills.
+
 ### Reading the logs
 
 `blockers.md` and the `interruptions.md` files are kept under a size budget

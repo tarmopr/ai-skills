@@ -98,6 +98,8 @@ Each missing item is reported once: a later update reports only what has gone mi
 again, delete `deps-checked` and `deps-missing.json` in `~/.claude/plugins/data/ai-skills-tarmopr/` and start a new
 session. The `symbol-rename` skills list their own requirements.
 
+**Start a run with a small context.** Every request of a run reads again what its session started with: the tools of each connector, the skills and agents of each plugin, the `CLAUDE.md` files. Measured runs started with 52,000 to 100,000 tokens. Start in a fresh session, look at `/context`, and turn off the connectors (`/mcp`) and plugins (`/plugin`) that this repo's work does not need. The table above lists what the ship skills use.
+
 ## Switching a repo to GitHub Issues
 
 Update the plugin first (`claude plugin marketplace update tarmopr`, then `/reload-plugins`). Then set

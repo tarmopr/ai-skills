@@ -131,14 +131,14 @@ that the work has none. **The user starts this skill to walk away:** each
 question costs them a context switch; the repo's two logs make each run need
 fewer than the last.
 
-**First, read `.claude/ship-plan.md` ([format](config-format.md)) in full, and
+**First, read `.claude/ship-plan.md` in full, by its reading rules (`sed -n '/^## Reading rules$/,/^## Repo override files$/p;/^### .## /p' ${CLAUDE_SKILL_DIR}/config-format.md`), and
 `<logs>/ship-plan/interruptions.md` and `<logs>/ship-plan/blockers.md` by index
 ([Reading the logs](#reading-the-logs)).** The config holds every command and
 setting; `interruptions.md`, standing answers (never re-ask one that still fits); `blockers.md`,
 fixes for tooling that stopped earlier runs. An entry recording a refused
 command is no standing rule (refusals depend on the permission mode): run the
 command once this run before using its fix. Missing log files are created from
-[log-formats.md](log-formats.md) at close-out.
+[log-formats.md](log-formats.md) at close-out. Never read config-format.md whole: when a step needs a section's fields or defaults, read that section alone, such as ``sed -n '/^### `## CI`$/,/^### /p' ${CLAUDE_SKILL_DIR}/config-format.md``.
 
 **Repo override files** ([format](config-format.md#repo-override-files)):
 whenever this skill reads one of its own files, read its counterpart under
