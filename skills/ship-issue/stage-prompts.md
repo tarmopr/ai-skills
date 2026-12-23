@@ -93,9 +93,9 @@ When Row is `small`, these replace the rules below that they name:
   in the report's `Plan:` line. Then check the plan's wording: read each
   sentence it gives as new or replacement text inside the whole paragraph it
   goes into, as that paragraph will stand afterwards. It must be true, and
-  contradict, repeat or drop nothing beside it. Correct the plan, not only
-  your note of it. With a marker left, write no plan: mode revise writes it
-  once the answers are in, or updates it if it exists.
+  contradict, repeat or drop nothing beside it. Correct it in the plan itself.
+  With a marker left, write no plan: mode revise writes it once the answers
+  are in, or updates it if it exists.
 
 ## Row design: spec and plan from a design doc
 When Row is `design`, these replace the rules below that they name:
