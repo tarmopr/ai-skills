@@ -275,7 +275,8 @@ const PHRASES = {
     'git worktree add ../<repo folder>-lessons', 'its `Branch:` or `Lessons branch:`',
     'A refused answer writes no ledger line and no new handoff', 'or a path that is gone',
     'hold back only an answer still to be recorded', 'unless section 8 left its work undone because a checkout was not free',
-    'A file this section would write that holds such a change is left alone'],
+    'A file this section would write that holds such a change is left alone',
+    "a file that holds one of that branch's `Answer: pending` entries"],
   // Long waits (#63).
   'ship-plan/long-waits.md': ['never `AskUserQuestion`', 'Waiting: handoff', '<your answers>', '5 minutes',
     'ship-issue\'s resume with no argument (`/ship-issue`) runs only there',
