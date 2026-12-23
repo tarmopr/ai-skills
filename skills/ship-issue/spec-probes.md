@@ -68,5 +68,7 @@ in each state, and quote what it prints and its exit code:
 - only its mode changed, also with `core.fileMode=false`.
 
 Then run what the design does next (a commit, a stash) on each state that
-printed nothing. The spec names how each state is handled: empty output and a
+printed nothing. Write every command as `git -C <scratch repository> …`: a
+shell can return to the checkout between two calls, and a bare `git stash` or
+`git commit` would then change it. The spec names how each state is handled: empty output and a
 failed command are not proof that nothing changed.

@@ -146,7 +146,7 @@ response. Verify what the issue asserts; don't copy it. A dependency the
 issue names that its tracker shows as done is checked too: `git grep` on
 `origin/<base>` for a name its scope adds. When its code is not there, say so
 in a Ruling: and design for the code that exists. Write nothing outside
-<checkout> and nothing to any shared environment; a command that would write
+<checkout> (a probe's scratch directory excepted) and nothing to any shared environment; a command that would write
 to one is a question. A local database or service other sessions also use is
 shared: a probe that writes there (DDL, test rows) is one script run in one
 call, a single transaction that ends in ROLLBACK and stops at the first error
@@ -178,11 +178,11 @@ anything else, or anything that would commit there, is a question.
    observed output, expected output), whose failing test is the plan's first
    task, not research.
 4. Prove claims the design rests on before they go in the spec. For a
-   concurrency, build-time code generation, schema, request-binding or git-state claim,
+   concurrency, build-time code generation, schema or request-binding claim,
+   or a decision taken from what `git status` or `git diff` prints,
    read that section of <skill dir>/spec-probes.md ("Concurrency",
-   "Build-time code generation", "Schema", "Request binding", "Git state") and run its
-   probe. Read no section whose trigger does
-   not apply.
+   "Build-time code generation", "Schema", "Request binding", "Git state")
+   and run its probe. Read no section whose trigger does not apply.
 
 ## Acceptance checks
 Run every acceptance command the spec lists (a grep, `git merge-tree`, a test
