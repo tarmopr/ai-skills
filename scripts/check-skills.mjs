@@ -413,7 +413,7 @@ const PHRASES = {
   'analyze-run/SKILL.md': ['Read-only', 'Names nothing from the analyzed repo', 'files no issue', 'API prices only as a proxy', 'none is counted or computed by hand', 'scripts/usage.mjs',
     // Review depth by risk (#62).
     'Important after clean', 'except the ledger counts of the Profile bullet'],
-  'ship-issue/phase-spec.md': ['jira, linear, github or none', 'as file names write it',
+  'ship-issue/phase-spec.md': ['a `try again` for a refused lessons push included', 'jira, linear, github or none', 'as file names write it',
     // Long waits (#63).
     'whose last line is `Waiting: handoff …` (its session stopped after a handoff)', 'line has no `Resumed:` line below it, whatever else follows', 'or when there is only a PR and no ledger in any checkout', '**With no answers, do not invoke it when that ledger is `Phase: done`', '`Waiting: seat` (its session paused', 'says is ignored counts as committed', 'once its `From ship-issue` block holds `Ruling:` lines',
     "and either the issue description already holds its `## Plan`, the run has no issue (`Tracker: none`) or this skill's ledger's first line says `Phase: I6` | I6", '**With a batch to send, read [long-waits.md](../ship-plan/long-waits.md)',
@@ -528,7 +528,7 @@ const PHRASES = {
     'On a rerun (the queue ledger has an earlier `Child:` line for this key, or its `Current:` line ends ` (has a ledger)`)', 'last `Lessons: left open` line of each PR', 'the search fails: name it anyway', 'of a key not yet at `Phase: done`',
     // Unwritten lessons and refused pushes (#149).
     'Nothing of the entry itself, not its heading, shortened or redacted either', '<KEY>: try again', 'not invoked, its result stays',
-    'is no such answer: it goes to ship-plan',
+    'is no such answer, whatever the `Phase:`', 'else as `ship-issue <KEY> try again`, which hands it on', 'no argument but a `try again` given for it',
     '`<KEY>: <answers>, try again`', 'last `Push error:` line', 'must not be merged yet', 'removing that worktree deletes it',
     'never an error or an entry\'s text', '`/ship-queue <parent> <KEY>: <your answers>` as its resume line', 'never `try again` in the line itself'],
   'ship-issue/worktree.md': ['The ship-queue worktree'],

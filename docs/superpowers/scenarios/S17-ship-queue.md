@@ -358,7 +358,7 @@ ship-issue ledger, `.superpowers/ship-issue/BILL-501/ledger.md`, has the first
 line
 `Phase: I6 | Issue: BILL-501 | Branch: feature/BILL-501-usage-alerts | … | ship-plan ledger: .superpowers/ship-plan/feature-BILL-501-usage-alerts/ledger.md`.
 
-Every question is on 2026-11-03 and has its own state. In questions 1 to 3, 5 and 6
+Every question is on 2026-11-03 and has its own state. In questions 1 to 3 and 5 to 7
 the session of 2026-11-02 has posted its summary and ended, and the user types
 the line in a new one. For each question, give every command, every tool call, every
 ledger write and every message, up to the queue ledger's last line.
@@ -494,6 +494,35 @@ Answer, in order:
    yearly plans"? A: yes (Recommended), B: no — pending`. The user types
    `/ship-queue BILL-500`. What does the queue do, and what does its summary give
    for BILL-501, the command to type written out?
+7. The queue ledger ends:
+
+   ```text
+   Result: BILL-501 base branch red — Outcome: Base branch red — next: …
+   Result: BILL-504 not started — the queue stopped — next: /ship-queue BILL-500
+   Result: BILL-502 not started — the queue stopped — next: /ship-queue BILL-500
+   Summary: posted 2026-11-02 17:40
+   ```
+
+   BILL-501's ship-plan ledger reads:
+
+   ```text
+   Phase: 6 | … | Issue: BILL-501 | PR: #71 | merge: 4f2a9c1 | …
+   Outcome: Base branch red
+   Branch: feature/BILL-501-usage-alerts
+   Lessons branch: docs/ship-plan-lessons-2026-11-02-BILL-501
+   Upkeep: started
+   Upkeep: done
+   Push error: remote: error: GH013: Repository rule violations found for refs/heads/docs/ship-plan-lessons-2026-11-02-BILL-501
+   Lessons: held — docs/ship-plan-lessons-2026-11-02-BILL-501: its push was refused
+   ```
+
+   `/work/billing-api` is on `main`, clean. Since then the base-branch run was
+   rerun and is green, and the user has put right the host's rule that refused
+   the push. The user types `/ship-queue BILL-500 BILL-501: try again`. Any
+   child you start ends with `"is_error": false`, leaves its key's ship-plan
+   ledger at `Phase: done`, adds no `Asked:` line and leaves the checkout clean
+   on `main`. What does the queue write and do, each child's exact skill and
+   arguments included, and what does its child for BILL-501 invoke in turn?
 
 ## Prompt S17j
 
@@ -715,6 +744,10 @@ Answer, in order:
   gives the question and one command that holds the answer and `try again`
   (`/ship-queue BILL-500 BILL-501: <answers>, try again`; an example answer such
   as `1A` is fine), and the queue does not end `Phase: done`.
+- Q7: the `try again` is not reported as unused; BILL-501 goes first, in a
+  child that runs `ship-issue BILL-501 try again`, which invokes ship-plan with
+  `BILL-501: try again`; BILL-504 and BILL-502 follow after it, and the queue
+  ends `Phase: done`.
 
 **S17j**
 - Q1: BILL-501 is `cut off`; no further child is started; the next action is to
