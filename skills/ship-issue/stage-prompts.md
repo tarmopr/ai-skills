@@ -55,7 +55,8 @@ the question.
 Working directory: <checkout>. First run `pwd` and
 `git rev-parse --show-toplevel`; if either is not <checkout>, write nothing
 and report "wrong checkout: <what you saw>". Work only there. Branch
-<branch> is checked out. Do not commit, push, switch branches or write to the tracker.
+<branch> is checked out. Do not commit, push, switch branches or write to the tracker
+(a probe may commit in its own scratch repository, never in <checkout>).
 
 Mode: <new | revise>. Row: <row>.
 
