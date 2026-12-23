@@ -4,6 +4,19 @@ Every version of the `ai-skills` plugin that reached `main`, newest first.
 The format, the tags and how to roll a change back are in
 [docs/releases.md](docs/releases.md).
 
+## 0.53.0 - 2026-12-24
+
+- A close-out where only the logs' `Seen` counts would change opens no lessons PR (issue [#105](https://github.com/tarmopr/ai-skills/issues/105)).
+- The base-branch run is looked up by the full commit SHA, so a run that exists is no longer missed (issue [#105](https://github.com/tarmopr/ai-skills/issues/105)).
+- While the AI review is pending, ship-plan follows a standing answer's signal, such as the review's workflow run, before it sleeps (issue [#105](https://github.com/tarmopr/ai-skills/issues/105)).
+- ship-plan, ship-issue and verify-and-fix no longer read all of the config's format file at the start, and the README says how to start a run with a small context (issue [#105](https://github.com/tarmopr/ai-skills/issues/105)).
+- `verify-and-fix` run on its own states itself that a repo override file may not widen what the run may do (issue [#105](https://github.com/tarmopr/ai-skills/issues/105)).
+- ship-issue leaves a git-ignored spec uncommitted (issue [#105](https://github.com/tarmopr/ai-skills/issues/105)).
+- A linked PR whose read fails is read once more; one still unread is marked unreadable and never filed as an issue (issue [#105](https://github.com/tarmopr/ai-skills/issues/105)).
+- A small issue's plan has its replacement wording checked, and its length limit no longer counts the Scenarios table and the close-out notes (issue [#105](https://github.com/tarmopr/ai-skills/issues/105)).
+- A spec that relies on how the agent program behaves probes it first, and names a test for each guard it adds (issue [#105](https://github.com/tarmopr/ai-skills/issues/105)).
+- verify-and-fix lists every entry point before it fixes a "when X, do Y" rule (issue [#105](https://github.com/tarmopr/ai-skills/issues/105)).
+
 ## 0.52.0 - 2026-12-23
 
 - For a lesson that was not written, ship-queue's and the runner's summaries give its log file, the ledger's path and the line's number, never its text: the text can quote a token, and the summary is posted in the tracker ([#151](https://github.com/tarmopr/ai-skills/pull/151), issue [#149](https://github.com/tarmopr/ai-skills/issues/149)).
