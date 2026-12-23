@@ -280,7 +280,7 @@ const PHRASES = {
     "Read the PR's state first", "**A lessons PR's refusal blocks nothing:**", '**Not merged for any other reason: the merge is refused**',
     '**Not merged after a passing failure**', '**Its state cannot be read:**', 'before any other ledger line of this refusal, append `Lessons: left open', '`state not read: <the error, on one line>` in place of `merge refused: …`',
     // Cheaper and more careful runs (#105).
-    '**While the AI review is pending,** first look for a standing answer', 'with the 20 minutes over'],
+    '**While the AI review is pending,** first look for a standing answer', 'with the 20 minutes over and nothing else pending: go on and record the `Lesson:`'],
   // ship-plan logs follow-ups (#39).
   // Follow-up triage (#123): the outcomes and the two bounds of a chain.
   'ship-plan/follow-ups.md': ['Never an issue of its own and never a follow-up run', 'Follow-up of <run issue key> (generation 1)',
@@ -462,10 +462,11 @@ const PHRASES = {
     'Never take a number or a repo from issue.md', 'used only when it matches', '<ledger dir>/links.md if it exists',
     'A state it could not read', 'use the state you read now', "and claim nothing about that PR's commits",
     // Cheaper and more careful runs (#105).
-    'the close-out notes do not count', "check the plan's wording", 'each guard the design adds', '"Agent runtime"', 'that the spec was written without it'],
+    'the close-out notes do not count', "check the plan's wording", 'each guard the design adds', '"Agent runtime"', 'that the spec was written without it',
+    'make it a question for'],
   'ship-issue/spec-probes.md': [
     // Cheaper and more careful runs (#105).
-    'One turn proves only one turn'],
+    'One turn proves only one turn', 'Never start it with a wider'],
   'ship-issue/SKILL.md': ["The Slack channel's answer never names a channel", ...SKILL_RUNNER, 'read [worktree.md](worktree.md)', '.claude/ship-plan/ship-issue/',
     'started by ship-queue as its child session', 'printenv SHIP_QUEUE_PARENT',
     // Effort profiles (2026-12-05).
@@ -573,7 +574,7 @@ const PHRASES = {
     '--search "head:docs/ship-plan-lessons" --limit 200', "**Another worktree has the PR's branch**", '-R <host>/<o>/<r> --squash --delete-branch', '**A failed command can be a merged PR:**',
     // Cheaper and more careful runs (#105).
     '--branch=<base> --commit <full sha>', '--branch <base> --commit <full sha>', 'is no PR; any other failure: run it once more',
-    'A command that fails is not'],
+    'A command that fails is not "no run" either: run it again'],
   'ship-plan/hosts/azure-devops.md': ['git merge-base --is-ancestor', 'Full description in the first comment',
     // Resume and handoff gaps (#77).
     'only the cut URL is matched', 'percent-decoded, case ignored', 'target:targetRefName', 'the number is its whole path segment', 'project:repository.project.name', 'and `project` with its project', 'any URL that does not match, unless it is another host\'s PR',
@@ -582,7 +583,7 @@ const PHRASES = {
     // A person's change in a file a fix edits (#143).
     'needs a decision or waits on a file stays open',
     // Cheaper and more careful runs (#105).
-    'is no PR; any other failure: run it once more', 'a shortened one matches no run', 'A command that fails is not'],
+    'is no PR; any other failure: run it once more', 'all 40 characters', 'a shortened one matches no run', 'A command that fails is not "no run": run it again'],
   'ship-plan/trackers/jira.md': ['createJiraIssueLink', '32,767', 'parent = <key>', 'is blocked by'],
   'ship-plan/trackers/linear.md': ['gitBranchName', 'links', 'parentId', 'includeRelations'],
   'ship-plan/trackers/github.md': ['ship-queue does not support', '65,536', 'closing keyword', '--reason completed', 'hasIssuesEnabled',

@@ -7,12 +7,12 @@ The format, the tags and how to roll a change back are in
 ## 0.53.0 - 2026-12-24
 
 - A close-out where only the logs' `Seen` counts would change opens no lessons PR (issue [#105](https://github.com/tarmopr/ai-skills/issues/105)).
-- The base-branch run is looked up by the full commit SHA, so a run that exists is no longer missed (issue [#105](https://github.com/tarmopr/ai-skills/issues/105)).
+- The base-branch run is looked up by the full commit SHA, so a shortened SHA no longer hides a run that exists, and a failed lookup is run again (issue [#105](https://github.com/tarmopr/ai-skills/issues/105)).
 - While the AI review is pending, ship-plan follows a standing answer's signal, such as the review's workflow run, before it sleeps (issue [#105](https://github.com/tarmopr/ai-skills/issues/105)).
 - ship-plan, ship-issue and verify-and-fix no longer read all of the config's format file at the start, and the README says how to start a run with a small context (issue [#105](https://github.com/tarmopr/ai-skills/issues/105)).
-- `verify-and-fix` run on its own states itself that a repo override file may not widen what the run may do (issue [#105](https://github.com/tarmopr/ai-skills/issues/105)).
+- `verify-and-fix` run on its own states itself that a repo override file may not widen what the run may do or remove a step (issue [#105](https://github.com/tarmopr/ai-skills/issues/105)).
 - ship-issue leaves a git-ignored spec uncommitted (issue [#105](https://github.com/tarmopr/ai-skills/issues/105)).
-- A linked PR whose read fails is read once more; one still unread is marked unreadable and never filed as an issue (issue [#105](https://github.com/tarmopr/ai-skills/issues/105)).
+- A linked PR whose read fails is read once more; one still unread is marked unreadable, never filed as an issue, and named in the spec's rulings, or asked about when the work depends on it (issue [#105](https://github.com/tarmopr/ai-skills/issues/105)).
 - A small issue's or a design doc's plan has its replacement wording checked, and a small one's length limit no longer counts the Scenarios table and the close-out notes (issue [#105](https://github.com/tarmopr/ai-skills/issues/105)).
 - A spec that relies on how the agent program behaves probes it first (issue [#105](https://github.com/tarmopr/ai-skills/issues/105)).
 - Every spec names a test for each guard it adds (issue [#105](https://github.com/tarmopr/ai-skills/issues/105)).
