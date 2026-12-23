@@ -268,7 +268,8 @@ const PHRASES = {
     'A follow-up run never starts follow-up runs', 'default and ceiling 2', 'never `--follow-ups`', 'Never closed by a run', 'nothing is created or run before that answer', 'A chain resumed in a fresh session',
     // A follow-up run has no report of its own (#138).
     "its `Lessons: not written` lines and, while it is still at `Phase: 8`, its last `Lessons: held` line"],
-  'ship-plan/phase-close.md': ['read [follow-ups.md](follow-ups.md)', 'Corrected: <log path> <heading> — <old line> → <new line>',
+  'ship-plan/phase-close.md': ['while a fix waits on a file (stay on the feature branch',
+    'read [follow-ups.md](follow-ups.md)', 'Corrected: <log path> <heading> — <old line> → <new line>',
     "--first-parent --since='<last> 23:59:59'", 'got the same answer', "this run's `Asked:` answer to the same question",
     // Ship-run usage (#59).
     "scripts/usage.mjs <this run's ledger dir>",
