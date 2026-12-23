@@ -95,7 +95,7 @@ Then one line per event:
 - `Profile: <level> (flag)`, only when the argument has `--profile <level>` (`<level>` one of `fast`, `balanced`, `thorough`; any other word is not a flag, [profiles.md](../ship-plan/profiles.md)) that differs from the last `Profile:` line; the last one counts;
 - `Depends: <key> on <key> — <evidence quoted>`, one per hard dependency;
 - `Ruling: <decision> — <evidence quoted> — <cost if wrong>` and `Asked: <question> — <answer, or "pending">`, as ship-plan writes them;
-- `Current: <KEY> started <time>` before each sub-issue's run;
+- `Current: <KEY> started <time>[ (has a ledger)]` before each sub-issue's run;
 - `Child: <KEY> run <n> <output file>` at child start, `Cost: <KEY> run <n> — $<total_cost_usd>, <num_turns> turns, <minutes> min` when it ends;
 - `Ledger: <KEY> <ship-issue ledger path> <ship-plan ledger path or "none">` once known;
 - `Result: <KEY> <outcome> — <reason quoted> — next: <action>` when it ends;
