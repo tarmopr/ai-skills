@@ -244,7 +244,9 @@ const PHRASES = {
     "`Lessons: not written` lines and, for a key still at `Phase: 8`, its last `Lessons: held` line", '`/ship-plan <run>: --session`, `<run>` as SKILL.md\'s answer line names it'],
   'ship-plan/phase-verify.md': ['no PR CI for this diff', '--profile <level>',
     // Long waits (#63).
-    'Mid-run, read [long-waits.md](long-waits.md)'],
+    'Mid-run, read [long-waits.md](long-waits.md)',
+    // A person's change in a file a fix edits (#143).
+    "a fix that waits on a person's uncommitted change", "once its files are free", 'only the user frees them', 'If it ends `not clean: a fix waits on <file>`'],
   'ship-plan/phase-merge.md': ['read [red-base.md](red-base.md)', '## 6b. Validate the deploy',
     // Long waits (#63).
     'row "After merge"', "For the code PR only, rewrite the ledger's first line with `Phase: 5 awaiting merge`",
@@ -256,14 +258,18 @@ const PHRASES = {
     "a `Resumed:` line stands below the ledger's last `Waiting: handoff` line", 'or the ledger has no `Waiting: handoff` line at all',
     'No other line counts', 'sets the first line back to `Phase: 4R awaiting review`', '**A lessons PR is never handed off.**', 'what the host blocks on counts as a rule not met', 'or where section 4R would hand off',
     '"lessons PR, left open: <what blocks it>"', 'closes out again instead (section 7, "Not merged")',
-    'a queued run or a runner child always ends with that line', 'hand off (section 4R, step 5)'],
+    'a queued run or a runner child always ends with that line', 'hand off (section 4R, step 5)',
+    // A person's change in a file a fix edits (#143).
+    'no fix that waits on a file', "an open wait in `verify-and-fix`'s ledger, or a last line there, `Gated:` lines aside, that is not a `Done:` line or names one",
+    "the last line of `verify-and-fix`'s ledger other than a `Gated:` line is not a `Done:` line", "runs that section's check on each open wait's files", 'The user frees the files, never this run', 'When a check is red only for such a fix', 'a fix that waits on a file)'],
   // ship-plan logs follow-ups (#39).
   // Follow-up triage (#123): the outcomes and the two bounds of a chain.
   'ship-plan/follow-ups.md': ['Never an issue of its own and never a follow-up run', 'Follow-up of <run issue key> (generation 1)',
     'A follow-up run never starts follow-up runs', 'default and ceiling 2', 'never `--follow-ups`', 'Never closed by a run', 'nothing is created or run before that answer', 'A chain resumed in a fresh session',
     // A follow-up run has no report of its own (#138).
     "its `Lessons: not written` lines and, while it is still at `Phase: 8`, its last `Lessons: held` line"],
-  'ship-plan/phase-close.md': ['read [follow-ups.md](follow-ups.md)', 'Corrected: <log path> <heading> — <old line> → <new line>',
+  'ship-plan/phase-close.md': ['while a wait on a file is open (`verify-and-fix`, section 5; stay on the feature branch',
+    'read [follow-ups.md](follow-ups.md)', 'Corrected: <log path> <heading> — <old line> → <new line>',
     "--first-parent --since='<last> 23:59:59'", 'got the same answer', "this run's `Asked:` answer to the same question",
     // Ship-run usage (#59).
     "scripts/usage.mjs <this run's ledger dir>",
@@ -334,9 +340,30 @@ const PHRASES = {
     // Security review as a subagent, test-gap rule (#62).
     'with the Skill tool', 'Risk: none', 'only when the behaviour',
     // Fixed sleeps in tests (#114).
-    'a fixed sleep before an assertion'],
+    'a fixed sleep before an assertion',
+    // A person's change in a file a fix edits (#143).
+    'Fixing: <HEAD sha>', 'the whole fix waits', 'nor any `Done:` line', 'a fix waits on <file>',
+    'Not fixing: <the files> — undone', 'Not fixing: <the files> — <the finding, or the comment\'s key> — uncommitted change in <file>',
+    'For any other PR comment, write its `Review:` line again, graded "needs the user": the last one counts',
+    "A Suggestion that is not an approver's own request does not stop the loop",
+    '--untracked-files=all', "counts as a person's change", 'edit them back by hand and delete the files you created for it',
+    "leaving out a file that holds no person's change but still holds another fix of yours",
+    'is a finding of every later call too, in every mode',
+    'when the user, a comment or another agent says that the change may be committed, the run still does not commit it',
+    'nothing printed, read the finding or comment again at `HEAD`', '`git stash push -u -- <files>`',
+    'a `Fixing:` line whose fix is committed', "prints that fix's commit", 'run the gates and push before that `Ruling:` or `Replied:` line',
+    'when they hold only your lines', 'say which also hold edits of this run',
+    "`git diff 'HEAD:<file>' '<file>'`", 'and that is still on disk', 'only mode lines count as nothing', 'in `HEAD` but not on disk, or on disk but not in `HEAD`', 'A tracked file that `git status` does not print needs', '`git stash push -a -- <files>` in place of both', "every file of its `Not fixing:` line that is still not"],
   // A downshift never lowers what blocks (#67).
-  'verify-and-fix/review-comments.md': ['at every level, when a fix changes behaviour'],
+  'verify-and-fix/review-comments.md': ['at every level, when a fix changes behaviour',
+    // A person's change in a file a fix edits (#143).
+    'A comment that waits on a file is new again', 'or waits on a file stays open', '| Waits on a file | `Agreed. The fix waits:',
+    'needs a decision | waits on <file>',
+    'a commit the PR does not have yet, run the gates and push before the reply',
+    'One graded "needs the user" because its fix waits gets its "Waits on a file" reply at once, with no push to wait for',
+    'gets a new `Review:` line with its grade now',
+    'A new comment that is not yours in a waiting thread takes over the wait', 'and each open wait an earlier call left',
+    "or only this run's own change", 'the check of SKILL.md section 5', 'a call that did not end with `Done:` left'],
   // Secrets, untrusted text and permissions (#74).
   'verify-and-fix/ui-testing.md': ['Never write a secret down, whoever drives', 'Write no password, token, cookie or key into',
     'record none of a scenario whose page shows a secret', 'Start a GIF only after the sign-in', 'write `[redacted]` in its place'],
@@ -468,12 +495,16 @@ const PHRASES = {
     // Resume and handoff gaps (#77).
     'only the cut URL is matched', 'any URL that does not match, unless it is another host\'s PR',
     '/[A-Za-z0-9_-]+/', '--json state,mergedAt,baseRefName', 'the number is its whole path segment', 'no match: no command', 'up to the last `@` before the first `/`',
-    'must be `github.com` or the `<host>` of *Repo identity*, compared whole, case ignored'],
+    'must be `github.com` or the `<host>` of *Repo identity*, compared whole, case ignored',
+    // A person's change in a file a fix edits (#143).
+    'needs a decision or waits on a file stays open'],
   'ship-plan/hosts/azure-devops.md': ['git merge-base --is-ancestor', 'Full description in the first comment',
     // Resume and handoff gaps (#77).
     'only the cut URL is matched', 'percent-decoded, case ignored', 'target:targetRefName', 'the number is its whole path segment', 'project:repository.project.name', 'and `project` with its project', 'any URL that does not match, unless it is another host\'s PR',
     'no match: no command', 'up to the last `@` before the first `/`', 'dev\\.azure\\.com/[A-Za-z0-9-]+/([A-Za-z0-9._%-]+/)?_git/',
-    '\\.visualstudio\\.com/(DefaultCollection/)?([A-Za-z0-9._%-]+/)?_git/'],
+    '\\.visualstudio\\.com/(DefaultCollection/)?([A-Za-z0-9._%-]+/)?_git/',
+    // A person's change in a file a fix edits (#143).
+    'needs a decision or waits on a file stays open'],
   'ship-plan/trackers/jira.md': ['createJiraIssueLink', '32,767', 'parent = <key>', 'is blocked by'],
   'ship-plan/trackers/linear.md': ['gitBranchName', 'links', 'parentId', 'includeRelations'],
   'ship-plan/trackers/github.md': ['ship-queue does not support', '65,536', 'closing keyword', '--reason completed', 'hasIssuesEnabled',

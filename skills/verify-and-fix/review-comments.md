@@ -30,6 +30,10 @@ says; the ledger records
 `Review: <key> <author> <grade> — <one line> — <action>`. The table of keys
 and of when each is new is in that operation.
 
+**A comment that waits on a file is new again** when its last `Replied:` line says `waits on <file>`, and the check of SKILL.md section 5, for the files of the last `Not fixing:` line with its key, prints nothing, or only this run's own change. This holds although the last comment in its thread is yours. Read it again at `HEAD`: the person's own commit may have settled it. When what settles it is a commit the PR does not have yet, run the gates and push before the reply. Whatever comes of it gets a new `Review:` line with its grade now, a reply and a new `Replied:` line, so it is taken up again once, not at every poll.
+
+**A new comment that is not yours in a waiting thread takes over the wait.** It has a new key: grade the thread under that key, the fix still owed unless the comment settles it, and reply. The lines of the older key no longer count: they hold no merge, and the older key is never new again.
+
 Read each item with the code it points at, at `HEAD`. Then grade it in section 5 with the
 agents' findings, by the same rules: a comment is right or wrong on its merits,
 not by who wrote it.
@@ -37,19 +41,19 @@ not by who wrote it.
 **Reply** to every item once its fix is pushed (templates below, "Review
 reply"; write the body to a file in this skill's ledger directory, `.superpowers/verify-and-fix/<branch>/` with every `/` in the branch name
 written as `-`, under `ship-plan` too), with the host's
-*Reply to a review item*.
+*Reply to a review item*. One graded "needs the user" because its fix waits gets its "Waits on a file" reply at once, with no push to wait for.
 
-- **Resolve** a bot reviewer's thread (the bots the host's *Resolve a bot's thread* names: Copilot on GitHub), with that operation, once it has a reply of any kind (fixed, answered, follow-up, not valid). A person's thread is theirs to resolve, on every host.
+- **Resolve** a bot reviewer's thread (the bots the host's *Resolve a bot's thread* names: Copilot on GitHub), with that operation, once it has a reply of any kind (fixed, answered, follow-up, not valid); one that needs a decision or waits on a file stays open. A person's thread is theirs to resolve, on every host.
 - **Re-request** a person with the host's *Re-request a reviewer* when every change they requested is addressed, or when your push dismissed their approval. Never re-request a bot.
 
-Record each reply as `Replied: <key> — <fixed in <sha> | answered | follow-up | not valid | needs a decision>`.
+Record each reply as `Replied: <key> — <fixed in <sha> | answered | follow-up | not valid | needs a decision | waits on <file>>`.
 
 **Issue comment.** **When the branch name carries an issue key and the repo's tracker is not `none`, read [trackers/jira.md](../ship-plan/trackers/jira.md), [trackers/linear.md](../ship-plan/trackers/linear.md) or [trackers/github.md](../ship-plan/trackers/github.md), whichever the tracker is.** Then, with the key (the tracker's *Issue keys*), post ship-plan's `Issue comment: review round`
 ([templates-issue.md](../ship-plan/templates-issue.md)) with the tracker's
 *Comment* after the replies. Under `ship-plan`, skip it: ship-plan posts it.
 
 **`--comments` mode** (how `ship-plan` calls this skill while a PR waits for
-review): the PR's comments are the only new findings. Apply profiles.md *Downshift* once at the start of the call; that level's levers apply to its comments. Run this section and section 5 on
+review): the PR's comments, and each open wait an earlier call left (SKILL.md section 5), and what a call that did not end with `Done:` left (graded findings still to fix, `Fixing:` lines, comments without a reply, fixes not pushed), are the only new findings. Apply profiles.md *Downshift* once at the start of the call; that level's levers apply to its comments. Run this section and section 5 on
 them, then the gates. Run a review round only when **Re-review of fixes** calls
 for one (at every level, when a fix changes behaviour), and then only on the fix commits (`git diff <commit before the fixes>..HEAD`), not
 the whole branch. It runs as a delta round
@@ -76,6 +80,7 @@ words, quoting code where it settles the point. Fixed replies name the commit.
 | Question | `<the answer>, see <path:line>: <quoted line>.` |
 | Not valid | `I don't think this applies: <path:line> <quoted code> <why>. Happy to change it if I've missed something.` |
 | Needs the user | `This needs a decision from the author: <the question>. I've raised it with them.` |
+| Waits on a file | `Agreed. The fix waits: a file it changes has unfinished local work that isn't mine to commit. I've asked the author.` |
 
 A reply that promises a change in another file or a later PR names a place you
 have grepped first.

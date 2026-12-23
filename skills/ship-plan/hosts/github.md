@@ -116,7 +116,7 @@ Write the body to a file in `verify-and-fix`'s ledger directory and pass it with
 
 ## Resolve a bot's thread
 
-Resolve a Copilot thread once it has a reply of any kind (fixed, answered, follow-up, not valid): `gh api graphql -f query='mutation ResolveThread($id:ID!){resolveReviewThread(input:{threadId:$id}){thread{isResolved}}}' -f id=<thread id> --hostname <host>`. A person's thread is theirs to resolve.
+Resolve a Copilot thread once it has a reply of any kind (fixed, answered, follow-up, not valid): `gh api graphql -f query='mutation ResolveThread($id:ID!){resolveReviewThread(input:{threadId:$id}){thread{isResolved}}}' -f id=<thread id> --hostname <host>`. One that needs a decision or waits on a file stays open. A person's thread is theirs to resolve.
 
 ## Review state
 

@@ -133,7 +133,7 @@ Needs: <the question from the batch>. Status stays as it is; no done transition.
 
 | Comment | Grade | Result |
 |---|---|---|
-| <author>: <one line> | <grade> | Fixed in `<short sha>` / answered / follow-up / needs a decision |
+| <author>: <one line> | <grade> | Fixed in `<short sha>` / answered / follow-up / needs a decision / waits on local work |
 
 Checks: <green / running>. Approval: <approved / waiting for <who or "code owners">>.
 ```
@@ -141,6 +141,6 @@ Checks: <green / running>. Approval: <approved / waiting for <who or "code owner
 ## Issue comment: awaiting review
 
 ```markdown
-**Awaiting review.** PR [#<n>](<pr url>) is green, and every comment so far is handled (<rounds> review rounds). It needs <an approval from someone other than the author | a code owner's approval | <reviewer> to resolve their thread | a decision: <question>>.
+**Awaiting review.** PR [#<n>](<pr url>) is green, and every comment so far is handled (<rounds> review rounds). It needs <an approval from someone other than the author | a code owner's approval | <reviewer> to resolve their thread | the uncommitted change in <file if git tracks it, else a local file> committed or stashed | a decision: <question>>.
 Resume with `/ship-plan` in the checkout that holds the branch, or `/loop 30m /ship-plan` to keep checking.
 ```
