@@ -42,6 +42,8 @@ Why tests are sized to the change: A first spec once put two configuration value
 
 Why nothing is left as "the builder's call": each task's implementer sees only its own task, so a choice the spec leaves open is ruled on in the Plan stage without your research. A spec once left four, and the Plan stage had to rule on every one.
 
+Why the spec names the existing tests a change breaks: a spec once missed four tests that pinned a rule it replaced and two that mocked a whole module which got a new import; the Plan stage and an implementer each had to find them and rule on them (issue #141).
+
 Why commit order is checked: A spec once put a new constant after the commit whose test reads it.
 
 ## Row design

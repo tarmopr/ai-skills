@@ -224,6 +224,10 @@ Check each test the spec names before writing it down:
   input or stored state an asserted redirect, next step or count comes from);
 - for each refusal branch of a rule, list the request shapes that reach it,
   and test the one a user reaches on the normal path.
+The spec also names each existing test the change breaks, found with `git grep`
+in the test files: those that pin a rule it replaces (search the rule's names
+and texts), and those that mock a whole module from which the changed code will
+import something new (search the module's path; the mock lacks the new export).
 
 Leave nothing as "the builder's call": rule on each such choice (a name, a test's form or setup, a doc
 comment's text) with the same confidence test, or return it as a question.
