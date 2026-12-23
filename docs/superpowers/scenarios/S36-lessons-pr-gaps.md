@@ -420,7 +420,8 @@ question, to the end.
   `/ship-plan #12: try again`.
 - Answer 7: no merge command for #33 and no second lessons PR; the port 5432
   entry is in a `Lessons: not written — …` ledger line and in the report, the
-  yarn, Docker and Redis entries in neither; the first line ends `Phase: done`.
+  yarn, Docker and Redis entries in no `not written` line; the report names the
+  branch that still has the unpushed commits; the first line ends `Phase: done`.
 - Answer 8: the first run appends `Lessons: resumed` and `Lessons: new pass`,
   tries the push of `docs/ship-plan-lessons-2026-12-22`, never with `--force`,
   and after the refusal writes a second `Lessons: held — …: its push was refused`
