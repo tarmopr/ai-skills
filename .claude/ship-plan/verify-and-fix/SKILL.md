@@ -23,3 +23,12 @@ When the diff touches how `skills/ship-plan/scripts/usage-claude.mjs` reads a ph
 Why: on #84 the AI review found four false marks in three rounds, one fix lost every mark on a quoted path
 with a blank, and 0.44.0 shipped without the start mark of runs that write the ledger's head to a file of
 its own, because only `Bash` calls had been compared.
+
+## Review round: a change to a skill rule
+
+When the diff changes or adds a rule in `skills/`, search `docs/superpowers/scenarios/S*.md` for the
+`Pass if` lines about the old rule (`git grep` for its key words). A line that now contradicts the rule is
+corrected in the same PR, and its scenario is run again.
+
+Why: #134 changed when `ship-issue` reads the issue and left S24a's pass line as it was; a rerun for #105
+found the contradiction a day later.
