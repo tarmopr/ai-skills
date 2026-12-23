@@ -248,7 +248,9 @@ const PHRASES = {
     "`Lessons: not written` lines and, for a key still at `Phase: 8`, its last `Lessons: held` line", '`/ship-plan <run>: --session`, `<run>` as SKILL.md\'s answer line names it',
     // A lessons PR left open (#131).
     'whose file holds the entry by now',
-    'last `Lessons: left open` line of each PR', 'the search fails: name it anyway'],
+    'last `Lessons: left open` line of each PR', 'the search fails: name it anyway',
+    // Unwritten lessons and refused pushes (#149).
+    "never the entry's text", 'of a `left open` line never the error text', '/ship-plan <run>: try again --session'],
   'ship-plan/phase-verify.md': ['no PR CI for this diff', '--profile <level>',
     // Long waits (#63).
     'Mid-run, read [long-waits.md](long-waits.md)',
@@ -280,7 +282,9 @@ const PHRASES = {
     "its `Lessons: not written` lines and, while it is still at `Phase: 8`, its last `Lessons: held` line",
     // A lessons PR left open (#131).
     'whose file holds the entry by now',
-    'last `Lessons: left open` line of each PR', 'the search fails: name it anyway'],
+    'last `Lessons: left open` line of each PR', 'the search fails: name it anyway',
+    // Unwritten lessons and refused pushes (#149).
+    'with `try again` after it when that line ends `was refused`'],
   'ship-plan/phase-close.md': ['while a wait on a file is open (`verify-and-fix`, section 5; stay on the feature branch',
     'read [follow-ups.md](follow-ups.md)', 'Corrected: <log path> <heading> — <old line> → <new line>',
     "--first-parent --since='<last> 23:59:59'", 'got the same answer', "this run's `Asked:` answer to the same question",
@@ -339,7 +343,12 @@ const PHRASES = {
     'in every checkout that `git worktree list` prints, says `merge refused`', 'The search fails: merge none of them',
     "merge no open lessons PR's branch but this run's own",
     'says `its last commits are not pushed` is left out too',
-    'and what a `Ruling: user` line about an open item of step 1 leaves undone'],
+    'and what a `Ruling: user` line about an open item of step 1 leaves undone',
+    // Unwritten lessons and refused pushes (#149).
+    ': its push was refused', 'its PR creation was refused', 'Nothing of the entry, its heading included, goes in a tracker or PR comment',
+    'Only a passing failure (a network error, a 5xx) is written so', '**A refused push** (or PR creation) **waits for a person,**',
+    'run no push and no PR creation for the lessons', 'write no `Lessons:` line but a **Left open** one', 'record other answers in the ledger',
+    'not asked or posted again', '/ship-plan <run>: try again'],
   // Long waits (#63).
   'ship-plan/long-waits.md': ['never `AskUserQuestion`', 'Waiting: handoff', '<your answers>', '5 minutes',
     'ship-issue\'s resume with no argument (`/ship-issue`) runs only there',
@@ -509,7 +518,10 @@ const PHRASES = {
     // Resume and handoff gaps (#77).
     'never from an earlier summary',
     // A lessons PR left open, and a cut-off rerun (#131).
-    'On a rerun (the queue ledger has an earlier `Child:` line for this key, or its `Current:` line ends ` (has a ledger)`)', 'last `Lessons: left open` line of each PR', 'the search fails: name it anyway', 'of a key not yet at `Phase: done`'],
+    'On a rerun (the queue ledger has an earlier `Child:` line for this key, or its `Current:` line ends ` (has a ledger)`)', 'last `Lessons: left open` line of each PR', 'the search fails: name it anyway', 'of a key not yet at `Phase: done`',
+    // Unwritten lessons and refused pushes (#149).
+    'Nothing of the entry itself, not its heading, shortened or redacted either', '<KEY>: try again', 'not invoked, its result stays',
+    'is no such answer: it goes to ship-plan'],
   'ship-issue/worktree.md': ['The ship-queue worktree'],
   'ship-plan/notifiers/slack.md': ['Merged reaction:', 'thread_ts', 'Slack: re-review', 'Slack: merged reaction',
     // Secrets, untrusted text and permissions (#74).

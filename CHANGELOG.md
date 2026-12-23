@@ -4,6 +4,11 @@ Every version of the `ai-skills` plugin that reached `main`, newest first.
 The format, the tags and how to roll a change back are in
 [docs/releases.md](docs/releases.md).
 
+## 0.52.0 - 2026-12-23
+
+- ship-queue's and the runner's summaries name a lesson that was not written by its log file and ledger line, never its text, which can quote a token and is posted in the tracker (issue [#149](https://github.com/tarmopr/ai-skills/issues/149)).
+- A lessons push or PR creation that was refused is not run again until the user answers `try again`; only a network error or a 5xx is retried by itself (issue [#149](https://github.com/tarmopr/ai-skills/issues/149)).
+
 ## 0.51.0 - 2026-12-23
 
 - ship-plan keeps a run's lessons through a cut-off: a lesson written between a red close-out and the last answer reaches the lessons PR, an unpushed commit on the lessons branch is pushed before it is merged, and a resumed run commits only the log edits it can account for, leaves a person's alone and no longer asks about its own ([#148](https://github.com/tarmopr/ai-skills/pull/148), issue [#131](https://github.com/tarmopr/ai-skills/issues/131)).
