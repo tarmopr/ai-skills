@@ -50,6 +50,10 @@ Why questions come only from `status` and answers only from the user: a child ru
 
 Why the end summary names the `Lessons: not written` and `Lessons: held` lines (#138): a runner child's report ends with its session, so the ledger is where the watching session finds them.
 
+## End
+
+Why the end summary names the `Lessons: left open` lines (#131): the PR waits for a person, and only a child's report, which ends with its session, named it.
+
 ## Accepted residuals
 
 A child runs as the same OS user as the runner and the watching session, so some things stay open by design; the runner does not try to stop them:
