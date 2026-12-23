@@ -330,7 +330,7 @@ const PHRASES = {
     '**Edits found on a resume**', 'every hunk is accounted for', 'on the logs, the override files and `.claude/ship-plan.md`',
     'ledger right before the edit', '**Push first:**', 'never force it and merge neither copy', 'through the write gate once more',
     // A lessons PR left open, and a cut-off rerun (#131).
-    'Lessons: left open — PR #<n>: ', 'run no merge command again unless the user', 'append no other for it'],
+    'Lessons: left open — PR #<n>: ', 'run no merge command again unless an answer given after the refusal', 'append no other for it'],
   // Long waits (#63).
   'ship-plan/long-waits.md': ['never `AskUserQuestion`', 'Waiting: handoff', '<your answers>', '5 minutes',
     'ship-issue\'s resume with no argument (`/ship-issue`) runs only there',
