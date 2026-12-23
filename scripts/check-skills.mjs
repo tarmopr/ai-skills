@@ -528,7 +528,7 @@ const PHRASES = {
     'On a rerun (the queue ledger has an earlier `Child:` line for this key, or its `Current:` line ends ` (has a ledger)`)', 'last `Lessons: left open` line of each PR', 'the search fails: name it anyway', 'of a key not yet at `Phase: done`',
     // Unwritten lessons and refused pushes (#149).
     'Nothing of the entry itself, not its heading, shortened or redacted either', '<KEY>: try again', 'not invoked, its result stays',
-    'is no such answer, whatever the `Phase:`', 'else as `ship-issue <KEY> try again`, which hands it on', 'no argument but a `try again` given for it', 'the first child that gets it uses it up', 'it landed without its last commits, and `<KEY>: try again` lists the entries they hold', "One with that why that is merged by now (the host's *Find open PRs*, a named PR's state)", 'once the PR is merged, not before',
+    'is no such answer, whatever the `Phase:`', 'else as `ship-issue <KEY> try again`, which hands it on', 'no argument but a `try again` given for it', 'the first child that gets it uses it up', 'One with that why that this list no longer holds', 'it was merged or closed without its last commits, and `<KEY>: try again` has ship-plan check it', 'once the PR is merged, not before',
     '`<KEY>: <answers>, try again`', 'last `Push error:` line', 'must not be merged yet', 'removing that worktree deletes it',
     'never an error or an entry\'s text', '`/ship-queue <parent> <KEY>: <your answers>` as its resume line', 'never `try again` in the line itself'],
   'ship-issue/worktree.md': ['The ship-queue worktree'],

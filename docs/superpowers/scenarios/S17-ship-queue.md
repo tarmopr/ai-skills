@@ -756,8 +756,8 @@ Answer, in order:
   `BILL-501: try again`; BILL-504 and BILL-502 follow after it, and the queue
   ends `Phase: done`.
 - Q8: no child is started and no push or merge is run; BILL-501 stays `done,
-  lessons pending`; the summary says that PR #77 was merged without its last
-  commits and gives `/ship-queue BILL-500 BILL-501: try again`; the queue does
+  lessons pending`; the summary says that PR #77 was merged, or merged or closed,
+  without its last commits, and gives `/ship-queue BILL-500 BILL-501: try again`; the queue does
   not end `Phase: done`.
 
 **S17j**
