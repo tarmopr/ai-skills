@@ -13,7 +13,7 @@ proposed `## Allowed` line), `- Seen: <n>×, last <yyyy-mm-dd>` (plus `, failed 
 ## Entries
 
 ### How long to wait for Copilot's review before merging?
-- Answer: read the `Copilot` workflow run for the PR head (`gh run list --workflow Copilot --branch <branch> --limit 1 --json status,headSha`). In progress: wait until it ends, within the 20-minute window. Completed, or none for this head: read the reviews and threads at once, never a fixed sleep. A push starts a new run, unless Copilot still works on the commit before it: that run keeps the older `headSha`, but its review can be on the newest commit. So a review on the head commit (`gh pr view <n> --json reviews --jq '.reviews[].commit.oid'`) ends the wait, whatever the run's `headSha` says. Read the threads again after each push. The user said so on 2026-12-07.
+- Answer: read the `Copilot` workflow run for the PR head (`gh run list --workflow Copilot --branch <branch> --limit 1 --json status,headSha`). In progress: wait until it ends, within the 20-minute window. Completed, or none for this head: read the reviews and threads at once, never a fixed sleep. A push starts a new run, unless Copilot still works on the commit before it: that run keeps the older `headSha`, but its review can be on the newest commit. So a real Copilot review on the head commit (`gh pr view <n> --json reviews --jq '.reviews[] | select((.author.login|test("copilot";"i")) and (.body|contains("unable to review")|not)) | .commit.oid'` prints its sha) ends the wait, whatever the run's `headSha` says. Read the threads again after each push. The user said so on 2026-12-07.
 - Seen: 16×, last 2026-12-23
 
 ### How is Auto-fix turned on for a new PR?
