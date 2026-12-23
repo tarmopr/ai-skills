@@ -6,7 +6,7 @@ The format, the tags and how to roll a change back are in
 
 ## 0.52.0 - 2026-12-23
 
-- ship-queue's and the runner's summaries name a lesson that was not written by its log file and ledger line, never its text, which can quote a token and is posted in the tracker (issue [#149](https://github.com/tarmopr/ai-skills/issues/149)).
+- ship-queue's and the runner's summaries name a lesson that was not written by its log file and ledger line, never its text: the text can quote a token, and the summary is posted in the tracker (issue [#149](https://github.com/tarmopr/ai-skills/issues/149)).
 - A lessons push or PR creation that was refused is not run again until the user answers `try again`; only a network error or a 5xx is retried by itself (issue [#149](https://github.com/tarmopr/ai-skills/issues/149)).
 
 ## 0.51.0 - 2026-12-23

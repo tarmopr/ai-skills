@@ -348,7 +348,8 @@ const PHRASES = {
     ': its push was refused', 'its PR creation was refused', 'Nothing of the entry, its heading included, goes in a tracker or PR comment',
     'Only a passing failure (a network error, a 5xx) is written so', '**A refused push** (or PR creation) **waits for a person,**',
     'run no push and no PR creation for the lessons', 'write no `Lessons:` line but a **Left open** one', 'record other answers in the ledger',
-    'not asked or posted again', '/ship-plan <run>: try again'],
+    'not asked or posted again', '/ship-plan <run>: try again',
+    'unless an answer given after that line says to', 'Waits for you: stop the `/loop`.'],
   // Long waits (#63).
   'ship-plan/long-waits.md': ['never `AskUserQuestion`', 'Waiting: handoff', '<your answers>', '5 minutes',
     'ship-issue\'s resume with no argument (`/ship-issue`) runs only there',
