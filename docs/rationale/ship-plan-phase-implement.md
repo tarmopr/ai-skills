@@ -14,6 +14,10 @@ Why a plan is never picked without an argument: a `/loop` left running after a r
 
 Why the profile is resolved once and kept in the ledger: a resume (an answer line, a compaction, a runner child) often comes without the flag, and a run that started pinned must not fall back to the config level halfway. Why `--profile` goes on to `verify-and-fix` only when the ledger says `flag`: passing a level resolved from the config would pin it there and switch that loop's downshift off.
 
+Why a resume that finds the checkout on its own lessons branch asks nothing (#131): the run's own cut-off close-out left it there, with the run's own log edits perhaps uncommitted, and the rule for a checkout that is off the base branch or not clean turned them into a question that blocked the resume. At `Phase: 7` or `8` section 8 handles the edits; earlier, **Edits found on a resume** commits what it can account for, and only what is left goes in the batch.
+
+Why an answer to a pending question of a finished run sets its ledger back to `Phase: 8` while it is applied (#131): a ledger that stayed `Phase: done` read as finished, so a run cut off there was never resumed. Back to 8 and not a new marker line: `/ship-plan`, the queue and the runner already resume a ledger at `Phase: 8`, and section 8 already goes on from there. `long-waits.md` names that ledger beside the done one, because it has no next wait either: its unanswered questions are asked again before it ends. Costs: the usage report counts that time under `done`, and the run counts as live to the hooks again until `Phase: done` is written back.
+
 ## 1. Tracker and branch
 
 Why the key is written as the tracker's *Issue keys* says: the integration links the branch, its commits and its PR to the issue by that key.

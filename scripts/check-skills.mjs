@@ -218,7 +218,9 @@ const PHRASES = {
     'Outcome: <Done|Base branch red|Awaiting review|Not merged>', 'Lessons branch: <name>', 'started by ship-queue as its child session',
     // The queue resumes a held-back lessons run with or without answers (#138).
     'or ran this skill directly, on a resume',
-    '[runner-child.md](runner-child.md)'],
+    '[runner-child.md](runner-child.md)',
+    // Lessons PRs after a cut-off (#131).
+    'do its `Phase: 8` too'],
   'ship-issue/modes.md': ['/ship-queue <parent> <KEY>: <answers>', 'never `AskUserQuestion`', 'started by ship-queue as its child session', 'Phase: I6'],
   'verify-and-fix/modes.md': ['`kind` `verify`', 'Done:'],
   'ship-plan/phase-implement.md': ['and, always, its *Risk* check', 'read [templates-issue.md](templates-issue.md)', 'read [notifiers/slack.md](notifiers/slack.md)',
@@ -235,13 +237,18 @@ const PHRASES = {
     "section 8's free-checkout check", 'exist and hold no uncommitted change this run did not make',
     "end with section 8's report for that case",
     // With an open lessons PR section 8 switches too (#138).
-    'first, unless its lessons PR is merged or closed', 'read that PR\'s state first'],
+    'first, unless its lessons PR is merged or closed', 'read that PR\'s state first',
+    // Lessons PRs after a cut-off (#131).
+    "on that ledger's own `Lessons branch:`", 'set the first line to `Phase: 8`', '(under `Location: local` too)'],
   // Acceptance criteria before the done status (#109).
   'ship-plan/runner-session.md': ['Ruling: done status withheld', 'An item that starts with `Done means:` or `criteria not checked:` gets only `check again`',
     // Secrets, untrusted text and permissions (#74).
     "<letter>: Don't post to Slack",
     // Entries not written and held lessons reach the end summary (#138).
-    "`Lessons: not written` lines and, for a key still at `Phase: 8`, its last `Lessons: held` line", '`/ship-plan <run>: --session`, `<run>` as SKILL.md\'s answer line names it'],
+    "`Lessons: not written` lines and, for a key still at `Phase: 8`, its last `Lessons: held` line", '`/ship-plan <run>: --session`, `<run>` as SKILL.md\'s answer line names it',
+    // A lessons PR left open (#131).
+    'whose file holds the entry by now',
+    'last `Lessons: left open` line of each PR', 'the search fails: name it anyway'],
   'ship-plan/phase-verify.md': ['no PR CI for this diff', '--profile <level>',
     // Long waits (#63).
     'Mid-run, read [long-waits.md](long-waits.md)',
@@ -261,13 +268,19 @@ const PHRASES = {
     'a queued run or a runner child always ends with that line', 'hand off (section 4R, step 5)',
     // A person's change in a file a fix edits (#143).
     'no fix that waits on a file', "an open wait in `verify-and-fix`'s ledger, or a last line there, `Gated:` lines aside, that is not a `Done:` line or names one",
-    "the last line of `verify-and-fix`'s ledger other than a `Gated:` line is not a `Done:` line", "runs that section's check on each open wait's files", 'The user frees the files, never this run', 'When a check is red only for such a fix', 'a fix that waits on a file)'],
+    "the last line of `verify-and-fix`'s ledger other than a `Gated:` line is not a `Done:` line", "runs that section's check on each open wait's files", 'The user frees the files, never this run', 'When a check is red only for such a fix', 'a fix that waits on a file)',
+    // The merge command fails (#131).
+    "Read the PR's state first", "**A lessons PR's refusal blocks nothing:**", '**Not merged for any other reason: the merge is refused**',
+    '**Not merged after a passing failure**', '**Its state cannot be read:**', 'before any other ledger line of this refusal, append `Lessons: left open', '`state not read: <the error, on one line>` in place of `merge refused: …`'],
   // ship-plan logs follow-ups (#39).
   // Follow-up triage (#123): the outcomes and the two bounds of a chain.
   'ship-plan/follow-ups.md': ['Never an issue of its own and never a follow-up run', 'Follow-up of <run issue key> (generation 1)',
     'A follow-up run never starts follow-up runs', 'default and ceiling 2', 'never `--follow-ups`', 'Never closed by a run', 'nothing is created or run before that answer', 'A chain resumed in a fresh session',
     // A follow-up run has no report of its own (#138).
-    "its `Lessons: not written` lines and, while it is still at `Phase: 8`, its last `Lessons: held` line"],
+    "its `Lessons: not written` lines and, while it is still at `Phase: 8`, its last `Lessons: held` line",
+    // A lessons PR left open (#131).
+    'whose file holds the entry by now',
+    'last `Lessons: left open` line of each PR', 'the search fails: name it anyway'],
   'ship-plan/phase-close.md': ['while a wait on a file is open (`verify-and-fix`, section 5; stay on the feature branch',
     'read [follow-ups.md](follow-ups.md)', 'Corrected: <log path> <heading> — <old line> → <new line>',
     "--first-parent --since='<last> 23:59:59'", 'got the same answer', "this run's `Asked:` answer to the same question",
@@ -315,13 +328,26 @@ const PHRASES = {
     // Fix commits, the upkeep writer, a late answer, an earlier pass's branch (#138).
     'A fix on the lessons PR follows it too', 'and that it edits and never commits',
     'An answer that comes later for its question', 'else it goes in the report and the ledger again, completed',
-    'its entry goes in the report and in the ledger (**Not written**', "an earlier pass's too"],
+    'its entry goes in the report and in the ledger (**Not written**', "an earlier pass's too",
+    // Lessons PRs after a cut-off (#131).
+    '**Edits found on a resume**', 'every hunk is accounted for', 'each change in it by one of these', 'on the logs, the override files and `.claude/ship-plan.md`',
+    'ledger right before the edit', '**Push first:**', 'never force it and merge neither copy', 'through the write gate once more',
+    // A lessons PR left open, and a cut-off rerun (#131).
+    'Lessons: left open — PR #<n>: ', 'run no merge command again unless an answer given after the refusal', '(a refused merge has its line already, from phase-merge.md section 5, step 5: append no other for it, unless an answer after it says to merge)',
+    'and so is one whose merge was refused', 'A change in `## Allowed` or `## Logs` is always a person\'s', '**A push or a PR creation that fails**', '`Lessons: held — <lessons branch>: its push failed`', "never with the error or an entry's text", 'go on as **A push or a PR creation that fails** (below) says, also when it has an open PR',
+    'or its push or PR creation failed (then the first line stays',
+    'in every checkout that `git worktree list` prints, says `merge refused`', 'The search fails: merge none of them',
+    "merge no open lessons PR's branch but this run's own",
+    'says `its last commits are not pushed` is left out too',
+    'and what a `Ruling: user` line about an open item of step 1 leaves undone'],
   // Long waits (#63).
   'ship-plan/long-waits.md': ['never `AskUserQuestion`', 'Waiting: handoff', '<your answers>', '5 minutes',
     'ship-issue\'s resume with no argument (`/ship-issue`) runs only there',
     // Resume and handoff gaps (#77).
     'A `Phase: done` ledger has no next wait',
-    'never with a channel\'s name', 'is no question of this batch'],
+    'never with a channel\'s name', 'is no question of this batch',
+    // Lessons PRs after a cut-off (#131).
+    'nor has a ledger that an answer set back to `Phase: 8`'],
   'verify-and-fix/lessons.md': ["this ledger's `Used:` and `Lesson:` lines"],
   'verify-and-fix/SKILL.md': [
     // A person's staged change stays out of a fix commit (#138).
@@ -481,7 +507,9 @@ const PHRASES = {
     // Acceptance criteria before the done status (#109).
     'done status withheld', 'An item that starts with `Done means:` or `criteria not checked:` gets only `check again`',
     // Resume and handoff gaps (#77).
-    'never from an earlier summary'],
+    'never from an earlier summary',
+    // A lessons PR left open, and a cut-off rerun (#131).
+    'On a rerun (the queue ledger has an earlier `Child:` line for this key, or its `Current:` line ends ` (has a ledger)`)', 'last `Lessons: left open` line of each PR', 'the search fails: name it anyway', 'of a key not yet at `Phase: done`'],
   'ship-issue/worktree.md': ['The ship-queue worktree'],
   'ship-plan/notifiers/slack.md': ['Merged reaction:', 'thread_ts', 'Slack: re-review', 'Slack: merged reaction',
     // Secrets, untrusted text and permissions (#74).
@@ -497,7 +525,9 @@ const PHRASES = {
     '/[A-Za-z0-9_-]+/', '--json state,mergedAt,baseRefName', 'the number is its whole path segment', 'no match: no command', 'up to the last `@` before the first `/`',
     'must be `github.com` or the `<host>` of *Repo identity*, compared whole, case ignored',
     // A person's change in a file a fix edits (#143).
-    'needs a decision or waits on a file stays open'],
+    'needs a decision or waits on a file stays open',
+    // A merge from another worktree, or one that failed (#131).
+    '--search "head:docs/ship-plan-lessons" --limit 200', "**Another worktree has the PR's branch**", '-R <host>/<o>/<r> --squash --delete-branch', '**A failed command can be a merged PR:**'],
   'ship-plan/hosts/azure-devops.md': ['git merge-base --is-ancestor', 'Full description in the first comment',
     // Resume and handoff gaps (#77).
     'only the cut URL is matched', 'percent-decoded, case ignored', 'target:targetRefName', 'the number is its whole path segment', 'project:repository.project.name', 'and `project` with its project', 'any URL that does not match, unless it is another host\'s PR',

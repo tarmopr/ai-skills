@@ -4,6 +4,13 @@ Every version of the `ai-skills` plugin that reached `main`, newest first.
 The format, the tags and how to roll a change back are in
 [docs/releases.md](docs/releases.md).
 
+## 0.51.0 - 2026-12-23
+
+- ship-plan keeps a run's lessons through a cut-off: a lesson written between a red close-out and the last answer reaches the lessons PR, an unpushed commit on the lessons branch is pushed before it is merged, and a resumed run commits only the log edits it can account for, leaves a person's alone and no longer asks about its own ([#148](https://github.com/tarmopr/ai-skills/pull/148), issue [#131](https://github.com/tarmopr/ai-skills/issues/131)).
+- An answer to a pending question of a finished ship-plan run sets its ledger back to `Phase: 8` while it is applied, so a run cut off there is resumed ([#148](https://github.com/tarmopr/ai-skills/pull/148), issue [#131](https://github.com/tarmopr/ai-skills/issues/131)).
+- A lessons PR left open gets a `Lessons: left open` ledger line, which the queue's, the runner's and a follow-up chain's summary name; a refused merge of it no longer asks mid-run, and its branch stays out of the next lessons PR; a lessons branch whose push or PR creation fails keeps the run at `Phase: 8`, so it can be resumed; a merge that failed on a network error is tried once more; a merge that failed only in its clean-up counts as merged, and on GitHub a PR whose branch another worktree holds is merged with `-R`, so that worktree is not removed ([#148](https://github.com/tarmopr/ai-skills/pull/148), issue [#131](https://github.com/tarmopr/ai-skills/issues/131)).
+- ship-queue reads a rerun that a usage limit cuts off as `cut off`, also with an earlier close-out's `Outcome:` line in the ledger ([#148](https://github.com/tarmopr/ai-skills/pull/148), issue [#131](https://github.com/tarmopr/ai-skills/issues/131)).
+
 ## 0.50.0 - 2026-12-23
 
 - ship-issue's spec tries `git status` and `git diff` on hidden, ignored, deleted and mode-only files in a scratch repository before it relies on what they print ([#147](https://github.com/tarmopr/ai-skills/pull/147), issue [#146](https://github.com/tarmopr/ai-skills/issues/146)).

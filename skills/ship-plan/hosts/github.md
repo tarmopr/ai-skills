@@ -51,7 +51,7 @@ In `gh pr create`'s output, and in `gh pr view <n> --json number,url`.
 ## Find open PRs
 
 - **The branch's own PR:** `gh pr view --json number,url,reviewDecision`.
-- **By search:** `gh pr list --state open --search "<KEY-n>"` (an issue's PR; with GitHub Issues as the tracker, `gh pr list --state open --limit 200 --json number,body --jq '.[] | select(.body | contains("/issues/<n>)")) | .number'` instead), `gh pr list --state open --search lessons` (open lessons PRs).
+- **By search:** `gh pr list --state open --search "<KEY-n>"` (an issue's PR; with GitHub Issues as the tracker, `gh pr list --state open --limit 200 --json number,body --jq '.[] | select(.body | contains("/issues/<n>)")) | .number'` instead), `gh pr list --state open --search "head:docs/ship-plan-lessons" --limit 200` (open lessons PRs, by their branch name).
 - **A named PR's state:** `<n>` is digits only (`^[0-9]+$`; the caller checks it). `gh pr view <n> --json state,mergedAt,headRefOid`, then `git fetch origin +pull/<n>/head:refs/remotes/origin/pr/<n>` and `git rev-parse refs/remotes/origin/pr/<n>`, which must equal `headRefOid`. The fetch fails or they differ (the PR moved): run the three once more. Still so: the state holds, skip the log, and the caller records `<the PR's label>: head not verified`. Verified: `git log --oneline origin/<base>..refs/remotes/origin/pr/<n>`.
 - **A PR by its URL** (any repository): first cut a login after `https://` (`user:token@`, up to the last `@` before the first `/`), a query, a fragment and any path after the PR number (`/files`; the number is its whole path segment, so one like `12abc` matches nothing); only the cut URL is matched, and only it goes into the command. It must match `^https://[A-Za-z0-9.-]+/[A-Za-z0-9_-]+/[A-Za-z0-9._-]+/pull/[0-9]+$`; no match: no command. Its host must be `github.com` or the `<host>` of *Repo identity*, compared whole, case ignored; any other host: no command, since `gh` would send that host a token. `gh pr view '<cut url>' --json state,mergedAt,baseRefName`. Three results: **read,** the state and the target branch; **wrong URL,** any URL that does not match, unless it is another host's PR (wrong: `http://…`, `/issues/5`, a part missing); **not read,** with the reason: a failed call, or another host's PR.
 - **By changed files under a folder** (copies in flight): `gh pr list --state open --json number,files --jq '.[] | select(any(.files[]; .path | startswith("<that folder>/"))) | .number'`, then `gh pr diff <n> | grep -n -e <name>` for each PR it lists: a hit is a copy in flight.
@@ -135,6 +135,10 @@ Poll: `gh pr view <n> --json reviewDecision,reviews,reviewRequests,mergeStateSta
 ## Merge the PR
 
 Merge with the configured method: `gh pr merge <n> --squash --delete-branch` (or `--merge`). Record the merge SHA: `gh pr view <n> --json mergeCommit --jq .mergeCommit.oid`. `--delete-branch` also switches the local checkout to the base branch and deletes the local feature branch; continue from there (sections 6–8 branch from `origin/<base>`), and read this run's ledger by its path, since the branch it is named after is gone.
+
+**Another worktree has the PR's branch** (`git worktree list`): `gh pr merge <n> -R <host>/<o>/<r> --squash --delete-branch` (*Repo identity*; `--merge` in place of `--squash` with `Merge: merge`). Never without `-R` there: that can remove the worktree.
+
+**A failed command can be a merged PR:** read the PR's state (*Find open PRs*) before calling it refused.
 
 **The merge is refused** by the permission system, or by GitHub (a disallowed merge method, a branch policy): do not retry it, and do not try another route.
 
