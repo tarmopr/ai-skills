@@ -8,7 +8,9 @@ config's `Host:` is `azure-devops`. Write each command exactly as shown: the
 
 `<n>` is the PR number (`pullRequestId`), `<id>` a pipeline run id,
 `<pipeline>` the config's `Workflow:` (a pipeline definition id),
-`<base>` the base branch, `<branch>` the PR's source branch, `<sha>` a commit,
+`<base>` the base branch, `<branch>` the PR's source branch, `<sha>` a commit's
+full SHA, all 40 characters, as *Merge the PR* reads it (for a merge the ledger
+holds shortened, read it there again: a shortened one matches no run),
 and `<repo>` and `<project>` the names in the remote URL
 (`https://dev.azure.com/<org>/<project>/_git/<repo>`).
 
@@ -85,7 +87,7 @@ Azure DevOps has no size fields on a PR. Read it from git: `git diff --shortstat
 
 - **The branch's own PR:** `az repos pr list --status active --source-branch <branch> --query "[].pullRequestId" -o tsv`.
 - **By search:** `az repos pr list --status active --query "[?contains(title,'<KEY-n>') || contains(sourceRefName,'<KEY-n>')].{id:pullRequestId,title:title,source:sourceRefName}" -o json` (an issue's PR); `az repos pr list --status active --query "[?contains(sourceRefName,'lessons')].{id:pullRequestId,source:sourceRefName}" -o json` (open lessons PRs). `contains` is case-sensitive.
-- **A named PR's state:** `<n>` is digits only (`^[0-9]+$`; the caller checks it). `az repos pr show --id <n> --query "{status:status,closedDate:closedDate,head:lastMergeSourceCommit.commitId,source:sourceRefName}" -o json`, then `git fetch origin <its source branch>` and `git log --oneline origin/<base>..origin/<its source branch>`. The source branch (`source` without `refs/heads/`) goes into them only when it matches `^[A-Za-z0-9._/][A-Za-z0-9._/-]*$` and holds no `..`; otherwise skip the fetch and the log, and the caller records `<the PR's label>: PR head branch name refused`. `status` is `active`, `completed` (merged) or `abandoned`.
+- **A named PR's state:** `<n>` is digits only (`^[0-9]+$`; the caller checks it). `az repos pr show --id <n> --query "{status:status,closedDate:closedDate,head:lastMergeSourceCommit.commitId,source:sourceRefName}" -o json` (if it fails because no such pull request exists: `<n>` is no PR; any other failure: run it once more, and when that fails too the state is not read), then `git fetch origin <its source branch>` and `git log --oneline origin/<base>..origin/<its source branch>`. The source branch (`source` without `refs/heads/`) goes into them only when it matches `^[A-Za-z0-9._/][A-Za-z0-9._/-]*$` and holds no `..`; otherwise skip the fetch and the log, and the caller records `<the PR's label>: PR head branch name refused`. `status` is `active`, `completed` (merged) or `abandoned`.
 - **A PR by its URL** (any repository): first cut a login after `https://` (`user:token@`, up to the last `@` before the first `/`), a query, a fragment and any path after the PR number (`/files`; the number is its whole path segment, so one like `12abc` matches nothing); only the cut URL is matched, and only it goes into the command. It must match `^https://dev\.azure\.com/[A-Za-z0-9-]+/([A-Za-z0-9._%-]+/)?_git/[A-Za-z0-9._%-]+/pullrequest/[0-9]+$` or `^https://[A-Za-z0-9-]+\.visualstudio\.com/(DefaultCollection/)?([A-Za-z0-9._%-]+/)?_git/[A-Za-z0-9._%-]+/pullrequest/[0-9]+$` (the organization is the subdomain; a repo named like its project can leave the project out); no match: no command. `az repos pr show --id <its number> --org https://dev.azure.com/<its organization> --query "{status:status,closedDate:closedDate,target:targetRefName,repo:repository.name,project:repository.project.name}" -o json`; `completed` is merged. Compare `repo` with the URL's repo, and `project` with its project (left out there: the repo's name), percent-decoded, case ignored. Three results: **read,** the state and the target branch (`target` without `refs/heads/`); **wrong URL,** `repo` or `project` is another one, or any URL that does not match, unless it is another host's PR (wrong: `http://…`, `/_workitems/edit/5`, a part missing); **not read,** with the reason: a failed call, or another host's PR.
 - **By changed files under a folder** (copies in flight): `az repos pr list --status active --query "[].{id:pullRequestId,source:sourceRefName}" -o json`. For each PR whose source branch fails the check above, the caller reports `PR <id>: not checked: head branch name refused`. For each other PR, `git fetch origin <its source branch>`, then `git diff --name-only origin/<base>...origin/<its source branch> -- <that folder>/`. For each PR that lists a file, `git diff origin/<base>...origin/<its source branch> | grep -n -e <name>`: a hit is a copy in flight.
 
@@ -269,6 +271,7 @@ az pipelines runs list --pipeline-ids <pipeline> --branch refs/heads/<base> --to
 
 - Keep `--query-order QueueTimeDesc` and `--branch`: without either, the run can fall outside `--top`.
 - No `Workflow:` configured: leave out `--pipeline-ids` and watch every run on the SHA.
+- A command that fails is not "no run": run it again.
 
 **Batched CI** (`reason: batchedCI`) builds only the newest commit when several merges land together, so a run on `<sha>` may never exist. Find the run that contains it:
 

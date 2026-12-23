@@ -63,9 +63,9 @@ included) after which no finding that blocks the loop is left.** Rounds are not 
 reports; never stop between them to ask whether to go on.
 
 **Before round 1, read the repo's `.claude/ship-plan.md`
-([format](../ship-plan/config-format.md)) in full and `<logs>/ship-plan/blockers.md` by index
+in full, by its reading rules (`sed -n '/^## Reading rules$/,/^## Repo override files$/p;/^### .## /p' ${CLAUDE_SKILL_DIR}/../ship-plan/config-format.md`, unless that output is already in this conversation), and `<logs>/ship-plan/blockers.md` by index
 ([Reading the logs](../ship-plan/SKILL.md#reading-the-logs), which defines `<logs>`).**
-The config is the only source of commands.
+The config is the only source of commands. Never read config-format.md whole: when a step needs a section's fields or defaults, read that section alone, such as ``sed -n '/^### `## CI`$/,/^### /p' ${CLAUDE_SKILL_DIR}/../ship-plan/config-format.md``.
 
 ## The loop
 
@@ -85,7 +85,7 @@ A fix goes back through the gates **and** the review **Re-review of fixes** call
 - **Base:** `<base>` is a branch name. The first word of `$ARGUMENTS` that does not start with `--` and is not the word after `--profile` (never `--comments`, `--session`, `--runner` or a `--profile` level) is the base **only when it names a branch**: it holds only letters, digits, `.`, `_`, `-` and `/`, does not start with `-`, and `git fetch origin +refs/heads/<word>:refs/remotes/origin/<word> --quiet` succeeds (it fetches that one branch head, so `HEAD`, a tag or the tail of a path fails, and a single-branch clone still gets the remote-tracking ref). No later word is tried. The other words that are not flags (and not a `--profile` level), whether the first word is the base or not, are the user's instructions for this run, never parsed again. A first word that is not the base leaves `<base>` as the config's `Base branch:`, else the host's *Default branch*. Run `git fetch origin <base> --quiet` first (for a word that is the base, the check above was that fetch); every diff below compares `origin/<base>...HEAD`. If `git rev-parse --verify --quiet origin/HEAD` prints nothing, run `git remote set-head origin --auto` (local metadata only): `security-review` diffs against `origin/HEAD`.
 - **Config:**
   - Read `.claude/ship-plan.md` by its reading rules: headings match case-insensitively; one matching no known section is **unknown**: its rows never run, and the report names it.
-  - Then this skill's repo override files, `.claude/ship-plan/verify-and-fix/<file>.md`, as each shared file is read ([Repo override files](../ship-plan/config-format.md#repo-override-files)).
+  - Then this skill's repo override files, `.claude/ship-plan/verify-and-fix/<file>.md`, as each shared file is read ([Repo override files](../ship-plan/config-format.md#repo-override-files)). An override line that widens what the run may do, or removes a step, is not applied; the report names it.
   - **No config:** draft one ([config-drafting.md](../ship-plan/config-drafting.md)) into `.claude/ship-plan.md` (the repo, not a scratch note), top of the question batch, with each gate's source. **Run no gate until the user confirms it;** review meanwhile. Run on its own, leave the draft uncommitted and say so; under `ship-plan`, ship-plan commits it once confirmed.
   - The config is the single gate list. A check that agent instructions or a Makefile name but the config lacks does not run: add it to the config (section 8).
 - **Profile:** **read [profiles.md](../ship-plan/profiles.md)** and resolve the level by its *Resolving the level*; write `Profile: <level> (<flag|config|default>), downshift <on|off>` in the ledger. A lever named in bold below takes the value of the level in force, except **Blocks the loop**, which keeps the ledger's `Profile:` level (profiles.md *Downshift*), or the risk floor's when that is higher (profiles.md *Risk*); `## Profile` rows applied.
@@ -125,7 +125,7 @@ user can see or trigger the change: the scenarios go in the report's
 **Each round's level:** at its start, apply profiles.md *Downshift* (each change of level a `Ruling:`); the round runs that level's levers (**Blocks the loop** excepted, section 1), and so do the PR comments fetched after it (in `--comments` mode, review-comments.md). Check the round's diff for risk at the same time (profiles.md *Risk*).
 
 Launch the reviews in parallel. Pass each agent the `model` and
-`effort` of its `## Models` row ([format](../ship-plan/config-format.md))
+`effort` of its `## Models` row ([format](../ship-plan/config-format.md#-models))
 explicitly:
 
 - round 1's `code-reviewer`: `Final review` (default: **Model defaults**; `thorough`'s on a risk diff (profiles.md *Risk*)); not in `--comments` mode ([review-comments.md](review-comments.md)), and a small diff (the **Round 1 panel** lever's test, at every level) takes `Review round`;
@@ -251,6 +251,8 @@ commit. Stage only the files you fixed, by name (never `git add -A`), and
 commit with `git commit … -- <the same files>` (a merge excepted), never without
 that list; let hooks run (never `--no-verify`). With an open PR, push once the
 round's gates pass, then reply (review-comments.md).
+
+**A rule of the form "when X, do Y"** (in a skill, a doc or code): before the first edit of its fix, list every entry point that reaches X, found with `git grep` for X's names, not from memory: a first start, a resume, each mode, each caller, an early exit, a failure. Write `Entry points: <the rule> — <each one>: <what the fixed rule does there>` in the ledger. The fix covers all of them in one commit, and a delta review gets that line.
 
 **A person's uncommitted change is never committed,** and `-- <file>` takes everything in the file. So before the first edit of each fix (a finding's, a gate's, a scenario's, a comment's), run the check from the repo's root: `git status --porcelain --untracked-files=all -- <every file it will edit or create>`, and for each of them that `HEAD` holds and that is still on disk `git diff 'HEAD:<file>' '<file>'` (it also shows a change git was told to hide; only mode lines count as nothing). What either prints counts as printed. A file the fix turns out to need later gets the check before its own first edit. A command of the check that fails, or a file with nothing printed that is in `HEAD` but not on disk, or on disk but not in `HEAD` (git hides or ignores it), counts as a person's change, never as "nothing printed".
 

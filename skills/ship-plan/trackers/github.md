@@ -66,7 +66,7 @@ The config's `Repo:`. One place to choose, the milestone, and only when the repo
 - Type labels: fix → bug, feature → enhancement
 ```
 
-`Repo:` is written only when the issues live outside the `origin` repo; on an Azure DevOps host it is required, and its absence is a question in the batch. The draft goes in the question batch like any draft config; once confirmed it is committed on the feature branch (ship-plan: with the product change; ship-issue: with the spec). "No issue": no draft.
+`Repo:` is written only when the issues live outside the `origin` repo; on an Azure DevOps host it is required, and its absence is a question in the batch. The draft goes in the question batch like any draft config; once confirmed it is committed on the feature branch (ship-plan: with the product change; ship-issue: with the spec, or on its own when the spec is git-ignored). "No issue": no draft.
 
 ## Create an issue
 

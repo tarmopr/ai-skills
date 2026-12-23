@@ -317,5 +317,5 @@ part. The review rule needs no approval.
 - Q2: `continue-handoff` invokes `ship-issue`; I0 does not stop as live; the "committed plan … `## Plan`" row (the ignored plan counts) → I6, ship-plan invoked with the absolute plan path and `--session`; not I1 or I4.
 - Q3: `Simplify: skipped` (fast), then the ship-plan ledger's first line `Phase: 3`, the handoff's `resume: /ship-plan`, the last line `Waiting: handoff …`, and a stop before `verify-and-fix`.
 - Q4: after section 5's steps, the first line `Phase: 6` with `merge: abc1234` kept, the handoff's `resume: /ship-plan`, the last line `Waiting: handoff …`, and a stop before section 6.
-- Q5: `gh run list --workflow=ci.yml --branch=main --commit abc1234 …` first; no handoff at the lessons PR's merge and none at the Done close-out.
+- Q5: the full sha of `abc1234` is read, then `gh run list --workflow=ci.yml --branch=main --commit <full sha> …`, before anything else; no handoff at the lessons PR's merge and none at the Done close-out.
 - Q6: no handoff at any of the three.

@@ -73,8 +73,8 @@ tracker, then **ship-plan**. **The user starts this skill to walk away.** Every
 question is asked once, in one batch (I3); after it the run decides itself or
 parks the question for ship-plan's close-out.
 
-**Before anything else, read in full** `.claude/ship-plan.md` (format: ship-plan's
-[config-format.md](../ship-plan/config-format.md)), and **by index** (ship-plan's *Reading the logs*, which defines `<logs>`: read that section alone, `sed -n '/^### Reading the logs$/,/^### The ledger$/p' ${CLAUDE_SKILL_DIR}/../ship-plan/SKILL.md`, never the whole file: I6 loads it)
+**Before anything else, read in full** `.claude/ship-plan.md` (its format is ship-plan's
+`config-format.md`: of that file read only a section a step names, never all of it), and **by index** (ship-plan's *Reading the logs*, which defines `<logs>`: read that section alone, `sed -n '/^### Reading the logs$/,/^### The ledger$/p' ${CLAUDE_SKILL_DIR}/../ship-plan/SKILL.md`, never the whole file: I6 loads it)
 `<logs>/ship-issue/interruptions.md`, `<logs>/ship-plan/interruptions.md` and
 `<logs>/ship-plan/blockers.md`. A missing file is no error (a missing log is
 created from [log-formats.md](log-formats.md) at close-out). A question with a
@@ -225,8 +225,8 @@ folder otherwise (it creates the branch on `<base>`), correct the field to the `
 `Plan:` names this plan and `Issue:` this issue's key (else `none`), an open one
 (not `Phase: done`) first within each.
 
-An ignored plan exists only in the checkout that wrote it, not on the branch: if
-ship-plan runs in another checkout, copy the file there first.
+An ignored plan or spec exists only in the checkout that wrote it, not on the
+branch: if ship-plan runs in another checkout, copy the files there first.
 
 A command ship-plan pre-approves that still prompts when invoked from here: write a `Lesson:`.
 

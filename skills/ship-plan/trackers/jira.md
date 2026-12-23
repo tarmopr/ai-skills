@@ -65,7 +65,8 @@ project as `Project:`. Fill `Start transition:` and `Done transition:` from
 first "indeterminate" status, and the one into a "done" status. This run uses
 the draft; each value is a `Ruling:`. It goes in the question batch like any
 draft config; once confirmed it is committed on the feature branch (ship-plan:
-with the product change; ship-issue: with the spec). "No Jira issue": no draft.
+with the product change; ship-issue: with the spec, or on its own when the
+spec is git-ignored). "No Jira issue": no draft.
 
 ## Create an issue
 

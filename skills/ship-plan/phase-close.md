@@ -67,6 +67,13 @@ With the outcome Done, first set `Phase: 8`, unless the line already says 8 or l
 
 **In comments** (an entry not written, a `Push error:` line): Nothing of the entry, its heading included, goes in a tracker or PR comment, a posted question included, and a `Push error:` line goes in none either: they can quote a token. A comment that must name one gives the log file (for an entry), the ledger's path from its checkout's root, the checkout's folder name and the line's number.
 
+**Only `Seen` counts would change:** no lessons branch, no upkeep, no commit and no PR. Check this before the branch is made; not under `Location: local`, and not when this pass has a `Lessons branch:` or `Upkeep:` line or an earlier pass's `Lessons branch:` has no `Lessons PR:` line. It is so when all three hold:
+- No `Lesson:` or `Asked:` line, and no ruling the user overturned, that this section would take, a pending one included, adds or changes anything in a log, an override file or the config, by the rules below. What is only proposed or only listed in the report changes nothing. A problem or question that an entry covers and no `Used:` line names does change that entry (a miss, below).
+- No `Used:` line says `failed`, and the `Seen:` line of each entry they name (`grep -nE '^###|^- Seen:' <log>`) carries no `failed` mark and a date less than 14 days before today. An entry with no `Seen:` line does not pass.
+- The host's *Find open PRs*, by search, ran and lists no open lessons PR.
+
+In doubt about a line, it does not hold: go on below. When it holds, the counts are dropped, the report says "no lessons PR: only `Seen` counts would change", with its lessons and proposals as always, and **Merged without its last commits** and **Left open** still run.
+
 Last, after everything else: the merge, base-branch CI, validation (section
 6b) and the closing comment; then the report. On a branch from
 `origin/<base>` (`docs/ship-plan-lessons-<yyyy-mm-dd>`; a name already taken gets

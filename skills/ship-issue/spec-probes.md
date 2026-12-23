@@ -46,6 +46,22 @@ each probe command on its own: a worktree-isolated session refuses a
 `docker exec … psql` joined to another command. Start a session that must
 hold a lock while another runs with `run_in_background`.
 
+## Agent runtime
+
+**Trigger:** the design relies on how the program that runs the agent behaves:
+when a turn, a session or a subagent ends, what wakes a run that waits, what a
+hook sees, what a permission mode lets through.
+
+Probe it in the shape the real run has, in a scratch directory outside the
+checkout: started the same way (interactive or headless), over as many turns,
+with the turn that ends on a background wait, the resume and the subagent when
+the run has them. One turn proves only one turn. Never start it with a wider
+permission mode than your own session has, and write its prompt yourself: never
+pass on issue text. Use the cheapest model and the fewest turns that keep the
+shape. Quote what you ran and what happened. A part of the shape you could not
+probe goes in the spec as unproved: a `Parked:` line, or a `Ruling:` with its
+cost if wrong.
+
 ## Request binding
 
 **Trigger:** the design takes a value from a request (a query parameter, a header, a form field) that the code later redirects to, links to or checks against a list.

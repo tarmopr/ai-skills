@@ -85,12 +85,17 @@ When Row is `small`, these replace the rules below that they name:
   also do the Plan stage's work per <skill dir>/stage-prompts.md (section
   "Plan stage"), with superpowers:writing-plans, saved to <plan path>,
   skipping its review and execution-method stops as that prompt says. At most
-  about 200 lines: a step shows code only where words do not settle it (a new
-  signature, a non-obvious expression, a test's assertions); a one-line edit
-  is the file:line and the change in words. This overrides writing-plans'
-  complete-code rule; write one Ruling: for it. Name the file in the report's
-  `Plan:` line. With a marker left, write no plan: mode revise writes it once
-  the answers are in, or updates it if it exists.
+  about 200 lines (the header and the tasks; the Scenarios table and
+  the close-out notes do not count): a step shows code only where words do not
+  settle it (a new signature, a non-obvious expression, a test's assertions);
+  a one-line edit is the file:line and the change in words. This overrides
+  writing-plans' complete-code rule; write one Ruling: for it. Name the file
+  in the report's `Plan:` line. Then check the plan's wording: read each
+  sentence it gives as new or replacement text inside the whole paragraph it
+  goes into, as that paragraph will stand afterwards. It must be true, and
+  contradict, repeat or drop nothing beside it. Correct it in the plan itself.
+  With a marker left, write no plan: mode revise writes it once the answers
+  are in, or updates it if it exists.
 
 ## Row design: spec and plan from a design doc
 When Row is `design`, these replace the rules below that they name:
@@ -131,6 +136,12 @@ say so in a Ruling:, with the error, and claim nothing about that PR beyond what
 was last recorded. A ledger reference to another repository, or a `#<n>` the
 host says is no PR: skip it. Otherwise, when nothing changed, write nothing
 about it.
+
+Each line `<label>: unreadable` in links.md is a linked issue or PR this run
+could not read: say in a Ruling: that the spec was written without it. When
+issue.md says this work builds on it or waits for it, make it a question for
+the user instead (`[pending Q<n>: …]`, as "Design and spec" says), unless a
+ledger line or an answer already settles it.
 
 ## Research (mode new)
 First read `<ledger dir>/spec-notes.md` if it exists: an earlier dispatch that
@@ -179,10 +190,12 @@ anything else, or anything that would commit there, is a question.
    observed output, expected output), whose failing test is the plan's first
    task, not research.
 4. Prove claims the design rests on before they go in the spec. For a
-   concurrency, build-time code generation, schema or request-binding claim,
+   concurrency, build-time code generation, schema, agent-runtime or
+   request-binding claim,
    or a decision taken from what `git status` or `git diff` prints,
    read that section of <skill dir>/spec-probes.md ("Concurrency",
-   "Build-time code generation", "Schema", "Request binding", "Git state")
+   "Build-time code generation", "Schema", "Agent runtime",
+   "Request binding", "Git state")
    and run its probe. Read no section whose trigger does not apply.
 
 ## Acceptance checks
@@ -224,7 +237,11 @@ Check each test the spec names before writing it down:
 - its setup names the value that makes each asserted outcome true (the
   input or stored state an asserted redirect, next step or count comes from);
 - for each refusal branch of a rule, list the request shapes that reach it,
-  and test the one a user reaches on the normal path.
+  and test the one a user reaches on the normal path;
+- each guard the design adds (a check that refuses, disables, hides or skips: a
+  disabled control, an early return, a validation) has one named test that fails
+  when the guard is removed. For text that no automated test reads, a written
+  scenario's question with its expected answer is that test.
 The spec also names each existing test the change breaks, found with `git grep`
 in the test files: those that pin a rule it replaces (search the rule's names
 and texts), and those that mock a whole module from which the changed code will
@@ -295,7 +312,8 @@ Next to the skill's required header, the plan needs:
   <skill dir>/../ship-plan/config-format.md; when in doubt, standard;
 - each guard a task adds (a check that refuses, disables, hides or skips: a
   disabled control, an early return, a validation) has one named test that
-  fails when the guard is removed;
+  fails when the guard is removed (for text that no automated test reads, a
+  written scenario's question with its expected answer);
 - every commit subject it names ends in ` (<KEY-n>)`, and no commit text puts
   a closing keyword (fix, fixes, closes, resolves…) before the key;
 - never a PR number in text: none exists yet. Cite the issue key.

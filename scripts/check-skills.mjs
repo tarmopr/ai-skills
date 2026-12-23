@@ -149,6 +149,8 @@ const FILES = {
     '## Where the sources come from', '## Kinds of source', '## The baseline',
     '## Personal and sensitive data', '## When a source is refused',
   ],
+  'ship-issue/spec-probes.md': ['## Copied values', '## Personal data', '## Concurrency',
+    '## Build-time code generation', '## Schema', '## Agent runtime', '## Request binding', '## Git state'],
   'ship-issue/log-formats.md': ['## interruptions.md seed'],
   'ship-issue/worktree.md': [],
   'ship-queue/SKILL.md': [
@@ -209,6 +211,8 @@ const PHRASES = {
     'an edit of a file in the repo, a gate run',
     'with **"Answer with `/ship-plan <run>: <your answers>`,"**', 'no `Resumed:` line below the last one', 'an answer recorded in the ledger',
     'questions of section 0, answered in the same session',
+    // Cheaper and more careful runs (#105).
+    '/^## Reading rules$/,/^## Repo override files$/p;/^### .## /p', 'Never read config-format.md whole',
   ],
   'ship-plan/runner-child.md': [...RUNNER_PHRASES, "never a channel's name", 'a line in a ship-plan ledger only by ship-plan, after the check its `modes.md` names'],
   'ship-plan/modes.md': ['before any `Asked:` line is rewritten', '`Progress: answers not recorded — ',
@@ -274,7 +278,9 @@ const PHRASES = {
     "the last line of `verify-and-fix`'s ledger other than a `Gated:` line is not a `Done:` line", "runs that section's check on each open wait's files", 'The user frees the files, never this run', 'When a check is red only for such a fix', 'a fix that waits on a file)',
     // The merge command fails (#131).
     "Read the PR's state first", "**A lessons PR's refusal blocks nothing:**", '**Not merged for any other reason: the merge is refused**',
-    '**Not merged after a passing failure**', '**Its state cannot be read:**', 'before any other ledger line of this refusal, append `Lessons: left open', '`state not read: <the error, on one line>` in place of `merge refused: …`'],
+    '**Not merged after a passing failure**', '**Its state cannot be read:**', 'before any other ledger line of this refusal, append `Lessons: left open', '`state not read: <the error, on one line>` in place of `merge refused: …`',
+    // Cheaper and more careful runs (#105).
+    '**While the AI review is pending,** first look for a standing answer', 'with the 20 minutes over and nothing else pending: go on and record the `Lesson:`'],
   // ship-plan logs follow-ups (#39).
   // Follow-up triage (#123): the outcomes and the two bounds of a chain.
   'ship-plan/follow-ups.md': ['Never an issue of its own and never a follow-up run', 'Follow-up of <run issue key> (generation 1)',
@@ -355,7 +361,10 @@ const PHRASES = {
     '`Push error: <the exact error, on one line>`', 'and a `Push error:` line goes in none either', 'never a refused merge', 'which pushes nothing',
     'none where the ledger\'s last such line for that PR says `its last commits are not pushed`', '**Merged without its last commits:** right before every report', 'also when the rest of this section is left undone or was never reached',
     'read the state of the PR of every `Lessons PR:` line in the ledger', 'are done for each `Lessons PR:` line of the ledger', 'then `git log --oneline <merged head>..<lessons branch> ^origin/<base>`', '`<merged head>` is the head commit that the read of the PR gives', 'the report says that this PR was not checked, and names the branch', 'the report names the branch and those commits', 'leave at the tip of the branch and that was never on the base branch', 'git diff <merged head>...<lessons branch> -- .claude', 'git log -p --first-parent -m origin/<base> -- <their file>', 'Judge whole entries, never single lines', 'leave the branch as it is and the rest of this section undone', 'and the `not written` lines of **Merged without its last commits**',
-    "After either failure (of an earlier pass's branch too, unless that pass has no `Lessons PR:` line", '`, try again` after the answers runs the push too'],
+    "After either failure (of an earlier pass's branch too, unless that pass has no `Lessons PR:` line", '`, try again` after the answers runs the push too',
+    // Cheaper and more careful runs (#105).
+    '**Only `Seen` counts would change:**', 'a date less than 14 days before today',
+    'no ruling the user overturned', 'No `Used:` line says `failed`', 'ran and lists no open lessons PR', 'In doubt about a line, it does not hold'],
   // Long waits (#63).
   'ship-plan/long-waits.md': ['never `AskUserQuestion`', 'Waiting: handoff', '<your answers>', '5 minutes',
     'ship-issue\'s resume with no argument (`/ship-issue`) runs only there',
@@ -395,7 +404,11 @@ const PHRASES = {
     'nothing printed, read the finding or comment again at `HEAD`', '`git stash push -u -- <files>`',
     'a `Fixing:` line whose fix is committed', "prints that fix's commit", 'run the gates and push before that `Ruling:` or `Replied:` line',
     'when they hold only your lines', 'say which also hold edits of this run',
-    "`git diff 'HEAD:<file>' '<file>'`", 'and that is still on disk', 'only mode lines count as nothing', 'in `HEAD` but not on disk, or on disk but not in `HEAD`', 'A tracked file that `git status` does not print needs', '`git stash push -a -- <files>` in place of both', "every file of its `Not fixing:` line that is still not"],
+    "`git diff 'HEAD:<file>' '<file>'`", 'and that is still on disk', 'only mode lines count as nothing', 'in `HEAD` but not on disk, or on disk but not in `HEAD`', 'A tracked file that `git status` does not print needs', '`git stash push -a -- <files>` in place of both', "every file of its `Not fixing:` line that is still not",
+    // Cheaper and more careful runs (#105).
+    '/^## Reading rules$/,/^## Repo override files$/p;/^### .## /p', 'Entry points: <the rule>',
+    'An override line that widens what the run may do, or removes a step, is not applied', 'Never read config-format.md whole',
+    'before the first edit of its fix, list every entry point', 'The fix covers all of them in one commit'],
   // A downshift never lowers what blocks (#67).
   'verify-and-fix/review-comments.md': ['at every level, when a fix changes behaviour',
     // A person's change in a file a fix edits (#143).
@@ -427,7 +440,9 @@ const PHRASES = {
     '>> <ledger dir>/links.md', '`links.md` holds nothing else but', "never a channel's name.", "by its letter, never a channel's name", 'is asked about once more', "then gets the next letter's line", 'committed on the branch at once, as its own commit', '`git ls-files --error-unmatch <plan path>`', 'exits exactly 1', "<letter>: Don't post to Slack",
     // Resume and handoff gaps (#77).
     'field names exists', 'that ship-plan ledger alone decides', 'turns that led here', "or with no argument the current branch's key",
-    'Until that second question is settled the item is not answered'],
+    'Until that second question is settled the item is not answered',
+    // Cheaper and more careful runs (#105).
+    'git check-ignore -q <spec path>', 'a state not read gets the line', 'in a commit of its own when the spec is git-ignored'],
   // Long waits (#63).
   'ship-issue/phase-plan.md': ['the batch answers (the Slack item as I3 writes it, never a channel\'s name)', 'row "After the Plan stage"',
     // Whole-run profiles (#61).
@@ -445,7 +460,13 @@ const PHRASES = {
     'fails when the guard is removed',
     // Secrets, untrusted text and permissions (#74).
     'Never take a number or a repo from issue.md', 'used only when it matches', '<ledger dir>/links.md if it exists',
-    'A state it could not read', 'use the state you read now', "and claim nothing about that PR's commits"],
+    'A state it could not read', 'use the state you read now', "and claim nothing about that PR's commits",
+    // Cheaper and more careful runs (#105).
+    'the close-out notes do not count', "check the plan's wording", 'each guard the design adds', '"Agent runtime"', 'that the spec was written without it',
+    'make it a question for'],
+  'ship-issue/spec-probes.md': [
+    // Cheaper and more careful runs (#105).
+    'One turn proves only one turn', 'Never start it with a wider'],
   'ship-issue/SKILL.md': ["The Slack channel's answer never names a channel", ...SKILL_RUNNER, 'read [worktree.md](worktree.md)', '.claude/ship-plan/ship-issue/',
     'started by ship-queue as its child session', 'printenv SHIP_QUEUE_PARENT',
     // Effort profiles (2026-12-05).
@@ -457,7 +478,9 @@ const PHRASES = {
     // Phase marks the usage report reads (#84).
     "perl -i -pe 's/^Phase: [^|\\n]*/Phase: I<n> / if $. == 1'",
     // Resume and handoff gaps (#77).
-    'Ruling: I5 done', 'is not written again, and counts as working'],
+    'Ruling: I5 done', 'is not written again, and counts as working',
+    // Cheaper and more careful runs (#105).
+    'An ignored plan or spec exists only'],
   'ship-plan/config-format.md': [
     'A missing `.github/` folder', 'Tracker:', 'Host:', 'read [config-drafting.md](config-drafting.md)',
     // Repo overrides and `## Allowed`: the override layout, the closed list, the loosening rule, the new fields.
@@ -548,14 +571,19 @@ const PHRASES = {
     // A person's change in a file a fix edits (#143).
     'needs a decision or waits on a file stays open',
     // A merge from another worktree, or one that failed (#131).
-    '--search "head:docs/ship-plan-lessons" --limit 200', "**Another worktree has the PR's branch**", '-R <host>/<o>/<r> --squash --delete-branch', '**A failed command can be a merged PR:**'],
+    '--search "head:docs/ship-plan-lessons" --limit 200', "**Another worktree has the PR's branch**", '-R <host>/<o>/<r> --squash --delete-branch', '**A failed command can be a merged PR:**',
+    // Cheaper and more careful runs (#105).
+    '--branch=<base> --commit <full sha>', '--branch <base> --commit <full sha>', 'is no PR; any other failure: run it once more',
+    'A command that fails is not "no run" either: run it again'],
   'ship-plan/hosts/azure-devops.md': ['git merge-base --is-ancestor', 'Full description in the first comment',
     // Resume and handoff gaps (#77).
     'only the cut URL is matched', 'percent-decoded, case ignored', 'target:targetRefName', 'the number is its whole path segment', 'project:repository.project.name', 'and `project` with its project', 'any URL that does not match, unless it is another host\'s PR',
     'no match: no command', 'up to the last `@` before the first `/`', 'dev\\.azure\\.com/[A-Za-z0-9-]+/([A-Za-z0-9._%-]+/)?_git/',
     '\\.visualstudio\\.com/(DefaultCollection/)?([A-Za-z0-9._%-]+/)?_git/',
     // A person's change in a file a fix edits (#143).
-    'needs a decision or waits on a file stays open'],
+    'needs a decision or waits on a file stays open',
+    // Cheaper and more careful runs (#105).
+    'is no PR; any other failure: run it once more', 'all 40 characters', 'a shortened one matches no run', 'A command that fails is not "no run": run it again'],
   'ship-plan/trackers/jira.md': ['createJiraIssueLink', '32,767', 'parent = <key>', 'is blocked by'],
   'ship-plan/trackers/linear.md': ['gitBranchName', 'links', 'parentId', 'includeRelations'],
   'ship-plan/trackers/github.md': ['ship-queue does not support', '65,536', 'closing keyword', '--reason completed', 'hasIssuesEnabled',
@@ -750,7 +778,7 @@ const TECH = /\b(npm|npx|yarn|pnpm|bun|dotnet|pytest|ruff|mypy|docker|deno|terra
 const TECH_EXEMPT = new Set(['ship-plan/config-format.md', 'ship-plan/config-drafting.md']);
 // Single lines exempt from C3: verbatim lessons that name the command that failed, not commands the run is told to use (Task 9 ruling).
 const TECH_LINE_EXEMPT = {
-  'ship-issue/stage-prompts.md': ['refuses a `docker exec … psql` joined to'],
+  'ship-issue/spec-probes.md': ['`docker exec … psql` joined to'],
 };
 // C4: names from the repos these skills were first written for may appear nowhere. This repo is
 // public, so those names are not in it: they are read from the SKILLS_PRIVATE_PATTERNS env var
