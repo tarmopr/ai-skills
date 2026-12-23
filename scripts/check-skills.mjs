@@ -334,7 +334,7 @@ const PHRASES = {
     'ledger right before the edit', '**Push first:**', 'never force it and merge neither copy', 'through the write gate once more',
     // A lessons PR left open, and a cut-off rerun (#131).
     'Lessons: left open — PR #<n>: ', 'run no merge command again unless an answer given after the refusal', 'append no other for it',
-    'and so is one whose merge was refused', 'A change in `## Allowed` or `## Logs` is always a person\'s', '**A push or a PR creation that fails**', '`Lessons: held — <lessons branch>: its push failed`', "never with the error or an entry's text",
+    'and so is one whose merge was refused', 'A change in `## Allowed` or `## Logs` is always a person\'s', '**A push or a PR creation that fails**', '`Lessons: held — <lessons branch>: its push failed`', "never with the error or an entry's text", 'go on as **A push or a PR creation that fails** (below) says, also when it has an open PR',
     'or its push or PR creation failed (then the first line stays',
     'in every checkout that `git worktree list` prints, says `merge refused`', 'The search fails: merge none of them'],
   // Long waits (#63).
