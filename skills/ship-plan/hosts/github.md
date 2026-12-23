@@ -6,7 +6,7 @@ Azure DevOps URL). Write each command exactly as shown: the `gh` lines in the
 skills' `allowed-tools` match only these forms.
 
 `<n>` is the PR number, `<id>` a workflow run id, `<base>` the base branch,
-`<branch>` the PR's head branch, `<sha>` a commit.
+`<branch>` the PR's head branch, `<full sha>` a commit's full SHA.
 
 ## Auth check
 

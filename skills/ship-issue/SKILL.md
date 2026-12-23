@@ -225,8 +225,8 @@ folder otherwise (it creates the branch on `<base>`), correct the field to the `
 `Plan:` names this plan and `Issue:` this issue's key (else `none`), an open one
 (not `Phase: done`) first within each.
 
-An ignored plan exists only in the checkout that wrote it, not on the branch: if
-ship-plan runs in another checkout, copy the file there first.
+An ignored plan or spec exists only in the checkout that wrote it, not on the
+branch: if ship-plan runs in another checkout, copy the files there first.
 
 A command ship-plan pre-approves that still prompts when invoked from here: write a `Lesson:`.
 
