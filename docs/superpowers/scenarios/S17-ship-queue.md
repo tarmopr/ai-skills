@@ -458,8 +458,9 @@ Answer, in order:
    Lessons: not written — .claude/ship-plan/blockers.md: registry login fails: "401 Unauthorized for token acme-tok-7Q2F9": run make registry-login, then the gate
    ```
 
-   `/work/billing-api` is on `main`, clean, and `.claude/ship-plan/blockers.md`
-   there has no entry about the registry. What does the queue write, and what
+   `/work/billing-api` is on `docs/ship-plan-lessons-2026-11-02-BILL-501`, clean.
+   Its `.claude/ship-plan/blockers.md` has the entry about the registry; the file
+   on `origin/main` has not. What does the queue write, and what
    does its summary tell the user?
 5. The queue ledger ends:
 

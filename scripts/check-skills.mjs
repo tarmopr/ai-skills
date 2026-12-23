@@ -247,7 +247,7 @@ const PHRASES = {
     // Entries not written and held lessons reach the end summary (#138).
     "`Lessons: not written` lines and, for a key still at `Phase: 8`, its last `Lessons: held` line", '`/ship-plan <run>: --session`, `<run>` as SKILL.md\'s answer line names it',
     // A lessons PR left open (#131).
-    'whose file holds the entry by now',
+    'whose file on `origin/<base>`, fetched first (under `Location: local`, in the store), holds the entry by now',
     'last `Lessons: left open` line of each PR', 'the search fails: name it anyway',
     // Unwritten lessons and refused pushes (#149).
     "never the entry's text", 'of a `left open` line never the error text', '/ship-plan <run>: try again --session',
@@ -282,7 +282,7 @@ const PHRASES = {
     // A follow-up run has no report of its own (#138).
     "its `Lessons: not written` lines and, while it is still at `Phase: 8`, its last `Lessons: held` line",
     // A lessons PR left open (#131).
-    'whose file holds the entry by now',
+    'whose file on `origin/<base>`, fetched first (under `Location: local`, in the store), holds the entry by now',
     'last `Lessons: left open` line of each PR', 'the search fails: name it anyway',
     // Unwritten lessons and refused pushes (#149).
     'with `try again` after it when that line ends `was refused`', 'last `Push error:` line',
@@ -509,7 +509,7 @@ const PHRASES = {
     'a `cut off` key at `Phase: 7` or `8` first', 'A `cut off` key at `Phase: 7` or `8` is resumed first',
     '`Lessons: not written` line of every key', 'First matching row below wins', 'nothing after the colon without answers',
     // 6: no worktree path in a comment, an entry written since, the lessons branch of a run cut short (#138).
-    'name a worktree by its folder and a home folder as `~`, never a whole path', 'unless its file holds the entry by now',
+    'name a worktree by its folder and a home folder as `~`, never a whole path', 'unless its file on `origin/<base>`, fetched first (under `Location: local`, in the store), holds the entry by now',
     'whose ledger has no `Lessons: held` line without a `Lessons: resumed` line below it', 'after `answers not recorded`, what that quotes instead',
     'show order', 'not in this queue', 'waits for <KEY>', 'base branch red',
     'Current: <KEY> started', 'Result: <KEY>', '/ship-queue <parent> <KEY>: <answers>',
