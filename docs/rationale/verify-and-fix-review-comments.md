@@ -18,6 +18,10 @@ Why its reply names no file: the PR may be public.
 
 Why `waits on <file>` is a form of its own: with `needs a decision`, a comment that turned into a product question would be new at every poll.
 
+Why the host files name the same exception: a run at *Resolve a bot's thread* reads that line, and "a reply of any kind" alone would resolve the waiting thread.
+
+Why a commit that settles it is pushed before the reply: the reply ends the hold on the merge, and the PR could be merged without the commit.
+
 ## Review reply
 
 Why a promised change names a place grepped first: a reply once promised a README line the README already had, and the correction took a second comment and an edit of the Done comment.

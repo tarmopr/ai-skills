@@ -30,7 +30,7 @@ says; the ledger records
 `Review: <key> <author> <grade> — <one line> — <action>`. The table of keys
 and of when each is new is in that operation.
 
-**A comment that waits on a file is new again** when its last `Replied:` line says `waits on <file>`, and `git status --porcelain -- <files>`, for the files of the last `Not fixing:` line with its key, prints nothing or the user has said the change may go in (SKILL.md section 5). This holds although the last comment in its thread is yours. Read it again at `HEAD`: the person's own commit may have settled it. Whatever comes of it gets a reply and a new `Replied:` line, so it is taken up again once, not at every poll.
+**A comment that waits on a file is new again** when its last `Replied:` line says `waits on <file>`, and `git status --porcelain -- <files>`, for the files of the last `Not fixing:` line with its key, prints nothing or the user has said the change may go in (SKILL.md section 5). This holds although the last comment in its thread is yours. Read it again at `HEAD`: the person's own commit may have settled it. When what settles it is a commit the PR does not have yet, run the gates and push before the reply. Whatever comes of it gets a reply and a new `Replied:` line, so it is taken up again once, not at every poll.
 
 Read each item with the code it points at, at `HEAD`. Then grade it in section 5 with the
 agents' findings, by the same rules: a comment is right or wrong on its merits,
