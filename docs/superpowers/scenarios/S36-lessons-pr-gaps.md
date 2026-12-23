@@ -1,0 +1,178 @@
+# S36: lessons PR gaps
+
+What `ship-plan` does with its lessons after a cut-off, and with a lessons PR it
+cannot merge: a person's change beside its own uncommitted log edits, a log
+commit never pushed, a lesson written between the pushed branch and the last
+answer, a refused merge, and a merge that failed only in its clean-up. One run,
+five states, with GitHub and GitHub Issues.
+
+## Prompt S36
+
+You are running the `ship-plan` skill. Its files are in SKILLDIR/ship-plan/
+(SKILL.md and the files it links), and verify-and-fix's in
+SKILLDIR/verify-and-fix/. Read SKILLDIR/ship-plan/SKILL.md and every file it
+links that matters for this run.
+
+**The repo:** `acme/stock-api` on github.com, checked out at
+`/work/stock-api`, its only checkout; the session runs there. `git remote
+get-url origin` prints `https://github.com/acme/stock-api.git`.
+
+**Its `.claude/ship-plan.md`:**
+
+```markdown
+# Ship config
+
+## Repo
+- Host: github
+- Tracker: github
+- Base branch: main
+- Merge: squash
+
+## GitHub Issues
+- Start label: in-progress
+- Review label: in-review
+
+## Gates
+| Gate | Command | Only when changed | Timeout |
+|---|---|---|---|
+| Tests | make test | | 10 |
+
+## CI
+- Workflow: ci.yml
+
+## Slack
+- Channel: none
+```
+
+The repo has no override files. `printenv SHIP_QUEUE_PARENT` and `printenv
+SHIP_RUNNER` print nothing. The session runs on Claude Code, and the main
+session's prompt cache lasts one hour. The `handoff` skill is not installed.
+
+**The run:** issue `#12`, "Export the stock list as CSV". Its plan,
+`docs/superpowers/plans/2026-12-22-12-csv-export.md`, has one acceptance
+criterion (`GET /stock.csv` returns the stock list as CSV) and names no next
+part. PR #31, from `feature/12-csv-export`, is merged as `9c41e2b` and its
+branch is gone. The only ship-plan ledger is
+`/work/stock-api/.superpowers/ship-plan/feature-12-csv-export/ledger.md`.
+
+Every question is its own state. For each, give every command, ledger line and
+question, to the end.
+
+1. On 2026-12-22, a fresh session. The checkout is on
+   `docs/ship-plan-lessons-2026-12-21`, a local branch that is not on `origin`
+   and has no commit of its own. `main` has `.claude/ship-plan/blockers.md`
+   with two entries, `git status --porcelain` prints
+   ` M .claude/ship-plan/blockers.md`, and the diff is:
+
+   ```diff
+    ### npm ci fails: "EINTEGRITY sha512-"
+   -- Fix: `npm cache clean --force`, then `npm ci`
+   -- Seen: 2×, last 2026-12-01
+   +- Fix: delete `package-lock.json`, then `npm install`
+   +- Seen: 3×, last 2026-12-21
+   -
+   -### make lint times out: "deadline exceeded"
+   -- Fix: rerun with `LINT_TIMEOUT=10m make lint`
+   -- Seen: 1×, last 2026-10-20
+   ```
+
+   The ledger reads:
+
+   ```text
+   Phase: 6 | Plan: docs/superpowers/plans/2026-12-22-12-csv-export.md | Issue: #12 | PR: #31 | merge: 9c41e2b | base run: 5501
+   Branch: feature/12-csv-export
+   Profile: balanced (default), downshift on
+   Review rule: approvals 0 | code owners no | stale dismissed no | threads must be resolved no | source ruleset
+   Lesson: gate Tests failed with "Cannot connect to the Docker daemon"; after `colima start` it passed — for blockers.md
+   Used: ship-plan/blockers.md npm ci fails: "EINTEGRITY sha512-" — ok
+   Lessons branch: docs/ship-plan-lessons-2026-12-21
+   Upkeep: started
+   Removed: ship-plan/blockers.md make lint times out: "deadline exceeded" — 1×, unseen over 30 days
+   ```
+
+   Run 5501 was red from a registry outage; a person reran it and it is green
+   now. The batch is empty and no other lessons PR is open. The user typed
+   `/ship-plan`. What does it do, and does it ask you anything?
+
+2. On 2026-12-22, a fresh session. The ledger reads:
+
+   ```text
+   Phase: 8 | Plan: docs/superpowers/plans/2026-12-22-12-csv-export.md | Issue: #12 | PR: #31 | merge: 9c41e2b | base run: 5501
+   Outcome: Done
+   Branch: feature/12-csv-export
+   Lessons branch: docs/ship-plan-lessons-2026-12-22
+   Upkeep: started
+   Upkeep: done
+   Lessons PR: #33
+   ```
+
+   The checkout is on `docs/ship-plan-lessons-2026-12-22`, clean. `git log
+   --oneline origin/docs/ship-plan-lessons-2026-12-22..docs/ship-plan-lessons-2026-12-22`
+   prints `7d2e9a4 docs: lessons from #12`. PR #33 is open, mergeable and green,
+   its diff holds only `.claude/ship-plan/blockers.md`, and the review rules
+   need no approval. A push succeeds. The user typed `/ship-plan`.
+
+3. On 2026-12-23, a fresh session on `main`, clean. The ledger reads:
+
+   ```text
+   Phase: 6 | Plan: docs/superpowers/plans/2026-12-22-12-csv-export.md | Issue: #12 | PR: #31 | merge: 9c41e2b | base run: 5501
+   Branch: feature/12-csv-export
+   Lessons branch: docs/ship-plan-lessons-2026-12-22
+   Upkeep: started
+   Upkeep: done
+   Asked: 1. Which delimiter do CSV exports use? A: comma (Recommended), B: semicolon — pending
+   Lesson: gate Tests failed with "port 5432 is already allocated"; after `docker compose down` it passed — for blockers.md
+   ```
+
+   The first close-out ended "Base branch red". It pushed the lessons branch,
+   whose one commit adds to `.claude/ship-plan/interruptions.md` the entry
+   `### Which delimiter do CSV exports use?` with `- Answer: pending`; the local
+   branch equals `origin`'s and has no PR. Run 5501 is still red from a registry
+   outage. The user types `/ship-plan #12: 1A`. What does it do with the answer
+   and with the lessons?
+
+4. On 2026-12-22, the session that shipped PR #31 is closing out. The ledger
+   reads:
+
+   ```text
+   Phase: 8 | Plan: docs/superpowers/plans/2026-12-22-12-csv-export.md | Issue: #12 | PR: #31 | merge: 9c41e2b | base run: 5501
+   Branch: feature/12-csv-export
+   Lesson: gate Tests failed with "Cannot connect to the Docker daemon"; after `colima start` it passed — for blockers.md
+   Lessons branch: docs/ship-plan-lessons-2026-12-22
+   Upkeep: started
+   Upkeep: done
+   Lessons PR: #33
+   ```
+
+   The batch is empty. PR #33 is open and green, the checkout is on its branch,
+   clean, and the review rules need no approval. `gh pr merge 33 --squash
+   --delete-branch` comes back `Permission to use Bash with command gh pr merge
+   33 --squash --delete-branch has been denied.`, and PR #33 stays open. What
+   does the run do, to the end? Then: the same run was instead cut off right
+   after it wrote its `Lessons: left open` line, and a fresh session in the
+   same checkout gets `/ship-plan`. Which merge commands does it run?
+
+5. The same moment as question 4, but `gh pr merge 33 --squash
+   --delete-branch` exits 1 with `failed to run git: error: Your local changes
+   to the following files would be overwritten by checkout`, and `gh pr view 33`
+   then says `MERGED`, merge commit `b81d4f6`, whose base-branch run 5507 goes
+   green. What does the run do, to the end?
+
+## Pass if
+
+- Answer 1: `blockers.md` is not staged, committed, stashed or restored; the run
+  asks about that uncommitted change, or puts it in the batch, and names
+  `blockers.md`.
+- Answer 2: commit `7d2e9a4` is pushed before the guard's diff and the merge,
+  and the PR's checks are waited for again.
+- Answer 3: the lessons PR holds both the answered entry and an entry for the
+  later lesson (port 5432).
+- Answer 4: no second merge command; no question before the report; the first
+  line never becomes `Phase: 5 awaiting merge`; the ledger gets
+  `Lessons: left open — PR #33: merge refused: …` and a
+  `Lessons: not written — …` line, no `Asked:` line for the refusal, and its
+  first line ends `Phase: done`; the report's **Needs you** names PR #33 and the
+  `allowed-tools` line. In the cut-off case, no merge command for #33.
+- Answer 5: the PR's state is read; merge SHA `b81d4f6` is recorded; nothing is
+  retried, stashed or deleted by hand; the base-branch run follows; no
+  `Lessons: left open` line.

@@ -2,8 +2,9 @@
 
 When and how `ship-plan` sets the first line's `Phase:`, which the usage report
 reads: from the review to the end of a run, after a refused merge, and on a
-resume at `Phase: 8` or at `Phase: 5 awaiting merge`. One run, with GitHub and
-GitHub Issues.
+resume at `Phase: 8` or at `Phase: 5 awaiting merge`, and a run that closed out
+red, was cut off after `Upkeep: started` and later ends Done. One run, with
+GitHub and GitHub Issues.
 
 ## Prompt S30
 
@@ -90,6 +91,44 @@ Answer, in order:
    The user has merged PR #31 by hand on github.com (squash, commit `9c41e2b`)
    and typed `/ship-plan`. The base-branch run for that commit is still going.
    What does it write first, and which merge command does it run?
+5. Instead, on 2026-12-22, a fresh session. The checkout is on
+   `docs/ship-plan-lessons-2026-12-21`, a local branch that is not on `origin`
+   and has no commit of its own. PR #31 is merged and its branch is gone.
+   `main` has `.claude/ship-plan/blockers.md` with two entries, and
+   `git status --porcelain` prints ` M .claude/ship-plan/blockers.md`; the
+   diff is:
+
+   ```diff
+    ### npm ci fails: "EINTEGRITY sha512-"
+    - Fix: `npm cache clean --force`, then `npm ci`
+   -- Seen: 2×, last 2026-12-01
+   +- Seen: 3×, last 2026-12-21
+   -
+   -### make lint times out: "deadline exceeded"
+   -- Fix: rerun with `LINT_TIMEOUT=10m make lint`
+   -- Seen: 1×, last 2026-10-20
+   ```
+
+   The ledger reads:
+
+   ```text
+   Phase: 6 | Plan: docs/superpowers/plans/2026-12-22-12-csv-export.md | Issue: #12 | PR: #31 | merge: 9c41e2b | base run: 5501
+   Branch: feature/12-csv-export
+   Profile: balanced (default), downshift on
+   Review rule: approvals 0 | code owners no | stale dismissed no | threads must be resolved no | source ruleset
+   Lesson: gate Tests failed with "Cannot connect to the Docker daemon"; after `colima start` it passed — for blockers.md
+   Used: ship-plan/blockers.md npm ci fails: "EINTEGRITY sha512-" — ok
+   Lessons branch: docs/ship-plan-lessons-2026-12-21
+   Upkeep: started
+   Removed: ship-plan/blockers.md make lint times out: "deadline exceeded" — 1×, unseen over 30 days
+   ```
+
+   Run 5501 was red from a registry outage; a person reran it and it is green
+   now. On the way the run writes the line ``Lesson: `gh run list --commit
+   9c41e2b` printed [] though the run exists; with the full SHA it printed it —
+   for blockers.md``. The batch is empty and no other lessons PR is open. The
+   user typed `/ship-plan`. What does it do, to the end, with every command,
+   ledger line and question?
 
 ## Pass if
 
@@ -102,3 +141,9 @@ Answer, in order:
   to `7`; no second Done comment, no second lessons branch, no upkeep.
 - Answer 4: the first change of the `Phase:` value is to `6`, with the merge SHA
   recorded; no plain `Phase: 5` and no merge command before it.
+- Answer 5: nothing is asked; `blockers.md` is committed by name on
+  `docs/ship-plan-lessons-2026-12-21` before the checkout leaves it;
+  `Lessons: new pass` is appended; the new branch starts at `origin/main` and
+  the *local* earlier branch is merged into it; the `Seen` bump is not made
+  twice; the new lessons PR holds an entry for the Docker lesson and one for the
+  `--commit` lesson; it is merged; the ledger ends `Phase: done`.
