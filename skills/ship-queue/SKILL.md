@@ -218,7 +218,7 @@ In every comment (this summary, Q2 step 7), name a worktree by its folder and a 
 
 Post it as one comment on the parent, then write `Summary: posted <time>` as
 the ledger's last line. All of `Order:` `done` (`Order: none` counts): first
-line `Phase: done`; else a handoff (*Resume and session end*), with `/ship-queue <parent> <KEY>: <your answers>` as its resume line when refused lessons pushes are all that is left (several keys: `; ` between them). **Waiting on the user** then asks, per key, whether the cause of the refused push is put right, with `try again` as the answer; never `try again` in the line itself, which `/continue-handoff` would run unasked.
+line `Phase: done`; else a handoff (*Resume and session end*), with `/ship-queue <parent> <KEY>: <your answers>` as its resume line when refused lessons pushes are all that is left (several keys: `; ` between them). **Waiting on the user** then asks, per key, to answer with the words `try again` once the cause of the refused push is put right; never `try again` in the line itself, which `/continue-handoff` would run unasked.
 
 ## Checkout
 

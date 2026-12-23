@@ -286,7 +286,7 @@ const PHRASES = {
     'last `Lessons: left open` line of each PR', 'the search fails: name it anyway',
     // Unwritten lessons and refused pushes (#149).
     'with `try again` after it when that line ends `was refused`', 'last `Push error:` line',
-    'one that ends `was refused` at any other phase too', 'must not be merged yet'],
+    'one that ends `was refused` at any other phase too', 'must not be merged yet', "This run's own such lines come first"],
   'ship-plan/phase-close.md': ['while a wait on a file is open (`verify-and-fix`, section 5; stay on the feature branch',
     'read [follow-ups.md](follow-ups.md)', 'Corrected: <log path> <heading> — <old line> → <new line>',
     "--first-parent --since='<last> 23:59:59'", 'got the same answer', "this run's `Asked:` answer to the same question",
@@ -353,8 +353,9 @@ const PHRASES = {
     'not asked or posted again', '/ship-plan <run>: try again',
     'unless an answer given after that line says to', 'With the outcome Done, a run started by `/loop` ends that report with "Waits for you: stop the `/loop`."',
     '`Push error: <the exact error, on one line>`', 'and a `Push error:` line goes in none either', 'never a refused merge', 'which pushes nothing',
-    'none where the ledger\'s last such line for that PR says `its last commits are not pushed`', '**Merged without its last commits:**', 'do **Merged without its last commits** (below); then read its merge SHA',
-    'is merged by now: do **Merged without its last commits** (below) for it', '`, try again` after the answers runs the push too'],
+    'none where the ledger\'s last such line for that PR says `its last commits are not pushed`', '**Merged without its last commits:** right before every report', 'also when the rest of this section is left undone or was never reached',
+    'read the state of the PR of every `Lessons PR:` line in the ledger', 'are done for each `Lessons PR:` line of the ledger', 'and the `not written` lines of **Merged without its last commits**',
+    "After either failure (of an earlier pass's branch too, unless that pass has no `Lessons PR:` line", '`, try again` after the answers runs the push too'],
   // Long waits (#63).
   'ship-plan/long-waits.md': ['never `AskUserQuestion`', 'Waiting: handoff', '<your answers>', '5 minutes',
     'ship-issue\'s resume with no argument (`/ship-issue`) runs only there',

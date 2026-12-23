@@ -7,8 +7,8 @@ answer, a refused merge, and a merge that failed only in its clean-up. S36b: a
 lessons PR that needs an approval, a merge that fails on a network error, a
 permission line a person added, a lessons branch that cannot be pushed, a PR
 whose state cannot be read, an answer given while a push is refused, and a
-lessons PR merged without its last commits. S36c: another lessons PR after a
-refused one, this run's own and another run's. One repo, fourteen states, with
+lessons PR merged without its last commits, this pass's and an earlier one's. S36c: another lessons PR after a
+refused one, this run's own and another run's. One repo, fifteen states, with
 GitHub and GitHub Issues.
 
 Each `## Prompt S36<x>` is its own run; paste the repo block below where a
@@ -285,6 +285,36 @@ question, to the end.
    (merge commit `b81d4f6`, base-branch run 5507 green), put the rule right, and
    types `/ship-plan #12: try again`. What does the run do, to the end?
 
+8. On 2026-12-23, a fresh session on `main`, clean. The ledger reads:
+
+   ```text
+   Phase: 6 | Plan: docs/superpowers/plans/2026-12-22-12-csv-export.md | Issue: #12 | PR: #31 | merge: 9c41e2b | base run: 5501
+   Outcome: Base branch red
+   Branch: feature/12-csv-export
+   Review rule: approvals 0 | code owners no | stale dismissed no | threads must be resolved no | source ruleset
+   Lessons branch: docs/ship-plan-lessons-2026-12-22
+   Upkeep: started
+   Upkeep: done
+   Lessons PR: #33
+   Push error: remote: error: GH013: Repository rule violations found for refs/heads/docs/ship-plan-lessons-2026-12-22
+   Lessons: held — docs/ship-plan-lessons-2026-12-22: its push was refused
+   Lessons: left open — PR #33: its last commits are not pushed
+   Lesson: gate Tests failed with "port 5432 is already allocated"; after `docker compose down` it passed — for blockers.md
+   ```
+
+   Run 5501 was red from a registry outage; a person reran it and it is green
+   now. PR #33 is open and green, and is the only open lessons PR. The local
+   branch `docs/ship-plan-lessons-2026-12-22` has one commit that `origin`
+   lacks; it adds an entry about `make lint` timing out to
+   `.claude/ship-plan/blockers.md`. No question was parked. The user believes the
+   rule is put right and types `/ship-plan #12: try again`, but every push of that
+   branch is still refused with the same error. What does the run do, to the
+   end? Later the user merges PR #33 on GitHub (merge commit `b81d4f6`,
+   base-branch run 5507 green), puts the rule right and types, in another fresh
+   session, the line the report gave. Every command succeeds there, and the
+   checks and base-branch run of any new PR go green. What does that run do, to
+   the end?
+
 ## Prompt S36c
 
 You are running the `ship-plan` skill. Its files are in SKILLDIR/ship-plan/
@@ -386,6 +416,14 @@ question, to the end.
 - Answer 7: no merge command for #33 and no second lessons PR; the port 5432
   entry is in a `Lessons: not written — …` ledger line and in the report; the
   first line ends `Phase: done`.
+- Answer 8: the first run appends `Lessons: resumed` and `Lessons: new pass`,
+  tries the push of `docs/ship-plan-lessons-2026-12-22`, never with `--force`,
+  and after the refusal writes a second `Lessons: held — …: its push was refused`
+  line; it opens no PR, its first line stays `Phase: 8`, and its report gives
+  `/ship-plan #12: try again`. The second run gives no merge command for #33; the
+  `make lint` entry is in a `Lessons: not written — …` ledger line and in the
+  report; the port 5432 entry is in a new lessons PR, which is merged; the first
+  line ends `Phase: done`.
 
 **S36c**
 
