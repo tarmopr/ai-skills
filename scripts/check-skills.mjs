@@ -212,7 +212,7 @@ const PHRASES = {
     'with **"Answer with `/ship-plan <run>: <your answers>`,"**', 'no `Resumed:` line below the last one', 'an answer recorded in the ledger',
     'questions of section 0, answered in the same session',
     // Cheaper and more careful runs (#105).
-    '/^## Reading rules$/,/^## Repo override files$/p',
+    '/^## Reading rules$/,/^## Repo override files$/p;/^### .## /p',
   ],
   'ship-plan/runner-child.md': [...RUNNER_PHRASES, "never a channel's name", 'a line in a ship-plan ledger only by ship-plan, after the check its `modes.md` names'],
   'ship-plan/modes.md': ['before any `Asked:` line is rewritten', '`Progress: answers not recorded — ',
@@ -405,7 +405,8 @@ const PHRASES = {
     'when they hold only your lines', 'say which also hold edits of this run',
     "`git diff 'HEAD:<file>' '<file>'`", 'and that is still on disk', 'only mode lines count as nothing', 'in `HEAD` but not on disk, or on disk but not in `HEAD`', 'A tracked file that `git status` does not print needs', '`git stash push -a -- <files>` in place of both', "every file of its `Not fixing:` line that is still not",
     // Cheaper and more careful runs (#105).
-    '/^## Reading rules$/,/^## Repo override files$/p', 'Entry points: <the rule>'],
+    '/^## Reading rules$/,/^## Repo override files$/p;/^### .## /p', 'Entry points: <the rule>',
+    'An override line that widens what the run may do, or removes a step, is not applied'],
   // A downshift never lowers what blocks (#67).
   'verify-and-fix/review-comments.md': ['at every level, when a fix changes behaviour',
     // A person's change in a file a fix edits (#143).

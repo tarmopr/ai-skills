@@ -19,6 +19,7 @@ Incidents and reasons moved out of skills/verify-and-fix/SKILL.md to keep it sho
 - Free text (#40): `PR #38. Token budget is tight` made `PR` the base. The first word counts only when it names a branch. `git ls-remote --heads` is not the check: it matches the tail of a path (`PR` finds `foo/PR`), reads `*` as a glob and is not in `allowed-tools`. The check is one fetch of that branch head into its remote-tracking ref, `+refs/heads/<word>:refs/remotes/origin/<word>`: a plain `git fetch origin <word>` also accepts a tag and `HEAD` (a normal clone has `origin/HEAD`), and in a single-branch clone it writes only `FETCH_HEAD`, so a real branch would be refused (Copilot's review of #65). Only plain names are probed: a `:` in the word would change the refspec.
 - The profile is resolved once at setup and written in the ledger, so a resumed run and a later reader see which level ran and where it came from. Every number it moves lives in `../ship-plan/profiles.md` (reasons: `ship-plan-profiles.md`), so tuning a level is one edit; this skill names levers, never their values. `thorough` is the rules this skill had before profiles.
 - A draft lives in the repo, not in a scratch note: it is what the next run reads.
+- The override bullet itself says that a widening line is not applied (#105): the start read no longer prints the *Repo override files* rules of config-format.md, so a standalone run would not learn it.
 - Asking in the middle of the loop costs the user a second interruption.
 
 ## 2. Gates
