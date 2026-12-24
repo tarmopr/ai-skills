@@ -249,7 +249,7 @@ const PHRASES = {
     // Lessons PRs after a cut-off (#131).
     "on that ledger's own `Lessons branch:`", 'set the first line to `Phase: 8`', '(under `Location: local` too)',
     // Review rules (#91).
-    'and the rule "no secret goes into a committed file or a commit message',
+    'and the rule "no secret goes into a committed file or a commit message', '(this rule in every fixer dispatch too)',
     "grep '^\\*\\*Every reviewer'", 'never without the list'],
   // Acceptance criteria before the done status (#109).
   'ship-plan/runner-session.md': ['Ruling: done status withheld', 'An item that starts with `Done means:` or `criteria not checked:` gets only `check again`',
@@ -269,7 +269,7 @@ const PHRASES = {
     // A person's change in a file a fix edits (#143).
     "a fix that waits on a person's uncommitted change", "once its files are free", 'only the user frees them', 'If it ends `not clean: a fix waits on <file>`',
     // Review rules (#91).
-    "then the review verify-and-fix's section 4", "a lessons branch: section 8's **Push first** reading first",
+    "then the review verify-and-fix's section 4", 'run the gates, commit, then the review', "a lessons branch: section 8's **Push first** reading first",
     "do not wait for the checks or call it again: go on as section 8's **Push first** says"],
   'ship-plan/phase-merge.md': ['read [red-base.md](red-base.md)', '## 6b. Validate the deploy',
     // Long waits (#63).
@@ -386,7 +386,8 @@ const PHRASES = {
     "is not this run's commit", 'one fails: merge neither',
     'Every other push of a lessons branch', 'write `Push allowed: <short sha>` for each commit', 'unless a `Push allowed:` line names it', '; try again pushes it',
     "or a `Checked:` line in verify-and-fix's ledger", 'whoever makes it, reads those commits first', 'once the checkout is free (**Not free**, below)',
-    'is that stop too: write the same `Push error:` line', "with verify-and-fix's ledger still ending `Stopped:`"],
+    'is that stop too: write the same `Push error:` line', "with verify-and-fix's ledger still ending `Stopped:`",
+    'once nothing is left to push', 'also when the entry is deleted: its `Removed:` line then says'],
   // Long waits (#63).
   'ship-plan/long-waits.md': ['never `AskUserQuestion`', 'Waiting: handoff', '<your answers>', '5 minutes',
     'ship-issue\'s resume with no argument (`/ship-issue`) runs only there',
@@ -444,7 +445,11 @@ const PHRASES = {
     'every fix in that commit waits then', 'A file noted `deleted` that is on disk again', 'also when a later commit stands on it',
     'No secret goes into a committed file',
     "Before every push of a lessons branch (`docs/ship-plan-lessons-…`), run on its own too: section 8's **Push first** reading",
-    "on the lessons branch is not this run's commit`", 'write `Stopped: <HEAD sha> — <status>`', 'Not at the stop before a push of a lessons branch'],
+    "on the lessons branch is not this run's commit`", 'write `Stopped: <HEAD sha> — <status>`', 'Not at the stop before a push of a lessons branch',
+    'any other agent, at the `Review round` row', 'and a later such fix gets its own', "The run's own by these tests: go on with it",
+    'the ask names that commit and the file and gives no command',
+    'when a cut-off or compaction came after its last `Edited:` line, it is always a person\'s',
+    'or stands in a `Held:` commit: that holds the merge too', '(one in a `Held:` commit does)'],
   // A downshift never lowers what blocks (#67).
   'verify-and-fix/review-comments.md': ['any of its triggers for the level in force',
     // A person's change in a file a fix edits (#143).
@@ -457,12 +462,14 @@ const PHRASES = {
     "or only this run's own change", 'the check of SKILL.md section 5', 'a call that did not end with `Done:` left',
     // Review rules (#91).
     'Apply profiles.md *Downshift* and *Risk* once', 'was not resolved, by the rule under',
-    'When the check for hidden files stops the merge'],
+    'When the check for hidden files stops the merge', 'A refused `git ls-files -v` names no file: write'],
   // Secrets, untrusted text and permissions (#74).
   'verify-and-fix/ui-testing.md': ['Never write a secret down, whoever drives', 'Write no password, token, cookie or key into',
     'record none of a scenario whose page shows a secret', 'Start a GIF only after the sign-in', 'write `[redacted]` in its place',
     // Review rules (#91).
     'a commit message, or an issue, PR or comment text'],
+  // Review rules (#91).
+  'groom-backlog/SKILL.md': ['(a secret `[redacted]`)'],
   // analyze-run (#59).
   'analyze-run/SKILL.md': ['Read-only', 'Names nothing from the analyzed repo', 'files no issue', 'API prices only as a proxy', 'none is counted or computed by hand', 'scripts/usage.mjs',
     // Review depth by risk (#62).
@@ -556,7 +563,7 @@ const PHRASES = {
     '**has fan-out:**', 'git grep -l -F -w -e <name>', 'built-in risk class', 'does not apply to a risk diff', 'is not a flag', 'A `repro:` that edits the code',
     '**A security Suggestion from the cap round**',
     // Review rules (#91).
-    'none a security finding: the gates only, on a risk diff too',
+    'none a security finding: the gates only, on a risk diff too', 'a later gate fix gets its own',
     'except a round whose only fixes are behaviour-keeping suggestions, none a security finding',
     'Without one, it goes to Follow-ups as it is',
     'have no security review',

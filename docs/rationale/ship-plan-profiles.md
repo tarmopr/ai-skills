@@ -48,6 +48,10 @@ Why a cap-round security Suggestion gets a second look: in the #60 run the local
 
 Why a `repro:` that edits the code is not a normal path: in #58, 4 of 8 Important findings had a code mutation as their `repro:` (delete a guard and the suite still passes). That shows a missing test, not a defect a user reaches; letting it block turns test-gap reports into fix rounds. The Plan stage asks for one test per guard instead, so the gap is closed where it is cheap.
 
+Why a task or the Simplify pass says it checks only `## Risk paths` on a diff over 200 lines: neither has a security review, and round 1's reads the whole branch.
+
+Why an agent that already ran in the round is not run again when a risk is found late: it has reviewed that scope, and a second seat would only repeat it.
+
 ## A downshift never lowers what blocks
 
 Why **Blocks the loop** keeps the starting level's value: the quality bar of #58 is that a downshift may save effort but never loses a Critical or Important finding the starting level would catch. The downshift exists to cut review depth on a small diff, not to defer findings that level blocks on. In the #40 run a `balanced` run downshifted to `fast`, deferred 3 Important findings and let a gates-only fix with 2 regressions through; only Copilot caught them, over 3 rounds. The other levers still drop, so the savings in the panel, the models and the round cap stay.
@@ -61,10 +65,6 @@ Why a Critical or security fix at every level, also at `fast` and after the cap 
 Why a fix that adds or changes behaviour, at every level: at `balanced` a 6-line behaviour fix went to the gates only, the same gap the #40 fix fell through at `fast`, and the gates do not see a regression no test covers. One delta pass (`code-reviewer` and the security review, not a full panel unless the branch is a risk diff) is the price. The worry above, that a review per fix over-verifies a small change, still holds for behaviour-keeping fixes (a rename, a comment, dead code). A round with only behaviour-keeping Suggestions keeps the gates only at every level, whatever its size, on a risk diff too; at `balanced` any other behaviour-keeping fix does so up to 30 lines a round, off a risk diff.
 
 Why a round of behaviour-keeping Suggestions gets the gates only on a risk diff too, a security Suggestion excepted: a rename or a comment changes nothing a review of the fix could find, while the rule for security findings promises a delta review.
-
-Why a task or the Simplify pass says it checks only `## Risk paths` on a diff over 200 lines: neither has a security review, and round 1's reads the whole branch.
-
-Why an agent that already ran in the round is not run again when a risk is found late: it has reviewed that scope, and a second seat would only repeat it.
 
 Why `fast` fixes a small mistake the branch itself added (a typo, a false or stale comment, dead code; at most 5 lines, behaviour-keeping): fixing it is cheaper than carrying it as a follow-up. Taste stays listed, and so does a security finding, whose fix would owe a delta review.
 

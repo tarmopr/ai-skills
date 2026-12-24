@@ -23,8 +23,12 @@ the PR branch: never push over it, and end `not clean: the PR branch moved on
 the host` (section 7).
 When the check for hidden files stops the merge, nothing is parked here: write
 `Not fixing: <file> — the merge of origin/<branch> — uncommitted change in <file>`,
-and end `not clean: a fix waits on <file>` as SKILL.md section 6 says. Once the
-file is free, merge, rerun the gates, push, and close the wait with a `Ruling:`
+and end `not clean: a fix waits on <file>` as SKILL.md section 6 says.
+A refused `git ls-files -v` names no file: write
+`Not fixing: the merge of origin/<branch> — git ls-files -v refused` (an open
+wait too, whose check is that command: refused again, it still waits), end
+`not clean: git ls-files -v refused`, and give its allow line in the report. Once the
+file is free, or the command runs and no file stops the merge, merge, rerun the gates, push, and close the wait with a `Ruling:`
 that names the merge commit and says nothing is left.
 
 Repo identity and your login come from the host's *Repo identity* and *Auth

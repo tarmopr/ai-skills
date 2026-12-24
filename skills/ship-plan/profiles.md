@@ -115,7 +115,7 @@ The first time a run finds a risk diff by fan-out or a built-in class, write
 usual, test first, the gates rerun, and the loop ends. A Suggestion that is
 no security finding follows **Suggestions** in the cap round too, fixed before
 that gate run. The delta review **Re-review of fixes** calls for still runs,
-once, and does not count against the cap; a fix it calls none for is checked
+once for these fixes (a later gate fix gets its own), and does not count against the cap; a fix it calls none for is checked
 by the gates alone.
 
 **A security Suggestion from the cap round** does not go to Follow-ups
