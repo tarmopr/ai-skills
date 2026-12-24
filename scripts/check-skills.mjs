@@ -268,7 +268,9 @@ const PHRASES = {
     "never the entry's text", 'of a `left open` line never the error text', '/ship-plan <run>: try again --session',
     'last `Push error:` line', 'must not be merged yet', 'one that ends `was refused` at any other phase too', 'removing that worktree deletes it',
     // A secret on the PR before the merge (#161).
-    '(for a queue in the chat only) name each PR with an open hold ([phase-merge.md](phase-merge.md) section 5, step 4)'],
+    '(for a queue in the chat only) name each PR with an open hold ([phase-merge.md](phase-merge.md) section 5, step 4)',
+    // No secret around a merge gets past the check (#165).
+    'no `perhaps on <base>` line for it'],
   'ship-plan/phase-verify.md': ['no PR CI for this diff', '--profile <level>',
     // Long waits (#63).
     'Mid-run, read [long-waits.md](long-waits.md)',
@@ -331,7 +333,9 @@ const PHRASES = {
     'with `try again` after it when that line ends `was refused`', 'last `Push error:` line',
     'one that ends `was refused` at any other phase too', 'must not be merged yet', "This run's own such lines come first",
     // A secret on the PR before the merge (#161).
-    'each PR with an open hold ([phase-merge.md](phase-merge.md) section 5, step 4), while that PR is still open (its state cannot be read: name it anyway)'],
+    'each PR with an open hold ([phase-merge.md](phase-merge.md) section 5, step 4), while that PR is still open (its state cannot be read: name it anyway)',
+    // No secret around a merge gets past the check (#165).
+    'no `perhaps on <base>` line for it'],
   'ship-plan/phase-close.md': ['each `Secret on the host:` ledger line', 'while a wait on a file is open (`verify-and-fix`, section 5; stay on the feature branch',
     'read [follow-ups.md](follow-ups.md)', 'Corrected: <log path> <heading> — <old line> → <new line>',
     "--first-parent --since='<last> 23:59:59'", 'got the same answer', "this run's `Asked:` answer to the same question",
@@ -670,7 +674,9 @@ const PHRASES = {
     'look only at those',
     // A secret on the PR before the merge (#161).
     'whatever else stops it, in place of both: the merge is held; settle what the summary in the chat says of this PR', 'In the chat only too, each PR of its ledger with an open hold',
-    'with `merge held` as its why: that nobody merges it before', 'with `awaiting merge` and an open hold the reason is only `merge held`; no reason names where a secret stands'],
+    'with `merge held` as its why, or with an open hold: that nobody merges it before', 'with `awaiting merge` and an open hold the reason is only `merge held`; no reason names where a secret stands',
+    // No secret around a merge gets past the check (#165).
+    'no `perhaps on <base>` line for it'],
   'ship-issue/worktree.md': ['The ship-queue worktree'],
   'ship-plan/notifiers/slack.md': ['Merged reaction:', 'thread_ts', 'Slack: re-review', 'Slack: merged reaction',
     // Secrets, untrusted text and permissions (#74).
