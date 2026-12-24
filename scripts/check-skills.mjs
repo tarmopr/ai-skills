@@ -388,7 +388,7 @@ const PHRASES = {
     'in **Misses** (a restored entry too)',
     "`Push error: <short sha>[, <short sha>] is not this run's commit; try again pushes it", 'one fails: merge neither',
     'Every other push of a lessons branch', 'write `Push allowed: <short sha>` for each commit', 'unless a `Push allowed:` line names it', '; try again pushes it',
-    "or a `Checked:` line in verify-and-fix's ledger", 'the report adds that the lessons PR then merges it too', 'git log -p --no-textconv --no-merges', 'git diff --no-ext-diff --no-textconv origin/<base>...origin/<lessons branch>', 'whoever makes it, reads those commits first', 'once the checkout is free (**Not free**, below)',
+    "or a `Checked:` line in verify-and-fix's ledger", 'the report adds that the lessons PR then merges it too', 'git log -p --cc --no-textconv <lessons branch> --not --remotes=origin', 'of a merge, only the lines that neither side has', 'git diff --no-ext-diff --no-textconv origin/<base>...origin/<lessons branch>', 'whoever makes it, reads those commits first', 'once the checkout is free (**Not free**, below)',
     'is that stop too: write the same `Push error:` line', "with verify-and-fix's ledger still ending `Stopped:`",
     'once nothing is left to push', 'also when the entry is deleted: its `Removed:` line then says'],
   // Long waits (#63).
