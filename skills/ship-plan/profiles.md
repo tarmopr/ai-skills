@@ -40,7 +40,7 @@ level), `## Profile` rows applied. Every other lever takes the lower
 level's value. A risk raise (*Risk*) lifts every lever, **Blocks the loop**
 included: it takes the higher of the two levels' values.
 
-- **`verify-and-fix`, each review round:** measured at the start of every round on `git diff origin/<base>...HEAD`. Measured again each round, so a diff that grows past the threshold goes back up. A round's cap and levers are those of the level in force when it starts. Rounds already run count toward the new level's cap: a run that used 3 rounds and downshifts to `fast` ends. A delta review its last round's fixes are owed by the **Re-review of fixes** of the level that round ran at still runs first, once, at the new level's models, and does not count against the cap (*Round cap*).
+- **`verify-and-fix`, each review round:** measured at the start of every round on `git diff origin/<base>...HEAD`. Measured again each round, so a diff that grows past the threshold goes back up. A round's cap and levers are those of the level in force when it starts. Rounds already run count toward the new level's cap: a run that used 3 rounds and downshifts to `fast` ends. When the lower cap ends the run, the fixes of its last round may still be owed a delta review: the **Re-review of fixes** of the level that round ran at decides. That review runs before the loop ends, once, at the new level's models, and does not count against the cap (*Round cap*).
 - **Implement, per task:** after the implementer reports and before its **Task review** is dispatched, on `git diff <BASE>..HEAD` (`<BASE>` the commit recorded before the dispatch). A task tagged `Tier: complex` never downshifts. A re-dispatched or escalated task is measured again on its new diff. Implementers are never given the profile: the session resolves it and picks the reviewers.
 - **Implement, Simplify pass:** measured once, on `git diff origin/<base>...HEAD`.
 - **`verify-and-fix --comments`:** measured once, at the start of the call, on `git diff origin/<base>...HEAD`. That level's levers apply to every comment of the call and to the fix-diff round it may run; it is not measured again, and the call's round count starts at 1.
@@ -64,10 +64,13 @@ session checks the measured diff for `## Risk paths`, and for fan-out and the
 built-in classes when that diff has at most 200 lines inserted plus deleted
 (`git diff --shortstat`). A larger diff is checked by the security review:
 every round's security review ends its report with `Risk: none` or one
-`Risk: <class> — <file:line>` line per built-in class it found.
+`Risk: <class> — <file:line>` line per built-in class it found. A task and
+the Simplify pass have no security review: there, a larger diff is checked for
+`## Risk paths` only, and `verify-and-fix`'s round 1 security review reads the
+whole branch.
 
 - A risk found on the branch diff (a round, Simplify, `--comments`) holds for every later branch measurement of the run. A task's risk holds for that task only: the next task's diff is checked on its own.
-- A risk the security review reports that the round did not already treat as risk: before triage, the agents the round's panel lacked run on the same scope at the level and seats the risk gives, as part of the same round (not counted against the cap), and the rest of the run treats the branch as a risk diff.
+- A risk the security review reports that the round did not already treat as risk: before triage, the agents the round's panel lacked run on the same scope at the level and seats the risk gives, as part of the same round (not counted against the cap), an agent that already ran in that round is not run again and keeps its seat, and the rest of the run treats the branch as a risk diff.
 
 **What a risk diff gets, at every level (a `--profile` pin included),
 whatever `## Profile` sets:** no downshift; never below `balanced` (a `fast`
@@ -88,8 +91,8 @@ The first time a run finds a risk diff by fan-out or a built-in class, write
 | **Review round cap** | 1 | 3 | 5 |
 | **Round 1 panel** | `code-reviewer`, the security review, the `## Reviewers by path` agents | as `thorough` | a small diff (`git diff --shortstat origin/<base>...HEAD` at most 200 lines inserted plus deleted, not a risk diff (*Risk*)): `code-reviewer`, the `## Reviewers by path` agents and the security review; else the full panel |
 | **Round 2+ panel** | none: see **Re-review of fixes** | `code-reviewer` and the security review on the delta; the full panel on the whole diff only when the branch is a risk diff | `code-reviewer`, the security review and the agent whose finding each fix addressed, on the delta; the full panel on the whole diff when the delta has over 200 lines outside test files and docs (a comment-only hunk counts zero) or the branch is a risk diff |
-| **Re-review of fixes** | a delta review (`code-reviewer` and the security review, once) when a fix adds or changes behaviour or addresses a Critical or security finding; else the gates only (a behaviour-keeping fix: a rename, a comment, dead code) | a delta review only when a fix adds or changes behaviour, or the round's fixes have over 30 lines outside test files and docs, touch a risk diff's files or the branch is a risk diff, or address a Critical or security finding; else the gates only | every fix gets the gates and a fresh review round, except a round whose only fixes are behaviour-keeping suggestions: the gates only |
-| **Suggestions** | listed in the report, never fixed | fixed only when behaviour-keeping and at most 5 lines (a rename, a comment, dead code); else listed | fixed when behaviour-keeping and in scope; else listed |
+| **Re-review of fixes** | a delta review (`code-reviewer` and the security review, once) when a fix adds or changes behaviour or addresses a Critical or security finding; else the gates only (a behaviour-keeping fix: a rename, a comment, dead code) | a delta review only when a fix adds or changes behaviour, or the round's fixes have over 30 lines outside test files and docs, touch a risk diff's files or the branch is a risk diff, or address a Critical or security finding; else the gates only. A round whose only fixes are behaviour-keeping suggestions, none a security finding: the gates only, on a risk diff too | every fix gets the gates and a fresh review round, except a round whose only fixes are behaviour-keeping suggestions, none a security finding: the gates only |
+| **Suggestions** | listed in the report, not fixed, except a mistake the branch itself added (a typo, a false or stale comment, dead code; never a matter of taste, never a security finding) whose fix keeps behaviour and has at most 5 lines | fixed only when behaviour-keeping and at most 5 lines (a rename, a comment, dead code); else listed | fixed when behaviour-keeping and in scope; else listed |
 | **Task review** (implement, per task) | none; `verify-and-fix` is the review | one reviewer per task, spec compliance and quality in one dispatch | a spec reviewer and a quality reviewer per task |
 | **Simplify pass** (implement) | skipped | runs | runs |
 | **Design-doc fast path** (`ship-issue` I1; a `## Profile` row turns it off with `thorough`, on with `fast` or `balanced`) | on: a `standard` issue that links a design doc or names its seam gets one combined Spec and Plan dispatch | on | off: the two stages |
@@ -102,25 +105,32 @@ The first time a run finds a risk diff by fan-out or a built-in class, write
 - **PR review comments.** **Blocks the loop** and `repro:` apply only to the review agents' findings. A PR review comment is triaged as `verify-and-fix` section 5 says, graded from its words and the code, with no `repro:`; one graded Critical or Important is always fixed. A Suggestion or nit follows **Suggestions**, unfixed ones getting a follow-up reply; an approver's own request not marked non-blocking is fixed, and a non-approver's while the PR has approvals is a follow-up, at every level.
 - **A delta review** always runs at least `code-reviewer` and the security review, whatever `## Profile` rows set.
 - **A fix of a Critical or security finding** always gets a delta review (`code-reviewer` and the security review) before the loop can end clean, at every level.
-- **`## Profile` lever rows** take a level name as their value (`fast`, `balanced` or `thorough`): the lever takes that column. Any other value, or a lever name not in this table, is unknown: not applied, and the report names it.
+- **`## Profile` lever rows** take a level name as their value (`fast`, `balanced` or `thorough`): the lever takes that column (on a risk diff, not a row naming a level below `balanced`: *Risk*). Any other value, or a lever name not in this table, is unknown: not applied, and the report names it.
 
 ## Round cap
 
 **Review round cap** counts review rounds (`verify-and-fix` section 4).
 
 **At `fast` and `balanced`:** the cap round's blocking findings are fixed as
-usual, test first, the gates rerun, and the loop ends. The delta review
-**Re-review of fixes** calls for still runs, once, and does not count against
-the cap; a fix it calls none for is checked by the gates alone.
+usual, test first, the gates rerun, and the loop ends. A Suggestion that is
+no security finding follows **Suggestions** in the cap round too, fixed before
+that gate run. The delta review **Re-review of fixes** calls for still runs,
+once for these fixes (a later gate fix gets its own), and does not count against the cap; a fix it calls none for is checked
+by the gates alone. A delta review after the cap, at `thorough` too, runs `code-reviewer` and the security review
+on the delta, on a risk diff too, never the full panel: **Round 2+ panel** is for counted rounds.
 
 **A security Suggestion from the cap round** does not go to Follow-ups
 unseen. Give each one, with the code it names, to one security review (the
 delta review after the cap when one runs, else one security review
-dispatched for them alone; not counted against the cap). It answers with a
+dispatched for them alone, its scope the files and lines they name, no
+round diff; not counted against the cap). It answers with a
 `repro:` that reaches a worse outcome on the normal path, or with none. With
-one, the finding is Important and follows **Blocks the loop**; without, it
-goes to Follow-ups. When the delta review after the cap does it, its prompt
-names each Suggestion's file and lines besides the delta. This second look
+one, the finding is Important (Critical when it exposes data or lets a role
+do more than it should) and follows **Blocks the loop**: where that is
+Critical only, an Important one goes to Follow-ups with its grade.
+Without one, it goes to Follow-ups as it is. When the delta review after the
+cap does it, its prompt names each Suggestion's file and lines besides the
+delta. This second look
 runs once per run: a fix it causes gets the usual uncounted delta review
 after the cap, and that review's findings follow the two bullets below (a
 Critical left is `not clean`; the rest go to Follow-ups).

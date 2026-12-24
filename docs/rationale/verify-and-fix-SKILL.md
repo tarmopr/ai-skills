@@ -26,6 +26,7 @@ Incidents and reasons moved out of skills/verify-and-fix/SKILL.md to keep it sho
 
 - Long output left in context crowds out the rest of the loop.
 - A sleep that outlasts the work idles the run.
+- A gate's own edits are committed: gates run on the commit, so a linter with `--fix` would pass on a tree the PR does not have, and its edits would then be taken for a person's. Only the branch's own files, and only once: a whole-repo formatter would widen the PR, and a build stamp differs on every run.
 
 ## 4. Review round
 
@@ -46,6 +47,12 @@ Incidents and reasons moved out of skills/verify-and-fix/SKILL.md to keep it sho
 - `repro:` whenever **Blocks the loop** takes its `fast` or `balanced` value (not by level: a `## Profile` row can set it under another level, and without `repro:` no Important could block): a reviewer's Important finding often describes a state no caller reaches. Asking for the input that reaches it lets the session apply **Blocks the loop** mechanically instead of re-grading.
 - A small diff's round 1 `code-reviewer` takes `Review round` at every level: the 200-line test is about the model, not the panel, so `fast`'s reduced panel on a large diff still gets the `Final review` model.
 
+Why a `general-purpose` stand-in for a review agent that is not installed: a second reader is worth more than the session reviewing its own work. The Simplify pass already does the same.
+
+Why a gate failure's fix that no round follows is judged by **Re-review of fixes**: the next round's scope covers a fix made before it, and nothing covers one made after the last round.
+
+Why a gap is "left on purpose" in a brief only with its `Ruling:` and its cost: in one run such a list hid two gaps that the PR's AI reviewer then raised, one graded Important.
+
 ## 4b. PR review comments
 
 - Without a PR there are no review comments.
@@ -61,10 +68,28 @@ Incidents and reasons moved out of skills/verify-and-fix/SKILL.md to keep it sho
 - A person's uncommitted change stays out of a fix commit (#143): `git commit -- <file>` takes the whole file, and a push cannot be undone. `Fixing:` carries the HEAD sha, so a commit closes it without a second line that a cut-off could lose; `git log` is the proof, and that also settles a second round on the same file. The hunks are read before the commit, with the check's own `git diff`, because a person can edit the file between the check and the commit, or while a run is cut off. `Done:` ends the claim: after it the user has had the tree. The cost: a fix that a run left unfinished when it ended (`Done:`) waits on the next run until the user commits or stashes it. The whole fix waits, not one file: half a fix can break the build. The run takes its own edits out again, so the other files are free for later fixes; after a cut-off or a compaction, or when it cannot tell them apart, it does not, because deleting a person's line is worse than leaving one of the run's. A file that holds only another uncommitted fix stays off the `Not fixing:` line, or that fix would lose its claim and could not be committed. A fix the run undid for another reason gets an `undone` line: its `Fixing:` line would else claim a person's later edit in the same file. Not chosen: a separate worktree, and committing only the run's hunks.
 - A waiting PR comment gets its `Review:` line again (#143): its first line graded it for a fix, and the merge is held by the grade, so the old line would let it through. A Suggestion that is not an approver's own request is not regraded: it does not stop the loop, so it holds no merge.
 - The run never commits a person's change, whoever says it may (#143). Three versions of "the user may say yes" each let through lines typed after the yes: kept for the next commit; used at once, but the runner hands the same answer to a later child after a network retry or a usage limit; tied to a content id, but a second question made an old answer fit again. The user's own command has none of that and costs one line.
-- What counts as a person's change (#143): git prints nothing for a new file when the user's git config hides untracked files (hence `--untracked-files=all`), for an ignored file, and when the command fails or runs from a subfolder with paths from the root; each would read as a free file. For a file marked assume-unchanged or skip-worktree, `git status` and `git diff HEAD` both hide the change, and `git commit -- <file>` still takes an assume-unchanged one: hence `git diff 'HEAD:<file>' '<file>'`, skipped for a file the fix deleted (it fails there, and the fix would wait on itself), and a diff of only mode lines is nothing (with `core.fileMode=false` it never goes away). An ignored file or a failed command is never "nothing printed" later either: the wait would else look free at every check.
+- What counts as a person's change (#143): git prints nothing for a new file when the user's git config hides untracked files (hence `--untracked-files=all`), for an ignored file, and when the command fails or runs from a subfolder with paths from the root; each would read as a free file. For a file marked assume-unchanged or skip-worktree, `git status` and `git diff HEAD` both hide the change, and `git commit -- <file>` still takes an assume-unchanged one: hence `git diff 'HEAD:<file>' '<file>'` (with the two flags below), skipped for a file the fix deleted (it fails there, and the fix would wait on itself), and a diff of only mode lines is nothing (with `core.fileMode=false` it never goes away). An ignored file or a failed command is never "nothing printed" later either: the wait would else look free at every check.
 - Every later call takes up an open wait (#143): a finding that is no PR comment is in no later fetch, so nothing else would bring it back. A wait with nothing left to fix gets a `Ruling:` line, and a Suggestion's is never open, unless it is an approver's own request: ship-plan's poll would else find a free file each time and use up its review rounds.
 - A wait closes on its outcome, not on its `Fixing:` line (#143): a call cut off before the commit would leave a finding nobody takes up. The commit that settles it, the run's own or the person's, is pushed first: the PR could else merge without it.
 - A rule of the form "when X, do Y" lists its entry points before the first edit (#105): in one run each of three rounds found another entry point that the rule missed.
+
+Why the commit is compared by content: reading alone takes a person's edit for the same finding, made before a cut-off, for the run's, and never sees lines saved between the last read and `git commit`. The blob id of the working file equals the committed one unless something changed it in between. The `Checked:` line says which commits need no second look; an amended one has a sha it does not name. After a cut-off nobody remembers the run's own later edits, so an id that changed since the last `Edited:` line is always a person's.
+
+Why one raw listing of the whole commit: a check of the fix's own files misses a file that a pre-commit hook with `git add -A` staged, and ids, modes, new and deleted files each needed a command of their own.
+
+Why the check runs again before the push and starts from the listing of unpushed commits: a commit that passed can be amended by a person before it goes out, and after a cut-off nobody knows the sha `git commit` printed. The listing starts at the first `Fixing:` line below the last `Done:`, so the commits ship-plan's tasks made are not judged, and `--first-parent --no-merges --not --remotes=origin` leaves out what a merge brought in and what is already published.
+
+Why the run never takes a commit back (#91): three review rounds and a delta review each found another state in which its own `git reset` or `git restore --staged` undid a person's commit or staged version (a switched branch, an amend, a file a hook added, a resume). Holding the commit costs one question; a revert is no way out, because it leaves the line in the history that the push publishes.
+
+Why a hold goes by the commit's files and not by its sha: a message-only amend or a `git pull --rebase` gives the same content another sha, and the person's line went out unread. So the hold ends only when no unpushed commit on the branch changes those files (`--full-history`: after a merge that took the base's side, a plain `git log -- <file>` leaves the commit out, and the push still publishes it). `Released:` records the end: the run's next fix of the same file would else look held. `Held:` is written before the `Not fixing:` lines: a cut-off between them would else leave a commit that looks settled. The command names the branch, because the user may be on another one when ship-plan polls.
+
+Why a `Held:` commit holds the merge even when its fixes are only Suggestions: ending `clean` would lead to a push, which publishes the person's line.
+
+Why the gates run on the commit: the rows with globs are picked from the commits since the last gated sha. Gates run before the commit would find no changed file, skip the tests of the fix, and record the sha of the commit before it.
+
+Why `--no-ext-diff` and `--no-textconv`: with `diff.external` set, `git diff` prints no `index` line, or nothing at all; with a `textconv` filter that drops a person's lines (a notebook's outputs), it prints nothing, and `git log -p` does not show them either.
+
+Why every fix waits while a commit is held: nothing can be pushed, and a comment that got no line and no reply would never be taken up again once the call ended with `Done:`.
 
 ## 6. When to stop and ask
 
@@ -72,6 +97,8 @@ Incidents and reasons moved out of skills/verify-and-fix/SKILL.md to keep it sho
 - A waiting fix ends `not clean` whatever the round cap says (#143): at `fast` and `balanced` the cap would turn it into a follow-up, and the PR could merge without it.
 - Round 5 still has Critical or Important findings: the design is likely wrong, and more patching will not help. That is still the rule at `thorough`.
 - At `fast` and `balanced`, a lower cap that ended `not clean` on any finding would block nearly every push. So the cap round's blocking findings are fixed and gated, the loop ends, and what remains goes in the report as follow-ups with `clean`; a Critical left is still `not clean`.
+
+Why the user's commands for a held commit name the branch and test its sha: the tree is clean, so a queue goes on to another branch, and a bare `git reset --soft HEAD~1` there takes back someone else's commit. The block unstages only the fixes' own files: for a file a hook added, `git restore --staged` replaces the version a person had staged with `HEAD`'s. It first checks that none of them is staged, or that selection would be lost too. `git push` is there because an amended or later commit gets no take-back, and the user would else have no way on.
 
 ## 7. Report
 

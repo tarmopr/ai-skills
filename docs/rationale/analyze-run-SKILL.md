@@ -12,7 +12,9 @@ This skills repo is public, and the analyzed run is usually a private repo's. A 
 
 ## Why every number comes from the script
 
-The issue asked for a figure that two analyses of one run reproduce. A number a model counts or adds by hand drifts between runs (issue #59). The reader's JSON holds each total, phase, agent, wait and cross-check, so the skill quotes them and computes none. The reader runs once and its output is reused: a second run would cost the same and could only differ if the transcripts grew.
+The issue asked for a figure that two analyses of one run reproduce. A number a model counts or adds by hand drifts between runs (issue #59). The reader's JSON holds each total, phase, agent, wait and cross-check, so the skill quotes them and computes none, except two counts the JSON does not hold: the Profile bullet's and the reviewers' yield, both from the ledger. The reader runs once and its output is reused: a second run would cost the same and could only differ if the transcripts grew.
+
+Why the yield is counted by hand: the JSON holds no grade of a finding.
 
 ## Why samples are read by line
 

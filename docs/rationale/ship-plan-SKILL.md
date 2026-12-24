@@ -2,6 +2,10 @@
 
 Incidents and reasons moved out of skills/ship-plan/SKILL.md to keep it short. Read when changing a rule, not when running the skill.
 
+## What invoking this skill authorizes
+
+Why each commit of new changes names its files: `git commit` without a list takes what someone else staged.
+
 ## The run
 
 "This session reads little itself": Every turn re-reads its whole context,

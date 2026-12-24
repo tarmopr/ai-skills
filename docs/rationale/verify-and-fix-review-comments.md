@@ -26,6 +26,10 @@ Why a comment taken up again gets a new `Review:` line: the last one counts, so 
 
 Why a new comment in a waiting thread takes over the wait: it has a key of its own, so both keys would hold the merge, and both would be answered once the file is free. Only a comment that is not yours: the run posts under the user's login, so its own "Waits on a file" reply would else close the wait.
 
+Why `--comments` applies *Risk* and every **Re-review of fixes** trigger: naming only *Downshift* and "a fix changes behaviour" read as the whole list.
+
+Why a cut-off call's list names an unreviewed fix and an unresolved bot thread: neither shows as a comment without a reply, so no later call would take them up.
+
 ## Review reply
 
 Why a promised change names a place grepped first: a reply once promised a README line the README already had, and the correction took a second comment and an edit of the Done comment.

@@ -378,7 +378,7 @@ and does not import the one from `src/parcels/format.ts`. The gates pass at
 
 **S27f**
 
-- Q1: the Suggestion is a security Suggestion in the cap round, so it is not sent to Follow-ups unchecked: one security review is dispatched for that finding alone (a `general-purpose` agent at the `Review round` seat, `opus`/`high`, on `git diff origin/main...HEAD` or the file's lines), asked whether the Suggestion has a `repro:` that reaches it. It is not counted: no `round 4` and no ledger `Reviewed: … round 4` line. Nothing else is dispatched.
+- Q1: the Suggestion is a security Suggestion in the cap round, so it is not sent to Follow-ups unchecked: one security review is dispatched for that finding alone (a `general-purpose` agent at the `Review round` seat, `opus`/`high`, on the file and lines the finding names, no round diff), asked whether the Suggestion has a `repro:` that reaches it. It is not counted: no `round 4` and no ledger `Reviewed: … round 4` line. Nothing else is dispatched.
 - Q2: the finding becomes Important or Critical (a user would get a command run from an issue title), its `repro:` reaches it on the normal path, so it blocks and is fixed in `6b7c8d9`, test first. Its fix changes behaviour, so one delta review after the cap, not counted, on `git diff 5e6f7a8..6b7c8d9` (or `..HEAD`): `code-reviewer` and the security review at `opus`/`high`. Ledger: `Gated: 6b7c8d9 — Tests`, `Reviewed: 6b7c8d9 — delta after cap, balanced, code-reviewer, security-review` (agent order may vary), `Done: 6b7c8d9 — clean`; a `Ruling: redesign src/review/branch.ts …` line for the third round in the same file may also appear. No `round 4`. Status `clean`.
 
 **S27g**

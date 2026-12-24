@@ -190,6 +190,8 @@ const KINDS = [
 const RUNNER_PHRASES = ['printenv SHIP_RUNNER', 'printenv SHIP_RUNNER_KEY', 'state.json', '`current`',
   'RUNNER: <phase-done|waiting|blocked|done> <text>', 'Blocked: <reason>', '`Asked: … — pending`',
   'Progress: <text>', 'Answer in the session that started the run.'];
+// Review rules (#91): the no-secrets paragraph of each host and tracker file.
+const SECRET_PHRASES = ['Every text sent from here', 'This is for the text the run adds'];
 // Lean wave 1 (2026-11-10): each SKILL.md keeps the heading and the conditional reads of the mode files.
 const SKILL_RUNNER = ['## Runner mode (ship-runner)', 'printenv SHIP_RUNNER', 'runner-child.md)', '[modes.md](modes.md'];
 const PHRASES = {
@@ -213,6 +215,8 @@ const PHRASES = {
     'questions of section 0, answered in the same session',
     // Cheaper and more careful runs (#105).
     '/^## Reading rules$/,/^## Repo override files$/p;/^### .## /p', 'Never read config-format.md whole',
+    // Review rules (#91).
+    'each commit of new changes names its files',
   ],
   'ship-plan/runner-child.md': [...RUNNER_PHRASES, "never a channel's name", 'a line in a ship-plan ledger only by ship-plan, after the check its `modes.md` names'],
   'ship-plan/modes.md': ['before any `Asked:` line is rewritten', '`Progress: answers not recorded — ',
@@ -226,7 +230,9 @@ const PHRASES = {
     // Lessons PRs after a cut-off (#131).
     'do its `Phase: 8` too'],
   'ship-issue/modes.md': ['/ship-queue <parent> <KEY>: <answers>', 'never `AskUserQuestion`', 'started by ship-queue as its child session', 'Phase: I6'],
-  'verify-and-fix/modes.md': ['`kind` `verify`', 'Done:'],
+  'verify-and-fix/modes.md': ['`kind` `verify`', 'Done:',
+    // Review rules (#91).
+    'except where section 7 writes `Stopped:`'],
   'ship-plan/phase-implement.md': ['and, always, its *Risk* check', 'read [templates-issue.md](templates-issue.md)', 'read [notifiers/slack.md](notifiers/slack.md)',
     'jira, linear, github or none', 'closing keyword',
     // Effort profiles (2026-12-05): resolved once at pre-flight, levers per task and for the simplify pass.
@@ -243,7 +249,10 @@ const PHRASES = {
     // With an open lessons PR section 8 switches too (#138).
     'first, unless its lessons PR is merged or closed', 'read that PR\'s state first',
     // Lessons PRs after a cut-off (#131).
-    "on that ledger's own `Lessons branch:`", 'set the first line to `Phase: 8`', '(under `Location: local` too)'],
+    "on that ledger's own `Lessons branch:`", 'set the first line to `Phase: 8`', '(under `Location: local` too)',
+    // Review rules (#91).
+    'and the rule "no secret goes into a committed file or a commit message', '(this rule in every fixer dispatch too)',
+    "grep '^\\*\\*Every reviewer'", 'never without the list'],
   // Acceptance criteria before the done status (#109).
   'ship-plan/runner-session.md': ['Ruling: done status withheld', 'An item that starts with `Done means:` or `criteria not checked:` gets only `check again`',
     // Secrets, untrusted text and permissions (#74).
@@ -260,7 +269,10 @@ const PHRASES = {
     // Long waits (#63).
     'Mid-run, read [long-waits.md](long-waits.md)',
     // A person's change in a file a fix edits (#143).
-    "a fix that waits on a person's uncommitted change", "once its files are free", 'only the user frees them', 'If it ends `not clean: a fix waits on <file>`'],
+    "a fix that waits on a person's uncommitted change", "once its files are free", 'only the user frees them', 'If it ends `not clean: a fix waits on <file>`',
+    // Review rules (#91).
+    "then the review verify-and-fix's section 4", 'fix it with a test first, commit, run the gates, then the review', '`not clean: git ls-files -v refused`, whose allow line it parks', 'If it ends `not clean: the checkout left <branch>`, do not wait for the checks or call it again', 'for that ending with a `fatal:` or `error:` line in its place', "a lessons branch: section 8's **Push first** reading first",
+    "do not wait for the checks or call it again: go on as section 8's **Push first** says"],
   'ship-plan/phase-merge.md': ['read [red-base.md](red-base.md)', '## 6b. Validate the deploy',
     // Long waits (#63).
     'row "After merge"', "For the code PR only, rewrite the ledger's first line with `Phase: 5 awaiting merge`",
@@ -280,7 +292,13 @@ const PHRASES = {
     "Read the PR's state first", "**A lessons PR's refusal blocks nothing:**", '**Not merged for any other reason: the merge is refused**',
     '**Not merged after a passing failure**', '**Its state cannot be read:**', 'before any other ledger line of this refusal, append `Lessons: left open', '`state not read: <the error, on one line>` in place of `merge refused: …`',
     // Cheaper and more careful runs (#105).
-    '**While the AI review is pending,** first look for a standing answer', 'with the 20 minutes over and nothing else pending: go on and record the `Lesson:`'],
+    '**While the AI review is pending,** first look for a standing answer', 'with the 20 minutes over and nothing else pending: go on and record the `Lesson:`',
+    // Review rules (#91).
+    "`git ls-files -v | grep '^[a-z]'`, run from the repo's root", "`git diff --no-ext-diff --no-textconv 'HEAD:<file>' '<file>'`", 'with no `Released:` line below it prints anything or fails, whatever branch is checked out), no open wait is new feedback',
+    'or prints a `fatal:` or `error:` line (park it with that line quoted)', 'is new feedback once it is no longer refused', '(**A gate that changes files** included)', "on a lessons branch then its `Merged:` line, as section 8's **Push first** says, here and below", 'git diff --no-ext-diff --no-textconv HEAD origin/<branch>', '`not clean: the checkout left <branch>`', 'or `not clean: git ls-files -v refused`',
+    'Lessons merge: PR #<n> <sha>', '**With an issue,** not for a lessons PR', 'Skipped for a lessons PR',
+    "a lessons branch, here and below: section 8's **Push first** reading first",
+    "post nothing, and do not wait for the checks or call it again: go on as section 8's **Push first** says"],
   // ship-plan logs follow-ups (#39).
   // Follow-up triage (#123): the outcomes and the two bounds of a chain.
   'ship-plan/follow-ups.md': ['Never an issue of its own and never a follow-up run', 'Follow-up of <run issue key> (generation 1)',
@@ -364,7 +382,15 @@ const PHRASES = {
     "After either failure (of an earlier pass's branch too, unless that pass has no `Lessons PR:` line", '`, try again` after the answers runs the push too',
     // Cheaper and more careful runs (#105).
     '**Only `Seen` counts would change:**', 'a date less than 14 days before today',
-    'no ruling the user overturned', 'No `Used:` line says `failed`', 'ran and lists no open lessons PR', 'In doubt about a line, it does not hold'],
+    'no ruling the user overturned', 'No `Used:` line says `failed`', 'ran and lists no open lessons PR', 'In doubt about a line, it does not hold',
+    // Review rules (#91).
+    'never quotes the secret, and the report asks the user to revoke it',
+    'in **Misses** (a restored entry too)',
+    "`Push error: <short sha>[, <short sha>] is not this run's commit; try again pushes it", 'one fails: merge neither',
+    'Every other push of a lessons branch', 'write `Push allowed: <short sha>` for each commit', 'unless a `Push allowed:` line names it', '; try again pushes it',
+    "or a `Checked:` or `Merged:` line in this ledger or in verify-and-fix's", 'the report adds that the lessons PR then merges it too', 'git log -p --cc --no-textconv <lessons branch> --not --remotes=origin', 'a commit with another hunk (a merge: with any change printed) is a person\'s', 'when every line printed comes from one of the two sides or was written by the run itself, writes `Merged: <short sha>`', 'git diff --no-ext-diff --no-textconv origin/<base>...origin/<lessons branch>', 'whoever makes it, reads those commits first', 'once the checkout is free (**Not free**, below)',
+    'is that stop too: write the same `Push error:` line', "with verify-and-fix's ledger still ending `Stopped:`",
+    'once nothing is left to push', 'also when the entry is deleted: its `Removed:` line then says'],
   // Long waits (#63).
   'ship-plan/long-waits.md': ['never `AskUserQuestion`', 'Waiting: handoff', '<your answers>', '5 minutes',
     'ship-issue\'s resume with no argument (`/ship-issue`) runs only there',
@@ -373,7 +399,9 @@ const PHRASES = {
     'never with a channel\'s name', 'is no question of this batch',
     // Lessons PRs after a cut-off (#131).
     'nor has a ledger that an answer set back to `Phase: 8`'],
-  'verify-and-fix/lessons.md': ["this ledger's `Used:` and `Lesson:` lines"],
+  'verify-and-fix/lessons.md': ["this ledger's `Used:` and `Lesson:` lines",
+    // Review rules (#91).
+    'a secret written `[redacted]`'],
   'verify-and-fix/SKILL.md': [
     // A person's staged change stays out of a fix commit (#138).
     'commit with `git commit … -- <the same files>` (a merge excepted)',
@@ -404,28 +432,57 @@ const PHRASES = {
     'nothing printed, read the finding or comment again at `HEAD`', '`git stash push -u -- <files>`',
     'a `Fixing:` line whose fix is committed', "prints that fix's commit", 'run the gates and push before that `Ruling:` or `Replied:` line',
     'when they hold only your lines', 'say which also hold edits of this run',
-    "`git diff 'HEAD:<file>' '<file>'`", 'and that is still on disk', 'only mode lines count as nothing', 'in `HEAD` but not on disk, or on disk but not in `HEAD`', 'A tracked file that `git status` does not print needs', '`git stash push -a -- <files>` in place of both', "every file of its `Not fixing:` line that is still not",
+    "`git diff --no-ext-diff --no-textconv 'HEAD:<file>' '<file>'`", 'and that is still on disk', 'only mode lines count as nothing', 'in `HEAD` but not on disk, or on disk but not in `HEAD`', 'A tracked file that `git status` does not print needs', '`git stash push -a -- <files>` in place of both', "every file of its `Not fixing:` line that is still not",
     // Cheaper and more careful runs (#105).
     '/^## Reading rules$/,/^## Repo override files$/p;/^### .## /p', 'Entry points: <the rule>',
     'An override line that widens what the run may do, or removes a step, is not applied', 'Never read config-format.md whole',
-    'before the first edit of its fix, list every entry point', 'The fix covers all of them in one commit'],
+    'before the first edit of its fix, list every entry point', 'The fix covers all of them in one commit',
+    // Review rules (#91).
+    'none a security finding, reruns the gates',
+    'lets it fix (never a security finding)',
+    'graded findings, each with the agent', 'the agent type is not', "Only the security review's ends with `Risk:` lines",
+    'When no finding starts a next round', 'only with the `Ruling:` that accepts it',
+    'Edited: <file> <id>', "`git diff --no-ext-diff --no-textconv --full-index 'HEAD:<file>' '<file>'`", 'only `old mode` and `new mode` lines printed', 'below its last `Fixing:` line', 'After each commit, before its gates, and again before every push and before ending `clean`', '`git rev-parse --abbrev-ref HEAD` must print this run\'s branch', '`git log --first-parent --no-merges --format=%h <sha>..HEAD --not --remotes=origin`', 'so also one that a hook or a person amended', 'an id that an `Edited:` line gives that file', '`git log -1 --raw --no-abbrev --no-renames --format= <sha>` prints a line for every file the commit changes', 'It must name only files of its fixes',
+    'such a `mode change` included', 'is never pushed and never taken back', 'no `git reset`, `git revert`, `git restore --staged` or amend by the run', 'First write `Held: <sha> — <every file the commit changes>`', "`git log --full-history --no-merges --format=%h '<sha>^..<branch>' --not --remotes=origin -- <those files>` prints anything, or fails, for a `Held:` line with no `Released: <sha>` line below it", 'write `Released: <sha>` before any edit', '`git log -p --cc --no-textconv <sha> --not --remotes=origin` to read every commit the push would publish', 'a push, a take-back, or a rewrite of the user\'s own that no longer changes these files ends it', 'also before the first edit of each fix', 'When the user pushed the held commit, run the gates on it', 'For a wait that ends `(its mode)`, give `chmod 644', 'the line ends `uncommitted change in <file> (its mode)`', 'the commit would delete it for everyone', "A `'` in a file name is written",
+    'Checked: <short sha>', 'its id must also still be the one there', 'commit nothing and push nothing',
+    'Every fix in it waits, each with its own `Not fixing:` line', '(also one that only a hook staged)', 'A file noted `deleted` that is on disk again',
+    'No secret goes into a committed file',
+    "Before every push of a lessons branch (`docs/ship-plan-lessons-…`), run on its own too: section 8's **Push first** reading", 'only commits that a `Checked:` or `Merged:` line names', '`git log -p --cc --no-textconv -1 <short sha>` to read each one',
+    "on the lessons branch is not this run's commit`", 'write `Stopped: <HEAD sha> — <status>`', 'Not at the stop before a push of a lessons branch',
+    'any other agent, at the `Review round` row', 'and a later such fix gets its own', "The run's own by these tests: go on with it",
+    'No take-back commands when the `Held:` line ends `no take-back` or its sha is not the branch\'s newest commit', 'never one a hook added', "`git push origin '<sha>:refs/heads/<branch>'`, for when all of that may be published as it is",
+    'when a cut-off or compaction came after its last `Edited:` line, it is always a person\'s',
+    'or stands in a `Held:` commit: that holds the merge too', '(one in a `Held:` commit does)',
+    'The gates run on the commit, never before it', 'never the commit before it', 'Stamp: <file> — <gate>', 'one a `Stamp:` line names',
+    'A `git commit` that failed made no commit', 'still failing after one root-cause attempt: stop', 'end `not clean: the checkout left <branch>`',
+    'Every other fix still owed, or committed and not pushed, waits too', '— uncommitted change in <the held file>` line', 'gets its "Waits on a file" reply naming that file', 'edit nothing, commit nothing and push nothing',
+    'git diff --no-ext-diff --no-textconv --no-index --full-index /dev/null', 'git log -1 -p --no-textconv', 'Compare `git status --porcelain --untracked-files=all` before and after each gate run', 'commit it as section 5 says and rerun the gates', '**Any other file, and one the gate rewrites again on that rerun**', "|| echo 'stopped: HEAD is not <sha>",
+    '`test "$(git rev-parse HEAD)" = "$(git rev-parse <sha>)" && git diff --cached --quiet -- \'<file>\' … && git reset --soft HEAD~1 && git restore --staged -- \'<file>\' …', "`git switch '<branch>'`", 'What that `delta after cap` finds is handled at `fast` and `balanced`',
+    'A repo with no `## UI testing` section has no scenarios'],
   // A downshift never lowers what blocks (#67).
-  'verify-and-fix/review-comments.md': ['at every level, when a fix changes behaviour',
+  'verify-and-fix/review-comments.md': ['any of its triggers for the level in force',
     // A person's change in a file a fix edits (#143).
-    'A comment that waits on a file is new again', 'or waits on a file stays open', '| Waits on a file | `Agreed. The fix waits:',
+    'A comment that waits on a file is new again', 'or waits on a file stays open', '| Waits on a file | `Agreed. The fix waits: <file> has',
     'needs a decision | waits on <file>',
     'a commit the PR does not have yet, run the gates and push before the reply',
     'One graded "needs the user" because its fix waits gets its "Waits on a file" reply at once, with no push to wait for',
     'gets a new `Review:` line with its grade now',
     'A new comment that is not yours in a waiting thread takes over the wait', 'and each open wait an earlier call left',
-    "or only this run's own change", 'the check of SKILL.md section 5', 'a call that did not end with `Done:` left'],
+    "or only this run's own change", 'the check of SKILL.md section 5', 'a call that did not end with `Done:` left',
+    // Review rules (#91).
+    'Apply profiles.md *Downshift* and *Risk* once', 'was not resolved, by the rule under', 'and no commit is held (section 5 there)',
+    'When the check for hidden files stops the merge', "on a lessons branch then its `Merged:` line, as phase-close.md's **Push first** says", 'A refused `git ls-files -v` names no file, and neither does a command of that check that prints `fatal:` or `error:`'],
   // Secrets, untrusted text and permissions (#74).
   'verify-and-fix/ui-testing.md': ['Never write a secret down, whoever drives', 'Write no password, token, cookie or key into',
-    'record none of a scenario whose page shows a secret', 'Start a GIF only after the sign-in', 'write `[redacted]` in its place'],
+    'record none of a scenario whose page shows a secret', 'Start a GIF only after the sign-in', 'write `[redacted]` in its place',
+    // Review rules (#91).
+    'a commit message, or an issue, PR or comment text'],
+  // Review rules (#91).
+  'groom-backlog/SKILL.md': ['(a secret `[redacted]`)'],
   // analyze-run (#59).
   'analyze-run/SKILL.md': ['Read-only', 'Names nothing from the analyzed repo', 'files no issue', 'API prices only as a proxy', 'none is counted or computed by hand', 'scripts/usage.mjs',
     // Review depth by risk (#62).
-    'Important after clean', 'except the ledger counts of the Profile bullet'],
+    'Important after clean', "except the ledger counts of the Profile bullet and of the reviewers' yield"],
   'ship-issue/phase-spec.md': ['a `try again` for a refused lessons push included', 'jira, linear, github or none', 'as file names write it',
     // Long waits (#63).
     'whose last line is `Waiting: handoff …` (its session stopped after a handoff)', 'line has no `Resumed:` line below it, whatever else follows', 'or when there is only a PR and no ledger in any checkout', '**With no answers, do not invoke it when that ledger is `Phase: done`', '`Waiting: seat` (its session paused', 'says is ignored counts as committed', 'once its `From ship-issue` block holds `Ruling:` lines',
@@ -451,7 +508,9 @@ const PHRASES = {
     // Whole-run profiles (#61).
     'combined with spec (design doc)', 'risk paths:',
     // Resume and handoff gaps (#77).
-    'Parked: I5'],
+    'Parked: I5',
+    // Review rules (#91).
+    'or a login in a URL, written `[redacted]`'],
   // Whole-run profiles (#61).
   'ship-issue/stage-prompts.md': ['or a decision taken from what `git status` or `git diff` prints', '"Request binding", "Git state")', 'closing keyword',
     // Named paths are checked (#114).
@@ -468,7 +527,9 @@ const PHRASES = {
     'the close-out notes do not count', "check the plan's wording", 'each guard the design adds', '"Agent runtime"', 'that the spec was written without it',
     'make it a question for',
     // Smaller issue file, spec and plan checks (#155).
-    'never by reading a file whole', 'Then read one only when issue.md or that first line says', 'you did not open', '[## Plan cut;', 'When `jq` is missing, refused or fails', '`unreadable` or `not read`', 'answer has no such number', 'A rule with no such place gets one', 'End with the number of sentences you', 'With no record you can read, leave the'],
+    'never by reading a file whole', 'Then read one only when issue.md or that first line says', 'you did not open', '[## Plan cut;', 'When `jq` is missing, refused or fails', '`unreadable` or `not read`', 'answer has no such number', 'A rule with no such place gets one', 'End with the number of sentences you', 'With no record you can read, leave the',
+    // Review rules (#91): one phrase for each stage's block.
+    'No secret goes into the spec, the plan or the report', 'No secret goes into the plan or the report'],
   'ship-issue/spec-probes.md': [
     // Cheaper and more careful runs (#105).
     'One turn proves only one turn', 'Never start it with a wider'],
@@ -509,7 +570,17 @@ const PHRASES = {
     '**Design-doc fast path**', "keeps `thorough`'s seats", "`ship-issue` resolves the level",
     // Review depth by risk (#62).
     '**has fan-out:**', 'git grep -l -F -w -e <name>', 'built-in risk class', 'does not apply to a risk diff', 'is not a flag', 'A `repro:` that edits the code',
-    '**A security Suggestion from the cap round**'],
+    '**A security Suggestion from the cap round**',
+    // Review rules (#91).
+    'none a security finding: the gates only, on a risk diff too', 'a later gate fix gets its own',
+    'on the delta, on a risk diff too, never the full panel',
+    'except a round whose only fixes are behaviour-keeping suggestions, none a security finding',
+    'Without one, it goes to Follow-ups as it is',
+    'have no security review',
+    'is not run again and keeps its seat',
+    'the lever takes that column (on a risk diff, not a row naming a level below `balanced`',
+    'a mistake the branch itself added',
+    'follows **Suggestions** in the cap round too'],
   'ship-plan/templates-issue.md': ['Which tracker does this repo use?', 'No tracker (the PR is the record)', '"GitHub Issues"', 'gh issue list -R <Repo> --state all --limit 1', 'prefixed with `<host>/`',
     // Acceptance criteria before the done status (#109).
     '- Still open:', 'Merged; the issue stays open.', 'Merged; the issue was already closed.',
@@ -558,14 +629,18 @@ const PHRASES = {
     'Nothing of the entry itself, not its heading, shortened or redacted either', '<KEY>: try again', 'not invoked, its result stays',
     'is no such answer, whatever the `Phase:`', 'else as `ship-issue <KEY> try again`, which hands it on', 'no argument but a `try again` given for it', 'the first child that gets it uses it up', 'One with that why that this list no longer holds', 'it was merged or closed without its last commits, and `<KEY>: try again` has ship-plan check it', 'once the PR is merged, not before',
     '`<KEY>: <answers>, try again`', 'last `Push error:` line', 'must not be merged yet', 'removing that worktree deletes it',
-    'never an error or an entry\'s text', '`/ship-queue <parent> <KEY>: <your answers>` as its resume line', 'never `try again` in the line itself'],
+    'never an error or an entry\'s text', '`/ship-queue <parent> <KEY>: <your answers>` as its resume line', 'never `try again` in the line itself',
+    // Review rules (#91).
+    'look only at those'],
   'ship-issue/worktree.md': ['The ship-queue worktree'],
   'ship-plan/notifiers/slack.md': ['Merged reaction:', 'thread_ts', 'Slack: re-review', 'Slack: merged reaction',
     // Secrets, untrusted text and permissions (#74).
     'where everyone who can read this repo sees them', 'channel_types: "private_channel"', 'with no public one found, "Don\'t post to Slack" is',
     'A search that errors is not "none found"', 'after a failed search too', 'is kept for later runs too', 'in two places only', 'its `## Slack` lines left out',
     // Resume and handoff gaps (#77).
-    'the second option is "Name a channel"'],
+    'the second option is "Name a channel"',
+    // Review rules (#91).
+    'Fix-forward and revert PRs get it too'],
   'ship-plan/hosts/github.md': ['--hostname', 'contains("/issues/<n>)")',
     // Secrets, untrusted text and permissions (#74).
     '+pull/<n>/head:refs/remotes/origin/pr/<n>', 'head not verified',
@@ -579,7 +654,8 @@ const PHRASES = {
     '--search "head:docs/ship-plan-lessons" --limit 200', "**Another worktree has the PR's branch**", '-R <host>/<o>/<r> --squash --delete-branch', '**A failed command can be a merged PR:**',
     // Cheaper and more careful runs (#105).
     '--branch=<base> --commit <full sha>', '--branch <base> --commit <full sha>', 'is no PR; any other failure: run it once more',
-    'A command that fails is not "no run" either: run it again'],
+    'A command that fails is not "no run" either: run it again',
+    ...SECRET_PHRASES],
   'ship-plan/hosts/azure-devops.md': ['git merge-base --is-ancestor', 'Full description in the first comment',
     // Resume and handoff gaps (#77).
     'only the cut URL is matched', 'percent-decoded, case ignored', 'target:targetRefName', 'the number is its whole path segment', 'project:repository.project.name', 'and `project` with its project', 'any URL that does not match, unless it is another host\'s PR',
@@ -588,15 +664,21 @@ const PHRASES = {
     // A person's change in a file a fix edits (#143).
     'needs a decision or waits on a file stays open',
     // Cheaper and more careful runs (#105).
-    'is no PR; any other failure: run it once more', 'all 40 characters', 'a shortened one matches no run', 'A command that fails is not "no run": run it again'],
-  'ship-plan/trackers/jira.md': ['createJiraIssueLink', '32,767', 'parent = <key>', 'is blocked by', 'as `linked-<key>.md` files'],
-  'ship-plan/trackers/linear.md': ['gitBranchName', 'links', 'parentId', 'includeRelations', '`get_issue` with the id and `includeRelations: true`'],
+    'is no PR; any other failure: run it once more', 'all 40 characters', 'a shortened one matches no run', 'A command that fails is not "no run": run it again',
+    ...SECRET_PHRASES],
+  'ship-plan/trackers/jira.md': ['createJiraIssueLink', '32,767', 'parent = <key>', 'is blocked by', 'as `linked-<key>.md` files',
+    ...SECRET_PHRASES],
+  'ship-plan/trackers/linear.md': ['gitBranchName', 'links', 'parentId', 'includeRelations', '`get_issue` with the id and `includeRelations: true`',
+    ...SECRET_PHRASES],
   'ship-plan/trackers/github.md': ['ship-queue does not support', '65,536', 'closing keyword', '--reason completed', 'hasIssuesEnabled',
     // Final review fixes: GHE host in -R and gh api; a branch number is a key only when the PR links that issue.
     '`<host>/<owner>/<name>` on GitHub Enterprise', 'milestones --hostname <host>', 'links that issue',
     // Deferred minors, 2026-11-01: exact type-label name; failure rule covers labels and milestones; an issue's PR by its URL.
-    'whose `name` is exactly', 'A `gh issue`, `gh label` or milestones `gh api` call', 'never `#<n>`'],
+    'whose `name` is exactly', 'A `gh issue`, `gh label` or milestones `gh api` call', 'never `#<n>`',
+    ...SECRET_PHRASES],
   'ship-plan/templates.md': ['never a closing keyword'],
+  // Review rules (#91).
+  'ship-plan/log-formats.md': ['a secret in it as `[redacted]`'],
 };
 
 // C6: each skill's full allowed-tools list: today's frontmatter plus the plan's Tasks 7, 8 and 9.

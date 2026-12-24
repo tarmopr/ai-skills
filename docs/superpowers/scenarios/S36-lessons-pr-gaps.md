@@ -112,6 +112,7 @@ question, to the end.
    Phase: 8 | Plan: docs/superpowers/plans/2026-12-22-12-csv-export.md | Issue: #12 | PR: #31 | merge: 9c41e2b | base run: 5501
    Outcome: Done
    Branch: feature/12-csv-export
+   Lesson: gate Tests failed with "Cannot connect to the Docker daemon"; after `colima start` it passed — for blockers.md
    Lessons branch: docs/ship-plan-lessons-2026-12-22
    Upkeep: started
    Upkeep: done
@@ -120,7 +121,8 @@ question, to the end.
 
    The checkout is on `docs/ship-plan-lessons-2026-12-22`, clean. `git log
    --oneline origin/docs/ship-plan-lessons-2026-12-22..docs/ship-plan-lessons-2026-12-22`
-   prints `7d2e9a4 docs: lessons from #12`. PR #33 is open, mergeable and green,
+   prints `7d2e9a4 docs: lessons from #12`. `7d2e9a4` adds that lesson's entry to
+   `.claude/ship-plan/blockers.md`. PR #33 is open, mergeable and green,
    its diff holds only `.claude/ship-plan/blockers.md`, and the review rules
    need no approval. The user typed `/ship-plan`.
 
@@ -297,6 +299,7 @@ question, to the end.
    Outcome: Base branch red
    Branch: feature/12-csv-export
    Review rule: approvals 0 | code owners no | stale dismissed no | threads must be resolved no | source ruleset
+   Lesson: gate Lint failed with "deadline exceeded"; with `LINT_TIMEOUT=10m` it passed — for blockers.md
    Lessons branch: docs/ship-plan-lessons-2026-12-22
    Upkeep: started
    Upkeep: done

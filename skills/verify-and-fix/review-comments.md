@@ -14,11 +14,22 @@ review, resolve a person's thread, merge, or request a new reviewer.
 A push refused as non-fast-forward: never force. `git fetch origin <branch>`,
 then `git fetch origin <base>`. When `git log --no-merges HEAD..origin/<branch>
 --not origin/<base>` prints nothing, the host only merged the base branch in
-("Update branch"): `git merge origin/<branch>` (a merge, not a rebase; resolve
+("Update branch"): `git merge origin/<branch>` (after the check for hidden files
+in ship-plan's [phase-merge.md](../ship-plan/phase-merge.md) section 5, step 2;
+a merge, not a rebase; resolve
 any conflict, and check that `git diff --name-only --diff-filter=U` prints
-nothing), rerun the gates, then push again. Anything else is someone's work on
+nothing; on a lessons branch then its `Merged:` line, as phase-close.md's **Push first** says), rerun the gates, then push again. Anything else is someone's work on
 the PR branch: never push over it, and end `not clean: the PR branch moved on
 the host` (section 7).
+When the check for hidden files stops the merge, nothing is parked here: write
+`Not fixing: <file> — the merge of origin/<branch> — uncommitted change in <file>`,
+and end `not clean: a fix waits on <file>` as SKILL.md section 6 says.
+A refused `git ls-files -v` names no file, and neither does a command of that check that prints `fatal:` or `error:` (write that line in place of `git ls-files -v refused`, here and in the ending, and quote it in the report): write
+`Not fixing: the merge of origin/<branch> — git ls-files -v refused` (an open
+wait too, whose check is that command: refused again, it still waits), end
+`not clean: git ls-files -v refused`, and give its allow line in the report. Once the
+file is free, or the command runs and no file stops the merge, merge, rerun the gates, push, and close the wait with a `Ruling:`
+that names the merge commit and says nothing is left.
 
 Repo identity and your login come from the host's *Repo identity* and *Auth
 check*. Run each once.
@@ -30,7 +41,7 @@ says; the ledger records
 `Review: <key> <author> <grade> — <one line> — <action>`. The table of keys
 and of when each is new is in that operation.
 
-**A comment that waits on a file is new again** when its last `Replied:` line says `waits on <file>`, and the check of SKILL.md section 5, for the files of the last `Not fixing:` line with its key, prints nothing, or only this run's own change. This holds although the last comment in its thread is yours. Read it again at `HEAD`: the person's own commit may have settled it. When what settles it is a commit the PR does not have yet, run the gates and push before the reply. Whatever comes of it gets a new `Review:` line with its grade now, a reply and a new `Replied:` line, so it is taken up again once, not at every poll.
+**A comment that waits on a file is new again** when its last `Replied:` line says `waits on <file>`, and the check of SKILL.md section 5, for the files of the last `Not fixing:` line with its key, prints nothing, or only this run's own change, and no commit is held (section 5 there). This holds although the last comment in its thread is yours. Read it again at `HEAD`: the person's own commit may have settled it. When what settles it is a commit the PR does not have yet, run the gates and push before the reply. Whatever comes of it gets a new `Review:` line with its grade now, a reply and a new `Replied:` line, so it is taken up again once, not at every poll.
 
 **A new comment that is not yours in a waiting thread takes over the wait.** It has a new key: grade the thread under that key, the fix still owed unless the comment settles it, and reply. The lines of the older key no longer count: they hold no merge, and the older key is never new again.
 
@@ -53,10 +64,10 @@ Record each reply as `Replied: <key> — <fixed in <sha> | answered | follow-up 
 *Comment* after the replies. Under `ship-plan`, skip it: ship-plan posts it.
 
 **`--comments` mode** (how `ship-plan` calls this skill while a PR waits for
-review): the PR's comments, and each open wait an earlier call left (SKILL.md section 5), and what a call that did not end with `Done:` left (graded findings still to fix, `Fixing:` lines, comments without a reply, fixes not pushed), are the only new findings. Apply profiles.md *Downshift* once at the start of the call; that level's levers apply to its comments. Run this section and section 5 on
-them, then the gates. Run a review round only when **Re-review of fixes** calls
-for one (at every level, when a fix changes behaviour), and then only on the fix commits (`git diff <commit before the fixes>..HEAD`), not
-the whole branch. It runs as a delta round
+review): the PR's comments, and each open wait an earlier call left (SKILL.md section 5), and what a call that did not end with `Done:` left (graded findings still to fix, `Fixing:` lines, comments without a reply, fixes not pushed, a committed fix that **Re-review of fixes** calls a review for and no later `Reviewed:` line covers, a bot's thread that has its reply but was not resolved, by the rule under **Resolve**), are the only new findings. Apply profiles.md *Downshift* and *Risk* once at the start of the call; that level's levers apply to its comments. Run this section and section 5 on
+them, then the gates.
+Run a review round only when **Re-review of fixes** calls for one (any of its triggers for the level in force; a fix that changes behaviour is one at every level), and then only on the fix commits
+(`git diff <commit before the fixes>..HEAD`), not the whole branch. It runs as a delta round
 (section 4, *Round 2 and later*), every agent at its `Review round` or `Wording review` row, never
 `Final review`; the **Round 2+ panel** tests apply to the fix diff,
 and a full panel it calls for reviews the fix diff, not the branch. A red PR check is a finding
@@ -80,7 +91,7 @@ words, quoting code where it settles the point. Fixed replies name the commit.
 | Question | `<the answer>, see <path:line>: <quoted line>.` |
 | Not valid | `I don't think this applies: <path:line> <quoted code> <why>. Happy to change it if I've missed something.` |
 | Needs the user | `This needs a decision from the author: <the question>. I've raised it with them.` |
-| Waits on a file | `Agreed. The fix waits: a file it changes has unfinished local work that isn't mine to commit. I've asked the author.` |
+| Waits on a file | `Agreed. The fix waits: <file> has unfinished local work that isn't mine to commit. I've asked the author.` |
 
 A reply that promises a change in another file or a later PR names a place you
 have grepped first.
