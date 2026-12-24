@@ -26,8 +26,8 @@ function tree({ patterns } = {}) {
 const BASE_ENV = Object.fromEntries(Object.entries(process.env)
   .filter(([k]) => !k.startsWith('GIT_') && !['SKILLS_PRIVATE_PATTERNS', 'SKILLS_REQUIRE_PRIVATE', 'SKILLS_ROOT'].includes(k)));
 Object.assign(BASE_ENV, { GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_NOSYSTEM: '1' });
-function run(dir, env = {}, skills = join(dir, 'skills')) {
-  return spawnSync('node', [SCRIPT], { encoding: 'utf8', env: { ...BASE_ENV, SKILLS_ROOT: skills, ...env } });
+function run(dir, env = {}, skills = join(dir, 'skills'), args = []) {
+  return spawnSync('node', [SCRIPT, ...args], { encoding: 'utf8', env: { ...BASE_ENV, SKILLS_ROOT: skills, ...env } });
 }
 function git(cwd, ...args) {
   const r = spawnSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.com', '-c', 'core.hooksPath=/dev/null', ...args],
@@ -43,11 +43,12 @@ test('the scratch copy passes as it is', () => {
 });
 
 test('a private name in a skill outside the FILES table is caught', () => {
+  assert.match(run(tree(), {}, undefined, ['handoff/SKILL.md']).stdout, /not a known skill file/, 'handoff is outside FILES');
   const dir = tree({ patterns: `${WORD}\n` });
-  appendFileSync(join(dir, 'skills', 'retro', 'SKILL.md'), `\nSee ${WORD} here.\n`);
+  appendFileSync(join(dir, 'skills', 'handoff', 'SKILL.md'), `\nSee ${WORD} here.\n`);
   const r = run(dir);
   assert.equal(r.status, 1);
-  assert.match(r.stdout, new RegExp(`retro/SKILL\\.md: ${PRIVATE_HIT.source}`));
+  assert.match(r.stdout, new RegExp(`handoff/SKILL\\.md: ${PRIVATE_HIT.source}`));
   assert.doesNotMatch(r.stdout, new RegExp(WORD), 'the private text is never echoed');
 });
 
@@ -111,11 +112,11 @@ test('from a worktree, the main checkout\'s private file is used', () => {
   git(dir, 'commit', '-q', '-m', 'init');
   const wt = join(realpathSync(mkdtempSync(join(tmpdir(), 'check-skills-wt-'))), 'w');
   git(dir, 'worktree', 'add', '-q', wt);
-  appendFileSync(join(wt, 'skills', 'retro', 'SKILL.md'), `\n${WORD}\n`);
+  appendFileSync(join(wt, 'skills', 'handoff', 'SKILL.md'), `\n${WORD}\n`);
   const r = run(dir, { SKILLS_REQUIRE_PRIVATE: '1' }, join(wt, 'skills'));
   assert.equal(r.status, 1, r.stdout + r.stderr);
   assert.match(r.stdout, PRIVATE_HIT);
-  writeFileSync(join(wt, 'skills', 'retro', 'SKILL.md'), 'clean\n');
+  writeFileSync(join(wt, 'skills', 'handoff', 'SKILL.md'), 'clean\n');
   assert.match(run(dir, {}, join(wt, 'skills')).stdout, /from check-skills-private\.txt \(main checkout\)/);
 });
 

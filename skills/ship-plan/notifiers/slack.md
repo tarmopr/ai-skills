@@ -2,6 +2,8 @@
 
 Read when `## Slack` names a channel, or when it is missing and the channel must be chosen. Never with `Channel: none`. The format of `## Slack` is in [config-format.md](../config-format.md).
 
+**Every text sent from here** (a review request, a re-review request): read it first, and write `[redacted]` in place of each password, token, cookie or key, and of a login in a URL, also inside an error quoted word for word. **A link's preview shows the host's text, not this one.** So right before each post, read the title and description of the PR (the host's *PR size*) and, when the post names the issue, of the issue (the tracker's *Read an issue*). When one holds a secret, or cannot be read on a second try either, its link stays out: write the PR as `PR #<n>`, and drop the issue part of the line. A text not read gets a `Lesson:`. For a secret found, write once the ledger line `Secret on the host: <PR #<n> | issue> <title | description>`, never its value; the report asks the user to remove it there and revoke it.
+
 ## Choose the channel
 
 Read `## Slack` from the config, else from `.claude/ship-plan.local.md` (config-format.md). **Neither has it:** ask now, before the run goes on, in this step's own `AskUserQuestion` call (its answer comes back in the same turn, so no answer line is needed): "Post a review request to Slack when the PR is created? The channel's name and id, a private one's too, are committed to `.claude/ship-plan.md`, where everyone who can read this repo sees them."

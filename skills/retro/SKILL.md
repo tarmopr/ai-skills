@@ -50,7 +50,11 @@ Then ask one `AskUserQuestion`, `multiSelect`, with the proposals as options and
 
 ## 5. Apply what the user picks
 
-Apply each destination through its "Changed through" column, one commit per destination. Push only what that workflow lets you push. Otherwise give the user the push command. Finish with the list of commits and PRs.
+**Every text this section writes** (a file edit, a memory, a commit message, an issue, a PR title or body, a comment): read it first, and write `[redacted]` in place of each password, token, cookie or key, and of a login in a URL, also inside an error quoted word for word and a change copied from the table of section 4. This is for the text retro adds: what the file already holds stays as it is, a value on a line the edit rewords or moves within that file too, unless ship-plan's section 8 log rules replace it. When a line with a value moves to another file, the new place gets `[redacted]` and the old line stays where it is.
+
+**Before the first edit of a file in a git repo,** run `git status --porcelain -- <file>`. When it shows a change retro did not make: edit it, but do not commit it, since the commit would take that change too, with any secret in it. The user commits it. For a run skill's log, section 8's own rule for such a file holds instead. **Every commit names its files,** so that nothing the user has staged goes along: `git add <files>`, then `git commit -m "<subject>" -- <the same files>`.
+
+Apply each destination through its "Changed through" column, one commit per destination. Push only what that workflow lets you push. Otherwise give the user the push command. Finish with the list of commits and PRs, each file edited but not committed, and, for each `[redacted]` written into a command or a setting, the file and line and what belongs there, never the value: that line does not work as it stands. In a committed file the value itself does not belong there either: name an environment variable or a local file for it. After a move, say that the old line still stands, to be deleted once its value is safe elsewhere.
 
 ## Common mistakes
 

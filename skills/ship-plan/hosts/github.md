@@ -48,7 +48,7 @@ In `gh pr create`'s output, and in `gh pr view <n> --json number,url`.
 
 ## PR size
 
-`gh pr view <n> --json changedFiles,additions,deletions`, right before it is used, never from memory.
+`gh pr view <n> --json changedFiles,additions,deletions`, right before it is used, never from memory. The PR's title and description: `gh pr view <n> --json title,body`.
 
 ## Find open PRs
 

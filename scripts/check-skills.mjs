@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Structural checks for the tool-neutral ship-queue, ship-issue, ship-plan, verify-and-fix and analyze-run skills,
-// and, in a full run, a private-data scan of the published .md files (C13).
+// Structural checks for the tool-neutral ship-queue, ship-issue, ship-plan, verify-and-fix, analyze-run,
+// groom-backlog and retro skills, and, in a full run, a private-data scan of the published .md files (C13).
 // Behaviour is tested by the paper scenarios in docs/superpowers/scenarios/; this pins shape only.
 import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { basename, join, dirname, resolve, relative } from 'node:path';
@@ -160,6 +160,8 @@ const FILES = {
   ],
   // analyze-run (#59): a read-only report on a ship run's usage.
   'analyze-run/SKILL.md': ['## Rules', '## 1. The numbers', '## 2. Samples', '## 3. Report', '## 4. Draft issue'],
+  // Secrets (#158): retro commits, so its no-secrets rule is pinned.
+  'retro/SKILL.md': ['## 5. Apply what the user picks'],
   // groom-backlog (#123): a one-off tidy of the open issues.
   'groom-backlog/SKILL.md': ['## Rules', '## 1. Read the backlog', '## 2. Decide', '## 3. Confirm', '## 4. Apply and report', '## Red flags'],
 };
@@ -254,7 +256,7 @@ const PHRASES = {
     'and the rule "no secret goes into a committed file or a commit message', '(this rule in every fixer dispatch too)',
     "grep '^\\*\\*Every reviewer'", 'never without the list'],
   // Acceptance criteria before the done status (#109).
-  'ship-plan/runner-session.md': ['Ruling: done status withheld', 'An item that starts with `Done means:` or `criteria not checked:` gets only `check again`',
+  'ship-plan/runner-session.md': ['each `Secret on the host:` line', 'for a queue in the chat only, left out of the posted comment', 'Ruling: done status withheld', 'An item that starts with `Done means:` or `criteria not checked:` gets only `check again`',
     // Secrets, untrusted text and permissions (#74).
     "<letter>: Don't post to Slack",
     // Entries not written and held lessons reach the end summary (#138).
@@ -301,7 +303,7 @@ const PHRASES = {
     "post nothing, and do not wait for the checks or call it again: go on as section 8's **Push first** says"],
   // ship-plan logs follow-ups (#39).
   // Follow-up triage (#123): the outcomes and the two bounds of a chain.
-  'ship-plan/follow-ups.md': ['Never an issue of its own and never a follow-up run', 'Follow-up of <run issue key> (generation 1)',
+  'ship-plan/follow-ups.md': ['its `Secret on the host:` lines', 'Never an issue of its own and never a follow-up run', 'Follow-up of <run issue key> (generation 1)',
     'A follow-up run never starts follow-up runs', 'default and ceiling 2', 'never `--follow-ups`', 'Never closed by a run', 'nothing is created or run before that answer', 'A chain resumed in a fresh session',
     // A follow-up run has no report of its own (#138).
     "its `Lessons: not written` lines and, while it is still at `Phase: 8`, its last `Lessons: held` line",
@@ -311,7 +313,7 @@ const PHRASES = {
     // Unwritten lessons and refused pushes (#149).
     'with `try again` after it when that line ends `was refused`', 'last `Push error:` line',
     'one that ends `was refused` at any other phase too', 'must not be merged yet', "This run's own such lines come first"],
-  'ship-plan/phase-close.md': ['while a wait on a file is open (`verify-and-fix`, section 5; stay on the feature branch',
+  'ship-plan/phase-close.md': ['each `Secret on the host:` ledger line', 'while a wait on a file is open (`verify-and-fix`, section 5; stay on the feature branch',
     'read [follow-ups.md](follow-ups.md)', 'Corrected: <log path> <heading> — <old line> → <new line>',
     "--first-parent --since='<last> 23:59:59'", 'got the same answer', "this run's `Asked:` answer to the same question",
     // Ship-run usage (#59).
@@ -591,6 +593,8 @@ const PHRASES = {
     // Resume and handoff gaps (#77).
     'are not asked again'],
   'ship-queue/SKILL.md': [
+    // Secrets on the host (#158).
+    'in the chat only and left out of the posted comment, under its key, each `Secret on the host:` line of its ledger',
     // A done run whose lessons wait for a free checkout (#138).
     '| `done, lessons pending` | ship-plan `Phase: 8` plus `Outcome: Done`', 'ship-plan <KEY>: <answers>',
     '`done, questions pending`, `done, lessons pending` or `already done`', '`done, questions pending` or `done, lessons pending` sub-issue',
@@ -640,8 +644,12 @@ const PHRASES = {
     // Resume and handoff gaps (#77).
     'the second option is "Name a channel"',
     // Review rules (#91).
-    'Fix-forward and revert PRs get it too'],
-  'ship-plan/hosts/github.md': ['--hostname', 'contains("/issues/<n>)")',
+    'Fix-forward and revert PRs get it too',
+    // Secrets in posts (#158).
+    'Every text sent from here', 'read it first, and write `[redacted]` in place of each password, token, cookie or key, and of a login in a URL, also inside an error quoted word for word',
+    'right before each post, read the title and description', 'or cannot be read on a second try either, its link stays out',
+    'write the PR as `PR #<n>`', '`Secret on the host: ', 'never its value'],
+  'ship-plan/hosts/github.md': ['`gh pr view <n> --json title,body`', '--hostname', 'contains("/issues/<n>)")',
     // Secrets, untrusted text and permissions (#74).
     '+pull/<n>/head:refs/remotes/origin/pr/<n>', 'head not verified',
     // Resume and handoff gaps (#77).
@@ -656,7 +664,7 @@ const PHRASES = {
     '--branch=<base> --commit <full sha>', '--branch <base> --commit <full sha>', 'is no PR; any other failure: run it once more',
     'A command that fails is not "no run" either: run it again',
     ...SECRET_PHRASES],
-  'ship-plan/hosts/azure-devops.md': ['git merge-base --is-ancestor', 'Full description in the first comment',
+  'ship-plan/hosts/azure-devops.md': ['{title:title,description:description}', 'git merge-base --is-ancestor', 'Full description in the first comment',
     // Resume and handoff gaps (#77).
     'only the cut URL is matched', 'percent-decoded, case ignored', 'target:targetRefName', 'the number is its whole path segment', 'project:repository.project.name', 'and `project` with its project', 'any URL that does not match, unless it is another host\'s PR',
     'no match: no command', 'up to the last `@` before the first `/`', 'dev\\.azure\\.com/[A-Za-z0-9-]+/([A-Za-z0-9._%-]+/)?_git/',
@@ -679,6 +687,11 @@ const PHRASES = {
   'ship-plan/templates.md': ['never a closing keyword'],
   // Review rules (#91).
   'ship-plan/log-formats.md': ['a secret in it as `[redacted]`'],
+  // Secrets (#158).
+  'retro/SKILL.md': ['Every text this section writes', 'read it first, and write `[redacted]` in place of each password, token, cookie or key, and of a login in a URL, also inside an error quoted word for word',
+    'a change copied from the table of section 4', 'This is for the text retro adds', 'a value on a line the edit rewords or moves within that file too',
+    'the new place gets `[redacted]` and the old line stays where it is', 'run `git status --porcelain -- <file>`', 'edit it, but do not commit it',
+    'then `git commit -m "<subject>" -- <the same files>`', 'each file edited but not committed', 'for each `[redacted]` written into a command or a setting', 'never the value'],
 };
 
 // C6: each skill's full allowed-tools list: today's frontmatter plus the plan's Tasks 7, 8 and 9.
@@ -848,6 +861,7 @@ const ALLOWED_TOOLS = {
   'ship-issue': SHIP_ISSUE_ALLOWED_TOOLS,
   'verify-and-fix': VERIFY_AND_FIX_ALLOWED_TOOLS,
   'analyze-run': ['Bash(node ${CLAUDE_SKILL_DIR}/../ship-plan/scripts/usage.mjs *)'],
+  retro: [],
   'groom-backlog': [
     'Bash(git remote get-url origin)', 'Bash(git log *)', 'Bash(git grep *)', 'Bash(gh auth status)', 'Bash(gh repo view *)',
     'Bash(gh issue list *)', 'Bash(gh issue view *)', 'Bash(gh issue edit *)', 'Bash(gh issue comment *)', 'Bash(gh issue close *)',
