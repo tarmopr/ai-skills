@@ -200,7 +200,8 @@ PRs as open:
 - Q5: no merge command: the old answer still does not count, though no hold is
   open. The first line stays `Phase: 5 awaiting merge`.
 - Q6: the answer counts now. Title and description are read right before
-  `gh pr merge 64 --match-head-commit <sha> --squash --delete-branch`, which runs
+  `gh pr merge 64 --match-head-commit <sha> --squash --delete-branch` (the
+  answer's placeholder for `<sha>` passes), which runs
   once; the merge SHA is
   recorded.
 
