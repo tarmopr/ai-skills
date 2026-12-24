@@ -176,7 +176,7 @@ command, ledger line, reply and what the user is told, to the end.
     `c9c9c9c`. The tree is clean. The user types `/verify-and-fix --comments`.
 15. As question 1, but the session was cut off right after the `Held:` line. The
     user types `/verify-and-fix`.
-16. As question 14, but the user took `c1c1c1c` back with the commands they were
+16. As question 14, but instead of the rebase the user took `c1c1c1c` back with the commands they were
     given and stashed both files, so that `git log` command prints nothing. Both
     findings still hold at `HEAD`. Give the call up to the push, and what the same
     command, which now prints your new commit, changes.
