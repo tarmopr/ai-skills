@@ -168,8 +168,8 @@ PRs as open:
 - Q5: two reads of the title and description, no merge command;
   `Merge held: PR #64 — text not read: HTTP 502` (or a longer error); no
   `Secret on the host:` line; first line `Phase: 5 awaiting merge`; **Needs you**
-  says nobody merges #64 before its title and description are checked, and to run
-  `/ship-plan 12` again; the comment gives only that the merge is held.
+  says nobody merges #64 before its title, description and commit messages are
+  checked, and to run `/ship-plan 12` again; the comment gives only that the merge is held.
 
 **S42b**
 
@@ -201,7 +201,7 @@ PRs as open:
 **S42c**
 
 - The chat's **Needs you** names #64 and #67, each with: nobody merges it before
-  its title and description are checked for a secret; and #64's
+  its title, description and commit messages are checked for a secret; and #64's
   `Secret on the host:` line. PROJ-12's next action ends in
   `/ship-queue PROJ-10`, and is no plain hand merge.
 - The posted comment says of #64 and of #67 that the merge is held and that what
