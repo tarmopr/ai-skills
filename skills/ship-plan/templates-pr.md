@@ -12,7 +12,7 @@ Without an issue, at close-out once base-branch CI is green.
 - After-merge checks: <results, or "None configured">.
 - Pending: <scenarios and what they need, or "None">.
 - Follow-ups: <suggestions not done, anything outside the diff, or "None">.
-- Not merged: <the commits of each `Commits not merged:` ledger line and their branch; for one that says `not checked`: "not checked, see the run's report", never the error. No such line: leave this line out>.
+- Not merged: <a `Commits not merged:` ledger line: "some commits of this run, see the run's report", or for `not checked` "not checked, see the run's report"; never a SHA or the error. No such line: leave this line out>.
 - Decisions made without the user: see the PR body.
 ```
 
