@@ -258,7 +258,8 @@ line is `Phase: done | …`, the code PR is merged and `main` is green:
 
 - The chat's **Needs you** names #65: nobody merges it before its title,
   description and commit messages are checked. It says `main` may hold a secret
-  from #67 and from #70, to be checked and revoked.
+  from #67, to be checked and revoked, and that the one #70's merge (commit
+  `9c8b7a6`) perhaps brought to `main` is to be revoked.
 - The posted comment says of #65 that nobody merges it before what the chat
   summary says of it is settled. It names no secret and no field, and nothing of
   #67's or #70's hold.
