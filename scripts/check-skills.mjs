@@ -307,7 +307,8 @@ const PHRASES = {
     '`Merge held: PR #<n> — <title | description | text not read>`',
     'No answer lifts the hold, only a read that finds no secret',
     'Before the batch asks for a merge by hand',
-    'or a `Merge held:` line with no `Merge released:` line below it (step 4 reads the text again)'],
+    'or a `Merge held:` line with no `Merge released:` line below it (step 4 reads the text again)',
+    'when they cannot be read on a second try either, it says to check both for a secret before anyone merges'],
   // ship-plan logs follow-ups (#39).
   // Follow-up triage (#123): the outcomes and the two bounds of a chain.
   'ship-plan/follow-ups.md': ['its `Secret on the host:` lines', 'Never an issue of its own and never a follow-up run', 'Follow-up of <run issue key> (generation 1)',

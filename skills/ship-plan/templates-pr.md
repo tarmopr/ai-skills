@@ -24,7 +24,7 @@ review rounds. (Waiting on reviewers is "awaiting review": no PR comment.)
 ```markdown
 **Not merged.** The PR is open because <verify is not clean: <reason> | checks never reported | its only red check is inherited from the base branch (run [<id>](<url>)) | the merge was refused: <exact error> | the merge is held for the user, as the run's report says | review is still open after 5 rounds>.
 Done so far: <implemented tasks, gates that passed>.
-Needs: <the question from the batch>.
+Needs: <the question from the batch | for a held merge: what the run's report says>.
 ```
 
 ## PR comment: base branch red

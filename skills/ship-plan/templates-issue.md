@@ -123,7 +123,7 @@ Needs: <the question from the batch>. Status stays as it is; no done transition.
 ```markdown
 **Not merged.** PR [#<n>](<pr url>) is open because <the reason, as in "PR comment: not merged">.
 Done so far: <implemented tasks, gates that passed>.
-Needs: <the question from the batch>. Status stays as it is; no done transition.
+Needs: <the question from the batch | for a held merge: what the run's report says>. Status stays as it is; no done transition.
 ```
 
 ## Issue comment: review round
