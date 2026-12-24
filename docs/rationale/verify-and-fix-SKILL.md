@@ -96,3 +96,9 @@ Why a `general-purpose` stand-in for a review agent that is not installed: a sec
 Why a gate failure's fix that no round follows is judged by **Re-review of fixes**: the next round's scope covers a fix made before it, and nothing covers one made after the last round.
 
 Why a gap is "left on purpose" in a brief only with its `Ruling:` and its cost: in one run such a list hid two gaps that the PR's AI reviewer then raised, one graded Important.
+
+Why the commit is compared by content: reading alone takes a person's edit for the same finding, made before a cut-off, for the run's, and never sees lines saved between the last read and `git commit`. The blob id of the working file equals the committed one unless something changed it in between.
+
+Why a commit with a person's line is taken back and not reverted: a revert leaves the line in the branch's history, which the push publishes.
+
+Why hidden files are checked before a merge: with `assume-unchanged`, `git merge` of a file the person and the other side both changed stops with "Aborting" and still drops the person's line. With `skip-worktree` it is refused and the line stays.

@@ -14,11 +14,18 @@ review, resolve a person's thread, merge, or request a new reviewer.
 A push refused as non-fast-forward: never force. `git fetch origin <branch>`,
 then `git fetch origin <base>`. When `git log --no-merges HEAD..origin/<branch>
 --not origin/<base>` prints nothing, the host only merged the base branch in
-("Update branch"): `git merge origin/<branch>` (a merge, not a rebase; resolve
+("Update branch"): `git merge origin/<branch>` (after the check for hidden files
+in ship-plan's [phase-merge.md](../ship-plan/phase-merge.md) section 5, step 2;
+a merge, not a rebase; resolve
 any conflict, and check that `git diff --name-only --diff-filter=U` prints
 nothing), rerun the gates, then push again. Anything else is someone's work on
 the PR branch: never push over it, and end `not clean: the PR branch moved on
 the host` (section 7).
+When the check for hidden files stops the merge, nothing is parked here: write
+`Not fixing: <file> — the merge of origin/<branch> — uncommitted change in <file>`,
+and end `not clean: a fix waits on <file>` as SKILL.md section 6 says. Once the
+file is free, merge, rerun the gates, push, and close the wait with a `Ruling:`
+that names the merge commit.
 
 Repo identity and your login come from the host's *Repo identity* and *Auth
 check*. Run each once.

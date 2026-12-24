@@ -282,7 +282,9 @@ const PHRASES = {
     "Read the PR's state first", "**A lessons PR's refusal blocks nothing:**", '**Not merged for any other reason: the merge is refused**',
     '**Not merged after a passing failure**', '**Its state cannot be read:**', 'before any other ledger line of this refusal, append `Lessons: left open', '`state not read: <the error, on one line>` in place of `merge refused: …`',
     // Cheaper and more careful runs (#105).
-    '**While the AI review is pending,** first look for a standing answer', 'with the 20 minutes over and nothing else pending: go on and record the `Lesson:`'],
+    '**While the AI review is pending,** first look for a standing answer', 'with the 20 minutes over and nothing else pending: go on and record the `Lesson:`',
+    // Review rules (#91).
+    'git ls-files -v'],
   // ship-plan logs follow-ups (#39).
   // Follow-up triage (#123): the outcomes and the two bounds of a chain.
   'ship-plan/follow-ups.md': ['Never an issue of its own and never a follow-up run', 'Follow-up of <run issue key> (generation 1)',
@@ -415,7 +417,9 @@ const PHRASES = {
     'none a security finding, reruns the gates',
     'lets it fix (never a security finding)',
     'graded findings, each with the agent', 'the agent type is not', "Only the security review's ends with `Risk:` lines",
-    'When no finding starts a next round', 'only with the `Ruling:` that accepts it'],
+    'When no finding starts a next round', 'only with the `Ruling:` that accepts it',
+    'Edited: <file> <id>', 'there is no `index` line', 'below its last `Fixing:` line', 'After the commit, before any push',
+    'such a `mode change` included', 'Held: <sha>', '(its mode)', 'the commit would delete it for everyone', "A `'` in a file name is written"],
   // A downshift never lowers what blocks (#67).
   'verify-and-fix/review-comments.md': ['any of its triggers for the level in force',
     // A person's change in a file a fix edits (#143).
@@ -427,7 +431,8 @@ const PHRASES = {
     'A new comment that is not yours in a waiting thread takes over the wait', 'and each open wait an earlier call left',
     "or only this run's own change", 'the check of SKILL.md section 5', 'a call that did not end with `Done:` left',
     // Review rules (#91).
-    'Apply profiles.md *Downshift* and *Risk* once', 'was not resolved, by the rule under'],
+    'Apply profiles.md *Downshift* and *Risk* once', 'was not resolved, by the rule under',
+    'When the check for hidden files stops the merge'],
   // Secrets, untrusted text and permissions (#74).
   'verify-and-fix/ui-testing.md': ['Never write a secret down, whoever drives', 'Write no password, token, cookie or key into',
     'record none of a scenario whose page shows a secret', 'Start a GIF only after the sign-in', 'write `[redacted]` in its place'],
