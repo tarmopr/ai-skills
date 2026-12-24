@@ -96,7 +96,11 @@ An open lessons PR with a secret in a commit message, or whose messages cannot b
 (both as phase-merge.md section 5, step 4 reads them), is left out too (a quoted error is written as that step writes it):
 its commits would bring the secret into this PR. It gets that step's ledger lines, as a held merge does.
 Its PR stays open, and the report names it as left
-out, with the reason. An open lessons PR whose commit messages read clean, with a hold this ledger has open, has its title and description read too, as that step does: all clean, it gets `Merge released:`; otherwise it gets that step's lines and the hold stays open. A hold for its title or description does not keep its branch out. Each `Lesson:` line in the
+out, with the reason. An open lessons PR whose commit messages read clean, with a
+hold this ledger has open, has its title and description read too, as that step
+does: all clean, it gets `Merge released:`; otherwise it gets that step's lines and
+the hold stays open. A hold for its title or description does not keep its branch
+out. Each `Lesson:` line in the
 ledger, `verify-and-fix`'s included (they name their target file), goes where
 these rules say.
 
