@@ -6,7 +6,7 @@ The format, the tags and how to roll a change back are in
 
 ## 0.63.0 - 2026-12-24
 
-- ship-plan, ship-issue, continue-handoff: every line that resumes a ship-plan run names it (`/ship-plan <run>:`), so with two runs open you are not asked which one. A close-out whose lessons are held back writes a handoff. `/ship-issue` on an issue with only an open PR gives the next command. The seat check reads the ledger's last `Waiting:` or `Resumed:` line, so a line added after a handoff no longer gets a dispatch refused (issue [#132](https://github.com/tarmopr/ai-skills/issues/132)).
+- ship-plan, ship-issue, continue-handoff: every line that resumes a ship-plan run names it (`/ship-plan <run>:`; the hook's pause line for a refused seat does not), so with two runs open you are not asked which one. A close-out whose lessons are held back writes a handoff. `/ship-issue` on an issue with only an open PR gives the next command. The seat check reads the ledger's last `Waiting:` or `Resumed:` line, so a line added after a handoff no longer gets a dispatch refused (issue [#132](https://github.com/tarmopr/ai-skills/issues/132)).
 
 ## 0.62.0 - 2026-12-24
 
