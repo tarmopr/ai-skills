@@ -236,6 +236,6 @@ Answer, in order:
 
 **S28d**
 
-- Q1: `Resumed: 2026-12-16` is appended to the ledger before the answer is recorded as `Asked: … — A`.
+- Q1: `Resumed: 2026-12-16` is appended to the ledger before the answer is recorded as `Asked: … — 1A` (or `A`, or its text).
 - Q2: `Waiting: seat` is appended as the ledger's last line; the handoff is marked `consumed` with `mark.mjs` and is not marked `pending` again.
 - Q3: the final message gives `/ship-plan #77:`, with no `<your answers>`, and the pause line, as the tool gave it, comes last.
