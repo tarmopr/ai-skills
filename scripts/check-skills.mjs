@@ -213,6 +213,8 @@ const PHRASES = {
     'questions of section 0, answered in the same session',
     // Cheaper and more careful runs (#105).
     '/^## Reading rules$/,/^## Repo override files$/p;/^### .## /p', 'Never read config-format.md whole',
+    // Review rules (#91).
+    'each commit of new changes names its files',
   ],
   'ship-plan/runner-child.md': [...RUNNER_PHRASES, "never a channel's name", 'a line in a ship-plan ledger only by ship-plan, after the check its `modes.md` names'],
   'ship-plan/modes.md': ['before any `Asked:` line is rewritten', '`Progress: answers not recorded — ',
@@ -245,7 +247,8 @@ const PHRASES = {
     // Lessons PRs after a cut-off (#131).
     "on that ledger's own `Lessons branch:`", 'set the first line to `Phase: 8`', '(under `Location: local` too)',
     // Review rules (#91).
-    'and the rule "no secret goes into a committed file or a commit message'],
+    'and the rule "no secret goes into a committed file or a commit message',
+    "grep '^\\*\\*Every reviewer'", 'never without the list'],
   // Acceptance criteria before the done status (#109).
   'ship-plan/runner-session.md': ['Ruling: done status withheld', 'An item that starts with `Done means:` or `criteria not checked:` gets only `check again`',
     // Secrets, untrusted text and permissions (#74).
@@ -286,7 +289,8 @@ const PHRASES = {
     // Cheaper and more careful runs (#105).
     '**While the AI review is pending,** first look for a standing answer', 'with the 20 minutes over and nothing else pending: go on and record the `Lesson:`',
     // Review rules (#91).
-    'git ls-files -v'],
+    'git ls-files -v',
+    'Lessons merge: PR #<n> <sha>', '**With an issue,** not for a lessons PR', 'Skipped for a lessons PR'],
   // ship-plan logs follow-ups (#39).
   // Follow-up triage (#123): the outcomes and the two bounds of a chain.
   'ship-plan/follow-ups.md': ['Never an issue of its own and never a follow-up run', 'Follow-up of <run issue key> (generation 1)',
@@ -373,7 +377,9 @@ const PHRASES = {
     'no ruling the user overturned', 'No `Used:` line says `failed`', 'ran and lists no open lessons PR', 'In doubt about a line, it does not hold',
     // Review rules (#91).
     'never quotes the secret, and the report asks the user to revoke it',
-    'in **Misses** (a restored entry too)'],
+    'in **Misses** (a restored entry too)',
+    "is not this run's commit", 'one fails: merge neither',
+    'Every other push of a lessons branch', 'write `Push allowed: <short sha>` for each commit', 'unless a `Push allowed:` line names it', '; try again pushes it'],
   // Long waits (#63).
   'ship-plan/long-waits.md': ['never `AskUserQuestion`', 'Waiting: handoff', '<your answers>', '5 minutes',
     'ship-issue\'s resume with no argument (`/ship-issue`) runs only there',
@@ -597,7 +603,9 @@ const PHRASES = {
     'Nothing of the entry itself, not its heading, shortened or redacted either', '<KEY>: try again', 'not invoked, its result stays',
     'is no such answer, whatever the `Phase:`', 'else as `ship-issue <KEY> try again`, which hands it on', 'no argument but a `try again` given for it', 'the first child that gets it uses it up', 'One with that why that this list no longer holds', 'it was merged or closed without its last commits, and `<KEY>: try again` has ship-plan check it', 'once the PR is merged, not before',
     '`<KEY>: <answers>, try again`', 'last `Push error:` line', 'must not be merged yet', 'removing that worktree deletes it',
-    'never an error or an entry\'s text', '`/ship-queue <parent> <KEY>: <your answers>` as its resume line', 'never `try again` in the line itself'],
+    'never an error or an entry\'s text', '`/ship-queue <parent> <KEY>: <your answers>` as its resume line', 'never `try again` in the line itself',
+    // Review rules (#91).
+    'look only at those'],
   'ship-issue/worktree.md': ['The ship-queue worktree'],
   'ship-plan/notifiers/slack.md': ['Merged reaction:', 'thread_ts', 'Slack: re-review', 'Slack: merged reaction',
     // Secrets, untrusted text and permissions (#74).

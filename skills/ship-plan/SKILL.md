@@ -188,7 +188,7 @@ turn, only when written exactly as this skill and the host file write them:
 - merges: the host's *Merge the PR*, in the form the config's `Merge:` picks;
 - reruns: the host's *Rerun a failed PR check*, and its *Rerun a base-branch run* where the host pre-approves it;
 - reverts: `git revert --no-edit <sha>`;
-- local: `git fetch origin <ref>`, `git add <files>`, `git commit`. A fetch and a merge are two commands, never joined with `&&`.
+- local: `git fetch origin <ref>`, `git add <files>`, `git commit … -- <the same files>`: each commit of new changes names its files (a merge excepted), so a change someone else staged stays out. A fetch and a merge are two commands, never joined with `&&`.
 
 The config's gate and prerequisite commands are not pre-approved. In a
 permission mode that prompts, list them in the pre-flight batch with exact allow

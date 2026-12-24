@@ -53,6 +53,8 @@ Incidents and reasons moved out of skills/ship-queue/SKILL.md to keep it short. 
 - "With no flag the argument is read exactly as if this section did not exist."
 - `--profile` reaches each child only when the user gave it, kept in the ledger so a resume without it still passes it: a config level passed as a flag would pin it and switch the child's downshift off.
 
+Why Q0 step 7 looks only at the keys in the argument: a sub-issue someone else has fitted both `blocked` and `not in this queue`, and only the listed keys run.
+
 ## Red flags
 
 - Child session row: "Each sub-issue runs in a child session (*Child sessions*), so this session stays small."

@@ -21,6 +21,8 @@ first request of all 32 sessions, not only those 4, held 52,170 to 99,804 tokens
 S24a requires that the file is not read there. `ship-queue` and `groom-backlog` keep their links: the issue
 names three skills.
 
+Why each commit of new changes names its files: `git commit` without a list takes what someone else staged.
+
 ### Reading the logs
 
 `blockers.md` and the `interruptions.md` files are kept under a size budget
