@@ -116,12 +116,14 @@ usual, test first, the gates rerun, and the loop ends. A Suggestion that is
 no security finding follows **Suggestions** in the cap round too, fixed before
 that gate run. The delta review **Re-review of fixes** calls for still runs,
 once for these fixes (a later gate fix gets its own), and does not count against the cap; a fix it calls none for is checked
-by the gates alone.
+by the gates alone. A delta review after the cap runs `code-reviewer` and the security review
+on the delta, on a risk diff too, never the full panel: **Round 2+ panel** is for counted rounds.
 
 **A security Suggestion from the cap round** does not go to Follow-ups
 unseen. Give each one, with the code it names, to one security review (the
 delta review after the cap when one runs, else one security review
-dispatched for them alone; not counted against the cap). It answers with a
+dispatched for them alone, its scope the files and lines they name, no
+round diff; not counted against the cap). It answers with a
 `repro:` that reaches a worse outcome on the normal path, or with none. With
 one, the finding is Important (Critical when it exposes data or lets a role
 do more than it should) and follows **Blocks the loop**: where that is

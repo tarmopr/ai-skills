@@ -449,7 +449,8 @@ const PHRASES = {
     'any other agent, at the `Review round` row', 'and a later such fix gets its own', "The run's own by these tests: go on with it",
     'the ask names that commit and the file and gives no command',
     'when a cut-off or compaction came after its last `Edited:` line, it is always a person\'s',
-    'or stands in a `Held:` commit: that holds the merge too', '(one in a `Held:` commit does)'],
+    'or stands in a `Held:` commit: that holds the merge too', '(one in a `Held:` commit does)',
+    'A repo with no `## UI testing` section has no scenarios'],
   // A downshift never lowers what blocks (#67).
   'verify-and-fix/review-comments.md': ['any of its triggers for the level in force',
     // A person's change in a file a fix edits (#143).
@@ -564,6 +565,7 @@ const PHRASES = {
     '**A security Suggestion from the cap round**',
     // Review rules (#91).
     'none a security finding: the gates only, on a risk diff too', 'a later gate fix gets its own',
+    'on the delta, on a risk diff too, never the full panel',
     'except a round whose only fixes are behaviour-keeping suggestions, none a security finding',
     'Without one, it goes to Follow-ups as it is',
     'have no security review',
