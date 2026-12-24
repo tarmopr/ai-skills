@@ -24,7 +24,7 @@ Why a PR number from the ledger gets the digit check and the origin repository t
 
 Why an unreadable linked issue or PR is said (#105): a failed read left its `unreadable` line in links.md and no step said what to do with it, so the spec could be written as if nothing were linked; work that builds on it or waits for it cannot be designed without knowing what it holds.
 
-Why linked.md is listed and not read whole (#155): in #105's run the linked issues made up most of a 93,696-byte issue.md, mostly closed issues' plans that the work did not need. The list shows each number, state and title, so an issue that the text barely mentions but that covers part of the work is still opened. `jq` and not `grep` for GitHub Issues: `gh` prints each issue as one line of JSON, which a line range cannot cut.
+Why the linked issues are listed and not read whole (#155): in #105's run they made up most of a 93,696-byte issue.md, mostly closed issues' plans that the work did not need. The list shows each number, state and title, so an issue that the text barely mentions but that covers part of the work is still opened. `jq` and not `grep` for GitHub Issues: `gh` prints each issue as one line of JSON, which a line range cannot cut. Why the read says where it cut a plan and lists the headings after it: ship-issue appends `## Done when` after `## Plan`, and a cut that says nothing would hide it. Why comments print as JSON: in plain text a comment can hold a line that looks like another person's comment. Why the unopened issues are named in a Ruling: a wrong skip then shows in the report.
 
 ## Research (mode new)
 
@@ -44,7 +44,7 @@ A first spec once required "merge-tree reports none" against a PR that already c
 
 ## Design and spec
 
-Why the builder check reads supplied sentences in their paragraph (#155): #105's spec was a standard one, and its replacement text had an inverted "does", a `sed` example with no file and a read range without the section list it depends on. Each looked right alone. The check's own prompt, from superpowers:brainstorming, says to skip wording, so the task has to be added to it.
+Why the builder check reads supplied sentences in their paragraph (#155): #105's spec was a standard one, and its replacement text had an inverted "does", a `sed` example with no file and a read range without the section list it depends on. Each looked right alone. The check's own prompt, from superpowers:brainstorming, says to skip wording, so the added task says that it counts anyway; the number of sentences shows that the task was done.
 
 Why tests are sized to the change: A first spec once put two configuration values in Helm charts and tested them with a hand-written YAML reader; the reader took eight review rounds, and the user's review moved the values to `appsettings.<Environment>.json` and dropped those tests.
 
@@ -78,7 +78,7 @@ Why no closing keyword before the key: on GitHub Issues it closes the issue at m
 
 Why existing-code claims are grepped: A plan once said every payment-failure log line already carried the error fields; several did not, and they surfaced across three review rounds.
 
-Why claims about past events are checked (#155): #105's plan said that a run had shipped untested guards, while the issue said only that its spec had none; the plan's text was on its way into a rationale file, where nothing would have questioned it again.
+Why claims about past events are checked (#155): #105's plan said that a run had shipped untested guards, while the issue said only that its spec had none. The sentence was meant for a rationale file; the task review caught it. In the Plan stage the check is one lookup and saves the fix.
 
 Why named paths are checked (#114): a plan named a file that did not exist under that path; the implementer had to search for the real one. `git ls-files` costs one call per path while the plan is written.
 
