@@ -6,7 +6,7 @@ The format, the tags and how to roll a change back are in
 
 ## 0.62.0 - 2026-12-24
 
-- ship-plan, ship-queue, verify-and-fix: a run cut off while it records a hold still names the secret for revoking. No posted text gives the SHA of a commit on a PR's branch (PR body, comments, review replies, questions); only a command for a commit that is not pushed yet does. The reports say why revoking a secret cannot wait, and ask to revoke one found in a text the run could not read ([#176](https://github.com/tarmopr/ai-skills/issues/176)).
+- ship-plan, ship-queue, verify-and-fix: a run cut off while it records a hold still names the secret for revoking. No posted text gives the SHA of a commit on a PR's branch (PR body, comments, review replies, questions); only a command for a commit that is not pushed yet does. The reports say why revoking a secret cannot wait, and ask to revoke one found in a text the run could not read; for a PR merged by someone else unread or while held, they ask to check its title, description and commit messages too. When someone else pushed to the PR's branch, the reports name those commits in the chat ([#176](https://github.com/tarmopr/ai-skills/issues/176)).
 
 ## 0.61.0 - 2026-12-24
 
