@@ -4,6 +4,10 @@ Every version of the `ai-skills` plugin that reached `main`, newest first.
 The format, the tags and how to roll a change back are in
 [docs/releases.md](docs/releases.md).
 
+## 0.58.0 - 2026-12-24
+
+- ship-plan: a merge is held when the PR's title or description holds a password, token, cookie or key, or a login in a URL, or cannot be read. The report says what to edit and revoke, and the run merges once a new read is clean (issue [#161](https://github.com/tarmopr/ai-skills/issues/161)).
+
 ## 0.57.0 - 2026-12-24
 
 - ship-issue: the Spec stage lists every channel a rule on what a run sends out must cover, weighs stopping and asking before a rule that undoes git state, checks that a rerun scenario's prompt gives the facts a new rule reads, and probes parsed git output on each kind of change ([#163](https://github.com/tarmopr/ai-skills/pull/163), issue [#162](https://github.com/tarmopr/ai-skills/issues/162)).
