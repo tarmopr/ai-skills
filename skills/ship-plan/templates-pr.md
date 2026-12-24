@@ -17,9 +17,13 @@ Without an issue, at close-out once base-branch CI is green.
 
 ## PR comment: not merged
 
-Without an issue, when the run ends with the PR still open: `verify-and-fix` not clean,
-checks never registered, the base branch still red, a merge refused or held, or 5
+Without an issue, when the run ends with the PR not merged: `verify-and-fix` not clean,
+checks never registered, the base branch still red, a merge refused or held, the PR closed without a merge, or 5
 review rounds. (Waiting on reviewers is "awaiting review": no PR comment.)
+
+For a PR closed without a merge, the first line is
+`**Not merged.** The PR was closed without a merge.` and `Needs:` reads "a person, to
+reopen it or leave it closed".
 
 ```markdown
 **Not merged.** The PR is open because <verify is not clean: <reason> | checks never reported | its only red check is inherited from the base branch (run [<id>](<url>)) | the merge was refused: <exact error> | the merge is held for the user, as the run's report says | review is still open after 5 rounds>.

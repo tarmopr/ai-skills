@@ -436,9 +436,13 @@ const PHRASES = {
     'its commits would bring the secret into this PR', 'the run does neither',
     'only when its head branch name (without `refs/heads/`) matches `^docs/ship-plan-lessons-[A-Za-z0-9._-]+$`, checked before any command takes the name',
     "It gets that step's ledger lines, as a held merge does",
-    'all clean: an open hold gets its `Merge released:` line'],
+    'all clean: an open hold gets its `Merge released:` line',
+    // Held-merge warning gaps (#167).
+    'was closed without a merge, or no PR exists', 'is only revoked, not removed', 'no posted comment gives anything of a `Secret on the host:` line', 'has its title and description read too'],
   'ship-plan/red-base.md': ["git commit --amend -m 'Revert <short sha>'", 'append once `Secret on the host: on <base>: commit <short sha>` to the ledger, never the value',
-    'when the reverted message cannot be read, right after the revert and before any push', 'until it succeeds nothing is pushed', "the revert PR's title names only the sha"],
+    'when the reverted message cannot be read, right after the revert and before any push', 'until it succeeds nothing is pushed', "the revert PR's title names only the sha",
+    // Held-merge warning gaps (#167).
+    '`Secret on the host: perhaps on <base>: commit <short sha>: its message not read`', '**The amend fails,** also on a second try', '**No posted text about the revert says that a secret stands on `<base>`, or where:**', 'Asked: run the amend on fix/revert-<pr> again?'],
   // Long waits (#63).
   'ship-plan/long-waits.md': ['never `AskUserQuestion`', 'Waiting: handoff', '<your answers>', '5 minutes',
     'ship-issue\'s resume with no argument (`/ship-issue`) runs only there',
@@ -634,14 +638,18 @@ const PHRASES = {
     'a mistake the branch itself added',
     'follows **Suggestions** in the cap round too'],
   // A secret on the PR before the merge (#161): the posted texts name no place.
-  'ship-plan/templates-pr.md': ["for a held merge only: a person, before anyone merges the open PR; see the run's report", "the merge is held for the user, as the run's report says"],
+  'ship-plan/templates-pr.md': ["for a held merge only: a person, before anyone merges the open PR; see the run's report", "the merge is held for the user, as the run's report says",
+    // Held-merge warning gaps (#167).
+    'The PR was closed without a merge.'],
   'ship-plan/templates-issue.md': ["for a held merge only: a person, before anyone merges the open PR; see the run's report", 'Which tracker does this repo use?', 'No tracker (the PR is the record)', '"GitHub Issues"', 'gh issue list -R <Repo> --state all --limit 1', 'prefixed with `<host>/`',
     // Issue status (#169).
     '*Create an issue* sets no status',
     // Acceptance criteria before the done status (#109).
     '- Still open:', 'Merged; the issue stays open.', 'Merged; the issue was already closed.',
     // Resume and handoff gaps (#77).
-    '[#<n>](<pr url>):'],
+    '[#<n>](<pr url>):',
+    // Held-merge warning gaps (#167).
+    'was closed without a merge.'],
   // Acceptance criteria before the done status (#109).
   'ship-plan/tickets.md': ['none of its own acceptance criteria is open', "step 1's withheld line, with its key", "A condition holds once the user's answers closed every item it has",
     // Resume and handoff gaps (#77).

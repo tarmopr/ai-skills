@@ -120,6 +120,8 @@ Needs: <the question from the batch | for a held merge only: a person, before an
 
 ## Issue comment: not merged
 
+For a PR closed without a merge, the first line is `**Not merged.** PR [#<n>](<pr url>) was closed without a merge.` and `Needs:` reads "a person, to reopen it or leave it closed".
+
 ```markdown
 **Not merged.** PR [#<n>](<pr url>) is open because <the reason, as in "PR comment: not merged">.
 Done so far: <implemented tasks, gates that passed>.
