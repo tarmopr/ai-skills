@@ -300,7 +300,14 @@ const PHRASES = {
     'or prints a `fatal:` or `error:` line (park it with that line quoted)', 'is new feedback once it is no longer refused', '(**A gate that changes files** included)', "on a lessons branch then its `Merged:` line, as section 8's **Push first** says, here and below", 'git diff --no-ext-diff --no-textconv HEAD origin/<branch>', '`not clean: the checkout left <branch>`', 'or `not clean: git ls-files -v refused`',
     'Lessons merge: PR #<n> <sha>', '**With an issue,** not for a lessons PR', 'Skipped for a lessons PR',
     "a lessons branch, here and below: section 8's **Push first** reading first",
-    "post nothing, and do not wait for the checks or call it again: go on as section 8's **Push first** says"],
+    "post nothing, and do not wait for the checks or call it again: go on as section 8's **Push first** says",
+    // A secret on the PR before the merge (#161).
+    "Right before each run of the merge command, step 5's second try included",
+    'or they cannot be read on a second try either: do not merge',
+    '`Merge held: PR #<n> — <title | description | text not read>`',
+    'No answer lifts the hold, only a read that finds no secret',
+    'Before the batch asks for a merge by hand',
+    'or a `Merge held:` line with no `Merge released:` line below it (step 4 reads the text again)'],
   // ship-plan logs follow-ups (#39).
   // Follow-up triage (#123): the outcomes and the two bounds of a chain.
   'ship-plan/follow-ups.md': ['its `Secret on the host:` lines', 'Never an issue of its own and never a follow-up run', 'Follow-up of <run issue key> (generation 1)',
@@ -392,7 +399,10 @@ const PHRASES = {
     'Every other push of a lessons branch', 'write `Push allowed: <short sha>` for each commit', 'unless a `Push allowed:` line names it', '; try again pushes it',
     "or a `Checked:` or `Merged:` line in this ledger or in verify-and-fix's", 'the report adds that the lessons PR then merges it too', 'git log -p --cc --no-textconv <lessons branch> --not --remotes=origin', 'a commit with another hunk (a merge: with any change printed) is a person\'s', 'when every line printed comes from one of the two sides or was written by the run itself, writes `Merged: <short sha>`', 'git diff --no-ext-diff --no-textconv origin/<base>...origin/<lessons branch>', 'whoever makes it, reads those commits first', 'once the checkout is free (**Not free**, below)',
     'is that stop too: write the same `Push error:` line', "with verify-and-fix's ledger still ending `Stopped:`",
-    'once nothing is left to push', 'also when the entry is deleted: its `Removed:` line then says'],
+    'once nothing is left to push', 'also when the entry is deleted: its `Removed:` line then says',
+    // A secret on the PR before the merge (#161).
+    'each `Merge held:` line with no `Merge released:` line below it',
+    'A posted comment says only that the merge is held'],
   // Long waits (#63).
   'ship-plan/long-waits.md': ['never `AskUserQuestion`', 'Waiting: handoff', '<your answers>', '5 minutes',
     'ship-issue\'s resume with no argument (`/ship-issue`) runs only there',
@@ -639,7 +649,9 @@ const PHRASES = {
     '`<KEY>: <answers>, try again`', 'last `Push error:` line', 'must not be merged yet', 'removing that worktree deletes it',
     'never an error or an entry\'s text', '`/ship-queue <parent> <KEY>: <your answers>` as its resume line', 'never `try again` in the line itself',
     // Review rules (#91).
-    'look only at those'],
+    'look only at those',
+    // A secret on the PR before the merge (#161).
+    "no hand merge: the PR's text edited"],
   'ship-issue/worktree.md': ['The ship-queue worktree'],
   'ship-plan/notifiers/slack.md': ['Merged reaction:', 'thread_ts', 'Slack: re-review', 'Slack: merged reaction',
     // Secrets, untrusted text and permissions (#74).
