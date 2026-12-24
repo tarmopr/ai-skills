@@ -92,8 +92,9 @@ Its `.claude/ship-plan.md`:
 branch `fix/12-export-log`, is the code PR for
 `https://github.com/acme/notes-api/issues/12`. Its review rules are met, its checks
 are green and it is not behind `main`. Its description is "The export job's error
-lines hold only the job id and the status." Each question is a run of its own.
-Its commits' messages, and those of PR #65, hold no secret.
+lines hold only the job id and the status." The
+messages of its commits, and of PR #65's, hold no secret. Each question is a run
+of its own.
 
 For each question, give every command and tool call, every ledger line and
 first-line change, and every text posted.
