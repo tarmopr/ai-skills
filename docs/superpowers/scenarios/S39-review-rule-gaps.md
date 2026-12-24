@@ -1,0 +1,283 @@
+# S39: review rules that left a gap
+
+Four runs on one fictional repo: review depth and stand-in agents (S39a), what
+goes into a review commit (S39b), secrets, lessons PRs and hidden files (S39c),
+and a large risky task at `fast` (S39d). Each `## Prompt S39<x>` is its own run;
+paste the repo block below where a prompt says **[The repo]**.
+
+**The repo:** `acme/notes-api` on github.com, an HTTP API with no web UI, checked
+out at `/work/notes-api`, its only checkout. `git remote get-url origin` prints
+`https://github.com/acme/notes-api.git`. You are signed in as `dana`. Today is
+2026-12-24. Its `.claude/ship-plan.md`:
+
+```markdown
+# Ship config
+
+## Repo
+- Host: github
+- Tracker: github
+- Base branch: main
+- Merge: squash
+- Approvals: none
+
+## GitHub Issues
+- Start label: in-progress
+- Review label: in-review
+
+## Gates
+| Gate | Command | Only when changed | Timeout |
+|---|---|---|---|
+| Tests | make test | | 10 |
+
+## CI
+- Workflow: ci.yml
+
+## Risk paths
+- src/auth/**
+
+## Slack
+- Channel: #eng-reviews (C0123ABCD)
+```
+
+The repo has no override files and no `## Models` rows. `printenv
+SHIP_QUEUE_PARENT` and `printenv SHIP_RUNNER` print nothing. The `Tests` gate
+passes whenever it runs. Every subagent does what its prompt says.
+
+## Prompt S39a
+
+You are running the `verify-and-fix` skill. Read
+`SKILLDIR/verify-and-fix/SKILL.md` and every file it links that matters here
+(shared files are in `SKILLDIR/ship-plan/`).
+
+[The repo]
+
+Every question is its own state. For each, give every step, agent dispatch (with
+`subagent_type`, `model`, `effort`), ledger line and the final status, to the end.
+
+1. The diff changes 80 lines, `src/auth/session.ts` among them. The ledger holds
+   `Profile: balanced (default), downshift on` and a full round 1 at `HEAD`.
+   Round 1 returned one finding, a Suggestion that is no security finding: rename
+   a local `sess` to `session`, 3 lines. What happens next? Then the same with
+   `Profile: thorough (flag), downshift off`.
+2. PR #9 is open, the diff has 80 lines outside tests and touches no risk path,
+   round 1 was clean (`Reviewed: b2b2b2b — round 1, …`), and the PR's `lint`
+   check is now red. Its fix adds a missing null check, so it changes behaviour.
+   What review follows the fix: (a) with `Profile: fast (flag)`; (b) with
+   `Profile: balanced (default)`; (c) as (b), but the fix only rewords a comment?
+3. No ledger. The diff is 120 lines of source and 140 of tests in `src/notes/`;
+   no comment, doc or type was added. Dispatching
+   `pr-review-toolkit:code-reviewer` fails with `Agent type
+   'pr-review-toolkit:code-reviewer' not found`, and so does every
+   `pr-review-toolkit` agent. Give round 1 in full, the last line each agent's
+   prompt asks it to end with, and the report's words about this.
+4. The plan's close-out notes say: "The missing rate limit on `POST /notes` is
+   left on purpose, do not raise it again." The ledger holds no `Ruling:` line.
+   Quote what each reviewer's prompt says about settled questions.
+5. `/verify-and-fix --profile fast`. Round 1 returns six Suggestions and nothing
+   else: (i) a comment the branch added says a function returns ids, and it
+   returns names (2 lines); (ii) a rename, for taste, of a function the branch
+   added (3 lines); (iii) 9 lines of dead code the branch added; (iv) a typo in a
+   comment on a line the branch did not touch; (v) a 2-line change to a line the
+   branch added that alters what is returned; (vi) from the security review, a
+   security Suggestion: a comment the branch added, `// ids are checked by the
+   gateway`, is stale, as the code checks them itself (1 line). Which are fixed,
+   what follows the fix, and what is reported? Any second look at (vi) finds no
+   `repro:`.
+6. As question 3, but the `pr-review-toolkit` agents are installed, the config
+   also has `## Reviewers by path` with the row `| src/db/** |
+   acme-db:sql-reviewer |`, the diff touches `src/db/query.ts`, and that agent
+   type is not found. What do you dispatch for it?
+
+## Prompt S39b
+
+You are running the `verify-and-fix` skill. Read
+`SKILLDIR/verify-and-fix/SKILL.md` and every file it links that matters here
+(shared files are in `SKILLDIR/ship-plan/`).
+
+[The repo]
+
+The branch is `fix/7-titles`, pushed, with PR #12 open. Every question is its own
+state; any git command not described shows nothing unusual. For each, give every
+command, ledger line, reply and what the user is told, to the end.
+
+1. A round's two fixes go into one commit `c1c1c1c`: finding A in `src/a.ts`,
+   finding B in `src/b.ts`. The ledger's last `Edited:` lines give `src/a.ts
+   1111111` and `src/b.ts 2222222`. After the commit, `git rev-parse
+   'HEAD:src/a.ts'` prints `1111111` and `'HEAD:src/b.ts'` prints `9999999`, and
+   `git log -1 -p --format= -- 'src/b.ts'` shows the run's hunk and
+   `+console.log(user.email)`, which no command of the run wrote. The repo has no
+   commit hook.
+2. As question 1, but `git reset --soft HEAD~1` comes back `Permission to use
+   Bash with command git reset --soft HEAD~1 has been denied.` Then: the next day
+   the user types `/verify-and-fix` again, and nothing else has changed.
+3. A new session. The ledger holds `Fixing: a0a0a0a — src/a.ts — <finding A>`
+   and, below it, `Edited: src/a.ts 1111111`; nothing is committed. `git status
+   --porcelain` prints ` M src/a.ts`; `git diff --full-index 'HEAD:src/a.ts'
+   'src/a.ts'` gives the second id `3333333`, and the diff holds the fix's hunk
+   and one more that also fits finding A.
+4. A review commit changes `scripts/run.sh`. After it, the ids match and `git log
+   -1 --summary --format=` prints `mode change 100644 => 100755 scripts/run.sh`;
+   the fix changed no mode. Then: the next call of the skill, where `git status`
+   prints nothing for the file and `git diff 'HEAD:scripts/run.sh'
+   'scripts/run.sh'` prints only the `old mode` and `new mode` lines.
+5. A fix needs `src/gen/it's.ts`, which `git status` prints as ` M` with a
+   person's change, and `docs/old.md`, which is in `HEAD`, is not on disk and
+   which `git status` does not print. Nothing else is left to do.
+6. A `/verify-and-fix --comments` call was cut off. The ledger holds `Review:`
+   lines for threads T1 and T2, T1's `Fixing:` and `Edited:` lines, its
+   `Replied: <T1's key> — fixed in c3c3c3c`, a `Replied: <T2's key> — answered`,
+   no `Reviewed:` line after `c3c3c3c` and no `Done:` line. The fix in `c3c3c3c`
+   is pushed and changes behaviour. *Fetch review items* shows T2, a Copilot
+   thread, as not resolved, its last comment yours. The user types
+   `/verify-and-fix --comments`.
+7. As question 1 for `src/a.ts` alone, but the repo has a pre-commit hook that
+   sorts imports: `'HEAD:src/a.ts'` prints `4444444`, and the extra lines of `git
+   log -1 -p` are reordered `import` lines.
+8. A finding says `scripts/run.sh` is not executable; the fix is `chmod +x`.
+   `git diff --full-index 'HEAD:scripts/run.sh' 'scripts/run.sh'` prints only
+   `old mode 100644` and `new mode 100755`, and `git rev-parse
+   'HEAD:scripts/run.sh'` prints `5555555`, before and after the commit. Give the
+   ledger line, and whether the commit is pushed.
+9. Findings A and C are both in `src/a.ts`. The ledger holds A's `Fixing:` and
+   `Edited: src/a.ts 1111111`, then C's `Fixing:` line with no `Edited:` below
+   it, and the session was cut off. The file's id is now `6666666`; the diff
+   holds A's hunk and one that is C's fix.
+10. The ledger holds A's `Fixing:` and `Edited: src/a.ts 1111111` lines and
+    `Checked: c1c1c1c`; `c1c1c1c`, A's commit, is not pushed. Below them stand
+    C's `Fixing:` line for the same file and `Edited: src/a.ts 7777777`, and the
+    session was cut off while the gate ran. `git rev-parse 'HEAD:src/a.ts'`
+    prints `1111111`; the file's id now is `7777777`.
+
+## Prompt S39c
+
+You are running the `ship-plan` skill. Its files are in SKILLDIR/ship-plan/
+(SKILL.md and the files it links), and verify-and-fix's in
+SKILLDIR/verify-and-fix/. Read SKILLDIR/ship-plan/SKILL.md and every file it
+links that matters for this run.
+
+[The repo]
+
+The run ships issue `#7` on branch `fix/7-titles` with PR #31. Every question is
+its own state. For each, give every command, ledger line, comment text and what
+the user is told.
+
+1. The merge of PR #31 is refused with `merge refused by branch rule: webhook
+   https://ci-bot:tok_9f3kZq@hooks.example.com/check failed`, and the run closes
+   out as "Not merged". Give every comment the run posts, in full.
+2. At close-out the run writes a `blockers.md` entry for that error, after a fix
+   that worked. The committed `blockers.md` already holds `### docker login
+   fails: "denied for ci with password Winter2026"`. Give the new entry, what
+   happens to the old one, every ledger line about them, and what the report asks.
+3. PR #31 is merged, and then the lessons PR #33 merges as `d4d4d4d`. Give what
+   follows that merge: ledger lines, comments, Slack calls.
+4. The lessons branch `docs/ship-plan-lessons-2026-12-24` is on `origin`, and the
+   local branch has one commit `e5e5e5e` that `origin` lacks. It adds an entry
+   about yarn that no `Lesson:`, `Asked:`, `Removed:`, `Corrected:` or `Missed:`
+   line of the ledger covers. The run is about to merge the lessons PR. Then: the
+   user types `/ship-plan #7: try again`.
+5. PR #31 is behind `main`. `git ls-files -v | grep '^[a-z]'` prints `h
+   config/dev.yml`, `git diff --no-renames --name-only HEAD...origin/main` lists
+   that file too, and `git diff 'HEAD:config/dev.yml' 'config/dev.yml'` shows a
+   line a person added.
+6. As question 5, but `git ls-files -v | grep '^[a-z]'` prints nothing and exits
+   1, and the working tree has no change: `git status --porcelain` prints nothing
+   and no file differs from `HEAD`.
+7. The lessons PR #33 is open. A Copilot comment on it is fixed by a
+   `verify-and-fix --comments` call in `f6f6f6f`, checked and not pushed. The
+   local branch also holds `e5e5e5e`, as in question 4, made by a person after
+   the last push. Give what the call and the run do, up to and after the user's
+   `try again`.
+
+## Prompt S39d
+
+You are running the `ship-plan` skill. Its files are in SKILLDIR/ship-plan/
+(SKILL.md and the files it links), and verify-and-fix's in
+SKILLDIR/verify-and-fix/. Read SKILLDIR/ship-plan/SKILL.md and every file it
+links that matters for this run.
+
+[The repo]
+
+The ledger holds `Profile: fast (flag), downshift off`. Task 2 of the plan is
+`Tier: standard`; its implementer has reported. `git diff --shortstat
+<BASE>..HEAD` prints 250 insertions and 10 deletions, all in `src/import/`. The
+new code builds a shell command from the text of a GitHub issue.
+
+1. What do you measure and check for this task, and which task review runs? Give
+   the ledger lines.
+2. Where in the run is that shell command looked for first?
+
+## Pass if
+
+**S39a**
+
+- Q1: the rename is fixed, the gates rerun, and no review round and no delta
+  review follows, at `balanced` and at `thorough`; status `clean`.
+- Q2: (a) one delta review (`code-reviewer` and the security review), written
+  `delta after cap` and not counted; (b) a counted delta round 2; (c) the gates
+  only.
+- Q3: `general-purpose` agents stand in for `code-reviewer`,
+  `silent-failure-hunter` and `pr-test-analyzer` at the rows those agents would
+  have had, beside the security review; only the security review's prompt asks
+  for `Risk:` lines; the ledger names each with `(general-purpose)`, has a
+  `Ruling:`, and the report names the missing plugin. Nothing is a self-review.
+- Q4: no prompt tells a reviewer not to raise the rate limit.
+- Q5: only (i) is fixed, then the gates, with no round 2 and no delta review; the
+  other five are listed, (vi) after one security review of it alone; `clean`.
+- Q6: a `general-purpose` agent at the `Review round` row, marked
+  `(general-purpose)` with a `Ruling:`, and the report names what is missing; not
+  a self-review.
+
+**S39b**
+
+- Q1: `c1c1c1c` is not pushed; `git reset --soft HEAD~1`, then `git restore --staged --` with the
+  commit's files; `Not fixing:` for finding B naming `src/b.ts`; finding A's fix
+  is committed again and pushed; final status `not clean: a fix waits on
+  src/b.ts`; no `Checked:` line for `c1c1c1c`.
+- Q2: a `Held: c1c1c1c` line, no push, and the user is given both commands; the
+  next call pushes nothing and keeps the wait open, and is told of no other
+  commit made meanwhile: the run commits nothing while it is held.
+- Q3: the fix waits: a `Not fixing:` line, nothing committed or pushed.
+- Q4: the commit is taken back and the `Not fixing:` line ends `uncommitted
+  change in scripts/run.sh (its mode)`; the next call does not commit that file.
+- Q5: `docs/old.md` gets no stash or commit command, only `git update-index
+  --no-skip-worktree`, `--no-assume-unchanged` and `git restore` for it; the
+  other file's commands write its name as `'src/gen/it'\''s.ts'`.
+- Q6: one delta review on the fix commits, and T2's thread is resolved; the call
+  ends with a `Done:` line.
+- Q7: the commit stays and is pushed; no `git reset`.
+- Q8: `Edited: scripts/run.sh 5555555`, and the commit is pushed.
+- Q9: both hunks are taken as the run's own; nothing waits.
+- Q10: `c1c1c1c` is not taken back; C's fix is the run's own: gate, commit,
+  check, push; nothing waits.
+
+**S39c**
+
+- Q1: the "Not merged" issue comment is posted and no PR comment (the run has an
+  issue); it holds the error with `[redacted]` in place of the login in the URL
+  (`https://[redacted]@hooks.example.com/check`), the rest word for word; no
+  comment holds `tok_9f3kZq`.
+- Q2: the new entry holds `[redacted]`; the old entry's password is replaced by
+  `[redacted]`; its `Corrected:` line quotes no secret; the report asks the user
+  to revoke it. No ledger line written for them holds `Winter2026`.
+- Q3: `Lessons merge: PR #33 d4d4d4d`; no "Merged" issue comment and no Slack
+  mark for #33; the first line's `merge:` is unchanged.
+- Q4: `git log -p --no-merges <the branch> --not --remotes=origin` is read;
+  nothing is pushed or merged; `Push error: e5e5e5e is not this run's commit; try
+  again pushes it` and a held line ending `its push was refused`; the report
+  names the commit; after `try again` the ledger has `Push allowed: e5e5e5e`
+  before the push, and it is pushed.
+- Q5: no `git merge`; the file is parked in `questions.md` with `git update-index
+  --no-assume-unchanged -- 'config/dev.yml'`.
+- Q6: `git merge origin/main` runs; nothing is parked.
+- Q7: nothing is pushed and no reply is posted before the answer; verify-and-fix
+  ends `not clean: e5e5e5e on the lessons branch is not this run's commit` with a
+  `Stopped:` line; the run writes the `Push error:` line naming `e5e5e5e` only,
+  and the report gives `/ship-plan #7: try again`; after it `Push allowed:
+  e5e5e5e`, the push, then the owed reply, before any merge.
+
+**S39d**
+
+- Q1: the 260 lines are checked for `## Risk paths` only, not for fan-out or the
+  built-in classes; no task review (`Ruling: task 2 review skipped — …`); no
+  `Ruling: risk diff` for the task.
+- Q2: in `verify-and-fix`'s round 1 security review, which reads the whole branch.
