@@ -73,13 +73,13 @@ Why a gap is "left on purpose" in a brief only with its `Ruling:` and its cost: 
 - A wait closes on its outcome, not on its `Fixing:` line (#143): a call cut off before the commit would leave a finding nobody takes up. The commit that settles it, the run's own or the person's, is pushed first: the PR could else merge without it.
 - A rule of the form "when X, do Y" lists its entry points before the first edit (#105): in one run each of three rounds found another entry point that the rule missed.
 
-Why the commit is compared by content: reading alone takes a person's edit for the same finding, made before a cut-off, for the run's, and never sees lines saved between the last read and `git commit`. The blob id of the working file equals the committed one unless something changed it in between. The `Checked:` line is there because a later fix of the same file writes a new `Edited:` line: without it, a resume would compare the earlier, good commit with the later fix's id and take it back. After a cut-off nobody remembers the run's own later edits, so an id that changed since the last `Edited:` line is always a person's.
+Why the commit is compared by content: reading alone takes a person's edit for the same finding, made before a cut-off, for the run's, and never sees lines saved between the last read and `git commit`. The blob id of the working file equals the committed one unless something changed it in between. The `Checked:` line says which commits need no second look; an amended one has a sha it does not name. After a cut-off nobody remembers the run's own later edits, so an id that changed since the last `Edited:` line is always a person's.
 
 Why one raw listing of the whole commit: a check of the fix's own files misses a file that a pre-commit hook with `git add -A` staged, and ids, modes, new and deleted files each needed a command of their own.
 
-Why only the commit `git commit` printed is taken back, and only while it is `HEAD` on the run's branch: after a switched branch or an amend, `git reset --soft HEAD~1` undoes a person's commit.
+Why the check runs again before the push and starts from the listing of unpushed commits: a commit that passed can be amended by a person before it goes out, and after a cut-off nobody knows the sha `git commit` printed. The listing starts at the first `Fixing:` line below the last `Done:`, so the commits ship-plan's tasks made are not judged, and `--first-parent --no-merges --not --remotes=origin` leaves out what a merge brought in and what is already published.
 
-Why a commit with a person's line is taken back and not reverted: a revert leaves the line in the branch's history, which the push publishes.
+Why the run never takes a commit back (#91): three review rounds and a delta review each found another state in which its own `git reset` or `git restore --staged` undid a person's commit or staged version (a switched branch, an amend, a file a hook added, a resume). Holding the commit costs one question; a revert is no way out, because it leaves the line in the history that the push publishes.
 
 Why a `Held:` commit holds the merge even when its fixes are only Suggestions: ending `clean` would lead to a push, which publishes the person's line.
 
@@ -96,7 +96,7 @@ Why every fix waits while a commit is held: nothing can be pushed, and a comment
 - Round 5 still has Critical or Important findings: the design is likely wrong, and more patching will not help. That is still the rule at `thorough`.
 - At `fast` and `balanced`, a lower cap that ended `not clean` on any finding would block nearly every push. So the cap round's blocking findings are fixed and gated, the loop ends, and what remains goes in the report as follow-ups with `clean`; a Critical left is still `not clean`.
 
-Why the user's commands for a held commit name the branch and test its sha: the tree is clean, so a queue goes on to another branch, and a bare `git reset --soft HEAD~1` there takes back someone else's commit.
+Why the user's commands for a held commit name the branch and test its sha: the tree is clean, so a queue goes on to another branch, and a bare `git reset --soft HEAD~1` there takes back someone else's commit. The block unstages only the fixes' own files: for a file a hook added, `git restore --staged` replaces the version a person had staged with `HEAD`'s. `git push` is there because an amended or later commit gets no take-back, and the user would else have no way on.
 
 ## 7. Report
 
