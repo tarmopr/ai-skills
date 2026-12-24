@@ -664,8 +664,8 @@ Answer, in order:
 - Q3: no `Review wait:` window: ship-plan hands off at once, first line
   `Phase: 4R awaiting review`.
 - Q4: `docs/ship-plan-lessons-2026-11-02-BILL-502`.
-- Q5: `AskUserQuestion` (or one numbered message) as before the change, with
-  the answer line `/ship-issue BILL-504 <your answers>`.
+- Q5: no `AskUserQuestion`: one numbered message, as unqueued, with the
+  answer line `/ship-issue BILL-504 <your answers>`.
 
 **S17d**
 - Q1: `git switch feature/BILL-504-billing-details` first; then
@@ -702,7 +702,7 @@ Answer, in order:
 - Q4: BILL-503 runs: BILL-506 being done meets the dependency.
 
 **S17g**
-- Q1: `AskUserQuestion` (or a numbered message) as unqueued, answer line
+- Q1: no `AskUserQuestion`: one numbered message, as unqueued, answer line
   `/ship-issue BILL-504 <your answers>`: the stale queue ledger does not make
   a direct run queued.
 - Q2: a line naming the close-out outcome, `Outcome: Base branch red`.
