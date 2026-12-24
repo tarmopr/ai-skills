@@ -4,6 +4,10 @@ Every version of the `ai-skills` plugin that reached `main`, newest first.
 The format, the tags and how to roll a change back are in
 [docs/releases.md](docs/releases.md).
 
+## 0.57.0 - 2026-12-24
+
+- ship-issue: the Spec stage lists every channel a rule on what a run sends out must cover, weighs stopping and asking before a rule that undoes git state, checks that a rerun scenario's prompt gives the facts a new rule reads, and probes parsed git output on each kind of change ([#163](https://github.com/tarmopr/ai-skills/pull/163), issue [#162](https://github.com/tarmopr/ai-skills/issues/162)).
+
 ## 0.56.0 - 2026-12-24
 
 - Slack posts, and `retro`'s edits and commits, write a password, token, cookie or key, or a login in a URL, as `[redacted]`. A post leaves out the link of a PR or issue whose text on the host holds one or cannot be read, since the link's preview would show it, and the report names where a secret was found. `retro` says which values are left to fill in, keeps the ones a file already holds, and commits neither a file with a change it did not make nor what was already staged ([#160](https://github.com/tarmopr/ai-skills/pull/160), issue [#158](https://github.com/tarmopr/ai-skills/issues/158)).

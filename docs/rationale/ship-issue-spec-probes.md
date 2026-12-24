@@ -33,3 +33,5 @@ A spec once bound a redirect target as a single string. The framework joined a r
 ## Git state
 
 A spec once took an empty `git status` for "this file holds no one's change" and had tried only changed, staged and new files (#143). `git status` and `git diff HEAD` both print nothing for a changed file marked `assume-unchanged`, and `git commit -- <file>` still commits the change. That case, ignored files, hidden deletions and mode-only changes came up one at a time in review, each with its own fix (#146).
+
+A design once read a blob id from the `index` line of `git diff` after probing changed and new files only; a mode-only change prints no such line (#91, #162).

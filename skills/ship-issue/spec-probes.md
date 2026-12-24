@@ -73,7 +73,7 @@ The spec names how each case is bound and answered.
 
 ## Git state
 
-**Trigger:** the design decides something from what `git status` or `git diff` prints, or from its printing nothing.
+**Trigger:** the design decides something from what `git status` or `git diff` prints, or from its printing nothing, or reads a part (an id, a path, a hunk) out of any git command's output.
 
 In a scratch repository outside the checkout, run the exact command on a file
 in each state, and quote what it prints and its exit code:
@@ -83,8 +83,15 @@ in each state, and quote what it prints and its exit code:
 - changed or deleted, but marked `assume-unchanged` or `skip-worktree`;
 - only its mode changed, also with `core.fileMode=false`.
 
-Then run what the design does next (a commit, a stash) on each state that
-printed nothing. Write every command as `git -C <scratch repository> …`: a
+When the design reads a part out of the output, also run the command on each
+kind of change and check that the part is there and means the same: changed
+content, a new file, a deleted one, a renamed one, only the mode, and a merge
+commit, both a clean one and one with a conflict resolved. `git diff` prints no
+`index` line for a mode-only change or a pure rename, and `git show` can print
+no diff at all for a clean merge.
+
+Then run what the design does next (a commit, a stash, a merge whose other side
+changed the same file) on each state that printed nothing. Write every command as `git -C <scratch repository> …`: a
 shell can return to the checkout between two calls, and a bare `git stash` or
 `git commit` would then change it. The spec names how each state is handled: empty output and a
 failed command are not proof that nothing changed.

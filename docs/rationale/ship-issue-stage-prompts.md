@@ -54,6 +54,12 @@ Why the design names a test per guard (#105): the rule stood in the Plan stage o
 
 Why the spec names the existing tests a change breaks: a spec once missed four tests that pinned a rule it replaced and two that mocked a whole module which got a new import; the Plan stage and an implementer each had to find them and rule on them (issue #141).
 
+Why a rule on what is sent out lists its channels (#162): #158's spec kept a secret out of a Slack message's text. Review then found that it could still get out through the link's preview and through files someone had already staged for the commit (both Critical), and that the other final reports did not name where it stood.
+
+Why stopping and asking comes before undoing git state (#162): #91 designed an automatic take-back of a commit, and three review rounds and a later check each found new Critical or Important findings in it. It was replaced by a check that holds the push and asks.
+
+Why a rerun scenario's prompt is read (#162): #91's spec said no `Pass if` line changes, but two prompts lacked the `Lesson:` line its new rule reads, so their reruns would have failed for no fault of the skill.
+
 Why commit order is checked: A spec once put a new constant after the commit whose test reads it.
 
 ## Row small
