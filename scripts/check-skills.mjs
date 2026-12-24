@@ -256,7 +256,7 @@ const PHRASES = {
     'and the rule "no secret goes into a committed file or a commit message', '(this rule in every fixer dispatch too)',
     "grep '^\\*\\*Every reviewer'", 'never without the list'],
   // Acceptance criteria before the done status (#109).
-  'ship-plan/runner-session.md': ['each `Secret on the host:` line', 'for a queue in the chat only, left out of the posted comment', 'Ruling: done status withheld', 'An item that starts with `Done means:` or `criteria not checked:` gets only `check again`',
+  'ship-plan/runner-session.md': ['one with `merge held` as its why, or with an open hold: nobody merges it before', 'each `Secret on the host:` line', 'for a queue in the chat only, left out of the posted comment', 'Ruling: done status withheld', 'An item that starts with `Done means:` or `criteria not checked:` gets only `check again`',
     // Secrets, untrusted text and permissions (#74).
     "<letter>: Don't post to Slack",
     // Entries not written and held lessons reach the end summary (#138).
@@ -319,6 +319,7 @@ const PHRASES = {
     'in the quoted error a password, token, cookie or key, or a login in a URL, is written `[redacted]`',
     '**Never get round a hold:** no merge with a subject or body the run writes, no rewritten commit, no other branch or PR for the same change',
     "Merged already: run no merge command, write no hold, record the SHA (the host's *Merge the PR*) and go on with step 6",
+    'Otherwise, also when the state cannot be read, read all three',
     'before its one line the run says to stop the loop and type the answer on its own',
     '`Secret on the host: perhaps on <base>: PR #<n> was merged while held, commit <its merge sha>`',
     'comes back with every tick, so for such a PR it counts in none of them',
@@ -427,9 +428,10 @@ const PHRASES = {
     "first append phase-merge.md section 5, step 4's line for each PR merged while held", 'a person can merge it without the run, so first read its title', 'or whose messages cannot be read',
     'its commits would bring the secret into this PR', 'the run does neither',
     'only when its head branch name (without `refs/heads/`) matches `^docs/ship-plan-lessons-[A-Za-z0-9._-]+$`, checked before any command takes the name',
-    "It gets that step's ledger lines, as a held merge does"],
+    "It gets that step's ledger lines, as a held merge does",
+    'all clean: an open hold gets its `Merge released:` line'],
   'ship-plan/red-base.md': ["git commit --amend -m 'Revert <short sha>'", 'append once `Secret on the host: on <base>: commit <short sha>` to the ledger, never the value',
-    'right after the revert and before any push', "the revert PR's title names only the sha"],
+    'when the reverted message cannot be read, right after the revert and before any push', 'until it succeeds nothing is pushed', "the revert PR's title names only the sha"],
   // Long waits (#63).
   'ship-plan/long-waits.md': ['never `AskUserQuestion`', 'Waiting: handoff', '<your answers>', '5 minutes',
     'ship-issue\'s resume with no argument (`/ship-issue`) runs only there',
