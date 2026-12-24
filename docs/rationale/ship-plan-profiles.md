@@ -18,6 +18,12 @@ Why not only cheaper models (rewriting `## Models`): that does not touch the exi
 
 Every number a profile moves is in `profiles.md`, one row per lever and one column per level. The skills name a lever in bold and read its value there instead of holding a number. Tuning a value after the scenarios run is then one edit, and a skill's text never drifts from another's.
 
+## Model defaults
+
+Why `balanced`'s `Final review` and `Review round` are `opus`, `medium` (#137): in the replay of #118, three reviewers (code, silent failures, tests) ran again at `high` on the round 1 diffs of #109 and #77 and were compared with their recorded `medium` reports. Real defects on the normal path that only one set graded Important: 4 for `high`, 3 for `medium`, no Critical at either, and `high` cost 1.5 times as much ($8.85 against $5.91). The rule fixed beforehand was to keep `high` if it alone found a Critical or led by two or more, or if it cost at most 1.1 times as much. This repo's runs had 2.9 Copilot comments graded Important after the first clean review per 1,000 added lines at `medium`, against 4.3 at `high` (then on Opus 5.5, so not a clean comparison). It is close: one sample per reviewer, and one more finding for `high` would have turned it around. The security review was not replayed and moves with the `Review round` row. A rate above 2.9 is the sign to look again.
+
+Why `fast` keeps `Final review` at `opus`, `high`, above `balanced`'s: #137 changes `balanced` only, and the replay did not measure `fast`. It applies where round 1's `code-reviewer` takes `Final review` at `fast`: a diff over 200 changed lines that is no risk diff, a downshifted one included.
+
 ## Resolving the level
 
 Why `--profile` pins the level (no downshift): an explicit flag is the user's choice for this run. A config or default level is a standing setting, so it downshifts a small diff. `--profile fast` on a large plan is taken at its word: the user chose it.
