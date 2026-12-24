@@ -4,9 +4,9 @@ Every version of the `ai-skills` plugin that reached `main`, newest first.
 The format, the tags and how to roll a change back are in
 [docs/releases.md](docs/releases.md).
 
-## 0.63.0 - 2026-12-24
+## 0.63.0 - 2026-12-25
 
-- ship-plan, ship-issue, continue-handoff: every line that resumes a ship-plan run names it (`/ship-plan <run>:`; the hook's pause line for a refused seat does not), so with two runs open you are not asked which one. A close-out whose lessons are held back writes a handoff. `/ship-issue` on an issue with only an open PR gives the next command. The seat check reads the ledger's last `Waiting:` or `Resumed:` line, so a line added after a handoff no longer gets a dispatch refused. When an applied answer is followed by a refused seat, `continue-handoff` keeps the handoff consumed and gives the run's resume command (issue [#132](https://github.com/tarmopr/ai-skills/issues/132)).
+- ship-plan, ship-issue, continue-handoff: every line that resumes a ship-plan run names it (`/ship-plan <run>:`; the hook's pause line for a refused seat does not), so with two runs open you are not asked which one. A close-out whose lessons are held back writes a handoff. `/ship-issue` on an issue with only an open PR gives the next command, and for someone else's PR or a fork's says to read its changes before checking its branch out. The seat check reads the ledger's last `Waiting:` or `Resumed:` line, so a line added after a handoff no longer gets a dispatch refused. When an applied answer is followed by a refused seat, `continue-handoff` keeps the handoff consumed and gives the run's resume command (issue [#132](https://github.com/tarmopr/ai-skills/issues/132)).
 
 ## 0.62.0 - 2026-12-24
 

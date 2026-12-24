@@ -26,7 +26,7 @@ Why a ledger ending `Waiting: handoff …` is not live: its session stopped afte
 
 Why I0 invokes ship-plan with `<run>:`, also with no answers (#132), and still does not invoke it without answers for an issue whose run is done or that has only a PR: with no argument ship-plan takes whatever run is open, which can be another issue's (#77, PR review), while the name reaches only that run's ledger. The stop holds with the name too, since a done run and a PR alone leave no open run of that name to go on with. One exception on ship-plan's side: a done ledger with an unfinished follow-up chain is resumed by `<run>:` alone.
 
-Why the report warns before `/verify-and-fix` on someone else's PR or a fork's (#132): that command runs the commands of the branch's own `.claude/ship-plan.md`, and on a public repo the PR that links an issue can be an outsider's.
+Why the report warns before `/verify-and-fix` on someone else's PR or a fork's (#132): that command runs the commands of the branch's own `.claude/ship-plan.md`, a session started in a checkout of the branch loads its `.claude/` settings and hooks, and on a public repo the PR that links an issue can be an outsider's.
 
 Why at `Phase: I6` the ship-plan ledger alone decides who is live: ship-issue writes nothing to its ledger while ship-plan runs, and no `Waiting:` line after I6, so a run that had stopped for a handoff still read as live by its ship-issue ledger (#77). Only once the ship-plan ledger exists: before that the ship-issue ledger is all there is. Cost: two sessions, if ship-plan writes nothing for 30 minutes, as for any ship-plan run.
 

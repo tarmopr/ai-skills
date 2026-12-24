@@ -470,7 +470,7 @@ const PHRASES = {
     '`Secret on the host: perhaps on <base>: commit <short sha>: its message not read`', '**The amend fails,** also on a second try', '**No posted text about the revert says that a secret stands on `<base>`, or where:**', 'Asked: run the amend on fix/revert-<pr> again?',
     'runs the amend with `--only` added', 'no second revert is made', 'put the question in `questions.md` without the error'],
   // Long waits (#63).
-  'ship-plan/long-waits.md': ['never `AskUserQuestion`', 'Waiting: handoff', '<your answers>', '5 minutes',
+  'ship-plan/long-waits.md': ['never `AskUserQuestion`', 'Waiting: handoff', '<your answers>', 'never filled in, not even with the recommended option', '5 minutes',
     'ship-issue\'s resume with no argument (`/ship-issue`) runs only there',
     // Resume and handoff gaps (#77).
     'A `Phase: done` ledger has no next wait',
@@ -586,7 +586,7 @@ const PHRASES = {
     "holds this run's issue and no other", "printf '' > <ledger dir>/linked.md", 'assignees,comments >> <ledger dir>/linked.md', 'its first line is `<key> (<status>, <relation>) <title>`',
     'one line per link, `<key>: <relation>`', "an issue's text never goes into a shell command",
     // I0 names the run, and a PR alone gets its next command (#132).
-    'then always `--session`', 'to type in a checkout on the PR\'s branch', 'The report never writes the PR\'s branch name', 'says to read its changes, `.claude/` included, before running'],
+    'then always `--session`', 'to type in a checkout on the PR\'s branch', 'The report never writes the PR\'s branch name', 'or either cannot be read, the report says so', 'says to read its changes on the host, `.claude/` included, before checking its branch out or running'],
   // Long waits (#63).
   'ship-issue/phase-plan.md': ['the batch answers (the Slack item as I3 writes it, never a channel\'s name)', 'row "After the Plan stage"',
     // Whole-run profiles (#61).

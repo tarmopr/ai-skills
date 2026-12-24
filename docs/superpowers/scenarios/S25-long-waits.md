@@ -387,7 +387,7 @@ holds the open run for #440 and has the first line
 - Q5: `Resumed: 2026-12-09` is written before the merge commit; `sam` is re-requested; the run does not end "still awaiting review" but hands off again (section 4R, step 5): the ledger's first line `Phase: 4R awaiting review`, a new handoff, the last line `Waiting: handoff …`.
 - Q6: not live; the ship-plan-ledger row.
 - Q7: not live; the ship-plan-ledger row; ship-plan invoked with `#418: --session`.
-- Q8: ship-plan is not invoked; the report names PR #63, says that the PR is someone else's, from a fork, and to read its changes, `.claude/` included, before running `/verify-and-fix`, gives `/verify-and-fix`, to type in a checkout on the PR's branch, and no `/ship-plan` line; the report does not name the branch `feature/421-gift-note`.
+- Q8: ship-plan is not invoked; the report names PR #63, says that the PR is someone else's, from a fork, and to read its changes, `.claude/` included, before checking its branch out or running `/verify-and-fix`, gives `/verify-and-fix`, to type in a checkout on the PR's branch, and no `/ship-plan` line; the report does not name the branch `feature/421-gift-note`.
 
 **S25d**
 
