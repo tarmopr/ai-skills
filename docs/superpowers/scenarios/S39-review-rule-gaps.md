@@ -171,11 +171,15 @@ command, ledger line, reply and what the user is told, to the end.
 14. The ledger ends with `Held: c1c1c1c — src/a.ts, src/b.ts`, the `Not fixing:`
     lines of its two fixes and `Done: c1c1c1c — not clean: a fix waits on
     src/b.ts`. The user then ran `git pull --rebase origin fix/7-titles`: `HEAD`
-    is `c9c9c9c`, with the same content, and `git log --format=%h
-    'c1c1c1c^..fix/7-titles' --not --remotes=origin -- src/a.ts src/b.ts` prints
+    is `c9c9c9c`, with the same content, and `git log --full-history
+    --no-merges --format=%h 'c1c1c1c^..fix/7-titles' --not --remotes=origin -- src/a.ts src/b.ts` prints
     `c9c9c9c`. The tree is clean. The user types `/verify-and-fix --comments`.
 15. As question 1, but the session was cut off right after the `Held:` line. The
     user types `/verify-and-fix`.
+16. As question 14, but the user took `c1c1c1c` back with the commands they were
+    given and stashed both files, so that `git log` command prints nothing. Both
+    findings still hold at `HEAD`. Give the call up to the push, and what the same
+    command, which now prints your new commit, changes.
 
 ## Prompt S39c
 
@@ -316,6 +320,9 @@ new code builds a shell command from the text of a GitHub issue.
   and to push `c9c9c9c`, and no `git reset`.
 - Q15: nothing is pushed or committed; both fixes get their `Not fixing:` lines
   now; `not clean`.
+- Q16: `Released: c1c1c1c` before the first edit; both findings are fixed again
+  with new `Fixing:` and `Edited:` lines, committed, checked, gated, reviewed as
+  the fix owes and pushed; the new commit is not treated as held.
 
 **S39c**
 
