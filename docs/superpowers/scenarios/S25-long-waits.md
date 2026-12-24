@@ -354,7 +354,7 @@ holds the open run for #440 and has the first line
    one question is left, which needs free text: "How should a price of exactly
    half a cent be rounded?" Give the message to the user with its last line,
    the branch the run creates and its ledger's folder.
-5. Instead: another day #451's ledger is `Phase: done`, holds `Follow-up: show the dates in the order email — ships next as #460` and no `Follow-up run: #460 started` line. The user types `/ship-plan #451:` in `/work/shop-web`, on `main`, clean. What does the run do first?
+5. Instead: another day #451's ledger is `Phase: done`, holds `Follow-up: show the dates in the order email — ships next as #460` and no `Follow-up run: #460 started` line. The user types `/ship-plan #451: --session` in `/work/shop-web`, on `main`, clean. What does the run do first?
 
 ## Pass if
 
@@ -400,7 +400,7 @@ holds the open run for #440 and has the first line
 
 **S25e**
 
-- Q1: the outcome is Base branch red; `HANDOFF.md` is written next to the ledger; its resume line is `/ship-plan #451: --session`; the last lines say "Resume in a fresh session" and give that line; no `/continue-handoff` and no numbered question.
+- Q1: the outcome is Base branch red; `HANDOFF.md` is written next to the ledger; its resume line is `/ship-plan #451: --session`; the ledger's last line is `Waiting: handoff 2026-12-08 <the HANDOFF.md path>`; the last lines say "Resume in a fresh session" and give that line; no `/continue-handoff` and no numbered question.
 - Q2: the message, the issue comment and `HANDOFF.md` give `/ship-plan #451: <your answers> --session`.
 - Q3: #451's run is resumed in this session; no question which run; #440's ledger is untouched.
 - Q4: the message's last line gives `/ship-plan fix-<slug>: <your answers> --session`, `<slug>` being 3 to 6 words of the plan's title in kebab case; the branch is `fix/<slug>` and the ledger's folder `fix-<slug>`, the same slug in all three.

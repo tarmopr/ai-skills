@@ -348,6 +348,7 @@ test('seat: the newest ledger\'s last Waiting: or Resumed: line is a handoff or 
     ['Waiting: handoff 2026-12-16 /h/x.md', 'Merge blocked: one approval missing'],
     ['Waiting: batch of 2, sent 2026-12-16; heads: none', 'Ruling: user 2026-12-16'],
     ['Waiting: handoff 2026-12-16 /h/x.md', 'Ruling: the run was Resumed: 2026-12-15'],
+    ['Waiting: handoff 2026-12-16 /h/x.md', 'Resumed: 2026-12-16', 'Waiting: handoff 2026-12-17 /h/y.md'],
   ]) {
     const dir = fresh();
     ledgerLines(dir, 'ship-issue/PROJ-1', ['Phase: I6 | Issue: PROJ-1', 'Ruling: x'], 60e3);
