@@ -277,7 +277,9 @@ const PHRASES = {
     // No secret around a merge gets past the check (#165).
     'no `perhaps on <base>` line for it', 'one on `<base>`: checked there and revoked',
     // Held-merge warning gaps (#167).
-    'is only revoked, not removed', '`Closed:`, not `Reopened:`'],
+    'is only revoked, not removed', '`Closed:`, not `Reopened:`',
+    // Why revoking a secret cannot wait (#176).
+    'say that the revoking cannot wait, since the host can still show the old text after an edit or a rewrite'],
   'ship-plan/phase-verify.md': ['no PR CI for this diff', 'merged, or closed without a merge, gets no checks any more: go to section 5', 'a merged or closed PR keeps its old checks, so fix nothing, push nothing and go to section 5', '--profile <level>',
     // Long waits (#63).
     'Mid-run, read [long-waits.md](long-waits.md)',
@@ -351,7 +353,9 @@ const PHRASES = {
     // No secret around a merge gets past the check (#165).
     'no `perhaps on <base>` line for it', 'one on `<base>`: checked there and revoked',
     // Held-merge warning gaps (#167).
-    'is only revoked, not removed', '`Closed:`, not `Reopened:`'],
+    'is only revoked, not removed', '`Closed:`, not `Reopened:`',
+    // Why revoking a secret cannot wait (#176).
+    'say that the revoking cannot wait, since the host can still show the old text after an edit or a rewrite'],
   'ship-plan/phase-close.md': ['each `Secret on the host:` ledger line', 'while a wait on a file is open (`verify-and-fix`, section 5; stay on the feature branch',
     'read [follow-ups.md](follow-ups.md)', 'Corrected: <log path> <heading> — <old line> → <new line>',
     "--first-parent --since='<last> 23:59:59'", 'got the same answer', "this run's `Asked:` answer to the same question",
@@ -444,7 +448,9 @@ const PHRASES = {
     'all clean: an open hold gets its `Merge released:` line',
     // Held-merge warning gaps (#167).
     'was closed without a merge, or no PR exists', 'is only revoked, not removed', 'no posted comment gives anything of a `Secret on the host:` line', 'has its title and description read too',
-    'with no `Lessons merge:` line for it do as phase-merge.md section 5, step 4 says', 'at the head the PR has now'],
+    'with no `Lessons merge:` line for it do as phase-merge.md section 5, step 4 says', 'at the head the PR has now',
+    // Why revoking a secret cannot wait (#176).
+    'say that the revoking cannot wait, since the host can still show the old text after an edit or a rewrite'],
   'ship-plan/red-base.md': ["reads its commits' messages before the first push", 'no question about the branch then either', "git commit --amend -m 'Revert <short sha>'", 'append once `Secret on the host: on <base>: commit <short sha>` to the ledger, never the value',
     'when the reverted message cannot be read, right after the revert and before any push', 'until it succeeds nothing is pushed', "the revert PR's title names only the sha",
     // Held-merge warning gaps (#167).
@@ -715,7 +721,9 @@ const PHRASES = {
     // No secret around a merge gets past the check (#165).
     'no `perhaps on <base>` line for it', 'one on `<base>`: checked there and revoked',
     // Held-merge warning gaps (#167).
-    'is only revoked, not removed', '`Closed:`, not `Reopened:`', 'each `Commits not merged:` line of its ledger whose item is not closed', 'every pending `Asked:` question with the answer line; **the queue stops**'],
+    'is only revoked, not removed', '`Closed:`, not `Reopened:`', 'each `Commits not merged:` line of its ledger whose item is not closed', 'every pending `Asked:` question with the answer line; **the queue stops**',
+    // Why revoking a secret cannot wait (#176).
+    'say that the revoking cannot wait, since the host can still show the old text after an edit or a rewrite'],
   'ship-issue/worktree.md': ['The ship-queue worktree'],
   'ship-plan/notifiers/slack.md': ['Merged reaction:', 'thread_ts', 'Slack: re-review', 'Slack: merged reaction',
     // Secrets, untrusted text and permissions (#74).
