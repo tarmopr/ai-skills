@@ -405,7 +405,7 @@ flag or its level is never the plan path, the issue key or answers.
 
 | Thought | Reality |
 |---|---|
-| "Ask about the merge / rerun / follow-up PR" | Authorized: do them, except a merge deploying where `## Allowed` does not cover (section 5, step 3), a merge held for a secret (section 5, step 4) and a rerun of a deploying base-branch run (red-base.md). |
+| "Ask about the merge / rerun / follow-up PR" | Authorized: do them, except a merge deploying where `## Allowed` does not cover (section 5, step 3), a held merge (section 5, step 4) and a rerun of a deploying base-branch run (red-base.md). |
 | "Quick question, then carry on" | Park it; ask the batch when nothing unblocked is left. |
 | "Fairly sure, but I'll check with the user" | Run the confidence test. Passes: rule and record. |
 | "Post the PR to the obvious team channel" | Only the `## Slack` channel (config or local file). Neither: ask in pre-flight; `none` means no post. |

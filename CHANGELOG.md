@@ -6,7 +6,7 @@ The format, the tags and how to roll a change back are in
 
 ## 0.58.0 - 2026-12-24
 
-- ship-plan: a merge is held when the PR's title or description holds a password, token, cookie or key, or a login in a URL, or cannot be read. The report says what to edit and revoke; `/ship-plan <run>` then reads both again and merges once they are clean. A request to merge by hand waits for the same read (issue [#161](https://github.com/tarmopr/ai-skills/issues/161)).
+- ship-plan: a merge is held when the PR's title or description holds a password, token, cookie or key, or a login in a URL, or cannot be read. The report says what to edit and revoke; for the run's own PR `/ship-plan <run>` then checks everything again and merges once both are clean. A request to merge by hand gets the same read (issue [#161](https://github.com/tarmopr/ai-skills/issues/161)).
 
 ## 0.57.0 - 2026-12-24
 

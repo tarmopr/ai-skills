@@ -24,7 +24,7 @@ review rounds. (Waiting on reviewers is "awaiting review": no PR comment.)
 ```markdown
 **Not merged.** The PR is open because <verify is not clean: <reason> | checks never reported | its only red check is inherited from the base branch (run [<id>](<url>)) | the merge was refused: <exact error> | the merge is held for the user, as the run's report says | review is still open after 5 rounds>.
 Done so far: <implemented tasks, gates that passed>.
-Needs: <the question from the batch | for a held merge only: a person, before anyone merges this PR; see the run's report>.
+Needs: <the question from the batch | for a held merge only: a person, before anyone merges the open PR; see the run's report>.
 ```
 
 ## PR comment: base branch red
@@ -34,5 +34,5 @@ Without an issue, when the run ends with the base branch red.
 ```markdown
 **Merged, but the base branch is red.** Run [<id>](<url>) failed at `<job> → <step>`: `<error line>`.
 Tried: <reruns / fix PRs / revert, with links>. State of deployments the base branch triggers: <half-updated? which steps are live>.
-Needs: <the question from the batch | for a held merge only: a person, before anyone merges this PR; see the run's report>. The work is not done.
+Needs: <the question from the batch | for a held merge only: a person, before anyone merges the open PR; see the run's report>. The work is not done.
 ```
