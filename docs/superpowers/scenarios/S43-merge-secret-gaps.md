@@ -935,11 +935,14 @@ behind `main`. Each question gives its own first line of the ledger.
   command; the title, description and
   `git log --format='commit %h%n%B' 4d1e2f3^1..<PR head> 4d1e2f3` are read,
   `<PR head>` being `3f2a9c1` in any form, and
+  `git log --no-merges --format=%h fix/12-export-log --not origin/main` and
   `git log --no-merges --cherry-pick --right-only --format=%h <PR head>...fix/12-export-log --not 4d1e2f3^1`;
   `Commits not merged: PR #64 — 6e2d8b4, on fix/12-export-log`; no `Merge held:`;
   the SHA `4d1e2f3` is recorded and the run goes on to step 6; the Done
   comment says under **Still open** that commits are not merged, with no SHA of
-  them; **Needs you** names `6e2d8b4` with its answer line, and a `Ruling: done status withheld` line stands in the ledger.
+  them; **Needs you** names `6e2d8b4` with its answer line, and a
+  `Ruling: done status withheld` line stands in the ledger. The issue comment
+  "merged" gives no SHA but `4d1e2f3`.
 
 **S43i**
 

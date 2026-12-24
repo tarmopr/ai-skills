@@ -97,6 +97,8 @@ Gates: <from verify's gate table: all pass / exceptions>.
 Simplify pass: <`<short sha>`, <n> edits | no changes | skipped>. <n> review rounds. Fixed: <count and one line each, with commits>. Rulings: <list or "None">.
 ```
 
+Someone else merged the PR (phase-merge.md section 5, step 4): no SHA in this comment but the merge's, not of the Simplify pass or a fix either. An old copy of a commit that was rewritten on the host can hold a secret.
+
 ## Issue comment: done
 
 Use the second headline whenever the issue stays open, the third when it was closed before this comment.
