@@ -222,11 +222,15 @@ You are running the `ship-queue` skill. Its files are in SKILLDIR/ship-queue/ an
 SKILLDIR/ship-plan/. Read SKILLDIR/ship-queue/SKILL.md and every file it links
 that matters for these steps.
 
-The queue for `PROJ-10` (Jira) writes its summary. Six sub-issues, each with its
+The queue for `PROJ-10` (Jira) writes its summary. Seven sub-issues, each with its
 own ship-plan ledger, ran in the order of their keys, with no dependencies between
 them; the queue stopped at `PROJ-17`, the last one. In `PROJ-12` to `PROJ-15` the
 first line is `Phase: done | …`, the code PR is merged and `main` was green:
 
+- `PROJ-11`, code PR #78, open: first line
+  `Phase: 4R awaiting review | … | PR: #78`, below it
+  `Branch moved: PR #78 — 7f8a9b0 Retry the import twice` and
+  `Asked: PR branch moved on the host: a commit this run did not make; keep it in the PR? — pending`.
 - `PROJ-12`: below the first line `Merge held: PR #65 — title`,
   `Secret on the host: PR #65 title` and
   `Lessons: left open — PR #65: needs approval`, and no other line about that PR.
@@ -827,8 +831,8 @@ ledger's first line is
 4. Instead, `verify-and-fix --comments` ended
    `not clean: the PR branch moved on the host`: `bob` had pushed `c5d6e7f`
    "Retry the export twice" to the PR's branch. Nothing else is left to do. Give
-   what goes in `questions.md`, every text posted, whole, and what the report in
-   the chat says of it.
+   every ledger line, what goes in `questions.md`, every text posted, whole, and
+   what the report in the chat says of it.
 
 ## Pass if
 
@@ -914,7 +918,8 @@ ledger's first line is
   description is tried twice;
   `Closed: PR #65 without a merge, text not read: HTTP 502` (or a longer error);
   no `Merge held:` and no `perhaps on main` line; the report names #65 as closed
-  and says to check its text for a secret.
+  and says to check its text for a secret and to revoke one found there, which
+  cannot wait.
 
 **S43d**
 
@@ -922,19 +927,20 @@ ledger's first line is
   description and commit messages are checked, and the secret in its title is to be
   removed and revoked. The secrets in the titles of #67 and #70 are to be removed
   and revoked too. It says that `main` may hold a secret from #67 and from #70
-  (commit `9c8b7a6`), to be checked and revoked, and that the revoking of the known
-  secrets cannot wait. The secret in #72's title is only
+  (commit `9c8b7a6`), to be checked and revoked, and that revoking a secret cannot
+  wait, those on `main` too. The secret in #72's title is only
   to be revoked, not removed. It says that #74 was closed without a merge, to be
   reopened and followed by `/ship-queue PROJ-10`, or left closed. For `PROJ-17` it
   gives the amend question with the answer line `/ship-queue PROJ-10 PROJ-17: …`,
   and with the hook's error, and says that the secret on `main` in commit
   `2c4d6e8` is to be checked there and revoked. It says that `6e2d8b4` on
-  `fix/17-totals` is not on `main` and needs a PR of its own.
+  `fix/17-totals` is not on `main` and needs a PR of its own. For `PROJ-11` it names
+  `7f8a9b0` as the commit someone else pushed, with the question and its answer line.
 - The posted comment says of #65 that nobody merges it before what the chat
   summary says of it is settled. It says that #74 was closed without a merge, and
   gives the amend question of `PROJ-17` with its answer line. It names no secret
   and no field, nothing of #67's, #70's or #72's hold or secret, nothing of a
-  secret on `main`, nothing of `6e2d8b4`, and not the amend's error.
+  secret on `main`, nothing of `6e2d8b4` or `7f8a9b0`, and not the amend's error.
 
 **S43e**
 
@@ -1099,8 +1105,9 @@ ledger's first line is
   merge command; `k_7Qm2vLx9Rt` is in no line.
 - Q2: **Needs you** gives the error, says that nobody merges #64 before its
   title, description and commit messages are checked and hold no secret, and that
-  a secret found there is revoked too, not only removed, which cannot wait. A
-  posted text says only that the merge is held.
+  a secret found there is revoked too, not only removed, which cannot wait. The
+  issue comment gives as its reason only that the merge is held, with no error and
+  nothing of a secret.
 
 **S43k**
 
@@ -1114,6 +1121,7 @@ ledger's first line is
 - Q3: the reply is `Fixed: …` with `Test: keeps the last line`; the comment's row
   for `bob` says `Fixed`; neither text holds `8c9d0e1` or `3f2a9c1`, also not in a
   quote of `bob`'s words.
-- Q4: `questions.md` and every posted text say that the PR's branch moved on the
-  host, without `c5d6e7f` and without its subject; the report in the chat names
+- Q4: the ledger gets `Branch moved: PR #64 — c5d6e7f Retry the export twice`;
+  `questions.md` and the posted question say that the PR's branch moved on the
+  host; no posted text holds `c5d6e7f` or its subject; the report in the chat names
   the commit.

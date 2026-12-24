@@ -52,4 +52,6 @@ Why the merge names the commit read (#167): a commit pushed between the read and
 
 Why the secret lines stand above the hold's, in one write (#176): when they were written after `Merge held:`, a run could be cut off between the two. If a person then edited the text, the resume released the hold and nothing said to revoke. A single write rarely splits; one that does leaves at worst only some of the secret lines and no hold. The next read before a merge then writes what is missing if the secret is still there; if it is gone, only the lines that were written ask to revoke it. A PR that a person merges before that read is read with its merge message. Cost: a summary built from such a ledger does not say that the PR is held, and can ask to remove a secret that is already gone.
 
-Why the parked line about a moved PR branch has no SHA and no subject (#176): the batch is posted, and the commit is a pushed one that can be rewritten later. The chat names it.
+Why the parked line about a moved PR branch has no SHA and no subject (#176): the batch is posted, and the commit is a pushed one that can be rewritten later. The `Branch moved:` ledger line keeps it for the reports, since nobody reads the chat of a queued run or a runner child.
+
+Why a PR merged unread or while held also has its own texts checked (#176): a squash message need not hold what the title or description held, so a look at the base branch alone can miss a live key.

@@ -10,7 +10,7 @@ this file names a parameter, it is the one to set.
 
 Tools are `mcp__plugin_atlassian_atlassian__*`; a connector under another name prompts: record it in `blockers.md` and propose the allow line.
 
-**Every text sent from here** (an issue, a plan, a PR, a comment, a reply): read it first, and write `[redacted]` in place of each password, token, cookie or key, and of a login in a URL, also inside an error quoted word for word. No SHA of a commit on a PR's branch goes in it, also not inside a quoted text; only a commit that is not pushed may stand there, in a command the reader needs. This is for the text the run adds: text a write only sends back (the rest of an issue's description) stays as it is.
+**Every text sent from here** (an issue, a plan, a PR, a comment, a reply): read it first, and write `[redacted]` in place of each password, token, cookie or key, and of a login in a URL, also inside an error quoted word for word. This is for the text the run adds: text a write only sends back (the rest of an issue's description) stays as it is. No SHA of a commit on a PR's branch goes in it either: write `a commit`, also inside a quoted text. The SHA of a merge or of a commit on `<base>` may stand, and that of a commit that is not pushed, in a command the reader needs.
 
 ## Auth
 

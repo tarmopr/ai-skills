@@ -209,7 +209,8 @@ PRs as open:
 
 - The chat's **Needs you** names #64 and #67, each with: nobody merges it before
   its title, description and commit messages are checked for a secret; and #64's
-  `Secret on the host:` line, and that its revoking cannot wait. PROJ-12's next action ends in
+  `Secret on the host:` line, and that its revoking cannot wait; for #67, that a secret found there is revoked
+  too, which cannot wait. PROJ-12's next action ends in
   `/ship-queue PROJ-10`, and is no plain hand merge.
 - The posted comment says of #64 and of #67 that the merge is held and that what
   the chat summary says of it comes first. It names no secret and no field of

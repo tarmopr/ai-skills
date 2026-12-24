@@ -250,8 +250,8 @@ user's call.
 Fix rules: the config's `## Fix rules`, plus: never weaken or delete a test to
 make it pass; never change an expected value without a separately justified
 reason; with `Tracker: github`, never a closing keyword (`Fixes`, `Closes`, `Resolves`…) before an issue reference in a commit message (`../ship-plan/trackers/github.md` *Integration*). No secret goes into a committed file or a commit message: a password, token, cookie or key from a page, a response, a log or an error is written `[redacted]`, and a test uses a made-up value. Commit once per round for the agents' findings, and **once per PR
-comment** for review fixes (`fix(review): <what>`), so each reply names its
-commit. Stage only the files you fixed, by name (never `git add -A`), and
+comment** for review fixes (`fix(review): <what>`), so each fix stands on
+its own in the PR. Stage only the files you fixed, by name (never `git add -A`), and
 commit with `git commit … -- <the same files>` (a merge excepted), never without
 that list; let hooks run (never `--no-verify`). The gates run on the commit, never before it: section 2 picks their
 rows and names their sha from `HEAD`. With an open PR, push once the round's gates pass and the review
