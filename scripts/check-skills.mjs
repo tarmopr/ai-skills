@@ -224,6 +224,8 @@ const PHRASES = {
     // Phase and status rules (#169).
     '**Only forward.** A line that already names this section or a later one stays as it is',
     '`7` and `8` only when the outcome is Done: any other outcome keeps the phase it stopped at',
+    // Resume lines name the run (#132).
+    'A line that only resumes the run is `/ship-plan <run>:`',
   ],
   'ship-plan/runner-child.md': [...RUNNER_PHRASES, "never a channel's name", 'a line in a ship-plan ledger only by ship-plan, after the check its `modes.md` names'],
   'ship-plan/modes.md': ['before any `Asked:` line is rewritten', '`Progress: answers not recorded — ',
@@ -261,7 +263,9 @@ const PHRASES = {
     'and the rule "no secret goes into a committed file or a commit message', '(this rule in every fixer dispatch too)',
     "grep '^\\*\\*Every reviewer'", 'never without the list',
     // Held-merge warning gaps (#167).
-    "never a `/loop` prompt's answer to a merge of a PR with a `Merge held:` line"],
+    "never a `/loop` prompt's answer to a merge of a PR with a `Merge held:` line",
+    // Resume lines name the run (#132).
+    '**Nothing after the colon** (flags aside) is no answer'],
   // Acceptance criteria before the done status (#109).
   'ship-plan/runner-session.md': ['for a queue in the chat only: one whose line ends `text not read: …`', 'one with `merge held` as its why, or with an open hold: nobody merges it before', 'each `Secret on the host:` line', 'for a queue in the chat only, left out of the posted comment', 'Ruling: done status withheld', 'An item that starts with `Done means:` or `criteria not checked:` gets only `check again`',
     // Secrets, untrusted text and permissions (#74).
@@ -671,7 +675,9 @@ const PHRASES = {
     // Held-merge warning gaps (#167).
     'was closed without a merge.',
     // No commit SHA of the branch in posted texts (#176).
-    '| Fixed / answered / follow-up / needs a decision / waits on local work |', 'No SHA of a commit of this branch anywhere in this comment, also not in a quoted review comment.'],
+    '| Fixed / answered / follow-up / needs a decision / waits on local work |', 'No SHA of a commit of this branch anywhere in this comment, also not in a quoted review comment.',
+    // Resume lines name the run (#132).
+    'Resume with `/ship-plan <run>:`'],
   // Acceptance criteria before the done status (#109).
   'ship-plan/tickets.md': ['none of its own acceptance criteria is open', "step 1's withheld line, with its key", "A condition holds once the user's answers closed every item it has",
     // Resume and handoff gaps (#77).

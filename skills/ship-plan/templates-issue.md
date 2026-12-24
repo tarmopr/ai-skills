@@ -148,5 +148,5 @@ No SHA of a commit of this branch anywhere in this comment, also not in a quoted
 
 ```markdown
 **Awaiting review.** PR [#<n>](<pr url>) is green, and every comment so far is handled (<rounds> review rounds). It needs <an approval from someone other than the author | a code owner's approval | <reviewer> to resolve their thread | the uncommitted change in <file if git tracks it, else a local file> committed or stashed | a decision: <question>>.
-Resume with `/ship-plan` in the checkout that holds the branch, or `/loop 30m /ship-plan` to keep checking.
+Resume with `/ship-plan <run>:` in the checkout that holds the branch, or `/loop 30m /ship-plan <run>:` to keep checking.
 ```
