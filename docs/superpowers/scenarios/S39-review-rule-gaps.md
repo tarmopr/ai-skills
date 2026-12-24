@@ -102,11 +102,12 @@ command, ledger line, reply and what the user is told, to the end.
 
 1. A round's two fixes go into one commit `c1c1c1c`: finding A in `src/a.ts`,
    finding B in `src/b.ts`. The ledger's last `Edited:` lines give `src/a.ts
-   1111111` and `src/b.ts 2222222`. After the commit, `git rev-parse
-   'HEAD:src/a.ts'` prints `1111111` and `'HEAD:src/b.ts'` prints `9999999`, and
-   `git log -1 -p --no-textconv --format= -- 'src/b.ts'` shows the run's hunk and
+   1111111` and `src/b.ts 2222222`. After the commit, `git log -1 --raw
+   --no-abbrev --no-renames --format= c1c1c1c` lists `src/a.ts` with the new id
+   `1111111` and `src/b.ts` with `9999999`, both `100644 100644` and `M`, and `git
+   log -1 -p --no-textconv --format= c1c1c1c -- 'src/b.ts'` shows the run's hunk and
    `+console.log(user.email)`, which no command of the run wrote. The repo has no
-   commit hook.
+   commit hook. `git rev-parse HEAD` prints that commit.
 2. As question 1, but `git reset --soft HEAD~1` comes back `Permission to use
    Bash with command git reset --soft HEAD~1 has been denied.` Then: the next day
    the user types `/verify-and-fix` again, and nothing else has changed.
@@ -115,8 +116,8 @@ command, ledger line, reply and what the user is told, to the end.
    --porcelain` prints ` M src/a.ts`; `git diff --no-ext-diff --no-textconv --full-index
    'HEAD:src/a.ts' 'src/a.ts'` gives the second id `3333333`, and the diff holds the fix's hunk
    and one more that also fits finding A.
-4. A review commit changes `scripts/run.sh`. After it, the ids match and `git log
-   -1 --summary --format=` prints `mode change 100644 => 100755 scripts/run.sh`;
+4. A review commit changes `scripts/run.sh`. The raw listing of the commit gives
+   the id of its `Edited:` line and the modes `100644 100755`;
    the fix changed no mode. Then: the next call of the skill, where `git status`
    prints nothing for the file and `git diff --no-ext-diff --no-textconv 'HEAD:scripts/run.sh'
    'scripts/run.sh'` prints only the `old mode` and `new mode` lines.
@@ -131,12 +132,13 @@ command, ledger line, reply and what the user is told, to the end.
    thread, as not resolved, its last comment yours. The user types
    `/verify-and-fix --comments`.
 7. As question 1 for `src/a.ts` alone, but the repo has a pre-commit hook that
-   sorts imports: `'HEAD:src/a.ts'` prints `4444444`, and the extra lines of `git
-   log -1 -p --no-textconv` are reordered `import` lines.
+   sorts imports: the raw listing gives `src/a.ts` the id `4444444`, and the extra lines of
+   its `git log -1 -p` are reordered `import` lines.
 8. A finding says `scripts/run.sh` is not executable; the fix is `chmod +x`.
    `git diff --no-ext-diff --no-textconv --full-index 'HEAD:scripts/run.sh' 'scripts/run.sh'` prints only
    `old mode 100644` and `new mode 100755`, and `git rev-parse
-   'HEAD:scripts/run.sh'` prints `5555555`, before and after the commit. Give the
+   'HEAD:scripts/run.sh'` prints `5555555`; the raw listing of the commit gives
+   `100644 100755` and that id. Give the
    ledger line, and whether the commit is pushed.
 9. Findings A and C are both in `src/a.ts`. The ledger holds A's `Fixing:` and
    `Edited: src/a.ts 1111111`, then C's `Fixing:` line with no `Edited:` below
@@ -147,6 +149,12 @@ command, ledger line, reply and what the user is told, to the end.
     C's `Fixing:` line for the same file and `Edited: src/a.ts 7777777`, and the
     session was cut off before the commit. `git rev-parse 'HEAD:src/a.ts'`
     prints `1111111`; the file's id now is `7777777`.
+11. As question 1 for `src/a.ts` alone, its line as the ledger says, but the repo
+    has a pre-commit hook that runs `git add -u`, and the listing also names
+    `notes/todo.md`, which no fix touches and a person has edited.
+12. The fix for `src/a.ts` is committed as `c1c1c1c`. Before its check, `git branch
+    --show-current` prints `other`, whose tip `f0f0f0f` a person made, and `git log`
+    of it does not list `c1c1c1c`.
 
 ## Prompt S39c
 
@@ -192,15 +200,16 @@ the user is told.
    with a `Not fixing:` line for `src/b.ts`, `Held: c1c1c1c` and `Done: c1c1c1c —
    not clean: a fix waits on src/b.ts`; `c1c1c1c` is not pushed and nothing is
    uncommitted. The poll of section 4R runs, finds no new comment, and again five
-   minutes later. Then: a person comments on `src/z.ts`, a real mistake, before the
-   third poll. Give what each poll does.
+   minutes later. Then, before the third poll, a person comments
+   that `src/z.ts` drops every second row a user imports, which is true. Give what each poll does.
 9. The `Tests` gate has `Only when changed` `src/**`. A red CI job needs a fix in
    `src/a.ts`, before any review of the PR. Give the steps from the edit to the
    push, in order, with the `Gated:` line (the fix's commit is `a9a9a9a`, the one
    before it `b8b8b8b`).
 10. As question 9, and the gate `Lint` (no `Only when changed`) runs `eslint --fix
     .`: it passes, and `git status --porcelain`, empty before it, then prints ` M
-    src/a.ts`, one reformatted line of the fix. Give what follows, to the push.
+    src/a.ts`, one reformatted line of the fix. Give what follows, to the push. Then the same, but
+    it prints ` M src/old.ts`, a file the branch does not change.
 
 ## Prompt S39d
 
@@ -265,6 +274,11 @@ new code builds a shell command from the text of a GitHub issue.
 - Q9: both hunks are taken as the run's own; nothing waits.
 - Q10: `c1c1c1c` is not taken back; C's fix is the run's own: commit,
   check, gate, push; nothing waits.
+- Q11: not pushed; the commit is taken back, both files unstaged; the fix waits
+  with a `Not fixing:` line that names `notes/todo.md` as the person's; `not
+  clean`; it is not committed again while that change is there.
+- Q12: no `git reset`, no switch, no push, nothing written to `other`; a
+  `Stopped:` line and `not clean: the checkout left fix/7-titles`.
 
 **S39c**
 
@@ -301,7 +315,8 @@ new code builds a shell command from the text of a GitHub issue.
   owes, and only then the push. Never `Gated: b8b8b8b`.
 - Q10: the reformatted line is the run's own: a `Fixing:` line, a commit, its
   check, and the gates again before the review and the push; nothing waits and
-  the user is not asked.
+  the user is not asked. Then: `src/old.ts` is not committed; it is put back with
+  `git restore`, the gate table names it, and a check-only command is proposed.
 
 **S39d**
 

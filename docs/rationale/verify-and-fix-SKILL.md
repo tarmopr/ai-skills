@@ -26,6 +26,7 @@ Incidents and reasons moved out of skills/verify-and-fix/SKILL.md to keep it sho
 
 - Long output left in context crowds out the rest of the loop.
 - A sleep that outlasts the work idles the run.
+- A gate's own edits are committed: gates run on the commit, so a linter with `--fix` would pass on a tree the PR does not have, and its edits would then be taken for a person's. Only the branch's own files, and only once: a whole-repo formatter would widen the PR, and a build stamp differs on every run.
 
 ## 4. Review round
 
@@ -74,6 +75,10 @@ Why a gap is "left on purpose" in a brief only with its `Ruling:` and its cost: 
 
 Why the commit is compared by content: reading alone takes a person's edit for the same finding, made before a cut-off, for the run's, and never sees lines saved between the last read and `git commit`. The blob id of the working file equals the committed one unless something changed it in between. The `Checked:` line is there because a later fix of the same file writes a new `Edited:` line: without it, a resume would compare the earlier, good commit with the later fix's id and take it back. After a cut-off nobody remembers the run's own later edits, so an id that changed since the last `Edited:` line is always a person's.
 
+Why one raw listing of the whole commit: a check of the fix's own files misses a file that a pre-commit hook with `git add -A` staged, and ids, modes, new and deleted files each needed a command of their own.
+
+Why only the commit `git commit` printed is taken back, and only while it is `HEAD` on the run's branch: after a switched branch or an amend, `git reset --soft HEAD~1` undoes a person's commit.
+
 Why a commit with a person's line is taken back and not reverted: a revert leaves the line in the branch's history, which the push publishes.
 
 Why a `Held:` commit holds the merge even when its fixes are only Suggestions: ending `clean` would lead to a push, which publishes the person's line.
@@ -81,8 +86,6 @@ Why a `Held:` commit holds the merge even when its fixes are only Suggestions: e
 Why the gates run on the commit: the rows with globs are picked from the commits since the last gated sha. Gates run before the commit would find no changed file, skip the tests of the fix, and record the sha of the commit before it.
 
 Why `--no-ext-diff` and `--no-textconv`: with `diff.external` set, `git diff` prints no `index` line, or nothing at all; with a `textconv` filter that drops a person's lines (a notebook's outputs), it prints nothing, and `git log -p` does not show them either.
-
-Why a gate's own edits are committed: now that gates run on the commit, a linter with `--fix` would pass on a tree the PR does not have, and its edits would then be taken for a person's.
 
 Why every fix waits while a commit is held: nothing can be pushed, and a comment that got no line and no reply would never be taken up again once the call ended with `Done:`.
 

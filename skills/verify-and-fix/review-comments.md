@@ -24,7 +24,7 @@ the host` (section 7).
 When the check for hidden files stops the merge, nothing is parked here: write
 `Not fixing: <file> — the merge of origin/<branch> — uncommitted change in <file>`,
 and end `not clean: a fix waits on <file>` as SKILL.md section 6 says.
-A refused `git ls-files -v` names no file: write
+A refused `git ls-files -v` names no file, and neither does a command of that check that prints `fatal:` or `error:` (write that line in place of `git ls-files -v refused`, here and in the ending, and quote it in the report): write
 `Not fixing: the merge of origin/<branch> — git ls-files -v refused` (an open
 wait too, whose check is that command: refused again, it still waits), end
 `not clean: git ls-files -v refused`, and give its allow line in the report. Once the
@@ -91,7 +91,7 @@ words, quoting code where it settles the point. Fixed replies name the commit.
 | Question | `<the answer>, see <path:line>: <quoted line>.` |
 | Not valid | `I don't think this applies: <path:line> <quoted code> <why>. Happy to change it if I've missed something.` |
 | Needs the user | `This needs a decision from the author: <the question>. I've raised it with them.` |
-| Waits on a file | `Agreed. The fix waits: a file it changes has unfinished local work that isn't mine to commit. I've asked the author.` |
+| Waits on a file | `Agreed. The fix waits: <file> has unfinished local work that isn't mine to commit. I've asked the author.` |
 
 A reply that promises a change in another file or a later PR names a place you
 have grepped first.
