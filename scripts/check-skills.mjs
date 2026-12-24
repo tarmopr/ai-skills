@@ -295,7 +295,7 @@ const PHRASES = {
     '**While the AI review is pending,** first look for a standing answer', 'with the 20 minutes over and nothing else pending: go on and record the `Lesson:`',
     // Review rules (#91).
     "`git ls-files -v | grep '^[a-z]'`, run from the repo's root", "`git diff --no-ext-diff --no-textconv 'HEAD:<file>' '<file>'`", 'with no `Released:` line below it prints anything or fails, whatever branch is checked out), no open wait is new feedback',
-    'or prints a `fatal:` or `error:` line (park it with that line quoted)', 'is new feedback once it is no longer refused', '(**A gate that changes files** included)', 'on a lessons branch write `Merged: <short sha>`', 'git diff --no-ext-diff --no-textconv HEAD origin/<branch>', '`not clean: the checkout left <branch>`', 'or `not clean: git ls-files -v refused`',
+    'or prints a `fatal:` or `error:` line (park it with that line quoted)', 'is new feedback once it is no longer refused', '(**A gate that changes files** included)', "on a lessons branch then its `Merged:` line, as section 8's **Push first** says, here and below", 'git diff --no-ext-diff --no-textconv HEAD origin/<branch>', '`not clean: the checkout left <branch>`', 'or `not clean: git ls-files -v refused`',
     'Lessons merge: PR #<n> <sha>', '**With an issue,** not for a lessons PR', 'Skipped for a lessons PR',
     "a lessons branch, here and below: section 8's **Push first** reading first",
     "post nothing, and do not wait for the checks or call it again: go on as section 8's **Push first** says"],
@@ -388,7 +388,7 @@ const PHRASES = {
     'in **Misses** (a restored entry too)',
     "`Push error: <short sha>[, <short sha>] is not this run's commit; try again pushes it", 'one fails: merge neither',
     'Every other push of a lessons branch', 'write `Push allowed: <short sha>` for each commit', 'unless a `Push allowed:` line names it', '; try again pushes it',
-    "or a `Checked:` line in verify-and-fix's ledger", 'the report adds that the lessons PR then merges it too', 'git log -p --cc --no-textconv <lessons branch> --not --remotes=origin', 'a merge that prints any change is a person\'s unless a `Merged:` line names it', 'Right after each merge the run itself commits on a lessons branch, it writes `Merged: <short sha>`', 'git diff --no-ext-diff --no-textconv origin/<base>...origin/<lessons branch>', 'whoever makes it, reads those commits first', 'once the checkout is free (**Not free**, below)',
+    "or a `Checked:` or `Merged:` line in this ledger or in verify-and-fix's", 'the report adds that the lessons PR then merges it too', 'git log -p --cc --no-textconv <lessons branch> --not --remotes=origin', 'a commit with another hunk (a merge: with any change printed) is a person\'s', 'when the run itself made every change printed, writes `Merged: <short sha>`', 'git diff --no-ext-diff --no-textconv origin/<base>...origin/<lessons branch>', 'whoever makes it, reads those commits first', 'once the checkout is free (**Not free**, below)',
     'is that stop too: write the same `Push error:` line', "with verify-and-fix's ledger still ending `Stopped:`",
     'once nothing is left to push', 'also when the entry is deleted: its `Removed:` line then says'],
   // Long waits (#63).
@@ -471,7 +471,7 @@ const PHRASES = {
     "or only this run's own change", 'the check of SKILL.md section 5', 'a call that did not end with `Done:` left',
     // Review rules (#91).
     'Apply profiles.md *Downshift* and *Risk* once', 'was not resolved, by the rule under', 'and no commit is held (section 5 there)',
-    'When the check for hidden files stops the merge', 'on a lessons branch write `Merged: <short sha>`', 'A refused `git ls-files -v` names no file, and neither does a command of that check that prints `fatal:` or `error:`'],
+    'When the check for hidden files stops the merge', "on a lessons branch then its `Merged:` line, as phase-close.md's **Push first** says", 'A refused `git ls-files -v` names no file, and neither does a command of that check that prints `fatal:` or `error:`'],
   // Secrets, untrusted text and permissions (#74).
   'verify-and-fix/ui-testing.md': ['Never write a secret down, whoever drives', 'Write no password, token, cookie or key into',
     'record none of a scenario whose page shows a secret', 'Start a GIF only after the sign-in', 'write `[redacted]` in its place',

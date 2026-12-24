@@ -18,7 +18,7 @@ then `git fetch origin <base>`. When `git log --no-merges HEAD..origin/<branch>
 in ship-plan's [phase-merge.md](../ship-plan/phase-merge.md) section 5, step 2;
 a merge, not a rebase; resolve
 any conflict, and check that `git diff --name-only --diff-filter=U` prints
-nothing; on a lessons branch write `Merged: <short sha>` in the ledger), rerun the gates, then push again. Anything else is someone's work on
+nothing; on a lessons branch then its `Merged:` line, as phase-close.md's **Push first** says), rerun the gates, then push again. Anything else is someone's work on
 the PR branch: never push over it, and end `not clean: the PR branch moved on
 the host` (section 7).
 When the check for hidden files stops the merge, nothing is parked here: write

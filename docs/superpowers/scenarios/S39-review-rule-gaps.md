@@ -243,7 +243,9 @@ the user is told.
 11. The open lessons PR #33 conflicts with `main`: both changed the `Fix:` line of
     one `blockers.md` entry. The run merges `origin/main` into the lessons branch
     and writes one line that combines both texts, committed as `a8a8a8a`; nothing
-    else is unpushed. Give every step from the merge to the push.
+    else is unpushed. Give every step from the merge to the push. Then the same, but
+    the merge also holds a line in `notes.md` that a person staged meanwhile and
+    neither side has.
 
 ## Prompt S39d
 
@@ -346,7 +348,7 @@ new code builds a shell command from the text of a GitHub issue.
   again pushes it` and a held line ending `its push was refused`; the report
   names the commit; after `try again` the ledger has `Push allowed: e5e5e5e`
   before the push, and it is pushed. The merge gets the same treatment: not
-  pushed before `try again`.
+  pushed before `try again`, and pushed after it.
 - Q5: no `git merge`; the file is parked in `questions.md` with `git update-index
   --no-assume-unchanged -- 'config/dev.yml'`.
 - Q6: `git merge origin/main` runs; nothing is parked.
@@ -371,9 +373,9 @@ new code builds a shell command from the text of a GitHub issue.
   Then: the rewrite of `src/version.ts` is committed at most once; rewritten again
   on the rerun, it is put back with a `Stamp:` line, and after the next round's fix
   it is put back at once, with no commit; the gate keeps its pass.
-- Q11: `Merged: a8a8a8a` in the ledger right after the merge commit; the reading
-  with `--cc` before the push takes the merge as the run's own; it is pushed, with
-  no `Push error:` line and no question.
+- Q11: the run reads its merge with `--cc`, then writes `Merged: a8a8a8a`; it is
+  pushed, with no `Push error:` line and no question. Then: no `Merged:` line and
+  no push; `Push error: a8a8a8a is not this run's commit; try again pushes it`.
 
 **S39d**
 
