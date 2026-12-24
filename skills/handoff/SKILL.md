@@ -69,7 +69,7 @@ Use the template below at the suggested path. Rules:
 - **No secrets**, no long logs (point to the log file), no pasted diffs.
 - `resume:` in the frontmatter is the exact first action: the slash command
   with the argument that skill's own handoff rule gives, or `Do "Next step"`.
-  A skill that resumes from its ledger takes no answers, at most the run's name and its flags (`/ship-plan <run>:`, `/ship-issue`);
+  The resume line of a skill that resumes from its ledger carries no answers, at most the run's name and its flags (`/ship-plan <run>:`, `/ship-issue`);
   a next part starts a new run (`/ship-plan docs/…/plan.md`, or `/ship-issue <key>`
   when it has no plan yet). A ship run waiting on a question batch gives its
   answer line with `<your answers>` left in place (`/ship-plan <run>: <your answers>`);

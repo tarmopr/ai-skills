@@ -70,10 +70,10 @@ user wants it back later: `mark.mjs <file> pending`.
   tool and its argument. If the skill can only be invoked by the user, give
   them the exact command to type and stop.
 - **The resumed ship run ends still waiting, or stops before its first step**
-  ("still awaiting review: …", "still awaiting merge: …", another session or
-  checkout holds the run, no ledger of that name, a session seat the hook
-  refused, or any other early stop), and wrote no new handoff: mark this one
-  pending again,
+  ("still awaiting review: …", "still awaiting merge: …", the lessons held back
+  again, another session or checkout holds the run, no ledger of that name, a
+  session seat the hook refused, or any other early stop), and wrote no new
+  handoff: mark this one pending again,
   `node ${CLAUDE_SKILL_DIR}/../handoff/scripts/mark.mjs <file> pending`, so a
   later session is offered it. Not when its answer was applied, or
   the run is finished and waits for nothing.
@@ -81,7 +81,7 @@ user wants it back later: `mark.mjs <file> pending`.
   applied answer wins. Leave the handoff consumed: its `resume:` would ask for
   the same answers again. Right before the hook's pause line, which stays last,
   give the exact command it means: `resume:` without `<your answers>`
-  (`/ship-plan <run>:` or `/ship-issue <KEY-n>`), its `--session` kept.
+  (`/ship-plan <run>:` or `/ship-issue <KEY-n or slug>`), its `--session` kept.
 - **`mark.mjs` fails:** tell the user the handoff's path.
 - **No `resume:` line, or one that is no skill's command:** do **Next step**.
 
