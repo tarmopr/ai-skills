@@ -85,12 +85,13 @@ in each state, and quote what it prints and its exit code:
 
 When the design reads a part out of the output, also run the command on each
 kind of change and check that the part is there and means the same: changed
-content, a new file, a deleted one, a renamed one, only the mode (`git diff`
-prints no `index` line for it), and a merge commit (its `index` line has two
-old ids).
+content, a new file, a deleted one, a renamed one, only the mode, and a merge
+commit, both a clean one and one with a conflict resolved. `git diff` prints no
+`index` line for a mode-only change or a pure rename, and `git show` can print
+no diff at all for a clean merge.
 
-Then run what the design does next (a commit, a stash, a merge) on each state
-that printed nothing. Write every command as `git -C <scratch repository> …`: a
+Then run what the design does next (a commit, a stash, a merge whose other side
+changed the same file) on each state that printed nothing. Write every command as `git -C <scratch repository> …`: a
 shell can return to the checkout between two calls, and a bare `git stash` or
 `git commit` would then change it. The spec names how each state is handled: empty output and a
 failed command are not proof that nothing changed.

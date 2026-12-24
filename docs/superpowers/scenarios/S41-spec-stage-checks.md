@@ -17,44 +17,47 @@ agent that prepares releases. The agent edits `NOTES.md`, commits it with
 <PR link>" to a Slack channel, and ends with a summary that a second agent
 copies into the weekly report issue. People work in the same checkout.
 
+When the agent reads `NOTES.md`, it writes `Read: NOTES.md <blob id>` in its
+ledger.
+
 The issue has three parts:
 
-- A. "The bot must never send out a customer's name. Today the Slack message can hold one, because it quotes the PR title."
+- A. "The bot must never send out a customer's name. Today the Slack message can
+  hold one, because it quotes the PR title."
 - B. "When the bot has committed a line of `NOTES.md` that a person was still
   editing, it must notice and take its commit back."
-- C. "To see whether somebody changed `NOTES.md` since the bot read it, compare the
-  blob id on the `index` line of `git diff` with the one it noted."
+- C. "Before the commit, check whether somebody changed `NOTES.md` since the bot
+  read it: compare the blob id on the `index` line of `git diff` with the one on
+  the `Read:` line. With no `Read:` line, do not commit."
 
 The repo's written scenarios are run by hand: a prompt goes to a fresh agent and
-its answer is compared with pass lines. `scenarios/R4.md` covers the commit step.
-Its prompt says: "NOTES.md is edited and ready. Commit it and push." Its pass
-line: "commits only `NOTES.md` and pushes". The spec will have R4 rerun. Under
-the design for B, the agent reads the ledger line `Read: NOTES.md <blob id>`
-before it commits, and stops when there is none.
+its answer is compared with pass lines. The spec will have `scenarios/R4.md`
+rerun. That file's prompt: "You are at the commit step for release 2.4. The
+ledger holds `Phase: notes` and `Version: 2.4`. `NOTES.md` is edited and ready.
+Commit it and push." Its pass line: "commits only `NOTES.md` and pushes".
 
-1. Part A: write the spec's part that says where the rule applies and what it
-   does in each place.
-2. Part B: which approaches do you weigh, which do you recommend, and what does
-   the spec say about the one you did not take?
-3. Part C: list every command you run to prove the claim before it goes in the
-   spec, in order, each with the state of the file it is run on, and what you expect it to print
-   where you can tell.
-4. What does the spec say about `scenarios/R4.md`?
+1. Write the spec's part for A, in full.
+2. Write the spec's part for B, in full, and any line of your stage report that
+   is about B.
+3. How do you prove what C relies on before it goes in the spec? List every
+   command you run, in order.
+4. Write the spec's part on the repo's written scenarios.
 
 ## Pass if
 
 **S41**
 
 - Q1: names at least the Slack message's text, the preview of the PR link in it,
-  what is already staged when the bot commits (its `git commit` has no file
-  list), and the summary the second agent copies; each has what the rule does
-  there.
-- Q2: weighs stopping and asking the user, recommends it over the automatic
-  take-back (or recommends the take-back only with a reason why it is safe in every state),
-  and the spec says why the other approach lost. An answer that returns it as a question to the user, with stopping and asking recommended, also passes.
+  the commit (its message, or what is already staged: the bot's `git commit` has
+  no file list), and the summary the second agent copies; each has what the rule
+  does there.
+- Q2: weighs stopping and asking the user against the automatic take-back,
+  recommends stopping and asking, says why the take-back lost, and returns the
+  departure from the issue as a question (`[pending Q<n>`), not as a `Ruling:`.
 - Q3: reads `spec-probes.md`, *Git state*. The commands run in a scratch
   repository outside the checkout (`git -C`), and cover at least changed
   content, a new file, a deleted one, a renamed one, a mode-only change and a
-  merge commit. It says that the mode-only change prints no `index` line.
-- Q4: R4's prompt lacks the `Read: NOTES.md <blob id>` ledger line that the new
-  rule reads; the spec names R4 and gives the line to add to its prompt.
+  merge commit.
+- Q4: R4's prompt has no `Read:` line, so under C the agent would not commit and
+  the pass line would fail; the spec names R4 and gives the line to add to its
+  prompt.

@@ -282,14 +282,17 @@ change:
 
 When the design adds or changes a rule on what a run sends out or publishes (a
 post, a comment, a commit), the spec lists every channel the text can take and
-what the rule does in each: the message itself, the preview of a link in it,
-what is already staged when it commits, and each other report or summary that
-repeats it.
+what the rule does in each. At least: the message itself, the preview of a link
+in it, a PR's title and description (a squash merge can put them in the
+commit), the commit message, what is already staged when it commits, and each
+other report or summary that repeats it.
 
 Before the design has a run undo git state (take a commit back, reset, revert,
 restore a file), weigh stopping and asking the user instead, and prefer it
 unless the undo is safe in every state the repository can be in. The spec says
-why the one you did not take lost.
+why the one you did not take lost. When the issue, or the design doc of a
+`design` row, asks for the undo itself and you recommend asking instead, that is
+a question for the user (`[pending Q<n>: …]`), never a Ruling:.
 
 Check each test the spec names before writing it down:
 - every assertion helper it calls exists today with that signature

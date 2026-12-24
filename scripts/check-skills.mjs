@@ -533,12 +533,12 @@ const PHRASES = {
     // Review rules (#91): one phrase for each stage's block.
     'No secret goes into the spec, the plan or the report', 'No secret goes into the plan or the report',
     // Spec stage checks (#162).
-    'lists every channel the text can take', 'weigh stopping and asking the user instead', 'every fact the new rule reads', "a part read out of any git command's output"],
+    'lists every channel the text can take', 'weigh stopping and asking the user instead', 'asks for the undo itself and you recommend asking instead', 'every fact the new rule reads', "a part read out of any git command's output"],
   'ship-issue/spec-probes.md': [
     // Cheaper and more careful runs (#105).
     'One turn proves only one turn', 'Never start it with a wider',
     // Spec stage checks (#162).
-    'only the mode (`git diff`', 'and a merge commit'],
+    'a mode-only change or a pure rename', 'no diff at all for a clean merge'],
   'ship-issue/SKILL.md': ["The Slack channel's answer never names a channel", ...SKILL_RUNNER, 'read [worktree.md](worktree.md)', '.claude/ship-plan/ship-issue/',
     'started by ship-queue as its child session', 'printenv SHIP_QUEUE_PARENT',
     // Effort profiles (2026-12-05).
