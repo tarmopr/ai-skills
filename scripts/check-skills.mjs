@@ -257,7 +257,9 @@ const PHRASES = {
     "on that ledger's own `Lessons branch:`", 'set the first line to `Phase: 8`', '(under `Location: local` too)',
     // Review rules (#91).
     'and the rule "no secret goes into a committed file or a commit message', '(this rule in every fixer dispatch too)',
-    "grep '^\\*\\*Every reviewer'", 'never without the list'],
+    "grep '^\\*\\*Every reviewer'", 'never without the list',
+    // Held-merge warning gaps (#167).
+    "never a `/loop` prompt's answer to a merge of a PR with a `Merge held:` line"],
   // Acceptance criteria before the done status (#109).
   'ship-plan/runner-session.md': ['one with `merge held` as its why, or with an open hold: nobody merges it before', 'each `Secret on the host:` line', 'for a queue in the chat only, left out of the posted comment', 'Ruling: done status withheld', 'An item that starts with `Done means:` or `criteria not checked:` gets only `check again`',
     // Secrets, untrusted text and permissions (#74).
@@ -326,7 +328,9 @@ const PHRASES = {
     'before its one line the run says to stop the loop and type the answer on its own',
     '`Secret on the host: perhaps on <base>: PR #<n> was merged while held, commit <its merge sha>`',
     'comes back with every tick, so for such a PR it counts in none of them',
-    "read the PR's title, description and commit messages as step 4 does", "write step 4's line for a PR merged while held"],
+    "read the PR's title, description and commit messages as step 4 does", "write step 4's line for a PR merged while held",
+    // Held-merge warning gaps (#167).
+    'Asked: merge #<n>? The earlier answer no longer counts — pending', 'and is not recorded either', "**Merged or closed without this run's merge:**", '`Secret on the host: perhaps on <base>: PR #<n> was merged unread, commit <merge sha>`', '`Closed: PR #<n> without a merge`', "once for each place since the PR's last", "`git rev-parse origin/<branch>`, run right after that read's log", 'a push since then is a refusal', 'and ask for no merge'],
   // ship-plan logs follow-ups (#39).
   // Follow-up triage (#123): the outcomes and the two bounds of a chain.
   'ship-plan/follow-ups.md': ['its `Secret on the host:` lines', 'Never an issue of its own and never a follow-up run', 'Follow-up of <run issue key> (generation 1)',
@@ -720,6 +724,8 @@ const PHRASES = {
     'A command that fails is not "no run" either: run it again',
     // Head check (#169).
     'must equal `headRefOid`',
+    // Held-merge warning gaps (#167).
+    '`gh pr merge <n> --match-head-commit <head> --squash --delete-branch`', '`gh pr merge <n> --match-head-commit <head> -R <host>/<o>/<r> --squash --delete-branch`',
     ...SECRET_PHRASES],
   'ship-plan/hosts/azure-devops.md': ['{title:title,description:description}', 'git merge-base --is-ancestor', 'Full description in the first comment',
     // Resume and handoff gaps (#77).

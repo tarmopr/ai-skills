@@ -136,9 +136,9 @@ Poll: `gh pr view <n> --json reviewDecision,reviews,reviewRequests,mergeStateSta
 
 ## Merge the PR
 
-Merge with the configured method: `gh pr merge <n> --squash --delete-branch` (or `--merge`). Record the merge SHA: `gh pr view <n> --json mergeCommit --jq .mergeCommit.oid`. `--delete-branch` also switches the local checkout to the base branch and deletes the local feature branch; continue from there (sections 6–8 branch from `origin/<base>`), and read this run's ledger by its path, since the branch it is named after is gone.
+Merge with the configured method: `gh pr merge <n> --match-head-commit <head> --squash --delete-branch` (or `--merge`). `<head>` is the full SHA of the commit read just before ([phase-merge.md](../phase-merge.md) section 5, step 4); GitHub refuses the merge when the PR's head is another commit. Record the merge SHA: `gh pr view <n> --json mergeCommit --jq .mergeCommit.oid`. `--delete-branch` also switches the local checkout to the base branch and deletes the local feature branch; continue from there (sections 6–8 branch from `origin/<base>`), and read this run's ledger by its path, since the branch it is named after is gone.
 
-**Another worktree has the PR's branch** (`git worktree list`): `gh pr merge <n> -R <host>/<o>/<r> --squash --delete-branch` (*Repo identity*; `--merge` in place of `--squash` with `Merge: merge`). Never without `-R` there: that can remove the worktree.
+**Another worktree has the PR's branch** (`git worktree list`): `gh pr merge <n> --match-head-commit <head> -R <host>/<o>/<r> --squash --delete-branch` (*Repo identity*; `--merge` in place of `--squash` with `Merge: merge`). Never without `-R` there: that can remove the worktree.
 
 **A failed command can be a merged PR:** read the PR's state (*Find open PRs*) before calling it refused.
 
