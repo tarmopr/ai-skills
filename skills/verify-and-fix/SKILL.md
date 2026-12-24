@@ -250,9 +250,12 @@ commit. Stage only the files you fixed, by name (never `git add -A`), and
 commit with `git commit … -- <the same files>` (a merge excepted), never without
 that list; let hooks run (never `--no-verify`). With an open PR, push once the
 round's gates pass, then reply (review-comments.md).
-Under `ship-plan`, before every push of a lessons branch: section 8's **Push first** reading
-([phase-close.md](../ship-plan/phase-close.md)). It finds a person's commit: push nothing, reply to
-nothing that waits for that push, and end `not clean: a commit on the lessons branch is not this run's`.
+Before every push of a lessons branch (`docs/ship-plan-lessons-…`), run on its own too: section 8's **Push first** reading
+([phase-close.md](../ship-plan/phase-close.md)), with the ship-plan ledger whose `Lessons branch:` line names it (none: only
+`Checked:` commits are the run's). It finds a person's commit: push nothing, reply to nothing that waits for that push,
+write `Stopped: <HEAD sha> — <status>` as the last line of this skill's own ledger, not `Done:` (and nothing in ship-plan's), so the next `--comments` call takes up what is left, and end
+`not clean: <short sha>[, <short sha>] on the lessons branch is not this run's commit`. Run on its own, the report also gives the user
+`git log -p -1 <short sha>` to read each one, `git push origin <lessons branch>` to publish them with the fix, and `/verify-and-fix --comments` to run after it, for the replies.
 
 **A rule of the form "when X, do Y"** (in a skill, a doc or code): before the first edit of its fix, list every entry point that reaches X, found with `git grep` for X's names, not from memory: a first start, a resume, each mode, each caller, an early exit, a failure. Write `Entry points: <the rule> — <each one>: <what the fixed rule does there>` in the ledger. The fix covers all of them in one commit, and a delta review gets that line.
 
@@ -302,7 +305,7 @@ could not provide them) and were deferred:
 clean. Anything else: **"not clean: <reason>"**. The status line uses exactly one of these three forms.
 
 **Last ledger line:** `Done: <HEAD sha> — <status>`, every time this skill
-ends (also in `--comments` mode).
+ends (also in `--comments` mode). Not at the stop before a push of a lessons branch (section 5): that writes `Stopped:`.
 
 **Everything not tested gets its own section at the end of the report**: the
 scenarios, what was missing, and whether the user declined to provide it.

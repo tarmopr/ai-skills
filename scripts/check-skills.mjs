@@ -228,7 +228,9 @@ const PHRASES = {
     // Lessons PRs after a cut-off (#131).
     'do its `Phase: 8` too'],
   'ship-issue/modes.md': ['/ship-queue <parent> <KEY>: <answers>', 'never `AskUserQuestion`', 'started by ship-queue as its child session', 'Phase: I6'],
-  'verify-and-fix/modes.md': ['`kind` `verify`', 'Done:'],
+  'verify-and-fix/modes.md': ['`kind` `verify`', 'Done:',
+    // Review rules (#91).
+    'its one exception included'],
   'ship-plan/phase-implement.md': ['and, always, its *Risk* check', 'read [templates-issue.md](templates-issue.md)', 'read [notifiers/slack.md](notifiers/slack.md)',
     'jira, linear, github or none', 'closing keyword',
     // Effort profiles (2026-12-05): resolved once at pre-flight, levers per task and for the simplify pass.
@@ -267,7 +269,8 @@ const PHRASES = {
     // A person's change in a file a fix edits (#143).
     "a fix that waits on a person's uncommitted change", "once its files are free", 'only the user frees them', 'If it ends `not clean: a fix waits on <file>`',
     // Review rules (#91).
-    "then the review verify-and-fix's section 4", "a lessons branch: section 8's **Push first** reading first"],
+    "then the review verify-and-fix's section 4", "a lessons branch: section 8's **Push first** reading first",
+    "do not wait for the checks or call it again: go on as section 8's **Push first** says"],
   'ship-plan/phase-merge.md': ['read [red-base.md](red-base.md)', '## 6b. Validate the deploy',
     // Long waits (#63).
     'row "After merge"', "For the code PR only, rewrite the ledger's first line with `Phase: 5 awaiting merge`",
@@ -291,7 +294,8 @@ const PHRASES = {
     // Review rules (#91).
     'git ls-files -v',
     'Lessons merge: PR #<n> <sha>', '**With an issue,** not for a lessons PR', 'Skipped for a lessons PR',
-    "a lessons branch, here and below: section 8's **Push first** reading first"],
+    "a lessons branch, here and below: section 8's **Push first** reading first",
+    "post nothing, and do not wait for the checks or call it again: go on as section 8's **Push first** says"],
   // ship-plan logs follow-ups (#39).
   // Follow-up triage (#123): the outcomes and the two bounds of a chain.
   'ship-plan/follow-ups.md': ['Never an issue of its own and never a follow-up run', 'Follow-up of <run issue key> (generation 1)',
@@ -381,7 +385,8 @@ const PHRASES = {
     'in **Misses** (a restored entry too)',
     "is not this run's commit", 'one fails: merge neither',
     'Every other push of a lessons branch', 'write `Push allowed: <short sha>` for each commit', 'unless a `Push allowed:` line names it', '; try again pushes it',
-    "or a `Checked:` line in verify-and-fix's ledger", 'whoever makes it, reads those commits first', 'once the checkout is free (**Not free**, below)'],
+    "or a `Checked:` line in verify-and-fix's ledger", 'whoever makes it, reads those commits first', 'once the checkout is free (**Not free**, below)',
+    'is that stop too: write the same `Push error:` line', "with verify-and-fix's ledger still ending `Stopped:`"],
   // Long waits (#63).
   'ship-plan/long-waits.md': ['never `AskUserQuestion`', 'Waiting: handoff', '<your answers>', '5 minutes',
     'ship-issue\'s resume with no argument (`/ship-issue`) runs only there',
@@ -438,7 +443,8 @@ const PHRASES = {
     'Checked: <short sha>', 'its id must also still be the one there', 'commit nothing and push nothing', 'Only `git restore --staged` refused',
     'every fix in that commit waits then', 'A file noted `deleted` that is on disk again', 'also when a later commit stands on it',
     'No secret goes into a committed file',
-    "Under `ship-plan`, before every push of a lessons branch: section 8's **Push first** reading"],
+    "Before every push of a lessons branch (`docs/ship-plan-lessons-…`), run on its own too: section 8's **Push first** reading",
+    "on the lessons branch is not this run's commit`", 'write `Stopped: <HEAD sha> — <status>`', 'Not at the stop before a push of a lessons branch'],
   // A downshift never lowers what blocks (#67).
   'verify-and-fix/review-comments.md': ['any of its triggers for the level in force',
     // A person's change in a file a fix edits (#143).
