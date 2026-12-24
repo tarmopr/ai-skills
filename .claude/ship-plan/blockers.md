@@ -12,9 +12,9 @@ Entry: `### <the symptom, with the exact error text>`, then at most 3 lines:
 
 ## Gates and local environment
 
-### The permission system refuses a compound Bash command that chains `git push origin <branch>`, a file write and several `gh api graphql` mutations ("Permission to use Bash with command … has been denied")
+### The permission system refuses a compound Bash command that chains `git push origin <branch>`, a file write and several `gh api graphql` mutations ("Permission to use Bash with command … has been denied"), or the built-in safety check refuses "a compound command with heredocs and a zsh-only file expansion"
 - Fix: run each as its own command: `git push origin <branch>` alone, the reply body written with the Write tool, then one `gh api graphql -f query='mutation ReplyToThread…'` and one `resolveReviewThread` call per thread, each its own Bash call. Nothing ran from the refused command; the separate commands all succeeded. A single command that is still refused: put its exact `allowed-tools` line in the batch at once (phase-close.md, section 8), never retry it another way.
-- Seen: 6×, last 2026-12-24
+- Seen: 7×, last 2026-12-24
 
 ### `hooks/ship-guard.mjs` refuses a force push in a scratch repo too: "Blocked: a force push. A ship run is live in this checkout"
 - Fix: replay the git case with fast-forward pushes only (a new branch, or a commit on top of the pushed one). Never get the force push past the hook another way.
@@ -28,9 +28,9 @@ Entry: `### <the symptom, with the exact error text>`, then at most 3 lines:
 - Cause: `main` requires conversation resolution, and the repo's ruleset `copilot_code_review` has `review_on_push: true`.
 - Seen: 5×, last 2026-12-22
 
-### Copilot's review of a push says "Copilot encountered an error and was unable to review this pull request"
-- Fix: it is no review, though it has the state `COMMENTED` and the pushed commit. Leave out reviews whose body has "unable to review", wait for a real one until 20 minutes after the push, then go on without it, with a `Ruling:`, and say so in the Done comment. Never re-request Copilot.
+### Copilot's review of a push says "Copilot encountered an error and was unable to review this pull request", or "Copilot was unable to review this pull request because the user who requested the review has insufficient remaining quota"
+- Fix: it is no review, though it has the state `COMMENTED` and the pushed commit. Leave out reviews whose body has "unable to review", wait for a real one until 20 minutes after the push, then go on without it, with a `Ruling:`, and say so in the Done comment. Never re-request Copilot. The quota answer is final for that push: do not wait the 20 minutes, go on at once when CI is green and no thread is open, with the same `Ruling:`; have the review agents read the fixes Copilot did not see.
 - Cause: a wait that only checks for a Copilot review on the head commit takes the error for a review.
-- Seen: 1×, last 2026-12-22
+- Seen: 2×, last 2026-12-24
 
 ## UI
