@@ -256,7 +256,7 @@ const PHRASES = {
     'and the rule "no secret goes into a committed file or a commit message', '(this rule in every fixer dispatch too)',
     "grep '^\\*\\*Every reviewer'", 'never without the list'],
   // Acceptance criteria before the done status (#109).
-  'ship-plan/runner-session.md': ['each `Secret on the host:` line', 'Ruling: done status withheld', 'An item that starts with `Done means:` or `criteria not checked:` gets only `check again`',
+  'ship-plan/runner-session.md': ['each `Secret on the host:` line', 'for a queue in the chat only, left out of the posted comment', 'Ruling: done status withheld', 'An item that starts with `Done means:` or `criteria not checked:` gets only `check again`',
     // Secrets, untrusted text and permissions (#74).
     "<letter>: Don't post to Slack",
     // Entries not written and held lessons reach the end summary (#138).
@@ -594,7 +594,7 @@ const PHRASES = {
     'are not asked again'],
   'ship-queue/SKILL.md': [
     // Secrets on the host (#158).
-    'each `Secret on the host:` line of its ledger',
+    'in the chat only and left out of the posted comment, under its key, each `Secret on the host:` line of its ledger',
     // A done run whose lessons wait for a free checkout (#138).
     '| `done, lessons pending` | ship-plan `Phase: 8` plus `Outcome: Done`', 'ship-plan <KEY>: <answers>',
     '`done, questions pending`, `done, lessons pending` or `already done`', '`done, questions pending` or `done, lessons pending` sub-issue',
