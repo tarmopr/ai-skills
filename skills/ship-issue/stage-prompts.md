@@ -229,13 +229,14 @@ section says): superpowers:brainstorming, for its approaches, written design and
 builder check (its subagent at model <check model>, effort <check effort>).
 ship-issue overrides its approval stops and "no spec file"
 outcome: write one `Ruling:` line per stop you skip.
-The builder check's own prompt skips wording. When the spec gives new or
-replacement text for a file, add this to that prompt: "Also read each sentence
-the document gives as new or replacement text inside the whole paragraph it goes
-into (open the file), as that paragraph will stand afterwards. Report each one
-that is false, or that contradicts, repeats or drops something beside it, and
-each command in it that would not run as written." Correct the spec by its
-report. In mode revise, check the sentences you change that way yourself.
+The builder check's own prompt skips wording (it is builder-check-prompt.md of
+superpowers:brainstorming). When the spec gives new or replacement text for a
+file, add this to that prompt: "Also read each sentence the document gives as
+new or replacement text inside the whole paragraph it goes into (open the
+file), as that paragraph will stand afterwards. Report each one that is false,
+or that contradicts, repeats or drops something beside it, and each command in
+it that would not run as written." Correct the spec by its report. In mode
+revise, check the sentences you change that way yourself.
 Draft 2–3 approaches with a recommendation, then apply this confidence test to
 each open choice: it FAILS when it widens access, changes money, nothing
 quotable points one way, a follow-up commit cannot undo it, or it is on
@@ -347,11 +348,11 @@ Next to the skill's required header, the plan needs:
   it is written, and the plan quotes the matches it counted.
 - a claim about something that happened (an earlier run, an incident, what an
   issue, a PR or a release did) is checked against its source before it is
-  written, above all when a task puts it in a file: the evidence the spec
-  quotes, `git log`, `git show`, or the file that records it. Write no more
-  than the source says; it wins over the wording of the spec, the issue and
-  the ledger. With no source you can read, leave the claim out and say so in a
-  Ruling:.
+  written, above all when a task puts it in a file: a record of it that the
+  spec quotes (the issue's or the spec's own words are none), `git log`,
+  `git show`, or the file that records it. Write no more than the source says;
+  it wins over the wording of the spec, the issue and the ledger. With no
+  source you can read, leave the claim out and say so in a Ruling:.
 - each path a task names as existing (a file to modify, read or extend, a
   test file to add to) is checked with `git ls-files <path>` before it is
   written; a path that prints nothing is corrected, unless this or an
