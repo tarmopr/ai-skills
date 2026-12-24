@@ -250,6 +250,9 @@ commit. Stage only the files you fixed, by name (never `git add -A`), and
 commit with `git commit … -- <the same files>` (a merge excepted), never without
 that list; let hooks run (never `--no-verify`). With an open PR, push once the
 round's gates pass, then reply (review-comments.md).
+Under `ship-plan`, before every push of a lessons branch: section 8's **Push first** reading
+([phase-close.md](../ship-plan/phase-close.md)). It finds a person's commit: push nothing, reply to
+nothing that waits for that push, and end `not clean: a commit on the lessons branch is not this run's`.
 
 **A rule of the form "when X, do Y"** (in a skill, a doc or code): before the first edit of its fix, list every entry point that reaches X, found with `git grep` for X's names, not from memory: a first start, a resume, each mode, each caller, an early exit, a failure. Write `Entry points: <the rule> — <each one>: <what the fixed rule does there>` in the ledger. The fix covers all of them in one commit, and a delta review gets that line.
 

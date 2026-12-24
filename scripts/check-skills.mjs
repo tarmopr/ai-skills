@@ -267,7 +267,7 @@ const PHRASES = {
     // A person's change in a file a fix edits (#143).
     "a fix that waits on a person's uncommitted change", "once its files are free", 'only the user frees them', 'If it ends `not clean: a fix waits on <file>`',
     // Review rules (#91).
-    "then the review verify-and-fix's section 4"],
+    "then the review verify-and-fix's section 4", "a lessons branch: section 8's **Push first** reading first"],
   'ship-plan/phase-merge.md': ['read [red-base.md](red-base.md)', '## 6b. Validate the deploy',
     // Long waits (#63).
     'row "After merge"', "For the code PR only, rewrite the ledger's first line with `Phase: 5 awaiting merge`",
@@ -290,7 +290,8 @@ const PHRASES = {
     '**While the AI review is pending,** first look for a standing answer', 'with the 20 minutes over and nothing else pending: go on and record the `Lesson:`',
     // Review rules (#91).
     'git ls-files -v',
-    'Lessons merge: PR #<n> <sha>', '**With an issue,** not for a lessons PR', 'Skipped for a lessons PR'],
+    'Lessons merge: PR #<n> <sha>', '**With an issue,** not for a lessons PR', 'Skipped for a lessons PR',
+    "a lessons branch, here and below: section 8's **Push first** reading first"],
   // ship-plan logs follow-ups (#39).
   // Follow-up triage (#123): the outcomes and the two bounds of a chain.
   'ship-plan/follow-ups.md': ['Never an issue of its own and never a follow-up run', 'Follow-up of <run issue key> (generation 1)',
@@ -379,7 +380,8 @@ const PHRASES = {
     'never quotes the secret, and the report asks the user to revoke it',
     'in **Misses** (a restored entry too)',
     "is not this run's commit", 'one fails: merge neither',
-    'Every other push of a lessons branch', 'write `Push allowed: <short sha>` for each commit', 'unless a `Push allowed:` line names it', '; try again pushes it'],
+    'Every other push of a lessons branch', 'write `Push allowed: <short sha>` for each commit', 'unless a `Push allowed:` line names it', '; try again pushes it',
+    "or a `Checked:` line in verify-and-fix's ledger", 'whoever makes it, reads those commits first', 'once the checkout is free (**Not free**, below)'],
   // Long waits (#63).
   'ship-plan/long-waits.md': ['never `AskUserQuestion`', 'Waiting: handoff', '<your answers>', '5 minutes',
     'ship-issue\'s resume with no argument (`/ship-issue`) runs only there',
@@ -435,7 +437,8 @@ const PHRASES = {
     'such a `mode change` included', 'Held: <sha>', '(its mode)', 'the commit would delete it for everyone', "A `'` in a file name is written",
     'Checked: <short sha>', 'its id must also still be the one there', 'commit nothing and push nothing', 'Only `git restore --staged` refused',
     'every fix in that commit waits then', 'A file noted `deleted` that is on disk again', 'also when a later commit stands on it',
-    'No secret goes into a committed file'],
+    'No secret goes into a committed file',
+    "Under `ship-plan`, before every push of a lessons branch: section 8's **Push first** reading"],
   // A downshift never lowers what blocks (#67).
   'verify-and-fix/review-comments.md': ['any of its triggers for the level in force',
     // A person's change in a file a fix edits (#143).
@@ -612,7 +615,9 @@ const PHRASES = {
     'where everyone who can read this repo sees them', 'channel_types: "private_channel"', 'with no public one found, "Don\'t post to Slack" is',
     'A search that errors is not "none found"', 'after a failed search too', 'is kept for later runs too', 'in two places only', 'its `## Slack` lines left out',
     // Resume and handoff gaps (#77).
-    'the second option is "Name a channel"'],
+    'the second option is "Name a channel"',
+    // Review rules (#91).
+    'Fix-forward and revert PRs get it too'],
   'ship-plan/hosts/github.md': ['--hostname', 'contains("/issues/<n>)")',
     // Secrets, untrusted text and permissions (#74).
     '+pull/<n>/head:refs/remotes/origin/pr/<n>', 'head not verified',

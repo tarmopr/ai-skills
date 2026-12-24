@@ -47,7 +47,7 @@ When a review round has addressed comments from people, and a review request was
 
 ## Mark merged
 
-Right after the merge, add the `## Slack` `Merged reaction:` (default `white_check_mark`; `none`: skip this section) to the review request post: `slack_add_reaction` with the channel, the `<ts>` of `Slack: posted <ts>` and that reaction name. Once per PR: record `Slack: merged reaction` in the ledger, and skip it when the line is there, also on a resume. Fix-forward, revert and lessons PRs get it too when they had a post. With no `Slack: posted <ts>` line, nothing was posted: add nothing.
+Right after the merge, add the `## Slack` `Merged reaction:` (default `white_check_mark`; `none`: skip this section) to the review request post: `slack_add_reaction` with the channel, the `<ts>` of `Slack: posted <ts>` and that reaction name. Once per PR: record `Slack: merged reaction` in the ledger, and skip it when the line is there, also on a resume. Fix-forward and revert PRs get it too when they had a post. With no `Slack: posted <ts>` line, nothing was posted: add nothing.
 
 ## Failures
 
