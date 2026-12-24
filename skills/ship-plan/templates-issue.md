@@ -115,7 +115,7 @@ Use the second headline whenever the issue stays open, the third when it was clo
 ```markdown
 **Merged, but the base branch is red.** Run [<id>](<url>) failed at `<job> → <step>`: `<error line>`.
 Tried: <reruns / fix PRs / revert, with links>. State of deployments the base branch triggers: <half-updated? which steps are live>.
-Needs: <the question from the batch>. Status stays as it is; no done transition.
+Needs: <the question from the batch | for a held merge only: a person, before anyone merges this PR; see the run's report>. Status stays as it is; no done transition.
 ```
 
 ## Issue comment: not merged
@@ -123,7 +123,7 @@ Needs: <the question from the batch>. Status stays as it is; no done transition.
 ```markdown
 **Not merged.** PR [#<n>](<pr url>) is open because <the reason, as in "PR comment: not merged">.
 Done so far: <implemented tasks, gates that passed>.
-Needs: <the question from the batch | for a held merge: what the run's report says>. Status stays as it is; no done transition.
+Needs: <the question from the batch | for a held merge only: a person, before anyone merges this PR; see the run's report>. Status stays as it is; no done transition.
 ```
 
 ## Issue comment: review round
