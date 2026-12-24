@@ -141,8 +141,9 @@ left out, and the output says where):
       else {author: .author.login, body} | tojson end)' <ledger dir>/linked.md
 Read what was cut only when issue.md points to it or a heading after the cut
 names what you need, a range of lines of:
-  jq -r 'select(.number==<m>) | (.body | split("\n")[] | "| " + .),
-    (.comments[] | {author: .author.login, body} | tojson)' <ledger dir>/linked.md
+  jq -r 'select(.number==<m>) | def lines: gsub("\r"; "") | split("\n")[];
+    (.body | lines | "| " + .), (.comments[] | .author.login as $a
+      | .body | lines | "\($a)| " + .)' <ledger dir>/linked.md
 When `jq` is missing, refused or fails, read linked.md whole and say so in a
 Ruling:, with each issue you could not read to its end. In mode new, another Ruling: names the listed issues you did not open.
 
@@ -366,9 +367,9 @@ Next to the skill's required header, the plan needs:
 - a claim about something that happened (an earlier run, an incident, what an
   issue, a PR or a release did) is checked against a record of it before it is
   written, above all when a task puts it in a file: a record the spec quotes,
-  `git log`, `git show` (a commit id from an issue's text only when it matches
-  `^[0-9a-f]{7,40}$`), the file that records it, or the text of the issue the
-  claim is about (<ledger dir>/linked-<key>.md, or with `jq` by its number from
+  `git log`, `git show` (from an issue's text take only a commit id, and only
+  when it matches `^[0-9a-f]{7,40}$`), the file that records it, or the text of
+  the issue the claim is about (<ledger dir>/linked-<key>.md, or with `jq` by its number from
   linked.md, as the Spec stage reads it), unless that is this run's issue. A
   comment records only what its author says; git wins over it. What the spec,
   the ledger or this run's issue says about it is no record, and a record wins
