@@ -133,7 +133,8 @@ a text from it, or when its title shows that it covers or limits part of this
 work. A Jira or Linear issue: its file, by line ranges. A GitHub issue, `<m>` a
 number from the list, digits only (`| ` marks the lines of its text; a plan is
 left out, and the output says where):
-  jq -r 'select(.number==<m>) | (.body | gsub("\r"; "") | split("\n## Plan\n")
+  jq -r 'select(.number==<m>)
+    | ("\n" + .body | gsub("\r"; "") | split("\n## Plan\n")
     | ((.[0] // "") | split("\n")[] | "| " + .),
       (.[1:][] | "[## Plan cut; the headings after it:]",
         (split("\n")[] | select(startswith("## ")) | "| " + .))),
