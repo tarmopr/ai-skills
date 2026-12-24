@@ -58,6 +58,9 @@ and report "wrong checkout: <what you saw>". Work only there. Branch
 <branch> is checked out. Do not commit, push, switch branches or write to the tracker
 (a probe may commit in its own scratch repository, never in <checkout>).
 
+No secret goes into the spec, the plan or the report, also inside a quote:
+write it `[redacted]`, and a test uses a made-up value.
+
 Mode: <new | revise>. Row: <row>.
 
 When Row is `small` and the change turns out to cross modules or services,
@@ -334,6 +337,9 @@ Working directory: <checkout>. First run `pwd` and
 `git rev-parse --show-toplevel`; if either is not <checkout>, write nothing
 and report "wrong checkout: <what you saw>". Work only there. Do not commit,
 push, switch branches or write to the tracker.
+
+No secret goes into the plan or the report, also inside a quote:
+write it `[redacted]`, and a test uses a made-up value.
 
 Read first, in full: the spec <spec path>; the repo config
 <checkout>/.claude/ship-plan.md; the Ruling: and Asked: lines of

@@ -496,7 +496,9 @@ const PHRASES = {
     'the close-out notes do not count', "check the plan's wording", 'each guard the design adds', '"Agent runtime"', 'that the spec was written without it',
     'make it a question for',
     // Smaller issue file, spec and plan checks (#155).
-    'never by reading a file whole', 'Then read one only when issue.md or that first line says', 'you did not open', '[## Plan cut;', 'When `jq` is missing, refused or fails', '`unreadable` or `not read`', 'answer has no such number', 'A rule with no such place gets one', 'End with the number of sentences you', 'With no record you can read, leave the'],
+    'never by reading a file whole', 'Then read one only when issue.md or that first line says', 'you did not open', '[## Plan cut;', 'When `jq` is missing, refused or fails', '`unreadable` or `not read`', 'answer has no such number', 'A rule with no such place gets one', 'End with the number of sentences you', 'With no record you can read, leave the',
+    // Review rules (#91): one phrase for each stage's block.
+    'No secret goes into the spec, the plan or the report', 'No secret goes into the plan or the report'],
   'ship-issue/spec-probes.md': [
     // Cheaper and more careful runs (#105).
     'One turn proves only one turn', 'Never start it with a wider'],
@@ -618,7 +620,7 @@ const PHRASES = {
     '--branch=<base> --commit <full sha>', '--branch <base> --commit <full sha>', 'is no PR; any other failure: run it once more',
     'A command that fails is not "no run" either: run it again',
     // Review rules (#91).
-    'Every text sent from here'],
+    'Every text sent from here', 'This is for the text the run adds'],
   'ship-plan/hosts/azure-devops.md': ['git merge-base --is-ancestor', 'Full description in the first comment',
     // Resume and handoff gaps (#77).
     'only the cut URL is matched', 'percent-decoded, case ignored', 'target:targetRefName', 'the number is its whole path segment', 'project:repository.project.name', 'and `project` with its project', 'any URL that does not match, unless it is another host\'s PR',
@@ -629,20 +631,20 @@ const PHRASES = {
     // Cheaper and more careful runs (#105).
     'is no PR; any other failure: run it once more', 'all 40 characters', 'a shortened one matches no run', 'A command that fails is not "no run": run it again',
     // Review rules (#91).
-    'Every text sent from here'],
+    'Every text sent from here', 'This is for the text the run adds'],
   'ship-plan/trackers/jira.md': ['createJiraIssueLink', '32,767', 'parent = <key>', 'is blocked by', 'as `linked-<key>.md` files',
     // Review rules (#91).
-    'Every text sent from here'],
+    'Every text sent from here', 'This is for the text the run adds'],
   'ship-plan/trackers/linear.md': ['gitBranchName', 'links', 'parentId', 'includeRelations', '`get_issue` with the id and `includeRelations: true`',
     // Review rules (#91).
-    'Every text sent from here'],
+    'Every text sent from here', 'This is for the text the run adds'],
   'ship-plan/trackers/github.md': ['ship-queue does not support', '65,536', 'closing keyword', '--reason completed', 'hasIssuesEnabled',
     // Final review fixes: GHE host in -R and gh api; a branch number is a key only when the PR links that issue.
     '`<host>/<owner>/<name>` on GitHub Enterprise', 'milestones --hostname <host>', 'links that issue',
     // Deferred minors, 2026-11-01: exact type-label name; failure rule covers labels and milestones; an issue's PR by its URL.
     'whose `name` is exactly', 'A `gh issue`, `gh label` or milestones `gh api` call', 'never `#<n>`',
     // Review rules (#91).
-    'Every text sent from here'],
+    'Every text sent from here', 'This is for the text the run adds'],
   'ship-plan/templates.md': ['never a closing keyword'],
   // Review rules (#91).
   'ship-plan/log-formats.md': ['a secret in it as `[redacted]`'],

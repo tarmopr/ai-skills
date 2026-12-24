@@ -14,7 +14,7 @@ holds shortened, read it there again: a shortened one matches no run),
 and `<repo>` and `<project>` the names in the remote URL
 (`https://dev.azure.com/<org>/<project>/_git/<repo>`).
 
-**Every text sent from here** (an issue, a plan, a PR, a comment, a reply): read it first, and write `[redacted]` in place of each password, token, cookie or key, and of a login in a URL, also inside an error quoted word for word.
+**Every text sent from here** (an issue, a plan, a PR, a comment, a reply): read it first, and write `[redacted]` in place of each password, token, cookie or key, and of a login in a URL, also inside an error quoted word for word. This is for the text the run adds: text a write only sends back (the rest of an issue's description) stays as it is.
 
 ## Auth check
 
