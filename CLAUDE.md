@@ -16,7 +16,7 @@ The repo is the source of truth. Installed copies come only through the marketpl
 
 - Unit tests: `node --test 'hooks/*.test.mjs' 'opencode/*.test.mjs' 'skills/*/scripts/*.test.mjs' 'plugins/*/skills/*/scripts/*.test.mjs' 'scripts/*.test.mjs'`. With globs that match nothing, `node --test` passes with 0 tests, so the gate and CI run `ls` on the globs first.
 - Single test file: `node --test skills/ship-plan/scripts/runner-queue.test.mjs`. Filter by name with `--test-name-pattern='<regex>'`.
-- Skill shape check: `SKILLS_REQUIRE_PRIVATE=1 node scripts/check-skills.mjs [skill file …]`. For the files in its `FILES` table (the four ship skills, ship-queue to verify-and-fix, analyze-run and groom-backlog), it pins:
+- Skill shape check: `SKILLS_REQUIRE_PRIVATE=1 node scripts/check-skills.mjs [skill file …]`. For the files in its `FILES` table (the four ship skills, ship-queue to verify-and-fix, analyze-run, groom-backlog and retro), it pins:
   - required headings, including the `##` operation headings in `hosts/`, `trackers/` and `notifiers/`;
   - the phrases and read-line forms the skills must keep;
   - each of those skills' exact `allowed-tools`.

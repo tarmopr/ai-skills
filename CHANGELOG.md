@@ -4,6 +4,10 @@ Every version of the `ai-skills` plugin that reached `main`, newest first.
 The format, the tags and how to roll a change back are in
 [docs/releases.md](docs/releases.md).
 
+## 0.56.0 - 2026-12-24
+
+- Slack posts, and `retro`'s edits and commits, write a password, token, cookie or key, or a login in a URL, as `[redacted]` (issue [#158](https://github.com/tarmopr/ai-skills/issues/158)).
+
 ## 0.55.0 - 2026-12-24
 
 - A review round whose only fixes are behaviour-keeping suggestions reruns the gates only, on a risk diff too, unless one is a security finding ([#157](https://github.com/tarmopr/ai-skills/pull/157), issue [#91](https://github.com/tarmopr/ai-skills/issues/91)).
