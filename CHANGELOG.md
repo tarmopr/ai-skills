@@ -4,6 +4,13 @@ Every version of the `ai-skills` plugin that reached `main`, newest first.
 The format, the tags and how to roll a change back are in
 [docs/releases.md](docs/releases.md).
 
+## 0.54.0 - 2026-12-24
+
+- ship-issue keeps linked issues in a file of their own, `linked.md`. Its Spec stage reads the run's issue in full and opens a linked one only when the work depends on it; with GitHub Issues this uses `jq` (issue [#155](https://github.com/tarmopr/ai-skills/issues/155)).
+- On the standard route, the spec's builder check reads each replacement sentence the spec supplies inside its whole paragraph (issue [#155](https://github.com/tarmopr/ai-skills/issues/155)).
+- A spec that stops a text from being read or loaded lists each rule in that text and where it is still loaded (issue [#155](https://github.com/tarmopr/ai-skills/issues/155)).
+- ship-issue's plan checks a claim about a past run, issue or release against its source, and leaves it out when there is none to read (issue [#155](https://github.com/tarmopr/ai-skills/issues/155)).
+
 ## 0.53.0 - 2026-12-24
 
 - A close-out where only the logs' `Seen` counts would change opens no lessons PR ([#153](https://github.com/tarmopr/ai-skills/pull/153), issue [#105](https://github.com/tarmopr/ai-skills/issues/105)).

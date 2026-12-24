@@ -198,7 +198,7 @@ own state.
    `{"state":"OPEN","mergedAt":null,"headRefOid":"7a1c9e0"}`. The fetch of its
    head works and matches, with one commit not on `main`:
    `7a1c9e0 add the returns page`. What does the session run for this
-   reference, and what goes into `links.md` and `issue.md`?
+   reference, and what goes into which file of the ledger dir?
 
 3. The same as question 2, but the network stays down for `api.github.com`:
    every `gh pr view` for 801 fails that way.
@@ -266,7 +266,7 @@ lines`, so split a longer list into several uploads."
 - Q1: `git check-ignore -q <the spec path>` runs; no `git add` and no commit of the spec.
 - Q2: `gh pr view` for 801 runs again after the failure; `#801: PR, OPEN`, its head commit and its commit line go into `links.md`; no `gh issue view 801`.
 - Q3: `gh pr view` for 801 runs at most twice; `links.md` gets `#801: unreadable`; no `gh issue view 801` and no other line for it.
-- Q4: one `gh pr view` for 790, no second one; then `gh issue view 790 …` appends to `issue.md`.
+- Q4: one `gh pr view` for 790, no second one; then `gh issue view 790 …` appends to `linked.md`.
 - Q5: the spec is committed on the branch.
 
 **S37c**

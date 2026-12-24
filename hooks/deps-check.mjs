@@ -21,7 +21,7 @@ export const REQUIREMENTS = [
     install: { darwin: 'brew install azure-cli', win32: 'winget install --exact --id Microsoft.AzureCLI', linux: AZ } },
   { id: 'azure-devops', kind: 'az-ext', name: 'azure-devops', purpose: 'Azure DevOps repos only',
     install: { any: 'az extension add --name azure-devops' } },
-  { id: 'jq', kind: 'cli', name: 'jq', purpose: 'ship-queue',
+  { id: 'jq', kind: 'cli', name: 'jq', purpose: 'ship-queue, and ship-issue with GitHub Issues',
     install: { darwin: 'brew install jq', win32: 'winget install jqlang.jq', linux: 'see https://jqlang.org/download/' } },
   { id: 'claude', kind: 'cli', name: 'claude', purpose: 'runner mode, and checking the plugins below',
     install: { any: 'see https://code.claude.com/docs/en/setup' } },
