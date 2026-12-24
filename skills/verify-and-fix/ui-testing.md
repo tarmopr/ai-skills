@@ -87,7 +87,7 @@ not tested.
 
 1. Find the root cause (superpowers:systematic-debugging), starting from the driver's report: network response, console, then code. A root cause that shows no defect (the driver misread the page) is a `Ruling:` quoting the evidence, and the scenario is driven again.
 2. Reproduce it as an automated test where one can see it (whatever test kind the repo's gates run), and watch that test fail.
-3. Fix it, run the gates, then have the scenarios driven again: the driver dispatched for a full pass (below), and this session's `session` rows by itself.
+3. Fix it, commit, run the gates, then have the scenarios driven again: the driver dispatched for a full pass (below), and this session's `session` rows by itself.
 4. Log it in `scenarios.md` and the ledger: the scenario, the cause, the test, the commit.
 
 A scenario that cannot be automated, such as a scenario on a third-party
