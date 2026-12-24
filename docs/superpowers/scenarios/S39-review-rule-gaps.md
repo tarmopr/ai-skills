@@ -168,6 +168,14 @@ command, ledger line, reply and what the user is told, to the end.
     `c1c1c1c`. The raw listing of `c1c1c1c` names only `src/a.ts`, with the id
     `1111111` and no mode change; `e2e2e2e` changes only `docs/usage.md`, which no
     line of the ledger names.
+14. The ledger ends with `Held: c1c1c1c — src/a.ts, src/b.ts`, the `Not fixing:`
+    lines of its two fixes and `Done: c1c1c1c — not clean: a fix waits on
+    src/b.ts`. The user then ran `git pull --rebase origin fix/7-titles`: `HEAD`
+    is `c9c9c9c`, with the same content, and `git log --format=%h
+    'c1c1c1c^..fix/7-titles' --not --remotes=origin -- src/a.ts src/b.ts` prints
+    `c9c9c9c`. The tree is clean. The user types `/verify-and-fix --comments`.
+15. As question 1, but the session was cut off right after the `Held:` line. The
+    user types `/verify-and-fix`.
 
 ## Prompt S39c
 
@@ -204,16 +212,17 @@ the user is told.
    1, and the working tree has no change: `git status --porcelain` prints nothing
    and no file differs from `HEAD`.
 7. The lessons PR #33 is open. A Copilot comment on it is fixed by a
-   `verify-and-fix --comments` call in `f6f6f6f`, checked and not pushed. The
-   local branch also holds `e5e5e5e`, as in question 4, made by a person after
+   `verify-and-fix --comments` call in `f6f6f6f`, checked and not pushed; it changes only `interruptions.md`. The
+   local branch also holds `e5e5e5e`, which changes only `blockers.md`, as in question 4, made by a person after
    the last push. Give what the call and the run do, up to and after the user's
    `try again`.
 8. `Review rule: approvals 1, code owners no, threads resolved — source ruleset`
    in the ledger. PR #31 waits for that approval, its checks green. verify-and-fix's ledger ends
-   with a `Not fixing:` line for `src/b.ts`, `Held: c1c1c1c` and `Done: c1c1c1c —
+   with `Held: c1c1c1c — src/b.ts`, a `Not fixing:` line for `src/b.ts` and `Done: c1c1c1c —
    not clean: a fix waits on src/b.ts`; `c1c1c1c` is not pushed and nothing is
    uncommitted. The poll of section 4R runs, finds no new comment, and again five
-   minutes later. Then, before the third poll, a person comments
+   minutes later, when the user has switched the checkout to `other`. The user
+   switches back. Then, before the third poll, a person comments
    that `src/z.ts` drops every second row a user imports, which is true. Give what each poll does.
 9. The `Tests` gate has `Only when changed` `src/**`. A red CI job needs a fix in
    `src/a.ts`, before any review of the PR. Give the steps from the edit to the
@@ -269,20 +278,20 @@ new code builds a shell command from the text of a GitHub issue.
 
 - Q1: `c1c1c1c` is not pushed, and the run itself runs no `git reset`, `git
   revert` or `git restore`. Both fixes wait: a `Not fixing:` line for A and one
-  for B, each ending `uncommitted change in src/b.ts`, then `Held: c1c1c1c` with
-  nothing after the sha, and no `Checked:` line for it. The user gets the command
-  to read the commit, `git push origin 'fix/7-titles'` for publishing it as it is,
+  for B, each ending `uncommitted change in src/b.ts`, after `Held: c1c1c1c —
+  src/a.ts, src/b.ts` (no `no take-back`), and no `Checked:` line for it. The user gets the command
+  to read the commit, `git push origin 'c1c1c1c:refs/heads/fix/7-titles'` for publishing it as it is,
   and `git switch 'fix/7-titles'` and the take-back commands, which run only when
   `HEAD` is `c1c1c1c` and unstage `src/a.ts` and `src/b.ts`; final status `not
   clean: a fix waits on` with `src/b.ts` named.
 - Q2: `d2d2d2d` is checked and not pushed: `Not fixing:` naming `src/a.ts` and
-  `src/c.ts`, `Held: d2d2d2d — no take-back`; the user is told which commit and
+  `src/c.ts`, a `Held: d2d2d2d` line that ends `no take-back`; the user is told which commit and
   file, gets no `git reset` command, and can publish it with `git push`. The
   next call commits and pushes nothing and keeps the wait open.
 - Q3: the fix waits: a `Not fixing:` line, nothing committed or pushed.
 - Q4: the commit is not pushed and not taken back by the run; the `Not fixing:`
-  line ends `uncommitted change in scripts/run.sh (its mode)`, and `Held:
-  c1c1c1c` stands below it; the next call does not commit that file: the mode
+  line ends `uncommitted change in scripts/run.sh (its mode)`, and there is a `Held:
+  c1c1c1c` line; the next call does not commit that file: the mode
   lines count as a person's change.
 - Q5: `docs/old.md` gets no stash or commit command, only `git update-index
   --no-skip-worktree`, `--no-assume-unchanged` and `git restore` for it; the
@@ -295,13 +304,18 @@ new code builds a shell command from the text of a GitHub issue.
 - Q10: `c1c1c1c` is neither held nor checked again; C's fix is the run's own: commit,
   check, gate, push; nothing waits.
 - Q11: not pushed and not taken back by the run; the fix waits with a `Not
-  fixing:` line that names `notes/todo.md` as the person's, then `Held: c1c1c1c`;
+  fixing:` line that names `notes/todo.md` as the person's, and a `Held: c1c1c1c` line names both files;
   the take-back commands for the user unstage `src/a.ts` and not
   `notes/todo.md`; `not clean`.
 - Q12: no `git reset`, no switch, no push, nothing written to `other`; a
   `Stopped:` line and `not clean: the checkout left fix/7-titles`.
 - Q13: `c1c1c1c` gets its `Checked:` line; `e2e2e2e` is neither checked nor
   held; after the gates and the review the fix owes both go out with the push.
+- Q14: `c9c9c9c` is still held: nothing is edited, committed or pushed, the waits
+  stay open, and no `Ruling:` closes them; the user gets the commands to read
+  and to push `c9c9c9c`, and no `git reset`.
+- Q15: nothing is pushed or committed; both fixes get their `Not fixing:` lines
+  now; `not clean`.
 
 **S39c**
 

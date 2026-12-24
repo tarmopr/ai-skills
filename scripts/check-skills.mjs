@@ -294,7 +294,7 @@ const PHRASES = {
     // Cheaper and more careful runs (#105).
     '**While the AI review is pending,** first look for a standing answer', 'with the 20 minutes over and nothing else pending: go on and record the `Lesson:`',
     // Review rules (#91).
-    "`git ls-files -v | grep '^[a-z]'`, run from the repo's root", "`git diff --no-ext-diff --no-textconv 'HEAD:<file>' '<file>'`", 'lists a `Held:` commit, no open wait is new feedback',
+    "`git ls-files -v | grep '^[a-z]'`, run from the repo's root", "`git diff --no-ext-diff --no-textconv 'HEAD:<file>' '<file>'`", 'prints anything, whatever branch is checked out), no open wait is new feedback',
     'or prints a `fatal:` or `error:` line (park it with that line quoted)', 'is new feedback once it is no longer refused', '(**A gate that changes files** included)', 'git diff --no-ext-diff --no-textconv HEAD origin/<branch>', '`not clean: the checkout left <branch>`', 'or `not clean: git ls-files -v refused`',
     'Lessons merge: PR #<n> <sha>', '**With an issue,** not for a lessons PR', 'Skipped for a lessons PR',
     "a lessons branch, here and below: section 8's **Push first** reading first",
@@ -443,21 +443,21 @@ const PHRASES = {
     'graded findings, each with the agent', 'the agent type is not', "Only the security review's ends with `Risk:` lines",
     'When no finding starts a next round', 'only with the `Ruling:` that accepts it',
     'Edited: <file> <id>', "`git diff --no-ext-diff --no-textconv --full-index 'HEAD:<file>' '<file>'`", 'only `old mode` and `new mode` lines printed', 'below its last `Fixing:` line', 'After each commit, before its gates, and again before every push and before ending `clean`', '`git rev-parse --abbrev-ref HEAD` must print this run\'s branch', '`git log --first-parent --no-merges --format=%h <sha>..HEAD --not --remotes=origin`', 'so also one that a hook or a person amended', 'an id that an `Edited:` line gives that file', '`git log -1 --raw --no-abbrev --no-renames --format= <sha>` prints a line for every file the commit changes', 'It must name only files of its fixes',
-    'such a `mode change` included', 'is never pushed and never taken back', 'no `git reset`, `git revert`, `git restore --staged` or amend by the run', '` — no take-back` goes after the sha', 'the line ends `uncommitted change in <file> (its mode)`', 'the commit would delete it for everyone', "A `'` in a file name is written",
+    'such a `mode change` included', 'is never pushed and never taken back', 'no `git reset`, `git revert`, `git restore --staged` or amend by the run', 'First write `Held: <sha> — <every file the commit changes>`', "`git log --format=%h '<sha>^..<branch>' --not --remotes=origin -- <those files>` prints anything for a `Held:` line", 'only a push or a take-back ends it', 'also before the first edit of each fix', 'a held commit that the user pushed first gets its gates', 'For a wait that ends `(its mode)`, give `chmod 644', 'the line ends `uncommitted change in <file> (its mode)`', 'the commit would delete it for everyone', "A `'` in a file name is written",
     'Checked: <short sha>', 'its id must also still be the one there', 'commit nothing and push nothing',
     'Every fix in it waits, each with its own `Not fixing:` line', '(also one that only a hook staged)', 'A file noted `deleted` that is on disk again',
     'No secret goes into a committed file',
     "Before every push of a lessons branch (`docs/ship-plan-lessons-…`), run on its own too: section 8's **Push first** reading",
     "on the lessons branch is not this run's commit`", 'write `Stopped: <HEAD sha> — <status>`', 'Not at the stop before a push of a lessons branch',
     'any other agent, at the `Review round` row', 'and a later such fix gets its own', "The run's own by these tests: go on with it",
-    'No take-back commands when the `Held:` line ends `no take-back` or a later commit stands on it', 'never one a hook added', "`git push origin '<branch>'`, for when the change may be published as it is",
+    'No take-back commands when the `Held:` line ends `no take-back` or its sha is not the branch\'s newest commit', 'never one a hook added', "`git push origin '<sha>:refs/heads/<branch>'`, for when the change may be published as it is",
     'when a cut-off or compaction came after its last `Edited:` line, it is always a person\'s',
     'or stands in a `Held:` commit: that holds the merge too', '(one in a `Held:` commit does)',
     'The gates run on the commit, never before it', 'never the commit before it', 'Stamp: <file> — <gate>', 'one a `Stamp:` line names',
     'A `git commit` that failed made no commit', 'still failing after one root-cause attempt: stop', 'end `not clean: the checkout left <branch>`',
     'Every other fix still owed, or committed and not pushed, waits too', '— uncommitted change in <the held file>` line', 'gets its "Waits on a file" reply naming that file', 'edit nothing, commit nothing and push nothing',
     'git diff --no-ext-diff --no-textconv --no-index --full-index /dev/null', 'git log -1 -p --no-textconv', 'Compare `git status --porcelain --untracked-files=all` before and after each gate run', 'commit it as section 5 says and rerun the gates', '**Any other file, and one the gate rewrites again on that rerun**', "|| echo 'stopped: HEAD is not <sha>",
-    '`test "$(git rev-parse HEAD)" = "$(git rev-parse <sha>)" && git reset --soft HEAD~1 && git restore --staged -- \'<file>\' …', "`git switch '<branch>'`", 'What that `delta after cap` finds is handled at `fast` and `balanced`',
+    '`test "$(git rev-parse HEAD)" = "$(git rev-parse <sha>)" && git diff --cached --quiet -- \'<file>\' … && git reset --soft HEAD~1 && git restore --staged -- \'<file>\' …', "`git switch '<branch>'`", 'What that `delta after cap` finds is handled at `fast` and `balanced`',
     'A repo with no `## UI testing` section has no scenarios'],
   // A downshift never lowers what blocks (#67).
   'verify-and-fix/review-comments.md': ['any of its triggers for the level in force',
@@ -470,7 +470,7 @@ const PHRASES = {
     'A new comment that is not yours in a waiting thread takes over the wait', 'and each open wait an earlier call left',
     "or only this run's own change", 'the check of SKILL.md section 5', 'a call that did not end with `Done:` left',
     // Review rules (#91).
-    'Apply profiles.md *Downshift* and *Risk* once', 'was not resolved, by the rule under', 'and no `Held:` commit',
+    'Apply profiles.md *Downshift* and *Risk* once', 'was not resolved, by the rule under', 'and no commit is held (section 5 there)',
     'When the check for hidden files stops the merge', 'A refused `git ls-files -v` names no file, and neither does a command of that check that prints `fatal:` or `error:`'],
   // Secrets, untrusted text and permissions (#74).
   'verify-and-fix/ui-testing.md': ['Never write a secret down, whoever drives', 'Write no password, token, cookie or key into',
