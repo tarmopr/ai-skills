@@ -6,10 +6,10 @@ The format, the tags and how to roll a change back are in
 
 ## 0.54.0 - 2026-12-24
 
-- ship-issue keeps linked issues in files of their own. Its Spec stage reads the run's issue in full, opens a linked one only when the work depends on it, and names the ones it did not open; with GitHub Issues this uses `jq` (issue [#155](https://github.com/tarmopr/ai-skills/issues/155)).
-- On the standard route, the spec's builder check reads each replacement sentence the spec supplies inside its whole paragraph (issue [#155](https://github.com/tarmopr/ai-skills/issues/155)).
-- A spec that stops a text from being read or loaded lists each rule in that text and where it is still loaded (issue [#155](https://github.com/tarmopr/ai-skills/issues/155)).
-- ship-issue's plan checks a claim about a past run, issue or release against its source, and leaves it out when there is none to read (issue [#155](https://github.com/tarmopr/ai-skills/issues/155)).
+- ship-issue keeps linked issues in files of their own. Its Spec stage reads the run's issue in full, opens a linked one only when the work depends on it, and names the ones it did not open; with GitHub Issues this uses `jq` ([#156](https://github.com/tarmopr/ai-skills/pull/156), issue [#155](https://github.com/tarmopr/ai-skills/issues/155)).
+- On the standard route, the spec's builder check reads each replacement sentence the spec supplies inside its whole paragraph ([#156](https://github.com/tarmopr/ai-skills/pull/156), issue [#155](https://github.com/tarmopr/ai-skills/issues/155)).
+- A spec that stops a text from being read or loaded lists each rule in that text and where it is still loaded ([#156](https://github.com/tarmopr/ai-skills/pull/156), issue [#155](https://github.com/tarmopr/ai-skills/issues/155)).
+- ship-issue's plan checks a claim about a past run, issue or release against its source, and leaves it out when there is none to read ([#156](https://github.com/tarmopr/ai-skills/pull/156), issue [#155](https://github.com/tarmopr/ai-skills/issues/155)).
 
 ## 0.53.0 - 2026-12-24
 
