@@ -2,7 +2,7 @@
 
 Read when `## Slack` names a channel, or when it is missing and the channel must be chosen. Never with `Channel: none`. The format of `## Slack` is in [config-format.md](../config-format.md).
 
-**Every text sent from here** (a review request, a re-review request): read it first, and write `[redacted]` in place of each password, token, cookie or key, and of a login in a URL, also inside an error quoted word for word. **A link's preview shows the host's text, not this one:** when the title or description of the PR or the issue holds a secret, as the run last read them, every post that links to it passes `unfurl_app_links: false`, whatever a standing answer says. Say in the ledger and the report where that secret stands, never its value, so the user can remove and revoke it.
+**Every text sent from here** (a review request, a re-review request): read it first, and write `[redacted]` in place of each password, token, cookie or key, and of a login in a URL, also inside an error quoted word for word. **A link's preview shows the host's text, not this one.** So right before each post, read the title and description of the PR (the host's *PR size*) and, when the post names the issue, of the issue (the tracker's *Read an issue*). When one holds a secret, or cannot be read on a second try either, its link stays out: write the PR as `PR #<n>`, and leave the issue out. For a secret found, write the ledger line `Secret on the host: <PR #<n> | issue> <title | description>`, never its value; the report asks the user to remove it there and revoke it.
 
 ## Choose the channel
 
@@ -21,9 +21,9 @@ The `People:` table in `## Slack` maps a host login to a Slack user id. A login 
 
 ## Review request
 
-`slack_send_message` with its `channel_id`, the text below as `message`, and `unfurl_app_links: true`, unless a standing answer in `interruptions.md` says otherwise (it outranks this default, as every standing answer does) or the PR or the issue holds a secret (above); read it before the post. Once per PR: record `Slack: posted <ts>` in the ledger and never post again for that PR, also not on a resume. Fix-forward, revert and lessons PRs are posted only when the review rule needs an approval. A failed post: see Failures.
+`slack_send_message` with its `channel_id`, the text below as `message`, and `unfurl_app_links: true`, unless a standing answer in `interruptions.md` says otherwise (it outranks this default, as every standing answer does); read it before the post. Once per PR: record `Slack: posted <ts>` in the ledger and never post again for that PR, also not on a resume. Fix-forward, revert and lessons PRs are posted only when the review rule needs an approval. A failed post: see Failures.
 
-Short; Slack unfurls the PR and issue links, unless `unfurl_app_links` is `false`. Take `Size` from the host's *PR size* right before the post, never from memory: the message cannot be edited or deleted.
+Short; Slack unfurls the PR and issue links. Take `Size` from the host's *PR size* right before the post, never from memory: the message cannot be edited or deleted.
 
 ```markdown
 <Post prefix, then a space, when set>**Review request:** <PR title> <pr url>

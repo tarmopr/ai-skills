@@ -6,7 +6,7 @@ The format, the tags and how to roll a change back are in
 
 ## 0.56.0 - 2026-12-24
 
-- Slack posts, and `retro`'s edits and commits, write a password, token, cookie or key, or a login in a URL, as `[redacted]`; a post whose PR or issue holds one on the host has no link preview, and `retro` says which values are left to fill in (issue [#158](https://github.com/tarmopr/ai-skills/issues/158)).
+- Slack posts, and `retro`'s edits and commits, write a password, token, cookie or key, or a login in a URL, as `[redacted]`. A post leaves out the link of a PR or issue whose text on the host holds one, since the link's preview would show it. `retro` says which values are left to fill in, keeps the ones a file already holds, and does not commit a file with someone else's uncommitted change (issue [#158](https://github.com/tarmopr/ai-skills/issues/158)).
 
 ## 0.55.0 - 2026-12-24
 

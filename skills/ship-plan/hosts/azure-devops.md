@@ -83,7 +83,7 @@ Never pass the body with `$(...)` or shell quoting (`--description "$(cat <file>
 
 ## PR size
 
-Azure DevOps has no size fields on a PR. Read it from git: `git diff --shortstat origin/<base>...origin/<branch>` (after `git fetch origin <branch>`), right before it is used, never from memory.
+Azure DevOps has no size fields on a PR. Read it from git: `git diff --shortstat origin/<base>...origin/<branch>` (after `git fetch origin <branch>`), right before it is used, never from memory. The PR's title and description: `az repos pr show --id <n> --query "{title:title,description:description}" -o json`.
 
 ## Find open PRs
 
