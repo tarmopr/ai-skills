@@ -29,7 +29,7 @@ Source: `<plan path>` · Spec: `<spec path, or "none">`
 
 Scenarios (<n> run, <n> passed): <one line each, or "None: no UI testing configured">
 
-Simplify pass: <`<short sha>`, <n> edits | no changes | skipped>
+Simplify pass: <<n> edits | no changes | skipped>
 
 ## Decisions made without the user
 - <Ruling> — cost if wrong: <…>
@@ -39,3 +39,5 @@ Simplify pass: <`<short sha>`, <n> edits | no changes | skipped>
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 ```
+
+No SHA of a commit of this branch anywhere in the body, also not in a decision copied from the ledger.

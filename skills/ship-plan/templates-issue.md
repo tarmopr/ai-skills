@@ -137,10 +137,12 @@ Needs: <the question from the batch | for a held merge only: a person, before an
 
 | Comment | Grade | Result |
 |---|---|---|
-| <author>: <one line> | <grade> | Fixed in `<short sha>` / answered / follow-up / needs a decision / waits on local work |
+| <author>: <one line> | <grade> | Fixed / answered / follow-up / needs a decision / waits on local work |
 
 Checks: <green / running>. Approval: <approved / waiting for <who or "code owners">>.
 ```
+
+No SHA of a commit of this branch anywhere in this comment, also not in a quoted review comment.
 
 ## Issue comment: awaiting review
 

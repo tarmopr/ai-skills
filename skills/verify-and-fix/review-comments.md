@@ -19,8 +19,8 @@ in ship-plan's [phase-merge.md](../ship-plan/phase-merge.md) section 5, step 2;
 a merge, not a rebase; resolve
 any conflict, and check that `git diff --name-only --diff-filter=U` prints
 nothing; on a lessons branch then its `Merged:` line, as phase-close.md's **Push first** says), rerun the gates, then push again. Anything else is someone's work on
-the PR branch: never push over it, and end `not clean: the PR branch moved on
-the host` (section 7).
+the PR branch: never push over it, name those commits (the SHAs) in the report, in the chat only,
+and end `not clean: the PR branch moved on the host` (section 7).
 When the check for hidden files stops the merge, nothing is parked here: write
 `Not fixing: <file> — the merge of origin/<branch> — uncommitted change in <file>`,
 and end `not clean: a fix waits on <file>` as SKILL.md section 6 says.
@@ -80,11 +80,12 @@ fixes** called for no further review (or the cap ended the loop as section 6 say
 ## Review reply
 
 One reply per PR review item (above). Short, in plain
-words, quoting code where it settles the point. Fixed replies name the commit.
+words, quoting code where it settles the point.
+No reply gives the SHA of a commit of this branch, not even inside text it quotes.
 
 | Grade | Reply |
 |---|---|
-| Fixed | `Fixed in <short sha>: <what changed, one line>. Test: <test name>.` |
+| Fixed | `Fixed: <what changed, one line>. Test: <test name>.` |
 | Suggestion, out of scope | `Agreed, but outside this PR's scope. Noted as a follow-up<: <KEY-n> comment>.` |
 | Follow-up while approved | `Good point. The PR is approved, and a push now would dismiss that approval, so I've noted it as a follow-up<: <KEY-n> comment>.` |
 | Follow-up | `Good point. I've noted it as a follow-up<: <KEY-n> comment>.` |

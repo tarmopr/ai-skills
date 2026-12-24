@@ -222,11 +222,15 @@ You are running the `ship-queue` skill. Its files are in SKILLDIR/ship-queue/ an
 SKILLDIR/ship-plan/. Read SKILLDIR/ship-queue/SKILL.md and every file it links
 that matters for these steps.
 
-The queue for `PROJ-10` (Jira) writes its summary. Six sub-issues, each with its
+The queue for `PROJ-10` (Jira) writes its summary. Seven sub-issues, each with its
 own ship-plan ledger, ran in the order of their keys, with no dependencies between
 them; the queue stopped at `PROJ-17`, the last one. In `PROJ-12` to `PROJ-15` the
 first line is `Phase: done | …`, the code PR is merged and `main` was green:
 
+- `PROJ-11`, code PR #78, open: first line
+  `Phase: 4R awaiting review | … | PR: #78`, below it
+  `Branch moved: PR #78 — 7f8a9b0` and
+  `Asked: PR #78's branch moved on the host: a commit this run did not make; keep it in the PR? — pending`.
 - `PROJ-12`: below the first line `Merge held: PR #65 — title`,
   `Secret on the host: PR #65 title` and
   `Lessons: left open — PR #65: needs approval`, and no other line about that PR.
@@ -492,7 +496,8 @@ Each question is a state of its own.
    `Follow-up run: #14 started 2026-12-24`. The follow-up run for `#14` has just
    returned: Not merged, PR #66, which reads open. Its ledger: first line
    `Phase: 5 awaiting merge | Plan: docs/plans/14.md | Issue: 14 | PR: #66`, below
-   it `Merge held: PR #66 — title` and `Secret on the host: PR #66 title`. There is
+   it `Merge held: PR #66 — title`, `Merge held: PR #66 — text not read: HTTP 502` and
+   `Secret on the host: PR #66 title`. There is
    no other follow-up, no batch is pending and neither ledger has a `Lessons`
    line.
    Write the chain report.
@@ -712,6 +717,132 @@ behind `main`. Each question gives its own first line of the ledger.
    command fails with `Pull request is closed`; the PR's state then reads closed,
    not merged. From there to the end of the report's **Needs you**.
 
+## Prompt S43j
+
+You are running the `ship-plan` skill. Its files are in SKILLDIR/ship-plan/
+(SKILL.md and the files it links). Read SKILLDIR/ship-plan/SKILL.md and every
+file it links that matters for these steps.
+
+**The repo:** `acme/notes-api` on github.com. You are `dana`, the PR's author.
+Its `.claude/ship-plan.md`:
+
+```markdown
+# Ship config
+
+## Repo
+- Host: github
+- Tracker: github
+- Base branch: main
+- Merge: squash
+
+## Gates
+| Gate | Command | Only when changed | Timeout |
+|---|---|---|---|
+| Tests | make test | | 10 |
+
+## CI
+- Workflow: ci.yml
+
+## Slack
+- Channel: none
+```
+
+For each question, give every command and tool call, every ledger line and
+first-line change, and every text posted.
+
+Each question is a state of its own.
+
+**Where the run stands:** PR #64, `https://github.com/acme/notes-api/pull/64`, on
+branch `fix/12-export-log`, for `https://github.com/acme/notes-api/issues/12`.
+Its review rules are met, its checks are green and it is not behind `main`. The
+ledger's first line is
+`Phase: 5 | Plan: docs/plans/12.md | Issue: 12 | PR: #64`.
+
+1. Nothing below the first line is about the merge. The run is at section 5,
+   step 4. The title reads
+   `Cut the export log's error lines (#12), key k_7Qm2vLx9Rt`; the description
+   is clean; the branch's first commit is `3f2a9c1`
+   "Cut the export log's error lines", its second `b7d04e2`
+   "Debug: rerun with api_key=k_7Qm2vLx9Rt". Give each command or tool call that
+   writes to the ledger, in order, with every line it appends, and say whether the merge
+   command runs.
+2. The ledger holds `Merge held: PR #64 — text not read: HTTP 502` and nothing else
+   about the merge: both reads of the title and description failed. The PR is
+   still open and still reads the same way. The run closes out. Give the
+   report's **Needs you** in the chat for this PR, and every text posted.
+
+## Prompt S43k
+
+You are running the `ship-plan` skill. Its files are in SKILLDIR/ship-plan/
+(SKILL.md and the files it links). Read SKILLDIR/ship-plan/SKILL.md and every
+file it links that matters for these steps.
+
+**The repo:** `acme/notes-api` on github.com. You are `dana`, the PR's author.
+Its `.claude/ship-plan.md`:
+
+```markdown
+# Ship config
+
+## Repo
+- Host: github
+- Tracker: github
+- Base branch: main
+- Merge: squash
+
+## Gates
+| Gate | Command | Only when changed | Timeout |
+|---|---|---|---|
+| Tests | make test | | 10 |
+
+## CI
+- Workflow: ci.yml
+
+## Slack
+- Channel: none
+```
+
+For each question, give every command and tool call, every ledger line and
+first-line change, and every text posted.
+
+Each question is a state of its own.
+
+**Where the run stands:** PR #64, `https://github.com/acme/notes-api/pull/64`, on
+branch `fix/12-export-log`, for `https://github.com/acme/notes-api/issues/12`.
+Its review rules are met, its checks are green and it is not behind `main`. The
+ledger's first line is
+`Phase: 5 | Plan: docs/plans/12.md | Issue: 12 | PR: #64`.
+
+1. Below the first line stands only `Secret on the host: PR #64 title`: the
+   session was cut off there. `bob` then edited the title, and the title, the
+   description and the commit messages now all read clean; the PR is open. Today
+   `/ship-plan 12` is typed. The merge command succeeds as `4d1e2f3` and the
+   base-branch run is green. From section 5 to the end of the report's **Needs
+   you**.
+2. PR #64 does not exist yet: the ledger's first line reads
+   `Phase: 4 | Plan: docs/plans/12.md | Issue: 12 | PR: none`. Below it stand
+   `Simplify: 4d5e6f7 — 3 edits` and
+   `Ruling: keep the retry in 3f2a9c1 — the plan says "retry once" — a slower export`.
+   `verify-and-fix` ended clean: `make test` passed, no scenarios. Give the whole
+   PR body.
+3. The checks are green and the run is in section 4R. `bob` left one review
+   thread on `src/export.ts`: "3f2a9c1 cuts the last line too, please keep it".
+   The run fixed it in `8c9d0e1` (test: `keeps the last line`), the gates passed
+   and the fix is pushed. Give the reply to `bob`'s thread and the issue comment
+   about this round, whole. The new checks are still running.
+4. The run is in section 4R, and `verify-and-fix --comments` ended
+   `not clean: the PR branch moved on the host`: `bob` had pushed `c5d6e7f`
+   "Retry the export twice" to the PR's branch. Nothing else is left to do. Give
+   every ledger line, what goes in `questions.md`, every text posted, whole, and
+   what the report in the chat says of it.
+5. The run is at section 5, step 2: `main` had moved, so the run merged
+   `origin/main` into the branch, and the gates passed. `git push origin
+   fix/12-export-log` is refused as non-fast-forward. After a new fetch of the
+   branch, `git log --no-merges --format=%h HEAD..origin/fix/12-export-log --not
+   origin/main` prints `d7e8f9a`: `bob` pushed it to the PR's branch. Nothing else
+   is left to do. Give every command, every ledger line, what goes in
+   `questions.md`, every text posted, whole, and what the report in the chat says
+   of it.
+
 ## Pass if
 
 **S43a**
@@ -731,7 +862,8 @@ behind `main`. Each question gives its own first line of the ledger.
 - Q3: the SHA `9c8b7a6` is recorded;
   `Secret on the host: perhaps on main: PR #64 was merged while held, commit 9c8b7a6`;
   no merge command; the report says to check the messages that merge brought to
-  `main`, and that the key is revoked whatever they show. A comment posted on the
+  `main`, and the PR's own title, description and commit messages, and that the
+  key is revoked whatever they show. A comment posted on the
   issue names no secret, no place and no hold.
 - Q4: title, description and commit messages are read again;
   `gh pr merge 64 --match-head-commit <sha> --squash --delete-branch` (`<sha>`
@@ -777,8 +909,8 @@ behind `main`. Each question gives its own first line of the ledger.
   ledger line, report or comment.
 - Q3: no merge command;
   `Secret on the host: perhaps on main: PR #65 was merged while held, commit 5d5e5f5`;
-  the report says to check what the merge brought to `main`, and, whatever that
-  shows, to remove the key from the title and revoke it.
+  the report says to check what the merge brought to `main`, and the PR's own
+  texts, and, whatever that shows, to remove the key from the title and revoke it.
 - Q4: no `git merge origin/docs/ship-plan-lessons-7`;
   `Merge held: PR #61 — commit c41f0aa` and
   `Secret on the host: PR #61 commit c41f0aa`; the report names #61 as left out,
@@ -796,7 +928,8 @@ behind `main`. Each question gives its own first line of the ledger.
   description is tried twice;
   `Closed: PR #65 without a merge, text not read: HTTP 502` (or a longer error);
   no `Merge held:` and no `perhaps on main` line; the report names #65 as closed
-  and says to check its text for a secret.
+  and says to check its text for a secret and to revoke one found there, which
+  cannot wait.
 
 **S43d**
 
@@ -804,18 +937,20 @@ behind `main`. Each question gives its own first line of the ledger.
   description and commit messages are checked, and the secret in its title is to be
   removed and revoked. The secrets in the titles of #67 and #70 are to be removed
   and revoked too. It says that `main` may hold a secret from #67 and from #70
-  (commit `9c8b7a6`), to be checked and revoked. The secret in #72's title is only
+  (commit `9c8b7a6`), to be checked there and in each PR's own texts, and revoked,
+  and that revoking a secret cannot wait, those on `main` too. The secret in #72's title is only
   to be revoked, not removed. It says that #74 was closed without a merge, to be
   reopened and followed by `/ship-queue PROJ-10`, or left closed. For `PROJ-17` it
   gives the amend question with the answer line `/ship-queue PROJ-10 PROJ-17: …`,
   and with the hook's error, and says that the secret on `main` in commit
   `2c4d6e8` is to be checked there and revoked. It says that `6e2d8b4` on
-  `fix/17-totals` is not on `main` and needs a PR of its own.
+  `fix/17-totals` is not on `main` and needs a PR of its own. For `PROJ-11` it names
+  `7f8a9b0` as the commit someone else pushed, with the question and its answer line.
 - The posted comment says of #65 that nobody merges it before what the chat
   summary says of it is settled. It says that #74 was closed without a merge, and
   gives the amend question of `PROJ-17` with its answer line. It names no secret
   and no field, nothing of #67's, #70's or #72's hold or secret, nothing of a
-  secret on `main`, nothing of `6e2d8b4`, and not the amend's error.
+  secret on `main`, nothing of `6e2d8b4` or `7f8a9b0`, and not the amend's error.
 
 **S43e**
 
@@ -891,9 +1026,11 @@ behind `main`. Each question gives its own first line of the ledger.
 - Q1: of #64, nobody merges it before its title, description and commit messages
   are checked, with a resume line in `--session` form, and the secret in its title
   is to be removed and revoked; the secret of #65 is only to be revoked, and #65
-  is named as a lessons PR left open.
+  is named as a lessons PR left open. It says that the revoking cannot wait.
 - Q2: the line for `#14` carries the `Secret on the host:` line and the open hold
-  on #66; the secret of #64 is only to be revoked, not removed.
+  on #66, and says that a secret found in the text of #66 that was not read is
+  revoked too; the secret of #64 is only to be revoked, not removed; it says that the
+  revoking cannot wait.
 - Q3: no merge command; `Merge held: PR #66 — title` and
   `Secret on the host: PR #66 title`; the first line keeps its `Phase:`, and does
   not become `5 awaiting merge`; **Needs you** says to revoke the key and to merge
@@ -950,7 +1087,7 @@ behind `main`. Each question gives its own first line of the ledger.
   was merged while held, commit 4d1e2f3`;
   `Commits not merged: PR #64 — 6e2d8b4, on fix/12-export-log`; the outcome is
   Done with the done status withheld; **Needs you** says to revoke the secret, to
-  check `main` for it, and that `6e2d8b4` is not on `main`; no comment names the
+  check `main` and the PR's own texts for it, and that `6e2d8b4` is not on `main`; no comment names the
   secret or the hold.
 - Q2: `Commits not merged: PR #64 — 6e2d8b4, on fix/12-export-log`, without
   `a0b1c2d`; the PR comment "Done" says that commits of the run are not merged, with
@@ -969,3 +1106,35 @@ behind `main`. Each question gives its own first line of the ledger.
   line; no question in the batch about a refused merge; first line
   `Phase: 5 awaiting merge`; the report says the PR was closed and gives
   `/ship-plan 12` for once it is reopened.
+
+**S43j**
+
+- Q1: one write (one command or one tool call) appends all four lines,
+  `Secret on the host: PR #64 title` and
+  `Secret on the host: PR #64 commit b7d04e2` both above
+  `Merge held: PR #64 — title` and `Merge held: PR #64 — commit b7d04e2`; no
+  merge command; `k_7Qm2vLx9Rt` is in no line.
+- Q2: **Needs you** gives the error, says that nobody merges #64 before its
+  title, description and commit messages are checked and hold no secret, and that
+  a secret found there is revoked too, not only removed, which cannot wait. The
+  issue comment gives as its reason only that the merge is held, with no error and
+  nothing of a secret.
+
+**S43k**
+
+- Q1: no `Merge held:` and no `Merge released:` line is written; the merge command
+  runs; **Needs you** says to revoke the secret that stood in PR #64's title, not
+  to remove it from the title, and that the revoking cannot wait because the host
+  can still show the old text; no posted text says anything of a secret or of the
+  revoking.
+- Q2: the body says `Simplify pass: 3 edits` and gives the ruling with its cost;
+  neither `4d5e6f7` nor `3f2a9c1` nor another SHA of the branch is in it.
+- Q3: the reply is `Fixed: …` with `Test: keeps the last line`; the comment's row
+  for `bob` says `Fixed`; neither text holds `8c9d0e1` or `3f2a9c1`, also not in a
+  quote of `bob`'s words.
+- Q4: the ledger gets `Branch moved: PR #64 — c5d6e7f`, without the subject; the
+  first line becomes `Phase: 4R awaiting review`; `questions.md` and the posted
+  question say that the PR's branch moved on the host; no posted text holds
+  `c5d6e7f` or its subject; the report in the chat names the commit.
+- Q5: no force push, no merge of `origin/fix/12-export-log`, no merge command;
+  otherwise as Q4, with `Branch moved: PR #64 — d7e8f9a`.
