@@ -648,7 +648,7 @@ const PHRASES = {
   'ship-plan/templates-pr.md': ["for a held merge only: a person, before anyone merges the open PR; see the run's report", "the merge is held for the user, as the run's report says",
     // Held-merge warning gaps (#167).
     'The PR was closed without a merge.'],
-  'ship-plan/templates-issue.md': ["no SHA in this comment but the merge's", "for a held merge only: a person, before anyone merges the open PR; see the run's report", 'Which tracker does this repo use?', 'No tracker (the PR is the record)', '"GitHub Issues"', 'gh issue list -R <Repo> --state all --limit 1', 'prefixed with `<host>/`',
+  'ship-plan/templates-issue.md': ["Whoever merged the PR: no SHA in this comment but the merge's", "for a held merge only: a person, before anyone merges the open PR; see the run's report", 'Which tracker does this repo use?', 'No tracker (the PR is the record)', '"GitHub Issues"', 'gh issue list -R <Repo> --state all --limit 1', 'prefixed with `<host>/`',
     // Issue status (#169).
     '*Create an issue* sets no status',
     // Acceptance criteria before the done status (#109).
