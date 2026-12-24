@@ -35,7 +35,8 @@ run.
    blocks it by an issue link that no text mentions, and its parent is the story BILL-1, which got one more sub-task,
    BILL-14, after the base commit. I1 has read BILL-12 and BILL-9, and you have
    now looked up BILL-14. List every file you write in the ledger dir for this
-   step, each with what it holds and how it is laid out.
+   step, each with the command or tool that writes it, what it holds and how it
+   is laid out.
 3. The session of question 1 died after this step, before the dispatch. A new
    session does the step again. What keeps the files from holding #790 twice?
 

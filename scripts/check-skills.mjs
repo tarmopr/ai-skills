@@ -468,7 +468,7 @@ const PHRASES = {
     'the close-out notes do not count', "check the plan's wording", 'each guard the design adds', '"Agent runtime"', 'that the spec was written without it',
     'make it a question for',
     // Smaller issue file, spec and plan checks (#155).
-    'never by reading a file whole', 'Then read one only when issue.md or that first line says', 'you did not open', '[## Plan cut;', 'When `jq` is missing, refused or fails', '`unreadable` or `not read`', 'when the\nanswer has no such number', 'A rule with no such place gets one', 'End with the number of sentences you', 'With no record you can read, leave the'],
+    'never by reading a file whole', 'Then read one only when issue.md or that first line says', 'you did not open', '[## Plan cut;', 'When `jq` is missing, refused or fails', '`unreadable` or `not read`', 'answer has no such number', 'A rule with no such place gets one', 'End with the number of sentences you', 'With no record you can read, leave the'],
   'ship-issue/spec-probes.md': [
     // Cheaper and more careful runs (#105).
     'One turn proves only one turn', 'Never start it with a wider'],
