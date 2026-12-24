@@ -97,8 +97,8 @@ Why a gate failure's fix that no round follows is judged by **Re-review of fixes
 
 Why a gap is "left on purpose" in a brief only with its `Ruling:` and its cost: in one run such a list hid two gaps that the PR's AI reviewer then raised, one graded Important.
 
-Why the commit is compared by content: reading alone takes a person's edit for the same finding, made before a cut-off, for the run's, and never sees lines saved between the last read and `git commit`. The blob id of the working file equals the committed one unless something changed it in between.
+Why the commit is compared by content: reading alone takes a person's edit for the same finding, made before a cut-off, for the run's, and never sees lines saved between the last read and `git commit`. The blob id of the working file equals the committed one unless something changed it in between. The `Checked:` line is there because a later fix of the same file writes a new `Edited:` line: without it, a resume would compare the earlier, good commit with the later fix's id and take it back.
 
 Why a commit with a person's line is taken back and not reverted: a revert leaves the line in the branch's history, which the push publishes.
 
-Why hidden files are checked before a merge: with `assume-unchanged`, `git merge` of a file the person and the other side both changed stops with "Aborting" and still drops the person's line. With `skip-worktree` it is refused and the line stays.
+Why hidden files are checked before a merge: with `assume-unchanged`, `git merge` of a file the person and the other side both changed stops with "Aborting" and still drops the person's line. That happens when the branches have diverged; in a fast-forward the merge aborts and the line stays. With `skip-worktree` it is refused and the line stays.

@@ -25,7 +25,7 @@ When the check for hidden files stops the merge, nothing is parked here: write
 `Not fixing: <file> — the merge of origin/<branch> — uncommitted change in <file>`,
 and end `not clean: a fix waits on <file>` as SKILL.md section 6 says. Once the
 file is free, merge, rerun the gates, push, and close the wait with a `Ruling:`
-that names the merge commit.
+that names the merge commit and says nothing is left.
 
 Repo identity and your login come from the host's *Repo identity* and *Auth
 check*. Run each once.

@@ -419,7 +419,9 @@ const PHRASES = {
     'graded findings, each with the agent', 'the agent type is not', "Only the security review's ends with `Risk:` lines",
     'When no finding starts a next round', 'only with the `Ruling:` that accepts it',
     'Edited: <file> <id>', 'there is no `index` line', 'below its last `Fixing:` line', 'After the commit, before any push',
-    'such a `mode change` included', 'Held: <sha>', '(its mode)', 'the commit would delete it for everyone', "A `'` in a file name is written"],
+    'such a `mode change` included', 'Held: <sha>', '(its mode)', 'the commit would delete it for everyone', "A `'` in a file name is written",
+    'Checked: <short sha>', 'its id must also still be the one there', 'commit nothing and push nothing', 'Only `git restore --staged` refused',
+    'every fix in that commit waits then', 'A file noted `deleted` that is on disk again', 'also when a later commit stands on it'],
   // A downshift never lowers what blocks (#67).
   'verify-and-fix/review-comments.md': ['any of its triggers for the level in force',
     // A person's change in a file a fix edits (#143).
