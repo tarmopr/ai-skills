@@ -86,18 +86,19 @@ const liveRunner = (root, nowMs) => runnerStates(root, nowMs)
 export const liveShipRun = (root, nowMs) => liveLedgers(root, nowMs)[0] ?? liveRunner(root, nowMs);
 
 const WAITS_FOR_USER = /^Waiting: (?:handoff|batch)\b/;
-const lastLine = (file) => attempt(() => read(file).trimEnd().split('\n').at(-1), '');
+// The last `Waiting:` or `Resumed:` line; lines of other kinds after it (an idle check adds some) do not count.
+const lastMark = (file) => attempt(() => read(file).split('\n').findLast((l) => /^(?:Waiting|Resumed):/.test(l)), '') ?? '';
 
 // The ledger of the run that a session in this checkout carries out, or null. The newest record decides:
-// a runner's state file means a runner carried it out and the session only watched, and a ledger that
-// ends in a handoff or a question batch means the run waits for the user. A live runner's children
-// write ledgers newer than its state file, so it is asked first.
+// a runner's state file means a runner carried it out and the session only watched, and a ledger whose
+// last `Waiting:` or `Resumed:` line is a handoff or a question batch means the run waits for the user.
+// A live runner's children write ledgers newer than its state file, so it is asked first.
 export function liveSessionRun(root, nowMs) {
   if (liveRunner(root, nowMs)) return null;
   const changed = (file) => attempt(() => statSync(file).mtimeMs, 0);
   const ledgers = liveLedgers(root, nowMs);
   const newest = [...ledgers, ...runnerStates(root, nowMs)].sort((a, b) => changed(b) - changed(a))[0];
-  return ledgers.includes(newest) && !WAITS_FOR_USER.test(lastLine(newest)) ? newest : null;
+  return ledgers.includes(newest) && !WAITS_FOR_USER.test(lastMark(newest)) ? newest : null;
 }
 
 const EFFORTS = ['low', 'medium', 'high', 'xhigh', 'max'];

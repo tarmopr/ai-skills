@@ -341,21 +341,33 @@ test('seat: the refusal forbids the work in this session, has the ledger marked,
   assert.match(permissionDecisionReason, /`\/verify-and-fix <its arguments>`, with the flags the run had, and `--session` if `\.claude\/ship-plan\.md` has `Mode: runner`/);
 });
 
-test('seat: the newest ledger ends with a handoff or a question batch: allowed', () => {
-  for (const last of ['Waiting: handoff 2026-12-16 /h/x.md', 'Waiting: batch of 2, sent 2026-12-16; heads: none']) {
+test('seat: the newest ledger\'s last Waiting: or Resumed: line is a handoff or a question batch: allowed', () => {
+  for (const lines of [
+    ['Waiting: handoff 2026-12-16 /h/x.md'],
+    ['Waiting: batch of 2, sent 2026-12-16; heads: none'],
+    ['Waiting: handoff 2026-12-16 /h/x.md', 'Merge blocked: one approval missing'],
+    ['Waiting: batch of 2, sent 2026-12-16; heads: none', 'Ruling: user 2026-12-16'],
+    ['Waiting: handoff 2026-12-16 /h/x.md', 'Ruling: the run was Resumed: 2026-12-15'],
+    ['Waiting: handoff 2026-12-16 /h/x.md', 'Resumed: 2026-12-16', 'Waiting: handoff 2026-12-17 /h/y.md'],
+  ]) {
     const dir = fresh();
     ledgerLines(dir, 'ship-issue/PROJ-1', ['Phase: I6 | Issue: PROJ-1', 'Ruling: x'], 60e3);
-    ledgerLines(dir, 'ship-plan/feature-x', ['Phase: 4R awaiting review | Plan: p', last]);
-    assert.equal(runHook(dir, FULL, { ...SONNET, transcript_path: transcript(skillLoaded('ship-plan')) }), null, last);
+    ledgerLines(dir, 'ship-plan/feature-x', ['Phase: 4R awaiting review | Plan: p', ...lines]);
+    assert.equal(runHook(dir, FULL, { ...SONNET, transcript_path: transcript(skillLoaded('ship-plan')) }), null, lines.join(' / '));
   }
 });
 
-test('seat: a run paused on the seat, or one that wrote on after its handoff or its answers: refused', () => {
-  for (const lines of [['Waiting: seat'], ['Waiting: handoff 2026-12-16 /h/x.md', 'Resumed: 2026-12-16'], ['Waiting: batch of 2, sent 2026-12-16; heads: none', 'Ruling: user 2026-12-16']]) {
+test('seat: a run paused on the seat, or one that wrote Resumed: after its handoff or its answers: refused', () => {
+  for (const lines of [
+    ['Waiting: seat'],
+    ['Waiting: handoff 2026-12-16 /h/x.md', 'Resumed: 2026-12-16'],
+    ['Waiting: batch of 2, sent 2026-12-16; heads: none', 'Ruling: user 2026-12-16', 'Resumed: 2026-12-16', 'Stage: spec revise dispatched 2026-12-16'],
+    ['Waiting: handoff 2026-12-16 /h/x.md', 'Resumed: 2026-12-16', 'Waiting: seat'],
+  ]) {
     const dir = fresh();
     ledgerLines(dir, 'ship-plan/feature-x', ['Phase: 2 | Plan: p', ...lines]);
     const out = runHook(dir, FULL, { ...SONNET, transcript_path: transcript(skillLoaded('ship-plan')) });
-    assert.equal(out?.permissionDecision, 'deny', lines.at(-1));
+    assert.equal(out?.permissionDecision, 'deny', lines.join(' / '));
   }
 });
 
@@ -522,9 +534,20 @@ test('seat: the session did not load a ship skill (none, only ship-queue, a long
     'a tool result': transcript(line('hello'), inResult),
     'a tool result made of text blocks': transcript(line([{ type: 'tool_result', tool_use_id: 't1', content: JSON.parse(skillLoaded('ship-plan')).message.content }])),
     'a tool result that prints a transcript': transcript(line([{ type: 'tool_result', tool_use_id: 't1', content: skillLoaded('ship-plan') }])),
+    'the banner in the middle of a text': transcript(line([{ type: 'text', text: 'I quote it:\nBase directory for this skill: /home/u/ai-skills/skills/ship-plan\n\nBody.' }])),
   };
   for (const [name, transcript_path] of Object.entries(cases)) {
     assert.equal(runHook(dir, FULL, { ...SONNET, transcript_path }), null, name);
+  }
+});
+
+test('seat: the skill in a second text block, or after a truncated line: refused', () => {
+  const second = line([{ type: 'text', text: 'hello' }, { type: 'text', text: 'Base directory for this skill: /home/u/ai-skills/skills/ship-plan\n\nBody.' }]);
+  const whole = skillLoaded('ship-plan');
+  for (const [name, lines] of [['a second block', [second]], ['after a truncated line', [whole.slice(0, 110), whole]]]) {
+    const dir = fresh();
+    ledger(dir, 'ship-plan/feature-x', 'Phase: 2 | Plan: p');
+    assert.equal(runHook(dir, FULL, { ...SONNET, transcript_path: transcript(...lines) })?.permissionDecision, 'deny', name);
   }
 });
 

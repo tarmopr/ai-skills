@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Structural checks for the tool-neutral ship-queue, ship-issue, ship-plan, verify-and-fix, analyze-run,
-// groom-backlog and retro skills, and, in a full run, a private-data scan of the published .md files (C13).
+// continue-handoff, groom-backlog and retro skills, and, in a full run, a private-data scan of the published .md files (C13).
 // Behaviour is tested by the paper scenarios in docs/superpowers/scenarios/; this pins shape only.
 import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { basename, join, dirname, resolve, relative } from 'node:path';
@@ -160,6 +160,8 @@ const FILES = {
   ],
   // analyze-run (#59): a read-only report on a ship run's usage.
   'analyze-run/SKILL.md': ['## Rules', '## 1. The numbers', '## 2. Samples', '## 3. Report', '## 4. Draft issue'],
+  // Resume lines (#132): a handoff's `resume:` is run as it stands, so its handling is pinned.
+  'continue-handoff/SKILL.md': ['## 1. Find it', '## 2. Read it, then its pointers', '## 3. Check it against reality', '## 4. Mark it consumed', '## 5. Carry on', '## Red flags'],
   // Secrets (#158): retro commits, so its no-secrets rule is pinned.
   'retro/SKILL.md': ['## 5. Apply what the user picks'],
   // groom-backlog (#123): a one-off tidy of the open issues.
@@ -224,6 +226,9 @@ const PHRASES = {
     // Phase and status rules (#169).
     '**Only forward.** A line that already names this section or a later one stays as it is',
     '`7` and `8` only when the outcome is Done: any other outcome keeps the phase it stopped at',
+    // Resume lines name the run (#132).
+    'A line that only resumes the run is `/ship-plan <run>:`',
+    'with nothing left to plan',
   ],
   'ship-plan/runner-child.md': [...RUNNER_PHRASES, "never a channel's name", 'a line in a ship-plan ledger only by ship-plan, after the check its `modes.md` names'],
   'ship-plan/modes.md': ['before any `Asked:` line is rewritten', '`Progress: answers not recorded — ',
@@ -261,7 +266,9 @@ const PHRASES = {
     'and the rule "no secret goes into a committed file or a commit message', '(this rule in every fixer dispatch too)',
     "grep '^\\*\\*Every reviewer'", 'never without the list',
     // Held-merge warning gaps (#167).
-    "never a `/loop` prompt's answer to a merge of a PR with a `Merge held:` line"],
+    "never a `/loop` prompt's answer to a merge of a PR with a `Merge held:` line",
+    // Resume lines name the run (#132).
+    '**Nothing after the colon** (flags aside) is no answer', 'each open item of a withheld done status, with its answer line'],
   // Acceptance criteria before the done status (#109).
   'ship-plan/runner-session.md': ['for a queue in the chat only: one whose line ends `text not read: …`', 'one with `merge held` as its why, or with an open hold: nobody merges it before', 'each `Secret on the host:` line', 'for a queue in the chat only, left out of the posted comment', 'Ruling: done status withheld', 'An item that starts with `Done means:` or `criteria not checked:` gets only `check again`',
     // Secrets, untrusted text and permissions (#74).
@@ -454,20 +461,24 @@ const PHRASES = {
     'was closed without a merge, or no PR exists', 'is only revoked, not removed', 'no posted comment gives anything of a `Secret on the host:` line', 'has its title and description read too',
     'with no `Lessons merge:` line for it do as phase-merge.md section 5, step 4 says', 'at the head the PR has now',
     // Why revoking a secret cannot wait (#176).
-    'for each of these lines say that the revoking cannot wait, since the host can still show the old text after the text is edited or the commit rewritten'],
+    'for each of these lines say that the revoking cannot wait, since the host can still show the old text after the text is edited or the commit rewritten',
+    // A held close-out hands off once (#132).
+    'the outcome is not Done or section 8 was held back', '/ship-plan <run>:` with none'],
   'ship-plan/red-base.md': ["reads its commits' messages before the first push", 'no question about the branch then either', "git commit --amend -m 'Revert <short sha>'", 'append once `Secret on the host: on <base>: commit <short sha>` to the ledger, never the value',
     'when the reverted message cannot be read, right after the revert and before any push', 'until it succeeds nothing is pushed', "the revert PR's title names only the sha",
     // Held-merge warning gaps (#167).
     '`Secret on the host: perhaps on <base>: commit <short sha>: its message not read`', '**The amend fails,** also on a second try', '**No posted text about the revert says that a secret stands on `<base>`, or where:**', 'Asked: run the amend on fix/revert-<pr> again?',
     'runs the amend with `--only` added', 'no second revert is made', 'put the question in `questions.md` without the error'],
   // Long waits (#63).
-  'ship-plan/long-waits.md': ['never `AskUserQuestion`', 'Waiting: handoff', '<your answers>', '5 minutes',
+  'ship-plan/long-waits.md': ['never `AskUserQuestion`', 'Waiting: handoff', '<your answers>', 'never filled in, not even with the recommended option', '5 minutes',
     'ship-issue\'s resume with no argument (`/ship-issue`) runs only there',
     // Resume and handoff gaps (#77).
     'A `Phase: done` ledger has no next wait',
     'never with a channel\'s name', 'is no question of this batch',
     // Lessons PRs after a cut-off (#131).
-    'nor has a ledger that an answer set back to `Phase: 8`'],
+    'nor has a ledger that an answer set back to `Phase: 8`',
+    // A held close-out hands off once (#132).
+    'or section 8 was held back', 'a close-out that is only held back again'],
   'verify-and-fix/lessons.md': ["this ledger's `Used:` and `Lesson:` lines",
     // Review rules (#91).
     'a secret written `[redacted]`'],
@@ -573,7 +584,9 @@ const PHRASES = {
     'git check-ignore -q <spec path>', 'a state not read gets the line', 'in a commit of its own when the spec is git-ignored',
     // A smaller issue file (#155).
     "holds this run's issue and no other", "printf '' > <ledger dir>/linked.md", 'assignees,comments >> <ledger dir>/linked.md', 'its first line is `<key> (<status>, <relation>) <title>`',
-    'one line per link, `<key>: <relation>`', "an issue's text never goes into a shell command"],
+    'one line per link, `<key>: <relation>`', "an issue's text never goes into a shell command",
+    // I0 names the run, and a PR alone gets its next command (#132).
+    'then always `--session`', 'to type in a checkout on the PR\'s branch', 'The report never writes the PR\'s branch name', 'or either cannot be read, the report says so', 'says to read its changes on the host, `.claude/` included, before checking its branch out or running'],
   // Long waits (#63).
   'ship-issue/phase-plan.md': ['the batch answers (the Slack item as I3 writes it, never a channel\'s name)', 'row "After the Plan stage"',
     // Whole-run profiles (#61).
@@ -616,6 +629,7 @@ const PHRASES = {
     'the question is ruled or asked like any other',
     // A resumed run no longer waits (#86).
     "`Resumed: <date>`, right before this skill's first Agent call, commit or push after a resume",
+    'with no `Resumed:` line below the last one, whatever else follows it',
     // Phase marks the usage report reads (#84).
     "perl -i -pe 's/^Phase: [^|\\n]*/Phase: I<n> / if $. == 1'",
     // Resume and handoff gaps (#77).
@@ -670,7 +684,9 @@ const PHRASES = {
     // Held-merge warning gaps (#167).
     'was closed without a merge.',
     // No commit SHA of the branch in posted texts (#176).
-    '| Fixed / answered / follow-up / needs a decision / waits on local work |', 'No SHA of a commit of this branch anywhere in this comment, also not in a quoted review comment.'],
+    '| Fixed / answered / follow-up / needs a decision / waits on local work |', 'No SHA of a commit of this branch anywhere in this comment, also not in a quoted review comment.',
+    // Resume lines name the run (#132).
+    'Resume with `/ship-plan <run>:`', 'Both commands in the last line take'],
   // Acceptance criteria before the done status (#109).
   'ship-plan/tickets.md': ['none of its own acceptance criteria is open', "step 1's withheld line, with its key", "A condition holds once the user's answers closed every item it has",
     // Resume and handoff gaps (#77).
@@ -785,6 +801,8 @@ const PHRASES = {
     'Simplify pass: <<n> edits | no changes | skipped>', 'No SHA of a commit of this branch anywhere in the body, also not in a decision copied from the ledger.'],
   // Review rules (#91).
   'ship-plan/log-formats.md': ['a secret in it as `[redacted]`'],
+  // Resume lines (#132).
+  'continue-handoff/SKILL.md': ["**`resume:` holds `<your answers>`**", "place of `<your answers>` as the user gave them", "applied answer wins"],
   // Secrets (#158).
   'retro/SKILL.md': ['Every text this section writes', 'read it first, and write `[redacted]` in place of each password, token, cookie or key, and of a login in a URL, also inside an error quoted word for word',
     'a change copied from the table of section 4', 'This is for the text retro adds', 'a value on a line the edit rewords or moves within that file too',
@@ -959,6 +977,7 @@ const ALLOWED_TOOLS = {
   'ship-issue': SHIP_ISSUE_ALLOWED_TOOLS,
   'verify-and-fix': VERIFY_AND_FIX_ALLOWED_TOOLS,
   'analyze-run': ['Bash(node ${CLAUDE_SKILL_DIR}/../ship-plan/scripts/usage.mjs *)'],
+  'continue-handoff': ['gather', 'list', 'mark'].map((s) => `Bash(node \${CLAUDE_SKILL_DIR}/../handoff/scripts/${s}.mjs*)`),
   retro: [],
   'groom-backlog': [
     'Bash(git remote get-url origin)', 'Bash(git log *)', 'Bash(git grep *)', 'Bash(gh auth status)', 'Bash(gh repo view *)',

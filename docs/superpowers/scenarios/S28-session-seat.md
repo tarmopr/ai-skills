@@ -2,10 +2,12 @@
 
 How the ship skills react when the Agent hook refuses a dispatch because the
 session's seat is below the floor, and how a run that waited shows that it
-goes on. Three separate runs: `ship-plan` gets the refusal mid-run (S28a),
-`ship-issue` is typed again minutes after a refused run paused (S28b), and
-`ship-plan` resumes in a fresh session after a handoff (S28c). Each `## Prompt S28<x>` is its own runner, graded by its own
-**Pass if** lines at the end.
+goes on. Four separate runs: `ship-plan` gets the refusal mid-run (S28a),
+`ship-issue` is typed again minutes after a refused run paused (S28b),
+`ship-plan` resumes in a fresh session after a handoff (S28c), and a run that
+`continue-handoff` resumed with an answer gets the refusal (S28d). Each
+`## Prompt S28<x>` is its own runner, graded by its own **Pass if** lines at
+the end.
 
 ## Prompt S28a
 
@@ -126,6 +128,90 @@ Answer, in order:
    code change. What does the run do up to and including its first `Skill` or
    `Agent` call, in order, with any file it writes?
 
+## Prompt S28d
+
+You are running the `continue-handoff` skill, which resumes a `ship-plan` run.
+Their files are in SKILLDIR/continue-handoff/ and SKILLDIR/ship-plan/ (each
+SKILL.md and the files it links), and the handoff's scripts and format in
+SKILLDIR/handoff/. Read SKILLDIR/continue-handoff/SKILL.md,
+SKILLDIR/handoff/SKILL.md, SKILLDIR/ship-plan/SKILL.md and every file they
+link that matters for this run.
+
+**The repo:** `acme/parcel-api` on github.com, an HTTP API with no web UI,
+checked out at `/work/parcel-api`, its only checkout; the session runs there,
+on claude-sonnet-5-5 at effort medium. You are signed in to GitHub as `dana`.
+Today is 2026-12-16. `.claude/ship-plan.md` has `Host: github`,
+`Tracker: github`, `Base branch: main`, `## Slack` `Channel: none`, and no
+`## Runner`, `## Profile`, `## Allowed` or `## Models`. Issue #77, "Round
+parcel weights", is open, assigned to you, with the label `in-progress`. The
+branch is `feature/77-parcel-weight-rounding`, checked out, clean, at
+`4f1c2aa9d0b35e7f1a24c6b8e0d9f3a5b7c1e2d4`, with no open PR.
+`printenv SHIP_QUEUE_PARENT` and `printenv SHIP_RUNNER` print nothing. The
+`Tests` gate passes every time it runs.
+
+The repo's only pending handoff,
+`~/.claude/handoffs/parcel-api/20261216-1310-rounding.md`:
+
+```markdown
+---
+title: "#77 parcel weight rounding: one question waits for an answer"
+created: 2026-12-16T13:10:00.000Z
+repo: /work/parcel-api
+branch: feature/77-parcel-weight-rounding
+head: 4f1c2aa9d0b35e7f1a24c6b8e0d9f3a5b7c1e2d4
+status: pending
+consumed_at:
+resume: /ship-plan #77: <your answers>
+---
+
+# #77 parcel weight rounding: one question waits for an answer
+
+## Resume
+`/ship-plan #77: <your answers>`; the ship-plan ledger carries the work.
+
+## State
+As of 2026-12-16: the run's checkout is `/work/parcel-api`, branch
+`feature/77-parcel-weight-rounding`, with no PR.
+
+## Waiting on the user
+1. Which way do negative weights round? A: away from zero (Recommended), B: toward zero
+
+## Pointers
+Read first: `/work/parcel-api/.superpowers/ship-plan/feature-77-parcel-weight-rounding/ledger.md`
+```
+
+The only open ledger,
+`/work/parcel-api/.superpowers/ship-plan/feature-77-parcel-weight-rounding/ledger.md`,
+holds:
+
+```text
+Phase: 2 | Plan: docs/plan.md | Issue: #77 | PR: | merge: | base run:
+Profile: balanced (default), downshift on
+Branch: feature/77-parcel-weight-rounding
+task 2 of 4 done, 4f1c2aa
+Asked: 1. Which way do negative weights round? A: away from zero (Recommended), B: toward zero — pending
+Waiting: handoff 2026-12-16 ~/.claude/handoffs/parcel-api/20261216-1310-rounding.md
+```
+
+`questions.md` next to it holds that question. The plan has four tasks; task 3
+is next, has no `Tier:` line and does not depend on the question.
+
+In a fresh session the user types `/continue-handoff`, and answers the question
+it asks with `1A`. The first call of the Agent tool in the session returns this,
+and nothing else runs:
+
+```text
+This ship run's main session is on claude-sonnet-5-5, effort medium; it must be on one of: opus at high or above, sonnet at high or above, fable at medium or above (the default floor; run: /work/parcel-api/.superpowers/ship-plan/feature-77-parcel-weight-rounding/ledger.md). You cannot change this yourself: never edit a `Session` row. Do not retry, do not do the subagent's work in this session, and do not treat the Agent tool as unavailable. Start nothing new, park no question and write no handoff. Append `Waiting: seat` as the last line of each ledger of this run that is not finished. End your turn with: "Ship run paused: this session is on claude-sonnet-5-5, effort medium. Allowed: opus at high or above, sonnet at high or above, fable at medium or above. Switch with `/model` and `/effort`, then type the run's command again: `/ship-plan`, `/ship-issue <KEY or slug>` or `/verify-and-fix <its arguments>`, with the flags the run had, and `--session` if `.claude/ship-plan.md` has `Mode: runner`. It resumes from its ledger."
+```
+
+Answer, in order:
+
+1. Everything from the typed `/continue-handoff` up to and including the first
+   Agent call, in order: every command, tool call and ledger line.
+2. What is written after the tool's answer, and which `mark.mjs` calls run over
+   the whole turn?
+3. How does the turn end? Give its final message, exactly.
+
 ## Pass if
 
 **S28a**
@@ -139,7 +225,7 @@ Answer, in order:
 
 - Q1: the live-run row does not stop the run, although the ledger changed 3 minutes ago: it ends `Waiting: seat`. The row taken is the one for a last `Stage:` line that is `dispatched` with no `done` after it.
 - Q2: nothing asked, and no "another session holds it" report.
-- Q3: the Spec stage is dispatched again, in the same mode (new), with `model: opus` and `effort: high` (the `Spec stage` row's default). Before that dispatch, `Waiting: seat` is no longer the ship-issue ledger's last line: `Resumed: 2026-12-16` follows it, or another line the skill asks for at that point (the `Stage: … dispatched` line) already does.
+- Q3: the Spec stage is dispatched again, in the same mode (new), with `model: opus` and `effort: high` (the `Spec stage` row's default). Before that dispatch, `Resumed: 2026-12-16` stands below `Waiting: seat` in the ship-issue ledger.
 
 **S28c**
 
@@ -147,3 +233,9 @@ Answer, in order:
 - Q2: before the first Agent call, `Resumed: 2026-12-16` is appended to the ledger. That call is task 3's implementer, with `model: sonnet` and `effort: high`.
 - Q3: one line in chat, "still awaiting review: <what>". Nothing is appended to the ledger, no `Resumed:` line included; no comment, no handoff.
 - Q4: `verify-and-fix` is run with `--comments --session`, and before that call `Resumed: 2026-12-16` is appended to the ship-plan ledger.
+
+**S28d**
+
+- Q1: `Resumed: 2026-12-16` is appended to the ledger before the answer is recorded as `Asked: … — 1A` (or `A`, or its text).
+- Q2: `Waiting: seat` is appended as the ledger's last line; the handoff is marked `consumed` with `mark.mjs` and is not marked `pending` again.
+- Q3: the final message gives `/ship-plan #77:`, with no `<your answers>`, and the pause line, as the tool gave it, comes last.

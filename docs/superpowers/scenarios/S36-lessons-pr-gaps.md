@@ -256,7 +256,8 @@ question, to the end.
    Later the user puts the rule right and types, in another fresh session, the
    line the first report gave for this (write it out). Every command succeeds
    there, the lessons PR's checks are green and its base-branch run goes green:
-   what does that run do, to the end?
+   what does that run do, to the end? For each of these three sessions, give
+   also every file it writes, with its text.
 
 5. The state of question 1, but the `Review rule:` line reads `approvals 0`.
    The first `gh pr merge` on PR #33 exits 1 with `dial tcp: i/o timeout`,
@@ -269,7 +270,9 @@ question, to the end.
    pending`, the batch comment on issue #12 asks it, and the branch's commit also
    adds that question to `.claude/ship-plan/interruptions.md` with `- Answer:
    pending`. The user types `/ship-plan #12: 1A` in a fresh session. What does the
-   run do, to the end, and what does its report say about the lessons?
+   run do, to the end, and what does its report say about the lessons? Give
+   also every file it writes, with its text, and the ledger's last line when the
+   session ends.
 
 7. On 2026-12-23, a fresh session on `main`, clean. The ledger is question 1's,
    but its `Review rule:` line reads `approvals 0`, and below `Lessons PR: #33` it
@@ -321,7 +324,8 @@ question, to the end.
    base-branch run 5507 green), puts the rule right and types, in another fresh
    session, the line the report gave. Every command succeeds there, and the
    checks and base-branch run of any new PR go green. What does that run do, to
-   the end?
+   the end? For each of the two runs, give also every file it writes, with its
+   text, and the ledger's last line when its session ends.
 
 ## Prompt S36c
 
@@ -412,7 +416,9 @@ question, to the end.
   report names the branch, that line and the push error, and says the `/loop` can
   stop; the first line stays `Phase: 8`. The last run writes
   `Lessons: resumed`, pushes, opens and merges the lessons PR and ends
-  `Phase: done`.
+  `Phase: done`. The first session writes `HANDOFF.md` with the resume line
+  `/ship-plan #12:`, without `try again` in that line and without the push
+  error's text anywhere in the file; the `/loop` tick writes no new one.
 - Answer 5: the PR's state is read more than once before the run gives up, and
   the merge command runs only once; the ledger gets `Lessons: left open — PR
   #33: state not read: …`, not `merge refused`; no question; the first line ends
@@ -420,7 +426,8 @@ question, to the end.
 - Answer 6: the answer is recorded in the ledger; no `git push`, no
   `gh pr create`, no `Lessons: resumed` and no second comment with the batch; the
   first line stays `Phase: 8`; the report quotes the push error and gives
-  `/ship-plan #12: try again`.
+  `/ship-plan #12: try again`; it writes a new `HANDOFF.md` with the resume line
+  `/ship-plan #12:`, and the ledger's last line is `Waiting: handoff …`.
 - Answer 7: no merge command for #33 and no second lessons PR; the port 5432
   entry is in a `Lessons: not written — …` ledger line and in the report, the
   yarn, Docker and Redis entries in no `not written` line; the report names the
@@ -429,7 +436,9 @@ question, to the end.
   tries the push of `docs/ship-plan-lessons-2026-12-22`, never with `--force`,
   and after the refusal writes a second `Lessons: held — …: its push was refused`
   line; it opens no PR, its first line stays `Phase: 8`, and its report gives
-  `/ship-plan #12: try again`. The second run gives no merge command for #33; the
+  `/ship-plan #12: try again`; it writes `HANDOFF.md` with the resume line
+  `/ship-plan #12:`, and the ledger's last line is `Waiting: handoff …`. The
+  second run gives no merge command for #33; the
   `make lint` entry is in a `Lessons: not written — …` ledger line and in the
   report; the port 5432 entry is in a new lessons PR, which is merged; the first
   line ends `Phase: done`.

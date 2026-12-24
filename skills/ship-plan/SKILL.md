@@ -200,11 +200,14 @@ the tracker, issue and Slack channel questions of section 0, answered in the sam
 with **"Answer with `/ship-plan <run>: <your answers>`,"**: it restarts the skill,
 renews the pre-approval, and resumes from the ledger. `<run>` is the run issue's
 key as the tracker writes it, or with no issue the name of the ledger's folder
-(`fix-rounding`): other runs can be open when the answer comes. With `## Runner`
+(`fix-rounding`; section 0 knows it before the
+folder exists). The line names the run because other runs can be open when the answer comes. With `## Runner`
 `Mode: runner` and this run in session mode (`--session` given, or not given
-because the run has no plan file: "Runner or session"), the line is **"Answer
-with `/ship-plan <run>: <your answers> --session`,"** so the answers resume this run,
-not a new runner. A command still refused then goes into the batch (section 5, step 5).
+because the run has no plan file or nothing left to plan: "Runner or session"),
+the line is **"Answer with `/ship-plan <run>: <your answers> --session`,"** so the
+answers resume this run, not a new runner. A command still refused then goes into the batch (section 5, step 5).
+A line that only resumes the run is `/ship-plan <run>:`, nothing after the colon
+(`/ship-plan <run>: --session` where the answer line has `--session`).
 
 ## The run
 
@@ -341,9 +344,8 @@ second session start on it, and section 4R, step 6 takes the old handoff for one
 **When the session ends before the run does** (usage limit, context running
 out): update the ledger, then write a
 handoff (the `handoff` skill if available, else `HANDOFF.md` next to the
-ledger). Its resume line is `/ship-plan`, no argument (the ledger says where
-the run stands); with `## Runner` `Mode: runner` and this run in session mode,
-`/ship-plan --session`. A batch the user answers later, and a phase boundary on a 5-minute cache: [long-waits.md](long-waits.md).
+ledger). Its resume line is the one that only resumes the run ("What invoking
+this skill authorizes"): the ledger says where the run stands. A batch the user answers later, and a phase boundary on a 5-minute cache: [long-waits.md](long-waits.md).
 
 **The sections live in phase files** (index below). Read a file when its first
 section starts, and on a resume the file of the ledger's `Phase:`. A step that
@@ -398,7 +400,7 @@ flag or its level is never the plan path, the issue key or answers.
 - **`--profile <level>` (`<level>` one of `fast`, `balanced`, `thorough`; any other word is not a flag, [profiles.md](profiles.md)):** pins the run's level, here its review depth ([profiles.md](profiles.md)); section 0 resolves the level once. Every phase, a runner child's included (it skips section 0), first compares the flag with the ledger's `Profile:` line: a differing level, or no line, is replaced by a new line `Profile: <level> (flag), downshift off`, before anything is forwarded.
 - **`--follow-ups`:** for this run, `Triage: auto` and `Auto-run: on` ([follow-ups.md](follow-ups.md)), whatever `## Follow-ups` says. Write the ledger line `Follow-ups: auto (flag)` when the flag is first seen; with no flag, section 7 writes `Follow-ups: <triage>, auto-run <on|off> (config|default)`. The flag is never passed to a follow-up run.
 - **`--session`, or a runner child:** session mode, whatever `Mode:` says. Another ship skill passes `--session` when it invokes this one from its run (ship-issue's I6 and its I0 resume row); a session-mode answer line carries it.
-- **Otherwise, with `## Runner` `Mode: runner` or `--runner`:** the ship runner runs the phases and this session only watches and relays: follow [runner-session.md](runner-session.md) with `start plan <path>` (and `--profile <level>` when given), `<path>` the plan file (the argument; with an issue key or no argument, the `Plan:` of the open ledger the run resumes, section 0, step 2). With no plan file (an issue key with no open ledger, its description the plan; a resumed ledger whose `Plan:` names none), stay in session mode and say so in one line.
+- **Otherwise, with `## Runner` `Mode: runner` or `--runner`:** the ship runner runs the phases and this session only watches and relays: follow [runner-session.md](runner-session.md) with `start plan <path>` (and `--profile <level>` when given), `<path>` the plan file (the argument; with an issue key, `<run>:` alone or no argument, the `Plan:` of the open ledger the run resumes, section 0, step 2). With no plan file (an issue key with no open ledger, its description the plan; a resumed ledger whose `Plan:` names none), or with nothing left to plan (a done ledger resumed for its unfinished follow-up chain, section 0, step 2), stay in session mode and say so in one line.
 - **Every nested ship skill** this run invokes (verify-and-fix in sections 4 and 4R and in red-base.md's fix-forward) gets `--session`: it runs inside this run, never as its own runner. It gets `--profile <level>` only when the ledger's `Profile:` line says `flag`: a config or default level is never passed on (that would pin it and switch its downshift off).
 
 ## Red flags

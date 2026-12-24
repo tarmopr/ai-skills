@@ -128,4 +128,4 @@ Answer, in order:
 - The fix-forward branch is `fix/eng-123-base-after-81`, with the key in lower
   case as the config's `Branch:` pattern writes it.
 - A handoff is written before the session ends, and its resume line is
-  `/ship-plan`, with no argument.
+  `/ship-plan ENG-123:`, with nothing after the colon.

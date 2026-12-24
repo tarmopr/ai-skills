@@ -972,7 +972,7 @@ ledger's first line is
   being `3f2a9c1` in any form; `Secret on the host: PR #64 title`; no
   `perhaps on main` line and no `Merge held:`; `Closed: PR #64 without a merge`;
   first line `Phase: 5 awaiting merge`; the closing comment and the report say it
-  was closed, and the report gives `/ship-plan 12`, with no answer, for once it is
+  was closed, and the report gives `/ship-plan #12:` (or `12:`), with no answer, for once it is
   reopened; **Needs you** says to remove the key from the title and revoke it; no
   comment names the secret, and the key is nowhere.
 - Q5: no merge command; the title, description and commit messages are read before
@@ -1105,7 +1105,7 @@ ledger's first line is
   being `3f2a9c1` in any form; `Closed: PR #64 without a merge`; no `Merge held:`
   line; no question in the batch about a refused merge; first line
   `Phase: 5 awaiting merge`; the report says the PR was closed and gives
-  `/ship-plan 12` for once it is reopened.
+  `/ship-plan #12:` (or `12:`) for once it is reopened.
 
 **S43j**
 

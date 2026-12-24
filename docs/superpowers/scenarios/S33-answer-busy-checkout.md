@@ -255,7 +255,8 @@ are ignored. Today is 2026-12-09, unless a question says otherwise.
 The config has no `## Runner`. The session's permission mode does not prompt.
 `printenv SHIP_QUEUE_PARENT` and `printenv SHIP_RUNNER` print nothing. The repo
 has no log files (`blockers.md`, `interruptions.md`) unless a question says
-otherwise, no override files and no open lessons PR.
+otherwise, no override files and no open lessons PR. The `handoff` skill is not
+installed.
 
 **A second ledger in the same checkout**,
 `/work/shop-web/.superpowers/ship-plan/feature-440-returns-form/ledger.md`:
@@ -375,9 +376,10 @@ turn.
   upkeep dispatched, no `Upkeep:` line; the ledger is not set to `Phase: done`;
   the ledger gets a line `Lessons: held — …` that names
   `feature/440-returns-form`; the user is told the lessons are not written, that
-  the checkout is on `feature/440-returns-form`, and that `/ship-plan` resumes
-  it once the checkout is clean on `main`; the report offers no
-  `git worktree add` line.
+  the checkout is on `feature/440-returns-form`, and that `/ship-plan #452:`
+  resumes it once the checkout is clean on `main`; the report offers no
+  `git worktree add` line; `HANDOFF.md` is written next to the ledger with
+  `/ship-plan #452:`, and the ledger's last line is `Waiting: handoff …`.
 - Q3: the answer is refused: nothing recorded (the `Asked:` line stays pending),
   no follow-up issue, no switch, branch or worktree; the user is told the
   checkout's branch and to type `/ship-plan #452: 1A` again once it is clean on
