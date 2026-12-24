@@ -4,6 +4,10 @@ Every version of the `ai-skills` plugin that reached `main`, newest first.
 The format, the tags and how to roll a change back are in
 [docs/releases.md](docs/releases.md).
 
+## 0.59.0 - 2026-12-24
+
+- ship-plan, ship-queue: a merge is also held for a password, token, cookie or key, or a login in a URL, in a commit message on the PR's branch, or when the messages cannot be read. A lessons PR left for a person gets the same read, and one with such a commit is not merged into the next. A PR merged while held is reported as maybe on the base branch, and after a hold an answer inside a `/loop` prompt authorizes no merge (issue [#165](https://github.com/tarmopr/ai-skills/issues/165)).
+
 ## 0.58.0 - 2026-12-24
 
 - ship-plan: a merge is held when the PR's title or description holds a password, token, cookie or key, or a login in a URL, or cannot be read. The report says what to edit and revoke; for the run's own PR `/ship-plan <run>` then checks everything again and merges once both are clean. A request to merge by hand gets the same read ([#164](https://github.com/tarmopr/ai-skills/pull/164), issue [#161](https://github.com/tarmopr/ai-skills/issues/161)).
