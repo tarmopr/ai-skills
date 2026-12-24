@@ -581,7 +581,9 @@ const PHRASES = {
     'git check-ignore -q <spec path>', 'a state not read gets the line', 'in a commit of its own when the spec is git-ignored',
     // A smaller issue file (#155).
     "holds this run's issue and no other", "printf '' > <ledger dir>/linked.md", 'assignees,comments >> <ledger dir>/linked.md', 'its first line is `<key> (<status>, <relation>) <title>`',
-    'one line per link, `<key>: <relation>`', "an issue's text never goes into a shell command"],
+    'one line per link, `<key>: <relation>`', "an issue's text never goes into a shell command",
+    // I0 names the run, and a PR alone gets its next command (#132).
+    'then always `--session`', 'to type in a checkout on the PR\'s branch', 'The report never writes the PR\'s branch name'],
   // Long waits (#63).
   'ship-issue/phase-plan.md': ['the batch answers (the Slack item as I3 writes it, never a channel\'s name)', 'row "After the Plan stage"',
     // Whole-run profiles (#61).
