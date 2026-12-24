@@ -8,6 +8,8 @@ skills' `allowed-tools` match only these forms.
 `<n>` is the PR number, `<id>` a workflow run id, `<base>` the base branch,
 `<branch>` the PR's head branch, `<full sha>` a commit's full SHA.
 
+**Every text sent from here** (an issue, a plan, a PR, a comment, a reply): read it first, and write `[redacted]` in place of each password, token, cookie or key, and of a login in a URL, also inside an error quoted word for word.
+
 ## Auth check
 
 `gh auth status`.

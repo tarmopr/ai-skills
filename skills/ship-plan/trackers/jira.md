@@ -10,6 +10,8 @@ this file names a parameter, it is the one to set.
 
 Tools are `mcp__plugin_atlassian_atlassian__*`; a connector under another name prompts: record it in `blockers.md` and propose the allow line.
 
+**Every text sent from here** (an issue, a plan, a PR, a comment, a reply): read it first, and write `[redacted]` in place of each password, token, cookie or key, and of a login in a URL, also inside an error quoted word for word.
+
 ## Auth
 
 `atlassianUserInfo`: its `account_id` is the assignee for every Jira call.

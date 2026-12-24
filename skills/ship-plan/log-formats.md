@@ -35,7 +35,7 @@ Read the headings before the first round (`grep -n '^##'`), then the entries tha
 tool or gate at hand; record `Used: ship-plan/blockers.md <heading> — ok|failed` for each one applied.
 What the repo or tool shows now wins over an entry. A command fix goes in only once it worked.
 One entry per symptom: correct or extend it, never add a second.
-Entry: `### <the symptom, with the exact error text>`, then at most 3 lines:
+Entry: ``### <the symptom, with the exact error text, a secret in it as `[redacted]`>``, then at most 3 lines:
 `- Fix: <the exact command or action>`, `- Cause: <only when not obvious>`, `- Seen: <n>×, last <yyyy-mm-dd>`
 (plus `, failed <yyyy-mm-dd>` after a failed use).
 

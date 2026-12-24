@@ -19,7 +19,7 @@ are proposed in the report instead, with exact text and target file; the report 
   compact format, its fix only once it worked; upkeep for the entries it touches
   (bump `Seen` on each `Used:` line, correct from a `Lesson:` or delete on `— failed`, merge,
   delete one fixed at the root, widen a heading a miss shows), entry by entry and
-  never paraphrased; the 16 KB budget, compacting once before adding when over. Upkeep and compaction run in one writer subagent at
+  never paraphrased, a secret written `[redacted]` (its **No paraphrase**); the 16 KB budget, compacting once before adding when over. Upkeep and compaction run in one writer subagent at
   the `Research` row, as there: its prompt names the repo's checkout (under `Location: local`, not the store), the base branch, and this ledger's `Used:` and `Lesson:` lines, so a `failed` entry is corrected from its `Lesson:`, not deleted and added again at `1×`; its `Removed:`, `Corrected:` and `Missed:` lines go in this ledger and the report. A one-off stays in the ledger.
 - **A lesson only this repo needs** (a step, a fact, a failure path, a test
   value): write it into the matching override file

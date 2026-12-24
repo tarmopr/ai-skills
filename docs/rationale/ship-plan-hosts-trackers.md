@@ -13,6 +13,8 @@ Reasons moved out of `skills/ship-plan/hosts/`, `trackers/`, `notifiers/` and `t
 - The closing-keyword rule reaches implementers and fixers through `phase-implement.md`, verify-and-fix's fix rules and ship-issue's Plan stage: a subagent sees only its own prompt.
 - *Create an issue* sets no status. It used to end with the start status, written for the run's own issue, so a follow-up filed at close-out landed in the start status before anyone started it (seen in scenario S4, #99). The run's own issue gets the start status in ship-plan section 1, which skips it when already set.
 
+Why the no-secrets rule stands in each host and tracker file and not at each caller: every issue, plan, PR, comment and reply goes through one of those five files, which the run has read when it writes one. Commit content has its own rule in `verify-and-fix`, in section 8 of ship-plan, in the implementers' prompts and where ship-issue fills the plan's block. The rule rests on the run reading the text: a token it does not recognise still goes out.
+
 ## Jira
 
 - The local plan file is authoritative because Jira's markdown conversion can reflow lists, code and links.

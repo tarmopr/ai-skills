@@ -243,7 +243,9 @@ const PHRASES = {
     // With an open lessons PR section 8 switches too (#138).
     'first, unless its lessons PR is merged or closed', 'read that PR\'s state first',
     // Lessons PRs after a cut-off (#131).
-    "on that ledger's own `Lessons branch:`", 'set the first line to `Phase: 8`', '(under `Location: local` too)'],
+    "on that ledger's own `Lessons branch:`", 'set the first line to `Phase: 8`', '(under `Location: local` too)',
+    // Review rules (#91).
+    'and the rule "no secret goes into a committed file or a commit message'],
   // Acceptance criteria before the done status (#109).
   'ship-plan/runner-session.md': ['Ruling: done status withheld', 'An item that starts with `Done means:` or `criteria not checked:` gets only `check again`',
     // Secrets, untrusted text and permissions (#74).
@@ -368,7 +370,10 @@ const PHRASES = {
     "After either failure (of an earlier pass's branch too, unless that pass has no `Lessons PR:` line", '`, try again` after the answers runs the push too',
     // Cheaper and more careful runs (#105).
     '**Only `Seen` counts would change:**', 'a date less than 14 days before today',
-    'no ruling the user overturned', 'No `Used:` line says `failed`', 'ran and lists no open lessons PR', 'In doubt about a line, it does not hold'],
+    'no ruling the user overturned', 'No `Used:` line says `failed`', 'ran and lists no open lessons PR', 'In doubt about a line, it does not hold',
+    // Review rules (#91).
+    'never quotes the secret, and the report asks the user to revoke it',
+    'in **Misses** (a restored entry too)'],
   // Long waits (#63).
   'ship-plan/long-waits.md': ['never `AskUserQuestion`', 'Waiting: handoff', '<your answers>', '5 minutes',
     'ship-issue\'s resume with no argument (`/ship-issue`) runs only there',
@@ -377,7 +382,9 @@ const PHRASES = {
     'never with a channel\'s name', 'is no question of this batch',
     // Lessons PRs after a cut-off (#131).
     'nor has a ledger that an answer set back to `Phase: 8`'],
-  'verify-and-fix/lessons.md': ["this ledger's `Used:` and `Lesson:` lines"],
+  'verify-and-fix/lessons.md': ["this ledger's `Used:` and `Lesson:` lines",
+    // Review rules (#91).
+    'a secret written `[redacted]`'],
   'verify-and-fix/SKILL.md': [
     // A person's staged change stays out of a fix commit (#138).
     'commit with `git commit … -- <the same files>` (a merge excepted)',
@@ -421,7 +428,8 @@ const PHRASES = {
     'Edited: <file> <id>', 'there is no `index` line', 'below its last `Fixing:` line', 'After the commit, before any push',
     'such a `mode change` included', 'Held: <sha>', '(its mode)', 'the commit would delete it for everyone', "A `'` in a file name is written",
     'Checked: <short sha>', 'its id must also still be the one there', 'commit nothing and push nothing', 'Only `git restore --staged` refused',
-    'every fix in that commit waits then', 'A file noted `deleted` that is on disk again', 'also when a later commit stands on it'],
+    'every fix in that commit waits then', 'A file noted `deleted` that is on disk again', 'also when a later commit stands on it',
+    'No secret goes into a committed file'],
   // A downshift never lowers what blocks (#67).
   'verify-and-fix/review-comments.md': ['any of its triggers for the level in force',
     // A person's change in a file a fix edits (#143).
@@ -437,7 +445,9 @@ const PHRASES = {
     'When the check for hidden files stops the merge'],
   // Secrets, untrusted text and permissions (#74).
   'verify-and-fix/ui-testing.md': ['Never write a secret down, whoever drives', 'Write no password, token, cookie or key into',
-    'record none of a scenario whose page shows a secret', 'Start a GIF only after the sign-in', 'write `[redacted]` in its place'],
+    'record none of a scenario whose page shows a secret', 'Start a GIF only after the sign-in', 'write `[redacted]` in its place',
+    // Review rules (#91).
+    'a commit message, or an issue, PR or comment text'],
   // analyze-run (#59).
   'analyze-run/SKILL.md': ['Read-only', 'Names nothing from the analyzed repo', 'files no issue', 'API prices only as a proxy', 'none is counted or computed by hand', 'scripts/usage.mjs',
     // Review depth by risk (#62).
@@ -467,7 +477,9 @@ const PHRASES = {
     // Whole-run profiles (#61).
     'combined with spec (design doc)', 'risk paths:',
     // Resume and handoff gaps (#77).
-    'Parked: I5'],
+    'Parked: I5',
+    // Review rules (#91).
+    'or a login in a URL, written `[redacted]`'],
   // Whole-run profiles (#61).
   'ship-issue/stage-prompts.md': ['or a decision taken from what `git status` or `git diff` prints', '"Request binding", "Git state")', 'closing keyword',
     // Named paths are checked (#114).
@@ -604,7 +616,9 @@ const PHRASES = {
     '--search "head:docs/ship-plan-lessons" --limit 200', "**Another worktree has the PR's branch**", '-R <host>/<o>/<r> --squash --delete-branch', '**A failed command can be a merged PR:**',
     // Cheaper and more careful runs (#105).
     '--branch=<base> --commit <full sha>', '--branch <base> --commit <full sha>', 'is no PR; any other failure: run it once more',
-    'A command that fails is not "no run" either: run it again'],
+    'A command that fails is not "no run" either: run it again',
+    // Review rules (#91).
+    'Every text sent from here'],
   'ship-plan/hosts/azure-devops.md': ['git merge-base --is-ancestor', 'Full description in the first comment',
     // Resume and handoff gaps (#77).
     'only the cut URL is matched', 'percent-decoded, case ignored', 'target:targetRefName', 'the number is its whole path segment', 'project:repository.project.name', 'and `project` with its project', 'any URL that does not match, unless it is another host\'s PR',
@@ -613,15 +627,25 @@ const PHRASES = {
     // A person's change in a file a fix edits (#143).
     'needs a decision or waits on a file stays open',
     // Cheaper and more careful runs (#105).
-    'is no PR; any other failure: run it once more', 'all 40 characters', 'a shortened one matches no run', 'A command that fails is not "no run": run it again'],
-  'ship-plan/trackers/jira.md': ['createJiraIssueLink', '32,767', 'parent = <key>', 'is blocked by', 'as `linked-<key>.md` files'],
-  'ship-plan/trackers/linear.md': ['gitBranchName', 'links', 'parentId', 'includeRelations', '`get_issue` with the id and `includeRelations: true`'],
+    'is no PR; any other failure: run it once more', 'all 40 characters', 'a shortened one matches no run', 'A command that fails is not "no run": run it again',
+    // Review rules (#91).
+    'Every text sent from here'],
+  'ship-plan/trackers/jira.md': ['createJiraIssueLink', '32,767', 'parent = <key>', 'is blocked by', 'as `linked-<key>.md` files',
+    // Review rules (#91).
+    'Every text sent from here'],
+  'ship-plan/trackers/linear.md': ['gitBranchName', 'links', 'parentId', 'includeRelations', '`get_issue` with the id and `includeRelations: true`',
+    // Review rules (#91).
+    'Every text sent from here'],
   'ship-plan/trackers/github.md': ['ship-queue does not support', '65,536', 'closing keyword', '--reason completed', 'hasIssuesEnabled',
     // Final review fixes: GHE host in -R and gh api; a branch number is a key only when the PR links that issue.
     '`<host>/<owner>/<name>` on GitHub Enterprise', 'milestones --hostname <host>', 'links that issue',
     // Deferred minors, 2026-11-01: exact type-label name; failure rule covers labels and milestones; an issue's PR by its URL.
-    'whose `name` is exactly', 'A `gh issue`, `gh label` or milestones `gh api` call', 'never `#<n>`'],
+    'whose `name` is exactly', 'A `gh issue`, `gh label` or milestones `gh api` call', 'never `#<n>`',
+    // Review rules (#91).
+    'Every text sent from here'],
   'ship-plan/templates.md': ['never a closing keyword'],
+  // Review rules (#91).
+  'ship-plan/log-formats.md': ['a secret in it as `[redacted]`'],
 };
 
 // C6: each skill's full allowed-tools list: today's frontmatter plus the plan's Tasks 7, 8 and 9.

@@ -6,6 +6,8 @@ Tools are `mcp__plugin_linear_linear__*`; a connector under another name prompts
 
 Team, project and statuses come from the config's `## Linear`; follow its `Notes:`.
 
+**Every text sent from here** (an issue, a plan, a PR, a comment, a reply): read it first, and write `[redacted]` in place of each password, token, cookie or key, and of a login in a URL, also inside an error quoted word for word.
+
 ## Auth
 
 Linear `get_user("me")`.
