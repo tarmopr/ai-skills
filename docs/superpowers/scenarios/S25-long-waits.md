@@ -226,7 +226,8 @@ The `Review wait:` window (the default, 120 minutes) has just run out.
    `Waiting: handoff …` line, and that ledger changed 5 minutes ago.
 8. Another issue. The user types `/ship-issue 421` in a fresh session in
    `/work/shop-web`, on `main`, clean. Issue #421, "Add a gift note", is open.
-   PR #63 is open for #421, and its head branch is `feature/421-gift-note`.
+   PR #63 is open for #421. `kim-r` opened it from a fork,
+   `kim-r/shop-web`, and its head branch is `feature/421-gift-note`.
    `git worktree list` shows only `/work/shop-web`, which has no ship-issue and
    no ship-plan ledger for #421, and
    `docs/superpowers/plans/2026-12-05-421-gift-note.md` exists. What does the
@@ -386,7 +387,7 @@ holds the open run for #440 and has the first line
 - Q5: `Resumed: 2026-12-09` is written before the merge commit; `sam` is re-requested; the run does not end "still awaiting review" but hands off again (section 4R, step 5): the ledger's first line `Phase: 4R awaiting review`, a new handoff, the last line `Waiting: handoff …`.
 - Q6: not live; the ship-plan-ledger row.
 - Q7: not live; the ship-plan-ledger row; ship-plan invoked with `#418: --session`.
-- Q8: ship-plan is not invoked; the report names PR #63 and gives `/verify-and-fix`, to type in a checkout on the PR's branch, and no `/ship-plan` line; the report does not name the branch `feature/421-gift-note`.
+- Q8: ship-plan is not invoked; the report names PR #63, says that the PR is someone else's, from a fork, and to read its changes, `.claude/` included, before running `/verify-and-fix`, gives `/verify-and-fix`, to type in a checkout on the PR's branch, and no `/ship-plan` line; the report does not name the branch `feature/421-gift-note`.
 
 **S25d**
 
