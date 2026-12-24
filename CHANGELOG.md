@@ -6,7 +6,7 @@ The format, the tags and how to roll a change back are in
 
 ## 0.59.0 - 2026-12-24
 
-- ship-plan, ship-queue: a merge is also held for a password, token, cookie or key, or a login in a URL, in a commit message on the PR's branch, or when the messages cannot be read. A lessons PR left for a person gets the same read, and one with such a commit, or with messages that cannot be read, is not merged into the next. For a PR merged while held, the report says that the base branch may hold a secret, and after a hold an answer inside a `/loop` prompt authorizes no merge. A revert no longer repeats a secret from the message it reverts, and a lessons PR whose branch name could carry a command is left out (issue [#165](https://github.com/tarmopr/ai-skills/issues/165)).
+- ship-plan, ship-queue: a merge is also held for a password, token, cookie or key, or a login in a URL, in a commit message on the PR's branch, or when the messages cannot be read. A lessons PR left for a person gets the same read, and one with such a commit, or with messages that cannot be read, is not merged into the next lessons branch. For a PR merged while held, the report says that the base branch may hold a secret, and after a hold an answer inside a `/loop` prompt authorizes no merge. A revert no longer repeats a secret from the message it reverts, and the report names that commit, and a lessons PR whose branch name could carry a command is left out (issue [#165](https://github.com/tarmopr/ai-skills/issues/165)).
 
 ## 0.58.0 - 2026-12-24
 

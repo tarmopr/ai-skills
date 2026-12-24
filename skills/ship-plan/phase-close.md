@@ -84,7 +84,7 @@ session finds it by that line). Then merge
 the branch of every open lessons PR
 (the host's *Find open PRs*, by search) that the lessons-PR guard (below)
 allows into the new branch.
-Take a PR from that search only when its head branch name matches `^docs/ship-plan-lessons-[A-Za-z0-9._-]+$`, checked before any command takes the name:
+Take a PR from that search only when its head branch name (without `refs/heads/`) matches `^docs/ship-plan-lessons-[A-Za-z0-9._-]+$`, checked before any command takes the name:
 anyone who can open a PR picks that name. Any other is left out, and the report names it as `PR #<n>: branch name refused`, without the name.
 The search fails: merge none of them, and the report says so with the error.
 A guarded one is left out,
@@ -94,7 +94,7 @@ One whose last such line, in another run's ledger, says `its last commits are no
 When that list or one of its ledgers cannot be read (a worktree whose folder is gone holds none), merge no open lessons PR's branch but this run's own, and the report says so.
 An open lessons PR with a secret in a commit message, or whose messages cannot be read
 (both as phase-merge.md section 5, step 4 reads them), is left out too (a quoted error is written as that step writes it):
-its commits would bring the secret into this PR. It gets that step's ledger lines, as a held merge does.
+its commits would bring the secret into this PR. It gets that step's ledger lines, as a held merge does; one read clean gets `Merge released:` for a hold this ledger has open.
 Its PR stays open, and the report names it as left
 out, with the reason. Each `Lesson:` line in the
 ledger, `verify-and-fix`'s included (they name their target file), goes where

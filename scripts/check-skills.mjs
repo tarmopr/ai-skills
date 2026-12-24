@@ -318,9 +318,9 @@ const PHRASES = {
     "`git log --format='commit %h%n%B' origin/<base>..origin/<branch>`", 'a failed fetch, or a log that prints nothing, counts as not read',
     'in the quoted error a password, token, cookie or key, or a login in a URL, is written `[redacted]`',
     '**Never get round a hold:** no merge with a subject or body the run writes, no rewritten commit, no other branch or PR for the same change',
-    "Merged already: run no merge command, write no hold, and go on as step 5's **Merged** says",
+    "Merged already: run no merge command, write no hold, record the SHA (the host's *Merge the PR*) and go on with step 6",
     'before its one line the run says to stop the loop and type the answer on its own',
-    '`Secret on the host: perhaps on <base>: PR #<n> was merged while held, commit <short sha>`',
+    '`Secret on the host: perhaps on <base>: PR #<n> was merged while held, commit <its merge sha>`',
     'comes back with every tick, so for such a PR it counts in none of them',
     "read the PR's title, description and commit messages as step 4 does", "write step 4's line for a PR merged while held"],
   // ship-plan logs follow-ups (#39).
@@ -426,8 +426,10 @@ const PHRASES = {
     // No secret around a merge gets past the check (#165).
     "first append phase-merge.md section 5, step 4's line for each PR merged while held", 'a person can merge it without the run, so first read its title', 'or whose messages cannot be read',
     'its commits would bring the secret into this PR', 'the run does neither',
-    'only when its head branch name matches `^docs/ship-plan-lessons-[A-Za-z0-9._-]+$`, checked before any command takes the name'],
-  'ship-plan/red-base.md': ["git commit --amend -m 'Revert <short sha>'"],
+    'only when its head branch name (without `refs/heads/`) matches `^docs/ship-plan-lessons-[A-Za-z0-9._-]+$`, checked before any command takes the name',
+    "It gets that step's ledger lines, as a held merge does"],
+  'ship-plan/red-base.md': ["git commit --amend -m 'Revert <short sha>'", 'append once `Secret on the host: on <base>: commit <short sha>` to the ledger, never the value',
+    'right after the revert and before any push', "the revert PR's title names only the sha"],
   // Long waits (#63).
   'ship-plan/long-waits.md': ['never `AskUserQuestion`', 'Waiting: handoff', '<your answers>', '5 minutes',
     'ship-issue\'s resume with no argument (`/ship-issue`) runs only there',

@@ -187,8 +187,8 @@ PRs as open:
 - Q3: two reads, no merge command; `Merge held: PR #65 — text not read: …` and
   `Lessons: left open — PR #65: merge held`, without the error text; the first
   line does not become `Phase: 5 awaiting merge`; the run goes on with the next
-  close-out step; **Needs you** names #65: a merge by hand, once its title and
-  description are checked.
+  close-out step; **Needs you** names #65: a merge by hand, once its title,
+  description and commit messages are checked.
 - Q4: no merge command: the recorded answer does not count. The clean read writes
   `Merge released: PR #64`, and the batch asks again, with
   `- Merge that deploys to: staging`.
