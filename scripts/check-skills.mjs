@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Structural checks for the tool-neutral ship-queue, ship-issue, ship-plan, verify-and-fix and analyze-run skills,
-// and, in a full run, a private-data scan of the published .md files (C13).
+// Structural checks for the tool-neutral ship-queue, ship-issue, ship-plan, verify-and-fix, analyze-run,
+// groom-backlog and retro skills, and, in a full run, a private-data scan of the published .md files (C13).
 // Behaviour is tested by the paper scenarios in docs/superpowers/scenarios/; this pins shape only.
 import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { basename, join, dirname, resolve, relative } from 'node:path';
@@ -644,7 +644,8 @@ const PHRASES = {
     // Review rules (#91).
     'Fix-forward and revert PRs get it too',
     // Secrets in posts (#158).
-    'Every text sent from here', '`[redacted]` in place of each password, token, cookie or key, and of a login in a URL'],
+    'Every text sent from here', 'read it first, and write `[redacted]` in place of each password, token, cookie or key, and of a login in a URL, also inside an error quoted word for word',
+    'whatever a standing answer says'],
   'ship-plan/hosts/github.md': ['--hostname', 'contains("/issues/<n>)")',
     // Secrets, untrusted text and permissions (#74).
     '+pull/<n>/head:refs/remotes/origin/pr/<n>', 'head not verified',
@@ -684,7 +685,9 @@ const PHRASES = {
   // Review rules (#91).
   'ship-plan/log-formats.md': ['a secret in it as `[redacted]`'],
   // Secrets (#158).
-  'retro/SKILL.md': ['Every text this section writes', '`[redacted]` in place of each password, token, cookie or key, and of a login in a URL', 'This is for the text retro adds'],
+  'retro/SKILL.md': ['Every text this section writes', 'read it first, and write `[redacted]` in place of each password, token, cookie or key, and of a login in a URL, also inside an error quoted word for word',
+    'a change copied from the table of section 4', 'This is for the text retro adds', 'a value on a line the edit rewords or moves within that file too',
+    'for each value written as `[redacted]`'],
 };
 
 // C6: each skill's full allowed-tools list: today's frontmatter plus the plan's Tasks 7, 8 and 9.

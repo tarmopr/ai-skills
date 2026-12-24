@@ -50,9 +50,9 @@ Then ask one `AskUserQuestion`, `multiSelect`, with the proposals as options and
 
 ## 5. Apply what the user picks
 
-**Every text this section writes** (a file edit, a memory, a commit message, a PR title or body): read it first, and write `[redacted]` in place of each password, token, cookie or key, and of a login in a URL, also inside an error quoted word for word and a change copied from the table of section 4. This is for the text retro adds: text an edit only keeps stays as it is, unless ship-plan's section 8 log rules replace it.
+**Every text this section writes** (a file edit, a memory, a commit message, an issue, a PR title or body, a comment): read it first, and write `[redacted]` in place of each password, token, cookie or key, and of a login in a URL, also inside an error quoted word for word and a change copied from the table of section 4. This is for the text retro adds: what the file already holds stays as it is, a value on a line the edit rewords or moves within that file too, unless ship-plan's section 8 log rules replace it.
 
-Apply each destination through its "Changed through" column, one commit per destination. Push only what that workflow lets you push. Otherwise give the user the push command. Finish with the list of commits and PRs.
+Apply each destination through its "Changed through" column, one commit per destination. Push only what that workflow lets you push. Otherwise give the user the push command. Finish with the list of commits and PRs and, for each value written as `[redacted]`, its file and line and what belongs there, never the value: what was written does not work as it stands.
 
 ## Common mistakes
 

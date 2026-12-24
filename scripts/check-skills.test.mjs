@@ -26,8 +26,8 @@ function tree({ patterns } = {}) {
 const BASE_ENV = Object.fromEntries(Object.entries(process.env)
   .filter(([k]) => !k.startsWith('GIT_') && !['SKILLS_PRIVATE_PATTERNS', 'SKILLS_REQUIRE_PRIVATE', 'SKILLS_ROOT'].includes(k)));
 Object.assign(BASE_ENV, { GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_NOSYSTEM: '1' });
-function run(dir, env = {}, skills = join(dir, 'skills')) {
-  return spawnSync('node', [SCRIPT], { encoding: 'utf8', env: { ...BASE_ENV, SKILLS_ROOT: skills, ...env } });
+function run(dir, env = {}, skills = join(dir, 'skills'), args = []) {
+  return spawnSync('node', [SCRIPT, ...args], { encoding: 'utf8', env: { ...BASE_ENV, SKILLS_ROOT: skills, ...env } });
 }
 function git(cwd, ...args) {
   const r = spawnSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.com', '-c', 'core.hooksPath=/dev/null', ...args],
@@ -43,6 +43,7 @@ test('the scratch copy passes as it is', () => {
 });
 
 test('a private name in a skill outside the FILES table is caught', () => {
+  assert.match(run(tree(), {}, undefined, ['handoff/SKILL.md']).stdout, /not a known skill file/, 'handoff is outside FILES');
   const dir = tree({ patterns: `${WORD}\n` });
   appendFileSync(join(dir, 'skills', 'handoff', 'SKILL.md'), `\nSee ${WORD} here.\n`);
   const r = run(dir);
