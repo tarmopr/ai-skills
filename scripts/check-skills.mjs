@@ -277,7 +277,7 @@ const PHRASES = {
     // No secret around a merge gets past the check (#165).
     'no `perhaps on <base>` line for it', 'one on `<base>`: checked there and revoked',
     // Held-merge warning gaps (#167).
-    'is only revoked, not removed', '`Closed:`'],
+    'is only revoked, not removed', '`Closed:`, not `Reopened:`'],
   'ship-plan/phase-verify.md': ['no PR CI for this diff', '--profile <level>',
     // Long waits (#63).
     'Mid-run, read [long-waits.md](long-waits.md)',
@@ -332,7 +332,8 @@ const PHRASES = {
     'comes back with every tick, so for such a PR it counts in none of them',
     "read the PR's title, description and commit messages as step 4 does", "write step 4's line for a PR merged while held",
     // Held-merge warning gaps (#167).
-    'Asked: merge #<n>? The earlier answer no longer counts — pending', 'and is not recorded either', "**Merged or closed without this run's merge:**", '`Secret on the host: perhaps on <base>: PR #<n> was merged unread, commit <merge sha>`', '`Closed: PR #<n> without a merge`', "once for each place since the PR's last", "`git rev-parse origin/<branch>`, run right after that read's log", 'a push since then is a refusal', 'and ask for no merge', "refused with the PR's head still the commit read", "**With the PR's hold still open** (step 4: its head moved"],
+    'Asked: merge #<n>? The earlier answer no longer counts — pending', 'and is not recorded either', "**Merged or closed without this run's merge:**", '`Secret on the host: perhaps on <base>: PR #<n> was merged unread, commit <merge sha>`', '`Closed: PR #<n> without a merge`', "once for each place since the PR's last", "`git rev-parse origin/<branch>`, run right after that read's log", 'a push since then is a refusal', 'and ask for no merge', "refused with the PR's head still the commit read", "**With the PR's hold still open** (step 4: its head moved",
+    "first the PR's state (the host's *Find open PRs*, a named PR's state): merged, or closed without a merge: no review is awaited any more", '**On every entry, a resume at `Phase: 5 awaiting merge` included, read the PR\'s state first**', 'append `Reopened: PR #<n>` and do steps 1 to 5 as for a first merge', 'the merge deploys to <env>[, <env>]', 'ending `, text not read: <the error, on one line>` when it was not read', '**Merged at another head than the commit read:**', 'any PR, a lessons PR included, is first read again as step 4 does'],
   // ship-plan logs follow-ups (#39).
   // Follow-up triage (#123): the outcomes and the two bounds of a chain.
   'ship-plan/follow-ups.md': ['its `Secret on the host:` lines', 'Never an issue of its own and never a follow-up run', 'Follow-up of <run issue key> (generation 1)',
@@ -350,7 +351,7 @@ const PHRASES = {
     // No secret around a merge gets past the check (#165).
     'no `perhaps on <base>` line for it', 'one on `<base>`: checked there and revoked',
     // Held-merge warning gaps (#167).
-    'is only revoked, not removed', '`Closed:`'],
+    'is only revoked, not removed', '`Closed:`, not `Reopened:`'],
   'ship-plan/phase-close.md': ['each `Secret on the host:` ledger line', 'while a wait on a file is open (`verify-and-fix`, section 5; stay on the feature branch',
     'read [follow-ups.md](follow-ups.md)', 'Corrected: <log path> <heading> — <old line> → <new line>',
     "--first-parent --since='<last> 23:59:59'", 'got the same answer', "this run's `Asked:` answer to the same question",
@@ -442,11 +443,13 @@ const PHRASES = {
     "It gets that step's ledger lines, as a held merge does",
     'all clean: an open hold gets its `Merge released:` line',
     // Held-merge warning gaps (#167).
-    'was closed without a merge, or no PR exists', 'is only revoked, not removed', 'no posted comment gives anything of a `Secret on the host:` line', 'has its title and description read too'],
+    'was closed without a merge, or no PR exists', 'is only revoked, not removed', 'no posted comment gives anything of a `Secret on the host:` line', 'has its title and description read too',
+    'with no `Lessons merge:` line for it do as phase-merge.md section 5, step 4 says', 'at the head the PR has now'],
   'ship-plan/red-base.md': ["git commit --amend -m 'Revert <short sha>'", 'append once `Secret on the host: on <base>: commit <short sha>` to the ledger, never the value',
     'when the reverted message cannot be read, right after the revert and before any push', 'until it succeeds nothing is pushed', "the revert PR's title names only the sha",
     // Held-merge warning gaps (#167).
-    '`Secret on the host: perhaps on <base>: commit <short sha>: its message not read`', '**The amend fails,** also on a second try', '**No posted text about the revert says that a secret stands on `<base>`, or where:**', 'Asked: run the amend on fix/revert-<pr> again?'],
+    '`Secret on the host: perhaps on <base>: commit <short sha>: its message not read`', '**The amend fails,** also on a second try', '**No posted text about the revert says that a secret stands on `<base>`, or where:**', 'Asked: run the amend on fix/revert-<pr> again?',
+    'runs the amend with `--only` added', 'no second revert is made', 'put the question in `questions.md` without the error'],
   // Long waits (#63).
   'ship-plan/long-waits.md': ['never `AskUserQuestion`', 'Waiting: handoff', '<your answers>', '5 minutes',
     'ship-issue\'s resume with no argument (`/ship-issue`) runs only there',
@@ -708,7 +711,7 @@ const PHRASES = {
     // No secret around a merge gets past the check (#165).
     'no `perhaps on <base>` line for it', 'one on `<base>`: checked there and revoked',
     // Held-merge warning gaps (#167).
-    'is only revoked, not removed', '`Closed:`'],
+    'is only revoked, not removed', '`Closed:`, not `Reopened:`', 'every pending `Asked:` question with the answer line; **the queue stops**'],
   'ship-issue/worktree.md': ['The ship-queue worktree'],
   'ship-plan/notifiers/slack.md': ['Merged reaction:', 'thread_ts', 'Slack: re-review', 'Slack: merged reaction',
     // Secrets, untrusted text and permissions (#74).
