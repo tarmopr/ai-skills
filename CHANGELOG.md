@@ -6,14 +6,14 @@ The format, the tags and how to roll a change back are in
 
 ## 0.55.0 - 2026-12-24
 
-- A review round whose only fixes are behaviour-keeping suggestions reruns the gates only, on a risk diff too, unless one is a security finding (issue [#91](https://github.com/tarmopr/ai-skills/issues/91)).
-- At `fast`, a run now fixes a mistake the branch itself added (a typo, a false or stale comment, dead code) when the fix keeps behaviour and has at most 5 lines (issue [#91](https://github.com/tarmopr/ai-skills/issues/91)).
-- verify-and-fix uses a `general-purpose` stand-in for a review agent that is not installed, reviews a late gate fix when **Re-review of fixes** asks, keeps a gap open to reviewers unless a ruling accepts it, and finishes what a cut-off `--comments` call left (issue [#91](https://github.com/tarmopr/ai-skills/issues/91)).
-- Before it pushes a fix, verify-and-fix compares its unpushed commits with what it read, and holds one that has a person's change until the user takes it back or publishes it; ship-plan checks files git was told to hide before it merges the base branch or a moved PR branch in (issue [#91](https://github.com/tarmopr/ai-skills/issues/91)).
-- Passwords, tokens, cookies and keys are written `[redacted]` in the issue, PR and comment text a run adds, and in the specs, plans, logs and commit messages it commits (issue [#91](https://github.com/tarmopr/ai-skills/issues/91)).
-- A lessons PR gets no "Merged" comment or Slack mark, and a person's commit on its branch is not pushed until you answer `try again` (issue [#91](https://github.com/tarmopr/ai-skills/issues/91)).
-- ship-plan's commits name their files, and ship-queue with keys in the argument looks only at those (issue [#91](https://github.com/tarmopr/ai-skills/issues/91)).
-- analyze-run counts the reviewers' yield, and other review rules that read two ways now read one (issue [#91](https://github.com/tarmopr/ai-skills/issues/91)).
+- A review round whose only fixes are behaviour-keeping suggestions reruns the gates only, on a risk diff too, unless one is a security finding ([#157](https://github.com/tarmopr/ai-skills/pull/157), issue [#91](https://github.com/tarmopr/ai-skills/issues/91)).
+- At `fast`, a run now fixes a mistake the branch itself added (a typo, a false or stale comment, dead code) when the fix keeps behaviour and has at most 5 lines ([#157](https://github.com/tarmopr/ai-skills/pull/157), issue [#91](https://github.com/tarmopr/ai-skills/issues/91)).
+- verify-and-fix uses a `general-purpose` stand-in for a review agent that is not installed, reviews a late gate fix when **Re-review of fixes** asks, keeps a gap open to reviewers unless a ruling accepts it, and finishes what a cut-off `--comments` call left ([#157](https://github.com/tarmopr/ai-skills/pull/157), issue [#91](https://github.com/tarmopr/ai-skills/issues/91)).
+- Before it pushes a fix, verify-and-fix compares its unpushed commits with what it read, and holds one that has a person's change until the user takes it back or publishes it; ship-plan checks files git was told to hide before it merges the base branch or a moved PR branch in ([#157](https://github.com/tarmopr/ai-skills/pull/157), issue [#91](https://github.com/tarmopr/ai-skills/issues/91)).
+- Passwords, tokens, cookies and keys are written `[redacted]` in the issue, PR and comment text a run adds, and in the specs, plans, logs and commit messages it commits ([#157](https://github.com/tarmopr/ai-skills/pull/157), issue [#91](https://github.com/tarmopr/ai-skills/issues/91)).
+- A lessons PR gets no "Merged" comment or Slack mark, and a person's commit on its branch is not pushed until you answer `try again` ([#157](https://github.com/tarmopr/ai-skills/pull/157), issue [#91](https://github.com/tarmopr/ai-skills/issues/91)).
+- ship-plan's commits name their files, and ship-queue with keys in the argument looks only at those ([#157](https://github.com/tarmopr/ai-skills/pull/157), issue [#91](https://github.com/tarmopr/ai-skills/issues/91)).
+- analyze-run counts the reviewers' yield, and other review rules that read two ways now read one ([#157](https://github.com/tarmopr/ai-skills/pull/157), issue [#91](https://github.com/tarmopr/ai-skills/issues/91)).
 
 ## 0.54.0 - 2026-12-24
 
