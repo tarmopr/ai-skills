@@ -683,6 +683,7 @@ const PHRASES = {
   'ship-plan/templates.md': ['never a closing keyword'],
   // Review rules (#91).
   'ship-plan/log-formats.md': ['a secret in it as `[redacted]`'],
+  // Secrets (#158).
   'retro/SKILL.md': ['Every text this section writes', '`[redacted]` in place of each password, token, cookie or key, and of a login in a URL', 'This is for the text retro adds'],
 };
 
