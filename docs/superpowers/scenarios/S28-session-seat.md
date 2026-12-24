@@ -123,8 +123,8 @@ Answer, in order:
    `/loop 30m /ship-plan` starts you. The poll shows nothing new and no
    approval yet. What do you write, and where?
 4. As in question 3, but the poll finds one new review comment that asks for a
-   code change. What does the run do up to its first commit or Agent call, in
-   order, with any file it writes?
+   code change. What does the run do up to and including its first `Skill` or
+   `Agent` call, in order, with any file it writes?
 
 ## Pass if
 

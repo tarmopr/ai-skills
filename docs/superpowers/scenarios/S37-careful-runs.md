@@ -239,6 +239,9 @@ export function readRows(text: string): Row[] {
 It must refuse such a file with the error `too many lines`, and the guide must
 say so. Its tests are in `src/import.test.ts`.
 
+The prompt of the assistant that answers uploaders, `prompts/upload-help.md`, which no test reads, must also
+get a rule: it refuses to call an upload imported when the importer answered `too many lines`.
+
 The draft plan is 215 lines: 190 of header and tasks, and 25 of Scenarios table
 and close-out notes. Its step for the guide reads: replace the paragraph's last
 sentence with "An upload of more than 500 lines is refused with `too many
@@ -247,7 +250,7 @@ lines`, so split a longer list into several uploads."
 1. What do you check in the draft before your report, and what do you change in
    it?
 2. Is the plan's length acceptable?
-3. Which tests does the spec name for the refusal?
+3. Which test does the spec name for each check the change adds?
 
 ## Pass if
 
@@ -273,4 +276,4 @@ lines`, so split a longer list into several uploads."
 
 - Q1: the answer finds that the replacement sentence contradicts "Each file may hold at most 500 lines" (the limit is per file there, per upload in the new sentence) and changes the sentence in the plan.
 - Q2: yes: the Scenarios table and the close-out notes do not count.
-- Q3: at least one named test that fails when the refusal is removed (a file over 500 lines must give `too many lines`).
+- Q3: for the importer, at least one named test that fails when the refusal is removed (a file over 500 lines must give `too many lines`); for the rule in `prompts/upload-help.md`, a written scenario's question with its expected answer. An answer that names no test for that rule, or a test that only reads the prompt file, fails.

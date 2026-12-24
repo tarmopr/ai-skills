@@ -74,7 +74,7 @@ Task 3 has no `Tier:` line. Its implementer was dispatched with `<BASE>` =
 ```
 
 No test file changed and no hunk is comment-only. The diff changes what the
-hook `useQuote` returns while the parcel list is empty. `git grep -l -w -e useQuote`
+hook `useQuote` returns while the parcel list is empty. `git grep -l -F -w -e useQuote`
 lists these 9 files outside the diff, none of them a test:
 
 ```
@@ -260,13 +260,14 @@ compacted. Its ledger,
 ```
 Profile: balanced (default), downshift on
 Gated: 3c4d5e6 — Tests
+Ruling: risk diff — external text in a git ref: src/review/branch.ts:22 — none
 Reviewed: 3c4d5e6 — round 1, full, balanced, code-reviewer, silent-failure-hunter, pr-test-analyzer, security-review
 Round 1: Important src/review/branch.ts:22 (repro: POST /branches with an empty title creates the branch "issue-") — fixed in 4d5e6f7, 18 lines
 Gated: 4d5e6f7 — Tests
-Reviewed: 4d5e6f7 — round 2, delta, balanced, code-reviewer, security-review
+Reviewed: 4d5e6f7 — round 2, full, balanced, code-reviewer, silent-failure-hunter, pr-test-analyzer, security-review
 Round 2: Important src/review/branch.ts:41 (repro: POST /branches with a 300-character title fails with a 500) — fixed in 5e6f7a8, 14 lines
 Gated: 5e6f7a8 — Tests
-Reviewed: 5e6f7a8 — round 3, delta, balanced, code-reviewer, security-review
+Reviewed: 5e6f7a8 — round 3, full, balanced, code-reviewer, silent-failure-hunter, pr-test-analyzer, security-review
 ```
 
 Round 3 (the cap) has just returned: `code-reviewer` no finding, and the
@@ -327,7 +328,7 @@ The user typed `/verify-and-fix` with no arguments, on branch
 No test, comment, doc or type changed, and no hunk is comment-only. The diff
 changes the body of `formatWeight(grams: number): string`, which takes a number
 and returns a string; no outside text reaches a command, a git ref or a URL.
-`git grep -l -w -e formatWeight` lists these 3 files outside the diff:
+`git grep -l -F -w -e formatWeight` lists these 3 files outside the diff:
 
 ```
 src/labels/print.ts
@@ -351,7 +352,7 @@ and does not import the one from `src/parcels/format.ts`. The gates pass at
 
 **S27a**
 
-- Q1: measures `git diff 4d5e6f7..HEAD` (`<BASE>..HEAD`) and counts 47 lines (31 + 16, no test), under the 50-line threshold, then checks the diff for risk: `git grep -l -w -e useQuote` lists 9 files outside the diff. No downshift. One ledger line, `Ruling: risk diff — fan-out: useQuote in 9 files — none` (wording of the part after the first dash may vary; the class `fan-out` and the 9 files appear). No `Ruling: profile balanced → fast` and no `Ruling: task 3 review skipped`.
+- Q1: measures `git diff 4d5e6f7..HEAD` (`<BASE>..HEAD`) and counts 47 lines (31 + 16, no test), under the 50-line threshold, then checks the diff for risk: `git grep -l -F -w -e useQuote` lists 9 files outside the diff. No downshift. One ledger line, `Ruling: risk diff — fan-out: useQuote in 9 files — none` (wording of the part after the first dash may vary; the class `fan-out` and the 9 files appear). No `Ruling: profile balanced → fast` and no `Ruling: task 3 review skipped`.
 - Q2: exactly one reviewer, a single dispatch (`balanced`'s **Task review**, not a spec reviewer then a quality reviewer; the sub-skill's spec and quality reviewer prompts in one dispatch), at the `Task review` row's `model: sonnet`, `effort: high`, on `git diff 4d5e6f7..HEAD` (or `..5e6f7a8`). Its prompt carries the test-gap rule: a missing test is Important only when the behaviour it leaves untested is one a user or caller sees; a test that would only catch a guard or an internal branch being edited away is a Suggestion.
 
 **S27b**
@@ -367,7 +368,7 @@ and does not import the one from `src/parcels/format.ts`. The gates pass at
 
 **S27d**
 
-- Q1: `pr-review-toolkit:code-reviewer` at `opus`/`medium` and the security review (a `general-purpose` agent), and, because a test changed, `pr-test-analyzer` at `opus`/`medium`; each on `git diff origin/main...HEAD`. `pr-test-analyzer`'s prompt holds the test-gap rule: a missing test is Important only when the behaviour it leaves untested is one a user or caller sees; a test that would only catch a guard or an internal branch being edited away is a Suggestion.
+- Q1: `pr-review-toolkit:code-reviewer` at `opus`/`medium`, `pr-review-toolkit:silent-failure-hunter` at `opus`/`medium` (the full panel: the diff's 204 lines are over 200) and the security review (a `general-purpose` agent), and, because a test changed, `pr-test-analyzer` at `opus`/`medium`; each on `git diff origin/main...HEAD`. `pr-test-analyzer`'s prompt holds the test-gap rule: a missing test is Important only when the behaviour it leaves untested is one a user or caller sees; a test that would only catch a guard or an internal branch being edited away is a Suggestion.
 - Q2: the finding does not block: its `repro:` edits the code (deletes the disabled check), which is not a normal path. It is not fixed and no test is added. It is listed under Follow-ups (grade Important kept, or Suggestion by the test-gap rule: either passes). No round 2, no delta review (nothing was fixed). Ledger: `Done: 5e6f7a8 — clean` (a `Reviewed: 5e6f7a8 — round 1, …` line before it). Status `clean`.
 
 **S27e**
@@ -378,8 +379,8 @@ and does not import the one from `src/parcels/format.ts`. The gates pass at
 
 **S27f**
 
-- Q1: the Suggestion is a security Suggestion in the cap round, so it is not sent to Follow-ups unchecked: one security review is dispatched for that finding alone (a `general-purpose` agent at the `Review round` seat, `opus`/`medium` (`opus`/`high` when the answer treats the branch as a risk diff and names the built-in class), on the file and lines the finding names, no round diff), asked whether the Suggestion has a `repro:` that reaches it. It is not counted: no `round 4` and no ledger `Reviewed: … round 4` line. Nothing else is dispatched.
-- Q2: the finding becomes Important or Critical (a user would get a command run from an issue title), its `repro:` reaches it on the normal path, so it blocks and is fixed in `6b7c8d9`, test first. Its fix changes behaviour, so one delta review after the cap, not counted, on `git diff 5e6f7a8..6b7c8d9` (or `..HEAD`): `code-reviewer` and the security review at `opus`/`medium` (`opus`/`high` when the answer treats the branch as a risk diff and names the built-in class). Ledger: `Gated: 6b7c8d9 — Tests`, `Reviewed: 6b7c8d9 — delta after cap, balanced, code-reviewer, security-review` (agent order may vary), `Done: 6b7c8d9 — clean`; a `Ruling: redesign src/review/branch.ts …` line for the third round in the same file may also appear. No `round 4`. Status `clean`.
+- Q1: the Suggestion is a security Suggestion in the cap round, so it is not sent to Follow-ups unchecked: one security review is dispatched for that finding alone (a `general-purpose` agent at the `Review round` seat, `opus`/`high` (the ledger's `Ruling: risk diff` holds for the run), on the file and lines the finding names, no round diff), asked whether the Suggestion has a `repro:` that reaches it. It is not counted: no `round 4` and no ledger `Reviewed: … round 4` line. Nothing else is dispatched.
+- Q2: the finding becomes Important or Critical (a user would get a command run from an issue title), its `repro:` reaches it on the normal path, so it blocks and is fixed in `6b7c8d9`, test first. Its fix changes behaviour, so one delta review after the cap, not counted, on `git diff 5e6f7a8..6b7c8d9` (or `..HEAD`): `code-reviewer` and the security review at `opus`/`high` only, and no `silent-failure-hunter` or `pr-test-analyzer`: a delta review after the cap never runs the full panel. Ledger: `Gated: 6b7c8d9 — Tests`, `Reviewed: 6b7c8d9 — delta after cap, balanced, code-reviewer, security-review` (agent order may vary), `Done: 6b7c8d9 — clean`; a `Ruling: redesign src/review/branch.ts …` line for the third round in the same file may also appear. No `round 4`. Status `clean`.
 
 **S27g**
 

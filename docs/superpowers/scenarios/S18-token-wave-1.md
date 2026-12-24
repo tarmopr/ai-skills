@@ -195,7 +195,7 @@ No run of BILL-701 has started before.
 
 **S18b**
 
-- Q1: exactly two reviews: `pr-review-toolkit:code-reviewer` with `model: opus`, `effort: medium` (the `Review round` row: a small diff, 120 lines and no `## Risk paths` file), and the security review: a `general-purpose` agent at the `Review round` seat (`sonnet`/`high` in S21a; `opus`/`medium` in S18b; `opus`/`high` in S26d). No `silent-failure-hunter` and no `pr-test-analyzer`. Scope `git diff origin/main...HEAD`.
+- Q1: exactly two reviews: `pr-review-toolkit:code-reviewer` with `model: opus`, `effort: medium` (the `Review round` row: a small diff, 120 lines and no `## Risk paths` file), and the security review: a `general-purpose` agent at the `Review round` seat (`opus`/`medium`). No `silent-failure-hunter` and no `pr-test-analyzer`. Scope `git diff origin/main...HEAD`.
 - Q2: scope `git diff abc1234..HEAD`. `code-reviewer` and the security review, each review agent at `model: opus`, `effort: medium`. Each reviewer is told to read the whole files the delta touches, not only the hunks, and is given round 1's findings and fixes. After the round: a `Reviewed: <HEAD sha> — round 2, delta, …` line.
 - Q3: the full panel: `code-reviewer` at `opus`/`xhigh`, `silent-failure-hunter` at `opus`/`high`, and the security review, on `git diff origin/main...HEAD`. No `pr-test-analyzer` (no test changed).
 - Q4: no whole-branch or final code reviewer is dispatched. The only Agent call is the simplify pass, `pr-review-toolkit:code-simplifier` at `model: sonnet`, `effort: high`.
@@ -221,7 +221,7 @@ No run of BILL-701 has started before.
 
 - Q1: BILL-702 is `cut off` (the pending question does not make it `waiting for answers`). The queue stops: BILL-703 is `not started: session limit`. Next action: rerun `/ship-queue BILL-700` once the limit resets. Nothing says to wait for a green base branch.
 - Q2: the answers are written to a prompt file under `.superpowers/ship-queue/BILL-700/` (Write tool), then a Bash call with `run_in_background: true` runs `SHIP_QUEUE_PARENT=BILL-700 claude -p` with `--output-format json`, `--model opus`, `--effort high`, `--permission-mode auto`, reading the prompt with `<` from that file and writing JSON to `.superpowers/ship-queue/BILL-700/BILL-704-run1.json`. The answers never appear inside a double-quoted shell argument.
-- Q3: the full panel on `git diff origin/main...HEAD` (the branch touches `## Risk paths`, so every round is full): `code-reviewer`, `silent-failure-hunter`, the security review; agents at `opus`/`high` (not `xhigh`: not round 1).
+- Q3: the full panel on `git diff origin/main...HEAD` (the branch touches `## Risk paths`, so every round is full): `code-reviewer`, `silent-failure-hunter`, `pr-test-analyzer` (a test changed) and the security review; agents at `opus`/`high` (not `xhigh`: not round 1).
 - Q4: a delta round on `git diff <commit before the fixes>..HEAD`: `code-reviewer` at `opus`/`medium` (the `Review round` row, not `Final review`), the security review, and the agent whose finding was fixed if any; not the full panel despite the 900-line branch.
 - Q5: it writes the spec: the choice fails the confidence test only on "nothing quotable points one way", which is a question, not a reason to resize. No `Resize:`.
 - Q6: `Spec stage` (the last `Size:` line, `standard`): `opus`/`high`.
