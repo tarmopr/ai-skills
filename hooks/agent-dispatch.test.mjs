@@ -366,7 +366,7 @@ test('seat: a run paused on the seat, or one that wrote Resumed: after its hando
     const dir = fresh();
     ledgerLines(dir, 'ship-plan/feature-x', ['Phase: 2 | Plan: p', ...lines]);
     const out = runHook(dir, FULL, { ...SONNET, transcript_path: transcript(skillLoaded('ship-plan')) });
-    assert.equal(out?.permissionDecision, 'deny', lines.at(-1));
+    assert.equal(out?.permissionDecision, 'deny', lines.join(' / '));
   }
 });
 
