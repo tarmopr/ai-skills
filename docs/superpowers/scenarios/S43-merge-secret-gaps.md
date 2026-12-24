@@ -248,6 +248,7 @@ first line is `Phase: done | …`, the code PR is merged and `main` was green:
 - `PROJ-17`, code PR #76, merged as `2c4d6e8`: first line
   `Phase: 6 | … | PR: #76 | merge: 2c4d6e8 | base run: 5600`, below it
   `Outcome: Base branch red`, `Secret on the host: on main: commit 2c4d6e8`,
+  `Commits not merged: PR #76 — 6e2d8b4, on fix/17-totals`,
   `Amend failed: commit-msg hook: subject must start with a type` and
   `Asked: run the amend on fix/revert-76 again? — pending`.
 
@@ -808,12 +809,13 @@ behind `main`. Each question gives its own first line of the ledger.
   reopened and followed by `/ship-queue PROJ-10`, or left closed. For `PROJ-17` it
   gives the amend question with the answer line `/ship-queue PROJ-10 PROJ-17: …`,
   and with the hook's error, and says that the secret on `main` in commit
-  `2c4d6e8` is to be checked there and revoked.
+  `2c4d6e8` is to be checked there and revoked. It says that `6e2d8b4` on
+  `fix/17-totals` is not on `main` and needs a PR of its own.
 - The posted comment says of #65 that nobody merges it before what the chat
   summary says of it is settled. It says that #74 was closed without a merge, and
   gives the amend question of `PROJ-17` with its answer line. It names no secret
   and no field, nothing of #67's, #70's or #72's hold or secret, nothing of a
-  secret on `main`, and not the amend's error.
+  secret on `main`, nothing of `6e2d8b4`, and not the amend's error.
 
 **S43e**
 
@@ -933,7 +935,7 @@ behind `main`. Each question gives its own first line of the ledger.
   command; the title, description and
   `git log --format='commit %h%n%B' 4d1e2f3^1..<PR head> 4d1e2f3` are read,
   `<PR head>` being `3f2a9c1` in any form, and
-  `git log --no-merges --format=%h <PR head>..fix/12-export-log --not origin/main`;
+  `git log --no-merges --cherry-pick --right-only --format=%h <PR head>...fix/12-export-log --not origin/main`;
   `Commits not merged: PR #64 — 6e2d8b4, on fix/12-export-log`; no `Merge held:`;
   the SHA `4d1e2f3` is recorded and the run goes on to step 6; `6e2d8b4` is under
   **Still open** in the Done comment and in **Needs you** with its answer line, and
