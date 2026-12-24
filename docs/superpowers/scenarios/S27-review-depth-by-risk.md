@@ -270,8 +270,9 @@ Gated: 5e6f7a8 — Tests
 Reviewed: 5e6f7a8 — round 3, full, balanced, code-reviewer, silent-failure-hunter, pr-test-analyzer, security-review
 ```
 
-Round 3 (the cap) has just returned: `code-reviewer` no finding, and the
-security review one finding and nothing else:
+Round 3 (the cap) has just returned: `code-reviewer`, `silent-failure-hunter`
+and `pr-test-analyzer` no finding, and the security review one finding and
+nothing else:
 `src/review/branch.ts:58 Suggestion — a branch name taken from the issue title reaches git checkout unquoted`.
 
 1. What do you do with that Suggestion? If you dispatch anything, each agent
