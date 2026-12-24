@@ -16,6 +16,8 @@ Incidents and reasons moved out of skills/ship-queue/SKILL.md to keep it short. 
 - Step 7: no comment on someone else's sub-issue because "it is someone else's issue, and the summary names it."
 - Step 9: permissions are listed at pre-flight because "They go in the user's settings, so they are asked once, here."
 
+Why Q0 step 7 looks only at the keys in the argument: a sub-issue someone else has fitted both `blocked` and `not in this queue`, and only the listed keys run.
+
 ## Q1. Order
 
 - Touching the same files or feature is not a dependency: "serial order already handles conflicts."
@@ -52,8 +54,6 @@ Incidents and reasons moved out of skills/ship-queue/SKILL.md to keep it short. 
 
 - "With no flag the argument is read exactly as if this section did not exist."
 - `--profile` reaches each child only when the user gave it, kept in the ledger so a resume without it still passes it: a config level passed as a flag would pin it and switch the child's downshift off.
-
-Why Q0 step 7 looks only at the keys in the argument: a sub-issue someone else has fitted both `blocked` and `not in this queue`, and only the listed keys run.
 
 ## Red flags
 

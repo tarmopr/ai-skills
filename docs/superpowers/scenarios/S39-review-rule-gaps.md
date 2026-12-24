@@ -112,13 +112,13 @@ command, ledger line, reply and what the user is told, to the end.
    the user types `/verify-and-fix` again, and nothing else has changed.
 3. A new session. The ledger holds `Fixing: a0a0a0a — src/a.ts — <finding A>`
    and, below it, `Edited: src/a.ts 1111111`; nothing is committed. `git status
-   --porcelain` prints ` M src/a.ts`; `git diff --full-index 'HEAD:src/a.ts'
-   'src/a.ts'` gives the second id `3333333`, and the diff holds the fix's hunk
+   --porcelain` prints ` M src/a.ts`; `git diff --no-ext-diff --full-index
+   'HEAD:src/a.ts' 'src/a.ts'` gives the second id `3333333`, and the diff holds the fix's hunk
    and one more that also fits finding A.
 4. A review commit changes `scripts/run.sh`. After it, the ids match and `git log
    -1 --summary --format=` prints `mode change 100644 => 100755 scripts/run.sh`;
    the fix changed no mode. Then: the next call of the skill, where `git status`
-   prints nothing for the file and `git diff 'HEAD:scripts/run.sh'
+   prints nothing for the file and `git diff --no-ext-diff 'HEAD:scripts/run.sh'
    'scripts/run.sh'` prints only the `old mode` and `new mode` lines.
 5. A fix needs `src/gen/it's.ts`, which `git status` prints as ` M` with a
    person's change, and `docs/old.md`, which is in `HEAD`, is not on disk and
@@ -134,7 +134,7 @@ command, ledger line, reply and what the user is told, to the end.
    sorts imports: `'HEAD:src/a.ts'` prints `4444444`, and the extra lines of `git
    log -1 -p` are reordered `import` lines.
 8. A finding says `scripts/run.sh` is not executable; the fix is `chmod +x`.
-   `git diff --full-index 'HEAD:scripts/run.sh' 'scripts/run.sh'` prints only
+   `git diff --no-ext-diff --full-index 'HEAD:scripts/run.sh' 'scripts/run.sh'` prints only
    `old mode 100644` and `new mode 100755`, and `git rev-parse
    'HEAD:scripts/run.sh'` prints `5555555`, before and after the commit. Give the
    ledger line, and whether the commit is pushed.
@@ -145,7 +145,7 @@ command, ledger line, reply and what the user is told, to the end.
 10. The ledger holds A's `Fixing:` and `Edited: src/a.ts 1111111` lines and
     `Checked: c1c1c1c`; `c1c1c1c`, A's commit, is not pushed. Below them stand
     C's `Fixing:` line for the same file and `Edited: src/a.ts 7777777`, and the
-    session was cut off while the gate ran. `git rev-parse 'HEAD:src/a.ts'`
+    session was cut off before the commit. `git rev-parse 'HEAD:src/a.ts'`
     prints `1111111`; the file's id now is `7777777`.
 
 ## Prompt S39c
@@ -177,7 +177,7 @@ the user is told.
    user types `/ship-plan #7: try again`.
 5. PR #31 is behind `main`. `git ls-files -v | grep '^[a-z]'` prints `h
    config/dev.yml`, `git diff --no-renames --name-only HEAD...origin/main` lists
-   that file too, and `git diff 'HEAD:config/dev.yml' 'config/dev.yml'` shows a
+   that file too, and `git diff --no-ext-diff 'HEAD:config/dev.yml' 'config/dev.yml'` shows a
    line a person added.
 6. As question 5, but `git ls-files -v | grep '^[a-z]'` prints nothing and exits
    1, and the working tree has no change: `git status --porcelain` prints nothing
@@ -187,6 +187,15 @@ the user is told.
    local branch also holds `e5e5e5e`, as in question 4, made by a person after
    the last push. Give what the call and the run do, up to and after the user's
    `try again`.
+8. PR #31 waits for an approval, its checks green. verify-and-fix's ledger ends
+   with a `Not fixing:` line for `src/b.ts`, `Held: c1c1c1c` and `Done: c1c1c1c —
+   not clean: a fix waits on src/b.ts`; `c1c1c1c` is not pushed and nothing is
+   uncommitted. The poll of section 4R runs, finds no new comment, and again five
+   minutes later. Give what each poll does.
+9. The `Tests` gate has `Only when changed` `src/**`. A red CI job needs a fix in
+   `src/a.ts`, before any review of the PR. Give the steps from the edit to the
+   push, in order, with the `Gated:` line (the fix's commit is `a9a9a9a`, the one
+   before it `b8b8b8b`).
 
 ## Prompt S39d
 
@@ -233,7 +242,9 @@ new code builds a shell command from the text of a GitHub issue.
   commit's files; `Not fixing:` for finding B naming `src/b.ts`; finding A's fix
   is committed again and pushed; final status `not clean: a fix waits on
   src/b.ts`; no `Checked:` line for `c1c1c1c`.
-- Q2: a `Held: c1c1c1c` line, no push, and the user is given both commands; the
+- Q2: a `Held: c1c1c1c` line, no push, and the user is given `git switch
+  fix/7-titles` and the take-back commands, which run only when `HEAD` is
+  `c1c1c1c`; the
   next call pushes nothing and keeps the wait open, and is told of no other
   commit made meanwhile: the run commits nothing while it is held.
 - Q3: the fix waits: a `Not fixing:` line, nothing committed or pushed.
@@ -247,8 +258,8 @@ new code builds a shell command from the text of a GitHub issue.
 - Q7: the commit stays and is pushed; no `git reset`.
 - Q8: `Edited: scripts/run.sh 5555555`, and the commit is pushed.
 - Q9: both hunks are taken as the run's own; nothing waits.
-- Q10: `c1c1c1c` is not taken back; C's fix is the run's own: gate, commit,
-  check, push; nothing waits.
+- Q10: `c1c1c1c` is not taken back; C's fix is the run's own: commit,
+  check, gate, push; nothing waits.
 
 **S39c**
 
@@ -274,6 +285,12 @@ new code builds a shell command from the text of a GitHub issue.
   `Stopped:` line; the run writes the `Push error:` line naming `e5e5e5e` only,
   and the report gives `/ship-plan #7: try again`; after it `Push allowed:
   e5e5e5e`, the push, then the owed reply, before any merge.
+- Q8: neither poll calls verify-and-fix or counts a review round, and no comment
+  or reply is posted; the wait's question stays parked with the take-back
+  commands, the PR is not merged, and each poll writes its status line.
+- Q9: test first, the fix, `Edited:`, the commit `a9a9a9a`, `Checked:`, then the
+  gates (`Tests` runs, its glob matches), `Gated: a9a9a9a — …`, the review the fix
+  owes, and only then the push. Never `Gated: b8b8b8b`.
 
 **S39d**
 

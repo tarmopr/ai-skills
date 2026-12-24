@@ -46,6 +46,12 @@ Incidents and reasons moved out of skills/verify-and-fix/SKILL.md to keep it sho
 - `repro:` whenever **Blocks the loop** takes its `fast` or `balanced` value (not by level: a `## Profile` row can set it under another level, and without `repro:` no Important could block): a reviewer's Important finding often describes a state no caller reaches. Asking for the input that reaches it lets the session apply **Blocks the loop** mechanically instead of re-grading.
 - A small diff's round 1 `code-reviewer` takes `Review round` at every level: the 200-line test is about the model, not the panel, so `fast`'s reduced panel on a large diff still gets the `Final review` model.
 
+Why a `general-purpose` stand-in for a review agent that is not installed: a second reader is worth more than the session reviewing its own work. The Simplify pass already does the same.
+
+Why a gate failure's fix that no round follows is judged by **Re-review of fixes**: the next round's scope covers a fix made before it, and nothing covers one made after the last round.
+
+Why a gap is "left on purpose" in a brief only with its `Ruling:` and its cost: in one run such a list hid two gaps that the PR's AI reviewer then raised, one graded Important.
+
 ## 4b. PR review comments
 
 - Without a PR there are no review comments.
@@ -65,6 +71,18 @@ Incidents and reasons moved out of skills/verify-and-fix/SKILL.md to keep it sho
 - Every later call takes up an open wait (#143): a finding that is no PR comment is in no later fetch, so nothing else would bring it back. A wait with nothing left to fix gets a `Ruling:` line, and a Suggestion's is never open, unless it is an approver's own request: ship-plan's poll would else find a free file each time and use up its review rounds.
 - A wait closes on its outcome, not on its `Fixing:` line (#143): a call cut off before the commit would leave a finding nobody takes up. The commit that settles it, the run's own or the person's, is pushed first: the PR could else merge without it.
 - A rule of the form "when X, do Y" lists its entry points before the first edit (#105): in one run each of three rounds found another entry point that the rule missed.
+
+Why the commit is compared by content: reading alone takes a person's edit for the same finding, made before a cut-off, for the run's, and never sees lines saved between the last read and `git commit`. The blob id of the working file equals the committed one unless something changed it in between. The `Checked:` line is there because a later fix of the same file writes a new `Edited:` line: without it, a resume would compare the earlier, good commit with the later fix's id and take it back. After a cut-off nobody remembers the run's own later edits, so an id that changed since the last `Edited:` line is always a person's.
+
+Why a commit with a person's line is taken back and not reverted: a revert leaves the line in the branch's history, which the push publishes.
+
+Why a `Held:` commit holds the merge even when its fixes are only Suggestions: ending `clean` would lead to a push, which publishes the person's line.
+
+Why the gates run on the commit: the rows with globs are picked from the commits since the last gated sha. Gates run before the commit would find no changed file, skip the tests of the fix, and record the sha of the commit before it.
+
+Why the user's commands for a held commit name the branch and test its sha: the tree is clean, so a queue goes on to another branch, and a bare `git reset --soft HEAD~1` there takes back someone else's commit.
+
+Why `--no-ext-diff`: with `diff.external` set, `git diff` prints no `index` line, or nothing at all.
 
 ## 6. When to stop and ask
 
@@ -88,19 +106,3 @@ Incidents and reasons moved out of skills/verify-and-fix/SKILL.md to keep it sho
 ## Runner mode (ship-runner)
 
 - Nobody is watching a runner child.
-
-## Gaps in the review rules
-
-Why a `general-purpose` stand-in for a review agent that is not installed: a second reader is worth more than the session reviewing its own work. The Simplify pass already does the same.
-
-Why a gate failure's fix that no round follows is judged by **Re-review of fixes**: the next round's scope covers a fix made before it, and nothing covers one made after the last round.
-
-Why a gap is "left on purpose" in a brief only with its `Ruling:` and its cost: in one run such a list hid two gaps that the PR's AI reviewer then raised, one graded Important.
-
-Why the commit is compared by content: reading alone takes a person's edit for the same finding, made before a cut-off, for the run's, and never sees lines saved between the last read and `git commit`. The blob id of the working file equals the committed one unless something changed it in between. The `Checked:` line is there because a later fix of the same file writes a new `Edited:` line: without it, a resume would compare the earlier, good commit with the later fix's id and take it back. After a cut-off nobody remembers the run's own later edits, so an id that changed since the last `Edited:` line is always a person's.
-
-Why a commit with a person's line is taken back and not reverted: a revert leaves the line in the branch's history, which the push publishes.
-
-Why a `Held:` commit holds the merge even when its fixes are only Suggestions: ending `clean` would lead to a push, which publishes the person's line.
-
-Why hidden files are checked before a merge: with `assume-unchanged`, `git merge` of a file the person and the other side both changed stops with "Aborting" and still drops the person's line. That happens when the branches have diverged; in a fast-forward the merge aborts and the line stays. With `skip-worktree` it is refused and the line stays.

@@ -41,3 +41,5 @@ Why step 5 reads the PR's state before it calls a merge refused (#131): `gh pr m
 Why a lessons PR's refusal does not ask mid-run (#131): the code is merged and the rest of the close-out does not depend on that PR, while asking the batch hands off and stops (#63). Its `Lessons: left open` line comes before the other lines of the refusal: it alone keeps a resume from running the refused merge again. Nothing else in the run waits for an answer about it either, so it is an item the user settles by merging the PR, as an open item of a withheld done status is.
 
 Why a lessons PR gets no "Merged" comment, no Slack mark and its own SHA line: the comment, the mark and the first line's `merge:` are the code PR's.
+
+Why hidden files are checked before a merge: with `assume-unchanged`, `git merge` of a file the person and the other side both changed stops with "Aborting" and still drops the person's line. That happens when the branches have diverged; in a fast-forward the merge aborts and the line stays. With `skip-worktree` it is refused and the line stays.

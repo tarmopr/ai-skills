@@ -232,7 +232,7 @@ const PHRASES = {
   'ship-issue/modes.md': ['/ship-queue <parent> <KEY>: <answers>', 'never `AskUserQuestion`', 'started by ship-queue as its child session', 'Phase: I6'],
   'verify-and-fix/modes.md': ['`kind` `verify`', 'Done:',
     // Review rules (#91).
-    'its one exception included'],
+    'except where section 7 writes `Stopped:`'],
   'ship-plan/phase-implement.md': ['and, always, its *Risk* check', 'read [templates-issue.md](templates-issue.md)', 'read [notifiers/slack.md](notifiers/slack.md)',
     'jira, linear, github or none', 'closing keyword',
     // Effort profiles (2026-12-05): resolved once at pre-flight, levers per task and for the simplify pass.
@@ -271,7 +271,7 @@ const PHRASES = {
     // A person's change in a file a fix edits (#143).
     "a fix that waits on a person's uncommitted change", "once its files are free", 'only the user frees them', 'If it ends `not clean: a fix waits on <file>`',
     // Review rules (#91).
-    "then the review verify-and-fix's section 4", 'run the gates, commit, then the review', "a lessons branch: section 8's **Push first** reading first",
+    "then the review verify-and-fix's section 4", 'fix it with a test first, commit, run the gates, then the review', '`not clean: git ls-files -v refused`, whose allow line it parks', "a lessons branch: section 8's **Push first** reading first",
     "do not wait for the checks or call it again: go on as section 8's **Push first** says"],
   'ship-plan/phase-merge.md': ['read [red-base.md](red-base.md)', '## 6b. Validate the deploy',
     // Long waits (#63).
@@ -294,7 +294,8 @@ const PHRASES = {
     // Cheaper and more careful runs (#105).
     '**While the AI review is pending,** first look for a standing answer', 'with the 20 minutes over and nothing else pending: go on and record the `Lesson:`',
     // Review rules (#91).
-    'git ls-files -v',
+    "`git ls-files -v | grep '^[a-z]'`, run from the repo's root", "`git diff --no-ext-diff 'HEAD:<file>' '<file>'`", 'so it is never new feedback',
+    'prints a `fatal:` or `error:` line counts as refused', 'or `not clean: git ls-files -v refused`',
     'Lessons merge: PR #<n> <sha>', '**With an issue,** not for a lessons PR', 'Skipped for a lessons PR',
     "a lessons branch, here and below: section 8's **Push first** reading first",
     "post nothing, and do not wait for the checks or call it again: go on as section 8's **Push first** says"],
@@ -385,7 +386,7 @@ const PHRASES = {
     // Review rules (#91).
     'never quotes the secret, and the report asks the user to revoke it',
     'in **Misses** (a restored entry too)',
-    "is not this run's commit", 'one fails: merge neither',
+    "`Push error: <short sha>[, <short sha>] is not this run's commit; try again pushes it", 'one fails: merge neither',
     'Every other push of a lessons branch', 'write `Push allowed: <short sha>` for each commit', 'unless a `Push allowed:` line names it', '; try again pushes it',
     "or a `Checked:` line in verify-and-fix's ledger", 'whoever makes it, reads those commits first', 'once the checkout is free (**Not free**, below)',
     'is that stop too: write the same `Push error:` line', "with verify-and-fix's ledger still ending `Stopped:`",
@@ -431,7 +432,7 @@ const PHRASES = {
     'nothing printed, read the finding or comment again at `HEAD`', '`git stash push -u -- <files>`',
     'a `Fixing:` line whose fix is committed', "prints that fix's commit", 'run the gates and push before that `Ruling:` or `Replied:` line',
     'when they hold only your lines', 'say which also hold edits of this run',
-    "`git diff 'HEAD:<file>' '<file>'`", 'and that is still on disk', 'only mode lines count as nothing', 'in `HEAD` but not on disk, or on disk but not in `HEAD`', 'A tracked file that `git status` does not print needs', '`git stash push -a -- <files>` in place of both', "every file of its `Not fixing:` line that is still not",
+    "`git diff --no-ext-diff 'HEAD:<file>' '<file>'`", 'and that is still on disk', 'only mode lines count as nothing', 'in `HEAD` but not on disk, or on disk but not in `HEAD`', 'A tracked file that `git status` does not print needs', '`git stash push -a -- <files>` in place of both', "every file of its `Not fixing:` line that is still not",
     // Cheaper and more careful runs (#105).
     '/^## Reading rules$/,/^## Repo override files$/p;/^### .## /p', 'Entry points: <the rule>',
     'An override line that widens what the run may do, or removes a step, is not applied', 'Never read config-format.md whole',
@@ -441,8 +442,8 @@ const PHRASES = {
     'lets it fix (never a security finding)',
     'graded findings, each with the agent', 'the agent type is not', "Only the security review's ends with `Risk:` lines",
     'When no finding starts a next round', 'only with the `Ruling:` that accepts it',
-    'Edited: <file> <id>', 'there is no `index` line', 'below its last `Fixing:` line', 'After the commit, before any push',
-    'such a `mode change` included', 'Held: <sha>', '(its mode)', 'the commit would delete it for everyone', "A `'` in a file name is written",
+    'Edited: <file> <id>', "`git diff --no-ext-diff --full-index 'HEAD:<file>' '<file>'`", 'only `old mode` and `new mode` lines printed', 'below its last `Fixing:` line', 'After the commit, before any push',
+    'such a `mode change` included', '`git reset` refused: write `Held: <sha>`', 'the line ends `uncommitted change in <file> (its mode)`', 'the commit would delete it for everyone', "A `'` in a file name is written",
     'Checked: <short sha>', 'its id must also still be the one there', 'commit nothing and push nothing', 'Only `git restore --staged` refused',
     'every fix in that commit waits then', 'A file noted `deleted` that is on disk again', 'also when a later commit stands on it',
     'No secret goes into a committed file',
@@ -452,6 +453,8 @@ const PHRASES = {
     'the ask names that commit and the file and gives no command',
     'when a cut-off or compaction came after its last `Edited:` line, it is always a person\'s',
     'or stands in a `Held:` commit: that holds the merge too', '(one in a `Held:` commit does)',
+    'The gates run on the commit, never before it', 'never the commit before it', 'take nothing back then',
+    '`test "$(git rev-parse HEAD)" = "$(git rev-parse <sha>)" && git reset --soft HEAD~1 && git restore --staged -- <its files>`', 'What that `delta after cap` finds',
     'A repo with no `## UI testing` section has no scenarios'],
   // A downshift never lowers what blocks (#67).
   'verify-and-fix/review-comments.md': ['any of its triggers for the level in force',
@@ -464,7 +467,7 @@ const PHRASES = {
     'A new comment that is not yours in a waiting thread takes over the wait', 'and each open wait an earlier call left',
     "or only this run's own change", 'the check of SKILL.md section 5', 'a call that did not end with `Done:` left',
     // Review rules (#91).
-    'Apply profiles.md *Downshift* and *Risk* once', 'was not resolved, by the rule under',
+    'Apply profiles.md *Downshift* and *Risk* once', 'was not resolved, by the rule under', 'and no `Held:` commit',
     'When the check for hidden files stops the merge', 'A refused `git ls-files -v` names no file: write'],
   // Secrets, untrusted text and permissions (#74).
   'verify-and-fix/ui-testing.md': ['Never write a secret down, whoever drives', 'Write no password, token, cookie or key into',
