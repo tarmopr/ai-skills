@@ -84,7 +84,7 @@ Always: `git` and `node`. The ship skills (ship-issue, ship-plan, ship-queue, ve
 |---|---|
 | `gh` | GitHub repos and the GitHub Issues tracker |
 | `az` and its `azure-devops` extension | Azure DevOps repos only |
-| `jq` | ship-queue |
+| `jq` | ship-queue, and ship-issue with GitHub Issues |
 | `claude` CLI | runner mode |
 | `superpowers` plugin | ship-issue and ship-plan (brainstorming, plans, debugging) |
 | `pr-review-toolkit` plugin | review agents in ship-plan and verify-and-fix |

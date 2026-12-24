@@ -35,7 +35,7 @@ Otherwise return candidates only: `list_issues` with the configured team and a `
 
 ## Read an issue
 
-`get_issue` with the id, and its comments with `list_comments`. The issue description may be the plan; with Linear unavailable there is no plan, so park it and ask now.
+`get_issue` with the id and `includeRelations: true` (how other issues are linked to it), and its comments with `list_comments`. The issue description may be the plan; with Linear unavailable there is no plan, so park it and ask now.
 
 ## List sub-issues
 

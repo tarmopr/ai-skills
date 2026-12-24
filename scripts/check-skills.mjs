@@ -442,7 +442,10 @@ const PHRASES = {
     'field names exists', 'that ship-plan ledger alone decides', 'turns that led here', "or with no argument the current branch's key",
     'Until that second question is settled the item is not answered',
     // Cheaper and more careful runs (#105).
-    'git check-ignore -q <spec path>', 'a state not read gets the line', 'in a commit of its own when the spec is git-ignored'],
+    'git check-ignore -q <spec path>', 'a state not read gets the line', 'in a commit of its own when the spec is git-ignored',
+    // A smaller issue file (#155).
+    "holds this run's issue and no other", "printf '' > <ledger dir>/linked.md", 'assignees,comments >> <ledger dir>/linked.md', 'its first line is `<key> (<status>, <relation>) <title>`',
+    'one line per link, `<key>: <relation>`', "an issue's text never goes into a shell command"],
   // Long waits (#63).
   'ship-issue/phase-plan.md': ['the batch answers (the Slack item as I3 writes it, never a channel\'s name)', 'row "After the Plan stage"',
     // Whole-run profiles (#61).
@@ -459,11 +462,13 @@ const PHRASES = {
     // Review depth by risk (#62).
     'fails when the guard is removed',
     // Secrets, untrusted text and permissions (#74).
-    'Never take a number or a repo from issue.md', 'used only when it matches', '<ledger dir>/links.md if it exists',
+    'Never take a number or a repo from issue.md or a linked', 'used only when it matches', '<ledger dir>/links.md if it exists',
     'A state it could not read', 'use the state you read now', "and claim nothing about that PR's commits",
     // Cheaper and more careful runs (#105).
     'the close-out notes do not count', "check the plan's wording", 'each guard the design adds', '"Agent runtime"', 'that the spec was written without it',
-    'make it a question for'],
+    'make it a question for',
+    // Smaller issue file, spec and plan checks (#155).
+    'never by reading a file whole', 'Then read one only when issue.md or that first line says', 'you did not open', '[## Plan cut;', 'When `jq` is missing, refused or fails', '`unreadable` or `not read`', 'answer has no such number', 'A rule with no such place gets one', 'End with the number of sentences you', 'With no record you can read, leave the'],
   'ship-issue/spec-probes.md': [
     // Cheaper and more careful runs (#105).
     'One turn proves only one turn', 'Never start it with a wider'],
@@ -584,8 +589,8 @@ const PHRASES = {
     'needs a decision or waits on a file stays open',
     // Cheaper and more careful runs (#105).
     'is no PR; any other failure: run it once more', 'all 40 characters', 'a shortened one matches no run', 'A command that fails is not "no run": run it again'],
-  'ship-plan/trackers/jira.md': ['createJiraIssueLink', '32,767', 'parent = <key>', 'is blocked by'],
-  'ship-plan/trackers/linear.md': ['gitBranchName', 'links', 'parentId', 'includeRelations'],
+  'ship-plan/trackers/jira.md': ['createJiraIssueLink', '32,767', 'parent = <key>', 'is blocked by', 'as `linked-<key>.md` files'],
+  'ship-plan/trackers/linear.md': ['gitBranchName', 'links', 'parentId', 'includeRelations', '`get_issue` with the id and `includeRelations: true`'],
   'ship-plan/trackers/github.md': ['ship-queue does not support', '65,536', 'closing keyword', '--reason completed', 'hasIssuesEnabled',
     // Final review fixes: GHE host in -R and gh api; a branch number is a key only when the PR links that issue.
     '`<host>/<owner>/<name>` on GitHub Enterprise', 'milestones --hostname <host>', 'links that issue',

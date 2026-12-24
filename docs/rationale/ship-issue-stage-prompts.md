@@ -22,7 +22,9 @@ Why every PR the run depends on is re-checked: A PR can merge or move while the 
 
 Why a PR number from the ledger gets the digit check and the origin repository too (#74): the ledger's lines can quote what a stage read in issue text, so a number there gets the same checks. The older line took `<n>` from the label's digits, and a PR the ledger names has no label. Why a state that could not be read is a `Ruling:`: "nothing changed, write nothing" was the nearest rule, so a network error passed as an unchanged PR. Why an unverified head keeps the state just read: `gh pr view` did answer, and a PR that has merged must not be described as open because its head could not be fetched. Why a `#<n>` that is no PR is skipped: with GitHub Issues as the tracker the ledger's `#<n>` is often an issue, the run's own too.
 
-Why an unreadable linked issue or PR is said (#105): a failed read left its `unreadable` line in links.md and no step said what to do with it, so the spec could be written as if nothing were linked; work that builds on it or waits for it cannot be designed without knowing what it holds.
+Why a linked issue or PR that was not read is said (#105, #155): a failed read left its `unreadable` line in links.md and no step said what to do with it, so the spec could be written as if nothing were linked; work that builds on it or waits for it cannot be designed without knowing what it holds.
+
+Why the linked issues are listed and not read whole (#155): in #105's run they made up most of a 93,696-byte issue.md, mostly closed issues' plans that the work did not need. The list shows each number, state and title, so an issue that the text barely mentions but that covers part of the work is still opened. `jq` and not `grep` for GitHub Issues: `gh` prints each issue as one line of JSON, which a line range cannot cut. Why the read says where it cut a plan and lists the headings after it: ship-issue appends `## Done when` after `## Plan`, and a cut that says nothing would hide it. Why the issue's text is marked with `| ` and comments print as JSON: in plain text, either can hold a line that looks like another person's comment. Why the unopened issues are named in a Ruling: a wrong skip then shows in the report.
 
 ## Research (mode new)
 
@@ -32,6 +34,8 @@ Why generated code is checked against architecture rules: Generated code breaks 
 
 Why a claimed reference is read in the target's own manifest: a spec once said a test project already referenced a shared test package because a sibling project did; the target lacked it, and the plan had to add it.
 
+Why a removed read lists the rules it held (#155): #105's spec stopped a whole-file read, and one safety rule stood only in the part no longer read (an override may not widen what a run may do). Nothing said so, and the change dropped it until a later check restored it.
+
 Why rolled-back probes are allowed on a local database other sessions share: a Spec stage proved policy shapes, call counts and planning cost with rolled-back DDL and test rows, which made the spec exact (issue #112). The prompt said only "nothing to any shared environment", so it was unclear whether that was allowed. One script in one call, ending in ROLLBACK, bounds how long the probe holds its locks: a lock timeout only bounds the wait to take one, and a transaction left open between tool calls would block other sessions for as long as the stage pauses (PR #113 review). The statement timeout bounds a slow query inside it. A rollback does not undo everything: a sequence advanced by an insert stays advanced, which harms no other session; a call that leaves the database is not undone at all, so it is a question. The note in spec-notes.md lets the run see what was done. A write that commits would change what other sessions test against, so it stays a question.
 
 ## Acceptance checks
@@ -39,6 +43,8 @@ Why rolled-back probes are allowed on a local database other sessions share: a S
 A first spec once required "merge-tree reports none" against a PR that already conflicted on the base, and a `\.StartAsync\(` grep that matched the very helper calls the spec meant to allow.
 
 ## Design and spec
+
+Why the builder check reads supplied sentences in their paragraph (#155): #105's spec was a standard one, and its replacement text had an inverted "does", a `sed` example with no file and a read range without the section list it depends on. Each looked right alone. The check's own prompt, from superpowers:brainstorming, says to skip wording, so the added task says that it counts anyway; the number of sentences shows that the task was done.
 
 Why tests are sized to the change: A first spec once put two configuration values in Helm charts and tested them with a hand-written YAML reader; the reader took eight review rounds, and the user's review moved the values to `appsettings.<Environment>.json` and dropped those tests.
 
@@ -52,7 +58,7 @@ Why commit order is checked: A spec once put a new constant after the commit who
 
 ## Row small
 
-Why the plan's wording is checked (#105): both real mistakes of one run were sentences the small plan supplied, and the small route has no builder check, so the stage rereads each supplied sentence inside its paragraph. The design row takes the check too, since its plan is written as "Row small" says. The standard Plan stage gets no such check: the issue names the small route.
+Why the plan's wording is checked (#105): both real mistakes of one run were sentences the small plan supplied, and the small route has no builder check, so the stage rereads each supplied sentence inside its paragraph. The design row takes the check too, since its plan is written as "Row small" says. The standard Plan stage gets no such check; on the standard route the spec's builder check reads the text the spec supplies (#155).
 
 Why the cap counts only the header and the tasks: a `small` plan had 207 lines, 39 of them the Scenarios table and the close-out notes.
 
@@ -71,6 +77,8 @@ Why the `Tier:` line: It picks the model that implements the task.
 Why no closing keyword before the key: on GitHub Issues it closes the issue at merge (a spec once gave four of five without it).
 
 Why existing-code claims are grepped: A plan once said every payment-failure log line already carried the error fields; several did not, and they surfaced across three review rounds.
+
+Why claims about past events are checked (#155): #105's plan said that a run had shipped untested guards, while the issue said only that its spec had none. The sentence was meant for a rationale file; the task review caught it. In the Plan stage the check is one lookup and saves the fix.
 
 Why named paths are checked (#114): a plan named a file that did not exist under that path; the implementer had to search for the real one. `git ls-files` costs one call per path while the plan is written.
 
