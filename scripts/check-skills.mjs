@@ -219,6 +219,9 @@ const PHRASES = {
     '/^## Reading rules$/,/^## Repo override files$/p;/^### .## /p', 'Never read config-format.md whole',
     // Review rules (#91).
     'each commit of new changes names its files',
+    // Phase and status rules (#169).
+    '**Only forward.** A line that already names this section or a later one stays as it is',
+    '`7` and `8` only when the outcome is Done: any other outcome keeps the phase it stopped at',
   ],
   'ship-plan/runner-child.md': [...RUNNER_PHRASES, "never a channel's name", 'a line in a ship-plan ledger only by ship-plan, after the check its `modes.md` names'],
   'ship-plan/modes.md': ['before any `Asked:` line is rewritten', '`Progress: answers not recorded — ',
@@ -629,6 +632,8 @@ const PHRASES = {
   // A secret on the PR before the merge (#161): the posted texts name no place.
   'ship-plan/templates-pr.md': ["for a held merge only: a person, before anyone merges the open PR; see the run's report", "the merge is held for the user, as the run's report says"],
   'ship-plan/templates-issue.md': ["for a held merge only: a person, before anyone merges the open PR; see the run's report", 'Which tracker does this repo use?', 'No tracker (the PR is the record)', '"GitHub Issues"', 'gh issue list -R <Repo> --state all --limit 1', 'prefixed with `<host>/`',
+    // Issue status (#169).
+    '*Create an issue* sets no status',
     // Acceptance criteria before the done status (#109).
     '- Still open:', 'Merged; the issue stays open.', 'Merged; the issue was already closed.',
     // Resume and handoff gaps (#77).
@@ -713,6 +718,8 @@ const PHRASES = {
     // Cheaper and more careful runs (#105).
     '--branch=<base> --commit <full sha>', '--branch <base> --commit <full sha>', 'is no PR; any other failure: run it once more',
     'A command that fails is not "no run" either: run it again',
+    // Head check (#169).
+    'must equal `headRefOid`',
     ...SECRET_PHRASES],
   'ship-plan/hosts/azure-devops.md': ['{title:title,description:description}', 'git merge-base --is-ancestor', 'Full description in the first comment',
     // Resume and handoff gaps (#77).
