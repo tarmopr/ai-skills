@@ -616,6 +616,7 @@ const PHRASES = {
     'the question is ruled or asked like any other',
     // A resumed run no longer waits (#86).
     "`Resumed: <date>`, right before this skill's first Agent call, commit or push after a resume",
+    'with no `Resumed:` line below the last one, whatever else follows it',
     // Phase marks the usage report reads (#84).
     "perl -i -pe 's/^Phase: [^|\\n]*/Phase: I<n> / if $. == 1'",
     // Resume and handoff gaps (#77).
