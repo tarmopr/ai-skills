@@ -2,6 +2,8 @@
 
 Read when `## Slack` names a channel, or when it is missing and the channel must be chosen. Never with `Channel: none`. The format of `## Slack` is in [config-format.md](../config-format.md).
 
+**Every text sent from here** (a review request, a re-review request): read it first, and write `[redacted]` in place of each password, token, cookie or key, and of a login in a URL, also inside an error quoted word for word.
+
 ## Choose the channel
 
 Read `## Slack` from the config, else from `.claude/ship-plan.local.md` (config-format.md). **Neither has it:** ask now, before the run goes on, in this step's own `AskUserQuestion` call (its answer comes back in the same turn, so no answer line is needed): "Post a review request to Slack when the PR is created? The channel's name and id, a private one's too, are committed to `.claude/ship-plan.md`, where everyone who can read this repo sees them."

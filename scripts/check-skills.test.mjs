@@ -44,10 +44,10 @@ test('the scratch copy passes as it is', () => {
 
 test('a private name in a skill outside the FILES table is caught', () => {
   const dir = tree({ patterns: `${WORD}\n` });
-  appendFileSync(join(dir, 'skills', 'retro', 'SKILL.md'), `\nSee ${WORD} here.\n`);
+  appendFileSync(join(dir, 'skills', 'handoff', 'SKILL.md'), `\nSee ${WORD} here.\n`);
   const r = run(dir);
   assert.equal(r.status, 1);
-  assert.match(r.stdout, new RegExp(`retro/SKILL\\.md: ${PRIVATE_HIT.source}`));
+  assert.match(r.stdout, new RegExp(`handoff/SKILL\\.md: ${PRIVATE_HIT.source}`));
   assert.doesNotMatch(r.stdout, new RegExp(WORD), 'the private text is never echoed');
 });
 
@@ -111,11 +111,11 @@ test('from a worktree, the main checkout\'s private file is used', () => {
   git(dir, 'commit', '-q', '-m', 'init');
   const wt = join(realpathSync(mkdtempSync(join(tmpdir(), 'check-skills-wt-'))), 'w');
   git(dir, 'worktree', 'add', '-q', wt);
-  appendFileSync(join(wt, 'skills', 'retro', 'SKILL.md'), `\n${WORD}\n`);
+  appendFileSync(join(wt, 'skills', 'handoff', 'SKILL.md'), `\n${WORD}\n`);
   const r = run(dir, { SKILLS_REQUIRE_PRIVATE: '1' }, join(wt, 'skills'));
   assert.equal(r.status, 1, r.stdout + r.stderr);
   assert.match(r.stdout, PRIVATE_HIT);
-  writeFileSync(join(wt, 'skills', 'retro', 'SKILL.md'), 'clean\n');
+  writeFileSync(join(wt, 'skills', 'handoff', 'SKILL.md'), 'clean\n');
   assert.match(run(dir, {}, join(wt, 'skills')).stdout, /from check-skills-private\.txt \(main checkout\)/);
 });
 

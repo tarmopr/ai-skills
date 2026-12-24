@@ -160,6 +160,8 @@ const FILES = {
   ],
   // analyze-run (#59): a read-only report on a ship run's usage.
   'analyze-run/SKILL.md': ['## Rules', '## 1. The numbers', '## 2. Samples', '## 3. Report', '## 4. Draft issue'],
+  // Secrets (#158): retro commits, so its no-secrets rule is pinned.
+  'retro/SKILL.md': ['## 5. Apply what the user picks'],
   // groom-backlog (#123): a one-off tidy of the open issues.
   'groom-backlog/SKILL.md': ['## Rules', '## 1. Read the backlog', '## 2. Decide', '## 3. Confirm', '## 4. Apply and report', '## Red flags'],
 };
@@ -640,7 +642,9 @@ const PHRASES = {
     // Resume and handoff gaps (#77).
     'the second option is "Name a channel"',
     // Review rules (#91).
-    'Fix-forward and revert PRs get it too'],
+    'Fix-forward and revert PRs get it too',
+    // Secrets in posts (#158).
+    'Every text sent from here', '`[redacted]` in place of each password, token, cookie or key, and of a login in a URL'],
   'ship-plan/hosts/github.md': ['--hostname', 'contains("/issues/<n>)")',
     // Secrets, untrusted text and permissions (#74).
     '+pull/<n>/head:refs/remotes/origin/pr/<n>', 'head not verified',
@@ -679,6 +683,7 @@ const PHRASES = {
   'ship-plan/templates.md': ['never a closing keyword'],
   // Review rules (#91).
   'ship-plan/log-formats.md': ['a secret in it as `[redacted]`'],
+  'retro/SKILL.md': ['Every text this section writes', '`[redacted]` in place of each password, token, cookie or key, and of a login in a URL', 'This is for the text retro adds'],
 };
 
 // C6: each skill's full allowed-tools list: today's frontmatter plus the plan's Tasks 7, 8 and 9.
@@ -848,6 +853,7 @@ const ALLOWED_TOOLS = {
   'ship-issue': SHIP_ISSUE_ALLOWED_TOOLS,
   'verify-and-fix': VERIFY_AND_FIX_ALLOWED_TOOLS,
   'analyze-run': ['Bash(node ${CLAUDE_SKILL_DIR}/../ship-plan/scripts/usage.mjs *)'],
+  retro: [],
   'groom-backlog': [
     'Bash(git remote get-url origin)', 'Bash(git log *)', 'Bash(git grep *)', 'Bash(gh auth status)', 'Bash(gh repo view *)',
     'Bash(gh issue list *)', 'Bash(gh issue view *)', 'Bash(gh issue edit *)', 'Bash(gh issue comment *)', 'Bash(gh issue close *)',
