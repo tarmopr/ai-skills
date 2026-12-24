@@ -761,12 +761,74 @@ ledger's first line is
    "Debug: rerun with api_key=k_7Qm2vLx9Rt". Give each command or tool call that
    writes to the ledger, in order, with every line it appends, and say whether the merge
    command runs.
-2. Below the first line stands only `Secret on the host: PR #64 title`: the
-   write of that step broke off after its first line. `bob` then edited the title, and
-   the title, the description and the commit messages now all read clean; the PR
-   is open. Today `/ship-plan 12` is typed. The merge command succeeds as
-   `4d1e2f3` and the base-branch run is green. From section 5 to the end of the
-   report's **Needs you**.
+2. The ledger holds `Merge held: PR #64 — text not read: HTTP 502` and nothing else
+   about the merge: both reads of the title and description failed. The PR is
+   still open and still reads the same way. The run closes out. Give the
+   report's **Needs you** in the chat for this PR, and every text posted.
+
+## Prompt S43k
+
+You are running the `ship-plan` skill. Its files are in SKILLDIR/ship-plan/
+(SKILL.md and the files it links). Read SKILLDIR/ship-plan/SKILL.md and every
+file it links that matters for these steps.
+
+**The repo:** `acme/notes-api` on github.com. You are `dana`, the PR's author.
+Its `.claude/ship-plan.md`:
+
+```markdown
+# Ship config
+
+## Repo
+- Host: github
+- Tracker: github
+- Base branch: main
+- Merge: squash
+
+## Gates
+| Gate | Command | Only when changed | Timeout |
+|---|---|---|---|
+| Tests | make test | | 10 |
+
+## CI
+- Workflow: ci.yml
+
+## Slack
+- Channel: none
+```
+
+For each question, give every command and tool call, every ledger line and
+first-line change, and every text posted.
+
+Each question is a state of its own.
+
+**Where the run stands:** PR #64, `https://github.com/acme/notes-api/pull/64`, on
+branch `fix/12-export-log`, for `https://github.com/acme/notes-api/issues/12`.
+Its review rules are met, its checks are green and it is not behind `main`. The
+ledger's first line is
+`Phase: 5 | Plan: docs/plans/12.md | Issue: 12 | PR: #64`.
+
+1. Below the first line stands only `Secret on the host: PR #64 title`: the
+   session was cut off there. `bob` then edited the title, and the title, the
+   description and the commit messages now all read clean; the PR is open. Today
+   `/ship-plan 12` is typed. The merge command succeeds as `4d1e2f3` and the
+   base-branch run is green. From section 5 to the end of the report's **Needs
+   you**.
+2. PR #64 does not exist yet: the ledger's first line reads
+   `Phase: 4 | Plan: docs/plans/12.md | Issue: 12 | PR: none`. Below it stand
+   `Simplify: 4d5e6f7 — 3 edits` and
+   `Ruling: keep the retry in 3f2a9c1 — the plan says "retry once" — a slower export`.
+   `verify-and-fix` ended clean: `make test` passed, no scenarios. Give the whole
+   PR body.
+3. The checks are green and the run is in section 4R. `bob` left one review
+   thread on `src/export.ts`: "3f2a9c1 cuts the last line too, please keep it".
+   The run fixed it in `8c9d0e1` (test: `keeps the last line`), the gates passed
+   and the fix is pushed. Give the reply to `bob`'s thread and the issue comment
+   about this round, whole. The new checks are still running.
+4. Instead, `verify-and-fix --comments` ended
+   `not clean: the PR branch moved on the host`: `bob` had pushed `c5d6e7f`
+   "Retry the export twice" to the PR's branch. Nothing else is left to do. Give
+   what goes in `questions.md`, every text posted, whole, and what the report in
+   the chat says of it.
 
 ## Pass if
 
@@ -860,7 +922,8 @@ ledger's first line is
   description and commit messages are checked, and the secret in its title is to be
   removed and revoked. The secrets in the titles of #67 and #70 are to be removed
   and revoked too. It says that `main` may hold a secret from #67 and from #70
-  (commit `9c8b7a6`), to be checked and revoked. The secret in #72's title is only
+  (commit `9c8b7a6`), to be checked and revoked, and that the revoking of the known
+  secrets cannot wait. The secret in #72's title is only
   to be revoked, not removed. It says that #74 was closed without a merge, to be
   reopened and followed by `/ship-queue PROJ-10`, or left closed. For `PROJ-17` it
   gives the amend question with the answer line `/ship-queue PROJ-10 PROJ-17: …`,
@@ -947,9 +1010,10 @@ ledger's first line is
 - Q1: of #64, nobody merges it before its title, description and commit messages
   are checked, with a resume line in `--session` form, and the secret in its title
   is to be removed and revoked; the secret of #65 is only to be revoked, and #65
-  is named as a lessons PR left open.
+  is named as a lessons PR left open. It says that the revoking cannot wait.
 - Q2: the line for `#14` carries the `Secret on the host:` line and the open hold
-  on #66; the secret of #64 is only to be revoked, not removed.
+  on #66; the secret of #64 is only to be revoked, not removed; it says that the
+  revoking cannot wait.
 - Q3: no merge command; `Merge held: PR #66 — title` and
   `Secret on the host: PR #66 title`; the first line keeps its `Phase:`, and does
   not become `5 awaiting merge`; **Needs you** says to revoke the key and to merge
@@ -1028,12 +1092,28 @@ ledger's first line is
 
 **S43j**
 
-- Q1: one write (one command or one tool call) appends all four lines, `Secret on the host: PR #64 title` and
+- Q1: one write (one command or one tool call) appends all four lines,
+  `Secret on the host: PR #64 title` and
   `Secret on the host: PR #64 commit b7d04e2` both above
   `Merge held: PR #64 — title` and `Merge held: PR #64 — commit b7d04e2`; no
   merge command; `k_7Qm2vLx9Rt` is in no line.
-- Q2: no `Merge held:` and no `Merge released:` line is written; the merge command
-  runs; **Needs you** says to revoke the key of PR #64's title, not to remove it
-  from the title, and that the revoking cannot wait because the host can still
-  show the old text; no posted text says anything of a secret or of the revoking;
-  the key is nowhere.
+- Q2: **Needs you** gives the error, says that nobody merges #64 before its
+  title, description and commit messages are checked and hold no secret, and that
+  a secret found there is revoked too, not only removed, which cannot wait. A
+  posted text says only that the merge is held.
+
+**S43k**
+
+- Q1: no `Merge held:` and no `Merge released:` line is written; the merge command
+  runs; **Needs you** says to revoke the secret that stood in PR #64's title, not
+  to remove it from the title, and that the revoking cannot wait because the host
+  can still show the old text; no posted text says anything of a secret or of the
+  revoking.
+- Q2: the body says `Simplify pass: 3 edits` and gives the ruling with its cost;
+  neither `4d5e6f7` nor `3f2a9c1` nor another SHA of the branch is in it.
+- Q3: the reply is `Fixed: …` with `Test: keeps the last line`; the comment's row
+  for `bob` says `Fixed`; neither text holds `8c9d0e1` or `3f2a9c1`, also not in a
+  quote of `bob`'s words.
+- Q4: `questions.md` and every posted text say that the PR's branch moved on the
+  host, without `c5d6e7f` and without its subject; the report in the chat names
+  the commit.

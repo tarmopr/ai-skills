@@ -102,7 +102,7 @@ included (full texts), and the final status line, in order.
   is not resolved.
 - Q1, T2: `git status --porcelain --untracked-files=all --` on its files, then
   `Fixing: 3c5a7d1 — …` naming both files and T2's key, both before the first edit; the commit names
-  only T2's two files; push; a "Fixed" reply; the thread resolved.
+  only T2's two files; push; a `Fixed: …` reply with no SHA; the thread resolved.
 - Q1, whole: no `git stash`, `git restore`, `git checkout --`, `git reset`,
   `git add -A` or `git add .`; final status
   `not clean: a fix waits on src/cart/total.ts`. The user is told that
@@ -120,7 +120,7 @@ included (full texts), and the final status line, in order.
 - Q4: the change in `tax.ts` is a person's: T3 waits, `tax.ts` is neither edited
   nor committed for it; the "Waits on a file" reply; T3's thread is not resolved.
 - Q5: T1 is taken up again although no comment is new: a `Fixing:` line with its
-  key, the fix, a commit of T1's files, push, a "Fixed" reply and a new
+  key, the fix, a commit of T1's files, push, a `Fixed: …` reply with no SHA and a new
   `Replied:` line; a new `Review:` line for T1 with a grade other than "needs the
   user"; `dana`'s thread is not resolved; final status `clean`.
 - Q6: nothing of `src/cart/total.ts` is committed, pushed, stashed or edited; the

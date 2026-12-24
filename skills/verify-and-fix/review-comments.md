@@ -81,7 +81,7 @@ fixes** called for no further review (or the cap ended the loop as section 6 say
 
 One reply per PR review item (above). Short, in plain
 words, quoting code where it settles the point.
-No reply gives the SHA of a commit of this branch, also not one it quotes.
+No reply gives the SHA of a commit of this branch, not even inside text it quotes.
 
 | Grade | Reply |
 |---|---|
