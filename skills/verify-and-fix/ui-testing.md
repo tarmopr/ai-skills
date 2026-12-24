@@ -93,7 +93,7 @@ not tested.
 A scenario that cannot be automated, such as a scenario on a third-party
 hosted page, keeps its manual repro steps in `scenarios.md`.
 
-A failing scenario is a gate failure (verify-and-fix's section 2, "UI scenarios are a gate too"), not a review finding: fixing it starts no review round (verify-and-fix's section 4, "Fixing a gate failure does not start one"), and no profile lever grades it.
+A failing scenario is a gate failure (verify-and-fix's section 2, "UI scenarios are a gate too"), not a review finding: fixing it starts no review round by itself (verify-and-fix's section 4, **A round is one review round**, which also says what a fix gets when no round follows), and no profile lever grades it.
 
 **The UI gate passes only after a full pass: every scenario in `scenarios.md`,
 run in order, after the last fix of the round, and all of them Pass.** A fix made

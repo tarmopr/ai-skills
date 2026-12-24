@@ -88,3 +88,11 @@ Incidents and reasons moved out of skills/verify-and-fix/SKILL.md to keep it sho
 ## Runner mode (ship-runner)
 
 - Nobody is watching a runner child.
+
+## Gaps in the review rules
+
+Why a `general-purpose` stand-in for a review agent that is not installed: a second reader is worth more than the session reviewing its own work. The Simplify pass already does the same.
+
+Why a gate failure's fix that no round follows is judged by **Re-review of fixes**: the next round's scope covers a fix made before it, and nothing covers one made after the last round.
+
+Why a gap is "left on purpose" in a brief only with its `Ruling:` and its cost: in one run such a list hid two gaps that the PR's AI reviewer then raised, one graded Important.

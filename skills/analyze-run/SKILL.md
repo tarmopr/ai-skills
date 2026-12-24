@@ -26,7 +26,7 @@ Run the reader once with `--json`, on the ledger dir the user gave, and reuse it
 node ${CLAUDE_SKILL_DIR}/../ship-plan/scripts/usage.mjs <ledger dir> --json
 ```
 
-- Every number in the report comes from that JSON; none is counted or computed by hand, except the ledger counts of the Profile bullet, so two analyses of one run give the same numbers. A figure neither the JSON nor those counts hold is not given.
+- Every number in the report comes from that JSON; none is counted or computed by hand, except the ledger counts of the Profile bullet and of the reviewers' yield, so two analyses of one run give the same numbers. A figure neither the JSON nor those counts hold is not given.
 - No session found: say so and stop.
 - Output that does not parse as JSON: show it as printed and stop.
 
@@ -41,7 +41,7 @@ In this shape:
 
 - **Totals:** wall and active minutes, sessions, requests, subagents, tokens, dollars with the named prices. Beside the dollars, name every model in `totals.unpriced` (not in the dollars) and any `skippedLines`.
 - **By phase** (`phases`).
-- **By agent** (`agents`), with the row each maps to. For reviewers, the yield: real defects vs. test gaps vs. noise, from the verify-and-fix ledger.
+- **By agent** (`agents`), with the row each maps to. For reviewers, the yield, counted from the findings in the verify-and-fix ledger's round lines, each in the first group that fits: noise (a `Ruling:` says it is no issue), test gaps (it asks for a missing or better test, fixed or not), real defects (the rest). One whose line names no agent counts as "agent not named".
 - **Context and cache:** what filled the main session's context (`sessions[].context`, the `skills` loads, large reads) and each cache rewrite (`waits`: minutes, `rewriteTokens`, and what the sampled entry shows ran before it). When `context.compactions` is above 0, give `context.peak` beside `context.end`, since `end` is then only the size after the last compaction.
 - **Profile:** the level, downshifts, blocking findings and their `repro:`, and the panel per round, from the ledgers, and **Important after clean**: the verify-and-fix ledger's `Review:` lines graded Critical or Important after its first `Done: … clean` line, each a miss by the quality bar. Set against the targets below and against each earlier report the user named. None named: say so.
 - **Cross-check:** the JSON's `sessions[].crossCheck`. State a gap, if any.

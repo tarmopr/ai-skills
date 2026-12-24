@@ -260,7 +260,9 @@ const PHRASES = {
     // Long waits (#63).
     'Mid-run, read [long-waits.md](long-waits.md)',
     // A person's change in a file a fix edits (#143).
-    "a fix that waits on a person's uncommitted change", "once its files are free", 'only the user frees them', 'If it ends `not clean: a fix waits on <file>`'],
+    "a fix that waits on a person's uncommitted change", "once its files are free", 'only the user frees them', 'If it ends `not clean: a fix waits on <file>`',
+    // Review rules (#91).
+    "then the review verify-and-fix's section 4"],
   'ship-plan/phase-merge.md': ['read [red-base.md](red-base.md)', '## 6b. Validate the deploy',
     // Long waits (#63).
     'row "After merge"', "For the code PR only, rewrite the ledger's first line with `Phase: 5 awaiting merge`",
@@ -411,9 +413,11 @@ const PHRASES = {
     'before the first edit of its fix, list every entry point', 'The fix covers all of them in one commit',
     // Review rules (#91).
     'none a security finding, reruns the gates',
-    'lets it fix (never a security finding)'],
+    'lets it fix (never a security finding)',
+    'graded findings, each with the agent', 'the agent type is not', "Only the security review's ends with `Risk:` lines",
+    'When no finding starts a next round', 'only with the `Ruling:` that accepts it'],
   // A downshift never lowers what blocks (#67).
-  'verify-and-fix/review-comments.md': ['at every level, when a fix changes behaviour',
+  'verify-and-fix/review-comments.md': ['any of its triggers for the level in force',
     // A person's change in a file a fix edits (#143).
     'A comment that waits on a file is new again', 'or waits on a file stays open', '| Waits on a file | `Agreed. The fix waits:',
     'needs a decision | waits on <file>',
@@ -421,14 +425,16 @@ const PHRASES = {
     'One graded "needs the user" because its fix waits gets its "Waits on a file" reply at once, with no push to wait for',
     'gets a new `Review:` line with its grade now',
     'A new comment that is not yours in a waiting thread takes over the wait', 'and each open wait an earlier call left',
-    "or only this run's own change", 'the check of SKILL.md section 5', 'a call that did not end with `Done:` left'],
+    "or only this run's own change", 'the check of SKILL.md section 5', 'a call that did not end with `Done:` left',
+    // Review rules (#91).
+    'Apply profiles.md *Downshift* and *Risk* once', 'was not resolved, by the rule under'],
   // Secrets, untrusted text and permissions (#74).
   'verify-and-fix/ui-testing.md': ['Never write a secret down, whoever drives', 'Write no password, token, cookie or key into',
     'record none of a scenario whose page shows a secret', 'Start a GIF only after the sign-in', 'write `[redacted]` in its place'],
   // analyze-run (#59).
   'analyze-run/SKILL.md': ['Read-only', 'Names nothing from the analyzed repo', 'files no issue', 'API prices only as a proxy', 'none is counted or computed by hand', 'scripts/usage.mjs',
     // Review depth by risk (#62).
-    'Important after clean', 'except the ledger counts of the Profile bullet'],
+    'Important after clean', "except the ledger counts of the Profile bullet and of the reviewers' yield"],
   'ship-issue/phase-spec.md': ['a `try again` for a refused lessons push included', 'jira, linear, github or none', 'as file names write it',
     // Long waits (#63).
     'whose last line is `Waiting: handoff …` (its session stopped after a handoff)', 'line has no `Resumed:` line below it, whatever else follows', 'or when there is only a PR and no ledger in any checkout', '**With no answers, do not invoke it when that ledger is `Phase: done`', '`Waiting: seat` (its session paused', 'says is ignored counts as committed', 'once its `From ship-issue` block holds `Ruling:` lines',

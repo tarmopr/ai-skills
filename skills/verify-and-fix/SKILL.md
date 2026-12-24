@@ -74,14 +74,14 @@ The config is the only source of commands. Never read config-format.md whole: wh
 3. All green: UI scenarios, driven in Chrome (already dispatched in step 2, with `Beside gates: yes`). Any failing: go to 6.
 4. All pass: a review round, agents and security (round 1 the whole diff; later rounds the fixes, when **Re-review of fixes** calls for one).
 5. Fetch new PR review comments (review-comments.md).
-6. A finding that blocks (**Blocks the loop**), a failing scenario (a gate failure: its fix starts no review round), or a comment unanswered: triage, fix each with a failing test, commit the round, back to 2, unless the **Review round cap** ends the loop (section 6). Otherwise: report.
+6. A finding that blocks (**Blocks the loop**), a failing scenario (a gate failure: its fix starts no review round by itself, section 4), or a comment unanswered: triage, fix each with a failing test, commit the round, back to 2, unless the **Review round cap** ends the loop (section 6). Otherwise: report.
 
 A fix goes back through the gates **and** the review **Re-review of fixes** calls for: fixes cause regressions.
 
 ## 1. Setup
 
 - **Host and tracker:** resolve `Host:` and `Tracker:` from the config's `## Repo` (absent `Host:`: `azure-devops` when `git remote get-url origin` has `dev.azure.com` or `.visualstudio.com`, else `github`; absent `Tracker:`: from `## Jira`, `## Linear` or `## GitHub Issues`). Read `../ship-plan/hosts/<host>.md` (`github.md` or `azure-devops.md`). A host operation below is the section of that name in that file; a tracker operation, the section of that name in `../ship-plan/trackers/<tracker>.md` (`jira.md`, `linear.md` or `github.md`), read where referenced.
-- **Ledger:** `mkdir -p .superpowers/verify-and-fix/<branch>` (here and below, each `/` in the branch name written as `-`), then `ledger.md` there. Append `.superpowers/` to `.git/info/exclude` if missing; never edit the repo's `.gitignore`. One line per round: gate results, graded findings, fixes with commits, every `Ruling:`; run on its own, also the `Used:`, `Lesson:`, `Removed:`, `Corrected:` and `Missed:` lines. After a compaction, trust the ledger and `git log` over memory.
+- **Ledger:** `mkdir -p .superpowers/verify-and-fix/<branch>` (here and below, each `/` in the branch name written as `-`), then `ledger.md` there. Append `.superpowers/` to `.git/info/exclude` if missing; never edit the repo's `.gitignore`. One line per round: gate results, graded findings, each with the agent that raised it, fixes with commits, every `Ruling:`; run on its own, also the `Used:`, `Lesson:`, `Removed:`, `Corrected:` and `Missed:` lines. After a compaction, trust the ledger and `git log` over memory.
 - **Base:** `<base>` is a branch name. The first word of `$ARGUMENTS` that does not start with `--` and is not the word after `--profile` (never `--comments`, `--session`, `--runner` or a `--profile` level) is the base **only when it names a branch**: it holds only letters, digits, `.`, `_`, `-` and `/`, does not start with `-`, and `git fetch origin +refs/heads/<word>:refs/remotes/origin/<word> --quiet` succeeds (it fetches that one branch head, so `HEAD`, a tag or the tail of a path fails, and a single-branch clone still gets the remote-tracking ref). No later word is tried. The other words that are not flags (and not a `--profile` level), whether the first word is the base or not, are the user's instructions for this run, never parsed again. A first word that is not the base leaves `<base>` as the config's `Base branch:`, else the host's *Default branch*. Run `git fetch origin <base> --quiet` first (for a word that is the base, the check above was that fetch); every diff below compares `origin/<base>...HEAD`. If `git rev-parse --verify --quiet origin/HEAD` prints nothing, run `git remote set-head origin --auto` (local metadata only): `security-review` diffs against `origin/HEAD`.
 - **Config:**
   - Read `.claude/ship-plan.md` by its reading rules: headings match case-insensitively; one matching no known section is **unknown**: its rows never run, and the report names it.
@@ -148,7 +148,7 @@ it says so. Tell each to read the whole files the delta touches, not only hunks,
 A delta review always runs at least `code-reviewer` and the security review,
 whatever `## Profile` sets. **A fix of a Critical or security finding** always
 gets one, at every level. One that **Re-review of fixes** calls for after the
-cap round (`fast`, `balanced`) does not count against the **Review round cap**.
+cap round does not count against the **Review round cap**.
 
 After each round, write `Reviewed: <HEAD sha> — round <n>, <full|delta>, <level>, <the agents>` in the ledger. A delta review the cap does not count (after the cap round, or owed when a downshift's lower cap ends the loop, profiles.md *Downshift*) writes `delta after cap` in place of `round <n>, delta`: it does not count against the cap.
 
@@ -191,7 +191,7 @@ merged first arrives there. A second copy is a Suggestion (Important when it
 crosses the duplication threshold): fixed here as **Suggestions** says, else a
 follow-up named in the report.
 
-Give each reviewer the ledger's `Ruling:` lines, telling it not to raise those settled questions again.
+Give each reviewer the ledger's `Ruling:` lines, telling it not to raise those settled questions again. Nothing else is off limits: a brief calls a gap left on purpose only with the `Ruling:` that accepts it and what it costs a user, both quoted. Without one, reviewers may raise it.
 
 **Every reviewer's prompt asks for findings only:** one line each (file:line, grade, what, why), at most 25 lines, and no summary of the diff. Whenever **Blocks the loop** takes its `fast` or `balanced` value, it also requires each Important finding to carry `repro:` (one line: the input, request or steps that reach it on the normal path). `pr-test-analyzer`'s prompt, and every reviewer's when it reports a missing test: a missing test is Important only when the behaviour it leaves untested is one a user or caller sees; a test that would only catch a guard or an internal branch being edited away is a Suggestion. Every reviewer's prompt, for added or changed tests: a fixed sleep before an assertion that something changed (closed, appeared, updated) is Important: it races when the gate runs under load. Its `repro:` is the full gate run. The fix replaces the sleep with the test framework's wait for the condition. A fixed wait is right only to show that nothing happens.
 
@@ -204,12 +204,11 @@ files anywhere under the checkout. A gate that failed only on files under such a
 copy is not a result: remove the copy once the reviewers have finished, and run
 the gate again.
 
-**A reviewer agent unavailable (no Agent tool; a refusal for the session's seat
-is not this: end the turn as it says):** do its review yourself against the same checklist, ending with the security paragraph's
-`Risk:` lines, marked "self-review" in ledger and report.
+**A reviewer agent unavailable:**
+- **The Agent tool is there, the agent type is not** (`pr-review-toolkit` not installed): dispatch a `general-purpose` agent in its place, at the same `## Models` row, with the same scope and reviewer rules, and its task in one line: `code-reviewer` bugs and broken repo rules; `silent-failure-hunter` errors swallowed or hidden by a fallback; `pr-test-analyzer` behaviour with no test; `comment-analyzer` comments and docs that are wrong; `type-design-analyzer` types that allow a wrong state. The ledger keeps the agent's name, with `(general-purpose)` after it, a `Ruling:` says so, and the report names the missing plugin.
+- **No Agent tool** (a refusal for the session's seat is not this: end the turn as it says): do its review yourself against the same checklist, marked "self-review" in ledger and report. Only the security review's ends with `Risk:` lines.
 
-**A round is one review round.** Fixing a gate failure does not start one, nor
-does a gates-only re-review; the **Review round cap** in section 6 counts these.
+**A round is one review round.** Fixing a gate failure does not start one by itself, nor does a gates-only re-review; the **Review round cap** in section 6 counts these. A gate failure's fix (a red CI job's or a failing scenario's too) is in the next round's scope. When no finding starts a next round, **Re-review of fixes** decides about that fix as about any other. A review it calls for is the next round while the cap allows one; at the cap it is one `delta after cap`, not counted. What that one finds is handled at `fast` and `balanced` as profiles.md *Round cap* says of the delta review after the cap; at `thorough` a finding that blocks ends the loop `not clean`.
 
 ## 4b. PR review comments
 

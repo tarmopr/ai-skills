@@ -53,10 +53,10 @@ Record each reply as `Replied: <key> — <fixed in <sha> | answered | follow-up 
 *Comment* after the replies. Under `ship-plan`, skip it: ship-plan posts it.
 
 **`--comments` mode** (how `ship-plan` calls this skill while a PR waits for
-review): the PR's comments, and each open wait an earlier call left (SKILL.md section 5), and what a call that did not end with `Done:` left (graded findings still to fix, `Fixing:` lines, comments without a reply, fixes not pushed), are the only new findings. Apply profiles.md *Downshift* once at the start of the call; that level's levers apply to its comments. Run this section and section 5 on
-them, then the gates. Run a review round only when **Re-review of fixes** calls
-for one (at every level, when a fix changes behaviour), and then only on the fix commits (`git diff <commit before the fixes>..HEAD`), not
-the whole branch. It runs as a delta round
+review): the PR's comments, and each open wait an earlier call left (SKILL.md section 5), and what a call that did not end with `Done:` left (graded findings still to fix, `Fixing:` lines, comments without a reply, fixes not pushed, a committed fix that **Re-review of fixes** calls a review for and no later `Reviewed:` line covers, a bot's thread that has its reply but was not resolved, by the rule under **Resolve**), are the only new findings. Apply profiles.md *Downshift* and *Risk* once at the start of the call; that level's levers apply to its comments. Run this section and section 5 on
+them, then the gates.
+Run a review round only when **Re-review of fixes** calls for one (any of its triggers for the level in force; a fix that changes behaviour is one at every level), and then only on the fix commits
+(`git diff <commit before the fixes>..HEAD`), not the whole branch. It runs as a delta round
 (section 4, *Round 2 and later*), every agent at its `Review round` or `Wording review` row, never
 `Final review`; the **Round 2+ panel** tests apply to the fix diff,
 and a full panel it calls for reviews the fix diff, not the branch. A red PR check is a finding
