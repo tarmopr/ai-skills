@@ -257,11 +257,11 @@ that list; let hooks run (never `--no-verify`). The gates run on the commit, nev
 rows and names their sha from `HEAD`. With an open PR, push once the round's gates pass and the review
 **Re-review of fixes** calls for has run, then reply (review-comments.md).
 Before every push of a lessons branch (`docs/ship-plan-lessons-…`), run on its own too: section 8's **Push first** reading
-([phase-close.md](../ship-plan/phase-close.md)), with the ship-plan ledger whose `Lessons branch:` line names it (none: only
-`Checked:` commits are the run's). It finds a person's commit: push nothing, reply to nothing that waits for that push,
+([phase-close.md](../ship-plan/phase-close.md)), with the ship-plan ledger whose `Lessons branch:` line names it (none: only commits that a `Checked:` or `Merged:` line names,
+and merges that print no change, are the run's). It finds a person's commit: push nothing, reply to nothing that waits for that push,
 write `Stopped: <HEAD sha> — <status>` as the last line of this skill's own ledger, not `Done:` (and nothing in ship-plan's), so the next `--comments` call takes up what is left, and end
 `not clean: <short sha>[, <short sha>] on the lessons branch is not this run's commit`. Run on its own, the report also gives the user
-`git log -p --no-textconv -1 <short sha>` to read each one, `git push origin <lessons branch>` to publish them with the fix, and `/verify-and-fix --comments` to run after it, for the replies.
+`git log -p --cc --no-textconv -1 <short sha>` to read each one, `git push origin <lessons branch>` to publish them with the fix, and `/verify-and-fix --comments` to run after it, for the replies.
 
 **A rule of the form "when X, do Y"** (in a skill, a doc or code): before the first edit of its fix, list every entry point that reaches X, found with `git grep` for X's names, not from memory: a first start, a resume, each mode, each caller, an early exit, a failure. Write `Entry points: <the rule> — <each one>: <what the fixed rule does there>` in the ledger. The fix covers all of them in one commit, and a delta review gets that line.
 
