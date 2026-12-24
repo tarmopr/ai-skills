@@ -77,6 +77,11 @@ user wants it back later: `mark.mjs <file> pending`.
   `node ${CLAUDE_SKILL_DIR}/../handoff/scripts/mark.mjs <file> pending`, so a
   later session is offered it. Not when its answer was applied, or
   the run is finished and waits for nothing.
+- **An answer was applied, then the hook refused the session's seat:** the
+  applied answer wins. Leave the handoff consumed: its `resume:` would ask for
+  the same answers again. Right before the hook's pause line, which stays last,
+  give the exact command it means: `resume:` without `<your answers>`
+  (`/ship-plan <run>:` or `/ship-issue <KEY-n>`), its `--session` kept.
 - **`mark.mjs` fails:** tell the user the handoff's path.
 - **No `resume:` line, or one that is no skill's command:** do **Next step**.
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Structural checks for the tool-neutral ship-queue, ship-issue, ship-plan, verify-and-fix, analyze-run,
-// groom-backlog and retro skills, and, in a full run, a private-data scan of the published .md files (C13).
+// continue-handoff, groom-backlog and retro skills, and, in a full run, a private-data scan of the published .md files (C13).
 // Behaviour is tested by the paper scenarios in docs/superpowers/scenarios/; this pins shape only.
 import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { basename, join, dirname, resolve, relative } from 'node:path';
@@ -160,6 +160,8 @@ const FILES = {
   ],
   // analyze-run (#59): a read-only report on a ship run's usage.
   'analyze-run/SKILL.md': ['## Rules', '## 1. The numbers', '## 2. Samples', '## 3. Report', '## 4. Draft issue'],
+  // Resume lines (#132): a handoff's `resume:` is run as it stands, so its handling is pinned.
+  'continue-handoff/SKILL.md': ['## 1. Find it', '## 2. Read it, then its pointers', '## 3. Check it against reality', '## 4. Mark it consumed', '## 5. Carry on', '## Red flags'],
   // Secrets (#158): retro commits, so its no-secrets rule is pinned.
   'retro/SKILL.md': ['## 5. Apply what the user picks'],
   // groom-backlog (#123): a one-off tidy of the open issues.
@@ -798,6 +800,8 @@ const PHRASES = {
     'Simplify pass: <<n> edits | no changes | skipped>', 'No SHA of a commit of this branch anywhere in the body, also not in a decision copied from the ledger.'],
   // Review rules (#91).
   'ship-plan/log-formats.md': ['a secret in it as `[redacted]`'],
+  // Resume lines (#132).
+  'continue-handoff/SKILL.md': ["**`resume:` holds `<your answers>`**", "place of `<your answers>` as the user gave them", "applied answer wins"],
   // Secrets (#158).
   'retro/SKILL.md': ['Every text this section writes', 'read it first, and write `[redacted]` in place of each password, token, cookie or key, and of a login in a URL, also inside an error quoted word for word',
     'a change copied from the table of section 4', 'This is for the text retro adds', 'a value on a line the edit rewords or moves within that file too',
@@ -972,6 +976,7 @@ const ALLOWED_TOOLS = {
   'ship-issue': SHIP_ISSUE_ALLOWED_TOOLS,
   'verify-and-fix': VERIFY_AND_FIX_ALLOWED_TOOLS,
   'analyze-run': ['Bash(node ${CLAUDE_SKILL_DIR}/../ship-plan/scripts/usage.mjs *)'],
+  'continue-handoff': ['gather', 'list', 'mark'].map((s) => `Bash(node \${CLAUDE_SKILL_DIR}/../handoff/scripts/${s}.mjs*)`),
   retro: [],
   'groom-backlog': [
     'Bash(git remote get-url origin)', 'Bash(git log *)', 'Bash(git grep *)', 'Bash(gh auth status)', 'Bash(gh repo view *)',
