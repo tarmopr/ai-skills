@@ -6,7 +6,7 @@ The format, the tags and how to roll a change back are in
 
 ## 0.60.0 - 2026-12-24
 
-- ship-plan, verify-and-fix: at `balanced`, the `Final review` and `Review round` rows now default to `opus`, `medium` instead of `high`, the security review included. A `thorough` run that downshifts a small diff to `balanced` gets `medium` there too. `fast`, risk diffs and rows the repo sets are unchanged, so at `fast` a large diff's `Final review` stays `opus`, `high` (issue [#137](https://github.com/tarmopr/ai-skills/issues/137)).
+- ship-plan, verify-and-fix: at `balanced`, the `Final review` and `Review round` rows now default to `opus`, `medium` instead of `high`, the security review included. A `thorough` run that downshifts a small diff to `balanced` gets `medium` there too. `fast`, risk diffs and rows the repo sets are unchanged, so at `fast` a large diff's `Final review` stays `opus`, `high` ([#168](https://github.com/tarmopr/ai-skills/pull/168), issue [#137](https://github.com/tarmopr/ai-skills/issues/137)).
 
 ## 0.59.0 - 2026-12-24
 
