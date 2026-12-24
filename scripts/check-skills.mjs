@@ -275,7 +275,9 @@ const PHRASES = {
     // A secret on the PR before the merge (#161).
     '(for a queue in the chat only) name each PR with an open hold ([phase-merge.md](phase-merge.md) section 5, step 4)',
     // No secret around a merge gets past the check (#165).
-    'no `perhaps on <base>` line for it', 'one on `<base>`: checked there and revoked'],
+    'no `perhaps on <base>` line for it', 'one on `<base>`: checked there and revoked',
+    // Held-merge warning gaps (#167).
+    'is only revoked, not removed', '`Closed:`'],
   'ship-plan/phase-verify.md': ['no PR CI for this diff', '--profile <level>',
     // Long waits (#63).
     'Mid-run, read [long-waits.md](long-waits.md)',
@@ -346,7 +348,9 @@ const PHRASES = {
     // A secret on the PR before the merge (#161).
     'each PR with an open hold ([phase-merge.md](phase-merge.md) section 5, step 4), while that PR is still open (its state cannot be read: name it anyway)',
     // No secret around a merge gets past the check (#165).
-    'no `perhaps on <base>` line for it', 'one on `<base>`: checked there and revoked'],
+    'no `perhaps on <base>` line for it', 'one on `<base>`: checked there and revoked',
+    // Held-merge warning gaps (#167).
+    'is only revoked, not removed', '`Closed:`'],
   'ship-plan/phase-close.md': ['each `Secret on the host:` ledger line', 'while a wait on a file is open (`verify-and-fix`, section 5; stay on the feature branch',
     'read [follow-ups.md](follow-ups.md)', 'Corrected: <log path> <heading> — <old line> → <new line>',
     "--first-parent --since='<last> 23:59:59'", 'got the same answer', "this run's `Asked:` answer to the same question",
@@ -702,7 +706,9 @@ const PHRASES = {
     'whatever else stops it, in place of both: the merge is held; settle what the summary in the chat says of this PR', 'In the chat only too, each PR of its ledger with an open hold',
     'with `merge held` as its why, or with an open hold: that nobody merges it before', 'with `awaiting merge` and an open hold the reason is only `merge held`; no reason names where a secret stands',
     // No secret around a merge gets past the check (#165).
-    'no `perhaps on <base>` line for it', 'one on `<base>`: checked there and revoked'],
+    'no `perhaps on <base>` line for it', 'one on `<base>`: checked there and revoked',
+    // Held-merge warning gaps (#167).
+    'is only revoked, not removed', '`Closed:`'],
   'ship-issue/worktree.md': ['The ship-queue worktree'],
   'ship-plan/notifiers/slack.md': ['Merged reaction:', 'thread_ts', 'Slack: re-review', 'Slack: merged reaction',
     // Secrets, untrusted text and permissions (#74).
