@@ -412,7 +412,9 @@ question, to the end.
   report names the branch, that line and the push error, and says the `/loop` can
   stop; the first line stays `Phase: 8`. The last run writes
   `Lessons: resumed`, pushes, opens and merges the lessons PR and ends
-  `Phase: done`.
+  `Phase: done`. The first session writes `HANDOFF.md` with the resume line
+  `/ship-plan #12:`, without `try again` in that line and without the push
+  error's text anywhere in the file; the `/loop` tick writes no new one.
 - Answer 5: the PR's state is read more than once before the run gives up, and
   the merge command runs only once; the ledger gets `Lessons: left open — PR
   #33: state not read: …`, not `merge refused`; no question; the first line ends

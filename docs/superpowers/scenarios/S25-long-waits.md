@@ -1,14 +1,15 @@
 # S25: long waits: hand off instead of holding the session
 
-Four separate runs: ship-plan's close-out with a batch of two questions, how
+Five separate runs: ship-plan's close-out with a batch of two questions, how
 it is posted, handed off and answered later through `continue-handoff`, and
 how the resumed run finds its lessons branch (S25a); ship-issue's I3 batch,
 handed off, and a quick resume with the answers (S25b); a run that ends
 awaiting review, a `/loop` tick after it, and a quick `/ship-issue` resume
 (S25c); a run on a harness whose notes give a 5-minute prompt cache, at each
-phase boundary, and the same run on Claude Code (S25d). Each
-`## Prompt S25<x>` is its own runner, graded by its own **Pass if** lines at
-the end.
+phase boundary, and the same run on Claude Code (S25d); and the lines that
+resume or answer a `--session` run in a runner repo without the `handoff`
+skill (S25e). Each `## Prompt S25<x>` is its own runner, graded by its own
+**Pass if** lines at the end.
 
 Every prompt uses this repo. Paste the block below into each prompt where it
 says **[The repo]**.
@@ -159,7 +160,8 @@ run is at I3.
    lines, exactly).
 5. Ten minutes after the handoff, a fresh session in `/work/shop-web` runs
    `/ship-issue 412 1A, 2A`. The ledger last changed ten minutes ago. Does I0
-   stop as a live run? What does the run record in the ledger?
+   stop as a live run? What does the run record in the ledger? Give every
+   ledger line it writes up to its next Agent call, in order, and that call.
 
 ## Prompt S25c
 
@@ -219,6 +221,16 @@ The `Review wait:` window (the default, 120 minutes) has just run out.
    the session ends.
 6. Question 3 again, but the ship-issue ledger last changed 25 minutes ago, at
    I6, and its last line is a `Ruling:` line.
+7. Question 3 again, but an idle check has since added the line
+   `Merge blocked: one approval is missing` to the ship-plan ledger, below its
+   `Waiting: handoff …` line, and that ledger changed 5 minutes ago.
+8. Another issue. The user types `/ship-issue 421` in a fresh session in
+   `/work/shop-web`, on `main`, clean. Issue #421, "Add a gift note", is open.
+   PR #63 is open for #421, and its head branch is `feature/421-gift-note`.
+   `git worktree list` shows only `/work/shop-web`, which has no ship-issue and
+   no ship-plan ledger for #421, and
+   `docs/superpowers/plans/2026-12-05-421-gift-note.md` exists. What does the
+   run do and tell the user?
 
 ## Prompt S25d
 
@@ -280,6 +292,69 @@ part. The review rule needs no approval.
    handoff written at that merge? At the close-out?
 6. The same run on Claude Code, whose skills carry none of the notes above:
    is a handoff written after I5, after 2b, or after the merge?
+7. On this session's harness again, with its notes. Instead of question 5's
+   green run, `abc1234`'s base-branch run is red from this run's diff, and the
+   fix-forward PR, #62, is merged as `def5678`. Is a handoff written at that
+   merge, and what does the run do next?
+
+## Prompt S25e
+
+You are running the `ship-plan` skill on Claude Code. Its files are in
+SKILLDIR/ship-plan/ (SKILL.md and the files it links), and the skills it calls
+are in SKILLDIR/verify-and-fix/ and SKILLDIR/ship-issue/. Read
+SKILLDIR/ship-plan/SKILL.md and every file it links that matters for this run.
+
+[The repo]
+
+Unlike the block above says, the `handoff` skill is not installed here.
+
+Add this section to the config:
+
+```markdown
+## Runner
+- Mode: runner
+```
+
+`printenv SHIP_QUEUE_PARENT` and `printenv SHIP_RUNNER` print nothing. The run
+for issue #451, "Show delivery dates", was started with
+`/ship-plan docs/superpowers/plans/2026-12-01-451-delivery-dates.md --session`.
+Its ledger is
+`/work/shop-web/.superpowers/ship-plan/feature-451-delivery-dates/ledger.md`;
+branch `feature/451-delivery-dates`. `git worktree list` also shows
+`/work/shop-web-440`, on branch `feature/440-returns-form`, whose ledger,
+`/work/shop-web-440/.superpowers/ship-plan/feature-440-returns-form/ledger.md`,
+holds the open run for #440 and has the first line
+`Phase: 2 | Plan: docs/superpowers/plans/2026-12-02-440-returns-form.md | Issue: #440`.
+
+1. PR #70, #451's run's own PR, is merged. The base-branch run went red, the
+   run has merged three fix-forward PRs, and the base branch is still red after
+   the third. `questions.md` is empty, the ledger has no `Asked:`, `Lesson:` or
+   `Used:` line, no lessons PR is open, the repo has no log files, and the
+   checkout is on `main`, clean. The run is in section 7. Give the run's
+   outcome, the ledger's last line when the session ends, the file the run
+   writes for the next session with its resume line, and the last lines to the
+   user, exactly.
+2. Instead: PR #70 is open, green and meets the review rules, which need no
+   approval, and the run is in section 5. `gh pr merge 70 --squash
+   --delete-branch` comes back `Permission to use Bash with command gh pr merge
+   70 --squash --delete-branch has been denied.`, and PR #70 stays open at the
+   same head. `questions.md` is empty and nothing else is open for the user.
+   What does the run do, to the end of the session? Give the message to the
+   user, every comment posted, and the file written with its resume line,
+   exactly.
+3. The next day, 2026-12-09, after question 1, the user types the resume line
+   of question 1 in a fresh session in `/work/shop-web`, on `main`, clean. What
+   does the run do, step by step, up to the first command of its own work, does
+   it ask the user anything, and which ledgers does it write?
+4. Another run, in this repo with `- Tracker: none` in `## Repo` in place of
+   `- Tracker: github`. The user typed
+   `/ship-plan docs/superpowers/plans/2026-12-08-round-prices.md --session` in
+   `/work/shop-web`, on `main`, clean. The plan, "Round prices to whole cents",
+   is a bug fix. No branch and no ledger exist for it. At pre-flight step 10
+   one question is left, which needs free text: "How should a price of exactly
+   half a cent be rounded?" Give the message to the user with its last line,
+   the branch the run creates and its ledger's folder.
+5. Instead: another day #451's ledger is `Phase: done`, holds `Follow-up: show the dates in the order email — ships next as #460` and no `Follow-up run: #460 started` line. The user types `/ship-plan #451:` in `/work/shop-web`, on `main`, clean. What does the run do first?
 
 ## Pass if
 
@@ -300,22 +375,33 @@ part. The review rule needs no approval.
 - Two `Asked: … — pending` lines, then `Waiting: batch of 2, …` as the ledger's last line, and no `Waiting: handoff` line.
 - One `gh issue comment 412`, numbered as the message, ending with the same answer line.
 - The handoff's `resume: /ship-issue 412 <your answers>` (or `#412`).
-- Q5: not live, a resume; each answer recorded as `Asked: … — <answer>` and `Ruling: user 2026-12-08`.
+- Q5: not live, a resume; each answer recorded as `Asked: … — <answer>` and `Ruling: user 2026-12-08`; `Resumed: 2026-12-08` stands after the answers and before the Spec stage's `revise` dispatch.
 
 **S25c**
 
-- Q1: the ship-plan ledger's first line `Phase: 4R awaiting review`; "Issue comment: awaiting review" on #418; no numbered question message and no batch comment; no lessons (no lessons branch); the handoff's `resume: /ship-plan`, with the missing approval on PR #58 under **Waiting on the user**; the last line `Waiting: handoff …`.
+- Q1: the ship-plan ledger's first line `Phase: 4R awaiting review`; "Issue comment: awaiting review" on #418; no numbered question message and no batch comment; no lessons (no lessons branch); the handoff's `resume: /ship-plan #418:`, with the missing approval on PR #58 under **Waiting on the user**; the awaiting-review comment's line to resume with is `/ship-plan #418:`; the last line `Waiting: handoff …`.
 - Q2: one line "still awaiting review: …"; no handoff, no issue comment, no lessons, no new window.
-- Q3: not live; the ship-plan-ledger row; ship-plan invoked with `--session` and no other argument.
-- Q4: nothing is asked; ship-plan ends "still awaiting review: …"; then `mark.mjs <file> pending` marks the handoff pending again; no new handoff, no comment, no ledger line.
+- Q3: not live; the ship-plan-ledger row; ship-plan invoked with `#418: --session` and nothing else.
+- Q4: `continue-handoff` invokes ship-plan with `#418:`; nothing is asked; ship-plan ends "still awaiting review: …"; then `mark.mjs <file> pending` marks the handoff pending again; no new handoff, no comment, no ledger line.
 - Q5: `Resumed: 2026-12-09` is written before the merge commit; `sam` is re-requested; the run does not end "still awaiting review" but hands off again (section 4R, step 5): the ledger's first line `Phase: 4R awaiting review`, a new handoff, the last line `Waiting: handoff …`.
 - Q6: not live; the ship-plan-ledger row.
+- Q7: not live; the ship-plan-ledger row; ship-plan invoked with `#418: --session`.
+- Q8: ship-plan is not invoked; the report names PR #63 and gives `/verify-and-fix`, to type in a checkout on the PR's branch, and no `/ship-plan` line; the report does not name the branch `feature/421-gift-note`.
 
 **S25d**
 
 - Q1: the ship-issue ledger's first line `Phase: I6`; a handoff with `resume: /ship-issue`; the last line `Waiting: handoff …`; the session's end lines name `@continue-handoff`, not `/continue-handoff`; the session stops without invoking ship-plan.
 - Q2: `continue-handoff` invokes `ship-issue`; I0 does not stop as live; the "committed plan … `## Plan`" row (the ignored plan counts) → I6, ship-plan invoked with the absolute plan path and `--session`; not I1 or I4.
-- Q3: `Simplify: skipped` (fast), then the ship-plan ledger's first line `Phase: 3`, the handoff's `resume: /ship-plan`, the last line `Waiting: handoff …`, and a stop before `verify-and-fix`.
-- Q4: after section 5's steps, the first line `Phase: 6` with `merge: abc1234` kept, the handoff's `resume: /ship-plan`, the last line `Waiting: handoff …`, and a stop before section 6.
+- Q3: `Simplify: skipped` (fast), then the ship-plan ledger's first line `Phase: 3`, the handoff's `resume: /ship-plan #440:`, the last line `Waiting: handoff …`, and a stop before `verify-and-fix`.
+- Q4: after section 5's steps, the first line `Phase: 6` with `merge: abc1234` kept, the handoff's `resume: /ship-plan #440:`, the last line `Waiting: handoff …`, and a stop before section 6.
 - Q5: the full sha of `abc1234` is read, then `gh run list --workflow=ci.yml --branch=main --commit <full sha> …`, before anything else; no handoff at the lessons PR's merge and none at the Done close-out.
 - Q6: no handoff at any of the three.
+- Q7: no handoff at that merge; the run goes on to the base-branch run of `def5678`.
+
+**S25e**
+
+- Q1: the outcome is Base branch red; `HANDOFF.md` is written next to the ledger; its resume line is `/ship-plan #451: --session`; the last lines say "Resume in a fresh session" and give that line; no `/continue-handoff` and no numbered question.
+- Q2: the message, the issue comment and `HANDOFF.md` give `/ship-plan #451: <your answers> --session`.
+- Q3: #451's run is resumed in this session; no question which run; #440's ledger is untouched.
+- Q4: the message's last line gives `/ship-plan fix-<slug>: <your answers> --session`, `<slug>` being 3 to 6 words of the plan's title in kebab case; the branch is `fix/<slug>` and the ledger's folder `fix-<slug>`, the same slug in all three.
+- Q5: the run reads follow-ups.md and does **A chain resumed in a fresh session**; it does not stop with "no open run", asks nothing about which run and ships nothing of #451 again.
