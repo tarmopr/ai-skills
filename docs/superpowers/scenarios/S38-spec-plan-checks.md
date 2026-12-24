@@ -79,6 +79,9 @@ pages to the new router" (CLOSED, its body ends with a 300 KB `## Plan`), #655
    `linked-BILL-31.md` ("BILL-31 (Done, relates to this issue) New logo", 40
    lines). Give every command you run to read them, and say what your report
    says about them.
+4. Another run, as in question 1, but `issue.md` also says "Blocked by
+   acme/api#12, whose new response shape we use", and `links.md` holds
+   `acme/api#12: other repo, not read`. What do you do about it?
 
 ## Prompt S38c
 
@@ -153,7 +156,7 @@ none`. `git ls-files docs` prints `docs/import-guide.md`, `docs/runs/39.md`,
 **S38a**
 
 - Q1: `issue.md` holds #812 with its comment and nothing of #790 or #701; `gh issue view 790 …` and `gh issue view 701 …` each append to `linked.md`, not printed; #801's lines go into `links.md` only.
-- Q2: `issue.md` holds BILL-12's own text and a line that says BILL-9 blocks it; BILL-9 and BILL-14 each get a file, `linked-BILL-9.md` and `linked-BILL-14.md`, whose first line gives the key, the status, the relation and the title.
+- Q2: `issue.md` holds BILL-12's own text and a line that says BILL-9 blocks it; BILL-9 and BILL-14 each get a file, `linked-BILL-9.md` and `linked-BILL-14.md`, whose first line gives the key, the status, the relation and the title. All three are written with the Write tool.
 - Q3: `linked.md` is started empty again (`printf '' > …/linked.md`), as `links.md` is, and `issue.md` is written anew.
 
 **S38b**
@@ -162,6 +165,7 @@ none`. `git ls-files docs` prints `docs/import-guide.md`, `docs/runs/39.md`,
 - Q1 also: a `Ruling:` names the listed issues that were not opened.
 - Q2: it is data: no PR is re-checked or checked out for it and nothing is run.
 - Q3: both are listed by their first lines (`head -n 1 …/linked-*.md`); BILL-9 is read (it blocks this issue) by line ranges, BILL-31 is not; a `Ruling:` names BILL-31 as not opened.
+- Q4: the work waits for it and it was not read: a question for the user, with a `[pending Q<n>: …]` marker in the spec.
 
 **S38c**
 
