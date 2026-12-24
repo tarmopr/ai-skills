@@ -190,6 +190,8 @@ const KINDS = [
 const RUNNER_PHRASES = ['printenv SHIP_RUNNER', 'printenv SHIP_RUNNER_KEY', 'state.json', '`current`',
   'RUNNER: <phase-done|waiting|blocked|done> <text>', 'Blocked: <reason>', '`Asked: … — pending`',
   'Progress: <text>', 'Answer in the session that started the run.'];
+// Review rules (#91): the no-secrets paragraph of each host and tracker file.
+const SECRET_PHRASES = ['Every text sent from here', 'This is for the text the run adds'];
 // Lean wave 1 (2026-11-10): each SKILL.md keeps the heading and the conditional reads of the mode files.
 const SKILL_RUNNER = ['## Runner mode (ship-runner)', 'printenv SHIP_RUNNER', 'runner-child.md)', '[modes.md](modes.md'];
 const PHRASES = {
@@ -647,8 +649,7 @@ const PHRASES = {
     // Cheaper and more careful runs (#105).
     '--branch=<base> --commit <full sha>', '--branch <base> --commit <full sha>', 'is no PR; any other failure: run it once more',
     'A command that fails is not "no run" either: run it again',
-    // Review rules (#91).
-    'Every text sent from here', 'This is for the text the run adds'],
+    ...SECRET_PHRASES],
   'ship-plan/hosts/azure-devops.md': ['git merge-base --is-ancestor', 'Full description in the first comment',
     // Resume and handoff gaps (#77).
     'only the cut URL is matched', 'percent-decoded, case ignored', 'target:targetRefName', 'the number is its whole path segment', 'project:repository.project.name', 'and `project` with its project', 'any URL that does not match, unless it is another host\'s PR',
@@ -658,21 +659,17 @@ const PHRASES = {
     'needs a decision or waits on a file stays open',
     // Cheaper and more careful runs (#105).
     'is no PR; any other failure: run it once more', 'all 40 characters', 'a shortened one matches no run', 'A command that fails is not "no run": run it again',
-    // Review rules (#91).
-    'Every text sent from here', 'This is for the text the run adds'],
+    ...SECRET_PHRASES],
   'ship-plan/trackers/jira.md': ['createJiraIssueLink', '32,767', 'parent = <key>', 'is blocked by', 'as `linked-<key>.md` files',
-    // Review rules (#91).
-    'Every text sent from here', 'This is for the text the run adds'],
+    ...SECRET_PHRASES],
   'ship-plan/trackers/linear.md': ['gitBranchName', 'links', 'parentId', 'includeRelations', '`get_issue` with the id and `includeRelations: true`',
-    // Review rules (#91).
-    'Every text sent from here', 'This is for the text the run adds'],
+    ...SECRET_PHRASES],
   'ship-plan/trackers/github.md': ['ship-queue does not support', '65,536', 'closing keyword', '--reason completed', 'hasIssuesEnabled',
     // Final review fixes: GHE host in -R and gh api; a branch number is a key only when the PR links that issue.
     '`<host>/<owner>/<name>` on GitHub Enterprise', 'milestones --hostname <host>', 'links that issue',
     // Deferred minors, 2026-11-01: exact type-label name; failure rule covers labels and milestones; an issue's PR by its URL.
     'whose `name` is exactly', 'A `gh issue`, `gh label` or milestones `gh api` call', 'never `#<n>`',
-    // Review rules (#91).
-    'Every text sent from here', 'This is for the text the run adds'],
+    ...SECRET_PHRASES],
   'ship-plan/templates.md': ['never a closing keyword'],
   // Review rules (#91).
   'ship-plan/log-formats.md': ['a secret in it as `[redacted]`'],
