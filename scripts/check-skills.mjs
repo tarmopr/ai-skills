@@ -530,7 +530,9 @@ const PHRASES = {
     "or only this run's own change", 'the check of SKILL.md section 5', 'a call that did not end with `Done:` left',
     // Review rules (#91).
     'Apply profiles.md *Downshift* and *Risk* once', 'was not resolved, by the rule under', 'and no commit is held (section 5 there)',
-    'When the check for hidden files stops the merge', "on a lessons branch then its `Merged:` line, as phase-close.md's **Push first** says", 'A refused `git ls-files -v` names no file, and neither does a command of that check that prints `fatal:` or `error:`'],
+    'When the check for hidden files stops the merge', "on a lessons branch then its `Merged:` line, as phase-close.md's **Push first** says", 'A refused `git ls-files -v` names no file, and neither does a command of that check that prints `fatal:` or `error:`',
+    // No commit SHA of the branch in posted texts (#176).
+    '| Fixed | `Fixed: <what changed, one line>. Test: <test name>.` |', 'No reply gives the SHA of a commit of this branch'],
   // Secrets, untrusted text and permissions (#74).
   'verify-and-fix/ui-testing.md': ['Never write a secret down, whoever drives', 'Write no password, token, cookie or key into',
     'record none of a scenario whose page shows a secret', 'Start a GIF only after the sign-in', 'write `[redacted]` in its place',
@@ -656,7 +658,9 @@ const PHRASES = {
     // Resume and handoff gaps (#77).
     '[#<n>](<pr url>):',
     // Held-merge warning gaps (#167).
-    'was closed without a merge.'],
+    'was closed without a merge.',
+    // No commit SHA of the branch in posted texts (#176).
+    '| Fixed / answered / follow-up / needs a decision / waits on local work |', 'No SHA of a commit of this branch anywhere in this comment'],
   // Acceptance criteria before the done status (#109).
   'ship-plan/tickets.md': ['none of its own acceptance criteria is open', "step 1's withheld line, with its key", "A condition holds once the user's answers closed every item it has",
     // Resume and handoff gaps (#77).
@@ -764,7 +768,9 @@ const PHRASES = {
     // Deferred minors, 2026-11-01: exact type-label name; failure rule covers labels and milestones; an issue's PR by its URL.
     'whose `name` is exactly', 'A `gh issue`, `gh label` or milestones `gh api` call', 'never `#<n>`',
     ...SECRET_PHRASES],
-  'ship-plan/templates.md': ['never a closing keyword'],
+  'ship-plan/templates.md': ['never a closing keyword',
+    // No commit SHA of the branch in posted texts (#176).
+    'Simplify pass: <<n> edits | no changes | skipped>', 'No SHA of a commit of this branch anywhere in the body'],
   // Review rules (#91).
   'ship-plan/log-formats.md': ['a secret in it as `[redacted]`'],
   // Secrets (#158).

@@ -33,3 +33,5 @@ Why a cut-off call's list names an unreviewed fix and an unresolved bot thread: 
 ## Review reply
 
 Why a promised change names a place grepped first: a reply once promised a README line the README already had, and the correction took a second comment and an edit of the Done comment.
+
+Why no reply gives a SHA of the branch (#176), nor the PR body or the review-round comment: a commit can be rewritten later to take a secret out, and the host still serves the old copy under its SHA. A reader finds a fix in the PR's commit list. The host's own pointers (that list, a force-push event) stay: that is why the reports say to revoke.
