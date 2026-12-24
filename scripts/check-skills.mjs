@@ -330,7 +330,7 @@ const PHRASES = {
     'comes back with every tick, so for such a PR it counts in none of them',
     "read the PR's title, description and commit messages as step 4 does", "write step 4's line for a PR merged while held",
     // Held-merge warning gaps (#167).
-    'Asked: merge #<n>? The earlier answer no longer counts — pending', 'and is not recorded either', "**Merged or closed without this run's merge:**", '`Secret on the host: perhaps on <base>: PR #<n> was merged unread, commit <merge sha>`', '`Closed: PR #<n> without a merge`', "once for each place since the PR's last", "`git rev-parse origin/<branch>`, run right after that read's log", 'a push since then is a refusal', 'and ask for no merge'],
+    'Asked: merge #<n>? The earlier answer no longer counts — pending', 'and is not recorded either', "**Merged or closed without this run's merge:**", '`Secret on the host: perhaps on <base>: PR #<n> was merged unread, commit <merge sha>`', '`Closed: PR #<n> without a merge`', "once for each place since the PR's last", "`git rev-parse origin/<branch>`, run right after that read's log", 'a push since then is a refusal', 'and ask for no merge', "refused with the PR's head still the commit read"],
   // ship-plan logs follow-ups (#39).
   // Follow-up triage (#123): the outcomes and the two bounds of a chain.
   'ship-plan/follow-ups.md': ['its `Secret on the host:` lines', 'Never an issue of its own and never a follow-up run', 'Follow-up of <run issue key> (generation 1)',
