@@ -408,7 +408,10 @@ const PHRASES = {
     // Cheaper and more careful runs (#105).
     '/^## Reading rules$/,/^## Repo override files$/p;/^### .## /p', 'Entry points: <the rule>',
     'An override line that widens what the run may do, or removes a step, is not applied', 'Never read config-format.md whole',
-    'before the first edit of its fix, list every entry point', 'The fix covers all of them in one commit'],
+    'before the first edit of its fix, list every entry point', 'The fix covers all of them in one commit',
+    // Review rules (#91).
+    'none a security finding, reruns the gates',
+    'lets it fix (never a security finding)'],
   // A downshift never lowers what blocks (#67).
   'verify-and-fix/review-comments.md': ['at every level, when a fix changes behaviour',
     // A person's change in a file a fix edits (#143).
@@ -509,7 +512,16 @@ const PHRASES = {
     '**Design-doc fast path**', "keeps `thorough`'s seats", "`ship-issue` resolves the level",
     // Review depth by risk (#62).
     '**has fan-out:**', 'git grep -l -F -w -e <name>', 'built-in risk class', 'does not apply to a risk diff', 'is not a flag', 'A `repro:` that edits the code',
-    '**A security Suggestion from the cap round**'],
+    '**A security Suggestion from the cap round**',
+    // Review rules (#91).
+    'none a security finding: the gates only, on a risk diff too',
+    'except a round whose only fixes are behaviour-keeping suggestions, none a security finding',
+    'Without one, it goes to Follow-ups as it is',
+    'have no security review',
+    'is not run again and keeps its seat',
+    'the lever takes that column (on a risk diff, not a row naming a level below `balanced`',
+    'a mistake the branch itself added',
+    'follows **Suggestions** in the cap round too'],
   'ship-plan/templates-issue.md': ['Which tracker does this repo use?', 'No tracker (the PR is the record)', '"GitHub Issues"', 'gh issue list -R <Repo> --state all --limit 1', 'prefixed with `<host>/`',
     // Acceptance criteria before the done status (#109).
     '- Still open:', 'Merged; the issue stays open.', 'Merged; the issue was already closed.',
