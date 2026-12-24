@@ -458,7 +458,9 @@ const PHRASES = {
     'was closed without a merge, or no PR exists', 'is only revoked, not removed', 'no posted comment gives anything of a `Secret on the host:` line', 'has its title and description read too',
     'with no `Lessons merge:` line for it do as phase-merge.md section 5, step 4 says', 'at the head the PR has now',
     // Why revoking a secret cannot wait (#176).
-    'for each of these lines say that the revoking cannot wait, since the host can still show the old text after the text is edited or the commit rewritten'],
+    'for each of these lines say that the revoking cannot wait, since the host can still show the old text after the text is edited or the commit rewritten',
+    // A held close-out hands off once (#132).
+    'the outcome is not Done or section 8 was held back', '/ship-plan <run>:` with none'],
   'ship-plan/red-base.md': ["reads its commits' messages before the first push", 'no question about the branch then either', "git commit --amend -m 'Revert <short sha>'", 'append once `Secret on the host: on <base>: commit <short sha>` to the ledger, never the value',
     'when the reverted message cannot be read, right after the revert and before any push', 'until it succeeds nothing is pushed', "the revert PR's title names only the sha",
     // Held-merge warning gaps (#167).
@@ -471,7 +473,9 @@ const PHRASES = {
     'A `Phase: done` ledger has no next wait',
     'never with a channel\'s name', 'is no question of this batch',
     // Lessons PRs after a cut-off (#131).
-    'nor has a ledger that an answer set back to `Phase: 8`'],
+    'nor has a ledger that an answer set back to `Phase: 8`',
+    // A held close-out hands off once (#132).
+    'or section 8 was held back', 'a close-out that is only held back again'],
   'verify-and-fix/lessons.md': ["this ledger's `Used:` and `Lesson:` lines",
     // Review rules (#91).
     'a secret written `[redacted]`'],
