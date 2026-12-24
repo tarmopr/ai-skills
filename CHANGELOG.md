@@ -6,7 +6,7 @@ The format, the tags and how to roll a change back are in
 
 ## 0.57.0 - 2026-12-24
 
-- ship-issue: the Spec stage lists every channel a rule on what a run sends out must cover, weighs stopping and asking before a rule that undoes git state, checks that a rerun scenario's prompt gives the facts a new rule reads, and probes parsed git output on each kind of change (issue [#162](https://github.com/tarmopr/ai-skills/issues/162)).
+- ship-issue: the Spec stage lists every channel a rule on what a run sends out must cover, weighs stopping and asking before a rule that undoes git state, checks that a rerun scenario's prompt gives the facts a new rule reads, and probes parsed git output on each kind of change ([#163](https://github.com/tarmopr/ai-skills/pull/163), issue [#162](https://github.com/tarmopr/ai-skills/issues/162)).
 
 ## 0.56.0 - 2026-12-24
 
