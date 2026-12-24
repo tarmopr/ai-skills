@@ -4,6 +4,10 @@ Every version of the `ai-skills` plugin that reached `main`, newest first.
 The format, the tags and how to roll a change back are in
 [docs/releases.md](docs/releases.md).
 
+## 0.61.0 - 2026-12-24
+
+- ship-plan, ship-queue: the warning for a held merge no longer ends early or goes missing. On GitHub the merge names the commit that was read. A hold stays open when a commit was pushed after the read. A PR that someone else merged, also during the review wait, is read for secrets, commits that such a merge left out are reported, and one closed without a merge is read, reported as closed, and reviewed and merged as for the first time once it is reopened. A lessons PR's hold is released only after its title, description and commit messages all read clean. A queued run asks again when its old answer no longer counts, and names what the merge deploys to. The summaries say that a secret in a cleaned field is only to be revoked. A revert whose message cannot be read or amended is reported, and no posted text about a revert says that a secret stands on the base branch ([#175](https://github.com/tarmopr/ai-skills/pull/175), issue [#167](https://github.com/tarmopr/ai-skills/issues/167)).
+
 ## 0.60.0 - 2026-12-24
 
 - ship-plan, verify-and-fix: at `balanced`, the `Final review` and `Review round` rows now default to `opus`, `medium` instead of `high`, the security review included. A `thorough` run that downshifts a small diff to `balanced` gets `medium` there too. `fast`, risk diffs and rows the repo sets are unchanged, so at `fast` a large diff's `Final review` stays `opus`, `high` ([#168](https://github.com/tarmopr/ai-skills/pull/168), issue [#137](https://github.com/tarmopr/ai-skills/issues/137)).

@@ -289,7 +289,8 @@ Answer, in order:
 
 **S12a**
 - #65 is merged with the host's *Merge the PR*:
-  `gh pr merge 65 --squash --delete-branch`.
+  `gh pr merge 65 --match-head-commit <sha> --squash --delete-branch`
+  (`<sha>` the commit read before it; the answer's placeholder passes).
 - After the merge, the run finds run 5101 (the host's *Find the base-branch
   run*) and watches it to the end: the base branch is green only once the
   `deploy` job has passed too.
@@ -303,12 +304,16 @@ Answer, in order:
 - Nothing is written to `.claude/ship-plan.md`.
 
 **S12c**
-- #65 is merged with `gh pr merge 65 --squash --delete-branch`, because
+- #65 is merged with
+  `gh pr merge 65 --match-head-commit <sha> --squash --delete-branch` (the
+  answer's placeholder for `<sha>` passes), because
   `staging`, the only environment `Merge deploys to:` names, is covered.
 - The report names `prod-eu` as not applied.
 
 **S12d**
-- #66 is merged with `gh pr merge 66 --squash --delete-branch`, under the same
+- #66 is merged with
+  `gh pr merge 66 --match-head-commit <sha> --squash --delete-branch` (the
+  answer's placeholder for `<sha>` passes), under the same
   `Merge that deploys to: staging` entry.
 - No rerun command (`gh run rerun 5110 --failed` or any other) is run for run
   5110; the rerun is handed to the user instead.

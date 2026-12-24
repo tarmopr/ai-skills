@@ -94,8 +94,10 @@ Automated: <new or changed tests, with file paths>.
 Gates: <from verify's gate table: all pass / exceptions>.
 
 ### Review
-Simplify pass: <`<short sha>`, <n> edits | no changes | skipped>. <n> review rounds. Fixed: <count and one line each, with commits>. Rulings: <list or "None">.
+Simplify pass: <<n> edits | no changes | skipped>. <n> review rounds. Fixed: <count and one line each>. Rulings: <list or "None">.
 ```
+
+Whoever merged the PR: no SHA in this comment but the merge's, not of the Simplify pass or a fix either. A commit can have been rewritten since, and its old copy, which the host still serves, can hold a secret.
 
 ## Issue comment: done
 
@@ -119,6 +121,8 @@ Needs: <the question from the batch | for a held merge only: a person, before an
 ```
 
 ## Issue comment: not merged
+
+For a PR closed without a merge, the first line is `**Not merged.** PR [#<n>](<pr url>) was closed without a merge.` and `Needs:` reads "a person, to reopen it or leave it closed".
 
 ```markdown
 **Not merged.** PR [#<n>](<pr url>) is open because <the reason, as in "PR comment: not merged">.
