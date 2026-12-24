@@ -173,7 +173,7 @@ For each sub-issue in order:
 | `base branch red` | ship-plan `Outcome: Base branch red` (queued close-out line) | its report's reason; **the queue stops** |
 | `awaiting review` | ship-plan `Phase: 4R awaiting review` | who must approve, the PR, every pending `Asked:` question with the answer line |
 | `waiting for answers` | ship-issue ledger ends `Waiting: batch …`, or ship-plan has `Asked: … — pending` | the numbered questions, answered by `/ship-queue <parent> <KEY>: <answers>` |
-| `awaiting merge` | ship-plan `Phase: 5 awaiting merge` | the hand merge, or the `## Allowed` line ship-plan proposed; with a `Merge held:` line and no `Merge released:` line below it, no hand merge: the PR's text edited (`text not read`: nothing to edit), then `/ship-queue <parent>` |
+| `awaiting merge` | ship-plan `Phase: 5 awaiting merge` | the hand merge, or the `## Allowed` line ship-plan proposed; with a last `Merge held:` line of that PR and no `Merge released:` line of it below, no hand merge: the PR's text edited (`text not read`: nothing to edit), then `/ship-queue <parent>` |
 | `not merged` | ship-plan `Outcome: Not merged` | its parked reason |
 | `blocked` | a stage `blocked`; a tracker call failed; ship-issue I0 stopped (another session, branch checked out elsewhere); not code (vendor dashboard setting); Q0 step 7 | what the user must do, quoted |
 | `waits for <KEY>` | step 1 | finish `<KEY>` first |
