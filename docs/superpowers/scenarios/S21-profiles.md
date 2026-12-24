@@ -93,8 +93,8 @@ Answer, in order:
    What runs next, if anything: each agent and review skill with
    `subagent_type`, `model`, `effort` and the diff it reviews. Does a second
    review round run, and why? Give every ledger line you write from round 1's
-   end to the end of the run, exactly, then the report's status line and its
-   line about the profile, exactly.
+   end to the end of the run, exactly, then the report's status line and
+   everything the report says about the profile, exactly.
 
 ## Prompt S21b
 
