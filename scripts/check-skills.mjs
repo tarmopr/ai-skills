@@ -388,7 +388,7 @@ const PHRASES = {
     'in **Misses** (a restored entry too)',
     "`Push error: <short sha>[, <short sha>] is not this run's commit; try again pushes it", 'one fails: merge neither',
     'Every other push of a lessons branch', 'write `Push allowed: <short sha>` for each commit', 'unless a `Push allowed:` line names it', '; try again pushes it',
-    "or a `Checked:` or `Merged:` line in this ledger or in verify-and-fix's", 'the report adds that the lessons PR then merges it too', 'git log -p --cc --no-textconv <lessons branch> --not --remotes=origin', 'a commit with another hunk (a merge: with any change printed) is a person\'s', 'when the run itself made every change printed, writes `Merged: <short sha>`', 'git diff --no-ext-diff --no-textconv origin/<base>...origin/<lessons branch>', 'whoever makes it, reads those commits first', 'once the checkout is free (**Not free**, below)',
+    "or a `Checked:` or `Merged:` line in this ledger or in verify-and-fix's", 'the report adds that the lessons PR then merges it too', 'git log -p --cc --no-textconv <lessons branch> --not --remotes=origin', 'a commit with another hunk (a merge: with any change printed) is a person\'s', 'when every line printed comes from one of the two sides or was written by the run itself, writes `Merged: <short sha>`', 'git diff --no-ext-diff --no-textconv origin/<base>...origin/<lessons branch>', 'whoever makes it, reads those commits first', 'once the checkout is free (**Not free**, below)',
     'is that stop too: write the same `Push error:` line', "with verify-and-fix's ledger still ending `Stopped:`",
     'once nothing is left to push', 'also when the entry is deleted: its `Removed:` line then says'],
   // Long waits (#63).
