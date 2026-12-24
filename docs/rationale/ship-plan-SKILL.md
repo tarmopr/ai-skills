@@ -91,6 +91,12 @@ runner writes its state file when it stops, and a session that takes the run ove
 One case is left: a runner killed outright (SIGKILL, power loss) writes nothing, so the session that
 watched it is checked until the runner is started again.
 
+Why that ledger's last `Waiting:` or `Resumed:` line decides, and not its last line (#132): lines of
+other kinds can follow a `Waiting:` line while the run still waits (an idle check records what blocks the
+merge), and they do not put the handed-off session back under the check. `Waiting: seat` is a `Waiting:`
+line too and neither a handoff nor a batch, so it never excuses a seat. Cost: a resumed run that forgets
+`Resumed:` goes unchecked.
+
 Why the pause line names `--session` for `Mode: runner`: a run the check refuses is always in session
 mode, also when the flag was never typed (a run from a description), and without it the typed
 command would start the runner midway.

@@ -4,6 +4,10 @@ Every version of the `ai-skills` plugin that reached `main`, newest first.
 The format, the tags and how to roll a change back are in
 [docs/releases.md](docs/releases.md).
 
+## 0.63.0 - 2026-12-24
+
+- ship-plan, ship-issue, continue-handoff: every line that resumes a ship-plan run names it (`/ship-plan <run>:`), so with two runs open you are not asked which one. A close-out whose lessons are held back writes a handoff. `/ship-issue` on an issue with only an open PR gives the next command. The seat check reads the ledger's last `Waiting:` or `Resumed:` line, so a line added after a handoff no longer gets a dispatch refused (issue [#132](https://github.com/tarmopr/ai-skills/issues/132)).
+
 ## 0.62.0 - 2026-12-24
 
 - ship-plan, ship-queue, verify-and-fix: a run cut off while it records a hold still names the secret for revoking. No posted text gives the SHA of a commit on a PR's branch (PR body, comments, review replies, questions); only a command for a commit that is not pushed yet does. The reports say why revoking a secret cannot wait, and ask to revoke one found in a text the run could not read; for a PR merged by someone else unread or while held, they ask to check its title, description and commit messages too. When someone else pushed to the PR's branch, the reports name those commits in the chat ([#177](https://github.com/tarmopr/ai-skills/pull/177), [#176](https://github.com/tarmopr/ai-skills/issues/176)).
