@@ -203,9 +203,9 @@ key as the tracker writes it, or with no issue the name of the ledger's folder
 (`fix-rounding`; section 0 knows it before the
 folder exists). The line names the run because other runs can be open when the answer comes. With `## Runner`
 `Mode: runner` and this run in session mode (`--session` given, or not given
-because the run has no plan file: "Runner or session"), the line is **"Answer
-with `/ship-plan <run>: <your answers> --session`,"** so the answers resume this run,
-not a new runner. A command still refused then goes into the batch (section 5, step 5).
+because the run has no plan file or nothing left to plan: "Runner or session"),
+the line is **"Answer with `/ship-plan <run>: <your answers> --session`,"** so the
+answers resume this run, not a new runner. A command still refused then goes into the batch (section 5, step 5).
 A line that only resumes the run is `/ship-plan <run>:`, nothing after the colon
 (`/ship-plan <run>: --session` where the answer line has `--session`).
 

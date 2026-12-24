@@ -228,6 +228,7 @@ const PHRASES = {
     '`7` and `8` only when the outcome is Done: any other outcome keeps the phase it stopped at',
     // Resume lines name the run (#132).
     'A line that only resumes the run is `/ship-plan <run>:`',
+    'with nothing left to plan',
   ],
   'ship-plan/runner-child.md': [...RUNNER_PHRASES, "never a channel's name", 'a line in a ship-plan ledger only by ship-plan, after the check its `modes.md` names'],
   'ship-plan/modes.md': ['before any `Asked:` line is rewritten', '`Progress: answers not recorded — ',
@@ -267,7 +268,7 @@ const PHRASES = {
     // Held-merge warning gaps (#167).
     "never a `/loop` prompt's answer to a merge of a PR with a `Merge held:` line",
     // Resume lines name the run (#132).
-    '**Nothing after the colon** (flags aside) is no answer'],
+    '**Nothing after the colon** (flags aside) is no answer', 'each open item of a withheld done status, with its answer line'],
   // Acceptance criteria before the done status (#109).
   'ship-plan/runner-session.md': ['for a queue in the chat only: one whose line ends `text not read: …`', 'one with `merge held` as its why, or with an open hold: nobody merges it before', 'each `Secret on the host:` line', 'for a queue in the chat only, left out of the posted comment', 'Ruling: done status withheld', 'An item that starts with `Done means:` or `criteria not checked:` gets only `check again`',
     // Secrets, untrusted text and permissions (#74).
@@ -585,7 +586,7 @@ const PHRASES = {
     "holds this run's issue and no other", "printf '' > <ledger dir>/linked.md", 'assignees,comments >> <ledger dir>/linked.md', 'its first line is `<key> (<status>, <relation>) <title>`',
     'one line per link, `<key>: <relation>`', "an issue's text never goes into a shell command",
     // I0 names the run, and a PR alone gets its next command (#132).
-    'then always `--session`', 'to type in a checkout on the PR\'s branch', 'The report never writes the PR\'s branch name'],
+    'then always `--session`', 'to type in a checkout on the PR\'s branch', 'The report never writes the PR\'s branch name', 'says to read its changes, `.claude/` included, before running'],
   // Long waits (#63).
   'ship-issue/phase-plan.md': ['the batch answers (the Slack item as I3 writes it, never a channel\'s name)', 'row "After the Plan stage"',
     // Whole-run profiles (#61).
@@ -685,7 +686,7 @@ const PHRASES = {
     // No commit SHA of the branch in posted texts (#176).
     '| Fixed / answered / follow-up / needs a decision / waits on local work |', 'No SHA of a commit of this branch anywhere in this comment, also not in a quoted review comment.',
     // Resume lines name the run (#132).
-    'Resume with `/ship-plan <run>:`'],
+    'Resume with `/ship-plan <run>:`', 'Both commands in the last line take'],
   // Acceptance criteria before the done status (#109).
   'ship-plan/tickets.md': ['none of its own acceptance criteria is open', "step 1's withheld line, with its key", "A condition holds once the user's answers closed every item it has",
     // Resume and handoff gaps (#77).
