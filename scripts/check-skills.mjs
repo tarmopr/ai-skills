@@ -417,7 +417,7 @@ const PHRASES = {
     'nobody merges it before its title, description and commit messages are checked and hold no secret', 'and the allow line when the permission system refused the read',
     'A posted comment says only that the merge is held',
     // No secret around a merge gets past the check (#165).
-    "step 4's line is written for each PR merged while held", 'a person merges this PR', 'or whose messages cannot be read',
+    "first append phase-merge.md section 5, step 4's line for each PR merged while held", 'a person can merge it without the run, so first read its title', 'or whose messages cannot be read',
     'its commits would bring the secret into this PR', 'the run does neither'],
   // Long waits (#63).
   'ship-plan/long-waits.md': ['never `AskUserQuestion`', 'Waiting: handoff', '<your answers>', '5 minutes',
