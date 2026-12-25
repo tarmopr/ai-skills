@@ -1,0 +1,27 @@
+# ship-plan open-items.md: rationale
+
+Reasons moved here from ship-plan-phase-close.md with the rules (#187). Read when changing a rule, not when running the skill. "Step <n>" is a step of phase-close.md.
+
+Why a user's `dropped` or `delivered by` is also posted on the issue: the `Ruling: user` line is in one checkout's ledger, so a run in another checkout asked about the dropped criterion again (#77). Only your own account's opening counts, as for "Merged". It holds the URL as cut, never as pasted: a query can carry a token. A comment that fails goes in the report with its text, since a done run has no later batch to put it in; `done status set` waits for the status itself, or a later run would take the issue as finished. Cost: one comment per answer.
+
+Why a `delivered by` PR's state is read before its item closes: the close is for good, and an unmerged PR, or one merged into a feature branch, delivers nothing (#77). Another repo's target branch is only recorded: this run does not know that repo's base branch.
+
+Why the URL is cut to its PR number first, and a wrong URL leaves the item open: a pasted URL ending in `/files` or a query, an Azure DevOps repo with a space (`%20`) and a `visualstudio.com` link all came out "not read", so an unmerged PR closed its item on the user's word.
+
+Why the user's word still counts for another host's PR, or a failed call that does not say the PR is missing: nobody could close that item otherwise. Cost: one wrong close, on record as `PR not read`.
+
+Why a login in the URL (`user:token@`) is cut too: the cut URL goes into a comment on the issue, which can be public. A URL that matches no pattern never reaches a command, because it is pasted text. On GitHub the host is checked too, against `github.com` and the run's own host: `gh` sends `GH_ENTERPRISE_TOKEN` to any other host a URL names, so a URL with a GitHub-shaped path on someone else's host got the token. Compared whole, since `github.com.evil.example` starts like `github.com`. The PR number must be a whole path segment, or `12abc` would be cut to PR 12. On Azure DevOps the project is compared too, since two projects can have a repo of the same name. The project part is optional, because the web URL of a repo named like its project leaves it out, and such a URL was asked for again without end. An answer that does not fit its item applies nothing: `dropped` on a `Done means:` item would close the issue with `Done means:` unmet.
+
+Why a failed *Set status* is a numbered item of the withheld line (#170): the line stayed as it was, so `check again` would run the close-out again and post a ticket's Done comment twice, and at a first close-out nothing was written, so no answer had anything to answer. The queue's and the runner's summaries already list every item with its answer line, and the item's presence says that the comment is out, so a retry does not post it again. A Done comment that cannot be posted gets an item of its own and holds the status back: both calls fail together when the tracker is down, and the retry would otherwise set the status with the comment lost. A text in the report alone would not do: a queue, a runner and a resumed run build their report from the ledger. The run issue's comment is tried again beside other open items, because it is what lists them, and either kind on a closed issue, because closing says nothing about the comment. The issue is read first, because a call that failed can have posted. The tracker's *Auth* rule (go on as with no tracker) would drop both items. Both are written `Done means:` because both summaries give such an item only `check again`. The error is not in it: the queue posts the items.
+
+Why `check again` keeps the old `Commits not merged:` line when the local branch is gone or a command fails: nothing else names those commits once the branch is gone, and a failed command gives no SHAs for a new line.
+
+Why a URL that does not match, and holds an `@`, plain or percent-encoded, once its login is cut, is wrong (#170, #181): a password with a `/` survives the login cut, and a `%40` or `%2540` written for the `@` is not cut at all; on another host either was "not read", which takes the user's word and posts the URL. The `@` is looked for in the query and fragment too, before they are cut: a password with a `/` and then a `?` or `#` loses its `@` with them. A URL that matches is not tested, since it may hold a `%40` that is no login: an Azure DevOps project or repo name may hold an `@` (Microsoft's naming restrictions do not forbid it), and so may the query of any PR URL. A login with no `:` that itself holds `/<a>/<b>/pull/<n>` still matches, so it is not tested; that is accepted as very unlikely.
+
+Why open items are numbered: a bare `dropped` must not drop them all.
+
+Why whatever holds a status back is a numbered item: a parked task or a missing commit is a fact of a finished run, and a rule that asked for it again would leave a ticket no answer could close.
+
+Why every answer line names its run, a withheld status's by starting with the key: an answer can come weeks later, while other runs are open (#77).
+
+Why a ticket's or the run issue's open item is not a question of the batch: an `Asked: … — pending` line would make the runner wait. For a ticket's item there is a second reason: the batch's answer line names the run, not the ticket. Each item has its own answer line under **Needs you** (#77). Cost: a run whose only leftovers are such items writes no handoff.
