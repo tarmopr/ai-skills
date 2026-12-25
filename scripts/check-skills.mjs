@@ -357,7 +357,8 @@ const PHRASES = {
   // Follow-up triage (#123): the outcomes and the two bounds of a chain.
   'ship-plan/follow-ups.md': ['its `Secret on the host:` lines', 'Never an issue of its own and never a follow-up run', 'Follow-up of <run issue key> (generation 1)',
     'A follow-up run never starts follow-up runs', 'default and ceiling 2', 'never `--follow-ups`', 'Never closed by a run', 'nothing is created or run before that answer', 'A chain resumed in a fresh session',
-    // A follow-up run has no report of its own (#138).
+    // A follow-up run has no report of its own (#138, #181).
+    'each open item of a key whose latest `done status` line is `Ruling: done status withheld`, numbered as in the line, with its answer line (phase-close.md section 7, step 1)',
     "its `Lessons: not written` lines and, while it is still at `Phase: 8`, its last `Lessons: held` line",
     // A lessons PR left open (#131).
     'whose file on `origin/<base>`, fetched first (under `Location: local`, in the store), holds the entry by now',
@@ -481,7 +482,7 @@ const PHRASES = {
     'When the comments cannot be read, nothing is posted and the item stays, or the key gets one', 'and does not count as open in this check',
     'only with nothing else open and the comment out', "These items take the place of the tracker's *Auth* rule for these calls, except that no other route is tried",
     // No secret in close-out comments (#181).
-    'count `criteria not checked: <the error, on one line>` as an open item', 'In every ledger line, comment and message that holds the item, a password, token, cookie or key, or a login in a URL, in that error is written `[redacted]`', "The item takes the place of the tracker's *Auth* rule for this call",
+    'count `criteria not checked: <the error, on one line>` as an open item', 'In every ledger line, comment and message that holds the item, a password, token, cookie or key, or a login in a URL, in that error is written `[redacted]`', "The item takes the place of the tracker's *Auth* rule for this call, except that no other route is tried",
     'in every ledger line, comment and message, a password, token, cookie or key, or a login in a URL, in `<why>` is written `[redacted]`'],
   'ship-plan/red-base.md': ["reads its commits' messages before the first push", 'no question about the branch then either', "git commit --amend -m 'Revert <short sha>'", 'append once `Secret on the host: on <base>: commit <short sha>` to the ledger, never the value',
     'when the reverted message cannot be read, right after the revert and before any push', 'until it succeeds nothing is pushed', "the revert PR's title names only the sha",
