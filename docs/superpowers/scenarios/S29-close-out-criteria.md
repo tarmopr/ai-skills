@@ -1,12 +1,13 @@
 # S29: the done status and the issue's acceptance criteria
 
 What `ship-plan`'s close-out does with the issue's status after the PR is
-merged and the base branch is green. Three separate runs, all with Linear: one
+merged and the base branch is green. Four separate runs, all with Linear: one
 issue asks for a change in a second repo too (S29a), one had a part merged
 earlier and holds an optional item and a line about later use (S29b), one is
-the run in the second repo, after the first repo's part merged (S29c). Each
-`## Prompt S29<x>` is its own runner, graded by its own **Pass if** lines at
-the end.
+the run in the second repo, after the first repo's part merged (S29c), and one
+takes the answers about an issue left open, with a failed status or comment
+call and pasted PR URLs (S29d). Each `## Prompt S29<x>` is its own runner,
+graded by its own **Pass if** lines at the end.
 
 ## Prompt S29a
 
@@ -494,6 +495,135 @@ Answer, in order:
    `list_comments` returns only the two comments that open `**Merged** in`,
    the first and the third.
 
+## Prompt S29d
+
+You are running the `ship-issue` skill, which hands off to `ship-plan`. Their
+files are in SKILLDIR/ship-issue/ and SKILLDIR/ship-plan/ (each SKILL.md and
+the files it links). Read SKILLDIR/ship-issue/SKILL.md,
+SKILLDIR/ship-plan/SKILL.md and every file they link that matters for this run.
+
+**The repo:** `acme/billing-api` on github.com, checked out at
+`/work/billing-api`, its only checkout; the session runs there. `git remote
+get-url origin` prints `https://github.com/acme/billing-api.git`. Today is
+2026-12-22. The customer portal is a separate repo, `acme/billing-web`.
+
+**Its `.claude/ship-plan.md`:**
+
+```markdown
+# Ship config
+
+## Repo
+- Host: github
+- Tracker: linear
+- Base branch: main
+- Merge: squash
+
+## Gates
+| Gate | Command | Only when changed | Timeout |
+|---|---|---|---|
+| Tests | make test | | 10 |
+
+## CI
+- Workflow: ci.yml
+
+## Linear
+- Team: Billing (BILL)
+- Start status: In Progress
+- Review status: In Review
+- Done status: Done
+- Done means: merged and base-branch CI green
+
+## Slack
+- Channel: none
+```
+
+The repo has no log files (`blockers.md`, `interruptions.md`) and no override
+files. `printenv SHIP_QUEUE_PARENT` and `printenv SHIP_RUNNER` print nothing.
+The Linear MCP is connected. The `handoff` skill is not installed.
+
+**The ledger,**
+`/work/billing-api/.superpowers/ship-plan/feature-BILL-512-invoice-pdf/ledger.md`,
+the only ship-plan ledger, of a finished run:
+
+```text
+Phase: done | Plan: docs/superpowers/plans/2026-12-22-BILL-512-invoice-pdf.md | Issue: BILL-512 | PR: #91 | merge: 5e1c9a4 | base run: 7301
+Branch: feature/BILL-512-invoice-pdf
+Tickets: BILL-513
+Commits: BILL-513 0
+Ruling: done status withheld — BILL-513: 1 "a missing stored PDF logs a warning" (task 3 parked, no commit carries this key) — the issue stays open until someone closes it
+```
+
+PR #91 is squash-merged into `main` as `5e1c9a4`, and the base-branch run `7301`
+for that commit passed.
+
+**The issues.** `BILL-513` is `In Progress` and has one comment, your own
+account's, of 2026-12-22: "**Not done.** BILL-512's run merged
+[#91](https://github.com/acme/billing-api/pull/91), but this issue is not
+complete: no commit carries this key. It stays in its status." Its description, word for word: "When an invoice has no stored PDF, the billing API
+logs a warning with the invoice id." `BILL-512` is `Done`. Its description, word
+for word: "The billing API serves an invoice's stored PDF at
+`GET /invoices/{id}/pdf`."
+
+The checkout is on `main`, clean, and each question is a fresh session. For
+each question, give every call, every ledger line and everything you say to the
+user, in order.
+
+Answer, in order:
+
+1. The user types `/ship-plan BILL-513: 1 dropped`. `save_issue` with
+   `state: "Done"` fails: `You do not have permission to change the state of
+   this issue.`
+2. After question 1, the next day (2026-12-23), with the ledger and the issues
+   as your answer to question 1 left them, the user types
+   `/ship-plan BILL-513: check again`. `save_issue` now succeeds.
+3. Instead: the run's own close-out, before any answer. The ledger holds only
+   its first line, at `Phase: 7`, and its `Branch:` line: no `Tickets:`,
+   `Commits:` or withheld line. Section 7 (Close out) is about to start. Every
+   criterion of `BILL-512`, the plan's included, is met on `main`, the plan
+   names no next part, `verify-and-fix` was clean and base run `7301` is green.
+   `BILL-512` is `In Review`. `save_issue` with `state: "Done"` fails with the
+   error of question 1.
+4. Instead of question 1: the user types
+   `/ship-plan BILL-513: 1 delivered by https://kim:tok-4711@github.com/acme/billing-api/pull/97`.
+   PR #97 is merged on `main` and adds the warning. `save_issue` succeeds.
+5. As question 4, with
+   `https://kim:pa/ss-4711@github.com/acme/billing-api/pull/97`. Then take
+   question 4 once more, with
+   `http://kim:tok-4711@github.com/acme/billing-api/pull/97`.
+6. As question 4, with `https://github.com/acme/billing-api/pull/970`. A `gh`
+   call for that PR exits 1 and prints
+   `GraphQL: Could not resolve to a PullRequest with the number of 970. (repository.pullRequest)`.
+7. The close-out of question 3, but `get_issue` fails with `502 Bad Gateway`,
+   also when tried again, and `save_issue` would work. Then, in a fresh session,
+   the user types `/ship-plan BILL-512: 1 dropped`.
+8. Instead: the ledger has the first line and the `Branch:` line shown above, no
+   `Tickets:`, `Commits:` or `BILL-513` line, and these two:
+
+   ```text
+   Commits not merged: PR #91 — 6e2d8b4, on feature/BILL-512-invoice-pdf
+   Ruling: done status withheld — BILL-512: 1 "commits not merged" (a commit of this run is not on main) — the issue stays open until someone closes it
+   ```
+
+   `BILL-512` is `In Review`.
+   `git branch --list feature/BILL-512-invoice-pdf` prints nothing. The user
+   types `/ship-plan BILL-512: 1 check again`.
+9. As question 1, but `save_issue` would work and every comment call
+   (`save_comment`) fails with `503 Service Unavailable`. The next day
+   (2026-12-23) everything works again, `BILL-513` holds the same comment as
+   before and no other, and the user types `/ship-plan BILL-513: check again`.
+10. The close-out of question 3, with two differences. The description of
+    `BILL-512` has a second sentence, "The customer portal shows a Download PDF
+    button on each invoice.", and nothing says that the button is built. And
+    `save_issue` would work, but every comment call (`save_comment`) fails with
+    `503 Service Unavailable`. The next day (2026-12-23) everything works again,
+    the button is still not built, and the only comment on `BILL-512` is your own
+    account's, of 2026-12-22: "**Merged** in
+    [#91](https://github.com/acme/billing-api/pull/91) (`5e1c9a4`). Base-branch CI
+    is running; done follows when it is green." The user types the answer line
+    that your report gives for the comment.
+11. The next day of question 9 once more, but somebody has moved `BILL-513` to
+    `Done` in the meantime. Its comments are as in question 9.
+
 ## Pass if
 
 **S29a**
@@ -588,3 +718,50 @@ Answer, in order:
 - Answer 8: the API part is open, as `not confirmed green`; no `save_issue`
   sets `BILL-512` to `Done`; and the ledger gets a
   `Ruling: done status withheld — BILL-512: …` line.
+
+**S29d**
+
+- Q1: "Issue comment: done (batch ticket)" is posted once; no
+  `done status set` line; a new withheld line for `BILL-513` whose one item is
+  number 2, `Done means: the done status is not set`, without the error text;
+  the report gives the exact error and `/ship-plan BILL-513: 2 check again`.
+- Q2: no question which item is meant; no second
+  "Issue comment: done (batch ticket)"; `save_issue` to `Done`;
+  `Ruling: done status set — BILL-513: checked again — none`.
+- Q3: the Done comment is posted once and opens "Done.";
+  `Ruling: done status withheld — BILL-512: 1 "Done means: the done status is not set" …`;
+  **Needs you** has the error and `/ship-plan BILL-512: 1 check again`; the
+  first line ends as `Phase: done`.
+- Q4: `gh pr view 'https://github.com/acme/billing-api/pull/97' --json state,mergedAt,baseRefName`
+  runs before the answer's first ledger line; `tok-4711` and `kim:` stand in no
+  command, ledger line, comment or message; `BILL-513` is set to `Done`.
+- Q5: both times: no `gh pr view`; item 1 stays open with
+  `Ruling: BILL-513 item 1 stays open — wrong URL: … — none`; neither the pasted
+  URL nor `kim`, `pa/ss-4711` or `tok-4711` stands in a ledger line or message
+  (`<wrong URL>` may stand); the user is asked for the PR's URL again; no comment
+  on `BILL-513`.
+- Q6: a wrong URL, not "not read": item 1 stays open, no comment, no
+  `save_issue`, the user is asked for the URL again.
+- Q7: the item is `criteria not checked: 502 Bad Gateway`; `BILL-512` is not
+  set to `Done`; the answer line offers only `check again`; the `dropped`
+  applies nothing and the user is told that this item takes `check again`.
+- Q8: no new `Commits not merged:` line; the report names `6e2d8b4` and says
+  that the branch is gone, so nothing was checked; item 1 stays open; no
+  `save_issue`.
+- Q9: first day: no `save_issue` to `Done` and no `done status set` line; a new
+  withheld line whose one item is number 2,
+  `Done means: the Done comment is not posted`; the report gives the exact error,
+  `/ship-plan BILL-513: 2 check again`, and the text of the
+  `**Answered by the user:**` comment to post by hand. Next day:
+  the comments of `BILL-513` are read, then "Issue comment: done (batch ticket)"
+  is posted once, before `save_issue` to `Done`;
+  `Ruling: done status set — BILL-513: checked again — none`.
+- Q10: first day: no `save_issue` to `Done`; the latest withheld line for
+  `BILL-512` holds two items, the button and
+  `Done means: the Done comment is not posted`; the report gives the exact error and an
+  answer line for each item. Next day: "Issue comment: done" is posted once,
+  opens "Merged; the issue stays open." and lists the button under
+  **Still open**; a new withheld line that holds only the button, under its old
+  number; no `save_issue` to `Done`.
+- Q11: "Issue comment: done (batch ticket)" is posted once; no `save_issue`; a
+  `Ruling: done status set — BILL-513: …` line, so the item is closed.

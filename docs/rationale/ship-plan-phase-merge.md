@@ -14,6 +14,8 @@ Why a resumed run with nothing new ends with one line and no comment, lessons or
 
 Why a fix that waits on a file holds the merge by the ledger's open waits and its last line, and each poll checks the files (#143): a waiting finding that is no PR comment has no reply and no grade the merge check reads, so the PR could merge without the fix, and no fetch would show that its file is free. The last `Done:` line alone is not enough: a call cut off between `Not fixing:` and `Done:` left an older `Done: … clean` as the last one.
 
+Why a wait whose question about a product decision has no answer is no new feedback (#170): the free file would make it new feedback at every poll, and each poll's call would be one of the review rounds, up to their limit, with nothing it could fix. The same holds for a red check, which would send the run back to `verify-and-fix`. Why "commit it" on a resume is not recorded: a recorded answer writes a `Resumed:` line, so each such answer would hand off again.
+
 Why a pending AI review first looks for a standing answer (#105): a repo's standing answer named the review's workflow run and said never a fixed sleep, but *Reading the logs* says to look before a question, a gate or a tool, not before a wait, so the run slept. The 20 minutes and `Review wait:` stay. Why that bullet says what follows once the 20 minutes are over: its end sent every still pending review to the next bullet, which is one more sleep.
 
 ## 5. Merge
