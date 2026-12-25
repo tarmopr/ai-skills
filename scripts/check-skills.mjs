@@ -479,7 +479,10 @@ const PHRASES = {
     'Done means: the Done comment is not posted', '*Set status* is not tried, and the key gets a comment item', 'which ends only when that comment is on the issue, also when the issue is closed meanwhile',
     "unless the issue already holds it: a comment of your own account with this PR's link that opens as its template does", '(`**Merged** in`, `**Review round` and `**Not done.**` open other comments)', "the run issue's whatever else is open (**Still open** lists it), a ticket's once nothing else is open",
     'When the comments cannot be read, nothing is posted and the item stays, or the key gets one', 'and does not count as open in this check',
-    'only with nothing else open and the comment out', "These items take the place of the tracker's *Auth* rule for these calls, except that no other route is tried"],
+    'only with nothing else open and the comment out', "These items take the place of the tracker's *Auth* rule for these calls, except that no other route is tried",
+    // No secret in close-out comments (#181).
+    'count `criteria not checked: <the error, on one line>` as an open item', 'or a login in a URL, in that error is written `[redacted]`',
+    'or a login in a URL, in `<why>` is written `[redacted]`, in that line and in the comment below'],
   'ship-plan/red-base.md': ["reads its commits' messages before the first push", 'no question about the branch then either', "git commit --amend -m 'Revert <short sha>'", 'append once `Secret on the host: on <base>: commit <short sha>` to the ledger, never the value',
     'when the reverted message cannot be read, right after the revert and before any push', 'until it succeeds nothing is pushed', "the revert PR's title names only the sha",
     // Held-merge warning gaps (#167).

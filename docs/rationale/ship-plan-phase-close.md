@@ -26,6 +26,8 @@ Why `check again` keeps the old `Commits not merged:` line when the local branch
 
 Why a URL that does not match, and holds an `@` or `%40` once its login is cut, is wrong (#170, #181): a password with a `/` survives the login cut, and a `%40` written for the `@` is not cut at all; on another host either was "not read", which takes the user's word and posts the URL. It is looked for in the query and fragment too, before they are cut: a password with a `/` and then a `?` or `#` loses its `@` with them. A URL that matches is not tested: its host takes no `:`, `@` or `%`, and an Azure DevOps project or repo name may hold `@`, written `%40` (Microsoft's naming restrictions do not forbid it), as may an Azure file view's `path=` query.
 
+Why the errors in `criteria not checked:` and `(PR not read: …)` are redacted where those lines are written, although the host and tracker files redact every text sent (#181): the ledger is not sent, the report and the queue's summary are built from it, and `<exact error>` asked for the raw text.
+
 Why open items are numbered: a bare `dropped` must not drop them all.
 
 Why whatever holds a status back is a numbered item: a parked task or a missing commit is a fact of a finished run, and a rule that asked for it again would leave a ticket no answer could close.
