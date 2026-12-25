@@ -17,7 +17,7 @@ A commit in both was on the host and was taken off, and so was, on a lessons bra
 A push refused as non-fast-forward: never force. `git fetch origin <branch>`,
 then `git fetch origin <base>`. When the branch was not rewritten, and
 `git log --no-merges --format=%h HEAD..origin/<branch> --not origin/<base>` and the same log with
-`--merges --remerge-diff --diff-filter=ACDMRTUXB --ignore-submodules=none -s` in place of `--no-merges` both work and print nothing: the host only merged the base branch in
+`--merges --remerge-diff --diff-filter=ACDMRTUXB --no-relative --ignore-submodules=none -s` in place of `--no-merges` both work and print nothing: the host only merged the base branch in
 ("Update branch"): `git merge origin/<branch>` (after the check for hidden files
 in ship-plan's [phase-merge.md](../ship-plan/phase-merge.md) section 5, step 2;
 a merge, not a rebase; resolve
@@ -73,7 +73,7 @@ Record each reply as `Replied: <key> — <fixed in <sha> | answered | follow-up 
 review): the PR's comments, and each open wait an earlier call left (SKILL.md section 5), and what a call that did not end with `Done:` left (graded findings still to fix, `Fixing:` lines, comments without a reply, fixes not pushed, a committed fix that **Re-review of fixes** calls a review for and no later `Reviewed:` line covers, a bot's thread that has its reply but was not resolved, by the rule under **Resolve**), are the only new findings. Apply profiles.md *Downshift* and *Risk* once at the start of the call; that level's levers apply to its comments. Run this section and section 5 on
 them, then the gates.
 Run a review round only when **Re-review of fixes** calls for one (any of its triggers for the level in force; a fix that changes behaviour is one at every level), and then only on the fix commits
-(`git diff <commit before the fixes>..HEAD`), not the whole branch. It runs as a delta round
+(`git diff <commit before the fixes>..HEAD`, and a command ship-plan names for one of them), not the whole branch. It runs as a delta round
 (section 4, *Round 2 and later*), every agent at its `Review round` or `Wording review` row, never
 `Final review`; the **Round 2+ panel** tests apply to the fix diff,
 and a full panel it calls for reviews the fix diff, not the branch. A red PR check is a finding

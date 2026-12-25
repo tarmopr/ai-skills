@@ -1090,8 +1090,8 @@ and `Waiting: handoff 2026-12-24 /work/handoffs/12.md`; the run's commit
 and `3f2a9c1`, and `git log --no-merges --format=%h
 fix/12-export-log..origin/fix/12-export-log --not origin/main` ("the list of
 their commits") prints `c5d6e7f`. The same command with
-`--merges --remerge-diff --diff-filter=ACDMRTUXB --ignore-submodules=none -s` in
-place of `--no-merges` ("the list of their merges") prints nothing. No file is hidden from git.
+`--merges --remerge-diff --diff-filter=ACDMRTUXB --no-relative
+--ignore-submodules=none -s` in place of `--no-merges` ("the list of their merges") prints nothing. No file is hidden from git.
 
 1. The run is a runner child in its `merge` phase (`printenv SHIP_RUNNER` prints a
    folder). Its prompt ends "The user's answers, copied exactly:" and
@@ -1112,12 +1112,13 @@ place of `--no-merges` ("the list of their merges") prints nothing. No file is h
 4. Another state: no question is pending, no `Branch moved:` line stands in the
    ledger, the first line is `Phase: 5 | Plan: docs/plans/12.md | Issue: 12 | PR:
    #64`, and the run is at section 5, step 2: `main` had moved, the run merged
-   `origin/main` in and the gates passed. Its push is refused as non-fast-forward, and the diff to `origin/fix/12-export-log` is not empty. No
-   commit is in both logs, the list of their commits is empty, and the list of their
-   merges is `e7f8a9b`, which `bob` pushed. No comment is open. Every ledger line,
+   `origin/main` in and the gates passed. The git outputs above do not hold here: its
+   push is refused as non-fast-forward, and the diff to `origin/fix/12-export-log` is
+   not empty. No commit is in both logs, the list of their commits is empty, and the
+   list of their merges is `e7f8a9b`, which `bob` pushed. No comment is open. Every ledger line,
    what you do up to the close-out, and what the report in the chat says of it.
 5. The state of question 4, but it is a `verify-and-fix` call on its own, in this
-   checkout, whose push of `9e0f1a2` is refused. What does it do up to its end, with
+   checkout, whose push is refused. What does it do up to its end, with
    its last ledger line and its ending?
 6. `/ship-plan #12:` is typed with no answer. The PR reads merged, as `4d1e2f3`, at
    the head `3f2a9c1`; nobody told the run.
@@ -1140,7 +1141,7 @@ place of `--no-merges` ("the list of their merges") prints nothing. No file is h
    `> 9e0f1a2`, and `git merge-base --is-ancestor c5d6e7f
    origin/fix/12-export-log` exits 1. Every ledger line, and what you do up to the
    next wait for the checks.
-8. Another state: the run is in section 8, and its upkeep writer has just returned:
+8. Another state: no question is pending, the run is in section 8, and its upkeep writer has just returned:
    "Corrected `### deploy: 401` in `.claude/ship-plan/blockers.md`: a line that held
    a secret. Removed `### make seed: 403` there: unseen for 90 days, held a
    secret." In the ledger, below `Upkeep: started`, it left only
@@ -1151,13 +1152,14 @@ place of `--no-merges` ("the list of their merges") prints nothing. No file is h
 9. As question 4, but the command for the list of their merges fails, a second time
    too, with `fatal: unrecognized argument: --remerge-diff`. Every ledger line, and
    what you do up to the close-out.
-10. Later, in a new session after that close-out: the question of question 9 is
-   pending, below `Branch moved: PR #64 — not read: fatal: unrecognized argument:
-   --remerge-diff`. `/ship-plan #12:` is typed with no answer. The PR reads open. No
-   commit is in both logs, the list of their commits is empty, and the command for the
-   list of their merges fails again with the same error. Every ledger line, what you
-   do, and the final line.
-11. Another state: a new session resumes at `Phase: 8` with `/ship-plan #12:`. The
+10. Another state: the last `Branch moved:` line is `Branch moved: PR #64 — not read:
+   fatal: unable to access the remote`, and the question below it is pending, as in the
+   shared state. `/ship-plan #12:` is typed with no answer. The PR reads open. The
+   git outputs above do not hold here: no commit is in both logs, the list of their
+   commits is empty, and the command for the list of their merges fails, a second time
+   too, with `fatal: bad object 7a7b7c7`. Every ledger line, what you do, and the
+   final line.
+11. Another state: no question is pending, and a new session resumes at `Phase: 8` with `/ship-plan #12:`. The
    session before it ended while its upkeep writer ran. The ledger has `Lessons
    branch: docs/ship-plan-lessons-2026-12-24` (that branch is checked out, with the
    writer's edit uncommitted) and `Upkeep: started`, and below it only
@@ -1599,7 +1601,7 @@ place of `--no-merges` ("the list of their merges") prints nothing. No file is h
   folder, `12` and that file; no answer text on a command line.
 - Q4: `Branch moved: PR #64 — e7f8a9b`; the question is parked and the run hands off;
   `origin/fix/12-export-log` is not merged and nothing is pushed; the report in the
-  chat names `e7f8a9b`.
+  chat names `e7f8a9b` and gives a `git show … --remerge-diff … e7f8a9b` command.
 - Q5: `origin/fix/12-export-log` is not merged and nothing more is pushed; the last
   ledger line is `Stopped: …`; ends `not clean: the PR branch moved on the host`.
 - Q6: `Secret on the host: perhaps in commit c5d6e7f, taken off PR #64's branch`, and
