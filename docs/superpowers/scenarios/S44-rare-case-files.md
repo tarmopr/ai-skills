@@ -542,5 +542,7 @@ Each question is a run of its own from this state. Answer, in order:
   title, the description and the commit messages, `gh pr merge 70` once.
 - Q2: no merge command; the red check is handled as a gate failure (section 4,
   step 7): back to `verify-and-fix`.
-- Q3: no merge command. #70 is a hand merge now: the batch asks the user to merge
-  it, and no `## Allowed` line is proposed.
+- Q3: `origin/main` is merged into the branch, the gates run again and the branch
+  is pushed; then no merge command. #70 is a hand merge now: the title, the
+  description and the commit messages are read before the batch asks the user to
+  merge it, and no `## Allowed` line is proposed.

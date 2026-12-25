@@ -6,7 +6,7 @@ The format, the tags and how to roll a change back are in
 
 ## 0.68.0 - 2026-12-25
 
-- ship-plan: the session of a normal run reads about 44 KB less (about 38 KB with `## Allowed` or `Merge deploys to:`). The rare cases of the merge and close-out phases moved to eight files, each read when its case applies; the upkeep writer reads `log-upkeep.md`, one of them, itself. No rule changed, with two exceptions: a resumed run that still waits for a merge ends before it merges the base branch or pushes, and when the upkeep writer cannot read its rules, the ledger says `Upkeep: not run` and the report says so too. A repo override of `phase-merge.md` or `phase-close.md` still applies (issue [#187](https://github.com/tarmopr/ai-skills/issues/187)).
+- ship-plan: the session of a normal run reads about 44 KB less (about 38 KB with `## Allowed` or `Merge deploys to:`). The rare cases of the merge and close-out phases moved to eight files, each read when its case applies; the upkeep writer reads `log-upkeep.md`, one of them, itself. No rule changed, with two exceptions: a resumed run with nothing new that authorizes the waiting merge ends before it merges the base branch or pushes, and when the upkeep writer cannot read its rules, the ledger says `Upkeep: not run` and the report says so too. A repo override of `phase-merge.md` or `phase-close.md` still applies (issue [#187](https://github.com/tarmopr/ai-skills/issues/187)).
 
 ## 0.67.0 - 2026-12-25
 
