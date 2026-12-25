@@ -472,7 +472,8 @@ const PHRASES = {
     // Answers about an issue left open (#170).
     'the local branch is gone or a command fails, the item stays open, no new line is written', 'a wrong URL is written `<wrong URL>`', "read its state before the answer's first ledger line",
     'Done means: the done status is not set', 'unless the key has a status item', "A status item says that the key's comment is out",
-    "a retry that fails again keeps the item and its number", "It stays in each later withheld line of the key until"],
+    "a retry that fails again keeps the item and its number", "It stays in each later withheld line of the key until",
+    "a Done comment that cannot be posted, the run issue's or a ticket's, is in the report with the exact error"],
   'ship-plan/red-base.md': ["reads its commits' messages before the first push", 'no question about the branch then either', "git commit --amend -m 'Revert <short sha>'", 'append once `Secret on the host: on <base>: commit <short sha>` to the ledger, never the value',
     'when the reverted message cannot be read, right after the revert and before any push', 'until it succeeds nothing is pushed', "the revert PR's title names only the sha",
     // Held-merge warning gaps (#167).
