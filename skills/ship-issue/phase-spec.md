@@ -10,7 +10,7 @@ Sections I0–I3 of [ship-issue](SKILL.md). Everything in SKILL.md applies here.
 
 **Read the argument first,** without a `--runner`, `--session`, `--small`, `--follow-ups` or `--profile <level>` flag at its start or end (SKILL.md's "Runner or session"; the same words inside the text are text):
 
-- **Its first word names an existing `.superpowers/ship-issue/<dir>/`** (an issue key as file names write it, so GitHub Issues' `#<n>` names `<n>/`; or with no issue the slug) in this checkout or one `git worktree list` shows: this is a resume, and the rest of the argument is answers. Record each as `Asked: … — <answer>` and a `Ruling: user <date>` (the Slack channel's by its letter, never a channel's name: I3, item 2), then continue from the ledger's first line.
+- **Its first word names an existing `.superpowers/ship-issue/<dir>/`** (an issue key as file names write it, so GitHub Issues' `#<n>` names `<n>/`; or with no issue the slug) in this checkout or one `git worktree list` shows: this is a resume, and the rest of the argument is answers. Record each as `Asked: … — <answer>` and a `Ruling: user <date>` (the Slack channel's by its letter, never a channel's name: I3, item 2; one about a moved PR branch not here: ship-plan judges and records it), then continue from the ledger's first line.
 - **An issue key** (the tracker's *Issue keys*): that is the issue.
 - **Anything else** is a description, with no key yet: go to I1.
 - **No argument:** take the key (with no issue, the slug) from the current branch name, but only if this skill's ledger for that key exists in this checkout; otherwise ask the I1 question. Never take a key from a branch you did not start.
