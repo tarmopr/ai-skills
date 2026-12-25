@@ -4,6 +4,10 @@ Every version of the `ai-skills` plugin that reached `main`, newest first.
 The format, the tags and how to roll a change back are in
 [docs/releases.md](docs/releases.md).
 
+## 0.66.0 - 2026-12-25
+
+- ship-plan, verify-and-fix, ship-queue: when someone else pushed to a PR's branch, the hand-off comment names a red check and the fixes that are not pushed, a resume waits for your answer and merges nothing before it, and `keep it` covers only the commits you were asked about. A commit that someone took off a PR's branch is no longer pushed back. Lessons, fix-forward and revert PRs have one rule each. The reports ask to revoke a secret in those commits' messages, and name one found in a log entry and an issue text that could not be read. New log entries give no SHA of a commit on a PR's branch, and a lessons PR's body does not say that a line held a secret (issue [#178](https://github.com/tarmopr/ai-skills/issues/178)).
+
 ## 0.65.0 - 2026-12-25
 
 - ship-plan: fewer ways for a secret to reach the close-out comments. A pasted PR URL that does not match is a wrong URL when it still holds an `@`, plain or percent-encoded, after its login is cut. That goes for another host's URL too, and for an `@` that is only in the query or fragment. In the error of `criteria not checked:` and of `PR not read:`, a password, token, cookie or key, or a login in a URL, is written `[redacted]`. When the issue cannot be read at close-out, the Done comment still goes out and lists `criteria not checked:`. The report after a chain of follow-up runs names the open items of an issue that a run left open ([#182](https://github.com/tarmopr/ai-skills/pull/182), issue [#181](https://github.com/tarmopr/ai-skills/issues/181)).
