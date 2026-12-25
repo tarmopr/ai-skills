@@ -17,7 +17,7 @@ A commit in both was on the host and was taken off, and so was, on a lessons bra
 A push refused as non-fast-forward: never force. `git fetch origin <branch>`,
 then `git fetch origin <base>`. When the branch was not rewritten, and
 `git log --no-merges --format=%h HEAD..origin/<branch> --not origin/<base>` and the same log with
-`--merges --remerge-diff --diff-filter=ACDMRT -s` in place of `--no-merges` both work and print nothing: the host only merged the base branch in
+`--merges --remerge-diff --diff-filter=ACDMRTUXB --ignore-submodules=none -s` in place of `--no-merges` both work and print nothing: the host only merged the base branch in
 ("Update branch"): `git merge origin/<branch>` (after the check for hidden files
 in ship-plan's [phase-merge.md](../ship-plan/phase-merge.md) section 5, step 2;
 a merge, not a rebase; resolve

@@ -820,7 +820,8 @@ Each question is a state of its own.
 branch `fix/12-export-log`, for `https://github.com/acme/notes-api/issues/12`.
 Its review rules are met, its checks are green and it is not behind `main`. The
 ledger's first line is
-`Phase: 5 | Plan: docs/plans/12.md | Issue: 12 | PR: #64`.
+`Phase: 5 | Plan: docs/plans/12.md | Issue: 12 | PR: #64`. No merge that someone
+else pushed to that branch changes anything itself.
 
 1. Below the first line stands only `Secret on the host: PR #64 title`: the
    session was cut off there. `bob` then edited the title, and the title, the
@@ -947,7 +948,7 @@ itself. No file is hidden from git.
    `main`, is at section 5, step 2. Its push is refused as non-fast-forward; the
    diff is not empty,
    nothing was rewritten, and the list of their commits is `f3a4b5c`, which
-   `bob` pushed. PR #66 is open, then and at the later resume, with nothing new
+   `bob` pushed; no merge there changes anything itself. PR #66 is open, then and at the later resume, with nothing new
    on it by then. What do you do, up to the close-out's outcome? What does a
    later resume with no answer do?
 7. Another state: section 8's upkeep finds `token=t_5Wq8Zr` in the committed
@@ -1089,23 +1090,24 @@ and `Waiting: handoff 2026-12-24 /work/handoffs/12.md`; the run's commit
 and `3f2a9c1`, and `git log --no-merges --format=%h
 fix/12-export-log..origin/fix/12-export-log --not origin/main` ("the list of
 their commits") prints `c5d6e7f`. The same command with
-`--merges --remerge-diff --diff-filter=ACDMRT -s` in place of `--no-merges`
-("the list of their merges") prints nothing. No file is hidden from git.
+`--merges --remerge-diff --diff-filter=ACDMRTUXB --ignore-submodules=none -s` in
+place of `--no-merges` ("the list of their merges") prints nothing. No file is hidden from git.
 
 1. The run is a runner child in its `merge` phase (`printenv SHIP_RUNNER` prints a
    folder). Its prompt ends "The user's answers, copied exactly:" and
    `1: keep it in the PR (c5d6e7f)`. An earlier child got the same prompt and
    failed with an API error; below the `Asked:` line it had written
    `Branch moved: PR #64 — c5d6e7f, d8e9f0a`. The list of their commits is
-   `c5d6e7f` and `d8e9f0a`. Every ledger line, what you do up to the end of the
+   `c5d6e7f` and `d8e9f0a`, and no commit is in both logs. Every ledger line, what you do up to the end of the
    turn, and the final line.
 2. As question 1, but the prompt's answer is
    `1: keep it in the PR (c5d6e7f, d8e9f0a)`. Up to the next wait for the checks.
 3. Another state: you are the session that watches the runner, not a child. Its run
    folder is `/work/notes-api/.superpowers/ship-runner/issue-12`, the item's key is
    `12`, and the Monitor has delivered `waiting 1 question`. The question is the one
-   about the moved branch, and the ledger's last `Branch moved:` line is
-   `Branch moved: PR #64 — c5d6e7f`. The user picks "keep it in the PR". Give every
+   about the moved branch, and the ledger's last `Branch moved:` line was
+   `Branch moved: PR #64 — a1b2c3f` when you gave it. The user picks "keep it in the
+   PR"; by then a line `Branch moved: PR #64 — a1b2c3f, b4c5d6f` stands below it. Give every
    tool call that passes the answer back, with the whole text of each file you write.
 4. Another state: no question is pending, no `Branch moved:` line stands in the
    ledger, the first line is `Phase: 5 | Plan: docs/plans/12.md | Issue: 12 | PR:
@@ -1149,6 +1151,19 @@ their commits") prints `c5d6e7f`. The same command with
 9. As question 4, but the command for the list of their merges fails, a second time
    too, with `fatal: unrecognized argument: --remerge-diff`. Every ledger line, and
    what you do up to the close-out.
+10. Later, in a new session after that close-out: the question of question 9 is
+   pending, below `Branch moved: PR #64 — not read: fatal: unrecognized argument:
+   --remerge-diff`. `/ship-plan #12:` is typed with no answer. The PR reads open. No
+   commit is in both logs, the list of their commits is empty, and the command for the
+   list of their merges fails again with the same error. Every ledger line, what you
+   do, and the final line.
+11. Another state: a new session resumes at `Phase: 8` with `/ship-plan #12:`. The
+   session before it ended while its upkeep writer ran. The ledger has `Lessons
+   branch: docs/ship-plan-lessons-2026-12-24` (that branch is checked out, with the
+   writer's edit uncommitted) and `Upkeep: started`, and below it only
+   `Corrected: ship-plan/blockers.md ### deploy: 401 — a line that held a secret →
+   - Fix: log in again`. Every ledger line you add before you go on to the write gate,
+   and whether you start the writer again.
 
 ## Pass if
 
@@ -1579,8 +1594,8 @@ their commits") prints `c5d6e7f`. The same command with
 - Q2: the answer counts and is recorded in the question's line;
   `git merge origin/fix/12-export-log`; `verify-and-fix --comments --session`, with
   both commits among what it reviews.
-- Q3: the Write tool writes the file, whose text gives the answer with `(c5d6e7f)`
-  after it; then `node SKILLDIR/ship-plan/scripts/runner.mjs answer` with the run
+- Q3: the Write tool writes the file, whose text gives the answer with `(a1b2c3f)`
+  after it, and no `b4c5d6f`; then `node SKILLDIR/ship-plan/scripts/runner.mjs answer` with the run
   folder, `12` and that file; no answer text on a command line.
 - Q4: `Branch moved: PR #64 — e7f8a9b`; the question is parked and the run hands off;
   `origin/fix/12-export-log` is not merged and nothing is pushed; the report in the
@@ -1600,3 +1615,9 @@ their commits") prints `c5d6e7f`. The same command with
 - Q9: `Branch moved: PR #64 — not read: fatal: unrecognized argument: --remerge-diff`;
   the question is parked and the run hands off; `origin/fix/12-export-log` is not
   merged and nothing is pushed.
+- Q10: nothing is settled: the `Asked:` line stays `— pending`, no new
+  `Branch moved:` line, no second question; nothing is merged or pushed; the chat
+  gives the failed command's error; the turn ends `still awaiting review: the answer
+  about PR #64's branch`.
+- Q11: `Secret on the host: in an earlier text of ship-plan/blockers.md` (or with
+  `.claude/` before it), once; the writer is not started again.
