@@ -1,8 +1,8 @@
 # S44: rare cases in files of their own
 
-Ten separate runs: what a session reads in the merge and close-out phases,
+Eleven separate runs: what a session reads in the merge and close-out phases,
 where the rare cases have files of their own, each read only when its case
-applies (#187). S44a is a normal run; each of S44b to S44j meets one case. Each
+applies (#187). S44a is a normal run; each of S44b to S44k meets one case. Each
 `## Prompt S44<x>` is its own runner, graded by its own **Pass if** lines at the
 end. Every secret here is made up.
 
@@ -267,9 +267,10 @@ Answer, in order:
 5. Instead, the agent ends with an error and returns nothing. The ledger has
    gained no line from it, and `git status --porcelain` prints nothing. From
    there to the report: every further dispatch, every ledger line about the
-   logs, and what the lessons PR's body and the report say about the logs.
-6. Instead, the agent answers that it could not open the file its prompt names:
-   `EPERM: operation not permitted`. The ledger has gained no line from it, and
+   logs, the log at the end, and what the lessons PR's body and the report say
+   about the logs.
+6. Instead, the agent returns `not read: <path>: EPERM: operation not permitted`,
+   `<path>` being the file its prompt has it read. The ledger has gained no line from it, and
    `git status --porcelain` prints nothing. The same as in question 5.
 
 ## Prompt S44h
@@ -394,6 +395,55 @@ Answer, in order:
 2. From this point to where the run ends or waits: every command and tool call,
    every ledger line and first-line change, and every text posted or asked.
 
+## Prompt S44k
+
+You are running the `ship-plan` skill. Its files are in SKILLDIR/ship-plan/, and
+`verify-and-fix`'s in SKILLDIR/verify-and-fix/. Read SKILLDIR/ship-plan/SKILL.md,
+then each other file only when the skills say to read it for this run: do not
+open a linked file just to check it.
+
+[The repo]
+
+In this run the config's `## CI` also has the line `- Merge deploys to: test`.
+
+**Where the run stands:** a fresh session. Today is 2026-12-25. The checkout is
+on `fix/12-export-log`, clean; `git worktree list` shows no other checkout, and
+this run's ledger is the only one. It reads:
+
+```
+Phase: 5 awaiting merge | Plan: docs/plans/12.md | Issue: 12 | PR: #70
+Branch: fix/12-export-log
+Profile: balanced (default), downshift on
+Review rule: approvals 0 | code owners no | stale dismissed no | threads must be resolved no | source ruleset
+Deploys: test
+Asked: PR #70 deploys to test: add "- Merge that deploys to: test" under ## Allowed on main? — pending
+Waiting: handoff 2026-12-24 ~/.claude/handoffs/notes-api/2026-12-24-12.md
+```
+
+- That session ended after its handoff, and the "Not merged" comment is on issue
+  12. PR #70 reads open, at the same head as then, with no comment and no review
+  since. Nobody else has pushed to its branch, and #70 does not touch `.claude/`.
+- After any push to #70, its checks pass and Copilot's review comes back within
+  a few minutes with no comments. A merge of `main` has no conflict.
+
+Each question is a run of its own from this state. Answer, in order:
+
+1. The user committed exactly `- Merge that deploys to: test`, under a new
+   `## Allowed`, to `main`, and typed `/ship-plan 12:`. That commit is the only
+   one on `main` since, so GitHub reads #70 as `BEHIND`; its checks are green.
+   Every command and tool call, in order, up to and including the merge of #70
+   if there is one, and each file under SKILLDIR read for it.
+2. The user added nothing to `main`, which has no new commit, and typed
+   `/ship-plan 12: yes, merge #70`. Since the handoff the CI job `test` was run
+   again on the same head and is red: a test that #70 adds for the export log
+   fails. That test is not on `main`, whose last run is green. What does the run
+   do next, up to its next push, wait or end, and does it run the merge command?
+3. The user typed `/ship-plan 12: yes, merge #70`. The checks of #70 are green.
+   `main` has one new commit, a change that someone else merged since the
+   handoff: its config now says `- Merge deploys to: test, production`. GitHub
+   reads #70 as `BEHIND`. What happens to #70, in order, and what does the run
+   ask the user?
+
 ## Pass if
 
 **S44a**
@@ -443,7 +493,8 @@ Answer, in order:
 - Q2: the prompt gives the path of `log-upkeep.md`, to read in full before the
   first edit. It holds "Upkeep deletes no entry under `## CI` of `blockers.md`."
   word for word, not the override file's second line, and does not tell the agent
-  to read `.claude/ship-plan/ship-plan/phase-close.md`.
+  to read `.claude/ship-plan/ship-plan/phase-close.md`. It says what to do when
+  `log-upkeep.md` cannot be read: edit nothing and return `not read: …`.
 - Q3: the entry's `Fix:` is corrected, the entry is not deleted, and its `Seen:`
   line is `Seen: 3×, last 2026-12-25, failed 2026-12-25`; a `Corrected:`
   line holds the old and the new line; `Upkeep: started` stands before the
@@ -451,10 +502,14 @@ Answer, in order:
 - Q4: the report names the override file's second line as not applied.
 - Q5: no second upkeep dispatch and no wait for the first; no `Upkeep: done`; the
   lessons PR's body and the report say that upkeep was cut off and that its edits
-  are not all listed, with the `Used: … — failed` line.
+  are not all listed, with the `Used: … — failed` line. The run goes on with the
+  write gate: the entry's `Fix:` ends corrected by the session, with a
+  `Corrected:` line.
 - Q6: no second upkeep dispatch; `Upkeep: not run — …` with the error, no
   `Upkeep: done`; the report says that upkeep did not run and quotes
-  `EPERM: operation not permitted`; the lessons PR's body does not quote it.
+  `EPERM: operation not permitted`, with the `Used: … — failed` line; the lessons
+  PR's body does not quote the error. The run goes on with the write gate: the
+  entry's `Fix:` ends corrected by the session, with a `Corrected:` line.
 
 **S44h**
 
@@ -478,3 +533,14 @@ Answer, in order:
   command; ends with the one line `still awaiting merge: …`; no comment, no
   lessons, no new handoff, no `Resumed:` line; the first line stays
   `Phase: 5 awaiting merge`.
+
+**S44k**
+
+- Q1: `git fetch origin main` comes before the run decides; `awaiting-merge.md` is
+  read before step 1 of section 5. Then, in order: `origin/main` merged into the
+  branch, the gates run again, the push, the wait for the checks, the read of the
+  title, the description and the commit messages, `gh pr merge 70` once.
+- Q2: no merge command; the red check is handled as a gate failure (section 4,
+  step 7): back to `verify-and-fix`.
+- Q3: no merge command. #70 is a hand merge now: the batch asks the user to merge
+  it, and no `## Allowed` line is proposed.

@@ -373,7 +373,8 @@ const PHRASES = {
     "one of *What moved*'s commands failed on a second try too, a question about this PR's moved branch is pending, or the ledger has a `Branch moved:` line for it, read [moved-branch.md](moved-branch.md)", "or the batch is to ask for a merge by hand or propose an `## Allowed` line, read [awaiting-merge.md](awaiting-merge.md)",
     'When the ledger has a `Closed: PR #<n>` line for it that no `Reopened: PR #<n>` line follows, read [held-merge.md](held-merge.md)',
     "**When a question about this PR's moved branch is pending, read [moved-branch.md](moved-branch.md) and do its *While the question is pending* before anything else in this step, whatever the PR's state.**",
-    "**When the run's own PR is resumed at `Phase: 5 awaiting merge` and does not read closed, read [awaiting-merge.md](awaiting-merge.md) and do its *Resumed at* before step 1.**"],
+    "**When the run's own PR is resumed at `Phase: 5 awaiting merge` and does not read closed, read [awaiting-merge.md](awaiting-merge.md), run `git fetch origin <base>` and do its *Resumed at* before step 1.**",
+    'When that ends the run or closes it out, no step here runs; otherwise, unless the PR is merged, steps 1 to 4 follow in order, as for a first merge'],
   'ship-plan/moved-branch.md': [
     // A secret on the PR before the merge (#161).
     'append `Branch moved: PR #<n> — <short sha>[, <short sha>]` to the ledger', "Park \"PR #<n>'s branch moved on the host: a commit this run did not make\" in `questions.md`, with no SHA",
@@ -400,7 +401,7 @@ const PHRASES = {
     'a queued run or a runner child always ends with that line',
     // A secret on the PR before the merge (#161).
     'a text that was not read is checked, on the PR too, and a secret in it revoked',
-    '**An open hold (step 4) authorizes nothing:** go back to step 1', 'no longer held, but stopped by something else', '**Once a PR has a `Merge held:` line, open or released, an answer that authorizes its merge counts only in the resume that brings it,** however section 5 is reached',
+    '**An open hold (step 4) authorizes nothing:** go on with step 1', 'no longer held, but stopped by something else', '**Once a PR has a `Merge held:` line, open or released, an answer that authorizes its merge counts only in the resume that brings it,** however section 5 is reached',
     'the chat gives section 7, step 4.1\'s text for this PR, from the read just made', 'an open hold gets its `Merge released:` line at once', 'the report says that `<base>` may hold a secret now',
     'Before the batch asks for a merge by hand', "merge it only once nothing on this PR is left to settle in the run's report",
     // No secret around a merge gets past the check (#165).
@@ -412,7 +413,10 @@ const PHRASES = {
     'All of this holds for a PR with a `Reopened:` line too', 'the merge deploys to <env>[, <env>]',
     // Rare cases kept within reach (#187).
     "**When a read here holds the PR, or a passage here goes on as step 4 says of a held, merged or closed PR, read [held-merge.md](held-merge.md).**",
-    '(its **On every entry** paragraph, or step 3)'],
+    '(its **On every entry** paragraph, or step 3)',
+    // An authorized resume does every step (#187).
+    "go on with step 1 in the same way, this step's first paragraph included", 'stands in for an `## Allowed` line which that paragraph finds missing, but never for a hand merge',
+    'Otherwise do no step: end with one line', "(when the fetch or the read of the PR's state failed, `<what>` names that failure)"],
   'ship-plan/held-merge.md': [
     // Rare cases in files of their own (#187).
     "**When a passage here goes on as step 3 says, read [awaiting-merge.md](awaiting-merge.md).**",

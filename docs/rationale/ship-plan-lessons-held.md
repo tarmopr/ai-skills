@@ -14,7 +14,7 @@ Why a refused lessons push waits for an answer (#149): a `/loop /ship-plan` tick
 
 Why **Left open** reads the PR's title, description and commit messages (#165): a person merges that PR without the run, so this is the run's last read before them.
 
-On **Not free** (#118, #138): No new handoff is written either: it would point at the same answer line the report already gives. A run's own close-out held back does write `Lessons: held`: a queue child's report ends with its session, and the queue reads ledgers to say what to free. The run creates no worktree of its own: section 1 forbids it, and `git worktree add` is not pre-approved, so the user gets the command.
+On **Not free** (#118, #138): No new handoff is written: it would point at the same answer line the report already gives. A run's own close-out held back does write `Lessons: held`: a queue child's report ends with its session, and the queue reads ledgers to say what to free. The run creates no worktree of its own: section 1 forbids it, and `git worktree add` is not pre-approved, so the user gets the command.
 
 Why `Lessons: held` names a worktree's folder, not its path: ship-queue posts the line in a tracker comment, and a whole path holds a home directory.
 

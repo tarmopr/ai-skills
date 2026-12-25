@@ -90,6 +90,6 @@ Why a release in section 8 needs the title and description too (#167): `Merge re
 
 Why every report of a secret says that revoking cannot wait (#176): a person who has edited a title or description, or rewritten a commit, can take the secret as gone. GitHub keeps a description's edits, a title change's old title and old commits under their SHA. No ledger line says that a text which the run could not read holds a secret, so what the reports say of a hold, a closed PR and a merged PR covers it.
 
-Why the lessons PR's body leaves that correction out (#178): it told every reader where in git history to look. Why the session looks for a missing `Secret on the host:` line after upkeep, and after an upkeep that was cut off (#184): the writer appends the lines, and one it left out was in no summary.
+Why the lessons PR's body leaves out the correction of a line that held a secret (#178): it told every reader where in git history to look. Why the session looks for a missing `Secret on the host:` line after upkeep, and after an upkeep that was cut off (#184): the writer appends the lines, and one it left out was in no summary.
 
 Why the rare cases have files of their own (#187): both phase files had grown with rules for cases most runs never meet, to 44 KB and 63 KB, and every run read them. A phase file keeps each check that decides whether a case applies, and the parts the normal path uses too. The upkeep writer reads log-upkeep.md itself, so the session does not load rules it never applies.
