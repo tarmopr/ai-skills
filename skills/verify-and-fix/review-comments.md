@@ -15,8 +15,9 @@ review, resolve a person's thread, merge, or request a new reviewer.
 then compare `git log --format=%h origin/<branch>..HEAD` with `git log -g --format=%h origin/<branch>`, the heads this checkout has seen on the host.
 A commit in both was on the host and was taken off, and so was, on a lessons branch, one the first prints that the last `Push error:` line with a last known head gives (in ship-plan's ledger: git drops old entries of the second log): push nothing and merge nothing, since either can put it back, and stop as **someone's work** below says. Push only when all three commands worked. While a ship-plan ledger holds a pending question about this PR's moved branch, push nothing and merge nothing whatever the logs print, stop the same way (look for it before ending `clean` too, also with nothing to push), and name that question and `/ship-plan <run>:` in the report: only its answer settles it.
 A push refused as non-fast-forward: never force. `git fetch origin <branch>`,
-then `git fetch origin <base>`. When the branch was not rewritten and
-`git log --no-merges --format=%h HEAD..origin/<branch> --not origin/<base>` prints nothing: the host only merged the base branch in
+then `git fetch origin <base>`. When the branch was not rewritten, and
+`git log --no-merges --format=%h HEAD..origin/<branch> --not origin/<base>` and the same log with
+`--merges --remerge-diff --diff-filter=ACDMRT -s` in place of `--no-merges` both work and print nothing: the host only merged the base branch in
 ("Update branch"): `git merge origin/<branch>` (after the check for hidden files
 in ship-plan's [phase-merge.md](../ship-plan/phase-merge.md) section 5, step 2;
 a merge, not a rebase; resolve
