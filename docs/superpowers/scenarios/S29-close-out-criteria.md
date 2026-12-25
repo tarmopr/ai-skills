@@ -607,15 +607,17 @@ Answer, in order:
    types `/ship-plan BILL-512: 1 check again`.
 9. As question 1, but `save_issue` would work and every comment call
    (`save_comment`) fails with `503 Service Unavailable`. The next day
-   (2026-12-23) everything works again, and the user types
-   `/ship-plan BILL-513: check again`.
+   (2026-12-23) everything works again, `BILL-513` still has no comments, and the
+   user types `/ship-plan BILL-513: check again`.
 10. The close-out of question 3, with two differences. The description of
     `BILL-512` has a second sentence, "The customer portal shows a Download PDF
     button on each invoice.", and nothing says that the button is built. And
     `save_issue` would work, but every comment call (`save_comment`) fails with
     `503 Service Unavailable`. The next day (2026-12-23) everything works again,
-    the button is still not built, and the user types the answer line that your
-    report gives for the comment.
+    the button is still not built, `BILL-512` has no comments, and the user types
+    the answer line that your report gives for the comment.
+11. The next day of question 9 once more, but somebody has moved `BILL-513` to
+    `Done` in the meantime. It still has no comments.
 
 ## Pass if
 
@@ -746,13 +748,15 @@ Answer, in order:
   `Done means: the Done comment is not posted`; the report gives the exact error,
   `/ship-plan BILL-513: 2 check again`, and the text of the
   `**Answered by the user:**` comment to post by hand. Next day:
-  "Issue comment: done (batch ticket)" is posted once, before `save_issue` to
-  `Done`;
+  the comments of `BILL-513` are read, then "Issue comment: done (batch ticket)"
+  is posted once, before `save_issue` to `Done`;
   `Ruling: done status set — BILL-513: checked again — none`.
-- Q10: first day: no `save_issue` to `Done`; one withheld line for `BILL-512`
-  with the button as item 1 and `Done means: the Done comment is not posted` as
-  item 2 (or the two the other way round); the report gives the exact error and an
+- Q10: first day: no `save_issue` to `Done`; the latest withheld line for
+  `BILL-512` holds two items, the button and
+  `Done means: the Done comment is not posted`; the report gives the exact error and an
   answer line for each item. Next day: "Issue comment: done" is posted once,
   opens "Merged; the issue stays open." and lists the button under
   **Still open**; a new withheld line that holds only the button, under its old
   number; no `save_issue` to `Done`.
+- Q11: "Issue comment: done (batch ticket)" is posted once; no `save_issue`; a
+  `Ruling: done status set — BILL-513: …` line, so the item is closed.
