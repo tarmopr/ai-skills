@@ -4,6 +4,10 @@ Every version of the `ai-skills` plugin that reached `main`, newest first.
 The format, the tags and how to roll a change back are in
 [docs/releases.md](docs/releases.md).
 
+## 0.67.0 - 2026-12-25
+
+- ship-plan, verify-and-fix: an answer about a PR branch that someone else changed covers only the commits it was given for. When a runner child fails and the next one gets the same answer, commits found in between are asked about. A merge that someone else pushed with a change of its own is named and asked about, and no longer taken for an "Update branch" (this needs git 2.36). A commit that was taken off the branch while a question about it is open is reported for a secret check also when the PR was merged or closed in the meantime, or when you had answered "keep it" for that commit before. A secret found in a log entry reaches the summaries also when the upkeep agent leaves its line out (issue [#184](https://github.com/tarmopr/ai-skills/issues/184)).
+
 ## 0.66.0 - 2026-12-25
 
 - ship-plan, verify-and-fix, ship-queue: when someone else pushed to a PR's branch, the hand-off comment names a red check and the fixes that are not pushed, a resume waits for your answer and merges nothing before it, and `keep it` covers only the commits you were asked about or told of in the chat; a standing answer never gives it. When an answer does not count, the chat and the queue's, runner's and chain's summaries say why. For a rewritten PR branch every report gives the command to run, and only your answer after it lets the run push. A commit that someone took off a PR's branch is no longer pushed back. Lessons, fix-forward and revert PRs have one rule each. The reports ask to revoke a secret in the messages of the commits someone else pushed, and name a secret found in a log entry, and an issue text that could not be read. New log entries give no SHA of a commit on a PR's branch, and a lessons PR's body does not say that a line held a secret ([#183](https://github.com/tarmopr/ai-skills/pull/183), issue [#178](https://github.com/tarmopr/ai-skills/issues/178)).
