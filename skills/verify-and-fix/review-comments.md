@@ -13,7 +13,7 @@ bot reviewer's threads (the bots the host's *Resolve a bot's thread* names: Copi
 review, resolve a person's thread, merge, or request a new reviewer.
 **Was the branch rewritten?** Asked before every push to an open PR's branch, and after a refused one: `git fetch origin <branch>`,
 then compare `git log --format=%h origin/<branch>..HEAD` with `git log -g --format=%h origin/<branch>`, the heads this checkout has seen on the host.
-A commit in both was on the host and was taken off: push nothing and merge nothing, since either can put it back.
+A commit in both was on the host and was taken off: push nothing and merge nothing, since either can put it back, and stop as **someone's work** below says. Push only when all three commands worked.
 A push refused as non-fast-forward: never force. `git fetch origin <branch>`,
 then `git fetch origin <base>`. When the branch was not rewritten and
 `git log --no-merges --format=%h HEAD..origin/<branch> --not origin/<base>` prints nothing: the host only merged the base branch in
@@ -21,9 +21,9 @@ then `git fetch origin <base>`. When the branch was not rewritten and
 in ship-plan's [phase-merge.md](../ship-plan/phase-merge.md) section 5, step 2;
 a merge, not a rebase; resolve
 any conflict, and check that `git diff --name-only --diff-filter=U` prints
-nothing; on a lessons branch then its `Merged:` line, as phase-close.md's **Push first** says), rerun the gates, then push again. Anything else, a rewritten branch included, is someone's work on
-the PR branch: never push over it, name those commits (the SHAs) in the report, in the chat only,
-with the error of the refused push, and say there that a secret in one of their messages, which this skill has not read, is revoked, also when the commit is rewritten later.
+nothing; on a lessons branch then its `Merged:` line, as phase-close.md's **Push first** says), rerun the gates, then push again. Anything else, a rewritten branch included, is **someone's work** on
+the PR branch: never push over it, name those commits (the SHAs; of a rewrite, also those taken off) in the report, in the chat only,
+with the error of a refused push, and, for a rewritten branch in a run of this skill on its own, the `git rebase --rebase-merges --onto …` command of ship-plan's phase-merge.md section 4R, step 3; say there that a secret in one of their messages, which this skill has not read, is revoked, also when the commit is rewritten later.
 Write `Stopped: <HEAD sha> — <status>` as the last line of this skill's ledger, not `Done:`, so the next `--comments` call takes up what is left,
 and end `not clean: the PR branch moved on the host` (section 7).
 When the check for hidden files stops the merge, nothing is parked here: write

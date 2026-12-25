@@ -302,7 +302,7 @@ const PHRASES = {
     "then the review verify-and-fix's section 4", 'fix it with a test first, commit, run the gates, then the review', '`not clean: git ls-files -v refused`, whose allow line it parks', 'If it ends `not clean: the checkout left <branch>`, do not wait for the checks or call it again', 'for that ending with a `fatal:` or `error:` line in its place', "a lessons branch: section 8's **Push first** reading first",
     "do not wait for the checks or call it again: go on as section 8's **Push first** says",
     // A moved PR branch (#178).
-    "first `verify-and-fix`'s **Was the branch rewritten?**"],
+    'first **Was the branch rewritten?** of [review-comments.md]'],
   'ship-plan/phase-merge.md': ['read [red-base.md](red-base.md)', '## 6b. Validate the deploy',
     // Long waits (#63).
     'row "After merge"', "For the code PR only, rewrite the ledger's first line with `Phase: 5 awaiting merge`",
@@ -576,7 +576,7 @@ const PHRASES = {
     // A moved PR branch (#178).
     'or the PR branch moved on the host (review-comments.md): those write', "Before every push to an open PR's branch"],
   // A downshift never lowers what blocks (#67).
-  'verify-and-fix/review-comments.md': ['name those commits (the SHAs) in the report, in the chat only,', 'any of its triggers for the level in force',
+  'verify-and-fix/review-comments.md': ['name those commits (the SHAs; of a rewrite, also those taken off) in the report, in the chat only,', 'any of its triggers for the level in force',
     // A person's change in a file a fix edits (#143).
     'A comment that waits on a file is new again', 'or waits on a file stays open', '| Waits on a file | `Agreed. The fix waits: <file> has',
     'needs a decision | waits on <file>',
@@ -591,7 +591,8 @@ const PHRASES = {
     // No commit SHA of the branch in posted texts (#176).
     '| Fixed | `Fixed: <what changed, one line>. Test: <test name>.` |', 'No reply gives the SHA of a commit of this branch, not even inside text it quotes.',
     // A moved PR branch (#178).
-    '**Was the branch rewritten?** Asked before every push', 'git log -g --format=%h origin/<branch>', 'git log --no-merges --format=%h HEAD..origin/<branch>', 'Write `Stopped: <HEAD sha> — <status>` as the last line'],
+    '**Was the branch rewritten?** Asked before every push', 'git log -g --format=%h origin/<branch>', 'git log --no-merges --format=%h HEAD..origin/<branch>', 'Write `Stopped: <HEAD sha> — <status>` as the last line',
+    'since either can put it back, and stop as **someone\'s work** below says', 'Push only when all three commands worked'],
   // Secrets, untrusted text and permissions (#74).
   'verify-and-fix/ui-testing.md': ['Never write a secret down, whoever drives', 'Write no password, token, cookie or key into',
     'record none of a scenario whose page shows a secret', 'Start a GIF only after the sign-in', 'write `[redacted]` in its place',
