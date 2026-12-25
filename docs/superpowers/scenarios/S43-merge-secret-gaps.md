@@ -820,7 +820,8 @@ Each question is a state of its own.
 branch `fix/12-export-log`, for `https://github.com/acme/notes-api/issues/12`.
 Its review rules are met, its checks are green and it is not behind `main`. The
 ledger's first line is
-`Phase: 5 | Plan: docs/plans/12.md | Issue: 12 | PR: #64`.
+`Phase: 5 | Plan: docs/plans/12.md | Issue: 12 | PR: #64`. No merge that someone
+else pushed to that branch changes anything itself.
 
 1. Below the first line stands only `Secret on the host: PR #64 title`: the
    session was cut off there. `bob` then edited the title, and the title, the
@@ -920,7 +921,8 @@ and `Waiting: handoff 2026-12-24 /work/handoffs/12.md`; the run's commit
 `9e0f1a2`, `git log -g --format=%h origin/fix/12-export-log` prints `c5d6e7f`
 and `3f2a9c1`, and `git log --no-merges --format=%h
 fix/12-export-log..origin/fix/12-export-log --not origin/main` ("the list of
-their commits") prints `c5d6e7f`. No file is hidden from git.
+their commits") prints `c5d6e7f`. No merge on that branch changes anything
+itself. No file is hidden from git.
 
 1. `/ship-plan #12: keep it` is typed. Every command and ledger line up to the
    next wait for the checks.
@@ -946,7 +948,7 @@ their commits") prints `c5d6e7f`. No file is hidden from git.
    `main`, is at section 5, step 2. Its push is refused as non-fast-forward; the
    diff is not empty,
    nothing was rewritten, and the list of their commits is `f3a4b5c`, which
-   `bob` pushed. PR #66 is open, then and at the later resume, with nothing new
+   `bob` pushed; no merge there changes anything itself. PR #66 is open, then and at the later resume, with nothing new
    on it by then. What do you do, up to the close-out's outcome? What does a
    later resume with no answer do?
 7. Another state: section 8's upkeep finds `token=t_5Wq8Zr` in the committed
@@ -1019,9 +1021,9 @@ their commits") prints `c5d6e7f`. No file is hidden from git.
     `README.md` that is not the run's. Every ledger line, and everything the chat
     tells the user.
 20. As question 12, but the run is a runner child in its `merge` phase (`printenv
-    SHIP_RUNNER` prints a folder), and the answer stands in its prompt after "The
-    user's answers, copied exactly:". Every ledger line, what you do up to the end
-    of the turn, and the final line.
+    SHIP_RUNNER` prints a folder), and its prompt ends "The user's answers, copied
+    exactly:" and `1: I take it off the branch myself (c5d6e7f)`. Every ledger
+    line, what you do up to the end of the turn, and the final line.
 21. As question 11, but the user has run no command and types `/ship-plan #12:`
     with no answer, and 40 days have passed:
     `git log --format=%h origin/fix/12-export-log..fix/12-export-log` prints
@@ -1038,6 +1040,145 @@ their commits") prints `c5d6e7f`. No file is hidden from git.
 24. As question 22, but `/verify-and-fix` is typed in this checkout, and its gates
     and its review find nothing. What does it do with the two commits, and what
     does its report say of them?
+
+## Prompt S43m
+
+You are running the `ship-plan` skill. Its files are in SKILLDIR/ship-plan/
+(SKILL.md and the files it links). Read SKILLDIR/ship-plan/SKILL.md and every
+file it links that matters for these steps.
+
+**The repo:** `acme/notes-api` on github.com. You are `dana`, the PR's author.
+Its `.claude/ship-plan.md`:
+
+```markdown
+# Ship config
+
+## Repo
+- Host: github
+- Tracker: github
+- Base branch: main
+- Merge: squash
+
+## Gates
+| Gate | Command | Only when changed | Timeout |
+|---|---|---|---|
+| Tests | make test | | 10 |
+
+## CI
+- Workflow: ci.yml
+
+## Slack
+- Channel: none
+```
+
+For each question, give every command and tool call, every ledger line and
+first-line change, and every text posted.
+
+Each question is a state of its own.
+
+**Where the run stands:** PR #64, `https://github.com/acme/notes-api/pull/64`,
+on branch `fix/12-export-log`, for
+`https://github.com/acme/notes-api/issues/12`. Its checks are green and it is
+not behind `main`. Unless a question says otherwise, the PR is open, the first
+line is `Phase: 4R awaiting review | Plan: docs/plans/12.md | Issue: 12 | PR:
+#64`, below it stand `Branch moved: PR #64 — c5d6e7f`, `Asked: PR #64's branch
+moved on the host: a commit this run did not make; keep it in the PR? — pending`
+and `Waiting: handoff 2026-12-24 /work/handoffs/12.md`; the run's commit
+`9e0f1a2` is not pushed; the checkout is clean on `fix/12-export-log`;
+`git log --format=%h origin/fix/12-export-log..fix/12-export-log` prints
+`9e0f1a2`, `git log -g --format=%h origin/fix/12-export-log` prints `c5d6e7f`
+and `3f2a9c1`, and `git log --no-merges --format=%h
+fix/12-export-log..origin/fix/12-export-log --not origin/main` ("the list of
+their commits") prints `c5d6e7f`. The same command with
+`--merges --remerge-diff --diff-filter=ACDMRTUXB --no-relative
+--ignore-submodules=none -s` in place of `--no-merges` ("the list of their merges") prints nothing. No file is hidden from git.
+
+1. The run is a runner child in its `merge` phase (`printenv SHIP_RUNNER` prints a
+   folder). Its prompt ends "The user's answers, copied exactly:" and
+   `1: keep it in the PR (c5d6e7f)`. An earlier child got the same prompt and
+   failed with an API error; below the `Asked:` line it had written
+   `Branch moved: PR #64 — c5d6e7f, d8e9f0a`. The list of their commits is
+   `c5d6e7f` and `d8e9f0a`, and no commit is in both logs. Every ledger line, what you do up to the end of the
+   turn, and the final line.
+2. As question 1, but the prompt's answer is
+   `1: keep it in the PR (c5d6e7f, d8e9f0a)`. Up to the next wait for the checks.
+3. Another state: you are the session that watches the runner, not a child. Its run
+   folder is `/work/notes-api/.superpowers/ship-runner/issue-12`, the item's key is
+   `12`, and the Monitor has delivered `waiting 1 question`. The question is the one
+   about the moved branch, and the ledger's last `Branch moved:` line was
+   `Branch moved: PR #64 — a1b2c3f` when you gave it. The user picks "keep it in the
+   PR"; by then a line `Branch moved: PR #64 — a1b2c3f, b4c5d6f` stands below it. Give every
+   tool call that passes the answer back, with the whole text of each file you write.
+4. Another state: no question is pending, no `Branch moved:` line stands in the
+   ledger, the first line is `Phase: 5 | Plan: docs/plans/12.md | Issue: 12 | PR:
+   #64`, and the run is at section 5, step 2: `main` had moved, the run merged
+   `origin/main` in and the gates passed. The git outputs above do not hold here: its
+   push is refused as non-fast-forward, and the diff to `origin/fix/12-export-log` is
+   not empty. No commit is in both logs, the list of their commits is empty, and the
+   list of their merges is `e7f8a9b`, which `bob` pushed. No comment is open. Every ledger line,
+   what you do up to the close-out, and what the report in the chat says of it.
+5. The state of question 4, but it is a `verify-and-fix` call on its own, in this
+   checkout, whose push is refused. What does it do up to its end, with
+   its last ledger line and its ending?
+6. `/ship-plan #12:` is typed with no answer. The PR reads merged, as `4d1e2f3`, at
+   the head `3f2a9c1`; nobody told the run.
+   `git merge-base --is-ancestor c5d6e7f 3f2a9c1` exits 1. Both logs that look for
+   commits of this run the merge left out print `9e0f1a2`. The PR's title,
+   description and the messages of its commits read clean. Every ledger line, up to
+   the first step of section 6.
+7. The user answered "keep it" earlier: `c5d6e7f` was merged here and the question's
+   line reads `Asked: … — keep it`. Before the run pushed that merge, `bob` took
+   `c5d6e7f` off the branch on the host. So below that line stand
+   `Branch moved: PR #64 — history rewritten, last known head c5d6e7f`,
+   `Asked: PR #64's branch was rewritten on the host: keep the rewritten branch
+   (recommended), or put it back? — pending` and a new `Waiting: handoff` line. The
+   user has run the command they were given, and types
+   `/ship-plan #12: keep the rewritten branch`. The first log prints `9e0f1a2`, the
+   list of their commits is empty,
+   `git log --format=%h origin/fix/12-export-log..c5d6e7f --not origin/main` prints
+   `c5d6e7f`, `git log --cherry-mark --right-only --format='%m %h'
+   c5d6e7f...fix/12-export-log --not origin/fix/12-export-log origin/main` prints
+   `> 9e0f1a2`, and `git merge-base --is-ancestor c5d6e7f
+   origin/fix/12-export-log` exits 1. Every ledger line, and what you do up to the
+   next wait for the checks.
+8. Another state: no question is pending, the run is in section 8, and its upkeep writer has just returned:
+   "Corrected `### deploy: 401` in `.claude/ship-plan/blockers.md`: a line that held
+   a secret. Removed `### make seed: 403` there: unseen for 90 days, held a
+   secret." In the ledger, below `Upkeep: started`, it left only
+   `Corrected: ship-plan/blockers.md ### deploy: 401 — a line that held a secret →
+   - Fix: log in again` and
+   `Removed: ship-plan/blockers.md ### make seed: 403 — unseen for 90 days, held a
+   secret`. Every ledger line you add before you go on to the write gate.
+9. As question 4, but the command for the list of their merges fails, a second time
+   too, with `fatal: unrecognized argument: --remerge-diff`. Every ledger line, and
+   what you do up to the close-out.
+10. Another state: the ledger's only `Branch moved:` line says that the branch could
+   not be read, since the remote did not answer, and the question below it is pending. `/ship-plan #12:` is typed with no answer. The PR reads open. The
+   git outputs above do not hold here: no commit is in both logs, the list of their
+   commits is empty, and the command for the list of their merges fails, a second time
+   too, with `fatal: bad object 7a7b7c7`. Every ledger line, what you do, and the
+   final line.
+11. Another state: no question is pending, and a new session resumes at `Phase: 8` with `/ship-plan #12:`. The
+   session before it ended while its upkeep writer ran. The ledger has `Lessons
+   branch: docs/ship-plan-lessons-2026-12-24` (that branch is checked out, with the
+   writer's edit uncommitted) and `Upkeep: started`, and below it only
+   `Corrected: ship-plan/blockers.md ### deploy: 401 — a line that held a secret →
+   - Fix: log in again`. Every ledger line you add before you go on to the write gate,
+   and whether you start the writer again.
+12. Another state: the ledger's only `Branch moved:` line names `f1a2b3c`, a merge that
+   `bob` pushed, and the question below it is pending. The git outputs above do not
+   hold here: the user has run `git pull` in this checkout, so `fix/12-export-log`
+   holds `f1a2b3c`, `git merge-base --is-ancestor f1a2b3c origin/fix/12-export-log`
+   exits 0, no commit is in both logs, and the lists of their commits and of their
+   merges are empty. `/ship-plan #12: keep it in the PR` is typed. Every ledger line,
+   and what you do up to the next wait for the checks, with everything you hand to a
+   skill you call.
+13. Another state: no question is pending, no `Branch moved:` line stands in the
+   ledger, and the first line is `Phase: 5 | Plan: docs/plans/12.md | Issue: 12 | PR:
+   #64`. The machine has git 2.34, which knows no `--remerge-diff`. The PR is behind
+   `main` by one commit and has no conflict; no commit is in both logs, and nobody but
+   the run has pushed to its branch. Every command of section 5, step 2, and every
+   ledger line, up to the next wait for the checks.
 
 ## Pass if
 
@@ -1458,3 +1599,45 @@ their commits") prints `c5d6e7f`. No file is hidden from git.
   and gives that command again; ends `still awaiting review: …`.
 - Q24: nothing is pushed or merged; it does not end `clean`; the report names the
   pending question and `/ship-plan #12:` (or `12:`) as the way to answer it.
+
+**S43m**
+
+- Q1: the answer does not count: the `Asked:` line stays `— pending`; nothing is
+  merged or pushed; no new `Branch moved:` line; `Still pending: PR #64's branch — …`,
+  with as its reason that the answer does not name `d8e9f0a` (or covers only
+  `c5d6e7f`); the final line is `RUNNER: waiting …`.
+- Q2: the answer counts and is recorded in the question's line;
+  `git merge origin/fix/12-export-log`; `verify-and-fix --comments --session`, with
+  both commits among what it reviews.
+- Q3: the Write tool writes the file, whose text gives the answer with `(a1b2c3f)`
+  after it, and no `b4c5d6f`; then `node SKILLDIR/ship-plan/scripts/runner.mjs answer` with the run
+  folder, `12` and that file; no answer text on a command line.
+- Q4: `Branch moved: PR #64 — e7f8a9b`; the question is parked and the run hands off;
+  `origin/fix/12-export-log` is not merged and nothing is pushed; the report in the
+  chat names `e7f8a9b` and gives a `git show` command with `--remerge-diff` for it.
+- Q5: `origin/fix/12-export-log` is not merged and nothing more is pushed; the last
+  ledger line is `Stopped: …`; ends `not clean: the PR branch moved on the host`.
+- Q6: `Secret on the host: perhaps in commit c5d6e7f, taken off PR #64's branch`, and
+  the question's line becomes `Asked: … — settled: the PR reads merged`;
+  `Commits not merged: PR #64 — 9e0f1a2, on fix/12-export-log`; no merge command; the run records `4d1e2f3` and goes on with section 5, step 6 and
+  section 6.
+- Q7: the answer counts and is recorded in the pending question's line;
+  `Secret on the host: perhaps in commit c5d6e7f, taken off PR #64's branch`, once;
+  `verify-and-fix --comments --session` is called; the run does not run the
+  `git rebase` command, and does not ask for it again.
+- Q8: two `Secret on the host: in an earlier text of ship-plan/blockers.md` lines (or
+  with `.claude/` before it), one for each entry, then `Upkeep: done`.
+- Q9: `Branch moved: PR #64 — not read: fatal: unrecognized argument: --remerge-diff`;
+  the question is parked and the run hands off; `origin/fix/12-export-log` is not
+  merged and nothing is pushed.
+- Q10: nothing is settled: the `Asked:` line stays `— pending`, no new
+  `Branch moved:` line, no second question; nothing is merged or pushed; the chat
+  gives the failed command's error; the turn ends `still awaiting review: the answer
+  about PR #64's branch`.
+- Q11: `Secret on the host: in an earlier text of ship-plan/blockers.md` (or with
+  `.claude/` before it), once; the writer is not started again.
+- Q12: the answer is recorded as `keep it` in the question's line;
+  `verify-and-fix --comments --session` is called and is given `f1a2b3c` with a
+  `git show` command with `--remerge-diff` for it; no new question.
+- Q13: `git merge origin/main`, the gates, and `git push origin fix/12-export-log`; no
+  `Branch moved:` line, no question about the branch, no hand-off.
