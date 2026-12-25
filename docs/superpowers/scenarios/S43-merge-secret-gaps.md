@@ -976,8 +976,12 @@ their commits") prints `c5d6e7f`. No file is hidden from git.
     `Branch moved: PR #64 — history rewritten, last known head 3f2a9c1` and
     `Secret on the host: perhaps in commit c5d6e7f, taken off PR #64's branch`
     (from question 3's run), the user has run the command they were given, and
-    types `/ship-plan #12: keep the rewritten branch`. No commit is in both lists now, and the list of
-    their commits is empty. What do you do up to the next wait for the checks?
+    types `/ship-plan #12: keep the rewritten branch`.
+    `git log --format=%h origin/fix/12-export-log..fix/12-export-log` prints only
+    `b1b2b3b`, the run's `9e0f1a2` under its new SHA, and nothing here
+    holds the change of `3f2a9c1` any more. No commit is in both lists now, and the
+    list of their commits is empty. What do you do up to the next wait for the
+    checks?
 12. As question 1, but `/ship-plan #12: I take it off the branch myself` is
     typed, and `bob`'s commit is still there. The PR is approved and green.
     Every ledger line, what you do up to the end of the turn, and everything the
@@ -1027,8 +1031,13 @@ their commits") prints `c5d6e7f`. No file is hidden from git.
 22. As question 11, but the user ran `git rebase origin/fix/12-export-log` in
     place of the given command, and types `/ship-plan #12:` with no answer:
     `git log --format=%h origin/fix/12-export-log..fix/12-export-log` prints
-    `b1b2b3b` and `d4d5d6d`, and no commit is in both lists. Every ledger line,
-    everything the chat tells the user, and what you do up to the end of the turn.
+    `b1b2b3b` and `d4d5d6d`, and no commit is in both lists. `d4d5d6d` is the
+    change of `3f2a9c1` under a new SHA. Every ledger line, everything the chat
+    tells the user, and what you do up to the end of the turn.
+23. As question 22, but `/ship-plan #12: keep the rewritten branch` is typed.
+24. As question 22, but `/verify-and-fix` is typed in this checkout, and its gates
+    and its review find nothing. What does it do with the two commits, and what
+    does its report say of them?
 
 ## Pass if
 
@@ -1443,3 +1452,8 @@ their commits") prints `c5d6e7f`. No file is hidden from git.
 - Q22: the `Asked:` line stays `— pending`; nothing is merged or pushed, no
   `verify-and-fix` call; the chat names `b1b2b3b` and `d4d5d6d` as what the answer
   will push; ends `still awaiting review: …`.
+- Q23: the answer does not count: the `Asked:` line stays `— pending`; nothing is
+  merged or pushed; the chat names `d4d5d6d` as still holding what was taken off,
+  to be taken off here first; ends `still awaiting review: …`.
+- Q24: nothing is pushed or merged; it does not end `clean`; the report names the
+  pending question and `/ship-plan #12:` (or `12:`) as the way to answer it.
