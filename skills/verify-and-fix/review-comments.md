@@ -13,7 +13,7 @@ bot reviewer's threads (the bots the host's *Resolve a bot's thread* names: Copi
 review, resolve a person's thread, merge, or request a new reviewer.
 **Was the branch rewritten?** Asked before every push to an open PR's branch, and after a refused one: `git fetch origin <branch>`,
 then compare `git log --format=%h origin/<branch>..HEAD` with `git log -g --format=%h origin/<branch>`, the heads this checkout has seen on the host.
-A commit in both was on the host and was taken off: push nothing and merge nothing, since either can put it back, and stop as **someone's work** below says. Push only when all three commands worked.
+A commit in both was on the host and was taken off, and so was one the first prints that a `Branch moved:` line of a pending question about this PR names, or, on a lessons branch, that the last `Push error:` line gives as a last known head (in ship-plan's ledger, when there is one: git drops old entries of the second log): push nothing and merge nothing, since either can put it back, and stop as **someone's work** below says. Push only when all three commands worked.
 A push refused as non-fast-forward: never force. `git fetch origin <branch>`,
 then `git fetch origin <base>`. When the branch was not rewritten and
 `git log --no-merges --format=%h HEAD..origin/<branch> --not origin/<base>` prints nothing: the host only merged the base branch in

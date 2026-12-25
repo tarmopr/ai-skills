@@ -362,7 +362,7 @@ const PHRASES = {
     'The part of an argument that tells the run to commit a change a fix waits on is not recorded (step 3), nor is an answer about a moved PR branch that does not count (the same step); any other answer in it is', "For the part about a commit, give step 3's commands for each file that this poll still finds not free",
     'the wait goes by its files again, as above, and the call gets the answer', "A comment's wait ends with its \"needs a decision\" reply",
     // A moved PR branch (#178).
-    'git rebase --rebase-merges --onto \'origin/<branch>\' <last known head> \'<branch>\'', 'no "keep it" counts, and the run resets nothing', 'It does not count when the PR\'s state cannot be read', '(it cannot be: the question stays pending)', 'clean and with no run working in it', 'Still pending: PR #<n>\'s branch — <the same why, on one line>', '`PR #<n> — not read: <the error, on one line>`', 'stays pending for another reason than a missing answer', 'a last known head that one of this question\'s lines names, also when the second no longer does', 'or `— waits for an answer` once a reason named so is gone', "unless the last such line below that PR's last `Branch moved:` line says the same",
+    'git rebase --rebase-merges --onto \'origin/<branch>\' <last known head> \'<branch>\'', 'no "keep it" counts, and the run resets nothing', 'It does not count when the PR\'s state cannot be read', '(it cannot be: the question stays pending)', 'clean and with no run working in it', 'Still pending: PR #<n>\'s branch — <the same why, on one line>', '`PR #<n> — not read: <the error, on one line>`', 'stays pending for another reason than a missing answer', 'a commit that one of this question\'s `Branch moved:` lines names, also when the second no longer does', '(why an answer did not count stays)', 'only the user\'s own answer settles it, either option, typed for this resume', 'no answer counts before **What moved** finds nothing', 'the chat names the commits that the answer will push', "unless the last such line below that PR's last `Branch moved:` line says the same",
     'never push over those commits', 'with no subject: it is someone else\'s text and can hold a secret', 'If it ends `not clean: the PR branch moved on the host`, do as **A moved PR branch** below says',
     'git log -g --format=%h origin/<branch>', '**Rewritten on the host**', 'merge and push nothing yet, since a push can be accepted', 'the rest of this paragraph is not for it', 'is green", and each fix of this run that is not on the PR',
     'no pending question about a moved PR branch', "still awaiting review: the answer about PR #<n>'s branch", "keeps the commits of that PR's last", 'open no second fix-forward or revert PR',
@@ -508,7 +508,8 @@ const PHRASES = {
     'count `criteria not checked: <the error, on one line>` as an open item', 'In every ledger line, comment and message that holds the item, a password, token, cookie or key, or a login in a URL, in that error is written `[redacted]`', "The item takes the place of the tracker's *Auth* rule for this call, except that no other route is tried",
     'in every ledger line, comment and message, a password, token, cookie or key, or a login in a URL, in `<why>` is written `[redacted]`',
     // A moved PR branch (#178).
-    'in the checkout that holds the branch, while no run works there', 'one that says `not read`: its error', 'with the reason in a later `Still pending:` line', 'before "try again", while no run works in this checkout, run <the command>', 'its last known head the first commit that both logs print', 'the lessons PR then merges the other side\'s version too',
+    'that the ledger\'s last `Push error:` line names as a last known head',
+    'in the checkout that holds the branch, while no run works there', 'one that says `not read`: its error', 'with the reason in a later `Still pending:` line', 'before "try again", while no run works in this checkout, run <the command>', 'the last known head the first commit that both logs print', 'the lessons PR then merges the other side\'s version too',
     'Secret on the host: in an earlier text of <log path>', 'leaves out each line that says a secret was held', 'for a lessons PR, is the refused push above', 'was pushed before and taken off by someone', 'is written `<sha>`, also in a command',
     'never for a question about a moved PR branch', 'or one about a moved PR branch, gets no entry', 'Secret on the host: perhaps in commit <short sha>, on the branch <lessons branch>',
     'one that says `perhaps in`: that text is checked', 'one `in an earlier text of` a log: only revoked, not removed', 'a run reads those messages only right before a merge',
@@ -608,6 +609,7 @@ const PHRASES = {
     // No commit SHA of the branch in posted texts (#176).
     '| Fixed | `Fixed: <what changed, one line>. Test: <test name>.` |', 'No reply gives the SHA of a commit of this branch, not even inside text it quotes.',
     // A moved PR branch (#178).
+    'one the first prints that a `Branch moved:` line of a pending question about this PR names', 'that the last `Push error:` line gives as a last known head',
     '**Was the branch rewritten?** Asked before every push', 'git log -g --format=%h origin/<branch>', 'git log --no-merges --format=%h HEAD..origin/<branch>', 'Write `Stopped: <HEAD sha> — <status>` as the last line',
     'since either can put it back, and stop as **someone\'s work** below says', 'Push only when all three commands worked'],
   // Secrets, untrusted text and permissions (#74).
@@ -806,7 +808,7 @@ const PHRASES = {
     // Why revoking a secret cannot wait (#176).
     'for each of these lines say that the revoking cannot wait, since the host can still show the old text after the text is edited or the commit rewritten', '(one found there is revoked too, which cannot wait)', 'its text is to be checked for a secret, and one found there is revoked too, which cannot wait', 'the last `Branch moved:` line of each PR in its ledger whose question about it is pending', "`<base>` and that PR's texts may hold a secret now, to be checked, and one found there revoked, which cannot wait",
     // A moved PR branch (#178).
-    'The first child that gets them uses them up',
+    'The first child that gets them uses them up', '`Answers used: <KEY>`',
     'in the checkout that holds the branch, while no run works there', 'one that says `not read`: its error', 'with the reason in a later `Still pending:` line',
     'one that says `perhaps in`: that text is checked', 'one `in an earlier text of` a log: only revoked, not removed', 'a run reads those messages only right before a merge',
     'one that says `history rewritten`: that the branch was rewritten', 'the answer alone does not settle it'],
