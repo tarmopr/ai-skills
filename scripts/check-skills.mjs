@@ -351,7 +351,7 @@ const PHRASES = {
     "first the PR's state (the host's *Find open PRs*, a named PR's state): merged, or closed without a merge: no review is awaited any more", '**On every entry, a resume at `Phase: 5 awaiting merge` included, read the PR\'s state first**', 'append `Reopened: PR #<n>`, and it is reviewed and merged as for the first time', 'the one that comes with this resume included', 'All of this holds for a PR with a `Reopened:` line too', 'append once `Commits not merged: PR #<n> — <short shas>, on <branch>`', 'a merged PR goes on with step 6', 'count only the commits that both print', 'git log --no-merges --cherry-pick --right-only --format=%h <PR head>...<branch> --not <merge sha>^1`', 'so a posted text says only that commits of this run are not merged', '**Closed without a merge:** do as step 4 says of such a PR', 'and the report names it with `state not read`', 'with a close-out since', 'the merge deploys to <env>[, <env>]', 'ending `, text not read: <the error, on one line>` when it was not read', '**Merged at another head than the commit read:**', 'any PR, a lessons PR included, is first read again as step 4 does',
     // Answers about an issue left open (#170).
     'it is no new feedback while that question has no answer', 'leave the question pending', 'or its question about a product decision has no answer',
-    'The part of an argument that tells the run to commit a change a fix waits on is not recorded', "For that part, give step 3's commands for each file that this poll still finds not free",
+    'The part of an argument that tells the run to commit a change a fix waits on is not recorded (step 3), any other answer in it is', "For that part, give step 3's commands for each file that this poll still finds not free",
     'the wait goes by its files again, as above, and the call gets the answer', "A comment's wait ends with its \"needs a decision\" reply"],
   // ship-plan logs follow-ups (#39).
   // Follow-up triage (#123): the outcomes and the two bounds of a chain.
@@ -471,13 +471,14 @@ const PHRASES = {
     // A held close-out hands off once (#132).
     'the outcome is not Done or section 8 was held back', '/ship-plan <run>:` with none',
     // Answers about an issue left open (#170).
-    'the local branch is gone or a command fails, the item stays open, no new `Commits not merged:` line is written', 'a wrong URL is written `<wrong URL>`', "read its state before the answer's first ledger line",
+    'the local branch is gone or a command fails, the item stays open, no new `Commits not merged:` line is written, and the report gives the old line and why nothing was checked, with the exact error', 'a wrong URL is written `<wrong URL>`', "read its state before the answer's first ledger line",
     'In every ledger line, an `Asked:` or `Ruling: user` one too, every comment and every message, `<PR URL>` is the URL as cut there',
     'either fails: a comment or status item, below', 'here or right after the Done comment of the run issue or a ticket',
     'Done means: the done status is not set', 'unless the key has a status item', "A status item says that the key's comment is out",
     "a retry that fails again keeps the item and its number", 'Either item stays in each later withheld line of the key until',
-    'Done means: the Done comment is not posted', '*Set status* is not tried, and the key gets a comment item', 'for a run issue with a comment item (below) its "Issue comment: done"',
-    'it does not count as open in this check: with nothing else open, its call is tried again, the comment before the status'],
+    'Done means: the Done comment is not posted', '*Set status* is not tried, and the key gets a comment item', 'which ends only when that comment is on the issue, also when the issue is closed meanwhile',
+    "posts it again when the issue does not show it yet: the run issue's whatever else is open", 'and does not count as open in this check',
+    'only with nothing else open and the comment out', "These items take the place of the tracker's *Auth* rule for these calls"],
   'ship-plan/red-base.md': ["reads its commits' messages before the first push", 'no question about the branch then either', "git commit --amend -m 'Revert <short sha>'", 'append once `Secret on the host: on <base>: commit <short sha>` to the ledger, never the value',
     'when the reverted message cannot be read, right after the revert and before any push', 'until it succeeds nothing is pushed', "the revert PR's title names only the sha",
     // Held-merge warning gaps (#167).

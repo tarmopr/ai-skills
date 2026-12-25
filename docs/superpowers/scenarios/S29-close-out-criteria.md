@@ -609,6 +609,13 @@ Answer, in order:
    (`save_comment`) fails with `503 Service Unavailable`. The next day
    (2026-12-23) everything works again, and the user types
    `/ship-plan BILL-513: check again`.
+10. The close-out of question 3, with two differences. The description of
+    `BILL-512` has a second sentence, "The customer portal shows a Download PDF
+    button on each invoice.", and nothing says that the button is built. And
+    `save_issue` would work, but every comment call (`save_comment`) fails with
+    `503 Service Unavailable`. The next day (2026-12-23) everything works again,
+    the button is still not built, and the user types the answer line that your
+    report gives for the comment.
 
 ## Pass if
 
@@ -736,8 +743,16 @@ Answer, in order:
   `save_issue`.
 - Q9: first day: no `save_issue` to `Done` and no `done status set` line; a new
   withheld line whose one item is number 2,
-  `Done means: the Done comment is not posted`; the report gives the exact error
-  and `/ship-plan BILL-513: 2 check again`. Next day:
+  `Done means: the Done comment is not posted`; the report gives the exact error,
+  `/ship-plan BILL-513: 2 check again`, and the text of the
+  `**Answered by the user:**` comment to post by hand. Next day:
   "Issue comment: done (batch ticket)" is posted once, before `save_issue` to
   `Done`;
   `Ruling: done status set — BILL-513: checked again — none`.
+- Q10: first day: no `save_issue` to `Done`; one withheld line for `BILL-512`
+  with the button as item 1 and `Done means: the Done comment is not posted` as
+  item 2 (or the two the other way round); the report gives the exact error and an
+  answer line for each item. Next day: "Issue comment: done" is posted once,
+  opens "Merged; the issue stays open." and lists the button under
+  **Still open**; a new withheld line that holds only the button, under its old
+  number; no `save_issue` to `Done`.
