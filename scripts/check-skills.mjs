@@ -794,7 +794,7 @@ const PHRASES = {
     // Held-merge warning gaps (#167).
     '`gh pr merge <n> --match-head-commit <head> --squash --delete-branch`', '`gh pr merge <n> --match-head-commit <head> -R <host>/<o>/<r> --squash --delete-branch`',
     // Answers about an issue left open (#170).
-    "any cut URL that still holds an `@`, another host's too", 'the call fails with `Could not resolve to a PullRequest`',
+    "a URL that does not match and, once its login is cut, holds an `@` or `%40` anywhere (query, fragment and later path included), another host's too", 'the call fails with `Could not resolve to a PullRequest`',
     "**not read,** with the reason: any other failed call, or another host's PR",
     ...SECRET_PHRASES],
   'ship-plan/hosts/azure-devops.md': ['{title:title,description:description}', 'git merge-base --is-ancestor', 'Full description in the first comment',
@@ -807,7 +807,7 @@ const PHRASES = {
     // Cheaper and more careful runs (#105).
     'is no PR; any other failure: run it once more', 'all 40 characters', 'a shortened one matches no run', 'A command that fails is not "no run": run it again',
     // Answers about an issue left open (#170).
-    "any cut URL that still holds an `@`, another host's too", 'the call fails because there is no such pull request', 'only its organization and number go into the command',
+    "a URL that does not match and, once its login is cut, holds an `@` or `%40` anywhere (query, fragment and later path included), another host's too", 'the call fails because there is no such pull request', 'only its organization and number go into the command',
     "**not read,** with the reason: any other failed call, or another host's PR",
     ...SECRET_PHRASES],
   'ship-plan/trackers/jira.md': ['createJiraIssueLink', '32,767', 'parent = <key>', 'is blocked by', 'as `linked-<key>.md` files',

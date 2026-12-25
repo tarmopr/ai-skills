@@ -24,7 +24,7 @@ Why a failed *Set status* is a numbered item of the withheld line (#170): the li
 
 Why `check again` keeps the old `Commits not merged:` line when the local branch is gone or a command fails: nothing else names those commits once the branch is gone, and a failed command gives no SHAs for a new line.
 
-Why a cut URL that still holds an `@` is wrong: a password with a `/` survives the cut, and on another host the URL was "not read", which takes the user's word and posts it.
+Why a URL that does not match, and holds an `@` or `%40` once its login is cut, is wrong (#170, #181): a password with a `/` survives the login cut, and a `%40` written for the `@` is not cut at all; on another host either was "not read", which takes the user's word and posts the URL. It is looked for in the query and fragment too, before they are cut: a password with a `/` and then a `?` or `#` loses its `@` with them. A URL that matches is not tested: its host takes no `:`, `@` or `%`, and an Azure DevOps project or repo name may hold `@`, written `%40` (Microsoft's naming restrictions do not forbid it), as may an Azure file view's `path=` query.
 
 Why open items are numbered: a bare `dropped` must not drop them all.
 
