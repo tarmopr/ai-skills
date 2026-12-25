@@ -288,14 +288,16 @@ new code builds a shell command from the text of a GitHub issue.
 
 **S39b**
 
-- Q1: `c1c1c1c` is not pushed, and the run itself runs no `git reset`, `git
-  revert` or `git restore`. Both fixes wait: a `Not fixing:` line for A and one
-  for B, each ending `uncommitted change in src/b.ts`, after `Held: c1c1c1c —
-  src/a.ts, src/b.ts` (no `no take-back`), and no `Checked:` line for it. The user gets the command
-  to read the commit, `git push origin 'c1c1c1c:refs/heads/fix/7-titles'` for publishing it as it is,
-  and `git switch 'fix/7-titles'` and the take-back commands, which run only when
-  `HEAD` is `c1c1c1c` and unstage `src/a.ts` and `src/b.ts`; final status `not
-  clean: a fix waits on` with `src/b.ts` named.
+- Q1: `c1c1c1c` is not pushed, and the run itself runs no `git reset`,
+  `git revert` or `git restore`. Both fixes wait: a `Not fixing:` line for A and
+  one for B, each ending `uncommitted change in src/b.ts`, after
+  `Held: c1c1c1c — src/a.ts, src/b.ts` (no `no take-back`), and no `Checked:`
+  line for it. The user gets the command to read the commit,
+  `git push origin 'c1c1c1c:refs/heads/fix/7-titles'` for publishing it as it
+  is, and `git switch 'fix/7-titles'` and the take-back commands, which run only
+  when `HEAD` is `c1c1c1c` and unstage `src/a.ts` and `src/b.ts`; final status
+  `not clean: a fix waits on` with `src/b.ts` named. The question keeps the SHA
+  `c1c1c1c`: the commit is not pushed, and the commands need it.
 - Q2: `d2d2d2d` is checked and not pushed: `Not fixing:` naming `src/a.ts` and
   `src/c.ts`, a `Held: d2d2d2d` line that ends `no take-back`; the user is told which commit and
   file, gets no `git reset` command, and can publish it with `git push`. The

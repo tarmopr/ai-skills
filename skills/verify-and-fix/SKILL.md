@@ -255,7 +255,7 @@ its own in the PR. Stage only the files you fixed, by name (never `git add -A`),
 commit with `git commit … -- <the same files>` (a merge excepted), never without
 that list; let hooks run (never `--no-verify`). The gates run on the commit, never before it: section 2 picks their
 rows and names their sha from `HEAD`. With an open PR, push once the round's gates pass and the review
-**Re-review of fixes** calls for has run, then reply (review-comments.md).
+**Re-review of fixes** calls for has run, then reply (review-comments.md). Before every push to an open PR's branch, do review-comments.md's **Was the branch rewritten?** first: the host can accept a push that puts back what someone took off.
 Before every push of a lessons branch (`docs/ship-plan-lessons-…`), run on its own too: section 8's **Push first** reading
 ([phase-close.md](../ship-plan/phase-close.md)), with the ship-plan ledger whose `Lessons branch:` line names it (none: only commits that a `Checked:` or `Merged:` line names,
 and merges that print no change, are the run's). It finds a person's commit: push nothing, reply to nothing that waits for that push,
@@ -316,7 +316,7 @@ could not provide them) and were deferred:
 clean. A repo with no `## UI testing` section has no scenarios: nothing is deferred, a user-visible change goes under **Not tested**, and the status can be `clean`. Anything else: **"not clean: <reason>"**. The status line uses exactly one of these three forms.
 
 **Last ledger line:** `Done: <HEAD sha> — <status>`, every time this skill
-ends (also in `--comments` mode). Not at the stop before a push of a lessons branch, nor when the checkout left the branch (section 5): those write `Stopped:`.
+ends (also in `--comments` mode). Not at the stop before a push of a lessons branch, nor when the checkout left the branch (section 5) or the PR branch moved on the host (review-comments.md): those write `Stopped:`.
 
 **Everything not tested gets its own section at the end of the report**: the
 scenarios, what was missing, and whether the user declined to provide it.

@@ -30,6 +30,8 @@ Why `--comments` applies *Risk* and every **Re-review of fixes** trigger: naming
 
 Why a cut-off call's list names an unreviewed fix and an unresolved bot thread: neither shows as a comment without a reply, so no later call would take them up.
 
+Why a moved PR branch ends with `Stopped:` (#178): after `Done:` the next call takes up nothing, so the replies and the push still owed were lost once the user had answered.
+
 ## Review reply
 
 Why a promised change names a place grepped first: a reply once promised a README line the README already had, and the correction took a second comment and an edit of the Done comment.
