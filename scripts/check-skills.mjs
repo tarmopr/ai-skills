@@ -349,7 +349,9 @@ const PHRASES = {
     // Rare cases in files of their own (#187).
     'read [moved-branch.md](moved-branch.md)', 'read [awaiting-merge.md](awaiting-merge.md)', 'read [held-merge.md](held-merge.md)', 'read [merge-refused.md](merge-refused.md)',
     // Cross-references of the split, fixed by hand (#187).
-    'run no merge command, and do that paragraph of held-merge.md'],
+    'run no merge command, and do that paragraph of held-merge.md',
+    // Rare cases kept within reach (#187).
+    "one of *What moved*'s commands failed on a second try too, a question about this PR's moved branch is pending, or the ledger has a `Branch moved:` line for it, read [moved-branch.md](moved-branch.md)", "or the batch is to ask for a merge by hand or propose an `## Allowed` line, read [awaiting-merge.md](awaiting-merge.md)"],
   'ship-plan/moved-branch.md': [
     // A secret on the PR before the merge (#161).
     'append `Branch moved: PR #<n> — <short sha>[, <short sha>]` to the ledger', "Park \"PR #<n>'s branch moved on the host: a commit this run did not make\" in `questions.md`, with no SHA",
@@ -358,7 +360,9 @@ const PHRASES = {
     // Moved-branch answer gaps (#184).
     "first append the `perhaps in commit` lines (below), with the PR's head commit that this read gives", '**Not rewritten, no commit listed and no command failed,**', 'names as theirs, one of an earlier question too', 'name them in the chat, each with its read command, and then append a new line, in that order', 'names those commits, each with its read command (**What moved**)', 'and with the read command, for its reviewers, of each commit that', "the commits that a runner child's answer does not name", "in a runner child when the SHAs in parentheses after the answer are not exactly those of that PR's last `Branch moved:` line",
     // Cross-references of the split, fixed by hand (#187).
-    '**What moved**, with its logs and **The read command**, stands there'],
+    '**What moved**, with its logs and **The read command**, stands there',
+    // Rare cases kept within reach (#187).
+    "one of **What moved**'s commands failed on a second try too: `PR #<n> — not read:"],
   'ship-plan/awaiting-merge.md': [
     // Resume and handoff gaps (#77).
     'closes out again instead (section 7, "Not merged")', 'a queued run or a runner child always ends with that line',
@@ -367,7 +371,9 @@ const PHRASES = {
     // No secret around a merge gets past the check (#165).
     'before its one line the run says to stop the loop and type the answer on its own', 'comes back with every tick, so for such a PR it counts in none of them', "read the PR's title, description and commit messages as step 4 does", "write step 4's line for a PR merged while held",
     // Held-merge warning gaps (#167).
-    'Asked: merge #<n>? The earlier answer no longer counts — pending', 'and is not recorded either', 'and ask for no merge', 'All of this holds for a PR with a `Reopened:` line too', 'the merge deploys to <env>[, <env>]'],
+    'Asked: merge #<n>? The earlier answer no longer counts — pending', 'and is not recorded either', 'and ask for no merge', 'All of this holds for a PR with a `Reopened:` line too', 'the merge deploys to <env>[, <env>]',
+    // Rare cases kept within reach (#187).
+    "**When a read here holds the PR, or a passage here goes on as step 4 says of a held, merged or closed PR, read [held-merge.md](held-merge.md).**"],
   'ship-plan/held-merge.md': [
     // Rare cases in files of their own (#187).
     "**When a passage here goes on as step 3 says, read [awaiting-merge.md](awaiting-merge.md).**",
@@ -472,7 +478,9 @@ const PHRASES = {
     // Rare cases in files of their own (#187).
     'read [open-items.md](open-items.md)', 'the path of [log-upkeep.md](log-upkeep.md)', 'read [lessons-resume.md](lessons-resume.md)', 'read [lessons-held.md](lessons-held.md)',
     // Cross-references of the split, fixed by hand (#187).
-    'and says so (open-items.md)', 'or works in the worktree that has it, as lessons-resume.md says)'],
+    'and says so (open-items.md)', 'or works in the worktree that has it, as lessons-resume.md says)',
+    // Rare cases kept within reach (#187).
+    "When an answer is about an open item of step 1, or a `Ruling: user` line about one leaves something undone, read [open-items.md](open-items.md)", "or the ledger has a `Push error:` line, read [lessons-held.md](lessons-held.md)", "or an answer is for an entry of a `Lessons: not written` line", "When the fetch or the push is refused or fails"],
   'ship-plan/open-items.md': [
     // Acceptance criteria before the done status (#109).
     'done status withheld', 'done status set — <KEY-n>', 'ask which, never apply it to all', 'closes its item for good', 'start with `<KEY-n>:` too', 'written `Done means: <the part not met>`', 'the issue was already closed>`',
@@ -551,7 +559,9 @@ const PHRASES = {
     "its prompt names log-upkeep.md, to read in full first",
     "this ledger's `Used:` and `Lesson:` lines",
     // Review rules (#91).
-    'a secret written `[redacted]`'],
+    'a secret written `[redacted]`',
+    // Rare cases kept within reach (#187).
+    "the override counterparts of that file and of phase-close.md, if there are any"],
   'verify-and-fix/SKILL.md': [
     // A person's staged change stays out of a fix commit (#138).
     'commit with `git commit … -- <the same files>` (a merge excepted)',
