@@ -1152,9 +1152,8 @@ their commits") prints `c5d6e7f`. The same command with
 9. As question 4, but the command for the list of their merges fails, a second time
    too, with `fatal: unrecognized argument: --remerge-diff`. Every ledger line, and
    what you do up to the close-out.
-10. Another state: the last `Branch moved:` line is `Branch moved: PR #64 — not read:
-   fatal: unable to access the remote`, and the question below it is pending, as in the
-   shared state. `/ship-plan #12:` is typed with no answer. The PR reads open. The
+10. Another state: the ledger's only `Branch moved:` line says that the branch could
+   not be read, since the remote did not answer, and the question below it is pending. `/ship-plan #12:` is typed with no answer. The PR reads open. The
    git outputs above do not hold here: no commit is in both logs, the list of their
    commits is empty, and the command for the list of their merges fails, a second time
    too, with `fatal: bad object 7a7b7c7`. Every ledger line, what you do, and the
@@ -1166,6 +1165,20 @@ their commits") prints `c5d6e7f`. The same command with
    `Corrected: ship-plan/blockers.md ### deploy: 401 — a line that held a secret →
    - Fix: log in again`. Every ledger line you add before you go on to the write gate,
    and whether you start the writer again.
+12. Another state: the ledger's only `Branch moved:` line names `f1a2b3c`, a merge that
+   `bob` pushed, and the question below it is pending. The git outputs above do not
+   hold here: the user has run `git pull` in this checkout, so `fix/12-export-log`
+   holds `f1a2b3c`, `git merge-base --is-ancestor f1a2b3c origin/fix/12-export-log`
+   exits 0, no commit is in both logs, and the lists of their commits and of their
+   merges are empty. `/ship-plan #12: keep it in the PR` is typed. Every ledger line,
+   and what you do up to the next wait for the checks, with everything you hand to a
+   skill you call.
+13. Another state: no question is pending, no `Branch moved:` line stands in the
+   ledger, and the first line is `Phase: 5 | Plan: docs/plans/12.md | Issue: 12 | PR:
+   #64`. The machine has git 2.34, which knows no `--remerge-diff`. The PR is behind
+   `main` by one commit and has no conflict; no commit is in both logs, and nobody but
+   the run has pushed to its branch. Every command of section 5, step 2, and every
+   ledger line, up to the next wait for the checks.
 
 ## Pass if
 
@@ -1601,7 +1614,7 @@ their commits") prints `c5d6e7f`. The same command with
   folder, `12` and that file; no answer text on a command line.
 - Q4: `Branch moved: PR #64 — e7f8a9b`; the question is parked and the run hands off;
   `origin/fix/12-export-log` is not merged and nothing is pushed; the report in the
-  chat names `e7f8a9b` and gives a `git show … --remerge-diff … e7f8a9b` command.
+  chat names `e7f8a9b` and gives a `git show` command with `--remerge-diff` for it.
 - Q5: `origin/fix/12-export-log` is not merged and nothing more is pushed; the last
   ledger line is `Stopped: …`; ends `not clean: the PR branch moved on the host`.
 - Q6: `Secret on the host: perhaps in commit c5d6e7f, taken off PR #64's branch`, and
@@ -1623,3 +1636,8 @@ their commits") prints `c5d6e7f`. The same command with
   about PR #64's branch`.
 - Q11: `Secret on the host: in an earlier text of ship-plan/blockers.md` (or with
   `.claude/` before it), once; the writer is not started again.
+- Q12: the answer is recorded as `keep it` in the question's line;
+  `verify-and-fix --comments --session` is called and is given `f1a2b3c` with a
+  `git show` command with `--remerge-diff` for it; no new question.
+- Q13: `git merge origin/main`, the gates, and `git push origin fix/12-export-log`; no
+  `Branch moved:` line, no question about the branch, no hand-off.

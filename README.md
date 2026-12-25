@@ -78,7 +78,7 @@ takes effect (in a test it was the git copy).
 
 ## Requirements
 
-Always: `git` and `node`. The ship skills (ship-issue, ship-plan, ship-queue, verify-and-fix) also use:
+Always: `git` and `node`. The ship skills need git 2.36 or newer to go on after someone else pushed to a PR's branch. The ship skills (ship-issue, ship-plan, ship-queue, verify-and-fix) also use:
 
 | Tool or plugin | What for |
 |---|---|

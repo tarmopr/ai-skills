@@ -375,7 +375,7 @@ const PHRASES = {
     'no standing answer settles it, and neither the question nor its answer goes into a log', 'the chat says so above the last line, and why',
     'also gives the command of **On a rewritten branch** below', 'It cannot be read: change nothing', "settled: nothing of theirs is left",
     // Moved-branch answer gaps (#184).
-    '`--merges --remerge-diff --diff-filter=ACDMRTUXB --no-relative --ignore-submodules=none -s` in place of `--no-merges`', "first append the `perhaps in commit` lines (below), with the PR's head commit that this read gives", '**Not rewritten, no commit listed and no command failed,**', '(with a question about a moved PR branch pending, first do as', 'names as theirs, one of an earlier question too', 'name them in the chat and then append a new line, in that order', 'with `git show --format= --remerge-diff --ignore-submodules=none <short sha>` for its reviewers', 'for a merge of theirs with `git show --format= --remerge-diff --ignore-submodules=none <short sha>`', 'with no reset, when a command of that check fails on a second try too', "the commits that a runner child's answer does not name", 'no commit listed, with none of its commands failed', "in a runner child when the SHAs in parentheses after the answer are not exactly those of that PR's last `Branch moved:` line"],
+    '`--merges --remerge-diff --diff-filter=ACDMRTUXB --no-relative --ignore-submodules=none -s` in place of `--no-merges`', "first append the `perhaps in commit` lines (below), with the PR's head commit that this read gives", '**Not rewritten, no commit listed and no command failed,**', '(with a question about a moved PR branch pending, first do as', 'names as theirs, one of an earlier question too', 'name them in the chat, each with its read command, and then append a new line, in that order', '**The read command** for each commit of theirs is `git show --format= --remerge-diff --no-relative --no-ext-diff --no-textconv --ignore-submodules=none <short sha>`', 'names those commits, each with its read command (above)', 'and with the read command, for its reviewers, of each commit that', 'here only its two fetches and first two logs', 'with no reset, when one of those four commands fails on a second try too', "the commits that a runner child's answer does not name", 'no commit listed, with none of its commands failed', "in a runner child when the SHAs in parentheses after the answer are not exactly those of that PR's last `Branch moved:` line"],
   // ship-plan logs follow-ups (#39).
   // Follow-up triage (#123): the outcomes and the two bounds of a chain.
   'ship-plan/follow-ups.md': ['its `Secret on the host:` lines', 'Never an issue of its own and never a follow-up run', 'Follow-up of <run issue key> (generation 1)',
@@ -519,7 +519,7 @@ const PHRASES = {
     'one that says `perhaps in`: that text is checked', 'one `in an earlier text of` a log: only revoked, not removed', 'a run reads those messages only right before a merge',
     'one that says `history rewritten`: that the branch was rewritten', 'the answer alone does not settle it',
     // Moved-branch answer gaps (#184).
-    'right above it a `Secret on the host:` line when the entry held a secret', 'Otherwise it was cut off: add **Its secret lines** first', 'that says a secret was held and has no `Secret on the host:` line right above it', 'and **Its secret lines** (below) are added for its lines too'],
+    'right above it a `Secret on the host:` line when the entry held a secret', 'Otherwise it was cut off: add the **Missing secret lines** (below) first', 'the **Missing secret lines** (below) among them', '(ending `, held a secret` when the entry did)', 'that says a secret was held and has no `Secret on the host:` line right above it', 'and the **Missing secret lines** (below) are added for that pass\'s lines too'],
   'ship-plan/red-base.md': ["reads its commits' messages before the first push", 'no question about the branch then either', "git commit --amend -m 'Revert <short sha>'", 'append once `Secret on the host: on <base>: commit <short sha>` to the ledger, never the value',
     'when the reverted message cannot be read, right after the revert and before any push', 'until it succeeds nothing is pushed', "the revert PR's title names only the sha",
     // Held-merge warning gaps (#167).
@@ -600,7 +600,7 @@ const PHRASES = {
     // A moved PR branch (#178).
     'or the PR branch moved on the host (review-comments.md): those write', "Before every push to an open PR's branch"],
   // A downshift never lowers what blocks (#67).
-  'verify-and-fix/review-comments.md': ['name those commits (the SHAs; of a rewrite, also those taken off) in the report, in the chat only,', 'any of its triggers for the level in force',
+  'verify-and-fix/review-comments.md': ['name those commits (the SHAs, each with the read command of ship-plan\'s phase-merge.md section 4R, step 3; of a rewrite, also those taken off) in the report, in the chat only,', 'any of its triggers for the level in force',
     // A person's change in a file a fix edits (#143).
     'A comment that waits on a file is new again', 'or waits on a file stays open', '| Waits on a file | `Agreed. The fix waits: <file> has',
     'needs a decision | waits on <file>',
@@ -619,7 +619,7 @@ const PHRASES = {
     '**Was the branch rewritten?** Asked before every push', 'git log -g --format=%h origin/<branch>', 'git log --no-merges --format=%h HEAD..origin/<branch>', 'Write `Stopped: <HEAD sha> — <status>` as the last line',
     'since either can put it back, and stop as **someone\'s work** below says', 'Push only when all three commands worked',
     // Moved-branch answer gaps (#184).
-    '`--merges --remerge-diff --diff-filter=ACDMRTUXB --no-relative --ignore-submodules=none -s` in place of `--no-merges` both work and print nothing', 'or of a command above that failed', 'and a command ship-plan names for one of them'],
+    '`--merges --remerge-diff --diff-filter=ACDMRTUXB --no-relative --ignore-submodules=none -s` in place of `--no-merges` both work and print nothing', 'or of a command above that failed', 'and each read command ship-plan names for them'],
   // Secrets, untrusted text and permissions (#74).
   'verify-and-fix/ui-testing.md': ['Never write a secret down, whoever drives', 'Write no password, token, cookie or key into',
     'record none of a scenario whose page shows a secret', 'Start a GIF only after the sign-in', 'write `[redacted]` in its place',

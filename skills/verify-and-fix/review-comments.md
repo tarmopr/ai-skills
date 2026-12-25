@@ -23,7 +23,7 @@ in ship-plan's [phase-merge.md](../ship-plan/phase-merge.md) section 5, step 2;
 a merge, not a rebase; resolve
 any conflict, and check that `git diff --name-only --diff-filter=U` prints
 nothing; on a lessons branch then its `Merged:` line, as phase-close.md's **Push first** says), rerun the gates, then push again. Anything else, a rewritten branch included, is **someone's work** on
-the PR branch: never push over it, name those commits (the SHAs; of a rewrite, also those taken off) in the report, in the chat only,
+the PR branch: never push over it, name those commits (the SHAs, each with the read command of ship-plan's phase-merge.md section 4R, step 3; of a rewrite, also those taken off) in the report, in the chat only,
 with the error of a refused push or of a command above that failed (a secret in it `[redacted]`), and, for a rewritten branch in a run of this skill on its own, the `git rebase --rebase-merges --onto …` command of ship-plan's phase-merge.md section 4R, step 3; the report also says that a secret in one of their messages, which this skill has not read, is revoked, also when the commit is rewritten later.
 Write `Stopped: <HEAD sha> — <status>` as the last line of this skill's ledger, not `Done:`, so the next `--comments` call takes up what is left,
 and end `not clean: the PR branch moved on the host` (section 7).
@@ -73,7 +73,7 @@ Record each reply as `Replied: <key> — <fixed in <sha> | answered | follow-up 
 review): the PR's comments, and each open wait an earlier call left (SKILL.md section 5), and what a call that did not end with `Done:` left (graded findings still to fix, `Fixing:` lines, comments without a reply, fixes not pushed, a committed fix that **Re-review of fixes** calls a review for and no later `Reviewed:` line covers, a bot's thread that has its reply but was not resolved, by the rule under **Resolve**), are the only new findings. Apply profiles.md *Downshift* and *Risk* once at the start of the call; that level's levers apply to its comments. Run this section and section 5 on
 them, then the gates.
 Run a review round only when **Re-review of fixes** calls for one (any of its triggers for the level in force; a fix that changes behaviour is one at every level), and then only on the fix commits
-(`git diff <commit before the fixes>..HEAD`, and a command ship-plan names for one of them), not the whole branch. It runs as a delta round
+(`git diff <commit before the fixes>..HEAD`, and each read command ship-plan names for them), not the whole branch. It runs as a delta round
 (section 4, *Round 2 and later*), every agent at its `Review round` or `Wording review` row, never
 `Final review`; the **Round 2+ panel** tests apply to the fix diff,
 and a full panel it calls for reviews the fix diff, not the branch. A red PR check is a finding
