@@ -270,7 +270,9 @@ const PHRASES = {
     // Resume lines name the run (#132).
     '**Nothing after the colon** (flags aside) is no answer', 'each open item of a withheld done status, with its answer line',
     // Answers about an issue left open (#170).
-    'nor the part of an answer that tells the run to commit a change a fix waits on', '(also with no `<item>`)', 'a pasted PR URL goes into no ledger line before'],
+    'nor the part of an answer that tells the run to commit a change a fix waits on', '(also with no `<item>`)', 'a pasted PR URL goes into no ledger line before',
+    // A moved PR branch (#178).
+    'about a moved PR branch that does not count'],
   // Acceptance criteria before the done status (#109).
   'ship-plan/runner-session.md': ['for a queue in the chat only: one whose line ends `text not read: …`', 'one with `merge held` as its why, or with an open hold: nobody merges it before', 'each `Secret on the host:` line', 'for a queue in the chat only, left out of the posted comment', 'Ruling: done status withheld', 'An item that starts with `Done means:` or `criteria not checked:` gets only `check again`',
     // Secrets, untrusted text and permissions (#74).
@@ -298,7 +300,9 @@ const PHRASES = {
     "a fix that waits on a person's uncommitted change", "once its files are free", 'only the user frees them', 'If it ends `not clean: a fix waits on <file>`',
     // Review rules (#91).
     "then the review verify-and-fix's section 4", 'fix it with a test first, commit, run the gates, then the review', '`not clean: git ls-files -v refused`, whose allow line it parks', 'If it ends `not clean: the checkout left <branch>`, do not wait for the checks or call it again', 'for that ending with a `fatal:` or `error:` line in its place', "a lessons branch: section 8's **Push first** reading first",
-    "do not wait for the checks or call it again: go on as section 8's **Push first** says"],
+    "do not wait for the checks or call it again: go on as section 8's **Push first** says",
+    // A moved PR branch (#178).
+    "first `verify-and-fix`'s **Was the branch rewritten?**"],
   'ship-plan/phase-merge.md': ['read [red-base.md](red-base.md)', '## 6b. Validate the deploy',
     // Long waits (#63).
     'row "After merge"', "For the code PR only, rewrite the ledger's first line with `Phase: 5 awaiting merge`",
@@ -496,7 +500,9 @@ const PHRASES = {
     'when the reverted message cannot be read, right after the revert and before any push', 'until it succeeds nothing is pushed', "the revert PR's title names only the sha",
     // Held-merge warning gaps (#167).
     '`Secret on the host: perhaps on <base>: commit <short sha>: its message not read`', '**The amend fails,** also on a second try', '**No posted text about the revert says that a secret stands on `<base>`, or where:**', 'Asked: run the amend on fix/revert-<pr> again?',
-    'runs the amend with `--only` added', 'no second revert is made', 'put the question in `questions.md` without the error'],
+    'runs the amend with `--only` added', 'no second revert is made', 'put the question in `questions.md` without the error',
+    // A moved PR branch (#178).
+    'whose question about its moved branch is pending'],
   // Long waits (#63).
   'ship-plan/long-waits.md': ['never `AskUserQuestion`', 'Waiting: handoff', '<your answers>', 'never filled in, not even with the recommended option', '5 minutes',
     'ship-issue\'s resume with no argument (`/ship-issue`) runs only there',
@@ -566,7 +572,9 @@ const PHRASES = {
     'Every other fix still owed, or committed and not pushed, waits too', '— uncommitted change in <the held file>` line', 'gets its "Waits on a file" reply naming that file', 'edit nothing, commit nothing and push nothing',
     'git diff --no-ext-diff --no-textconv --no-index --full-index /dev/null', 'git log -1 -p --no-textconv', 'Compare `git status --porcelain --untracked-files=all` before and after each gate run', 'commit it as section 5 says and rerun the gates', '**Any other file, and one the gate rewrites again on that rerun**', "|| echo 'stopped: HEAD is not <sha>",
     '`test "$(git rev-parse HEAD)" = "$(git rev-parse <sha>)" && git diff --cached --quiet -- \'<file>\' … && git reset --soft HEAD~1 && git restore --staged -- \'<file>\' …', "`git switch '<branch>'`", 'What that `delta after cap` finds is handled at `fast` and `balanced`',
-    'A repo with no `## UI testing` section has no scenarios'],
+    'A repo with no `## UI testing` section has no scenarios',
+    // A moved PR branch (#178).
+    'or the PR branch moved on the host (review-comments.md): those write', "Before every push to an open PR's branch"],
   // A downshift never lowers what blocks (#67).
   'verify-and-fix/review-comments.md': ['name those commits (the SHAs) in the report, in the chat only,', 'any of its triggers for the level in force',
     // A person's change in a file a fix edits (#143).
@@ -581,7 +589,9 @@ const PHRASES = {
     'Apply profiles.md *Downshift* and *Risk* once', 'was not resolved, by the rule under', 'and no commit is held (section 5 there)',
     'When the check for hidden files stops the merge', "on a lessons branch then its `Merged:` line, as phase-close.md's **Push first** says", 'A refused `git ls-files -v` names no file, and neither does a command of that check that prints `fatal:` or `error:`',
     // No commit SHA of the branch in posted texts (#176).
-    '| Fixed | `Fixed: <what changed, one line>. Test: <test name>.` |', 'No reply gives the SHA of a commit of this branch, not even inside text it quotes.'],
+    '| Fixed | `Fixed: <what changed, one line>. Test: <test name>.` |', 'No reply gives the SHA of a commit of this branch, not even inside text it quotes.',
+    // A moved PR branch (#178).
+    '**Was the branch rewritten?** Asked before every push', 'git log -g --format=%h origin/<branch>', 'git log --no-merges --format=%h HEAD..origin/<branch>', 'Write `Stopped: <HEAD sha> — <status>` as the last line'],
   // Secrets, untrusted text and permissions (#74).
   'verify-and-fix/ui-testing.md': ['Never write a secret down, whoever drives', 'Write no password, token, cookie or key into',
     'record none of a scenario whose page shows a secret', 'Start a GIF only after the sign-in', 'write `[redacted]` in its place',
@@ -714,7 +724,9 @@ const PHRASES = {
     // No commit SHA of the branch in posted texts (#176).
     '| Fixed / answered / follow-up / needs a decision / waits on local work |', 'No SHA of a commit of this branch anywhere in this comment, also not in a quoted review comment.',
     // Resume lines name the run (#132).
-    'Resume with `/ship-plan <run>:`', 'Both commands in the last line take'],
+    'Resume with `/ship-plan <run>:`', 'Both commands in the last line take',
+    // A moved PR branch (#178).
+    'this is not on it yet:'],
   // Acceptance criteria before the done status (#109).
   'ship-plan/tickets.md': ['none of its own acceptance criteria is open', "step 1's withheld line, with its key", "A condition holds once the user's answers closed every item it has",
     // Resume and handoff gaps (#77).

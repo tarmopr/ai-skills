@@ -2,6 +2,8 @@
 
 Read only when the base-branch run is red (section 6, step 3 of [phase-merge.md](phase-merge.md)), or validation fails (section 6b, step 3).
 
+**A fix-forward or revert PR of this run whose question about its moved branch is pending:** first do **While the question is pending** of [phase-merge.md](phase-merge.md) section 4R, step 3's **A moved PR branch**.
+
 A failed validation in section 6b that this run's diff explains enters here like a red base-branch run. It has no failed run to read: go straight to **Real** in step 1, so fix forward or revert.
 
 1. **Red:** the host's *Read a failed run*, then classify:
