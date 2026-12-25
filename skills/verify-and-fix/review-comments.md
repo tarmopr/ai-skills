@@ -23,7 +23,7 @@ a merge, not a rebase; resolve
 any conflict, and check that `git diff --name-only --diff-filter=U` prints
 nothing; on a lessons branch then its `Merged:` line, as phase-close.md's **Push first** says), rerun the gates, then push again. Anything else, a rewritten branch included, is **someone's work** on
 the PR branch: never push over it, name those commits (the SHAs; of a rewrite, also those taken off) in the report, in the chat only,
-with the error of a refused push, and, for a rewritten branch in a run of this skill on its own, the `git rebase --rebase-merges --onto …` command of ship-plan's phase-merge.md section 4R, step 3; say there that a secret in one of their messages, which this skill has not read, is revoked, also when the commit is rewritten later.
+with the error of a refused push, and, for a rewritten branch in a run of this skill on its own, the `git rebase --rebase-merges --onto …` command of ship-plan's phase-merge.md section 4R, step 3; the report also says that a secret in one of their messages, which this skill has not read, is revoked, also when the commit is rewritten later.
 Write `Stopped: <HEAD sha> — <status>` as the last line of this skill's ledger, not `Done:`, so the next `--comments` call takes up what is left,
 and end `not clean: the PR branch moved on the host` (section 7).
 When the check for hidden files stops the merge, nothing is parked here: write
