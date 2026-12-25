@@ -294,7 +294,8 @@ const PHRASES = {
     // Why revoking a secret cannot wait (#176).
     'for each of these lines say that the revoking cannot wait, since the host can still show the old text after the text is edited or the commit rewritten', 'has its text checked for a secret, and one found there is revoked too, which cannot wait', 'a secret later found in a text the run could not read is revoked too, which cannot wait', 'Name the last `Branch moved:` line of each PR whose question about it is pending', 'An `Asked:` line about a moved PR branch names no commit: give those of the last `Branch moved:` line', "`<base>` and that PR's texts may hold a secret now, to be checked, and one found there revoked, which cannot wait",
     // A moved PR branch (#178).
-    'one that says `perhaps in`: that text is checked', 'a run reads those messages only right before a merge'],
+    'one that says `perhaps in`: that text is checked', 'one `in an earlier text of` a log: only revoked, not removed', 'a run reads those messages only right before a merge',
+    'one that says `history rewritten`: that the branch was rewritten', 'the answer alone does not settle it', '"keep the rewritten branch" alone settles nothing'],
   'ship-plan/phase-verify.md': ["If it ends `not clean: the PR branch moved on the host`, go on as section 4R, step 3's **A moved PR branch** says", 'no PR CI for this diff', 'merged, or closed without a merge, gets no checks any more: go to section 5', 'a merged or closed PR keeps its old checks, so fix nothing, push nothing and go to section 5', '--profile <level>',
     // Long waits (#63).
     'Mid-run, read [long-waits.md](long-waits.md)',
@@ -304,7 +305,7 @@ const PHRASES = {
     "then the review verify-and-fix's section 4", 'fix it with a test first, commit, run the gates, then the review', '`not clean: git ls-files -v refused`, whose allow line it parks', 'If it ends `not clean: the checkout left <branch>`, do not wait for the checks or call it again', 'for that ending with a `fatal:` or `error:` line in its place', "a lessons branch: section 8's **Push first** reading first",
     "do not wait for the checks or call it again: go on as section 8's **Push first** says",
     // A moved PR branch (#178).
-    'first **Was the branch rewritten?** of [review-comments.md]'],
+    'first **Was the branch rewritten?** of [review-comments.md]', 'none answers a question about a moved PR branch'],
   'ship-plan/phase-merge.md': ['read [red-base.md](red-base.md)', '## 6b. Validate the deploy',
     // Long waits (#63).
     'row "After merge"', "For the code PR only, rewrite the ledger's first line with `Phase: 5 awaiting merge`",
@@ -357,16 +358,18 @@ const PHRASES = {
     "first the PR's state (the host's *Find open PRs*, a named PR's state): merged, or closed without a merge: no review is awaited any more", '**On every entry, a resume at `Phase: 5 awaiting merge` included, read the PR\'s state first**', 'append `Reopened: PR #<n>`, and it is reviewed and merged as for the first time', 'the one that comes with this resume included', 'All of this holds for a PR with a `Reopened:` line too', 'append once `Commits not merged: PR #<n> — <short shas>, on <branch>`', 'a merged PR goes on with step 6', 'count only the commits that both print', 'git log --no-merges --cherry-pick --right-only --format=%h <PR head>...<branch> --not <merge sha>^1`', 'so a posted text says only that commits of this run are not merged', '**Closed without a merge:** do as step 4 says of such a PR', 'and the report names it with `state not read`', 'with a close-out since', 'the merge deploys to <env>[, <env>]', 'ending `, text not read: <the error, on one line>` when it was not read', '**Merged at another head than the commit read:**', 'any PR, a lessons PR included, is first read again as step 4 does',
     // Answers about an issue left open (#170).
     'it is no new feedback while that question has no answer', 'leave the question pending', 'or its question about a product decision has no answer',
-    'The part of an argument that tells the run to commit a change a fix waits on is not recorded (step 3), nor is an answer about a moved PR branch that does not count (the same step); any other answer in it is', "For that part, give step 3's commands for each file that this poll still finds not free",
+    'The part of an argument that tells the run to commit a change a fix waits on is not recorded (step 3), nor is an answer about a moved PR branch that does not count (the same step); any other answer in it is', "For the part about a commit, give step 3's commands for each file that this poll still finds not free",
     'the wait goes by its files again, as above, and the call gets the answer', "A comment's wait ends with its \"needs a decision\" reply",
     // A moved PR branch (#178).
-    'never push over those commits', 'with no subject', 'If it ends `not clean: the PR branch moved on the host`, do as **A moved PR branch** below says',
-    'git log -g --format=%h origin/<branch>', '**Rewritten on the host**', 'the rest of this paragraph is not for it', 'is green", and each fix of this run that is not on the PR',
+    'never push over those commits', 'with no subject: it is someone else\'s text and can hold a secret', 'If it ends `not clean: the PR branch moved on the host`, do as **A moved PR branch** below says',
+    'git log -g --format=%h origin/<branch>', '**Rewritten on the host**', 'merge and push nothing yet, since a push can be accepted', 'the rest of this paragraph is not for it', 'is green", and each fix of this run that is not on the PR',
     'no pending question about a moved PR branch', "still awaiting review: the answer about PR #<n>'s branch", "keeps the commits of that PR's last", 'open no second fix-forward or revert PR',
     "perhaps in commit <short sha>, taken off PR #<n>'s branch", 'ask nothing about the refused merge',
     'or inside a `/loop` prompt, which comes back with every tick', 'only when `git status --porcelain` prints nothing; else merge nothing', 'PR #<n> — not read',
     'a command that fails now changes nothing', 'settled: the PR reads <merged | closed>', '`git reset --keep origin/<branch>` adopts their version',
-    'when this resume appended a new `Branch moved:` line', '; theirs: <short sha>'],
+    'when this resume appended a new `Branch moved:` line', '; theirs: <short sha>',
+    'no standing answer settles it, and neither the question nor its answer goes into a log', 'Whenever an answer does not count, the chat says so above the last line, and why',
+    'also gives the command of **On a rewritten branch** below', 'It cannot be read: change nothing', "settled: nothing of theirs is left"],
   // ship-plan logs follow-ups (#39).
   // Follow-up triage (#123): the outcomes and the two bounds of a chain.
   'ship-plan/follow-ups.md': ['its `Secret on the host:` lines', 'Never an issue of its own and never a follow-up run', 'Follow-up of <run issue key> (generation 1)',
@@ -389,7 +392,8 @@ const PHRASES = {
     // Why revoking a secret cannot wait (#176).
     'for each of these lines say that the revoking cannot wait, since the host can still show the old text after the text is edited or the commit rewritten', 'its text is to be checked for a secret, and one found there is revoked too, which cannot wait', 'a secret later found in a text the run could not read is revoked too, which cannot wait', 'the last `Branch moved:` line of each PR whose question about it is pending', "`<base>` and that PR's texts may hold a secret now, to be checked, and one found there revoked, which cannot wait",
     // A moved PR branch (#178).
-    'one that says `perhaps in`: that text is checked', 'a run reads those messages only right before a merge'],
+    'one that says `perhaps in`: that text is checked', 'one `in an earlier text of` a log: only revoked, not removed', 'a run reads those messages only right before a merge',
+    'one that says `history rewritten`: that the branch was rewritten', 'the answer alone does not settle it'],
   'ship-plan/phase-close.md': ['each `Secret on the host:` ledger line', 'the last `Branch moved:` ledger line of each PR whose question about it is pending', 'one on `<base>`: checked there, and in the texts of the PR it names, and revoked', 'while a wait on a file is open (`verify-and-fix`, section 5; stay on the feature branch',
     'read [follow-ups.md](follow-ups.md)', 'Corrected: <log path> <heading> — <old line> → <new line>',
     "--first-parent --since='<last> 23:59:59'", 'got the same answer', "this run's `Asked:` answer to the same question",
@@ -502,14 +506,16 @@ const PHRASES = {
     'in every ledger line, comment and message, a password, token, cookie or key, or a login in a URL, in `<why>` is written `[redacted]`',
     // A moved PR branch (#178).
     'Secret on the host: in an earlier text of <log path>', 'leaves out each line that says a secret was held', 'for a lessons PR, is the refused push above', 'was pushed before and taken off by someone', 'is written `<sha>`, also in a command',
-    'one that says `perhaps in`: that text is checked', 'a run reads those messages only right before a merge'],
+    'never for a question about a moved PR branch', 'or one about a moved PR branch, gets no entry', 'Secret on the host: perhaps in commit <short sha>, on the branch <lessons branch>',
+    'one that says `perhaps in`: that text is checked', 'one `in an earlier text of` a log: only revoked, not removed', 'a run reads those messages only right before a merge',
+    'one that says `history rewritten`: that the branch was rewritten', 'the answer alone does not settle it'],
   'ship-plan/red-base.md': ["reads its commits' messages before the first push", 'no question about the branch then either', "git commit --amend -m 'Revert <short sha>'", 'append once `Secret on the host: on <base>: commit <short sha>` to the ledger, never the value',
     'when the reverted message cannot be read, right after the revert and before any push', 'until it succeeds nothing is pushed', "the revert PR's title names only the sha",
     // Held-merge warning gaps (#167).
     '`Secret on the host: perhaps on <base>: commit <short sha>: its message not read`', '**The amend fails,** also on a second try', '**No posted text about the revert says that a secret stands on `<base>`, or where:**', 'Asked: run the amend on fix/revert-<pr> again?',
     'runs the amend with `--only` added', 'no second revert is made', 'put the question in `questions.md` without the error',
     // A moved PR branch (#178).
-    'whose question about its moved branch is pending'],
+    'whose question about its moved branch is pending', 'first do **While the question is pending**'],
   // Long waits (#63).
   'ship-plan/long-waits.md': ['never `AskUserQuestion`', 'Waiting: handoff', '<your answers>', 'never filled in, not even with the recommended option', '5 minutes',
     'ship-issue\'s resume with no argument (`/ship-issue`) runs only there',
@@ -734,7 +740,7 @@ const PHRASES = {
     // Resume lines name the run (#132).
     'Resume with `/ship-plan <run>:`', 'Both commands in the last line take',
     // A moved PR branch (#178).
-    'this is not on it yet:'],
+    'this is not on it yet:', 'A fix for a security finding is listed only as "a fix"'],
   // Acceptance criteria before the done status (#109).
   'ship-plan/tickets.md': ['none of its own acceptance criteria is open', "step 1's withheld line, with its key", "A condition holds once the user's answers closed every item it has",
     // Resume and handoff gaps (#77).
@@ -795,7 +801,8 @@ const PHRASES = {
     // Why revoking a secret cannot wait (#176).
     'for each of these lines say that the revoking cannot wait, since the host can still show the old text after the text is edited or the commit rewritten', '(one found there is revoked too, which cannot wait)', 'its text is to be checked for a secret, and one found there is revoked too, which cannot wait', 'the last `Branch moved:` line of each PR in its ledger whose question about it is pending', "`<base>` and that PR's texts may hold a secret now, to be checked, and one found there revoked, which cannot wait",
     // A moved PR branch (#178).
-    'one that says `perhaps in`: that text is checked', 'a run reads those messages only right before a merge'],
+    'one that says `perhaps in`: that text is checked', 'one `in an earlier text of` a log: only revoked, not removed', 'a run reads those messages only right before a merge',
+    'one that says `history rewritten`: that the branch was rewritten', 'the answer alone does not settle it'],
   'ship-issue/worktree.md': ['The ship-queue worktree'],
   'ship-plan/notifiers/slack.md': ["No SHA of a commit on a PR's branch goes in it.", 'Merged reaction:', 'thread_ts', 'Slack: re-review', 'Slack: merged reaction',
     // Secrets, untrusted text and permissions (#74).

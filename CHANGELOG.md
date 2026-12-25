@@ -6,7 +6,7 @@ The format, the tags and how to roll a change back are in
 
 ## 0.66.0 - 2026-12-25
 
-- ship-plan, verify-and-fix, ship-queue: when someone else pushed to a PR's branch, the hand-off comment names a red check and the fixes that are not pushed, a resume waits for your answer and merges nothing before it, and `keep it` covers only the commits you were asked about. A commit that someone took off a PR's branch is no longer pushed back. Lessons, fix-forward and revert PRs have one rule each. The reports ask to revoke a secret in those commits' messages, and name one found in a log entry and an issue text that could not be read. New log entries give no SHA of a commit on a PR's branch, and a lessons PR's body does not say that a line held a secret (issue [#178](https://github.com/tarmopr/ai-skills/issues/178)).
+- ship-plan, verify-and-fix, ship-queue: when someone else pushed to a PR's branch, the hand-off comment names a red check and the fixes that are not pushed, a resume waits for your answer and merges nothing before it, and `keep it` covers only the commits you were asked about or told of in the chat, never by a standing answer. For a rewritten branch every report gives the command to run. A commit that someone took off a PR's branch is no longer pushed back. Lessons, fix-forward and revert PRs have one rule each. The reports ask to revoke a secret in those commits' messages, and name a secret found in a log entry, and an issue text that could not be read. New log entries give no SHA of a commit on a PR's branch, and a lessons PR's body does not say that a line held a secret (issue [#178](https://github.com/tarmopr/ai-skills/issues/178)).
 
 ## 0.65.0 - 2026-12-25
 

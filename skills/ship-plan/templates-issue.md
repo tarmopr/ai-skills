@@ -147,10 +147,10 @@ No SHA of a commit of this branch anywhere in this comment, also not in a quoted
 ## Issue comment: awaiting review
 
 ```markdown
-**Awaiting review.** PR [#<n>](<pr url>) <is green | is not green: `<check>` is red | is still running its checks | has no CI checks>, and <every comment so far is handled (<rounds> review rounds) | this is not on it yet: <each fix of this run that is not pushed and each comment without a reply, one line each>>. It needs <an approval from someone other than the author | a code owner's approval | <reviewer> to resolve their thread | the uncommitted change in <file if git tracks it, else a local file> committed or stashed | a decision: <question>>.
+**Awaiting review.** PR [#<n>](<pr url>) <is green | is not green: `<check>` is red | is not green yet: `<check>` is still running, or its checks have not started | has no CI checks | has checks that could not be read>, and <every comment so far is handled (<rounds> review rounds) | this is not on it yet: <each fix of this run that is not pushed and each comment without a reply, one line each>>. It needs <an approval from someone other than the author | a code owner's approval | <reviewer> to resolve their thread | the uncommitted change in <file if git tracks it, else a local file> committed or stashed | a decision: <question>>.
 Resume with `/ship-plan <run>:` in the checkout that holds the branch, or `/loop 30m /ship-plan <run>:` to keep checking.
 ```
 
-Each choice is what is true when the comment is posted. No SHA of a commit of this branch in it.
+Each choice is what is true when the comment is posted. No SHA of a commit of this branch in it. A fix for a security finding is listed only as "a fix", its detail in the chat: the PR still has that hole.
 
 Both commands in the last line take `--session` where the run's answer line has it ([SKILL.md](SKILL.md), "What invoking this skill authorizes").
