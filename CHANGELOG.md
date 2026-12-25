@@ -6,7 +6,7 @@ The format, the tags and how to roll a change back are in
 
 ## 0.65.0 - 2026-12-25
 
-- ship-plan: a secret stays out of the close-out comments. A pasted PR URL that does not match and holds an `@` or `%40` once its login is cut is a wrong URL, another host's too. In the error of `criteria not checked:` and of `PR not read:`, a password, token or login is written `[redacted]` (issue [#181](https://github.com/tarmopr/ai-skills/issues/181)).
+- ship-plan: fewer ways for a secret to reach the close-out comments. A pasted PR URL that does not match and holds an `@`, plain or percent-encoded, once its login is cut is a wrong URL, another host's too. In the error of `criteria not checked:` and of `PR not read:`, a password, token, cookie or key, or a login in a URL, is written `[redacted]` (issue [#181](https://github.com/tarmopr/ai-skills/issues/181)).
 
 ## 0.64.0 - 2026-12-25
 
