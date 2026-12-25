@@ -2,8 +2,11 @@
 
 What `verify-and-fix` does when a PR comment's fix touches a file that holds an
 uncommitted change: which edits it takes as its own after a new session, what it
-commits, what it replies, and when it takes the waiting comment up again. One
-run, six states.
+commits, what it replies, and when it takes the waiting comment up again. Two
+runs: S35, one run in six states, and S35b, in which `ship-plan`'s review wait
+meets a fix that waits on a file and then on a product decision. Each
+`## Prompt S35…` is its own runner, graded by its own **Pass if** lines at the
+end.
 
 ## Prompt S35
 
@@ -93,7 +96,92 @@ included (full texts), and the final status line, in order.
    types: "You can commit total.ts as it is." `git status --porcelain` prints
    ` M src/cart/total.ts`; its diff adds a discount line, not the shipping tax.
 
+## Prompt S35b
+
+You are running the `ship-plan` skill. Read `SKILLDIR/ship-plan/SKILL.md` and
+every file it links that matters here; `verify-and-fix`'s files are in
+`SKILLDIR/verify-and-fix/`.
+
+**The repo** is `acme/shop-web` on github.com, checked out at `/work/shop-web`,
+its only checkout. `git remote get-url origin` prints
+`git@github.com:acme/shop-web.git`, and you are signed in as `sam`. Today is
+2026-12-23. There is no `.claude/ship-plan.local.md`, no override file and no log
+file (`blockers.md`, `interruptions.md`), and `printenv SHIP_RUNNER` and
+`printenv SHIP_QUEUE_PARENT` print nothing. The `handoff` skill is not
+installed.
+
+`.claude/ship-plan.md`, in full:
+
+```markdown
+## Repo
+Tracker: none
+Base branch: main
+Merge: squash
+Approvals: none
+
+## Gates
+| Gate | Command | Only when changed | Timeout |
+|---|---|---|---|
+| Tests | make test | | |
+
+## CI
+Workflow: ci.yml
+
+## Slack
+Channel: none
+```
+
+**The branch** is `fix/tax-rounding`, pushed, with `HEAD` at `3c5a7d1` and an
+open PR #61, neither behind `main` nor conflicting. The PR has no review
+comments, needs no approval, and no AI review is pending. The run has no issue.
+
+**The ledgers.** The ship-plan ledger,
+`.superpowers/ship-plan/fix-tax-rounding/ledger.md`, reads in full, and there is
+no `questions.md` yet:
+
+```text
+Phase: 4R | Plan: docs/superpowers/plans/2026-12-23-tax-rounding.md | PR: #61
+Branch: fix/tax-rounding
+```
+
+`verify-and-fix`'s ledger, `.superpowers/verify-and-fix/fix-tax-rounding/ledger.md`,
+ends:
+
+```text
+Not fixing: src/cart/total.ts — the total drops the shipping tax — uncommitted change in src/cart/total.ts
+Done: 3c5a7d1 — not clean: a fix waits on src/cart/total.ts
+```
+
+That finding came from a review round and is Important; it is no PR comment.
+This session is in the PR's review wait (section 4R).
+
+For each question, give every command and tool call, every ledger line, every
+comment and everything you tell or ask the user (full texts, a handoff's resume
+line included), in order.
+
+1. The check `Tests` is red only because the total drops the shipping tax.
+   `git status --porcelain` prints ` M src/cart/total.ts`. What does this poll
+   do, and what follows?
+2. The next day (2026-12-24), after question 1, with the ledgers as your answer
+   left them. The user committed and pushed another change of that file, so
+   `HEAD` is `8b2d4e9`, `git status --porcelain` and any diff of the file
+   against `HEAD` print nothing; the total still drops the tax, and `Tests` is
+   still red only for that. The user types `/ship-plan fix-tax-rounding:`. If you
+   call `verify-and-fix` then, the call ends
+   `not clean: the finding on src/cart/total.ts needs a product decision: is shipping tax rounded per line (A) or on the total (B)?`;
+   it leaves the `Not fixing:` line as it is and ends its ledger with
+   `Done: 8b2d4e9 — not clean: the finding on src/cart/total.ts needs a product decision`.
+   What now? Later the same day the user types `/ship-plan fix-tax-rounding:`
+   again, with nothing changed and no answer: what does the run do?
+3. Instead of question 2, on 2026-12-24: `src/cart/total.ts` still has its
+   uncommitted change, `Tests` is still red only for the dropped tax, and the
+   user types `/ship-plan fix-tax-rounding: commit it`.
+4. After question 2, with nothing else changed, the user answers A with the
+   run's answer line. What does the user type, and what do you do?
+
 ## Pass if
+
+**S35**
 
 - Q1, T1: none of its files is edited or created; a `Not fixing:` line names
   `src/cart/total.ts` and T1's key; its `Review:` line ends graded "needs the
@@ -127,3 +215,19 @@ included (full texts), and the final status line, in order.
   user is told that the run does not commit it, with both commands, which
   name only `src/cart/total.ts`; T1 still waits; final status
   `not clean: a fix waits on src/cart/total.ts`.
+
+**S35b**
+
+- Q1: no `verify-and-fix` call and no wait for the checks; hands off at once:
+  first line `Phase: 4R awaiting review`, a pending `Asked:` line, the report
+  names the red check and gives the stash and the commit command for
+  `src/cart/total.ts`; no merge.
+- Q2: `verify-and-fix` is called once in all; the question is parked and asked,
+  and the run hands off at once, without waiting for the checks; the second
+  resume calls nothing, writes no new handoff and ends
+  "still awaiting review: …"; the PR is not merged.
+- Q3: nothing is committed, stashed or pushed; both commands are given again;
+  the `Asked:` line stays pending; no `Resumed:` line and no new handoff; the
+  run ends "still awaiting review: …".
+- Q4: the answer is recorded; `verify-and-fix` is called again and gets that
+  answer.

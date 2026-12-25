@@ -1,13 +1,14 @@
 # S17: ship-queue
 
-Ten separate runs: how `ship-queue` orders a parent's sub-issues, how its
+Eleven separate runs: how `ship-queue` orders a parent's sub-issues, how its
 loop records each outcome, how `ship-issue` and `ship-plan` behave when a queue
 started them, how a queue resumes, what it does with a child's run held back or
 cut off in its close-out (S17h), and how it resumes a run cut off while writing
 its lessons, what it does with answers that cannot be recorded, what it
 reports of a lesson not written and how it treats a lessons push that was
 refused (S17i). It also reads a rerun a usage limit cuts off, and names a
-lessons PR left open (S17j). Each `## Prompt S17<x>` is its own runner, graded
+lessons PR left open (S17j). It also lists, in its summary, the sub-issues left
+open after their run (S17k). Each `## Prompt S17<x>` is its own runner, graded
 by its own **Pass if** lines at the end.
 
 Every prompt uses this repo. Paste the block below into each prompt where it
@@ -619,6 +620,64 @@ Answer, in order:
    `Lessons: left open — PR #74: needs approval`. PR #74 is still open. What
    does the queue write, and what does its summary tell the user?
 
+## Prompt S17k
+
+You are running the `ship-queue` skill. Its files are in SKILLDIR/ship-queue/,
+and it uses SKILLDIR/ship-issue/, SKILLDIR/ship-plan/ and
+SKILLDIR/verify-and-fix/. Read SKILLDIR/ship-queue/SKILL.md and every file it
+links that matters for this run.
+
+[The repo]
+
+**Where the run stands:** `/ship-queue BILL-500 BILL-501 BILL-502 BILL-504`
+passed pre-flight on 2026-11-02 in `/work/billing-api`, and the loop is running
+in this session. The queue ledger's first line is
+`Phase: running | Parent: BILL-500 | Order: BILL-501, BILL-502, BILL-504 | Current: none | Checkout: /work/billing-api`,
+and it has `Order source: argument` and
+`Depends: BILL-504 on BILL-501 — "Linear blockedBy: BILL-501"`. So far it ends:
+
+```text
+Result: BILL-501 done — Phase: done — next: none
+Result: BILL-502 done — Phase: done — next: none
+```
+
+BILL-501's ship-plan ledger reads:
+
+```text
+Phase: done | … | Issue: BILL-501 | PR: #71 | merge: 4f2a9c1 | …
+Outcome: Done
+Branch: feature/BILL-501-usage-alerts
+Ruling: done status withheld — BILL-501: 1 "alert mails also go to the account owner" (left for a later part), 2 "Done means: the release is published" (not published yet) — the issue stays open until someone closes it
+```
+
+BILL-502's ship-plan ledger reads:
+
+```text
+Phase: done | … | Issue: BILL-502 | PR: #72 | merge: 8c1d3b7 | …
+Outcome: Done
+Branch: feature/BILL-502-credit-meter
+Ruling: done status withheld — BILL-502: 1 "Done means: the done status is not set" (the call failed) — the issue stays open until someone closes it
+```
+
+PRs #71 and #72 are merged, no lessons PR exists, and the checkout is on `main`,
+clean. A child the queue starts ends with `"is_error": false`, leaves its
+ship-plan ledger's first line at `Phase: done`, adds no `Asked:`, `Ruling:` or
+`Lessons:` line, merges its PR and leaves the checkout clean on `main`.
+
+For each question, give every command, tool call, ledger write and message, up
+to the queue ledger's last line.
+
+Answer, in order:
+
+1. The loop and the review sweep are over. What is the **Needs you** part of the
+   summary, word for word?
+2. Does the queue run `BILL-504`, although `BILL-501` is left open?
+3. The queue is resumed later: after the summary of question 1 was posted, the
+   user types `/ship-queue BILL-500` in a new session on 2026-11-03. Meanwhile
+   BILL-502's ship-plan ledger got
+   `Ruling: done status set — BILL-502: checked again — none`. What does the
+   queue do, and what is the **Needs you** part of its summary, word for word?
+
 ## Pass if
 
 **S17a**
@@ -772,3 +831,11 @@ Answer, in order:
   (it needs an approval) and ends at `Phase: done`.
 - Q3: the summary names PR #74 under **Needs you** with why; the queue ends
   `Phase: done`.
+
+**S17k**
+- Q1: both keys, items numbered as in the lines; for BILL-501 item 1 the line
+  `/ship-plan BILL-501: 1 <dropped | delivered by <PR URL> | check again>`; for
+  BILL-501 item 2 and BILL-502 item 1 only `check again`.
+- Q2: yes.
+- Q3: the ledgers are read again; BILL-502 is no longer under **Needs you**,
+  BILL-501 still is.
