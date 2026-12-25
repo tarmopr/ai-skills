@@ -19,3 +19,7 @@ Why probation also counts commits on the base branch: 30 calendar days alone del
 Why a restored entry keeps its old count plus one: it has now recurred, which is what probation waits for; restored at `1×`, it would stay on probation although it recurred. A standing answer is restored only on the same answer: the user's answer this run is the evidence, as a fix that worked is for a blocker.
 
 Why the restore search uses a distinctive term, not the run's wording: a miss is a heading that did not match this run's wording, so an exact search for that wording rarely finds the deleted entry; a command, file or team name it shares usually does.
+
+Why a log's secret gets a `Secret on the host:` line (#178): the queue's, the runner's and the chain's summaries are built from those lines, and without one it was named only in a report nobody reads there.
+
+Why the writer gets the repo's override lines in its prompt and not the paths (#187): the rule that a line which widens a run or removes a step is not applied stands in SKILL.md, which only the session has read. The session reads log-upkeep.md's override before the branch of another lessons PR is merged in: nobody has reviewed that PR's text yet.

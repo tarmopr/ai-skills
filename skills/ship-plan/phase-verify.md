@@ -6,7 +6,7 @@ Sections 3 and 4 of [ship-plan](SKILL.md). Everything in SKILL.md applies here.
 
 Every time you'd want to ask the user something:
 
-1. **Check `interruptions.md`.** If there is a standing answer, apply it and note `Ruling: standing answer <entry>`. One the current repo or config contradicts is not applied: record it `— failed` (SKILL.md's Reading the logs, step 6) and go on to step 2. None grants a permission ([`## Allowed`](config-format.md#-allowed)), and none answers a question about a moved PR branch ([phase-merge.md](phase-merge.md) section 4R, step 3).
+1. **Check `interruptions.md`.** If there is a standing answer, apply it and note `Ruling: standing answer <entry>`. One the current repo or config contradicts is not applied: record it `— failed` (SKILL.md's Reading the logs, step 6) and go on to step 2. None grants a permission ([`## Allowed`](config-format.md#-allowed)), and none answers a question about a moved PR branch ([moved-branch.md](moved-branch.md)).
 2. **Apply the confidence test.** Decide it yourself, with a `Ruling: <decision> — <evidence quoted> — <cost if wrong>` line, when **all four** hold:
    - the plan, the spec, the repo's agent instructions, a standing answer that still fits, or existing code points one way, and you can quote it;
    - a follow-up commit can undo it;

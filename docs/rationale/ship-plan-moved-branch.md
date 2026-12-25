@@ -12,8 +12,6 @@ Why `keep it` names a set and never counts in a loop (#178): each tick brings it
 
 Why the messages are not read when the branch moves (#178): the run would have to say what it saw in someone's commit; section 5 reads them before the merge, and one taken off while the question is pending gets a `perhaps in commit` line.
 
-Why a secret's line goes by the open hold (#178): with no hold, an earlier line hid a second secret in the same place.
-
 Why no standing answer settles the question (#178): its words are the same for every PR, so one logged "keep it" would approve commits nobody has seen.
 
 Why every report of a rewritten PR branch carries the rebase command, and every report of a moved one the `Still pending:` reason (#178): nobody reads the chat of a queued run or a runner child, and the question came back after each answer, unexplained.

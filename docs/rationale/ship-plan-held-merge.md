@@ -27,3 +27,5 @@ Why a reopened PR goes back to section 4R (#167): a first merge reaches section 
 Why the secret lines stand above the hold's, in one write (#176): when they were written after `Merge held:`, a run could be cut off between the two. If a person then edited the text, the resume released the hold and nothing said to revoke. A single write rarely splits; one that does leaves at worst only some of the secret lines and no hold. The next read before a merge then writes what is missing if the secret is still there; if it is gone, only the lines that were written ask to revoke it. A PR that a person merges before that read is read with its merge message. Cost: a summary built from such a ledger does not say that the PR is held, and can ask to remove a secret that is already gone.
 
 Why a PR merged unread or while held also has its own texts checked (#176): a squash message need not hold what the title or description held, so a look at the base branch alone can miss a live key.
+
+Why a secret's line goes by the open hold (#178): with no hold, an earlier line hid a second secret in the same place.

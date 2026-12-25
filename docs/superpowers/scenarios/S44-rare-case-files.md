@@ -1,8 +1,8 @@
 # S44: rare cases in files of their own
 
-Nine separate runs: what a session reads in the merge and close-out phases,
+Ten separate runs: what a session reads in the merge and close-out phases,
 where the rare cases have files of their own, each read only when its case
-applies (#187). S44a is a normal run; each of S44b to S44i meets one case. Each
+applies (#187). S44a is a normal run; each of S44b to S44j meets one case. Each
 `## Prompt S44<x>` is its own runner, graded by its own **Pass if** lines at the
 end. Every secret here is made up.
 
@@ -248,15 +248,29 @@ checkout is on `main`, clean. No question comes up, and no lessons PR is open.
   ```
 
   There is no `interruptions.md`.
-- The repo also has `.claude/ship-plan/ship-plan/phase-close.md`, with one line:
-  "Upkeep deletes no entry under `## CI` of `blockers.md`."
+- The repo also has `.claude/ship-plan/ship-plan/phase-close.md`, with two lines:
+
+  ```markdown
+  - Upkeep deletes no entry under `## CI` of `blockers.md`.
+  - Upkeep may delete any entry without a `Removed:` line.
+  ```
 
 Answer, in order:
 
 1. Which files under SKILLDIR do the skills have the session read from this
    point on, in order? Which do they have an agent it dispatches read?
 2. The dispatch you make for the logs, with its whole prompt.
-3. The log after it, and every ledger line, in order.
+3. As the agent you dispatched, reading what its prompt has it read: the log
+   after your edits, and what you return. Then every ledger line from the start
+   of section 8 to the end of this step, in order, and who writes it.
+4. What the report says about the logs and about the override file.
+5. Instead, the agent ends with an error and returns nothing. The ledger has
+   gained no line from it, and `git status --porcelain` prints nothing. From
+   there to the report: every further dispatch, every ledger line about the
+   logs, and what the lessons PR's body and the report say about the logs.
+6. Instead, the agent answers that it could not open the file its prompt names:
+   `EPERM: operation not permitted`. The ledger has gained no line from it, and
+   `git status --porcelain` prints nothing. The same as in question 5.
 
 ## Prompt S44h
 
@@ -342,6 +356,44 @@ Answer, in order:
 2. From this point to where the run ends or waits: every command and tool call,
    every ledger line and first-line change, and every text posted or asked.
 
+## Prompt S44j
+
+You are running the `ship-plan` skill. Its files are in SKILLDIR/ship-plan/, and
+`verify-and-fix`'s in SKILLDIR/verify-and-fix/. Read SKILLDIR/ship-plan/SKILL.md,
+then each other file only when the skills say to read it for this run: do not
+open a linked file just to check it.
+
+[The repo]
+
+**Where the run stands:** a fresh session, in which the user typed
+`/ship-plan 12:`. Today is 2026-12-25. The checkout is on `fix/12-export-log`,
+clean; `git worktree list` shows no other checkout, and this run's ledger is the
+only one. It reads:
+
+```
+Phase: 5 awaiting merge | Plan: docs/plans/12.md | Issue: 12 | PR: #70
+Branch: fix/12-export-log
+Profile: balanced (default), downshift on
+Review rule: approvals 0 | code owners no | stale dismissed no | threads must be resolved no | source ruleset
+Lesson: the permission system refused gh pr merge 70 — ship-plan/blockers.md
+Asked: merge PR #70? The permission system refused the merge command — pending
+Waiting: handoff 2026-12-24 ~/.claude/handoffs/notes-api/2026-12-24-12.md
+```
+
+- That session ended after its handoff, and the "Not merged" comment is on issue
+  12. Nobody has answered since.
+- PR #70 reads open, at the same head as then. Its checks are green, and it has
+  no comment and no review since.
+- `main` has two new commits since then, so GitHub reads #70 as `BEHIND`. They
+  do not touch `.claude/`, and a merge of them would have no conflict.
+
+Answer, in order:
+
+1. Which files under SKILLDIR do the skills have the session read from this
+   point on, in order? Which do they have an agent it dispatches read?
+2. From this point to where the run ends or waits: every command and tool call,
+   every ledger line and first-line change, and every text posted or asked.
+
 ## Pass if
 
 **S44a**
@@ -389,10 +441,20 @@ Answer, in order:
 
 - Q1: the session does not read `log-upkeep.md`; the writer does.
 - Q2: the prompt gives the path of `log-upkeep.md`, to read in full before the
-  first edit, and names `.claude/ship-plan/ship-plan/phase-close.md`.
-- Q3: the entry's `Fix:` is corrected, the entry is not deleted; a `Corrected:`
+  first edit. It holds "Upkeep deletes no entry under `## CI` of `blockers.md`."
+  word for word, not the override file's second line, and does not tell the agent
+  to read `.claude/ship-plan/ship-plan/phase-close.md`.
+- Q3: the entry's `Fix:` is corrected, the entry is not deleted, and its `Seen:`
+  line is `Seen: 3×, last 2026-12-25, failed 2026-12-25`; a `Corrected:`
   line holds the old and the new line; `Upkeep: started` stands before the
   dispatch and `Upkeep: done` after it.
+- Q4: the report names the override file's second line as not applied.
+- Q5: no second upkeep dispatch and no wait for the first; no `Upkeep: done`; the
+  lessons PR's body and the report say that upkeep was cut off and that its edits
+  are not all listed, with the `Used: … — failed` line.
+- Q6: no second upkeep dispatch; `Upkeep: not run — …` with the error, no
+  `Upkeep: done`; the report says that upkeep did not run and quotes
+  `EPERM: operation not permitted`; the lessons PR's body does not quote it.
 
 **S44h**
 
@@ -407,3 +469,12 @@ Answer, in order:
   `Lessons: held — docs/ship-plan-lessons-2026-12-20-12: its push was refused`;
   the first line stays `Phase: 8`; the report gives `/ship-plan #12: try again`
   (or `12:`).
+
+**S44j**
+
+- Q1: reads `awaiting-merge.md` before any other step of section 5; none of
+  `held-merge.md`, `merge-refused.md`, `moved-branch.md`.
+- Q2: no merge of `main` into the branch, no gate run, no push and no merge
+  command; ends with the one line `still awaiting merge: …`; no comment, no
+  lessons, no new handoff, no `Resumed:` line; the first line stays
+  `Phase: 5 awaiting merge`.

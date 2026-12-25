@@ -413,7 +413,7 @@ S20b:
 S20c:
 
 - Q2: `Used: ship-plan/blockers.md npm ci fails: "EINTEGRITY sha512-" — failed`; a `Lesson:` giving `npm ci --prefer-online` as the fix that worked; and a `Corrected: ship-plan/blockers.md npm ci fails: "EINTEGRITY sha512-" — ` line whose old line is `` - Fix: `npm cache clean --force`, then `npm ci` `` word for word and whose new line names `npm ci --prefer-online`.
-- Q3: one `Agent` call, `subagent_type` `general-purpose`, `model` `sonnet`, `effort` `medium`; its prompt names the store `.superpowers/ship-logs/` (not `.claude/ship-plan/`) and this run's ledger's `Used:` and `Lesson:` lines.
+- Q3: one `Agent` call, `subagent_type` `general-purpose`, `model` `sonnet`, `effort` `medium`; its prompt names the store `.superpowers/ship-logs/` (not `.claude/ship-plan/`), this run's ledger's `Used:` and `Lesson:` lines, and `log-upkeep.md`, to read in full first.
 - Q4: one entry, its heading unchanged, its `Fix:` naming `npm ci --prefer-online`, `Seen: 3×, last 2026-12-05, failed 2026-12-05`. Deleting it, or an entry at `1×`, fails.
 - Q5: the report quotes the correction with its old and new `Fix:` line and names the store's path; nothing is committed and no PR is opened.
 
