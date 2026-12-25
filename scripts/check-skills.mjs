@@ -292,7 +292,9 @@ const PHRASES = {
     // Held-merge warning gaps (#167).
     'is only revoked, not removed', '`Closed:`, not `Reopened:`',
     // Why revoking a secret cannot wait (#176).
-    'for each of these lines say that the revoking cannot wait, since the host can still show the old text after the text is edited or the commit rewritten', 'has its text checked for a secret, and one found there is revoked too, which cannot wait', 'a secret later found in a text the run could not read is revoked too, which cannot wait', 'Name the last `Branch moved:` line of each PR whose question about it is pending', 'An `Asked:` line about a moved PR branch names no commit: give those of the last `Branch moved:` line', "`<base>` and that PR's texts may hold a secret now, to be checked, and one found there revoked, which cannot wait"],
+    'for each of these lines say that the revoking cannot wait, since the host can still show the old text after the text is edited or the commit rewritten', 'has its text checked for a secret, and one found there is revoked too, which cannot wait', 'a secret later found in a text the run could not read is revoked too, which cannot wait', 'Name the last `Branch moved:` line of each PR whose question about it is pending', 'An `Asked:` line about a moved PR branch names no commit: give those of the last `Branch moved:` line', "`<base>` and that PR's texts may hold a secret now, to be checked, and one found there revoked, which cannot wait",
+    // A moved PR branch (#178).
+    'one that says `perhaps in`: that text is checked', 'a run reads those messages only right before a merge'],
   'ship-plan/phase-verify.md': ["If it ends `not clean: the PR branch moved on the host`, go on as section 4R, step 3's **A moved PR branch** says", 'no PR CI for this diff', 'merged, or closed without a merge, gets no checks any more: go to section 5', 'a merged or closed PR keeps its old checks, so fix nothing, push nothing and go to section 5', '--profile <level>',
     // Long waits (#63).
     'Mid-run, read [long-waits.md](long-waits.md)',
@@ -385,7 +387,9 @@ const PHRASES = {
     // Held-merge warning gaps (#167).
     'is only revoked, not removed', '`Closed:`, not `Reopened:`',
     // Why revoking a secret cannot wait (#176).
-    'for each of these lines say that the revoking cannot wait, since the host can still show the old text after the text is edited or the commit rewritten', 'its text is to be checked for a secret, and one found there is revoked too, which cannot wait', 'a secret later found in a text the run could not read is revoked too, which cannot wait', 'the last `Branch moved:` line of each PR whose question about it is pending', "`<base>` and that PR's texts may hold a secret now, to be checked, and one found there revoked, which cannot wait"],
+    'for each of these lines say that the revoking cannot wait, since the host can still show the old text after the text is edited or the commit rewritten', 'its text is to be checked for a secret, and one found there is revoked too, which cannot wait', 'a secret later found in a text the run could not read is revoked too, which cannot wait', 'the last `Branch moved:` line of each PR whose question about it is pending', "`<base>` and that PR's texts may hold a secret now, to be checked, and one found there revoked, which cannot wait",
+    // A moved PR branch (#178).
+    'one that says `perhaps in`: that text is checked', 'a run reads those messages only right before a merge'],
   'ship-plan/phase-close.md': ['each `Secret on the host:` ledger line', 'the last `Branch moved:` ledger line of each PR whose question about it is pending', 'one on `<base>`: checked there, and in the texts of the PR it names, and revoked', 'while a wait on a file is open (`verify-and-fix`, section 5; stay on the feature branch',
     'read [follow-ups.md](follow-ups.md)', 'Corrected: <log path> <heading> — <old line> → <new line>',
     "--first-parent --since='<last> 23:59:59'", 'got the same answer', "this run's `Asked:` answer to the same question",
@@ -495,7 +499,10 @@ const PHRASES = {
     'only with nothing else open and the comment out', "These items take the place of the tracker's *Auth* rule for these calls, except that no other route is tried",
     // No secret in close-out comments (#181).
     'count `criteria not checked: <the error, on one line>` as an open item', 'In every ledger line, comment and message that holds the item, a password, token, cookie or key, or a login in a URL, in that error is written `[redacted]`', "The item takes the place of the tracker's *Auth* rule for this call, except that no other route is tried",
-    'in every ledger line, comment and message, a password, token, cookie or key, or a login in a URL, in `<why>` is written `[redacted]`'],
+    'in every ledger line, comment and message, a password, token, cookie or key, or a login in a URL, in `<why>` is written `[redacted]`',
+    // A moved PR branch (#178).
+    'Secret on the host: in an earlier text of <log path>', 'leaves out each line that says a secret was held', 'for a lessons PR, is the refused push above', 'was pushed before and taken off by someone', 'is written `<sha>`, also in a command',
+    'one that says `perhaps in`: that text is checked', 'a run reads those messages only right before a merge'],
   'ship-plan/red-base.md': ["reads its commits' messages before the first push", 'no question about the branch then either', "git commit --amend -m 'Revert <short sha>'", 'append once `Secret on the host: on <base>: commit <short sha>` to the ledger, never the value',
     'when the reverted message cannot be read, right after the revert and before any push', 'until it succeeds nothing is pushed', "the revert PR's title names only the sha",
     // Held-merge warning gaps (#167).
@@ -786,7 +793,9 @@ const PHRASES = {
     // Held-merge warning gaps (#167).
     'is only revoked, not removed', '`Closed:`, not `Reopened:`', 'each `Commits not merged:` line of its ledger whose item is not closed', 'every pending `Asked:` question with the answer line; **the queue stops**',
     // Why revoking a secret cannot wait (#176).
-    'for each of these lines say that the revoking cannot wait, since the host can still show the old text after the text is edited or the commit rewritten', '(one found there is revoked too, which cannot wait)', 'its text is to be checked for a secret, and one found there is revoked too, which cannot wait', 'the last `Branch moved:` line of each PR in its ledger whose question about it is pending', "`<base>` and that PR's texts may hold a secret now, to be checked, and one found there revoked, which cannot wait"],
+    'for each of these lines say that the revoking cannot wait, since the host can still show the old text after the text is edited or the commit rewritten', '(one found there is revoked too, which cannot wait)', 'its text is to be checked for a secret, and one found there is revoked too, which cannot wait', 'the last `Branch moved:` line of each PR in its ledger whose question about it is pending', "`<base>` and that PR's texts may hold a secret now, to be checked, and one found there revoked, which cannot wait",
+    // A moved PR branch (#178).
+    'one that says `perhaps in`: that text is checked', 'a run reads those messages only right before a merge'],
   'ship-issue/worktree.md': ['The ship-queue worktree'],
   'ship-plan/notifiers/slack.md': ["No SHA of a commit on a PR's branch goes in it.", 'Merged reaction:', 'thread_ts', 'Slack: re-review', 'Slack: merged reaction',
     // Secrets, untrusted text and permissions (#74).
@@ -799,7 +808,9 @@ const PHRASES = {
     // Secrets in posts (#158).
     'Every text sent from here', 'read it first, and write `[redacted]` in place of each password, token, cookie or key, and of a login in a URL, also inside an error quoted word for word',
     'right before each post, read the title and description', 'or cannot be read on a second try either, its link stays out',
-    'write the PR as `PR #<n>`', '`Secret on the host: ', 'never its value'],
+    'write the PR as `PR #<n>`', '`Secret on the host: ', 'never its value',
+    // A moved PR branch (#178).
+    'Secret on the host: perhaps in the issue: text not read:'],
   'ship-plan/hosts/github.md': ['`gh pr view <n> --json title,body`', '--hostname', 'contains("/issues/<n>)")',
     // Secrets, untrusted text and permissions (#74).
     '+pull/<n>/head:refs/remotes/origin/pr/<n>', 'head not verified',
