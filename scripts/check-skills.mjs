@@ -351,7 +351,7 @@ const PHRASES = {
     "first the PR's state (the host's *Find open PRs*, a named PR's state): merged, or closed without a merge: no review is awaited any more", '**On every entry, a resume at `Phase: 5 awaiting merge` included, read the PR\'s state first**', 'append `Reopened: PR #<n>`, and it is reviewed and merged as for the first time', 'the one that comes with this resume included', 'All of this holds for a PR with a `Reopened:` line too', 'append once `Commits not merged: PR #<n> — <short shas>, on <branch>`', 'a merged PR goes on with step 6', 'count only the commits that both print', 'git log --no-merges --cherry-pick --right-only --format=%h <PR head>...<branch> --not <merge sha>^1`', 'so a posted text says only that commits of this run are not merged', '**Closed without a merge:** do as step 4 says of such a PR', 'and the report names it with `state not read`', 'with a close-out since', 'the merge deploys to <env>[, <env>]', 'ending `, text not read: <the error, on one line>` when it was not read', '**Merged at another head than the commit read:**', 'any PR, a lessons PR included, is first read again as step 4 does',
     // Answers about an issue left open (#170).
     'it is no new feedback while that question has no answer', 'leave the question pending', 'or its question about a product decision has no answer',
-    'The part of an argument that tells the run to commit a change a fix waits on is not recorded (step 3), any other answer in it is', "For that part, give step 3's commands for each file that this poll still finds not free",
+    'The part of an argument that tells the run to commit a change a fix waits on is not recorded (step 3), nor is an answer about a moved PR branch that does not count (the same step); any other answer in it is', "For that part, give step 3's commands for each file that this poll still finds not free",
     'the wait goes by its files again, as above, and the call gets the answer', "A comment's wait ends with its \"needs a decision\" reply",
     // A moved PR branch (#178).
     'never push over those commits', 'with no subject', 'If it ends `not clean: the PR branch moved on the host`, do as **A moved PR branch** below says',
@@ -359,7 +359,8 @@ const PHRASES = {
     'no pending question about a moved PR branch', "still awaiting review: the answer about PR #<n>'s branch", "keeps the commits of that PR's last", 'open no second fix-forward or revert PR',
     "perhaps in commit <short sha>, taken off PR #<n>'s branch", 'ask nothing about the refused merge',
     'or inside a `/loop` prompt, which comes back with every tick', 'only when `git status --porcelain` prints nothing; else merge nothing', 'PR #<n> — not read',
-    'a command that fails now changes nothing', 'settled: the PR reads <merged | closed>', '`git reset --keep origin/<branch>` adopts their version'],
+    'a command that fails now changes nothing', 'settled: the PR reads <merged | closed>', '`git reset --keep origin/<branch>` adopts their version',
+    'when this resume appended a new `Branch moved:` line', '; theirs: <short sha>'],
   // ship-plan logs follow-ups (#39).
   // Follow-up triage (#123): the outcomes and the two bounds of a chain.
   'ship-plan/follow-ups.md': ['its `Secret on the host:` lines', 'Never an issue of its own and never a follow-up run', 'Follow-up of <run issue key> (generation 1)',
