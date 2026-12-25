@@ -357,7 +357,8 @@ const PHRASES = {
   // Follow-up triage (#123): the outcomes and the two bounds of a chain.
   'ship-plan/follow-ups.md': ['its `Secret on the host:` lines', 'Never an issue of its own and never a follow-up run', 'Follow-up of <run issue key> (generation 1)',
     'A follow-up run never starts follow-up runs', 'default and ceiling 2', 'never `--follow-ups`', 'Never closed by a run', 'nothing is created or run before that answer', 'A chain resumed in a fresh session',
-    // A follow-up run has no report of its own (#138).
+    // A follow-up run has no report of its own (#138, #181).
+    'each open item of a key whose latest `done status` line is `Ruling: done status withheld`, numbered as in the line, with its answer line (phase-close.md section 7, step 1)',
     "its `Lessons: not written` lines and, while it is still at `Phase: 8`, its last `Lessons: held` line",
     // A lessons PR left open (#131).
     'whose file on `origin/<base>`, fetched first (under `Location: local`, in the store), holds the entry by now',
@@ -479,7 +480,10 @@ const PHRASES = {
     'Done means: the Done comment is not posted', '*Set status* is not tried, and the key gets a comment item', 'which ends only when that comment is on the issue, also when the issue is closed meanwhile',
     "unless the issue already holds it: a comment of your own account with this PR's link that opens as its template does", '(`**Merged** in`, `**Review round` and `**Not done.**` open other comments)', "the run issue's whatever else is open (**Still open** lists it), a ticket's once nothing else is open",
     'When the comments cannot be read, nothing is posted and the item stays, or the key gets one', 'and does not count as open in this check',
-    'only with nothing else open and the comment out', "These items take the place of the tracker's *Auth* rule for these calls, except that no other route is tried"],
+    'only with nothing else open and the comment out', "These items take the place of the tracker's *Auth* rule for these calls, except that no other route is tried",
+    // No secret in close-out comments (#181).
+    'count `criteria not checked: <the error, on one line>` as an open item', 'In every ledger line, comment and message that holds the item, a password, token, cookie or key, or a login in a URL, in that error is written `[redacted]`', "The item takes the place of the tracker's *Auth* rule for this call, except that no other route is tried",
+    'in every ledger line, comment and message, a password, token, cookie or key, or a login in a URL, in `<why>` is written `[redacted]`'],
   'ship-plan/red-base.md': ["reads its commits' messages before the first push", 'no question about the branch then either', "git commit --amend -m 'Revert <short sha>'", 'append once `Secret on the host: on <base>: commit <short sha>` to the ledger, never the value',
     'when the reverted message cannot be read, right after the revert and before any push', 'until it succeeds nothing is pushed', "the revert PR's title names only the sha",
     // Held-merge warning gaps (#167).
@@ -794,7 +798,7 @@ const PHRASES = {
     // Held-merge warning gaps (#167).
     '`gh pr merge <n> --match-head-commit <head> --squash --delete-branch`', '`gh pr merge <n> --match-head-commit <head> -R <host>/<o>/<r> --squash --delete-branch`',
     // Answers about an issue left open (#170).
-    "any cut URL that still holds an `@`, another host's too", 'the call fails with `Could not resolve to a PullRequest`',
+    "a URL that does not match and, once its login is cut, holds an `@`, plain or percent-encoded (`%40`, `%2540`), anywhere (query, fragment and later path included), another host's too", 'the call fails with `Could not resolve to a PullRequest`',
     "**not read,** with the reason: any other failed call, or another host's PR",
     ...SECRET_PHRASES],
   'ship-plan/hosts/azure-devops.md': ['{title:title,description:description}', 'git merge-base --is-ancestor', 'Full description in the first comment',
@@ -807,7 +811,7 @@ const PHRASES = {
     // Cheaper and more careful runs (#105).
     'is no PR; any other failure: run it once more', 'all 40 characters', 'a shortened one matches no run', 'A command that fails is not "no run": run it again',
     // Answers about an issue left open (#170).
-    "any cut URL that still holds an `@`, another host's too", 'the call fails because there is no such pull request', 'only its organization and number go into the command',
+    "a URL that does not match and, once its login is cut, holds an `@`, plain or percent-encoded (`%40`, `%2540`), anywhere (query, fragment and later path included), another host's too", 'the call fails because there is no such pull request', 'only its organization and number go into the command',
     "**not read,** with the reason: any other failed call, or another host's PR",
     ...SECRET_PHRASES],
   'ship-plan/trackers/jira.md': ['createJiraIssueLink', '32,767', 'parent = <key>', 'is blocked by', 'as `linked-<key>.md` files',

@@ -30,7 +30,7 @@ Every ship run keeps its scope and leaves one or two follow-ups. Each became an 
 - Why at most 2 runs: with kept follow-ups consolidated into one issue, one run is the normal case; the second covers leftovers in an unrelated module. The ceiling cannot be raised in the config, so a typo cannot unbound the chain.
 - Why a follow-up run asks nothing: the user started the chain to walk away. A question it cannot rule is posted on the issue, and the issue waits in the tracker like any other.
 - Why the batch is asked after the chain: a batch ends the session with a handoff, which would stop the chain before it starts.
-- Why the chain report lists a follow-up run's `Lessons: not written` and held lines (#138): that run has no report of its own, so they would reach nobody.
+- Why the chain report lists a follow-up run's `Lessons: not written` and held lines (#138): that run has no report of its own, so they would reach nobody. The same goes for the open items of a withheld done status (#181): they are no question of the batch either, so without them the chain report would say only Done of an issue that is still open.
 - Why not in a queued run or a runner child: each runs one named phase or item and ends its turn; the queue and the runner pick the next item themselves.
 
 ## groom-backlog

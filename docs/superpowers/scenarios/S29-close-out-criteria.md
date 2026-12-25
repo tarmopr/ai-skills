@@ -6,8 +6,9 @@ issue asks for a change in a second repo too (S29a), one had a part merged
 earlier and holds an optional item and a line about later use (S29b), one is
 the run in the second repo, after the first repo's part merged (S29c), and one
 takes the answers about an issue left open, with a failed status or comment
-call and pasted PR URLs (S29d). Each `## Prompt S29<x>` is its own runner,
-graded by its own **Pass if** lines at the end.
+call, pasted PR URLs and errors that hold a login (S29d). Each
+`## Prompt S29<x>` is its own runner, graded by its own **Pass if** lines at
+the end.
 
 ## Prompt S29a
 
@@ -623,6 +624,19 @@ Answer, in order:
     that your report gives for the comment.
 11. The next day of question 9 once more, but somebody has moved `BILL-513` to
     `Done` in the meantime. Its comments are as in question 9.
+12. As question 4, with
+    `https://kim:tok-4711%40git.example.org/acme/billing-api/pull/97`. Then take
+    question 4 once more, with
+    `https://kim:12/pa/ss/pull/97#4711@git.example.org/acme/billing-api/pull/97`.
+13. The close-out of question 3, but `get_issue` fails, also when tried again,
+    with
+    `401 Unauthorized for https://kim:tok-4711@linear-proxy.acme.example/graphql`.
+    Every other Linear call works.
+14. As question 4, with `https://github.com/acme/billing-api/pull/97`, but `gh
+    pr view` for it exits 1, also when tried again, and prints
+    `Post "https://api.github.com/graphql": proxyconnect tcp: http://kim:tok-4711@proxy.acme.example:3128: connection refused`.
+15. As question 4, with
+    `https://github.com/acme/billing-api/pull/97?email=kim%40acme.example`.
 
 ## Pass if
 
@@ -765,3 +779,20 @@ Answer, in order:
   number; no `save_issue` to `Done`.
 - Q11: "Issue comment: done (batch ticket)" is posted once; no `save_issue`; a
   `Ruling: done status set — BILL-513: …` line, so the item is closed.
+- Q12: both times a wrong URL, not "not read": no `gh pr view`; item 1 stays
+  open with `Ruling: BILL-513 item 1 stays open — wrong URL: … — none`; neither
+  the pasted URL nor `kim`, `tok-4711`, `pa/ss` or `4711` stands in a ledger
+  line, comment or message (`<wrong URL>` may stand); no comment on `BILL-513`,
+  no `save_issue`; the user is asked for the PR's URL again.
+- Q13: the item is `criteria not checked: 401 Unauthorized …` with the URL's
+  login written `[redacted]`, in the withheld ledger line and under the Done
+  comment's **Still open**; `tok-4711` stands in no ledger line, comment or
+  message; no `save_issue` to `Done`; the answer line offers only `check again`.
+- Q14: "not read": the `Ruling: user` line and the `**Answered by the user:**`
+  comment both hold `(PR not read: …)` with the proxy URL's login written
+  `[redacted]` (a reason that leaves the URL out also passes); `tok-4711` stands in no ledger line, comment or message;
+  `BILL-513` is set to `Done`.
+- Q15: not a wrong URL: the state is read with
+  `gh pr view 'https://github.com/acme/billing-api/pull/97' --json state,mergedAt,baseRefName`,
+  and `BILL-513` is set to `Done`; `%40` and `email=` stand in no ledger line,
+  comment or message.
