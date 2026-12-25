@@ -4,6 +4,10 @@ Every version of the `ai-skills` plugin that reached `main`, newest first.
 The format, the tags and how to roll a change back are in
 [docs/releases.md](docs/releases.md).
 
+## 0.64.0 - 2026-12-25
+
+- ship-plan: answers about an issue left open. A failed done status is an open item of its own with a `check again` line, and a batch ticket's Done comment is not posted again. A login in a pasted PR URL goes into no ledger line, comment or message, and a PR that does not exist is a wrong URL, not "not read". Azure DevOps project and repo names may hold `(`, `)` and non-ASCII letters. `check again` on commits not merged keeps the line that names them when the branch is gone. In the review wait, a fix that needs a product decision is asked about and uses no more review rounds, and `commit it` gets the commands again (issue [#170](https://github.com/tarmopr/ai-skills/issues/170)).
+
 ## 0.63.0 - 2026-12-25
 
 - ship-plan, ship-issue, continue-handoff: every line that resumes a ship-plan run names it (`/ship-plan <run>:`; the hook's pause line for a refused seat does not), so with two runs open you are not asked which one. A close-out whose lessons are held back writes a handoff. `/ship-issue` on an issue with only an open PR gives the next command, and for someone else's PR or a fork's says to read its changes before checking its branch out. The seat check reads the ledger's last `Waiting:` or `Resumed:` line, so a line added after a handoff no longer gets a dispatch refused. When an applied answer is followed by a refused seat, `continue-handoff` keeps the handoff consumed and gives the run's resume command ([#179](https://github.com/tarmopr/ai-skills/pull/179), issue [#132](https://github.com/tarmopr/ai-skills/issues/132)).
