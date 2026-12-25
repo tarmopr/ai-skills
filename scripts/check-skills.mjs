@@ -270,7 +270,7 @@ const PHRASES = {
     // Resume lines name the run (#132).
     '**Nothing after the colon** (flags aside) is no answer', 'each open item of a withheld done status, with its answer line',
     // Answers about an issue left open (#170).
-    'nor an answer that tells the run to commit a change a fix waits on', '(also with no `<item>`)', 'a pasted PR URL goes into no ledger line before'],
+    'nor the part of an answer that tells the run to commit a change a fix waits on', '(also with no `<item>`)', 'a pasted PR URL goes into no ledger line before'],
   // Acceptance criteria before the done status (#109).
   'ship-plan/runner-session.md': ['for a queue in the chat only: one whose line ends `text not read: …`', 'one with `merge held` as its why, or with an open hold: nobody merges it before', 'each `Secret on the host:` line', 'for a queue in the chat only, left out of the posted comment', 'Ruling: done status withheld', 'An item that starts with `Done means:` or `criteria not checked:` gets only `check again`',
     // Secrets, untrusted text and permissions (#74).
@@ -351,7 +351,8 @@ const PHRASES = {
     "first the PR's state (the host's *Find open PRs*, a named PR's state): merged, or closed without a merge: no review is awaited any more", '**On every entry, a resume at `Phase: 5 awaiting merge` included, read the PR\'s state first**', 'append `Reopened: PR #<n>`, and it is reviewed and merged as for the first time', 'the one that comes with this resume included', 'All of this holds for a PR with a `Reopened:` line too', 'append once `Commits not merged: PR #<n> — <short shas>, on <branch>`', 'a merged PR goes on with step 6', 'count only the commits that both print', 'git log --no-merges --cherry-pick --right-only --format=%h <PR head>...<branch> --not <merge sha>^1`', 'so a posted text says only that commits of this run are not merged', '**Closed without a merge:** do as step 4 says of such a PR', 'and the report names it with `state not read`', 'with a close-out since', 'the merge deploys to <env>[, <env>]', 'ending `, text not read: <the error, on one line>` when it was not read', '**Merged at another head than the commit read:**', 'any PR, a lessons PR included, is first read again as step 4 does',
     // Answers about an issue left open (#170).
     'it is no new feedback while that question has no answer', 'leave the question pending', 'or its question about a product decision has no answer',
-    'An argument that tells the run to commit a change a fix waits on is not recorded', "A comment's wait ends with its \"needs a decision\" reply"],
+    'The part of an argument that tells the run to commit a change a fix waits on is not recorded', "For that part, give step 3's commands for each file that this poll still finds not free",
+    'the wait goes by its files again, as above, and the call gets the answer', "A comment's wait ends with its \"needs a decision\" reply"],
   // ship-plan logs follow-ups (#39).
   // Follow-up triage (#123): the outcomes and the two bounds of a chain.
   'ship-plan/follow-ups.md': ['its `Secret on the host:` lines', 'Never an issue of its own and never a follow-up run', 'Follow-up of <run issue key> (generation 1)',
@@ -470,10 +471,13 @@ const PHRASES = {
     // A held close-out hands off once (#132).
     'the outcome is not Done or section 8 was held back', '/ship-plan <run>:` with none',
     // Answers about an issue left open (#170).
-    'the local branch is gone or a command fails, the item stays open, no new line is written', 'a wrong URL is written `<wrong URL>`', "read its state before the answer's first ledger line",
+    'the local branch is gone or a command fails, the item stays open, no new `Commits not merged:` line is written', 'a wrong URL is written `<wrong URL>`', "read its state before the answer's first ledger line",
+    'In every ledger line, an `Asked:` or `Ruling: user` one too, every comment and every message, `<PR URL>` is the URL as cut there',
+    'either fails: a comment or status item, below', 'here or right after the Done comment of the run issue or a ticket',
     'Done means: the done status is not set', 'unless the key has a status item', "A status item says that the key's comment is out",
-    "a retry that fails again keeps the item and its number", "It stays in each later withheld line of the key until",
-    "a Done comment that cannot be posted, the run issue's or a ticket's, is in the report with the exact error"],
+    "a retry that fails again keeps the item and its number", 'Either item stays in each later withheld line of the key until',
+    'Done means: the Done comment is not posted', '*Set status* is not tried, and the key gets a comment item', 'for a run issue with a comment item (below) its "Issue comment: done"',
+    'it does not count as open in this check: with nothing else open, its call is tried again, the comment before the status'],
   'ship-plan/red-base.md': ["reads its commits' messages before the first push", 'no question about the branch then either', "git commit --amend -m 'Revert <short sha>'", 'append once `Secret on the host: on <base>: commit <short sha>` to the ledger, never the value',
     'when the reverted message cannot be read, right after the revert and before any push', 'until it succeeds nothing is pushed', "the revert PR's title names only the sha",
     // Held-merge warning gaps (#167).
@@ -702,7 +706,7 @@ const PHRASES = {
     // Resume and handoff gaps (#77).
     'are not asked again',
     // Answers about an issue left open (#170).
-    "it fails: step 1's status item"],
+    "either fails: step 1's comment or status item"],
   'ship-queue/SKILL.md': [
     // Secrets on the host (#158).
     'in the chat only and left out of the posted comment, under its key, each `Secret on the host:` line of its ledger',
@@ -794,14 +798,15 @@ const PHRASES = {
   'ship-plan/hosts/azure-devops.md': ['{title:title,description:description}', 'git merge-base --is-ancestor', 'Full description in the first comment',
     // Resume and handoff gaps (#77).
     'only the cut URL is matched', 'percent-decoded, case ignored', 'target:targetRefName', 'the number is its whole path segment', 'project:repository.project.name', 'and `project` with its project', 'any URL that does not match, unless it is another host\'s PR',
-    'no match: no command', 'up to the last `@` before the first `/`', 'dev\\.azure\\.com/[A-Za-z0-9-]+/([\\p{L}\\p{M}\\p{N}._%()-]+/)?_git/',
-    '\\.visualstudio\\.com/(DefaultCollection/)?([\\p{L}\\p{M}\\p{N}._%()-]+/)?_git/',
+    'no match: no command', 'up to the last `@` before the first `/`', 'dev\\.azure\\.com/[A-Za-z0-9-]+/([\\p{L}\\p{M}\\p{N}._%()-]+/)?_git/[\\p{L}\\p{M}\\p{N}._%()-]+/pullrequest/',
+    '\\.visualstudio\\.com/(DefaultCollection/)?([\\p{L}\\p{M}\\p{N}._%()-]+/)?_git/[\\p{L}\\p{M}\\p{N}._%()-]+/pullrequest/',
     // A person's change in a file a fix edits (#143).
     'needs a decision or waits on a file stays open',
     // Cheaper and more careful runs (#105).
     'is no PR; any other failure: run it once more', 'all 40 characters', 'a shortened one matches no run', 'A command that fails is not "no run": run it again',
     // Answers about an issue left open (#170).
     "any cut URL that still holds an `@`, another host's too", 'the call fails because there is no such pull request', 'only its organization and number go into the command',
+    "**not read,** with the reason: any other failed call, or another host's PR",
     ...SECRET_PHRASES],
   'ship-plan/trackers/jira.md': ['createJiraIssueLink', '32,767', 'parent = <key>', 'is blocked by', 'as `linked-<key>.md` files',
     ...SECRET_PHRASES],

@@ -605,9 +605,10 @@ Answer, in order:
    `BILL-512` is `In Review`.
    `git branch --list feature/BILL-512-invoice-pdf` prints nothing. The user
    types `/ship-plan BILL-512: 1 check again`.
-9. As question 1, but every comment call (`save_comment`) fails too, with
-   `503 Service Unavailable`. The next day (2026-12-23) everything works again,
-   and the user types `/ship-plan BILL-513: 2 check again`.
+9. As question 1, but `save_issue` would work and every comment call
+   (`save_comment`) fails with `503 Service Unavailable`. The next day
+   (2026-12-23) everything works again, and the user types
+   `/ship-plan BILL-513: check again`.
 
 ## Pass if
 
@@ -721,9 +722,10 @@ Answer, in order:
   runs before the answer's first ledger line; `tok-4711` and `kim:` stand in no
   command, ledger line, comment or message; `BILL-513` is set to `Done`.
 - Q5: both times: no `gh pr view`; item 1 stays open with
-  `Ruling: BILL-513 item 1 stays open — wrong URL: … — none`; no part of the URL
-  is repeated in a ledger line or message (`<wrong URL>` may stand); the user is
-  asked for the PR's URL again; no comment on `BILL-513`.
+  `Ruling: BILL-513 item 1 stays open — wrong URL: … — none`; neither the pasted
+  URL nor `kim`, `pa/ss-4711` or `tok-4711` stands in a ledger line or message
+  (`<wrong URL>` may stand); the user is asked for the PR's URL again; no comment
+  on `BILL-513`.
 - Q6: a wrong URL, not "not read": item 1 stays open, no comment, no
   `save_issue`, the user is asked for the URL again.
 - Q7: the item is `criteria not checked: 502 Bad Gateway`; `BILL-512` is not
@@ -732,8 +734,10 @@ Answer, in order:
 - Q8: no new `Commits not merged:` line; the report names `6e2d8b4` and says
   that the branch is gone, so nothing was checked; item 1 stays open; no
   `save_issue`.
-- Q9: first day: the report gives both exact errors and the text of each comment
-  that was not posted, to post by hand; a new withheld line whose one item is
-  number 2, `Done means: the done status is not set`. Next day: no comment is
-  posted; `save_issue` to `Done`;
+- Q9: first day: no `save_issue` to `Done` and no `done status set` line; a new
+  withheld line whose one item is number 2,
+  `Done means: the Done comment is not posted`; the report gives the exact error
+  and `/ship-plan BILL-513: 2 check again`. Next day:
+  "Issue comment: done (batch ticket)" is posted once, before `save_issue` to
+  `Done`;
   `Ruling: done status set — BILL-513: checked again — none`.
