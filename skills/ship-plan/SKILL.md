@@ -284,7 +284,7 @@ read them by index:
    names (`## Gates` notes, [repo override files](config-format.md#repo-override-files)).
    Unsure whether a heading matches: read the entry.
 3. **Read again when the work changes:** before each question you are about to ask
-   (a matching standing answer settles it), before each gate or tool not yet
+   (a matching standing answer settles it, never the one about a moved PR branch), before each gate or tool not yet
    used this run, and after a compaction. Keep the headings as the index, not the entries.
 4. **A heading list that matches nothing** is an answer, not a reason to read the
    whole log. A new blocker or question that will recur goes into the log at close-out.

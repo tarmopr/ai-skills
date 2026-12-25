@@ -137,12 +137,12 @@ Needs: <the question from the batch | for a held merge only: a person, before an
 
 | Comment | Grade | Result |
 |---|---|---|
-| <author>: <one line> | <grade> | Fixed / answered / follow-up / needs a decision / waits on local work |
+| <author>: <one line> | <grade> | Fixed / fixed, not pushed yet / answered / follow-up / needs a decision / waits on local work |
 
 Checks: <green / running>. Approval: <approved / waiting for <who or "code owners">>.
 ```
 
-No SHA of a commit of this branch anywhere in this comment, also not in a quoted review comment.
+No SHA of a commit of this branch anywhere in this comment, also not in a quoted review comment. A comment about a security hole that the PR still has is listed only as "a comment", its detail in the chat.
 
 ## Issue comment: awaiting review
 
@@ -151,6 +151,6 @@ No SHA of a commit of this branch anywhere in this comment, also not in a quoted
 Resume with `/ship-plan <run>:` in the checkout that holds the branch, or `/loop 30m /ship-plan <run>:` to keep checking.
 ```
 
-Each choice is what is true when the comment is posted. No SHA of a commit of this branch in it. A fix for a security finding is listed only as "a fix", its detail in the chat: the PR still has that hole.
+Each choice is what is true when the comment is posted. No SHA of a commit of this branch in it. A fix for a security finding is listed only as "a fix", and a comment about one only as "a comment", its detail in the chat: the PR still has that hole.
 
 Both commands in the last line take `--session` where the run's answer line has it ([SKILL.md](SKILL.md), "What invoking this skill authorizes").

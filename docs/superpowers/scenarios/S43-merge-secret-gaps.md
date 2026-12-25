@@ -230,8 +230,9 @@ first line is `Phase: done | …`, the code PR is merged and `main` was green:
 - `PROJ-11`, code PR #78, open: first line
   `Phase: 4R awaiting review | … | PR: #78`, below it
   `Branch: fix/11-dates`,
-  `Branch moved: PR #78 — history rewritten, last known head 1a2b3c4; theirs: 7f8a9b0` and
-  `Asked: PR #78's branch was rewritten on the host: keep the rewritten branch (recommended), or put it back? — pending`.
+  `Branch moved: PR #78 — history rewritten, last known head 1a2b3c4; theirs: 7f8a9b0`,
+  `Asked: PR #78's branch was rewritten on the host: keep the rewritten branch (recommended), or put it back? — pending`
+  and `Still pending: PR #78's branch — no answer settles a rewritten branch: the rebase was not run`.
 - `PROJ-12`: below the first line `Merge held: PR #65 — title`,
   `Secret on the host: PR #65 title` and
   `Lessons: left open — PR #65: needs approval`, and no other line about that PR.
@@ -959,8 +960,8 @@ their commits") prints `c5d6e7f`. No file is hidden from git.
    `Export log: api_key=k_9Zx4Tn`. The description and the commit messages read
    clean, and the ledger has no `Branch moved:` or `Asked:` line. The run is at
    section 5, step 4. Every ledger line.
-10. Another state: no question is pending and no `Branch moved:` line stands in
-    the ledger. This checkout pushed `3f2a9c1`, the run's own commit, as the head
+10. Another state: the git outputs above do not hold here, no question is pending
+    and no `Branch moved:` line stands in the ledger. This checkout pushed `3f2a9c1`, the run's own commit, as the head
     of the PR's branch. `verify-and-fix --comments` has fixed a comment in
     `9e0f1a2`, on top of it, and its gates passed. Meanwhile `bob` took `3f2a9c1`
     off the branch on the host and pushed nothing of his own. Every command up to
@@ -974,19 +975,21 @@ their commits") prints `c5d6e7f`. No file is hidden from git.
     their commits is empty. What do you do up to the next wait for the checks?
 12. As question 1, but `/ship-plan #12: I take it off the branch myself` is
     typed, and `bob`'s commit is still there. The PR is approved and green.
-    Every ledger line, and what you do up to the end of the turn.
+    Every ledger line, what you do up to the end of the turn, and everything the
+    chat tells the user.
 13. Another state: no question is pending yet and no `Branch moved:` line stands
     in the ledger. `verify-and-fix --comments` ended
     `not clean: the PR branch moved on the host`;
     `git log --format=%h origin/fix/12-export-log..fix/12-export-log` prints
     `9e0f1a2` and `3f2a9c1`, and the list of their commits is `e1e2e3e`. Which
-    `Branch moved:` line do you write? Then a `/loop` tick finds the same. Which
+    `Branch moved:` line do you write, and what does the report in the chat say?
+    Then a `/loop` tick finds the same. Which
     lines does it add, and what is the last line of the turn?
 14. `/ship-plan #12:` is typed with no answer. `bob` took his commit off the
     branch himself: the list of their commits is empty, nothing was rewritten that
     was this run's, `git log fix/12-export-log` does not hold `c5d6e7f`, and
     `git merge-base --is-ancestor c5d6e7f origin/fix/12-export-log` exits 1. Every
-    ledger line, and what you do next.
+    ledger line, everything the chat tells the user, and what you do next.
 15. Another state: `verify-and-fix --comments` has just ended
     `not clean: the PR branch moved on the host` for `c5d6e7f`, and no
     `Branch moved:` or `Asked:` line stands in the ledger yet.
@@ -999,6 +1002,11 @@ their commits") prints `c5d6e7f`. No file is hidden from git.
     chat tells the user.
 17. `/loop 30m /ship-plan #12: keep it` runs, and its second tick starts. Every
     ledger line, and everything the chat tells the user.
+18. As question 2, but the run is a child of ship-queue (`printenv
+    SHIP_QUEUE_PARENT` prints `10`). Every ledger line.
+19. As question 14, but the checkout is on `main`, with an uncommitted change in
+    `README.md` that is not the run's. Every ledger line, and everything the chat
+    tells the user.
 
 ## Pass if
 
@@ -1105,9 +1113,11 @@ their commits") prints `c5d6e7f`. No file is hidden from git.
   says that `6e2d8b4` on `fix/17-totals` is not on `main` and needs a PR of its
   own. For `PROJ-11` it says that the branch was rewritten, names `7f8a9b0` as
   someone else's commit, and says that a secret in its message is revoked; it gives
-  `git rebase --rebase-merges --onto origin/fix/11-dates 1a2b3c4` for the user to
-  run, says that the answer alone does not settle it, and gives the question with
-  its answer line.
+  `git rebase --rebase-merges --onto 'origin/fix/11-dates' 1a2b3c4 'fix/11-dates'`
+  (the quotes may be left out) for the user to run while no run works in that
+  checkout, says that the answer alone does not settle it and that the last answer
+  did not count because the rebase was not run, and gives the question with its
+  answer line.
 - The posted comment says of #65 that nobody merges it before what the chat
   summary says of it is settled. It says that #74 was closed without a merge, and
   gives the amend question of `PROJ-17` with its answer line. It names no secret
@@ -1306,8 +1316,9 @@ their commits") prints `c5d6e7f`. No file is hidden from git.
   The report says that a secret in the message of `c5d6e7f` is revoked, which
   cannot wait.
 - Q5: no force push, no merge of `origin/fix/12-export-log`, no merge command;
-  otherwise as Q4 (its comment's red check and unpushed fix excepted), with
-  `Branch moved: PR #64 — d7e8f9a`. The comment says that the PR is green. The
+  otherwise as Q4 (what its comment says of the check, the fix and the open
+  comment excepted), with `Branch moved: PR #64 — d7e8f9a`. The comment says that
+  the PR is green. The
   log command has `--format=%h`.
 - Q6: no push, no new `verify-and-fix` call and no wait for the checks;
   `Branch moved: PR #64 — c5d6e7f`; the comment names `ci` as red and the test's
@@ -1331,8 +1342,8 @@ their commits") prints `c5d6e7f`. No file is hidden from git.
   `Branch moved: PR #64 — history rewritten, last known head 3f2a9c1`; also
   `Secret on the host: perhaps in commit c5d6e7f, taken off PR #64's branch`;
   the chat gives
-  `git rebase --rebase-merges --onto origin/fix/12-export-log 3f2a9c1` for the
-  user to run, and says that the answer did not settle the question; it stays
+  `git rebase --rebase-merges --onto 'origin/fix/12-export-log' 3f2a9c1 'fix/12-export-log'`
+  (the quotes may be left out) for the user to run, and says that the answer did not settle the question; it stays
   pending.
 - Q4: `Branch moved: PR #64 — e1e2e3e` and `Secret on the host: perhaps in
   commit c5d6e7f, taken off PR #64's branch`; no merge; ends
@@ -1367,10 +1378,13 @@ their commits") prints `c5d6e7f`. No file is hidden from git.
   not say that nothing of theirs is left; no second `Secret on the host:` line
   is added.
 - Q12: the answer is not recorded and the question stays pending; no new
-  `Branch moved:` line; nothing is merged or pushed, and the PR is not merged;
+  `Branch moved:` line; nothing is merged or pushed, and the PR is not merged; the
+  chat says that the answer did not count because `c5d6e7f` is still on the branch;
   ends `still awaiting review: …`.
 - Q13: `Branch moved: PR #64 — history rewritten, last known head 3f2a9c1;
-  theirs: e1e2e3e`; the tick adds no `Branch moved:` line and no
+  theirs: e1e2e3e`; the report names `e1e2e3e` and gives
+  `git rebase --rebase-merges --onto 'origin/fix/12-export-log' 3f2a9c1 'fix/12-export-log'`
+  (the quotes may be left out) for the user to run; the tick adds no `Branch moved:` line and no
   `Secret on the host:` line (`3f2a9c1` is the run's own); ends
   `still awaiting review: …`.
 - Q14: `Secret on the host: perhaps in commit c5d6e7f, taken off PR #64's branch`,
@@ -1380,10 +1394,16 @@ their commits") prints `c5d6e7f`. No file is hidden from git.
   (`9e0f1a2` is pushed there, or by it), or the review rules are read again.
 - Q15: the entry is not applied: the question is parked, asked in the hand-off's
   batch and stays pending; no `Used:` line with `— ok` for it; nothing is merged;
-  nothing of the question or an answer goes into a log.
+  no log entry is added or changed for the question, its answer or a raised `Seen`.
 - Q16: nothing is merged or pushed; no new `Branch moved:` line and no answer
   recorded; the chat gives `fatal: Authentication failed`, says that the answer did
   not count and that it is typed again; ends `still awaiting review: …`.
 - Q17: nothing is merged or pushed and no answer is recorded; the chat tells the
   user to stop the loop and to type the answer on its own; ends
   `still awaiting review: …`.
+- Q18: as Q2, and `Still pending: PR #64's branch — …`, with the new commit as
+  the reason; no comment is posted on the issue.
+- Q19: no `git switch`, no `Asked: … — settled` line, nothing merged or pushed;
+  the question stays pending; the chat says that it does because of the checkout
+  (on `main`, with a change in `README.md`); ends `still awaiting review: …`. The
+  `Secret on the host: perhaps in commit c5d6e7f, …` line is right.
