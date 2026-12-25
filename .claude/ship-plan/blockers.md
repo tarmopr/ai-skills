@@ -17,9 +17,9 @@ Entry: `### <the symptom, with the exact error text>`, then at most 3 lines:
 - Seen: 7×, last 2026-12-24
 
 ### `hooks/ship-guard.mjs` refuses a force push in a scratch repo too: "Blocked: a force push. A ship run is live in this checkout"
-- Fix: replay the git case with fast-forward pushes only (a new branch, or a commit on top of the pushed one). Never get the force push past the hook another way.
+- Fix: replay the git case with fast-forward pushes only (a new branch, or a commit on top of the pushed one). Never get the force push past the hook another way. To model a rewritten branch, use a second scratch remote whose branch lacks the commit, and fetch it into the same tracking ref.
 - Cause: the hook looks at the session's checkout, not at the repo the command pushes from.
-- Seen: 1×, last 2026-12-23
+- Seen: 2×, last 2026-12-25
 
 ## CI
 
@@ -29,8 +29,8 @@ Entry: `### <the symptom, with the exact error text>`, then at most 3 lines:
 - Seen: 5×, last 2026-12-22
 
 ### Copilot's review of a push says "Copilot encountered an error and was unable to review this pull request", or "Copilot was unable to review this pull request because the user who requested the review has insufficient remaining quota"
-- Fix: it is no review, though it has the state `COMMENTED` and the pushed commit. Leave out reviews whose body has "unable to review", wait for a real one until 20 minutes after the push, then go on without it, with a `Ruling:`, and say so in the Done comment. Never re-request Copilot. The quota answer is final for that push: do not wait the 20 minutes, go on at once when CI is green and no thread is open, with the same `Ruling:`; have the review agents read the fixes Copilot did not see.
+- Fix: it is no review, though it has the state `COMMENTED` and the pushed commit. The quota answer is final for that push: do not wait the 20 minutes, go on at once when CI is green and no thread is open, with a `Ruling:`; have the review agents read the fixes Copilot did not see. After the other error, leave out reviews whose body has "unable to review", wait for a real one until 20 minutes after the push, then go on without it, with the same `Ruling:`. Either way say so in the Done comment. Never re-request Copilot.
 - Cause: a wait that only checks for a Copilot review on the head commit takes the error for a review.
-- Seen: 2×, last 2026-12-24
+- Seen: 3×, last 2026-12-25
 
 ## UI
