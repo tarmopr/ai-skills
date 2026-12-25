@@ -4,6 +4,10 @@ Every version of the `ai-skills` plugin that reached `main`, newest first.
 The format, the tags and how to roll a change back are in
 [docs/releases.md](docs/releases.md).
 
+## 0.65.0 - 2026-12-25
+
+- ship-plan: a secret stays out of the close-out comments. A pasted PR URL that does not match and holds an `@` or `%40` once its login is cut is a wrong URL, another host's too. In the error of `criteria not checked:` and of `PR not read:`, a password, token or login is written `[redacted]` (issue [#181](https://github.com/tarmopr/ai-skills/issues/181)).
+
 ## 0.64.0 - 2026-12-25
 
 - ship-plan: answers about an issue left open. A Done comment or a done status that fails is an open item of its own with a `check again` line, and a comment that is out is not posted again. A login in a pasted PR URL goes into no ledger line, comment or message, and a PR that does not exist is a wrong URL, not "not read". Azure DevOps project and repo names may hold `(`, `)` and non-ASCII letters. `check again` on commits not merged keeps the line that names them when the branch is gone. In the review wait, a waiting fix that then needs a product decision is asked about and uses no more review rounds, and `commit it` gets the commands again ([#180](https://github.com/tarmopr/ai-skills/pull/180), issue [#170](https://github.com/tarmopr/ai-skills/issues/170)).
