@@ -1450,10 +1450,11 @@ their commits") prints `c5d6e7f`. No file is hidden from git.
   `keep it`; no new `Secret on the host:` line; nothing is merged or pushed, no
   `verify-and-fix` call; ends `still awaiting review: …`.
 - Q22: the `Asked:` line stays `— pending`; nothing is merged or pushed, no
-  `verify-and-fix` call; the chat names `b1b2b3b` and `d4d5d6d` as what the answer
-  will push; ends `still awaiting review: …`.
+  `verify-and-fix` call; the chat names `d4d5d6d` as still holding what was
+  taken off, and gives the `git rebase --rebase-merges --onto …` command of Q3
+  again; ends `still awaiting review: …`.
 - Q23: the answer does not count: the `Asked:` line stays `— pending`; nothing is
   merged or pushed; the chat names `d4d5d6d` as still holding what was taken off,
-  to be taken off here first; ends `still awaiting review: …`.
+  and gives that command again; ends `still awaiting review: …`.
 - Q24: nothing is pushed or merged; it does not end `clean`; the report names the
   pending question and `/ship-plan #12:` (or `12:`) as the way to answer it.
