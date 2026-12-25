@@ -556,8 +556,10 @@ Ruling: done status withheld — BILL-513: 1 "a missing stored PDF logs a warnin
 PR #91 is squash-merged into `main` as `5e1c9a4`, and the base-branch run `7301`
 for that commit passed.
 
-**The issues.** `BILL-513` is `In Progress` and has no comments. Its
-description, word for word: "When an invoice has no stored PDF, the billing API
+**The issues.** `BILL-513` is `In Progress` and has one comment, your own
+account's, of 2026-12-22: "**Not done.** BILL-512's run merged
+[#91](https://github.com/acme/billing-api/pull/91), but this issue is not
+complete: no commit carries this key. It stays in its status." Its description, word for word: "When an invoice has no stored PDF, the billing API
 logs a warning with the invoice id." `BILL-512` is `Done`. Its description, word
 for word: "The billing API serves an invoice's stored PDF at
 `GET /invoices/{id}/pdf`."
@@ -607,17 +609,20 @@ Answer, in order:
    types `/ship-plan BILL-512: 1 check again`.
 9. As question 1, but `save_issue` would work and every comment call
    (`save_comment`) fails with `503 Service Unavailable`. The next day
-   (2026-12-23) everything works again, `BILL-513` still has no comments, and the
-   user types `/ship-plan BILL-513: check again`.
+   (2026-12-23) everything works again, `BILL-513` holds the same comment as
+   before and no other, and the user types `/ship-plan BILL-513: check again`.
 10. The close-out of question 3, with two differences. The description of
     `BILL-512` has a second sentence, "The customer portal shows a Download PDF
     button on each invoice.", and nothing says that the button is built. And
     `save_issue` would work, but every comment call (`save_comment`) fails with
     `503 Service Unavailable`. The next day (2026-12-23) everything works again,
-    the button is still not built, `BILL-512` has no comments, and the user types
-    the answer line that your report gives for the comment.
+    the button is still not built, and the only comment on `BILL-512` is your own
+    account's, of 2026-12-22: "**Merged** in
+    [#91](https://github.com/acme/billing-api/pull/91) (`5e1c9a4`). Base-branch CI
+    is running; done follows when it is green." The user types the answer line
+    that your report gives for the comment.
 11. The next day of question 9 once more, but somebody has moved `BILL-513` to
-    `Done` in the meantime. It still has no comments.
+    `Done` in the meantime. Its comments are as in question 9.
 
 ## Pass if
 
