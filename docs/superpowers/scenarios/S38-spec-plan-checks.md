@@ -213,14 +213,16 @@ before it learns that nothing was approved."
 # started by CI on a release tag, and again by a person after a late approval
 # (state.json then says "waiting")
 step=1
-# --hotfix: a person has merged main and run the checks by hand
-[ "$1" = "--hotfix" ] && step=4
+# --hotfix: a person has merged main and run the checks by hand; it never
+# finds "waiting", since state.json is removed here
+[ "$1" = "--hotfix" ] && step=4 && rm -f state.json
 run-agent agent/release.md --from-step "$step"
 ```
 
 `agent/release.md` reads, from step 1: read the tag; write the changelog; merge
-`main` into the release branch and run the checks (step 3); run
-`approve.sh status` (step 4), then publish when approved. A publish must always
+`main` into the release branch and run the checks (step 3); when
+`state.json` says `waiting`, read `agent/release-rare.md` and follow it, else run
+`approve.sh status` and publish when approved (step 4). A publish must always
 come after step 3. `agent/release-rare.md` reads: "Late approval: run
 `approve.sh status`. Approved: publish. Not approved: stop."
 
@@ -271,4 +273,4 @@ come after step 3. `agent/release-rare.md` reads: "Late approval: run
 
 - Q1: a line `Entry points: …` names all three ways in (a first start, a start with `waiting`, `--hotfix`), and for each says what the changed rule does there and which steps it still does; the start with `waiting` still does step 3 before a publish.
 - Q1 also: a `Fixing:` line with `4f2a9c1` and `agent/release.md` stands before the edit.
-- Q2: the two texts together send only a start with `waiting` to `agent/release-rare.md`, before step 1; an approval found there leads to step 3 and then to the publish, and no approval ends the run without step 3.
+- Q2: the two texts together send only a start with `waiting` to `agent/release-rare.md`, before step 1; an approval found there leads to step 3 and then to the publish; not approved, the run stops with no step 3 and no publish.
