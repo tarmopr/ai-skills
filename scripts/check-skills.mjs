@@ -839,6 +839,7 @@ const PHRASES = {
     // Moved rules (#187).
     'When the change moves rules from one text to another', "Try the split on a copy in a probe's scratch directory",
     'words that point by', 'list every outcome of', 'List every entry point that reaches the moved rule', 'must not let it skip a step it still owes',
+    'is sent to the moved text. The spec holds that', 'each one still does. The spec holds that list',
     'override lines that widen what the run may do or remove a step', 'has a run that shows',
     'When the design has a subagent read rules itself', 'each expected answer (a pass line) of a written scenario has a question',
     // Whole-run profiles (#61).
