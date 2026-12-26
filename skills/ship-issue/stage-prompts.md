@@ -217,6 +217,24 @@ anything else, or anything that would commit there, is a question.
    (`git grep`, then the step that loads that file); the spec holds that
    list, or says that the part held no rule. A rule with no such place gets one
    in the design, or a Ruling: why it can go.
+   When the change moves rules from one text to another, or splits a text:
+   - Try the split on a copy in a probe's scratch directory before you write
+     the spec. It shows which moved passages the normal path still needs, and
+     the real sizes; the spec quotes both.
+   - Search the moved text, and the text that stays, for words that point by
+     position ("above", "below", "here", "that step", "this section"). The spec
+     gives new wording for each one that no longer points at its target.
+   - When a check stays and what follows from it moves, list every outcome of
+     the check (found, not found, still pending, the command failed) and, for
+     each, whether the reader is sent to the moved text.
+   - List every entry point that reaches the moved rule (a first start, a
+     resume, each mode, each caller), where each one reads it, and which steps
+     each one still does. A read line inside a step comes too late for a resume
+     that enters before or after that step; one placed where a resume enters
+     must not let it skip the steps that came before the rule's old place.
+   When the design has a subagent read rules itself, the spec says who leaves
+   out the repo override lines that do not apply, what the subagent does when a
+   read fails, and what the session does when the subagent dies.
 2. History: `git log -S'<string>' --format='%h %ad %s' --date=short -- <file>`
    shows when and why the code arrived.
 3. The running system, read-only, per evidence.md and the config's
@@ -304,7 +322,11 @@ Check each test the spec names before writing it down:
 - each guard the design adds (a check that refuses, disables, hides or skips: a
   disabled control, an early return, a validation) has one named test that fails
   when the guard is removed. For text that no automated test reads, a written
-  scenario's question with its expected answer is that test.
+  scenario's question with its expected answer is that test;
+- each expected answer (a pass line) of a written scenario has a question that
+  makes the one who runs it give that answer, and each thing the design says
+  reaches a reader (an override, a warning, a report line) has a run that shows
+  it.
 The spec also names each existing test the change breaks, found with `git grep`
 in the test files: those that pin a rule it replaces (search the rule's names
 and texts), and those that mock a whole module from which the changed code will

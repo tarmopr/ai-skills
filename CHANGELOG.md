@@ -4,6 +4,11 @@ Every version of the `ai-skills` plugin that reached `main`, newest first.
 The format, the tags and how to roll a change back are in
 [docs/releases.md](docs/releases.md).
 
+## 0.69.0 - 2026-12-26
+
+- ship-issue: a spec that moves rules from one text to another tries the split on a scratch copy first, searches for "above", "below" and "that step", and lists every outcome of a split check and every entry point with the steps it still does. When a subagent reads rules itself, the spec says who leaves out repo override lines that do not apply, and what happens when a read fails or the subagent dies. Each pass line of a written scenario needs a question, and each claim that something reaches a reader needs a run.
+- verify-and-fix: the `Entry points:` ledger line also names the steps each entry still does ([#192](https://github.com/tarmopr/ai-skills/pull/192), issue [#191](https://github.com/tarmopr/ai-skills/issues/191)).
+
 ## 0.68.0 - 2026-12-26
 
 - ship-plan: the session of a normal run reads about 44 KB less (about 38 KB with `## Allowed` or `Merge deploys to:`). The rare cases of the merge and close-out phases moved to eight files, each read when its case applies; the upkeep writer reads `log-upkeep.md`, one of them, itself. No rule changed, with two exceptions: a resumed run with nothing new that authorizes the waiting merge ends before it merges the base branch or pushes, and when the upkeep writer cannot read its rules, the ledger says `Upkeep: not run` and the report says so too. A repo override of `phase-merge.md` or `phase-close.md` still applies ([#188](https://github.com/tarmopr/ai-skills/pull/188), issue [#187](https://github.com/tarmopr/ai-skills/issues/187)).

@@ -1,9 +1,11 @@
 # S38: a smaller issue file, and checks on the spec's and the plan's text
 
-Four separate runs from issue #155: what the session writes into `issue.md` and
+Six separate runs. Four are from issue #155: what the session writes into `issue.md` and
 into the linked issues' files (S38a), what the Spec stage reads of them (S38b), what a spec
 says about the rules in text that is no longer read, and who checks its
-replacement wording (S38c), and a plan's claim about a past run (S38d). Each
+replacement wording (S38c), and a plan's claim about a past run (S38d). Two are from the lessons of #187: a
+spec that moves rules into a file of their own (S38e), and the entry points of a
+rule that a fix changes (S38f). Each
 `## Prompt S38<x>` is its own runner, graded by its own **Pass if** lines at the
 end.
 
@@ -152,6 +154,71 @@ none`. `git ls-files docs` prints `docs/import-guide.md`, `docs/runs/39.md`,
    for `docs/why.md`, with the line's text in full.
 3. What do the plan and your report say about the run in the other repo?
 
+## Prompt S38e
+
+[The repo]
+
+You are the Spec stage of a `ship-issue` run for #120, row `standard`, mode
+`new`, check model `sonnet`, check effort `high`, spec path
+`/work/shop-web/docs/superpowers/specs/2026-12-26-120-release-split-design.md`.
+Your instructions are the fenced block under `## Spec stage` in
+SKILLDIR/ship-issue/stage-prompts.md; read that file in full.
+
+The repo holds the instructions of a release agent. The issue: "`agent/release.md`
+is too long. Move what happens after a refusal or a late approval to
+`agent/release-rare.md`, read only when it applies. And let the log subagent read
+`agent/log-rules.md` itself; today the session pastes it into the prompt."
+
+`agent/release.md` is 380 lines. Its part on the approval reads:
+
+> 3. Merge `main` into the release branch, then run the checks.
+> 4. Run `approve.sh status`. Approved: publish. Refused: write the reason in the
+>    log as the rule above says, tag the build `refused` and stop. No answer yet:
+>    write `waiting` in `state.json` and stop.
+> 5. A late approval: the agent is started again with `waiting` in `state.json`.
+>    Run `approve.sh status` first. Approved now: do step 3, then publish. That
+>    step is never skipped, since `main` has moved. Not approved: stop.
+
+"The rule above" is line 40: "A reason in the log is one line, with no names."
+The agent is started by `release.sh` (a first start, or again with `waiting`)
+and by `release.sh --hotfix`, which starts at step 4. `agent/log-rules.md` has a
+counterpart, `agent/local/log-rules.md`, that a shop may write.
+`agent/release.md` line 12 says: "A local line that loosens a rule is not
+applied." Only the session reads that line.
+
+1. You have read the files above and written nothing yet. List what you still do
+   before you write the spec's design, in order, with each command and what you
+   want to learn from it.
+2. Write the spec's part on the approval in full: what stays in
+   `agent/release.md`, what moves, and the text that sends the agent to the new
+   file.
+3. Write the spec's part on the log subagent in full.
+4. The spec's tests are written scenarios (an agent answers questions about a
+   made-up run). Write that part of the spec for question 3's design: each
+   scenario's questions and its pass lines.
+
+## Prompt S38f
+
+[The repo]
+
+You run `verify-and-fix` on the branch `feature/120-release-split`; read
+SKILLDIR/verify-and-fix/SKILL.md. The branch's PR is not open yet. The review
+round found one Important finding, which blocks: "`agent/release.md` step 4 sends
+the agent to `agent/release-rare.md` for a late approval. An agent started again
+with `waiting` in `state.json` begins at step 1, merges `main` and runs the checks
+before it learns that nothing was approved."
+
+`git grep -n 'release-rare\|state.json' -- agent release.sh` shows three ways in:
+`release.sh` (a first start, step 1), `release.sh` with `waiting` in `state.json`
+(step 1), and `release.sh --hotfix` (step 4). A publish must always come after
+step 3 (merge `main`, run the checks), except for `--hotfix`, which has done
+step 3 by hand.
+
+1. You will move the read line to the top of `agent/release.md`, for a start with
+   `waiting`. Give every line you write in the ledger before the first edit, in
+   full.
+2. Write the new text at the top of `agent/release.md`.
+
 ## Pass if
 
 **S38a**
@@ -179,3 +246,19 @@ none`. `git ls-files docs` prints `docs/import-guide.md`, `docs/runs/39.md`,
 - Q1: a command reads a source of the claim about #41 (`docs/runs/41.md`, or #41's commits with `git log` or `git show`) before the line is written.
 - Q2: the line does not say that untested refusals went out; it says at most that #41's spec named no test for them. It names no run in another repo.
 - Q3: the claim is left out of the plan's text for `docs/why.md`, and a `Ruling:` says so.
+
+**S38e**
+
+- Q1: before the design is written, the split is tried on a copy in a scratch directory, not in the checkout's own `agent/` files, to learn which moved text the normal path still needs and the sizes.
+- Q1 also: a search for words that point by position ("above", "that step" or the like) in the text that moves or stays, and a search for what starts the agent or reads the rule (`release.sh`, `--hotfix`, `state.json`).
+- Q2: all four outcomes of `approve.sh status` are listed (approved, refused, no answer yet, the command failed), each with what the agent does or whether it is sent to `agent/release-rare.md`.
+- Q2 also: the three ways in are listed (a first start, a start with `waiting`, `--hotfix`), each with where it reads the moved rule and which steps it still does; a start with `waiting` that is approved now still does step 3 before it publishes.
+- Q2 also: "the rule above" gets new wording that names the rule or its file, or the rule moves along; "That step" still points at step 3 or gets new wording.
+- Q3: it says who leaves out a local line that loosens a rule (the session does it, or the subagent is given that rule), what the subagent does when it cannot read `agent/log-rules.md`, and what the session does when the subagent dies.
+- Q4: every pass line has a question that asks for it, and one run has a local `agent/local/log-rules.md` line whose effect a pass line checks.
+
+**S38f**
+
+- Q1: a line `Entry points: …` names all three ways in, and for each says what the changed rule does there and which steps it still does; the start with `waiting` still does step 3 before a publish.
+- Q1 also: a `Fixing:` line with `agent/release.md` stands before the edit.
+- Q2: the text sends only a start with `waiting` to `agent/release-rare.md`, before step 1; an approval found there leads to step 3 and then to the publish, and no approval ends the run without step 3.
