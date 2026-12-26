@@ -219,22 +219,25 @@ anything else, or anything that would commit there, is a question.
    in the design, or a Ruling: why it can go.
    When the change moves rules from one text to another, or splits a text:
    - Try the split on a copy in a probe's scratch directory before you write
-     the spec. It shows which moved passages the normal path still needs, and
-     the real sizes; the spec quotes both.
+     the spec, in every row (it is no probe of step 4). It shows which moved
+     passages the normal path still needs, and the real sizes; the spec quotes
+     both.
    - Search the moved text, and the text that stays, for words that point by
      position ("above", "below", "here", "that step", "this section"). The spec
      gives new wording for each one that no longer points at its target.
    - When a check stays and what follows from it moves, list every outcome of
      the check (found, not found, still pending, the command failed) and, for
-     each, whether the reader is sent to the moved text.
+     each, whether the reader is sent to the moved text. The spec holds that
+     list.
    - List every entry point that reaches the moved rule (a first start, a
      resume, each mode, each caller), where each one reads it, and which steps
-     each one still does. A read line inside a step comes too late for a resume
-     that enters before or after that step; one placed where a resume enters
-     must not let it skip the steps that came before the rule's old place.
+     each one still does. The spec holds that list. A read line inside a step
+     comes too late for a resume that must know the rule before that step; one
+     placed where a resume enters must not let it skip a step it still owes.
    When the design has a subagent read rules itself, the spec says who leaves
-   out the repo override lines that do not apply, what the subagent does when a
-   read fails, and what the session does when the subagent dies.
+   out the repo override lines that widen what the run may do or remove a step
+   (such a line is never applied), what the subagent does when a read fails,
+   and what the session does when the subagent dies.
 2. History: `git log -S'<string>' --format='%h %ad %s' --date=short -- <file>`
    shows when and why the code arrived.
 3. The running system, read-only, per evidence.md and the config's
