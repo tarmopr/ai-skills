@@ -36,6 +36,10 @@ Why a claimed reference is read in the target's own manifest: a spec once said a
 
 Why a removed read lists the rules it held (#155): #105's spec stopped a whole-file read, and one safety rule stood only in the part no longer read (an override may not widen what a run may do). Nothing said so, and the change dropped it until a later check restored it.
 
+Why a change that moves rules gets its own checks (#187): that change split two phase files into eight more. Only a scratch run of the split showed which passages the normal path also uses, and the real sizes. The builder check then found 15 wording defects and 5 unclear pointers, mostly "above", "below" and "that step" that pointed nowhere after the move. The spec's "check here, rest there" left out the outcome where the command fails. A read line inside step 3 was reached too late for a resume, and once it stood where the resume enters, an authorized resume skipped the steps before the merge: two review rounds went into that one rule. Why the list names the steps: naming only the entry points passed the first fix.
+
+Why the spec says how a subagent reads rules (#187): the rule that drops an override line which widens the run stands in SKILL.md, which only the session has loaded, and nothing said what happens when the subagent cannot read its file or dies.
+
 Why rolled-back probes are allowed on a local database other sessions share: a Spec stage proved policy shapes, call counts and planning cost with rolled-back DDL and test rows, which made the spec exact (issue #112). The prompt said only "nothing to any shared environment", so it was unclear whether that was allowed. One script in one call, ending in ROLLBACK, bounds how long the probe holds its locks: a lock timeout only bounds the wait to take one, and a transaction left open between tool calls would block other sessions for as long as the stage pauses (PR #113 review). The statement timeout bounds a slow query inside it. A rollback does not undo everything: a sequence advanced by an insert stays advanced, which harms no other session; a call that leaves the database is not undone at all, so it is a question. The note in spec-notes.md lets the run see what was done. A write that commits would change what other sessions test against, so it stays a question.
 
 ## Acceptance checks
@@ -59,6 +63,8 @@ Why a rule on what is sent out lists its channels (#162): #158's spec kept a sec
 Why stopping and asking comes before undoing git state (#162): #91 designed an automatic take-back of a commit, and three review rounds and a later check each found new Critical or Important findings in it. It was replaced by a check that holds the push and asks.
 
 Why a rerun scenario's prompt is read (#162): #91's spec said no `Pass if` line changes, but two prompts lacked the `Lesson:` line its new rule reads, so their reruns would have failed for no fault of the skill.
+
+Why each pass line needs a question, and each claim a run (#187): the spec's scenario table gave pass lines that no question asked for, and its claim that a repo override still reaches the upkeep writer had no run at all. The Plan stage had to add both.
 
 Why commit order is checked: A spec once put a new constant after the commit whose test reads it.
 
