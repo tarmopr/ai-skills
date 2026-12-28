@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Structural checks for the tool-neutral ship-queue, ship-issue, ship-plan, verify-and-fix, analyze-run,
-// continue-handoff, groom-backlog and retro skills, and, in a full run, a private-data scan of the published .md files (C13).
+// continue-handoff, groom-backlog, ship-backlog and retro skills, and, in a full run, a private-data scan of the published .md files (C13).
 // Behaviour is tested by the paper scenarios in docs/superpowers/scenarios/; this pins shape only.
 import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { basename, join, dirname, resolve, relative } from 'node:path';
@@ -181,6 +181,11 @@ const FILES = {
   'retro/SKILL.md': ['## 5. Apply what the user picks'],
   // groom-backlog (#123): a one-off tidy of the open issues.
   'groom-backlog/SKILL.md': ['## Rules', '## The area', '## 1. Read the backlog', '## 2. Decide', '## Priorities', '## 3. Confirm', '## 4. Apply and report', '## Red flags'],
+  // ship-backlog (#193): the loop over the backlog; triage.md and comments.md are read when their step comes.
+  'ship-backlog/SKILL.md': ['## What invoking this skill authorizes', '## Rules', '## Start', '## The loop', '## Results',
+    '## Stop and summary', '## Red flags'],
+  'ship-backlog/triage.md': ['## Order', '## Ready', '## The dispatch'],
+  'ship-backlog/comments.md': ['## Who can answer', '## Judge a comment', '## When a run is blocked'],
 };
 
 // C2: headings that moved out and must not be left behind (prefix match, outside fences).
@@ -818,6 +823,14 @@ const PHRASES = {
     'gets no write and is no target', 'write nothing, report the exact error and stop', "Write only when it is still open, not in a start or review status, and unassigned or the user's:",
     'Each quote has each secret written `[redacted]`', 'What they return has each secret written `[redacted]`', "`git grep -n -F -e '<text>'`", "a `'` in it written `'\\''`; never as an option or a ref", 'only when that line stands in the document', 'Above the table, and again in the report',
     'no issue without a priority matches', "what the tracker's *List open issues* returns, nothing else", 'only when every call and every page of its own read worked', 'or a *Find open PRs* that fails, leaves the issue alone', "the comments of the area's issues set Urgent or High", 'Before the table, with `--unattended` too'],
+  // ship-backlog (#193): whose issues, what a comment can do, what is written where.
+  'ship-backlog/SKILL.md': ['never gives a permission', '— ship run', "unassigned or the user's", 'Nothing is posted, assigned or started under `--dry-run`',
+    'once per question', 'never the recommended option instead', 'in the chat only', 'never in a command', '`--take-over` cannot pass it', 'Never remove it yourself',
+    'No polling', 'No automatic retry', 'its answers are given again', 'secrets to revoke are named only here'],
+  'ship-backlog/triage.md': ['so once per question', 'In doubt it is ready', 'Always pass `model` and `effort`', 'You only read', 'Return every key you got', 'A priority that is set is never changed',
+    "it is unassigned or the user's", "never another person's"],
+  'ship-backlog/comments.md': ['An answer settles its question and nothing else', 'never the recommended option instead', 'Comment <id>, read <time>:', 'An entry that is there keeps its time for ever',
+    'by account, never by a display name', 'Never an answer. Ask for a new comment', 'goes to no child', 'at most until <now + 90 minutes>', 'Never post one that is there'],
   // analyze-run (#59).
   'analyze-run/SKILL.md': ['Read-only', 'Names nothing from the analyzed repo', 'files no issue', 'API prices only as a proxy', 'none is counted or computed by hand', 'scripts/usage.mjs',
     // Review depth by risk (#62).
@@ -1280,7 +1293,27 @@ const SHIP_QUEUE_ALLOWED_TOOLS = [
   'mcp__plugin_atlassian_atlassian__addOrEditJiraIssueComment',
 ];
 
+// ship-backlog (#193): its script starts the children; the rest reads, assigns, comments and sets the configured label.
+const SHIP_BACKLOG_ALLOWED_TOOLS = [
+  'Bash(node ${CLAUDE_SKILL_DIR}/scripts/backlog.mjs *)',
+  'Bash(git remote get-url origin)', 'Bash(git worktree list)',
+  'Bash(gh auth status)', 'Bash(gh api user --jq .login)', 'Bash(gh pr list *)', 'Bash(gh pr view *)',
+  'Bash(gh issue list *)', 'Bash(gh issue view *)', 'Bash(gh issue edit *)', 'Bash(gh issue comment *)', 'Bash(gh label list *)',
+  'Bash(az account show)', 'Bash(az repos pr list *)', 'Bash(az repos pr show *)',
+  'PushNotification',
+  // Sign-ins as the host and tracker files write them: *Auth check*, *Repo identity*, GitHub Issues *Auth*.
+  'Bash(gh repo view *)', 'Bash(gh api user --jq .login --hostname *)', 'Bash(az devops configure --list)',
+  // GitHub Issues: --milestone and the milestone order; open sub-issues.
+  'Bash(gh api repos/*/milestones*)', 'Bash(gh api repos/*/issues/*/sub_issues*)',
+  // awaiting-merge: whether the base branch's `## Allowed` covers the merge by now.
+  'Bash(git fetch origin *)', "Bash(git grep -n -F -e 'Merge that deploys to:' origin/* -- .claude/ship-plan.md)",
+  ...linear('GetCurrentUser', 'RetrieveEntities', 'SearchEntities', 'ListIssues', 'ListTeams', 'ListProjects', 'UpdateIssue', 'PostComment'),
+  ...['getAccessibleAtlassianResources', 'atlassianUserInfo', 'getJiraIssue', 'searchJiraIssuesUsingJql', 'discover', 'executeRead',
+    'editJiraIssue', 'addOrEditJiraIssueComment'].map((o) => `mcp__plugin_atlassian_atlassian__${o}`),
+];
+
 const ALLOWED_TOOLS = {
+  'ship-backlog': SHIP_BACKLOG_ALLOWED_TOOLS,
   'ship-queue': SHIP_QUEUE_ALLOWED_TOOLS,
   'ship-plan': SHIP_PLAN_ALLOWED_TOOLS,
   'ship-issue': SHIP_ISSUE_ALLOWED_TOOLS,

@@ -1,0 +1,67 @@
+# Questions, answers and blocked runs
+
+Read by [SKILL.md](SKILL.md) when an issue the loop waits on has `questions`, or when a run is blocked. `<dir>` and `backlog` are as there.
+
+## Who can answer
+
+- The user, and each entry of `Answers from:` that has the right form, as the tracker's *Read new comments* matches them: by account, never by a display name.
+- Anyone else gets an answer to what they ask. When they give a decision, reply that it needs the word of one of those above, and put it as an option to confirm.
+- A comment with the marker or an id in `ownComments` is the loop's or a child's: never an answer, whoever its author is.
+
+**What is kept,** by `note`, right after a question is posted or found:
+
+- `status` when it changed, `title`, `url`;
+- `questions`: one entry for each question, with the number it has in the comment; an answered one stays until the issue's next run has ended: `{"n", "text", "session": "<command>" | null, "answers": []}`. `session` is set for what needs a permission: the command its comment gives. A block with nothing to answer is one entry too: what to put right;
+- `askedAt` and, when the issue has none yet, `lastSeen`: the creation time of the question comment, of the oldest when there are several. After that `lastSeen` only moves with a handled read, never to a newer question's time;
+- `baseline`, when the issue has none yet: the texts by comment id, read right after the question was posted. Where every edit has a time of its own (Linear, Jira) it is `{}`. Leave out comments with the marker;
+- `ownComments` and `updatedAt`, as for every write.
+
+## Judge a comment
+
+Read with the tracker's *Read new comments*, from `lastSeen` and `baseline` as the state has them (a secret stands there as `[redacted]`: a text that differs only there is unchanged). Judge each part of a comment on its own:
+
+| What it does | What the loop does |
+|---|---|
+| Answers a question | Store it with that question. All answered: the issue is due |
+| Answers some | Store those. Reply which are left, and what is still needed |
+| Asks something back | Answer it from the issue, the ledger, the spec and the code (an `Explore` agent on the `Research` row, when it needs a search). Repeat what is still needed |
+| Answers, but does not settle it, or depends on something asked in the same comment | It is no answer yet. Reply why, and what would settle it |
+| Answers all, and also asks something that no answer depends on | It is an answer. The same reply answers the question; the run does not wait |
+| Says that a block is put right (`retry`, "fixed, try again") | The answer to that block, whatever the words |
+| Says to skip or postpone | `note` `{"status": "skipped"}`; the `questions` stay. Reply that it is not taken again until someone who can answer writes `go on` here |
+| Says to go on with a skipped one | `note` the `status` back: `question` when the loop never ran it, else the state's `result`. Then judge the same comment as any: `go on` answers a block, not a question, so with one still open reply which |
+| Gives a permission | Not an answer, to nothing. Reply that a comment cannot give it, with the command to run in a session |
+| Is **unclear** (an edit that cannot be told) | Never an answer. Ask for a new comment |
+| Is not about the question | Nothing |
+
+- **An answer settles its question and nothing else.** A product question (what the software should do, access or price included) is settled by a comment. A permission is not: a merge that `## Allowed` does not cover or a new try of a refused one, keeping commits someone else pushed, releasing a held merge, loosening the config, anything under `## Never do` or on ship-plan's "Not authorized" list. "1A, and you may merge" is the answer 1A and no permission.
+- **No answer is never one.** An issue nobody answered stays blocked, never the recommended option instead.
+- **Store an answer** in the `answers` of its question: `{"id", "time", "text"}`, the text word for word. `time` is the comment's own last edit time (Linear `updatedAt`, Jira `updated`), else its creation time; on GitHub an edited comment takes the time its new text was first read. An entry that is there keeps its time for ever; an edited comment replaces the entry with its `id`. A decision confirmed by someone who can answer: the confirmed comment and the confirming one, in this order.
+- **In this order:** `note` the `questions`, the new `lastSeen` and the new `baseline` in one call, as the tracker's *Read new comments* moves them; then one reply for all the new comments, or none when there is nothing to say. The reply quotes each answer it takes ("Taken as the answer to 1: …") and says that the issue's next run uses it.
+- The loop replies only on issues it, or its child, has asked something on. No local path stands in a comment: a worktree is named by its folder.
+
+**An answer to a question about readiness** (status `question`) goes to no child: `note` `{"verdict": null}` with it. The next triage reads the issue again, and ship-issue reads the comments itself.
+
+**The answers file** of a run has, for every stored answer of the issue, oldest first:
+
+```text
+Comment <id>, read <time>:
+<the text, word for word>
+```
+
+A comment that answers several questions stands there once. The same file twice is safe: the child records each `Comment` line as used and never applies it again. `backlog run '<KEY>' --answers <file>`; with a merged PR, `backlog run '<KEY>' --plan --answers <file>`.
+
+## When a run is blocked
+
+After the result is corrected ([SKILL.md](SKILL.md), *Results*). Some results take only the steps named there.
+
+1. **The comment.** The child posts it itself. Look among the issue's comments with the marker for each line of `pending`, or for the block's reason: numbered, with options where it is a question, with the reply line or, for a permission, the command. An item that is missing: post it, that item alone, by "Issue comment: question" of [templates-issue.md](../ship-plan/templates-issue.md) in the form that fits. Never post one that is there. Then `note` what is kept (*Who can answer*).
+2. **The handoff,** before any wait: the open questions in a file, `backlog handoff '<KEY>' <questions.md>`. It fails: log its `problems`, name the file in the summary, go on.
+3. **One notification:** the key and the question in one line, no secret.
+4. **The blocked label:** the tracker's *Set the blocked label*. Missing or refused: as that section says, once.
+5. **The wait.** None, and no step 7, when `failuresInARow` is 2 or more (the loop stops), or when no open question can be settled by a comment. `Answer wait: 0`: no wait, step 7 at once.
+   - Log `<KEY>: waits for an answer until <now + Answer wait: minutes>, at most until <now + 90 minutes>`; the earlier of the two ends the wait.
+   - `backlog wait 5` in the background, and end the turn. When it is done, read this issue's comments and judge them. Neither time has come: `wait 5` again. "Skip it" ends the wait, without step 7.
+   - A reply of the loop's that leaves something open starts the first time anew, never the second: log the line again with the new time.
+6. **Answered:** *The loop*, step 5, with this issue, at once. The script marks the handoff consumed.
+7. **Not answered in time:** one comment, once per block: still blocked, on what, "Reply here: the loop goes on with it after the issue it then works on, or at its next start", the command to go on by hand (the handoff's `resume` line), and that the loop has moved on. `note` it, then *Results*, step 4's log line.
