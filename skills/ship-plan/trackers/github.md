@@ -112,8 +112,11 @@ A priority is a label: one of `## GitHub Issues` `Priority labels:`, listed high
   | 3 | 1st | 1st | 2nd | 3rd |
   | 2 | 1st | 1st | 2nd | 2nd |
 
+- The issue's grade now is its priority label (the highest one), shown by the label's name. Compare a grade with a label by place in the config's list: the label the grade maps to against the label the issue has. The same label: no change. A 5th or later label counts as below `Low`'s.
 - A run never creates a priority label. `gh label list -R <Repo> --search "<label>" --json name` must return the label by its exact name; else nothing is written on the issue, and the report names the label.
 - Write: `gh issue edit <n> -R <Repo> --add-label "<label>"`, in the same command `--remove-label "<other label>"` for each other priority label the issue has.
+- A label goes into a command in double quotes; one that holds `$`, a backtick, `"` or `\` goes in single quotes instead, a `'` in it written `'\''`.
+- A refused priority write is reported with the exact error and not retried another way; that refusal alone is not **GitHub Issues unavailable**.
 
 ## Link the PR
 
@@ -139,7 +142,7 @@ A comment on the issue being linked (GitHub mentions are the links; no sub-issue
 
 `gh issue list -R <Repo> --state open --search "sort:updated-desc" --limit 101 --json number,title,labels,assignees,updatedAt,milestone,createdAt`, the first 100 written to a file for the agent that reads it; it reads a body with *Read an issue* only for an issue whose title or labels fit. A 101st result means the list was cut to the 100 most recently updated, and the report says so.
 
-**One milestone:** for a caller that names one. `gh api repos/<owner>/<name>/milestones --hostname <host>` (the API returns open milestones only; never add a `?` query, which the shell expands). The name must match exactly one title, ignoring case; none or several: the caller lists the titles and stops. The call returns at most 30: with 30 and no match, the report says the list may have been cut. Then add `--milestone "<title>"` to the list command above, the title as the API gives it. A title that holds `"`, `$`, a backtick or `\` goes in single quotes instead, a `'` in it written `'\''`.
+**One milestone:** for a caller that names one. `gh api repos/<owner>/<name>/milestones --paginate --hostname <host>` (the API returns open milestones only; never add a `?` query, which the shell expands). The name must match exactly one title, ignoring case; none or several: the caller lists the titles and stops. Then add `--milestone <number>` to the list command above, the `number` the API gives for that title: a title can hold shell characters, or be all digits.
 
 **The whole list,** only for a caller that asks for it (everyone else keeps the 100): `--limit 1000` in place of `--limit 101`, and every result goes to the file. 1000 results: the list may have been cut, and the report says so.
 
