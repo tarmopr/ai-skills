@@ -1,5 +1,5 @@
 // An issue's worktree and ledgers: making the one, reading the others, and removing both when all is done.
-import { copyFileSync, cpSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, realpathSync, rmSync, statSync } from 'node:fs';
+import { copyFileSync, cpSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, readlinkSync, realpathSync, rmSync, statSync } from 'node:fs';
 import { spawn } from 'node:child_process';
 import { basename, dirname, join, relative } from 'node:path';
 import { runGit, SAFE_GIT } from '../../ship-plan/scripts/runner-lib.mjs';
@@ -26,6 +26,9 @@ export const checkouts = (main) => runGit(main, ['worktree', 'list', '--porcelai
 // Whether path is a linked worktree of this repo itself: never a link to one, nor the main checkout.
 export const isWorktree = (main, path) => Boolean(lstatSync(path, { throwIfNoEntry: false })?.isDirectory())
   && checkouts(main).slice(1).some((c) => real(c) === real(path));
+
+// The issue's worktree, or null: from the key, never from a path in state.json.
+export const worktreeOf = (main, key) => (isWorktree(main, worktreePath(main, key)) ? worktreePath(main, key) : null);
 
 // What `git status` lists: [{ code, path }], a folder with a `/` at its end. ignored: only what git ignores.
 const statusOf = (tree, ignored) => runGit(tree, ['status', '--porcelain', '-z', '--no-renames', '--untracked-files=normal', ...(ignored ? ['--ignored=traditional'] : [])])
@@ -223,7 +226,8 @@ function reasonToKeep(main, key, issue) {
   const path = worktreePath(main, key);
   if (issue?.status !== 'done') return `the issue's status is ${issue?.status ?? 'not known'}, not done`;
   if (!lstatSync(path, { throwIfNoEntry: false })) return 'no worktree is there';
-  if (!isWorktree(main, path)) return `${relative(main, path)} is no worktree of this repo`;
+  if (!isWorktree(main, path)) return `${relative(main, path)} is no worktree of this repo${issue.ledgersAt ? `: if a removal that failed left it, the copies are in ${oneLine(issue.ledgersAt)}` : ''}`;
+  if (lstatSync(join(path, '.superpowers'), { throwIfNoEntry: false })?.isDirectory() === false) return 'its .superpowers is no folder';
   const all = readTree(path);
   const mine = ofIssue(all, key);
   const changed = changedSince(mine, issue.ledgers ?? {});
@@ -243,6 +247,9 @@ function reasonToKeep(main, key, issue) {
   const hidden = runGit(path, ['ls-files', '-v', '-z']).split('\0').find((l) => /^[a-zS] /.test(l) && existsSync(join(path, l.slice(2))));
   if (hidden) return `git was told not to show changes of ${oneLine(hidden.slice(2))}`;
   const gitDir = runGit(path, ['rev-parse', '--absolute-git-dir']).trim();
+  // git would refuse the removal of these two
+  if (existsSync(join(gitDir, 'locked'))) return 'the worktree is locked';
+  if (existsSync(join(gitDir, 'modules')) || runGit(path, ['ls-files', '-s', '-z']).split('\0').some((l) => l.startsWith('160000 '))) return 'it holds a submodule';
   const busy = BUSY.find((f) => existsSync(join(gitDir, f)));
   if (busy) return `git is in the middle of something there (${busy})`;
   // commits only this worktree knows: at its HEAD, or left behind when a detached HEAD moved on
@@ -250,7 +257,9 @@ function reasonToKeep(main, key, issue) {
   for (const sha of new Set(['HEAD', ...heads])) {
     if (!runGit(path, ['for-each-ref', '--count=1', '--contains', sha, 'refs/heads', 'refs/remotes', 'refs/tags']).trim()) return `${sha === 'HEAD' ? 'its HEAD' : sha.slice(0, 12)} has commits that are on no branch`;
   }
-  const waiting = list(main).find((h) => h.meta.status === 'pending' && readFileSync(h.file, 'utf8').includes(path));
+  // named to its end: A-1 is not in A-10 or A-1.b, but in `A-1/docs` and `A-1.`
+  const named = new RegExp(`${relative(main, path).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\w-]|\\.\\w)`);
+  const waiting = list(main).find((h) => h.meta.status === 'pending' && named.test(readFileSync(h.file, 'utf8')));
   if (waiting) return `a pending handoff points there: ${waiting.file}`;
   return null;
 }
@@ -325,33 +334,73 @@ function sortIgnored(main, path) {
   return { copy: out.copy.sort(), drop: out.drop.sort() };
 }
 
-// Copy .superpowers/ and every ignored document to <dir>/done/<key>/, then remove the worktree; never
-// with --force, so git still refuses what it finds unsaved. Returns { ledgers (the copy), copied,
-// dropped (ignored and not copied) } or { reason }.
-export function tidy(main, dir, key, issue) {
+// Whether b holds what a holds: the same names, kinds, bytes and link targets.
+function sameTree(a, b) {
+  const [x, y] = [a, b].map((f) => lstatSync(f, { throwIfNoEntry: false }));
+  if (!x || !y) return false;
+  if (x.isSymbolicLink()) return y.isSymbolicLink() && readlinkSync(a) === readlinkSync(b);
+  if (x.isFile()) return y.isFile() && sameFile(a, b);
+  if (!x.isDirectory() || !y.isDirectory()) return false;
+  const names = readdirSync(a).sort();
+  return names.join('\0') === readdirSync(b).sort().join('\0') && names.every((n) => sameTree(join(a, n), join(b, n)));
+}
+
+// Copy .superpowers/ to <dir>/done/<key>/superpowers/ and every ignored document to files/ beside it: two
+// folders made here, so nothing is written through a link that came from the child's tree. Then look at
+// everything once more, call onCopied(copy), and remove the worktree; never with --force, so git still
+// refuses what it finds unsaved.
+//
+// Until git starts to remove, the worktree is whole, and a copy that is not used goes. From then on the
+// copy is never deleted, whatever git says: a removal that fails has deleted a part, and what is left is
+// no worktree any more. Returns { ledgers (the copy), copied, dropped (ignored and not copied) }, or
+// { reason }, with these three too when the removal had started.
+export function tidy(main, dir, key, issue, onCopied) {
   const path = worktreePath(main, key);
-  try {
+  const look = () => {
     const reason = reasonToKeep(main, key, issue);
     if (reason) return { reason };
     const ignored = sortIgnored(main, path);
-    if (ignored.keep) return { reason: `git ignores it, and it is neither a document nor known build output: ${oneLine(ignored.keep)}` };
-    let to = join(dir, 'done', folderName(key));
-    for (let n = 2; existsSync(to); n++) to = join(dir, 'done', `${folderName(key)}-${n}`);
-    const copy = join(path, LOCAL_CONFIG);
-    const mine = statusOf(path).some((c) => ownCopy(main, path, c));
+    return ignored.keep ? { reason: `git ignores it, and it is neither a document nor known build output: ${oneLine(ignored.keep)}` } : ignored;
+  };
+  let to = null;
+  const unused = (reason) => {
     try {
-      cpSync(join(path, '.superpowers'), to, { recursive: true, verbatimSymlinks: true });
-      for (const name of ignored.copy) cpSync(join(path, name), join(to, 'files', name));
-      if (mine) rmSync(copy);
-      runGit(main, ['worktree', 'remove', path]);
-    } catch (e) {
-      // the worktree stays: so nothing of the copy is needed
-      rmSync(to, { recursive: true, force: true });
-      if (mine && !existsSync(copy)) copyFileSync(join(main, LOCAL_CONFIG), copy);
-      return { reason: `the copy or git worktree remove failed: ${gitWords(e)}` };
+      if (to) rmSync(to, { recursive: true, force: true });
+    } catch {
+      // a copy too many
     }
-    return { ledgers: to, copied: ['.superpowers/', ...ignored.copy.map(oneLine)], dropped: ignored.drop.map(oneLine) };
+    return { reason };
+  };
+  let found;
+  try {
+    found = look();
+    if (found.reason) return found;
+    mkdirSync(join(dir, 'done'), { recursive: true });
+    let free = join(dir, 'done', folderName(key));
+    for (let n = 2; lstatSync(free, { throwIfNoEntry: false }); n++) free = join(dir, 'done', `${folderName(key)}-${n}`);
+    mkdirSync(free);
+    to = free;
+    const pairs = [['.superpowers', join(to, 'superpowers')], ...found.copy.map((name) => [name, join(to, 'files', name)])];
+    for (const [name, copy] of pairs) cpSync(join(path, name), copy, { recursive: true, verbatimSymlinks: true });
+    const now = look();
+    if (now.reason) return unused(now.reason);
+    const changed = pairs.find(([name, copy]) => !sameTree(join(path, name), copy))?.[0];
+    if (changed || JSON.stringify(now) !== JSON.stringify(found)) return unused(`it changed while it was copied${changed ? `: ${oneLine(changed)}` : ''}`);
+    onCopied(to);
   } catch (e) {
-    return { reason: `could not be read: ${gitWords(e)}` };
+    return unused(`could not be read or copied: ${gitWords(e)}`);
+  }
+
+  const all = { ledgers: to, copied: ['.superpowers/', ...found.copy.map(oneLine)], dropped: found.drop.map(oneLine) };
+  const config = join(path, LOCAL_CONFIG);
+  let mine = false;
+  try {
+    mine = statusOf(path).some((c) => ownCopy(main, path, c));
+    if (mine) rmSync(config);
+    runGit(main, ['worktree', 'remove', path]);
+    return all;
+  } catch (e) {
+    if (mine && isWorktree(main, path) && !existsSync(config)) copyFileSync(join(main, LOCAL_CONFIG), config);
+    return { reason: `git worktree remove failed, and may have deleted a part: ${gitWords(e)}; all that was there is in ${to}`, ...all };
   }
 }

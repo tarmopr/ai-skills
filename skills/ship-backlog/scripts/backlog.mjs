@@ -19,10 +19,11 @@ import { existsSync, readFileSync, realpathSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { excludeRunFiles } from '../../ship-plan/scripts/runner.mjs';
 import { runGit } from '../../ship-plan/scripts/runner-lib.mjs';
-import { checkKey, holding, inLoop, iso, living, loadState, log, lost, mainCheckout, MINUTE, newLoop, oneLine, readSettings, redactAll, refuseLive, Refused, stateDir, until, update, Usage } from './backlog-lib.mjs';
+import { checkedLoop, checkKey, holding, inLoop, iso, living, loadState, log, lost, mainCheckout, MINUTE, newLoop, oneLine, PROFILES, readSettings, redactAll, refuseLive, Refused, stateDir, until, update, Usage } from './backlog-lib.mjs';
+import { answersFile, kept, readAnswersFile, readStore, rejectedLines } from './backlog-answers.mjs';
 import { writeHandoff } from './backlog-handoff.mjs';
-import { CHILD_RESULTS, FAILURES, keptAnswers, readAnswersFile, run, settleDead, tally } from './backlog-run.mjs';
-import { heldBy, readTrees, tidy, worktreePath } from './backlog-work.mjs';
+import { CHILD_RESULTS, FAILURES, run, settleDead, tally } from './backlog-run.mjs';
+import { heldBy, readTrees, snapshot, tidy, worktreeOf, worktreePath } from './backlog-work.mjs';
 
 export { until };
 
@@ -52,7 +53,7 @@ const AREA = {
   milestone: isText,
   topic: isText,
   max: (v) => Number.isInteger(v) && v > 0,
-  profile: (v) => ['fast', 'balanced', 'thorough'].includes(v),
+  profile: (v) => PROFILES.includes(v),
 };
 
 const blockerList = (v) => Array.isArray(v) && v.every((b) => isObject(b) && isText(b.key) && typeof b.done === 'boolean');
@@ -103,19 +104,19 @@ function start(main, dir, [areaFile], { takeOver }) {
     refuseLive(dir, state, takeOver);
     settleDead(main, dir, state);
     state.loop = newLoop(area, settings);
-    const answers = (key) => {
-      const { file, rejected } = keptAnswers(main, state, key);
-      return { answers: file ?? null, ...(rejected ? { answersRejected: rejected } : {}) };
-    };
+    const { texts, rejected } = readStore(main, Object.keys(state.issues));
+    log(dir, ...rejectedLines(rejected));
+    const mine = (key) => ({ worktree: worktreeOf(main, key), answers: kept(texts, key) === null ? null : answersFile(main, key) });
     const pick = (status) => Object.entries(state.issues).filter(([, i]) => status.includes(i.status));
     return {
       loop: state.loop.id,
       settings,
       waiting: pick(WAITING).map(([key, i]) => ({
         key, status: i.status, reason: i.reason ?? null, title: i.title ?? null, url: i.url ?? null, pr: i.pr ?? null, questions: i.questions ?? null,
-        askedAt: i.askedAt ?? null, lastSeen: i.lastSeen ?? null, worktree: i.worktree ?? null, handoff: i.handoff ?? null, report: i.report ?? null, ...answers(key),
+        askedAt: i.askedAt ?? null, lastSeen: i.lastSeen ?? null, handoff: i.handoff ?? null, report: i.report ?? null, ...mine(key),
       })),
-      interrupted: pick(['interrupted']).map(([key, i]) => ({ key, reason: i.reason, plan: Boolean(i.run?.plan), worktree: i.worktree ?? null, ...answers(key) })),
+      interrupted: pick(['interrupted']).map(([key, i]) => ({ key, reason: i.reason, plan: Boolean(i.run?.plan), ...mine(key) })),
+      answersRejected: rejected,
       kept: keptOf(main, state),
       lastStop: state.lastStop && { kind: state.lastStop.kind, text: state.lastStop.text, at: state.lastStop.at },
       lastGroom: state.lastGroom,
@@ -190,8 +191,12 @@ function note(main, dir, [key, file], { loop }) {
     else if (issue.judged) Object.assign(issue.judged, now);
     if (ownComments === null) delete issue.ownComments;
     else if (ownComments) issue.ownComments = [...new Set([...(issue.ownComments ?? []), ...ownComments])];
-    if (status === 'open' || status === null) for (const f of ['status', 'reason', 'ledgers']) delete issue[f];
-    else if (status) issue.status = status;
+    if (status === 'open' || status === null) {
+      for (const f of ['status', 'reason', 'ledgers']) delete issue[f];
+      // the user's word that nobody works on it: its worktree's ledgers are as they should be now
+      const now = snapshot(main, key);
+      if (Object.keys(now).length) issue.ledgers = now;
+    } else if (status !== undefined) issue.status = status;
     // the session found that the issue's last run failed after all: it counts, once
     const result = state.loop.results.find((r) => r.key === key && r.run === issue.runs);
     if (result && FAILURES.includes(status)) result.failed = true;
@@ -225,7 +230,10 @@ function wait(dir, [text], { loop }) {
 }
 
 function handoff(main, dir, [key, questionsFile], { loop }) {
-  const [issue, settings] = inLoop(dir, loop, (state) => [state.issues[key] ?? {}, state.loop.settings]);
+  const [issue, settings] = inLoop(dir, loop, (state) => {
+    checkedLoop(state.loop);
+    return [state.issues[key] ?? {}, state.loop.settings];
+  });
   const made = writeHandoff({ main, key, issue, settings, questionsFile });
   if (made.problems) throw Object.assign(new Error('the handoff file has problems'), { more: { key, handoff: made.handoff, problems: made.problems } });
   inLoop(dir, loop, (state) => {
@@ -236,10 +244,18 @@ function handoff(main, dir, [key, questionsFile], { loop }) {
 
 function tidyIssue(main, dir, [key], { loop }) {
   const issue = inLoop(dir, loop, (state) => state.issues[key]);
-  const made = tidy(main, dir, key, issue);
-  if (made.reason) return { key, removed: false, reason: made.reason };
-  inLoop(dir, loop, (state) => Object.assign(state.issues[key], { worktree: null, ledgers: null, ledgersAt: made.ledgers }));
-  log(dir, `${key}: worktree removed, copies in ${made.ledgers}${made.dropped.length ? `, dropped: ${made.dropped.join(', ')}` : ''}`);
+  // where the copies are is known before the first file goes
+  const made = tidy(main, dir, key, issue, (to) => {
+    inLoop(dir, loop, (state) => { state.issues[key].ledgersAt = to; });
+    log(dir, `${key}: copied to ${to}, removing the worktree`);
+  });
+  if (made.reason) {
+    if (made.ledgers) log(dir, `${key}: ${made.reason}`);
+    const { reason, ...copies } = made;
+    return { key, removed: false, reason, ...copies };
+  }
+  inLoop(dir, loop, (state) => Object.assign(state.issues[key], { worktree: null, ledgers: null }));
+  log(dir, `${key}: worktree removed${made.dropped.length ? `, dropped: ${made.dropped.join(', ')}` : ''}`);
   return { key, removed: true, ...made };
 }
 

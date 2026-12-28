@@ -6,7 +6,7 @@ import { constants } from 'node:os';
 import { dirname, join } from 'node:path';
 import { acquireLock, alive, clean, groupAlive, makeDir, readLock, readState, releaseLock, runGit, setChildPid, writeState } from '../../ship-plan/scripts/runner-lib.mjs';
 import { endChildren, haltChildren, logStore, redact } from '../../ship-plan/scripts/runner-child.mjs';
-import { baseBranch, CHILD_MODES, configSections, modelRows, parseConfig } from '../../ship-plan/scripts/runner.mjs';
+import { baseBranch, CHILD_MODES, configSections, EFFORTS, MODEL_NAME, modelRows, parseConfig } from '../../ship-plan/scripts/runner.mjs';
 
 // One minute of every wait; the tests make it short. Never used for the clock rules (the sign of
 // life, the 24 hours of a daily limit, a reset 6 hours away).
@@ -53,10 +53,12 @@ export const stateDir = (main) => join(main, '.superpowers', 'ship-backlog');
 const DASHED = /^[A-Z][A-Z0-9]*-\d+$/;
 const NUMBERED = /^(?:[A-Za-z0-9][A-Za-z0-9-]*\/[A-Za-z0-9._-]+)?#\d+$/;
 
+const isKey = (key, forms = [DASHED, NUMBERED]) => typeof key === 'string' && !key.includes('\n') && forms.some((f) => f.test(key));
+
 // An issue key in the tracker's form. It names files, a folder and an environment variable.
 export function checkKey(key, tracker) {
   const forms = tracker === 'github' ? [NUMBERED] : tracker === 'jira' || tracker === 'linear' ? [DASHED] : [DASHED, NUMBERED];
-  if (typeof key !== 'string' || key.includes('\n') || !forms.some((f) => f.test(key))) throw new Usage(`${JSON.stringify(key)} is not an issue key of this tracker`);
+  if (!isKey(key, forms)) throw new Usage(`${JSON.stringify(key)} is not an issue key of this tracker`);
   return key;
 }
 
@@ -99,7 +101,7 @@ export function readSettings(main) {
     return fallback;
   };
   const base = baseBranch(main, runner);
-  if (!/^[A-Za-z0-9][\w./-]*$/.test(base.name) || base.name.includes('..')) throw new Error(`${file}: "${base.name}" is not a branch name`);
+  if (!isBranch(base.name)) throw new Error(`${file}: "${base.name}" is not a branch name`);
   let childMode = field('queue', 'Child permission mode') || 'auto';
   if (!CHILD_MODES.includes(childMode)) {
     warnings.push(`Child permission mode: "${childMode}" is not one of ${CHILD_MODES.join(', ')}; using auto`);
@@ -125,10 +127,34 @@ export function readSettings(main) {
   };
 }
 
+const isBranch = (v) => typeof v === 'string' && /^[A-Za-z0-9][\w./-]*$/.test(v) && !v.includes('..');
+export const PROFILES = ['fast', 'balanced', 'thorough'];
+
+// The loop of state.json, for a command that puts its values into a prompt, an argument or a path. A
+// child can write that file, so each one is checked again, every time.
+export function checkedLoop({ area, settings }) {
+  const good = {
+    profile: area?.profile === null || PROFILES.includes(area?.profile),
+    base: isBranch(settings?.base),
+    model: typeof settings?.model === 'string' && MODEL_NAME.test(settings.model) && !settings.model.startsWith('-'),
+    effort: EFFORTS.includes(settings?.effort),
+    childMode: CHILD_MODES.includes(settings?.childMode),
+  };
+  const bad = Object.keys(good).filter((k) => !good[k]);
+  if (bad.length) throw new Error(`state.json: the loop's ${bad.join(', ')} does not have the right form: start the loop again`);
+}
+
 // ---- state
 
 const EMPTY = { loop: null, lastStop: null, lastGroom: null, listed: [], starts: [], costs: [], issues: {} };
-export const loadState = (dir) => ({ ...structuredClone(EMPTY), ...readState(dir) });
+export function loadState(dir) {
+  const state = { ...structuredClone(EMPTY), ...readState(dir) };
+  // the keys name files and folders
+  for (const key of Object.keys(state.issues)) {
+    if (!isKey(key)) throw new Error(`${join(dir, 'state.json')}: ${JSON.stringify(key)} is not an issue key`);
+  }
+  return state;
+}
 
 // Read, change and write the state while no other command does: a `run` and a `note` may write at the
 // same time. The mutex is a lock folder of its own, held for milliseconds; one left by a process that
