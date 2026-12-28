@@ -286,6 +286,8 @@ az pipelines runs list --pipeline-ids <pipeline> --branch refs/heads/<base> --to
 
 The base branch's last runs: `az pipelines runs list --pipeline-ids <pipeline> --branch refs/heads/<base> --top 3 --query-order QueueTimeDesc --query "[].{id:id,status:status,result:result,sourceVersion:sourceVersion}" -o json`.
 
+**The newest finished run:** the same with `--top 20` and `--query "[?status=='completed'].{id:id,result:result,sourceVersion:sourceVersion}"`, its first entry; green as *Watch a run* says. No `Workflow:` configured: leave out `--pipeline-ids`, and take all entries with the first one's `sourceVersion`: one red is red, and that one is the run.
+
 ## Watch a run
 
 Run this once with `run_in_background`; it ends when the run completes, or after about 30 minutes, and its last line is the state:

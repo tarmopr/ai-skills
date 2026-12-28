@@ -1301,6 +1301,8 @@ const SHIP_BACKLOG_ALLOWED_TOOLS = [
   'Bash(gh issue list *)', 'Bash(gh issue view *)', 'Bash(gh issue edit *)', 'Bash(gh issue comment *)', 'Bash(gh label list *)',
   'Bash(az account show)', 'Bash(az repos pr list *)', 'Bash(az repos pr show *)',
   'PushNotification',
+  // base-red: the base branch's newest finished run, before a child is started.
+  'Bash(gh run list *)', 'Bash(az pipelines runs list *)',
   // Sign-ins as the host and tracker files write them: *Auth check*, *Repo identity*, GitHub Issues *Auth*.
   'Bash(gh repo view *)', 'Bash(gh api user --jq .login --hostname *)', 'Bash(az devops configure --list)',
   // GitHub Issues: --milestone and the milestone order; open sub-issues.

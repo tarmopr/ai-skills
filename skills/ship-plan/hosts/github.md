@@ -151,6 +151,8 @@ Merge with the configured method: `gh pr merge <n> --match-head-commit <head> --
 
 The base branch's last runs: `gh run list --branch <base> --workflow <config Workflow> --limit 3`.
 
+**The newest finished run:** `gh run list --branch <base> --workflow <config Workflow> --status completed --limit 1 --json databaseId,conclusion`. Green: `conclusion` is `success` or `skipped`, unless the config's `Green:` says otherwise; anything else is red. No `Workflow:` configured: `--limit 20 --json databaseId,conclusion,headSha` without `--workflow`, and all runs with the first one's `headSha`: one red is red, and that one is the run.
+
 ## Watch a run
 
 `gh run watch <id> --exit-status` with `run_in_background`. If it exits 1, check `gh run view <id> --json status,conclusion` before calling the run red: `gh run watch` also exits 1 on a transient GitHub API error while the run carries on.

@@ -1012,9 +1012,11 @@ test('an interrupted issue that a person finished or that went to someone else c
 test('quiet: a held issue is not loud, and nothing about it is lost once it is free', (t) => {
   const w = setup(t);
   const live = put(join(w.main, planLedger('A-1')), [planFirst('A-1', '3')]);
-  const seen = (pr = 'MERGED') => w.ok(['seen', w.file([{ key: 'A-1', updatedAt: NOW, blockers: [], pr }])]);
-  const again = () => {
+  let updatedAt = NOW;
+  const seen = (pr = 'MERGED') => w.ok(['seen', w.file([{ key: 'A-1', updatedAt, blockers: [], pr }])]);
+  const again = (change = () => {}) => {
     w.ok(['stop', w.file({ kind: 'nothing', text: '' })]);
+    change();
     w.start();
     const { quiet, prChanged, held } = seen();
     return [quiet, prChanged, Object.keys(held)];
@@ -1022,8 +1024,13 @@ test('quiet: a held issue is not loud, and nothing about it is lost once it is f
   w.start();
   seen('OPEN');
   w.ok(['note', 'A-1', w.file({ status: 'awaiting-merge', pr: 'OPEN' })]);
-  seen();
+  // a push, a merge or an edit of an issue the loop asked nothing on, all after the stop
   assert.deepEqual(again(), [true, ['A-1'], ['A-1']]);
+  assert.deepEqual(again(() => { updatedAt = '2026-12-02T10:00:00Z'; }), [true, ['A-1'], ['A-1']]);
+  // asked on: a comment can be the user's word to go on, so it is told, once
+  w.ok(['note', 'A-1', w.file({ questions: [{ n: 1, text: 'which db?', for: 'child', command: null, answers: [] }] })]);
+  assert.deepEqual(again(), [true, ['A-1'], ['A-1']]);
+  assert.deepEqual(again(() => { updatedAt = '2026-12-03T10:00:00Z'; }), [false, ['A-1'], ['A-1']]);
   assert.deepEqual(again(), [true, ['A-1'], ['A-1']]);
   const old = Date.now() / 1000 - 31 * 60;
   utimesSync(live, old, old);

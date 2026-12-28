@@ -31,7 +31,7 @@ To it comes each issue the loop waits on that the list lacks: read it. Closed: i
 
 ## Issues the loop waits on
 
-These rules hold for `interrupted` ones too, the first that fits: closed, `held`, someone else's, set aside, `prChanged`. **An `interrupted` or `base-red` one that is open or merged, the user's or unassigned, and neither in `held` nor set aside is gone on with.**
+These rules hold for `interrupted` ones too, the first that fits: closed, `held`, someone else's, set aside, `prChanged`. **An `interrupted` or `base-red` one that is open or merged, the user's or unassigned, and neither in `held` nor set aside is gone on with,** a `base-red` one after *The base branch* below.
 
 **`prChanged`:** repeated until a `note` gives the `pr` or a child starts. The issue is due when:
 
@@ -41,21 +41,27 @@ These rules hold for `interrupted` ones too, the first that fits: closed, `held`
 | `awaiting-merge` | the PR was merged by hand, or `allowed` now covers the merge its question names |
 | any other | never |
 
-Due: `note` no `pr`, its run takes it. Not due: `note` the new `pr`. In `held`: `note` nothing. It is told again when the issue is free, and makes no start loud until then.
+Whichever rule fits, and also for an issue the loop does not wait on: due: `note` no `pr`, its run takes it. In `held`: `note` nothing; it is told again when the issue is free, and makes no start loud until then. Else `note` the new `pr`.
 
 **`held`** (in `seen`; `start` gives it for each issue): someone else works on it, or went on with it by hand. It is not taken and gets no reply; the summary names it. When the loop has asked on it, read its new comments for one thing only, the user's own word to go on with this issue ("go on with it"; never another person's), and `note` nothing without it. That word, there or typed in the session, makes it the first due one: `note` `{"status": "open"}`, which sets `goOn` until a run is let in, then judge its new comments.
 
 **Closed in the tracker:**
 
 - Its PR is merged: it is `merged-open` in all but name. The other rules here hold for it as for an open one, and its run goes with `--plan`. Only when it is in `held` without the user's word to go on, the next line holds.
-- Else a person ended it, or finished it by hand. Take the blocked label off, `note` `{"status": "done", "questions": null}`, `tidy`, and name it in the summary. It is not run again.
+- Else a person ended it, or finished it by hand. Take the blocked label off, only when the issue is unassigned or the user's; `note` `{"status": "done", "questions": null}`, `tidy`, and name it in the summary. It is not run again.
 
-**Assigned to someone else by now:** left as it is and named. One the loop waits on gets `note` `{"status": "reassigned"}`, with the new `pr` when that changed. Unassigned or the user's again: it comes back.
+**Assigned to someone else by now:** left as it is and named. One the loop waits on gets `note` `{"status": "reassigned"}`, but a `skipped` one stays `skipped`. A `reassigned` one that is unassigned or the user's again comes back.
 
 **Set aside** (`skipped`, `reassigned`): never due, also merged or with every question answered. A `skipped` one comes back only by the word to go on ([comments.md](comments.md), *Judge a comment*). **It comes back** by a `note` of its `status`:
 
 - `"back"`, the status it had before, when the loop never ran it or a question of it has no answer. It is waited on as before.
 - else `"open"`: it is due, since what changed meanwhile was not acted on.
+
+**The base branch,** before the run of a `base-red` issue and of no other: read its newest finished run (the host's *Find the base-branch run*). The config says CI `None`: go on.
+
+- Green: the issue is gone on with.
+- Red: start no child, for any issue. Log `base red: run <id>` and `stop` (`fault`), with the usual summary and notification. When the newest `base red: run` line in `log.md` already named that run, one line in the chat instead of both.
+- It cannot be read, or there is none: as red, with the error; the line is `base red: run not read: <error>`, and any newest line with `not read` is the same one.
 
 ## Order
 

@@ -179,10 +179,13 @@ function seen(main, dir, [listFile], { loop }) {
       issue.listed = now;
     }
     // quiet: nothing new since a stop with `nothing`. What is new on an issue that someone else works on
-    // waits until it is free, which is new then, though its row may be as it was.
+    // waits until it is free, which is new then, though its row may be as it was. But when the loop asked
+    // on it, a comment can be the user's word to go on with it.
     const then = state.lastStop?.kind === 'nothing' ? state.lastStop : null;
     const free = (key) => !heldBy(main, key, state.issues[key], trees);
-    out.quiet = Boolean(then?.list) && same(sorted(then.list), sorted(Object.fromEntries(list)))
+    const rows = (of) => sorted(Object.fromEntries(Object.entries(of).filter(([key]) => !out.held[key] || state.issues[key].questions?.length)
+      .map(([key, row]) => [key, out.held[key] ? row?.updatedAt : row])));
+    out.quiet = Boolean(then?.list) && same(rows(then.list), rows(Object.fromEntries(list)))
       && !out.prChanged.some((key) => !out.held[key]) && !(then.held ?? []).some(free)
       && !Object.entries(state.issues).some(([key, i]) => (i.status === 'interrupted' || i.goOn) && free(key));
     state.heldNow = Object.keys(out.held);

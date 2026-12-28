@@ -14,6 +14,7 @@ allowed-tools:
   - Bash(gh repo view *)
   - Bash(gh pr list *)
   - Bash(gh pr view *)
+  - Bash(gh run list *)
   - Bash(gh issue list *)
   - Bash(gh issue view *)
   - Bash(gh issue edit *)
@@ -25,6 +26,7 @@ allowed-tools:
   - Bash(az devops configure --list)
   - Bash(az repos pr list *)
   - Bash(az repos pr show *)
+  - Bash(az pipelines runs list *)
   - PushNotification
   - mcp__plugin_linear_linear__GetCurrentUser
   - mcp__plugin_linear_linear__RetrieveEntities
@@ -65,7 +67,7 @@ first, under a new name each time.
 ## What invoking this skill authorizes
 
 - One ship-issue or ship-plan run at a time, in a child, with exactly the authorization those skills give it, merging included.
-- On an open issue that is unassigned or the user's: assign it to the user, comment, fill an empty priority (through groom-backlog), add and remove the configured blocked label. On a closed one of the loop's: comments and that label.
+- On an open issue that is unassigned or the user's: assign it to the user, comment, fill an empty priority (through groom-backlog), add and remove the configured blocked label. On a closed one of the loop's, unassigned or the user's too: comments and that label.
 - The worktrees and files the script makes, and the removal of finished ones by `tidy` alone.
 
 Never: production, another person's issue, a new label or milestone, a change of a priority that is set, of `## Allowed` or of the loop's own limits, ship-queue.
@@ -103,7 +105,7 @@ Never: production, another person's issue, a new label or milestone, a change of
 
 Each choice gets a line with its reason, by `backlog log <file>`.
 
-**Before the first list, what was cut off,** one a round, whatever the area, also after a compaction: each `interrupted` issue, then each `base-red` one with no run in this loop (`loop.results`). Read it; triage.md, *Issues the loop waits on*, says whether it is ended, gone on with (step 5), or left: named once, then the next. **When there is one, or the first list is due, read [triage.md](triage.md).** Then each round:
+**Before the first list, what was cut off,** one a round, whatever the area, also after a compaction: each `base-red` issue with no run in this loop (`loop.results`), then each `interrupted` one. Read it; triage.md, *Issues the loop waits on*, says whether it is ended, gone on with (step 5), or left: named once, then the next. **When there is one, or the first list is due, read [triage.md](triage.md).** Then each round:
 
 1. **List,** once a round, as [triage.md](triage.md), *The list*, says, then `backlog seen <list.json>`. The first `seen` prints `quiet: true`: `stop` with `nothing`, and end with one line and no notification.
 2. **Answers.** **When an issue the loop waits on has `questions`, read [comments.md](comments.md).** Read and judge their new comments; then triage.md, *Issues the loop waits on*. An issue is **due** when it has `questions` with `for: "child"` and each of those has an answer, when `goOn` is set (`start`, the state), or when triage.md says so; never one in `held`, `skipped` or `reassigned`. Take the first due one by *Order* to step 5; log the others as due, they stay so.
