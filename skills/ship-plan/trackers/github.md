@@ -146,7 +146,7 @@ For a caller that waits for an answer. In: an issue, a time, and the **baseline*
 
 **The user** is the account *Auth* returns: the login `gh auth status` shows as the active account for the repo's host. A comment is theirs when its `author.login` is that login.
 
-**Others who may answer** are the entries of `## Backlog` `Answers from:`, matched against `author.login` (case ignored) alone, never a display name. An entry that matches no account, or two, does not count, and the run reports it. An entry of only letters, digits, `-` and `_` is checked once with `gh api users/<login> --hostname <host> --jq .login`; any other entry, and one that call does not find, matches no account.
+**Others who may answer** are the entries of `## Backlog` `Answers from:`, each compared whole with the comment's `author.login`, case ignored, never with a display name. An entry that does not have the form of a login does not count, and the run reports it; a well-formed but wrong one never matches. A login's form, with a leading `@` cut first: letters, digits and single hyphens, at most 39 characters.
 
 `gh issue view <n> -R <Repo> --json comments`: each comment has `id`, `author`, `createdAt`, `body` and `includesCreatedEdit`; there are no replies, and an edit has no time. New:
 
