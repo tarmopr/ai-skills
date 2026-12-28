@@ -1,6 +1,6 @@
 # The list, the order and what is ready
 
-Read by [SKILL.md](SKILL.md) when the first list is due, and under `--dry-run`. `<dir>` and `backlog` are as there.
+Read by [SKILL.md](SKILL.md) at the start of the first round, and under `--dry-run`. `<dir>` and `backlog` are as there.
 
 ## The list
 
@@ -16,9 +16,9 @@ To it comes each issue the loop waits on that the list lacks: read it. Closed: i
 **`list.json`** has one entry for each of these issues, `{"key", "updatedAt", "blockers": [{"key", "done"}], "pr"}`:
 
 - `blockers`: each issue it waits for, by the relations of *For ranking*; `done` is a done status category, also when it lies outside the area. On GitHub the list shows none: take those of the issue's last verdict (`judged.blockers` in the state; none yet: `[]`), with their state now.
-- `pr`: null without a PR. List the open PRs once a round (the host's *Find open PRs*, by search, its key filter left out) and match each key as that section does. Always the same fields, by the issue's status in the state:
+- `pr`: null without a PR. List them once a round (the host's *Find open PRs*, **All open PRs at once**, which says how a key matches). Always the same fields, by the issue's status in the state:
   - `awaiting-review`, `not-merged`: read the PR: `{"url", "state", "review", "head", "talk"}`: open, merged or closed; the review decision (Azure DevOps: the votes); the head commit; the number of reviews and comments, null where the host's reads do not give it.
-  - `awaiting-merge`: `{"url", "state", "allowed"}`: the `Merge that deploys to:` line of the config on `origin/<base>`, fetched first, or null.
+  - `awaiting-merge`: `{"url", "state", "allowed"}`: what `git fetch origin <base>` and then `git grep -n -F -e 'Merge that deploys to:' origin/<base> -- .claude/ship-plan.md` print, or null.
   - any other: `{"url", "state"}`. For an issue whose PR is not open any more, the PR is the one in the state's `pr`, else in the first line of its ship-plan ledger.
 
   A PR that cannot be read: the value the state has, and the summary names it.
@@ -27,7 +27,9 @@ To it comes each issue the loop waits on that the list lacks: read it. Closed: i
 
 ## Issues the loop waits on
 
-**`prChanged`:** act, then `note` the new `pr`, also when there is nothing to do. The issue is due when:
+These rules hold for `interrupted` ones too.
+
+**`prChanged`:** repeated until a `note` gives the `pr` or a child starts. The issue is due when:
 
 | Status | It is due when |
 |---|---|
@@ -35,16 +37,18 @@ To it comes each issue the loop waits on that the list lacks: read it. Closed: i
 | `awaiting-merge` | the PR was merged by hand, or `allowed` now covers the merge its question names |
 | any other | never |
 
-A due one keeps its old `pr` until its `run`, which takes the new one.
+Due: `note` no `pr`, its run takes it. Not due: `note` the new `pr`.
 
-**`held`:** someone else works on it, or went on with it by hand. It is not taken and gets no reply; the summary names it. When the loop has asked on it, read its new comments for one thing only, the user's own word to go on with this issue ("go on with it"; never another person's), and `note` nothing without it. That word, there or typed in the session, makes it the first due one: judge its new comments, and right before its `run`, `note` `{"status": "open"}`.
+**`held`** (in `seen`; `start` gives it for each issue): someone else works on it, or went on with it by hand. It is not taken and gets no reply; the summary names it. When the loop has asked on it, read its new comments for one thing only, the user's own word to go on with this issue ("go on with it"; never another person's), and `note` nothing without it. That word, there or typed in the session, makes it the first due one: `note` `{"status": "open"}`, which sets `goOn` until a run is let in, then judge its new comments.
 
 **Closed in the tracker:**
 
-- Its PR is merged, and it is not in `held`: it is `merged-open` in all but name. Its comments are read, and its run goes with `--plan`.
+- Its PR is merged, and it is not in `held`: it is `merged-open` in all but name. Its comments are read, its run goes with `--plan`, and an `interrupted` one is gone on with.
 - Else a person ended it, or finished it by hand. Take the blocked label off, `note` `{"status": "done", "questions": null}`, `tidy`, and name it in the summary. It is not run again.
 
-**`skipped`:** in `read`, when it changed. Read its new comments: only someone who can answer, saying to go on, brings it back ([comments.md](comments.md), *Judge a comment*). Any other change: `note` its `updatedAt`, no reply.
+**Assigned to someone else by now:** left as it is and named; an `interrupted` one gets `note` `{"status": "reassigned"}`. A `reassigned` one that is unassigned or the user's again is due.
+
+**`skipped`:** waited on like any other: only a comment that says to go on brings it back ([comments.md](comments.md), *Judge a comment*).
 
 ## Order
 
@@ -80,6 +84,7 @@ An issue that is `not-read`, or that the agent did not return, is not taken in t
 
 **Posting a question** (*The loop*, step 4), when neither the issue's `questions` in the state, answered or not, nor a comment with the marker on it holds it, so once per question (only the comment does: `note` it as if just posted):
 
+- First read the issue again: it is still open, unassigned or the user's, and in no start or review status. Else no question.
 - The template "Issue comment: question" of [templates-issue.md](../ship-plan/templates-issue.md), with `Where it stands: not started.` and the quoted line in its first sentence, by the tracker's *Comment*.
 - Then `note` as [comments.md](comments.md), *What is kept*, says, with `status: question`, and log `<KEY>: question posted (<n> of <max>)`. No wait, no handoff, no notification.
 - `<n>` counts the issues that got such a question in this loop, not the questions. When it has reached `Max new questions:`, no further issue gets one: the summary gives its question. Ready issues further down are still taken.

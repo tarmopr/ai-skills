@@ -22,7 +22,7 @@ import { runGit } from '../../ship-plan/scripts/runner-lib.mjs';
 import { checkedLoop, checkKey, holding, inLoop, iso, living, loadState, log, lost, mainCheckout, MINUTE, newLoop, oneLine, PROFILES, readSettings, redactAll, refuseLive, Refused, stateDir, until, update, Usage } from './backlog-lib.mjs';
 import { answersFile, kept, readAnswersFile, readStore, rejectedLines } from './backlog-answers.mjs';
 import { writeHandoff } from './backlog-handoff.mjs';
-import { CHILD_RESULTS, FAILURES, run, settleDead, tally } from './backlog-run.mjs';
+import { CHILD_RESULTS, FAILURES, limitReached, run, settleDead, SHIPPED, tally } from './backlog-run.mjs';
 import { heldBy, readTrees, snapshot, tidy, worktreeOf, worktreePath } from './backlog-work.mjs';
 
 export { until };
@@ -60,8 +60,9 @@ const blockerList = (v) => Array.isArray(v) && v.every((b) => isObject(b) && isT
 const blockersOf = (v) => (v ?? []).map(({ key, done }) => ({ key, done })).sort((a, b) => (a.key < b.key ? -1 : 1));
 
 // The statuses the session may set: a child's result, once checked against the world, or `question`
-// (asked about its readiness), `skipped`, and `open` (as if the loop had never run it).
-const NOTED_STATUS = [...CHILD_RESULTS, 'no-result', 'question', 'skipped', 'open'];
+// (asked about its readiness), `skipped`, `reassigned` (cut off, and someone else's by now), and
+// `open` (the user's word to go on with it).
+const NOTED_STATUS = [...CHILD_RESULTS, 'no-result', 'question', 'skipped', 'reassigned', 'open'];
 const NOTES = {
   verdict: (v) => isText(v) || isObject(v),
   updatedAt: isText,
@@ -75,13 +76,19 @@ const NOTES = {
   ownComments: (v) => Array.isArray(v) && v.every(isText),
   questions: (v) => isText(v) || Array.isArray(v),
   baseline: (v) => isObject(v) && Object.values(v).every(isText),
+  handled: (v) => Number.isInteger(v) && v > 0,
 };
 const STOP_KINDS = ['nothing', 'limit', 'fault', 'user'];
 
 // ---- commands
 
 // What the loop waits on, a person or a PR; `interrupted` issues are listed apart.
-const WAITING = NOTED_STATUS.filter((s) => !['done', 'skipped', 'open'].includes(s));
+const WAITING = NOTED_STATUS.filter((s) => !['done', 'open'].includes(s));
+// The issues whose last run ended with a result that the session has not noted as handled.
+const unhandledOf = (state) => Object.entries(state.issues).filter(([, i]) => i.status !== 'running' && i.runs && i.endedRun === i.runs && i.handled !== i.runs)
+  .map(([key, i]) => ({ key, run: i.runs, result: i.result, reason: i.reason ?? null, pending: i.pending ?? [], report: i.report ?? null }));
+// Of these, what stopped the loop then is no reason to stop a new one.
+const LOOP_ENDS = ['usage-limit', 'env-error', 'base-red'];
 const keptOf = (main, state) => Object.entries(state.issues).filter(([key, i]) => i.status === 'done' && existsSync(worktreePath(main, key))).map(([key]) => ({ key, worktree: worktreePath(main, key) }));
 
 // The worktrees the loop makes in the main checkout never show up there as untracked files.
@@ -106,16 +113,23 @@ function start(main, dir, [areaFile], { takeOver }) {
     state.loop = newLoop(area, settings);
     const { texts, rejected } = readStore(main, Object.keys(state.issues));
     log(dir, ...rejectedLines(rejected));
-    const mine = (key) => ({ worktree: worktreeOf(main, key), answers: kept(texts, key) === null ? null : answersFile(main, key) });
-    const pick = (status) => Object.entries(state.issues).filter(([, i]) => status.includes(i.status));
+    const trees = readTrees(main);
+    const mine = (key, i) => ({ worktree: worktreeOf(main, key), answers: kept(texts, key) === null ? null : answersFile(main, key), held: heldBy(main, key, i, trees), goOn: Boolean(i.goOn) });
+    const pick = (fits) => Object.entries(state.issues).filter(([, i]) => fits(i));
+    for (const { key, run: n, result } of unhandledOf(state)) {
+      if (!LOOP_ENDS.includes(result)) continue;
+      state.issues[key].handled = n;
+      log(dir, `${key}: run ${n} handled: ${result} ended an earlier loop, no reason to stop this one`);
+    }
     return {
       loop: state.loop.id,
       settings,
-      waiting: pick(WAITING).map(([key, i]) => ({
-        key, status: i.status, reason: i.reason ?? null, title: i.title ?? null, url: i.url ?? null, pr: i.pr ?? null, questions: i.questions ?? null,
-        askedAt: i.askedAt ?? null, lastSeen: i.lastSeen ?? null, handoff: i.handoff ?? null, report: i.report ?? null, ...mine(key),
+      waiting: pick((i) => WAITING.includes(i.status) || (i.goOn && !i.status)).map(([key, i]) => ({
+        key, status: i.status ?? null, reason: i.reason ?? null, title: i.title ?? null, url: i.url ?? null, pr: i.pr ?? null, questions: i.questions ?? null,
+        askedAt: i.askedAt ?? null, lastSeen: i.lastSeen ?? null, handoff: i.handoff ?? null, report: i.report ?? null, ...mine(key, i),
       })),
-      interrupted: pick(['interrupted']).map(([key, i]) => ({ key, reason: i.reason, plan: Boolean(i.run?.plan), ...mine(key) })),
+      interrupted: pick((i) => i.status === 'interrupted').map(([key, i]) => ({ key, reason: i.reason, plan: Boolean(i.run?.plan), questions: i.questions ?? null, ...mine(key, i) })),
+      unhandled: unhandledOf(state),
       answersRejected: rejected,
       kept: keptOf(main, state),
       lastStop: state.lastStop && { kind: state.lastStop.kind, text: state.lastStop.text, at: state.lastStop.at },
@@ -128,7 +142,7 @@ function start(main, dir, [areaFile], { takeOver }) {
 
 function showState(main, dir) {
   const state = loadState(dir);
-  const out = { dir, live: living(dir), ...state };
+  const out = { dir, live: living(dir), unhandled: unhandledOf(state), ...state };
   if (state.loop) return out;
   try {
     return { ...out, settings: readSettings(main) };
@@ -156,7 +170,7 @@ function seen(main, dir, [listFile], { loop }) {
       if (issue.verdict !== undefined && was && was.updatedAt === now.updatedAt && same(was.blockers, now.blockers)) out.verdicts[key] = issue.verdict;
       else out.read.push(key);
       if (issue.status) out.statuses[key] = issue.status;
-      // told again with every list until a note or a run of the issue shows that it was heard
+      // told again with every list until a note gives the pr, or a child of the issue starts
       if (issue.prKnown === undefined) issue.prKnown = now.pr;
       else if (!same(issue.prKnown, now.pr)) out.prChanged.push(key);
       const ledger = heldBy(main, key, issue, trees);
@@ -164,7 +178,8 @@ function seen(main, dir, [listFile], { loop }) {
       issue.listed = now;
     }
     const then = state.lastStop?.kind === 'nothing' ? state.lastStop.list : null;
-    out.quiet = Boolean(then) && !out.prChanged.length && same(sorted(then), sorted(Object.fromEntries(list))) && !Object.values(state.issues).some((i) => i.status === 'interrupted');
+    out.quiet = Boolean(then) && !out.prChanged.length && same(sorted(then), sorted(Object.fromEntries(list)))
+      && !Object.entries(state.issues).some(([key, i]) => i.status === 'interrupted' && !heldBy(main, key, i, trees));
     state.listed = list.map(([key]) => key);
     return out;
   });
@@ -176,8 +191,9 @@ function note(main, dir, [key, file], { loop }) {
   if ('blockers' in given) given.blockers = blockersOf(given.blockers);
   return inLoop(dir, loop, (state) => {
     const issue = (state.issues[key] ??= {});
-    const { updatedAt, blockers, status, ownComments, ...plain } = given;
+    const { updatedAt, blockers, status, ownComments, handled, ...plain } = given;
     settleDead(main, dir, state);
+    if (handled && handled !== issue.endedRun) throw new Error(`${key}: run ${handled} is not its last one that ended (${issue.endedRun ?? 'none'})`);
     if (status !== undefined && issue.status === 'running') throw new Error(`a run of ${key} is going: it sets the status`);
     for (const [name, v] of Object.entries(plain)) {
       if (v === null) delete issue[name];
@@ -186,21 +202,32 @@ function note(main, dir, [key, file], { loop }) {
     // what the issue looks like now: known to the next `seen` and to `stop`
     const now = Object.fromEntries(['updatedAt', 'blockers', 'pr'].filter((f) => f in given).map((f) => [f, given[f]]));
     issue.listed = { updatedAt: null, blockers: [], pr: null, ...issue.listed, ...now };
-    issue.prKnown = issue.listed.pr;
+    if ('pr' in given) issue.prKnown = given.pr;
     if ('verdict' in given) issue.judged = structuredClone(issue.listed);
     else if (issue.judged) Object.assign(issue.judged, now);
     if (ownComments === null) delete issue.ownComments;
     else if (ownComments) issue.ownComments = [...new Set([...(issue.ownComments ?? []), ...ownComments])];
     if (status === 'open' || status === null) {
+      // until a run is let in: one that is refused, or never comes, must not lose the issue
+      if (status === 'open') issue.goOn = { status: issue.status ?? issue.goOn?.status ?? null, reason: issue.reason ?? issue.goOn?.reason ?? null };
       for (const f of ['status', 'reason', 'ledgers']) delete issue[f];
       // the user's word that nobody works on it: its worktree's ledgers are as they should be now
       const now = snapshot(main, key);
       if (Object.keys(now).length) issue.ledgers = now;
-    } else if (status !== undefined) issue.status = status;
+    } else if (status !== undefined) {
+      issue.status = status;
+      delete issue.goOn;
+    }
     // the session found that the issue's last run failed after all: it counts, once
     const result = state.loop.results.find((r) => r.key === key && r.run === issue.runs);
     if (result && FAILURES.includes(status)) result.failed = true;
-    return { key, noted: Object.keys(given), failuresInARow: tally(state.loop) };
+    // nor did it ship
+    if (SHIPPED.includes(issue.result) && CHILD_RESULTS.includes(status) && !SHIPPED.includes(status)) state.loop.shipped = state.loop.shipped.filter((k) => k !== key);
+    if (handled) {
+      issue.handled = handled;
+      log(dir, `${key}: run ${handled} handled`);
+    }
+    return { key, noted: Object.keys(given), failuresInARow: tally(state.loop), shipped: state.loop.shipped.length, limit: limitReached(state, key) };
   });
 }
 

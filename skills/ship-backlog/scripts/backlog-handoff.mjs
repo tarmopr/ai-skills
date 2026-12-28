@@ -19,6 +19,8 @@ const safe = (text) => redact(text).replace(/Push error:.*/g, '(a push error: it
 const line = (text) => safe(oneLine(text ?? ''));
 // A frontmatter value; quoted when YAML would read it as something else than this text.
 const yaml = (text) => (/: | #|:$|^[\s"'#&*!|>%@[\]{},?-]/.test(text) ? `"${text.replace(/["\\]/g, "'")}"` : text);
+// what the session found the result to be, after a look at the PR, the issue and the ledger
+const CORRECTED = ['blocked', 'merged-open', 'not-merged'];
 const tick = (path) => (path && existsSync(path) ? `\`${path}\`` : path);
 
 const mineOf = (main, key) => list(main).filter((h) => h.meta.ship_backlog === key && h.meta.status === 'pending');
@@ -82,7 +84,7 @@ ${title}, shipped to a merged PR on a green ${settings.base}.${issue.url ? ` The
 
 ## State
 As of ${now}, written by ship-backlog's script:
-- Result of its last run: ${line(issue.result ?? issue.status ?? 'not started')}${issue.reason ? `: ${line(issue.reason)}` : ''}
+- Result of its last run: ${line(issue.result ?? issue.status ?? 'not started')}${CORRECTED.includes(issue.status) && issue.result && issue.status !== issue.result ? ` (corrected to ${issue.status})` : ''}${issue.reason ? `: ${line(issue.reason)}` : ''}
 - Worktree: ${there ? tick(path) : 'none'}, branch ${branch}, HEAD \`${head}\`
 - PR: ${line(typeof issue.pr === 'object' && issue.pr ? JSON.stringify(issue.pr) : String(fields.PR ?? issue.pr ?? 'none known'))}
 - Uncommitted there: ${dirty.length ? '' : 'nothing'}

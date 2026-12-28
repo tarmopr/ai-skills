@@ -826,9 +826,9 @@ const PHRASES = {
   // ship-backlog (#193): whose issues, what a comment can do, what is written where.
   'ship-backlog/SKILL.md': ['never gives a permission', '— ship run', "unassigned or the user's", 'Nothing is posted, assigned or started under `--dry-run`',
     'once per question', 'never the recommended option instead', 'in the chat only', 'never in a command', '`--take-over` cannot pass it', 'Never remove it yourself',
-    'No polling', 'No automatic retry', 'its answers are given again', 'secrets to revoke are named only here'],
+    'No polling', 'No automatic retry', 'always before a stop', 'neither assigned nor its label touched', 'its answers are given again', 'secrets to revoke are named only here'],
   'ship-backlog/triage.md': ['so once per question', 'In doubt it is ready', 'Always pass `model` and `effort`', 'You only read', 'Return every key you got', 'A priority that is set is never changed',
-    "it is unassigned or the user's", "never another person's"],
+    "it is unassigned or the user's", "never another person's", 'First read the issue again', '**All open PRs at once**'],
   'ship-backlog/comments.md': ['An answer settles its question and nothing else', 'never the recommended option instead', 'Comment <id>, read <time>:', 'An entry that is there keeps its time for ever',
     'by account, never by a display name', 'Never an answer. Ask for a new comment', 'goes to no child', 'at most until <now + 90 minutes>', 'Never post one that is there'],
   // analyze-run (#59).
@@ -1308,7 +1308,8 @@ const SHIP_BACKLOG_ALLOWED_TOOLS = [
   // awaiting-merge: whether the base branch's `## Allowed` covers the merge by now.
   'Bash(git fetch origin *)', "Bash(git grep -n -F -e 'Merge that deploys to:' origin/* -- .claude/ship-plan.md)",
   ...linear('GetCurrentUser', 'RetrieveEntities', 'SearchEntities', 'ListIssues', 'ListTeams', 'ListProjects', 'UpdateIssue', 'PostComment'),
-  ...['getAccessibleAtlassianResources', 'atlassianUserInfo', 'getJiraIssue', 'searchJiraIssuesUsingJql', 'discover', 'executeRead',
+  // no getAccessibleAtlassianResources: jira.md *Auth* calls it only without a `## Jira` section, and then this skill stops.
+  ...['atlassianUserInfo', 'getJiraIssue', 'searchJiraIssuesUsingJql', 'discover', 'executeRead',
     'editJiraIssue', 'addOrEditJiraIssueComment'].map((o) => `mcp__plugin_atlassian_atlassian__${o}`),
 ];
 

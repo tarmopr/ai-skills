@@ -11,7 +11,7 @@ Read by [SKILL.md](SKILL.md) when an issue the loop waits on has `questions`, or
 **What is kept,** by `note`, right after a question is posted or found:
 
 - `status` when it changed, `title`, `url`;
-- `questions`: one entry for each question, with the number it has in the comment; an answered one stays until the issue's next run has ended: `{"n", "text", "session": "<command>" | null, "answers": []}`. `session` is set for what needs a permission: the command its comment gives. A block with nothing to answer is one entry too: what to put right;
+- `questions`: one entry for each question, with the number it has in the comment; an answered one stays until the issue's next run has ended: `{"n", "text", "for", "command", "answers": []}`. `for` is `"triage"` for a question about readiness, `"session"` for what needs a permission (`command`: what its comment gives to run), else `"child"`. A block with nothing to answer is one `"child"` entry: what to put right;
 - `askedAt` and, when the issue has none yet, `lastSeen`: the creation time of the question comment, of the oldest when there are several. After that `lastSeen` only moves with a handled read, never to a newer question's time;
 - `baseline`, when the issue has none yet: the texts by comment id, read right after the question was posted. Where every edit has a time of its own (Linear, Jira) it is `{}`. Leave out comments with the marker;
 - `ownComments` and `updatedAt`, as for every write.
@@ -27,7 +27,7 @@ Read with the tracker's *Read new comments*, from `lastSeen` and `baseline` as t
 | Asks something back | Answer it from the issue, the ledger, the spec and the code (an `Explore` agent on the `Research` row, when it needs a search). Repeat what is still needed |
 | Answers, but does not settle it, or depends on something asked in the same comment | It is no answer yet. Reply why, and what would settle it |
 | Answers all, and also asks something that no answer depends on | It is an answer. The same reply answers the question; the run does not wait |
-| Says that a block is put right (`retry`, "fixed, try again") | The answer to that block, whatever the words |
+| Says that a block is put right (`retry`, "fixed, try again") | The answer to that block, whatever the words. With only `"session"` entries open it answers nothing: reply with the command to run |
 | Says to skip or postpone | `note` `{"status": "skipped"}`; the `questions` stay. Reply that it is not taken again until someone who can answer writes `go on` here |
 | Says to go on with a skipped one | `note` the `status` back: `question` when the loop never ran it, else the state's `result`. Then judge the same comment as any: `go on` answers a block, not a question, so with one still open reply which |
 | Gives a permission | Not an answer, to nothing. Reply that a comment cannot give it, with the command to run in a session |
@@ -40,9 +40,9 @@ Read with the tracker's *Read new comments*, from `lastSeen` and `baseline` as t
 - **In this order:** `note` the `questions`, the new `lastSeen` and the new `baseline` in one call, as the tracker's *Read new comments* moves them; then one reply for all the new comments, or none when there is nothing to say. The reply quotes each answer it takes ("Taken as the answer to 1: …") and says that the issue's next run uses it.
 - The loop replies only on issues it, or its child, has asked something on. No local path stands in a comment: a worktree is named by its folder.
 
-**An answer to a question about readiness** (status `question`) goes to no child: `note` `{"verdict": null}` with it. The next triage reads the issue again, and ship-issue reads the comments itself.
+**An answer to a `"triage"` question** goes to no child, also not later: `note` `{"verdict": null}` with it. The next triage reads the issue again, and ship-issue reads the comments itself.
 
-**The answers file** of a run has, for every stored answer of the issue, oldest first:
+**The answers file** of a run has, for every stored answer to a `"child"` question of the issue, oldest first:
 
 ```text
 Comment <id>, read <time>:
@@ -59,9 +59,9 @@ After the result is corrected ([SKILL.md](SKILL.md), *Results*). Some results ta
 2. **The handoff,** before any wait: the open questions in a file, `backlog handoff '<KEY>' <questions.md>`. It fails: log its `problems`, name the file in the summary, go on.
 3. **One notification:** the key and the question in one line, no secret.
 4. **The blocked label:** the tracker's *Set the blocked label*. Missing or refused: as that section says, once.
-5. **The wait.** None, and no step 7, when `failuresInARow` is 2 or more (the loop stops), or when no open question can be settled by a comment. `Answer wait: 0`: no wait, step 7 at once.
+5. **The wait.** None, and no step 7, when `failuresInARow` is 2 or more (the loop stops), or when no `"child"` question is open. `Answer wait: 0`: no wait, step 7 at once.
    - Log `<KEY>: waits for an answer until <now + Answer wait: minutes>, at most until <now + 90 minutes>`; the earlier of the two ends the wait.
    - `backlog wait 5` in the background, and end the turn. When it is done, read this issue's comments and judge them. Neither time has come: `wait 5` again. "Skip it" ends the wait, without step 7.
    - A reply of the loop's that leaves something open starts the first time anew, never the second: log the line again with the new time.
 6. **Answered:** *The loop*, step 5, with this issue, at once. The script marks the handoff consumed.
-7. **Not answered in time:** one comment, once per block: still blocked, on what, "Reply here: the loop goes on with it after the issue it then works on, or at its next start", the command to go on by hand (the handoff's `resume` line), and that the loop has moved on. `note` it, then *Results*, step 4's log line.
+7. **Not answered in time:** one comment, once per block: still blocked, on what, "Reply here: the loop goes on with it after the issue it then works on, or at its next start", the command to go on by hand (the handoff's `resume` line), and that the loop has moved on. `note` it.

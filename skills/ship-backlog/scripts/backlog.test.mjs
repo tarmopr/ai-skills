@@ -370,6 +370,7 @@ test('run: --plan starts ship-plan; the config sets the seat, and bypassPermissi
   assert.deepEqual(child.argv.slice(child.argv.indexOf('--model')), ['--model', 'sonnet', '--effort', 'max', '--permission-mode', 'auto']);
   assert.equal(r.mode, 'auto');
   assert.match(r.note, /bypassPermissions refused/);
+  assert.match(readFileSync(join(w.dir, 'log.md'), 'utf8'), /A-1: run 1: bypassPermissions refused/);
   const allowed = w.ok(['run', 'A-2'], { env: { SHIP_RUNNER_ALLOW_BYPASS: '1' } });
   assert.equal(allowed.mode, 'bypassPermissions');
   assert.equal(w.children()[0].allowBypass, null);
@@ -937,19 +938,104 @@ test('note: no secret is stored or printed', (t) => {
   assert.equal(w.state().issues['A-1'].baseline.c1, 'key [redacted] here');
 });
 
-test('prChanged is told with every list, until a note or a run of the issue', (t) => {
-  const w = setup(t);
+test('prChanged is told with every list, until a note gives the pr or a child of the issue starts', (t) => {
+  const w = setup(t, { config: ['## Backlog', '- Max issues per day: 1'] });
   w.start();
   const changed = (pr) => w.ok(['seen', w.file([{ key: 'A-1', updatedAt: NOW, blockers: [], pr }])]).prChanged;
   assert.deepEqual(changed('OPEN'), []);
   assert.deepEqual(changed('MERGED'), ['A-1']);
   w.start({}, '--take-over');
   assert.deepEqual(changed('MERGED'), ['A-1']);
-  w.ok(['note', 'A-1', w.file({ lastSeen: NOW })]);
+  // no other note hears it, nor a run that is refused
+  w.ok(['note', 'A-1', w.file({ lastSeen: NOW, status: 'awaiting-merge', title: 'T', updatedAt: NOW })]);
+  assert.deepEqual(changed('MERGED'), ['A-1']);
+  w.ok(['run', 'A-2']);
+  assert.equal(w.ok(['run', 'A-1']).result, 'limit-set');
+  assert.deepEqual(changed('MERGED'), ['A-1']);
+  w.ok(['note', 'A-1', w.file({ pr: 'MERGED' })]);
   assert.deepEqual(changed('MERGED'), []);
-  assert.deepEqual(changed('CLOSED'), ['A-1']);
-  w.ok(['run', 'A-1']);
-  assert.deepEqual(changed('CLOSED'), []);
+  w.ok(['note', 'A-2', w.file({ pr: 'OPEN' })]);
+  const other = () => w.ok(['seen', w.file([{ key: 'A-2', updatedAt: NOW, blockers: [], pr: 'CLOSED' }])]).prChanged;
+  assert.deepEqual(other(), ['A-2']);
+  w.ok(['run', 'A-2']);
+  assert.deepEqual(other(), []);
+});
+
+test('open: a refused run gives the status back, and start tells the word to go on until a child starts', (t) => {
+  const w = setup(t, { config: ['## Backlog', '- Max issues per day: 1'] });
+  w.start();
+  w.ok(['run', 'A-1'], { modes: [{ ...says('waiting x'), ...ledgers('A-1', '3', [Q]) }] });
+  appendFileSync(join(w.wt('A-1'), planLedger('A-1')), 'Resumed: by hand\n');
+  const later = w.state(); // the day after
+  later.starts = [{ key: 'A-2', at: new Date().toISOString() }];
+  writeState(w.dir, later);
+  const waiting = () => w.start({}, '--take-over').waiting.map((i) => [i.key, i.status, i.goOn, Boolean(i.held)]);
+  assert.deepEqual(waiting(), [['A-1', 'waiting', false, true]]);
+  const opened = w.ok(['note', 'A-1', w.file({ status: 'open' })]);
+  assert.match(opened.limit, /^Max issues per day: 1/);
+  assert.deepEqual(waiting(), [['A-1', null, true, false]]); // a session closed right here
+  assert.equal(w.ok(['run', 'A-1']).result, 'limit-set');
+  assert.deepEqual(waiting(), [['A-1', 'waiting', true, false]]);
+  const free = w.state();
+  free.starts = [];
+  writeState(w.dir, free);
+  assert.equal(w.ok(['run', 'A-1'], { modes: [says('waiting x')] }).result, 'waiting');
+  assert.deepEqual(waiting(), [['A-1', 'waiting', false, false]]);
+});
+
+test('an interrupted issue that a person finished or that went to someone else can be settled, and quiet is true again', async (t) => {
+  const w = setup(t);
+  const quiet = () => w.ok(['seen', w.file([{ key: 'A-9', updatedAt: NOW, blockers: [], pr: null }])]).quiet;
+  const stop = () => w.ok(['stop', w.file({ kind: 'nothing', text: '' })]);
+  w.start();
+  await killed(t, w, ['A-1'], ledgers('A-1', '3'));
+  await killed(t, w, ['A-2'], ledgers('A-2', '3'));
+  w.start({}, '--take-over');
+  appendFileSync(join(w.wt('A-1'), planLedger('A-1')), 'Resumed: by hand\n');
+  const s = w.start({}, '--take-over');
+  assert.deepEqual(s.interrupted.map((i) => [i.key, Boolean(i.held)]), [['A-1', true], ['A-2', false]]);
+  quiet();
+  stop();
+  w.start();
+  assert.equal(quiet(), false); // A-2 is still to be gone on with
+  w.ok(['note', 'A-2', w.file({ status: 'reassigned' })]);
+  assert.equal(quiet(), true); // A-1 is held: nothing to do for the loop
+  w.ok(['note', 'A-1', w.file({ status: 'done' })]);
+  assert.equal(quiet(), true);
+  stop();
+  const next = w.start();
+  assert.deepEqual([next.interrupted, next.waiting.map((i) => [i.key, i.status])], [[], [['A-2', 'reassigned']]]);
+  // the user has it again: the run that was cut off goes on
+  assert.equal(w.ok(['run', 'A-2']).result, 'done');
+});
+
+test('unhandled: a result stays in start and state until it is noted as handled; a cut-off or red one is no such result', (t) => {
+  const w = setup(t);
+  w.start();
+  w.ok(['run', 'A-1'], { modes: [says('waiting x')] });
+  w.ok(['run', 'A-2'], { modes: [says('base-red x')] });
+  w.ok(['run', 'A-3'], { modes: [{ FAKE_CLAUDE: 'limit', FAKE_CLAUDE_RESETS_AT: String(Math.round(Date.now() / 1000) + 7 * 3600) }] });
+  assert.deepEqual(w.cli(['state']).out.unhandled.map((u) => u.key), ['A-1', 'A-2', 'A-3']);
+  const [u, ...rest] = w.start({}, '--take-over').unhandled;
+  assert.match(readFileSync(join(w.dir, 'log.md'), 'utf8'), /A-3: run 1 handled: usage-limit ended an earlier loop/);
+  assert.deepEqual([u.key, u.run, u.result, u.reason, rest], ['A-1', 1, 'waiting', 'x', []]);
+  assert.equal(w.cli(['note', 'A-1', w.file({ handled: 2 }), '--loop', w.loop]).code, 1);
+  w.ok(['note', 'A-1', w.file({ handled: 1 })]);
+  assert.deepEqual(w.start({}, '--take-over').unhandled, []);
+  assert.match(readFileSync(join(w.dir, 'log.md'), 'utf8'), /A-1: run 1 handled\n/);
+});
+
+test('a result the session corrects is taken out of the shipped ones, and note prints them and the limit', (t) => {
+  const w = setup(t);
+  w.start({ max: 1 });
+  assert.equal(w.ok(['run', 'A-1']).shipped, 1);
+  assert.deepEqual(w.ok(['note', 'A-1', w.file({ title: 'T' })]), { key: 'A-1', noted: ['title'], failuresInARow: 0, shipped: 1, limit: 'max 1 is reached' });
+  const fixed = w.ok(['note', 'A-1', w.file({ status: 'not-merged' })]);
+  assert.deepEqual([fixed.shipped, fixed.limit, fixed.failuresInARow], [0, null, 1]);
+  assert.match(readFileSync(w.ok(['handoff', 'A-1', w.file('Why?\n')]).handoff, 'utf8'), /Result of its last run: done \(corrected to not-merged\)/);
+  assert.equal(w.ok(['run', 'A-2'], { modes: [says('merged-open x')] }).shipped, 1);
+  assert.equal(w.ok(['note', 'A-2', w.file({ status: 'skipped' })]).shipped, 1);
+  assert.deepEqual(w.ok(['stop', w.file({ kind: 'limit', text: '' })]).shipped, ['A-2']);
 });
 
 test('a status the session corrects to a failure counts in failuresInARow, once', (t) => {

@@ -1,7 +1,7 @@
 // `run <KEY>`: one issue's child run, from the limits to the result.
 import { readdirSync, realpathSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { isEnvError, isLimitError, isNetworkError, redact, runChild } from '../../ship-plan/scripts/runner-child.mjs';
+import { grantLogStore, isEnvError, isLimitError, isNetworkError, redact, runChild } from '../../ship-plan/scripts/runner-child.mjs';
 import { NET_RETRY_MINUTES } from '../../ship-plan/scripts/runner-phases.mjs';
 import { checkedLoop, DAY_MS, folderName, holding, inLoop, iso, living, loadState, log, MINUTE, narrowerMode, newLoop, oneLine, until, update, Usage } from './backlog-lib.mjs';
 import { allUsed, joinAnswers, keep, kept, readStore, rejectedLines, restore } from './backlog-answers.mjs';
@@ -11,7 +11,7 @@ import { ensureWorktree, heldBy, ledgersOf, pending, readTrees, snapshot, snapsh
 // What a child's last line can say, and which of them, with the script's own, count as a failure.
 export const CHILD_RESULTS = ['done', 'merged-open', 'waiting', 'blocked', 'awaiting-review', 'awaiting-merge', 'not-merged', 'base-red'];
 export const FAILURES = ['blocked', 'no-result', 'not-merged'];
-const SHIPPED = ['done', 'merged-open'];
+export const SHIPPED = ['done', 'merged-open'];
 // The work was cut off by something that has nothing to do with the issue: the next start goes on with it.
 const CUT_OFF = ['usage-limit', 'env-error'];
 const RESULT_LINE = new RegExp(`^[*\`]*UNATTENDED: (${CHILD_RESULTS.join('|')})(?![\\w-])[ :—-]*(.*)$`, 'gm');
@@ -34,7 +34,7 @@ const within24h = (list) => list.filter((x) => Date.now() - Date.parse(x.at) < D
 
 // Which limit stops a run of this issue, or null. The issues of a day are counted by issue: going on
 // with one that was started in these 24 hours is no new one.
-function limitReached(state, key) {
+export function limitReached(state, key) {
   const { area, settings, shipped } = state.loop;
   if (area.max !== null && shipped.length >= area.max) return `max ${area.max} is reached`;
   const started = new Set(within24h(state.starts).map((s) => s.key));
@@ -79,7 +79,7 @@ export function tally(loop) {
 export function run({ main, dir, loop, key, given, plan }) {
   const name = folderName(key);
   const change = (fn) => update(dir, (state) => fn(state.issues[key], state));
-  const at = { keys: [], answers: null, texts: null, childRuns: false, rejected: [], costUsd: 0, costUnknown: 0, children: 0, ms: 0, text: null, extra: {} };
+  const at = { keys: [], answers: null, texts: null, childRuns: false, rejected: [], costUsd: 0, costUnknown: 0, children: 0, ms: 0, text: null, extra: {}, notes: [] };
   // The child has ended, however it did. First the answers are as before it: whatever it made of
   // state.json, which is read only then. The ledgers as it left them are its own.
   const childEnded = (fn) => {
@@ -118,6 +118,7 @@ export function run({ main, dir, loop, key, given, plan }) {
       log(dir, ...rejectedLines(found.rejected));
       keep(main, at.texts, key, at.answers);
       const refused = (result, reason, more) => {
+        if (issue.goOn?.status && !issue.status) Object.assign(issue, { status: issue.goOn.status, reason: issue.goOn.reason });
         state.loop.results.push({ key, run: null, failed: false });
         return { refused: { key, result, reason, ...more, answersRejected: at.rejected, failuresInARow: tally(state.loop), shipped: state.loop.shipped.length } };
       };
@@ -128,7 +129,7 @@ export function run({ main, dir, loop, key, given, plan }) {
       const n = nextRun(dir, name, issue);
       const asPlan = plan || Boolean(issue.run?.cutOff && issue.run.plan);
       Object.assign(issue, { status: 'running', reason: null, runs: n, run: { n, startedAt: iso(), plan: asPlan } });
-      if (issue.listed) issue.prKnown = issue.listed.pr;
+      delete issue.goOn;
       if (state.lastStop) state.lastStop.list = null; // from here on there is something new
       return { n, asPlan, halfMade: issue.making, area: state.loop.area, settings: { ...state.loop.settings, childMode } };
     });
@@ -154,16 +155,21 @@ export function run({ main, dir, loop, key, given, plan }) {
     let mode = settings.childMode;
     if (mode === 'bypassPermissions' && process.env.SHIP_RUNNER_ALLOW_BYPASS !== '1') {
       mode = 'auto';
-      at.extra.note = 'bypassPermissions refused, auto used: set SHIP_RUNNER_ALLOW_BYPASS=1';
+      at.notes.push('bypassPermissions refused, auto used: set SHIP_RUNNER_ALLOW_BYPASS=1');
     }
     at.extra.mode = mode;
     // the local log store, from the main checkout: a child can rewrite its worktree's `.git` file
     const logs = settings.logsLocal ? { store: join(main, '.superpowers', 'ship-logs'), expected: join(realpathSync(main), '.superpowers', 'ship-logs') } : null;
+    const grant = logs ? grantLogStore(logs) : {};
+    if (grant.why) at.notes.push(`log store not granted: ${oneLine(grant.why)}`);
+    if (at.notes.length) at.extra.note = at.notes.join('; ');
+    for (const text of at.notes) log(dir, `${key}: run ${n}: ${text}`);
     const child = {
       dir, cwd: made.path, key: name, phase: 'run', prompt, model: settings.model, effort: settings.effort, mode,
       env: { SHIP_UNATTENDED: key }, runnerEnv: false, markerRe: RESULT_LINE, idleMs: IDLE_MS, logs,
     };
     change((issue, state) => {
+      if (issue.listed) issue.prKnown = issue.listed.pr;
       state.starts = [...within24h(state.starts), { key, at: iso() }];
     });
 
@@ -233,7 +239,7 @@ function finish({ main, dir, loop, key, name, at, result, reason, extra }) {
     else Object.assign(issue, { status: result, reason });
     // `done` with a question still pending is no proof that the answers were used
     if (at.answers && (allUsed(at.answers, ledgers) || (result === 'done' && !asked.length))) keep(main, at.texts, key, null);
-    Object.assign(issue, { result, report, endedAt: iso(), pending: asked.map(oneLine) });
+    Object.assign(issue, { result, report, endedRun: at.n, endedAt: iso(), pending: asked.map(oneLine) });
     const mine = state.loop?.id === loop ? state.loop : newLoop({}, {});
     mine.beat = iso();
     mine.results.push({ key, run: at.n, failed: FAILURES.includes(result) });
