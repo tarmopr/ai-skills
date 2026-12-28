@@ -13,23 +13,28 @@ allowed-tools:
   - Bash(gh issue edit *)
   - Bash(gh issue comment *)
   - Bash(gh issue close *)
+  - Bash(gh label list *)
   - Bash(gh pr list *)
   - Bash(gh api repos/*/issues/*/sub_issues*)
   - Bash(gh api repos/*/issues/*/parent*)
+  - Bash(gh api repos/*/milestones*)
   - Bash(az repos pr list *)
   - mcp__plugin_atlassian_atlassian__getAccessibleAtlassianResources
   - mcp__plugin_atlassian_atlassian__atlassianUserInfo
   - mcp__plugin_atlassian_atlassian__getJiraIssue
   - mcp__plugin_atlassian_atlassian__searchJiraIssuesUsingJql
+  - mcp__plugin_atlassian_atlassian__discover
   - mcp__plugin_atlassian_atlassian__executeRead
   - mcp__plugin_atlassian_atlassian__executeWrite
   - mcp__plugin_atlassian_atlassian__editJiraIssue
   - mcp__plugin_atlassian_atlassian__transitionJiraIssue
   - mcp__plugin_atlassian_atlassian__addOrEditJiraIssueComment
+  - mcp__plugin_linear_linear__GetCurrentUser
   - mcp__plugin_linear_linear__RetrieveEntities
   - mcp__plugin_linear_linear__SearchEntities
   - mcp__plugin_linear_linear__ListIssues
   - mcp__plugin_linear_linear__ListTeams
+  - mcp__plugin_linear_linear__ListProjects
   - mcp__plugin_linear_linear__UpdateIssue
   - mcp__plugin_linear_linear__PostComment
 ---
