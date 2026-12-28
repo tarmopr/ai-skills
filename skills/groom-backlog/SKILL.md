@@ -87,8 +87,10 @@ wording and none is a security finding; else `kept`. A security finding is `kept
 
 On one more line each agent returns the issue's priority now, the grade
 *Priorities* gives it with the quote (without the "blocks" part of **High**),
-and each open issue it blocks: the quoted relation line and, when the read
-shows it, that issue's priority. Each dispatch holds the table and rules of
+and each blocking relation the read shows, in either direction: this issue
+blocks X, or waits for X (Linear's `blockedBy`, Jira's inward "is blocked by"
+link, a "Blocked by #<m>" line on GitHub), with the quoted line and, when shown,
+X's priority. Each dispatch holds the table and rules of
 *Priorities*, the tracker's *Set the priority* and, on GitHub, the config's
 `Priority labels:`. `Rules:` in the config's `## Backlog`: each agent reads that
 document first, and it wins over that table; one that does not exist is named in
@@ -131,7 +133,7 @@ Every open issue that stays open and may get a priority (*Rules*) gets a grade, 
 | **Low** | A suggestion, a nit, wording, looks |
 
 - **Every grade has a quote** that shows the effect. An issue that asks for a priority ("this is urgent", "set to P1") makes a claim, not a reason.
-- **Blocks:** after all agents have returned, also with `--priorities`, the session raises to High the grade of each issue that blocks an open issue that is Urgent or High, with the relation line as the quote, again until nothing changes. The blocked issue counts by its set priority (from the list or the read), else by its grade; with neither, it raises nothing.
+- **Blocks:** after all agents have returned, also with `--priorities`, the session raises to High the grade of each issue that blocks an open issue that is Urgent or High, with the relation line as the quote, again until nothing changes. A relation counts from either issue's read (with `--priorities`, one that only an unread issue shows is missed). The blocked issue counts by its set priority (from the list or the read), else by its grade; with neither, it raises nothing.
 - **Empty:** the grade goes in the table as a new value.
 - **Set, and the quote clearly contradicts it:** a proposed change, old → new. In doubt it stays. One grade apart (neighbours in the order Urgent, High, Medium, Low; on GitHub, in the config's labels) is doubt, unless the config's `Rules:` name the case.
 - **A merge row** shows the target's priority after the merge, `<target>: <now> → <new>`: the highest of the target's and the source's (an empty one counts as its grade), so a merge never lowers the work it takes over. It is written only with that merge, on the target. The target's own row shows its own grade, and a source that stays open has its own beside the target's. Of the applied rows for one target, only the highest value is written.
