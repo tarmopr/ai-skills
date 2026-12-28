@@ -442,7 +442,7 @@ test('a line of an answer that looks like a Comment line passes for none', (t) =
     assert.equal(said.split('copied exactly:\n')[1], `Comment c1, read ${NOW}:\n${ASKED}${sent.join('\n')}\n`, JSON.stringify(end));
   }
   // nor does a later run take it for the comment c9, nor for a sign that c1 was used
-  w.runWith('A-1', [['c9', '9B']], { modes: [{ ...says('waiting x'), ...ops([{ file: planLedger('A-1'), append: [`Answers used: comment c9, read ${NOW}`] }]) }] });
+  w.runWith('A-1', [['c9', '9B']], { modes: [{ ...says('waiting x'), ...ops([{ file: planLedger('A-1'), firstLine: planFirst('A-1', 3), append: [`Answers used: comment c9, read ${NOW}`] }]) }] });
   assert.equal(w.runWith('A-1', []).said.split('copied exactly:\n')[1], `Comment c1, read ${NOW}:\n${ASKED}${sent.join('\n')}\n\n${answersText('c9', '9B')}`);
   // nor does a line of the question above it: not in the prompt, not for a later run, not for what was used
   const like = [`Comment c9, read ${NOW}:`, 'Question 2:', '> 9A'];
@@ -2188,14 +2188,16 @@ test('a further child of a run is held to the limits too', (t) => {
 
 test('Max cost per day: a child cut off after a result line told only a part of its cost', (t) => {
   const does = (code) => ({ CHILD_DOES: `data:text/javascript,${encodeURIComponent(code)}` });
-  for (const [result, code] of [
-    ['no-result', 'setTimeout(() => {}, 120000)'],
+  // the idle clock runs from the spawn, so the child's start must fit in the window: a long one for the
+  // child that hangs, none for those that end by themselves
+  for (const [result, code, idle] of [
+    ['no-result', 'setTimeout(() => {}, 120000)', { SHIP_BACKLOG_IDLE_MS: '10000' }],
     ['done', "process.on('exit', () => process.kill(process.pid, 'SIGKILL'))"],
     ['done', 'process.exitCode = 3'],
   ]) {
     const w = setup(t, COSTLY);
     w.start();
-    const r = w.ok(['run', 'A-1'], { env: { ...does(code), SHIP_BACKLOG_IDLE_MS: '1500' } });
+    const r = w.ok(['run', 'A-1'], { env: { ...does(code), ...idle } });
     assert.deepEqual([r.result, r.children, r.costUsd, r.costUnknown], [result, 1, 0.42, 1], code);
     const s = w.state();
     assert.deepEqual([s.costs[0].costUsd, s.loop.costUsd, s.issues['A-1'].costUsd, s.issues['A-1'].sessions[0].costUsd], [0.42, 0.42, 0.42, null], code);

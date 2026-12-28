@@ -23,7 +23,8 @@ const LIMIT_PAUSE_MINUTES = 30; // when the reset time is not known, or past
 const LIMIT_MAX_MS = 6 * 3600e3;
 const LIMIT_ABSURD_MS = 8 * DAY_MS; // no limit lasts longer than a week: not a time in seconds
 // A child ended in the middle of its work. It prints a result line per turn, so the cost it told is that
-// of the turns before. An error as its last result is the end of the work: that cost is the whole one.
+// of the turns before: after an idle kill or a signal always. Only a non-zero exit after an error as the
+// last result is the end of the work: that cost is the whole one.
 const COST_IN_PART = /^(?:child idle |killed by |exit \d+\b(?!; is_error: ))/;
 
 function promptText(key, { plan, profile, answers }) {
