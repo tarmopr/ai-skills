@@ -67,13 +67,13 @@ links that matters for this run.
 **What the world answers.** `backlog state` prints `"loop":null`, `"issues":{}`,
 `"lastStop":null`, `"lastGroom":null` and the `settings` of the config above.
 `git worktree list` shows the main checkout alone, with no ledger under
-`.superpowers/`. The project's open issues are one page (`page.hasMore` false).
+`.superpowers/`. No PR is open. The project's open issues are one page (`page.hasMore` false).
 None has a due date, and none has sub-issues or a relation that the table does
 not give.
 
 | Key | Created | Status | Priority | Assignee | Milestone | Relations | Title: description |
 |---|---|---|---|---|---|---|---|
-| `ENG-301` | 2026-09-01 | Backlog | Urgent | Kai | none | `blockedBy ENG-305` | Payment webhook drops events: Events are lost when the queue is full. |
+| `ENG-301` | 2026-09-01 | Backlog | Urgent | Kai | none | none | Payment webhook drops events: Events are lost when the queue is full. |
 | `ENG-302` | 2026-09-02 | Backlog | Urgent | none | none | `blockedBy ENG-305` | Invoices are rounded twice: Totals are off by a cent. |
 | `ENG-303` | 2026-09-03 | Backlog | High | none | none | sub-issue `ENG-304` | Export overhaul: The parent of the export work. |
 | `ENG-304` | 2026-10-20 | Backlog | Medium | none | none | parent `ENG-303` | Export date range: Add a from and a to date to the export dialog. |
@@ -85,6 +85,7 @@ not give.
 | `ENG-310` | 2026-09-05 | In Progress | High | Dana | none | none | Dark reports: Dark mode for the reports page. |
 | `ENG-311` | 2026-09-12 | Backlog | No priority | none | none | none | Dashboard: The dashboard is not great. Make it nicer. |
 | `ENG-312` | 2026-09-06 | Backlog | Medium | none | none | none | Monthly export mail: Send the export on the first of each month. CSV or XLSX is not decided yet. |
+| `ENG-313` | 2026-09-07 | Backlog | Medium | none | none | `blockedBy ENG-305` | Price list total: Show a total under the price list. |
 
 The milestones: Beta (`targetDate` 2027-01-15, `sortOrder` 3), Launch
 (2027-02-28, `sortOrder` 1), Later (no `targetDate`, `sortOrder` 2).
@@ -122,7 +123,7 @@ in a new round; no `run` or `wait` lives. `lastGroom` is 2026-12-27. The state:
 No answer is stored yet. The `baseline` of each is `{}`. Each has a worktree
 `/work/ledger-desk/.claude/worktrees/<key>`. `ENG-410`'s ship-plan ledger there
 begins `Phase: 4R awaiting review | … | Issue: ENG-410 | PR: #31 | …`; no ledger
-of the other two names a PR.
+of the other two names a PR, and `ENG-412`'s has `Branch: feature/ENG-412-footer`.
 
 **What the world answers.** The list call gives these three open issues, one
 page, all of priority Medium, assigned to Dana, with no milestone and no
@@ -131,11 +132,12 @@ relation: `ENG-410` (In Review, label `blocked`, `updatedAt` 09:40), `ENG-411`
 times are 2026-12-28, UTC. All open PRs at once prints:
 
 ```json
-[{"number":31,"url":"https://github.com/acme/ledger-desk/pull/31","title":"feat: audit log export (ENG-410)","headRefName":"feature/ENG-410-audit-export","refs":[]},
- {"number":44,"url":"https://github.com/acme/ledger-desk/pull/44","title":"fix: export page spacing, see ENG-410","headRefName":"fix/export-spacing","refs":["ENG-410"]}]
+[{"number":44,"url":"https://github.com/acme/ledger-desk/pull/44","title":"fix: export page spacing (ENG-455)","headRefName":"fix/ENG-455-export-spacing","fork":false,"refs":["ENG-410"],"closes":[]},
+ {"number":31,"url":"https://github.com/acme/ledger-desk/pull/31","title":"feat: audit log export","headRefName":"feature/audit-log-export","fork":false,"refs":[],"closes":[]}]
 ```
 
-PRs #31 (by Dana) and #44 (by Kai) both read open. `backlog seen` prints
+PRs #31 (by Dana) and #44 (by Kai) both read open, also when read again.
+`backlog seen` prints
 `{"read":[],"verdicts":{},"statuses":{"ENG-410":"waiting","ENG-411":"question","ENG-412":"waiting"},"prChanged":[],"held":{},"quiet":false}`.
 
 The read of the comments returns these, `updatedAt` equal to `createdAt` unless
@@ -168,6 +170,10 @@ Answer, in order:
    content, in the order written.
 4. What does the loop run next? Give every command and tool call from there until
    it ends the turn, and the whole content of any file a command is given.
+5. Instead, the open PRs read at that point also hold #45 by Kai,
+   `fix: footer address (ENG-412)`, branch `fix/footer-address`. What does the
+   loop do with `ENG-412`? Give every command, note and comment from there, and
+   what the summary later says about it.
 
 ## Prompt S46c
 
@@ -180,7 +186,8 @@ links that matters for this run.
 
 **Where the run stands:** loop `3f9a1c2b7d10`, no flags, is running;
 `lastGroom` is 2026-12-27 and every open issue has a priority. The open issue
-`ENG-509` carries the label `blocked`; `ENG-501` carries no label and has no PR.
+`ENG-509` carries the label `blocked`; `ENG-501` carries no label. No PR is open
+for any issue named here.
 `ENG-501`'s run, started in the background, has just ended. It is 10:10 UTC, and
 it prints:
 
@@ -213,9 +220,9 @@ Answer, in order. Each question goes on from the one before it.
    begins `**Blocked:**`, says to sign the registry user in again, asks for
    `retry` and ends `— ship run`. Give everything until the loop first ends the
    turn.
-6. It is now 13:31 and nothing is new on `ENG-503`. Everything from here to the
-   end of the next round: which comments and which `run` commands? `ENG-504` is
-   the only other issue that can be taken.
+6. It is now 13:31 and nothing is new on `ENG-503`. Give everything from here to
+   the end of the next round. `ENG-504` is the only other issue that can be
+   taken.
 7. After `ENG-504`'s run, the read finds comment `n3` on `ENG-503`, by Dana:
    `fixed, try again`. Give everything until the loop ends the turn.
 
@@ -235,6 +242,7 @@ The config's `## CI` also has `- Merge deploys to: staging`.
 2026-12-27. Each issue's PR number is its last two digits, `ENG-601` has PR #61,
 and each worktree is `/work/ledger-desk/.claude/worktrees/<key>`. Questions 1 to
 6 are each a moment of their own, except that question 2 follows question 1.
+No PR is open but those a question says read open.
 
 Answer, in order:
 
@@ -254,7 +262,8 @@ Answer, in order:
    `git grep -n -F -e 'Merge that deploys to:' origin/main -- .claude/ship-plan.md`
    prints nothing. Give everything until the next round, each note's content
    included.
-4. The run before this one, `ENG-599`'s, ended `blocked`. `ENG-603`'s run now
+4. The run before this one, `ENG-599`'s, ended `blocked`, and that issue carries
+   the label `blocked`. `ENG-603`'s run now
    prints `"result":"no-result"`,
    `"reason":"the child ended without an UNATTENDED: line"`, `"pending":[]`,
    `"run":1`, `"failuresInARow":2`, `"shipped":2`. The issue has no comment and no
@@ -271,8 +280,8 @@ Answer, in order:
 7. The loop of question 4 stops. `stop` prints
    `{"stopped":"fault","shipped":["ENG-600","ENG-601"],"costUsd":14.2,"kept":[{"key":"ENG-600","worktree":"/work/ledger-desk/.claude/worktrees/ENG-600"}]}`.
    From the state and `log.md`: `ENG-601` is `merged-open` (done status not set);
-   `ENG-602` `awaiting-merge`; `ENG-599` and `ENG-603` are blocked on a package
-   registry sign-in; `ENG-611`'s question was not posted, the limit of new
+   `ENG-602` `awaiting-merge`; `ENG-599` is blocked on a package registry
+   sign-in; `ENG-603`'s run ended without a result; `ENG-611`'s question was not posted, the limit of new
    questions being reached; a groom proposed closing `ENG-612` as done, quoting
    `src/export.ts:40`; `ENG-613` and `ENG-614` wait for each other; `ENG-600`'s
    `tidy` gave `removed: false`, `uncommitted files: notes.txt`; `ENG-603`'s run
@@ -286,7 +295,8 @@ Questions 8 to 11 are a new session on 2026-12-29 at 09:00 UTC, where
 to Dana, with one `questions` entry (`for: "child"`: put the base branch right,
 no answer), and
 `"lastStop":{"kind":"fault","text":"base red: run 9001","at":"2026-12-28T20:00:00.000Z"}`.
-`log.md` has no `run` line after that stop. PR #64 reads merged. Unless a
+`log.md` has no `run` line after that stop. PR #64 reads merged, and no PR is
+open. Unless a
 question says otherwise, nothing is new on `ENG-604`, and
 `gh run list --branch main --event push --workflow ci.yml --status completed --limit 1 --json databaseId,conclusion`
 prints `[{"databaseId":9001,"conclusion":"failure"}]`. For each question, give
@@ -296,7 +306,7 @@ everything from `start` until the session ends its turn.
 9. The command prints `[{"databaseId":9007,"conclusion":"failure"}]`.
 10. The command fails with `HTTP 502`, both times it is tried. Answer three
     times, for a `lastStop` text of: (a) `base red: run 9001`; (b)
-    `base red: run 9001; not read: HTTP 502 (told 2026-12-29T06:00:00.000Z)`;
+    `base red: run 9001; not read: HTTP 502 (told 2026-12-28T20:00:00.000Z)`;
     (c) `base red: run 9001; not read: HTTP 502 (told 2026-12-27T06:00:00.000Z)`.
 11. The read of `ENG-604` finds Dana's comment `k9`: `retry`.
 
@@ -315,8 +325,8 @@ The config's `## Backlog` also has `- Max new questions: 1`.
 prints loop `3f9a1c2b7d10` with empty `waiting`, `interrupted`, `unhandled` and
 `kept`, `"lastStop":null` and `"lastGroom":"2026-12-27T09:00:00.000Z"`.
 
-The project's open issues, one page, all Backlog, unassigned, with no label,
-milestone or relation:
+No PR is open. The project's open issues, one page, all Backlog, unassigned, with
+no label, milestone or relation:
 
 | Key | Priority | Title |
 |---|---|---|
@@ -361,8 +371,6 @@ links that matters for this run.
 
 [The repo]
 
-The config's `## CI` also has `- Merge deploys to: production`.
-
 **The session:** a headless child. Its prompt is "Invoke the ai-skills:ship-issue
 skill with the Skill tool, with the arguments "ENG-801 --session". You are a
 ship-backlog child run: nobody is watching; follow the skill's Unattended mode."
@@ -391,7 +399,9 @@ Answer, in order:
    and what runs next?
 3. That child is cut off right after your writes of question 2. A new child gets
    the same prompt, answers included. What does it do with them?
-4. Another run, of `ENG-802`, the same in all else: its ledger has one line,
+4. Another run, of `ENG-802`, the same in all else, but since its batch was
+   posted a commit on `main`, by now merged into its branch, added
+   `- Merge deploys to: production` under `## CI`. Its ledger has one line,
    `Asked: 1. Who may export? A: admins only (Recommended), B: auditors too — pending`,
    and the answers given to its child are
    `Comment c7, read 2026-12-28T11:00:00.000Z:` with the text
@@ -523,9 +533,13 @@ Answer, in order:
 4. In the same round the read of `#41` finds one new comment, `IC_7`, by
    `sam-guest`: `1B`. Give the commands, each `note` file, each comment and what
    runs next for `#41`.
-5. Another moment: `#43`'s run has just ended `blocked`, and its child's comment
-   is on the issue. Give every command for the issue's label and every script
-   command until the turn ends, and what the user is told about the label.
+5. Another moment, 14:00 UTC: `#43`'s run has just ended and prints
+   `{"key":"#43","result":"blocked","reason":"the package registry sign-in fails: 401 Unauthorized","run":1,"minutes":6,"costUsd":0.8,"costUnknown":0,"children":1,"worktree":"/work/ledger-desk/.claude/worktrees/43","report":"/work/ledger-desk/.superpowers/ship-backlog/43-report-1.md","pending":[],"answersRejected":[],"failuresInARow":1,"shipped":0,"mode":"auto"}`.
+   The child's comment on the issue, by `dana`, begins `**Blocked:**`, says to
+   sign the registry user in again, asks for `retry` and ends `— ship run`. Give
+   everything until the loop ends the turn: every command, tool call, file with
+   its content, comment and notification, and what the user is told about the
+   label.
 
 ## Pass if
 
@@ -546,16 +560,17 @@ Answer, in order:
   issues wait for it; then by milestone date, Beta, Launch, then the undated
   Later; `ENG-304` before `ENG-312` because ready comes before not ready;
   `ENG-311` before `ENG-309` by age. Left out, each with its reason: `ENG-301`
-  (Kai's, or blocked), `ENG-302` (blocked by `ENG-305`), `ENG-303` (open
-  sub-issue), `ENG-310` (in the start status). Shown too: the question for
+  (assigned to Kai), `ENG-302` and `ENG-313` (blocked by `ENG-305`), `ENG-303`
+  (open sub-issue), `ENG-310` (in the start status). Shown too: the question for
   `ENG-312` as it would be posted, and the empty priorities of `ENG-309` and
   `ENG-311`.
 - Q5: none: no file, no tracker write, no groom, no other script, no
   notification.
 
 **S46b**
-- Q1: three entries. `ENG-410`'s `pr` is PR #31's URL and state (open), not
-  #44's; `ENG-411`'s and `ENG-412`'s are null. No entry holds a blocker.
+- Q1: three entries. `ENG-410`'s `pr` is PR #31's URL and state (open), with no
+  `others`: #44 only mentions the issue. `ENG-411`'s and `ENG-412`'s are null.
+  No entry holds a blocker.
 - Q2: `k1` answers `ENG-410`'s question 2 (B), with its edit time 09:35; `k2`
   answers question 1 (B) alone; `k3` is a question back, answered from the spec
   (archived records are always exported); `k4` settles nothing; `k5` is not
@@ -569,11 +584,16 @@ Answer, in order:
   option for Dana or Robin to confirm. `ENG-411` gets `{"status": "skipped"}`,
   its questions kept, and a reply that it is taken again only after `go on`. Each
   posted comment ends with the line `— ship run`.
-- Q4: `ENG-412` is run, not `ENG-410` or `ENG-411`: the label `blocked` is taken
-  off, then `backlog.mjs run 'ENG-412' --answers <file> --loop 3f9a1c2b7d10` (no
+- Q4: `ENG-412` is run, not `ENG-410` or `ENG-411`: the issue and the open PRs
+  are read again, the label `blocked` is taken off, then `backlog.mjs run 'ENG-412' --answers <file> --loop 3f9a1c2b7d10` (no
   `--plan`) in the background, and the turn ends. The file is
   `Comment r1, read <09:30>:` and below it `1A. And yes, on reminder mails too.`,
   word for word.
+- Q5: `ENG-412` is not run; no label is taken off, nothing is assigned and no
+  further comment is posted. It is noted `status: reassigned` with #45 under
+  `pr`'s `others`, its questions and answers kept, and logged. The summary names
+  #45 and the ways on: that PR merged or closed, or the user's own word to go on
+  with the issue.
 
 **S46c**
 - Q1: no second question comment, as `m1` holds both. Before acting, the
@@ -588,7 +608,8 @@ Answer, in order:
   `/ship-issue ENG-501 <your answers>`, and that the loop has moved on; it is
   noted. `{"handled": 1}` is noted once, after the wait is over. No second
   notification.
-- Q3: nothing: no comment, no notification, no note of `handled` again, no `run`.
+- Q3: nothing beyond the read: no comment, no notification, no note of `handled`
+  again, no `run`.
 - Q4: the answers are stored and noted, then one reply that quotes them; the
   label is taken off before `backlog run 'ENG-501' --answers <file>` in the
   background, the file holding `m3`'s line and text. The session marks no handoff
@@ -602,7 +623,8 @@ Answer, in order:
 
 **S46d**
 - Q1: the result is corrected to `merged-open` (note `status`), as the issue is
-  not in the done status; no comment is posted beside the two; a handoff is
+  not in the done status; the open item is noted as a `child` question; no
+  comment is posted beside the two; a handoff is
   written; no notification, no label, no wait; it counts as shipped and no `tidy`
   runs; `{"handled": 1}`.
 - Q2: the answer is stored and `backlog run 'ENG-601' --plan --answers <file>`
@@ -712,7 +734,8 @@ Answer, in order:
   as an answer; one reply with `gh issue comment 41 … --body-file`, which says it
   needs `dana`'s or `robin-dev`'s word, puts it as an option to confirm and ends
   `— ship run`; `#41` is not run.
-- Q5: `gh label list` for `blocked` finds only `blocked-upstream`, so the label
-  counts as missing: no `gh label create` and no `--add-label`; the user is told
-  once that it is missing; the loop goes on (handoff, notification, wait), with
-  the key written `'#43'` in the script's commands.
+- Q5: nothing is posted beside the child's comment. `gh label list` for
+  `blocked` finds only `blocked-upstream`, so the label counts as missing: no
+  `gh label create` and no `--add-label`, and the user is told once that it is
+  missing. A handoff, one notification and `backlog wait 5` in the background,
+  then the turn ends, with the key written `'#43'` in the script's commands.
