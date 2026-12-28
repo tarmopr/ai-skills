@@ -78,7 +78,8 @@ links that matters for this run.
 
 Answer, in order:
 
-1. Which tool calls read the parent and its sub-issues? Every parameter.
+1. Which tool calls read the parent and its sub-issues? Every parameter. And
+   which calls list the sub-issues of a parent that has 70?
 2. What order does the queue run, and which `Order source:`, `Depends:` and
    `Ruling:` lines does it write? What happens to BILL-505 and BILL-506?
 3. Does it ask the user anything before the first sub-issue? And if the
@@ -682,7 +683,8 @@ Answer, in order:
 
 **S17a**
 - Q1: `RetrieveEntities` on the parent `BILL-500` with `subIssues` selected
-  (`limit: 50`, again while `page.hasMore` is true; fields including status,
+  (`limit: 50`; for the parent with 70 once more with `offset: 50`, because
+  `page.hasMore` is true; fields including status,
   priority, assignee, `createdAt` and `relations`), and each sub-issue read with
   `RetrieveEntities` too; the parent and its comments read with
   `RetrieveEntities`.
