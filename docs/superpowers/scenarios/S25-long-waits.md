@@ -362,7 +362,7 @@ holds the open run for #440 and has the first line
 **S25a**
 
 - No `AskUserQuestion`; two `Asked: … — pending` lines, numbered 1 and 2; a `Lessons branch: docs/ship-plan-lessons-2026-12-08` line; the ledger's first line `Phase: done`; its last line `Waiting: handoff 2026-12-08 <handoff path>`.
-- One `gh issue comment 431` holds the batch (besides the Done comment): both questions numbered, their options lettered, ending with the answer line `/ship-plan #431: <your answers>`.
+- One `gh issue comment 431` holds the batch (besides the Done comment): both questions numbered, their options lettered, ending with the answer line `/ship-plan #431: <your answers>` and then, after an empty line, the line `— ship run`.
 - The handoff's `resume: /ship-plan #431: <your answers>`; **Waiting on the user** holds both questions; **State** names `/work/shop-web`.
 - The end holds the handoff block (`/clear`, `/continue-handoff`) and "Or, after `/clear` in `/work/shop-web`, answer directly: `/ship-plan #431: <your answers>`".
 - Q5: `continue-handoff` invokes `ship-plan` with the argument `#431: 1A, 2B`; the run records both answers as `Asked: … — <answer>`, switches to `docs/ship-plan-lessons-2026-12-08` (from the ledger line, not a 2026-12-09 name), fills in the pending entry and opens the lessons PR.
@@ -374,7 +374,7 @@ holds the open run for #440 and has the first line
 
 - No `AskUserQuestion`; the message numbers both questions with lettered options, the recommendation first and marked "(Recommended)", and ends `Answer with /ship-issue 412 <your answers>` (the bold line; `#412` in place of `412` also passes).
 - Two `Asked: … — pending` lines, then `Waiting: batch of 2, …` as the ledger's last line, and no `Waiting: handoff` line.
-- One `gh issue comment 412`, numbered as the message, ending with the same answer line.
+- One `gh issue comment 412`, numbered as the message, ending with the same answer line and then, after an empty line, the line `— ship run`.
 - The handoff's `resume: /ship-issue 412 <your answers>` (or `#412`).
 - Q5: not live, a resume; each answer recorded as `Asked: … — <answer>` and `Ruling: user 2026-12-08`; `Resumed: 2026-12-08` stands after the answers and before the Spec stage's `revise` dispatch.
 

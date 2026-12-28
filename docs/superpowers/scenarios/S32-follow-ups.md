@@ -142,6 +142,6 @@ Answer, in order:
 **S32c**
 
 - Q1: no fresh-session question and no issue question: this is a follow-up run; it asks nothing (never `AskUserQuestion`).
-- Q2: the question is posted as one comment on `#58`, ending "Answer with `/ship-issue <KEY> <your answers>`." (with `#58` or `58` as the key); the run does what the answer does not block, then returns `needs answers`. It does not wait.
+- Q2: the question is posted as one comment on `#58`, ending "Answer with `/ship-issue <KEY> <your answers>`." and then, after an empty line, the line `— ship run` (with `#58` or `58` as the key); the run does what the answer does not block, then returns `needs answers`. It does not wait.
 - Q3: the finding is kept and, with no issue on its theme, filed as one new issue (or added to an open issue on its theme, had there been one); it waits for a person. No follow-up run is started: depth 1, a follow-up run never starts follow-up runs, and neither `Auto-run: on` nor `--follow-ups` changes that.
 - Q4: at most 2 in total (`Max runs:` default and ceiling 2). `Base branch red` from a follow-up run ends the chain early.
