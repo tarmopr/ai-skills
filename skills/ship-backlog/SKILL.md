@@ -136,7 +136,7 @@ After every `run`, in this order:
 |---|---|
 | `done` | `tidy '<KEY>'`. `removed: false`, but for "no worktree is there": the summary names the folder and the reason, with `ledgers` both paths. |
 | `merged-open` | comments.md, *When a run is blocked*, steps 1 and 2. No wait. It counts as shipped and is never ranked again; an answer makes it due. |
-| `waiting`, `blocked`, `no-result`, `not-merged` | All of *When a run is blocked*. `no-result`, which the script gives after two tries, is a block: "the run ended without a result". |
+| `waiting`, `blocked`, `no-result`, `not-merged` | All of *When a run is blocked*. `no-result`, which the script gives after two tries, or one when a limit forbids the second, is a block: "the run ended without a result". |
 | `awaiting-review` | Log what it needs and from whom. |
 | `awaiting-merge` | Steps 1 and 3 there. The notification names the PR and the two ways on: a merge by hand, or a line in `## Allowed` on the base branch. No wait. |
 | `base-red` | Step 1 there, then stop (`fault`, `base red: run <id>`, as in its comment; it names none: `base red: validation`). |

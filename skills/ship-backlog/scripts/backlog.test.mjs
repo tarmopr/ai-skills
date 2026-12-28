@@ -2120,14 +2120,12 @@ test('Max cost per day: a child that told no cost stops the next one, also withi
   const w = setup(t, COSTLY);
   w.start();
   const r = w.ok(['run', 'A-1'], { modes: [{ FAKE_CLAUDE: 'hang' }], env: { SHIP_BACKLOG_IDLE_MS: '700' } });
-  assert.deepEqual([r.result, r.children, r.costUnknown], ['limit-set', 1, 1]);
-  assert.match(r.reason, /cost of a child of A-1 is unknown: no run before \d{4}-/);
-  assert.equal(w.state().issues['A-1'].status, 'interrupted');
-  const next = w.ok(['run', 'A-2']);
-  assert.deepEqual([next.result, w.children().length], ['limit-set', 0]);
-  // it ended that loop: the next one does not stop on it again
-  assert.deepEqual(w.start({}, '--take-over').unhandled, []);
-  // and it counts for 24 hours, not for ever
+  // its own failure, which waits for a word: as an interrupted issue it would hang first in every loop
+  assert.deepEqual([r.result, r.children, r.costUnknown, r.failuresInARow], ['no-result', 1, 1, 1]);
+  assert.match(r.reason, /^child idle .*; no second try: Max cost per day: 100 USD, and the cost of a child of A-1 is unknown: no run before \d{4}-/);
+  assert.equal(w.state().issues['A-1'].status, 'no-result');
+  for (const key of ['A-1', 'A-2']) assert.deepEqual([w.ok(['run', key]).result, w.children().length], ['limit-set', 0], key);
+  // it counts for 24 hours, not for ever
   const s = w.state();
   s.issues['A-1'].sessions[0].to = new Date(Date.now() - DAY - 60000).toISOString();
   writeState(w.dir, s);
@@ -2162,4 +2160,31 @@ test('a further child of a run is held to the limits too', (t) => {
   w.start();
   const r = w.ok(['run', 'A-1'], { modes: [{ FAKE_CLAUDE: 'limit' }, DONE] });
   assert.deepEqual([r.result, r.children, w.children().length], ['limit-set', 1, 1]);
+  assert.equal(w.state().issues['A-1'].status, 'interrupted');
+  // it ended that loop: the next one does not stop on it again
+  assert.deepEqual(w.start({}, '--take-over').unhandled, []);
+});
+
+test('Max cost per day: a child cut off after a result line told only a part of its cost', (t) => {
+  const does = (code) => ({ CHILD_DOES: `data:text/javascript,${encodeURIComponent(code)}` });
+  for (const [result, code] of [
+    ['no-result', 'setTimeout(() => {}, 120000)'],
+    ['done', "process.on('exit', () => process.kill(process.pid, 'SIGKILL'))"],
+    ['done', 'process.exitCode = 3'],
+  ]) {
+    const w = setup(t, COSTLY);
+    w.start();
+    const r = w.ok(['run', 'A-1'], { env: { ...does(code), SHIP_BACKLOG_IDLE_MS: '1500' } });
+    assert.deepEqual([r.result, r.children, r.costUsd, r.costUnknown], [result, 1, 0.42, 1], code);
+    const s = w.state();
+    assert.deepEqual([s.costs[0].costUsd, s.loop.costUsd, s.issues['A-1'].costUsd, s.issues['A-1'].sessions[0].costUsd], [0.42, 0.42, 0.42, null], code);
+    assert.deepEqual([w.ok(['run', 'A-2']).result, w.children().length], ['limit-set', 0], code);
+  }
+  // an error as the last result is the end of the child: that cost is the whole one, also with exit 1
+  const w = setup(t, COSTLY);
+  w.start();
+  const r = w.ok(['run', 'A-1'], { modes: [{ FAKE_CLAUDE: 'apierror' }], env: does('process.exitCode = 1') });
+  assert.deepEqual([r.result, r.costUnknown], ['env-error', 0]);
+  assert.match(r.reason, /^exit 1; is_error: /);
+  assert.equal(w.ok(['run', 'A-2']).result, 'done');
 });

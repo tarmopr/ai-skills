@@ -22,6 +22,9 @@ const IDLE_MS = Number(process.env.SHIP_BACKLOG_IDLE_MS) || 120 * 60000;
 const LIMIT_PAUSE_MINUTES = 30; // when the reset time is not known, or past
 const LIMIT_MAX_MS = 6 * 3600e3;
 const LIMIT_ABSURD_MS = 8 * DAY_MS; // no limit lasts longer than a week: not a time in seconds
+// A child ended in the middle of its work. It prints a result line per turn, so the cost it told is that
+// of the turns before. An error as its last result is the end of the work: that cost is the whole one.
+const COST_IN_PART = /^(?:child idle |killed by |exit \d+\b(?!; is_error: ))/;
 
 function promptText(key, { plan, profile, answers }) {
   const [skill, args] = plan ? ['ship-plan', `${key}: --session`] : ['ship-issue', `${key} --session`];
@@ -34,7 +37,7 @@ function promptText(key, { plan, profile, answers }) {
 
 const within24h = (list) => list.filter((x) => Date.now() - Date.parse(x.at) < DAY_MS);
 
-// The children that ended and told no cost (killed, or no result line), by when each ended.
+// The children that ended and told no cost, or only a part of it, by when each ended.
 const unknownCosts = (state) => Object.entries(state.issues)
   .flatMap(([key, i]) => (i.sessions ?? []).filter((c) => c.costUsd === null && c.to).map((c) => ({ key, at: c.to })));
 
@@ -48,9 +51,9 @@ export function limitReached(state, key) {
   if (settings.maxCostPerDay !== null) {
     const last = within24h(unknownCosts(state)).sort((a, b) => Date.parse(a.at) - Date.parse(b.at)).at(-1);
     if (last) return `Max cost per day: ${settings.maxCostPerDay} USD, and the cost of a child of ${last.key} is unknown: no run before ${iso(Date.parse(last.at) + DAY_MS)}`;
+    const cost = within24h(state.costs).reduce((sum, c) => sum + (c.costUsd ?? 0), 0);
+    if (cost >= settings.maxCostPerDay) return `Max cost per day: ${settings.maxCostPerDay} USD is reached ($${cost.toFixed(2)})`;
   }
-  const cost = within24h(state.costs).reduce((sum, c) => sum + (c.costUsd ?? 0), 0);
-  if (settings.maxCostPerDay !== null && cost >= settings.maxCostPerDay) return `Max cost per day: ${settings.maxCostPerDay} USD is reached ($${cost.toFixed(2)})`;
   return null;
 }
 
@@ -204,27 +207,29 @@ export function run({ main, dir, loop, key, plan }) {
       change((issue) => { delete issue.run.waitingUntil; });
     };
     let network = 0;
-    let again = false;
+    let failed = null; // why the first try gave no result
     for (;;) {
-      // the child before may have used a limit up, or told no cost
+      // the child before may have used a limit up, or told no cost. After a failed try the run is a
+      // failure: left as interrupted, the issue would go first in the next loop and fail again
       const limit = progress.children ? inLoop(dir, loop, (state) => limitReached(state, key)) : null;
-      if (limit) return end('limit-set', limit);
+      if (limit) return failed ? end('no-result', `${failed}; no second try: ${limit}`) : end('limit-set', limit);
       const t0 = Date.now();
       progress.childRuns = true;
       change((issue) => (issue.sessions ??= []).push({ run: n, at: iso(t0), to: null, sessionId: null, costUsd: null, minutes: null }));
       const r = await runChild(child);
       // a child that never started cost nothing
       const costUsd = /^spawn failed:/.test(r.error ?? '') ? 0 : r.costUsd;
+      const allCosts = COST_IN_PART.test(r.error ?? '') ? null : costUsd; // the sums take the part too
       progress.children++;
       progress.ms += Date.now() - t0;
       progress.costUsd += costUsd ?? 0;
-      if (costUsd === null) progress.costUnknown++;
+      if (allCosts === null) progress.costUnknown++;
       if (r.text) progress.text = r.text;
       childEnded((issue, state) => {
         state.costs = [...within24h(state.costs), { key, at: iso(), costUsd }];
         if (state.loop) state.loop.costUsd += costUsd ?? 0;
         issue.costUsd = (issue.costUsd ?? 0) + (costUsd ?? 0);
-        Object.assign(issue.sessions.at(-1), { sessionId: r.sessionId, costUsd, minutes: Math.round((Date.now() - t0) / 60000) });
+        Object.assign(issue.sessions.at(-1), { sessionId: r.sessionId, costUsd: allCosts, minutes: Math.round((Date.now() - t0) / 60000) });
       });
       if (isLimitError(r.error)) {
         network = 0;
@@ -245,8 +250,8 @@ export function run({ main, dir, loop, key, plan }) {
       const idle = /^child idle /.test(r.error ?? '');
       if (r.marker && !idle) return end(r.marker.status, r.marker.text.replace(/[*`]+$/, ''));
       const why = r.error ?? 'the child ended without an UNATTENDED: line';
-      if (again) return end('no-result', why);
-      again = true;
+      if (failed) return end('no-result', why);
+      failed = why;
       log(dir, `${key}: ${why}; once more`);
     }
   });
