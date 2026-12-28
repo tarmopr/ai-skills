@@ -7,6 +7,7 @@ and `symbol-rename` (TypeScript and C# renames).
 
 | Skill | What it does |
 | :- | :- |
+| `ship-backlog` | Ships the most important issue of the backlog that can be executed with `ship-issue`, again and again, until nothing can be executed; asks in issue comments and takes your answers there. Works on GitHub, GitHub Enterprise or Azure DevOps, with Jira, Linear or GitHub Issues |
 | `ship-queue` | Ships every sub-issue of a parent issue with `ship-issue`, one after another; logs what could not finish, moves on, and ends with a summary of what you need to do. Linear or Jira |
 | `ship-issue` | Takes an issue or a described problem through design, spec and plan to a merged PR (runs `ship-plan`). Works on GitHub, GitHub Enterprise or Azure DevOps, with Jira, Linear, GitHub Issues or no tracker |
 | `ship-plan` | Carries a written implementation plan, unsupervised, to a merged PR on a green base branch. Works on GitHub, GitHub Enterprise or Azure DevOps, with Jira, Linear, GitHub Issues or no tracker |
@@ -17,15 +18,68 @@ and `symbol-rename` (TypeScript and C# renames).
 | `retro` | Turns the current session's learnings into proposed changes to skills, CLAUDE.md/AGENTS.md, hooks, run logs and memory, and applies the ones you pick |
 | `analyze-run` | Reports on a finished ship run from its Claude Code transcripts: wall time, tokens by phase and agent, cache rewrites and ideas, every number from ship-plan's usage script; ends with a draft issue body and changes nothing |
 
-### Planned: `ship-backlog`
+### `ship-backlog`
 
-Not available yet; the work is tracked in [#193](https://github.com/tarmopr/ai-skills/issues/193). It will keep taking the
-most important issue of the backlog that can be executed, ship it with `ship-issue`, and start again until every issue
-left is blocked or none is left.
+One session takes the most important issue that can be executed, ships it with `ship-issue` in a headless child, and
+starts again. It asks nothing in the session after it has started: what needs you is asked in the issue.
 
-- **What it takes:** issues that are unassigned or yours, by priority and then by readiness; `--milestone` or `--topic` narrows the backlog.
-- **When an issue needs you:** it asks in an issue comment and takes your answer from the comments. If a run is blocked midway, it writes a handoff, notifies you, waits 30 minutes, then goes on with the next issue and resumes the blocked one once you have answered.
-- **Limits:** none unless you set one. `--dry-run` shows the ranking and changes nothing.
+**It merges to the base branch on its own,** under the same rules as `ship-plan` (your gates, `## Allowed`,
+`## Never do`), one issue after another, with no limit unless you set one. Start small:
+
+```
+/ai-skills:ship-backlog --dry-run    # the ranking, each verdict and what it would ask; writes nothing
+/ai-skills:ship-backlog --max 1      # one shipped issue, then stop
+/ai-skills:ship-backlog [--milestone "<name>"] [--topic "<words>"] [--max <n>] [--profile <level>]
+```
+
+No real loop has been run yet, on any tracker: the script has unit tests and the skill text has paper scenarios. Not
+tried live: Jira and GitHub comments, the blocked label, the Azure DevOps commands, and whether the Linear sign-in
+lasts in headless children over several days.
+
+- **What it takes:** open issues, unassigned or yours, not in progress or in review, with every blocker done, no open
+  sub-issues and no open PR. One that itself names an open decision gets a question instead; one that needs no
+  change in the repo is left. By priority, then by how many issues wait for it, milestone, readiness and age. An empty
+  priority is filled first (`groom-backlog --unattended`; on GitHub this needs `## GitHub Issues` `Priority labels:`,
+  without which all rank equal). A priority that is set is never changed. A full groom runs every `Groom every:`
+  days; its merges and closes are only proposed.
+- **What it writes,** besides what `ship-issue` does: assigns the issue to you, comments, fills empty priorities, adds
+  and removes the blocked label, and makes and removes its own worktrees under `.claude/worktrees/`. It never touches
+  production or another person's issue, and creates no label or milestone.
+- **How to answer:** reply on the issue, for example `1A, 2B`, or in your own words; `retry` after you have put a
+  block right; `skip it`, and later `go on`. Yours and the `Answers from:` people's answers count. When a run stops
+  on a question, it notifies you and reads every 5 minutes for `Answer wait:` minutes (at most 90 in all), then goes
+  on with the next issue and takes up your answer after the issue it then works on, or at its next start. A question
+  asked before any run starts no wait.
+- **A comment can answer a question but never gives a permission.** A merge `## Allowed` does not cover, keeping
+  someone else's commits or loosening the config needs you in a session: the comment gives the command.
+- **When it stops:** nothing left that can be executed, a limit you set, a red base branch, a sign-in, API or model
+  error, two failed runs in a row, a usage limit of more than 6 hours (a shorter one is slept through), or your
+  "stop" (after the running issue; "stop now" at once). It then sends one notification and prints what shipped and
+  what needs you.
+- **Where it runs:** the session must stay open; started again, it goes on from the state in
+  `.superpowers/ship-backlog/` of this machine. One issue at a time. It does not notice that an issue was closed or
+  reassigned while its run is going. Not available in OpenCode.
+
+Config, all optional, in `.claude/ship-plan.md` ([config-format.md](skills/ship-plan/config-format.md)):
+
+| `## Backlog` field | Meaning | Default |
+| :- | :- | :- |
+| `Rules:` | Document in the repo with your own priority rules | none |
+| `Answers from:` | People besides you whose answers unblock: GitHub logins, or Linear or Jira account ids | none |
+| `Answer wait:` | Minutes to wait for an answer | `30` |
+| `Max issues per day:` | Issues started in 24 hours | no limit |
+| `Max cost per day:` | USD, the children's reported cost in 24 hours | no limit |
+| `Max new questions:` | Issues that may get a readiness question in one run | `10` |
+| `Groom every:` | Days between full grooms | `7` |
+| `Blocked label:` | An existing label for blocked issues | none |
+
+`## Models` rows: `Backlog triage` (`sonnet`, `high`) ranks, `Backlog run` (`opus`, `high`) ships. The children's
+permission mode is `## Queue` `Child permission mode:` (default `auto`).
+
+- **On a schedule:** an hourly scheduled task in the Claude desktop app can start `/ship-backlog`: a second loop is
+  refused, and a start with nothing new after "nothing can be executed" ends quietly. The app must be open and the
+  computer awake.
+- **Phone notifications** need Remote Control and the push setting in `/config`.
 
 ## symbol-rename
 
@@ -80,7 +134,7 @@ whole update. Without the Claude Code plugin the agents are absent and the first
 fall back to `general`. The toolkit's `model` and `color` fields are dropped (a subagent takes the caller's model), and
 each agent's description is cut to about 300 characters, since all descriptions ride along on every request.
 
-Not available in OpenCode: `ship-queue` and runner mode (`--runner`), which start `claude -p` children. OpenCode V1 is
+Not available in OpenCode: `ship-backlog`, `ship-queue` and runner mode (`--runner`), which start `claude -p` children. OpenCode V1 is
 not supported. Handoffs are shared with Claude Code (`~/.claude/handoffs/`).
 
 Do not list both a git install and a local path of this repo in `plugins`: they share the id `ai-skills` and only one
@@ -88,14 +142,14 @@ takes effect (in a test it was the git copy).
 
 ## Requirements
 
-Always: `git` and `node`. The ship skills need git 2.36 or newer to go on after someone else pushed to a PR's branch. The ship skills (ship-issue, ship-plan, ship-queue, verify-and-fix) also use:
+Always: `git` and `node`. The ship skills need git 2.36 or newer to go on after someone else pushed to a PR's branch. The ship skills (ship-backlog, ship-issue, ship-plan, ship-queue, verify-and-fix) also use:
 
 | Tool or plugin | What for |
 |---|---|
 | `gh` | GitHub repos and the GitHub Issues tracker |
 | `az` and its `azure-devops` extension | Azure DevOps repos only |
 | `jq` | ship-queue, and ship-issue with GitHub Issues |
-| `claude` CLI | runner mode |
+| `claude` CLI | runner mode, ship-queue and ship-backlog |
 | `superpowers` plugin | ship-issue and ship-plan (brainstorming, plans, debugging) |
 | `pr-review-toolkit` plugin | review agents in ship-plan and verify-and-fix |
 | Linear, Atlassian or Slack connector | only when the repo's `.claude/ship-plan.md` names that tracker or notifier |
@@ -139,7 +193,7 @@ public contract) gets a light spec and its plan in one `Spec stage (small)` disp
 no risk: `## Risk paths`, fan-out or a built-in risk class) to one code reviewer plus the security review, and later rounds review only the
 fixes. `ship-queue` runs each sub-issue in a fresh `claude -p` child session (`## Queue`, `Queue run` row) and
 logs each one's cost. While a ship run is live in the session's own checkout, the plugin's `PreToolUse` hook
-refuses any Agent dispatch that passes no `model` or no `effort`. It also refuses every dispatch from the run's main session while its seat is below a floor (Opus or Sonnet at `high`, Fable at `medium`; never Haiku; a higher effort passes): switch with `/model` and `/effort`, then type the run's command again. `Session` rows in the config's `## Models` replace that floor, one row per allowed model with its lowest effort. Subagents, runner and queue children keep their own rows' seats. A run in another worktree does not count.
+refuses any Agent dispatch that passes no `model` or no `effort`. It also refuses every dispatch from the run's main session while its seat is below a floor (Opus or Sonnet at `high`, Fable at `medium`; never Haiku; a higher effort passes): switch with `/model` and `/effort`, then type the run's command again. `Session` rows in the config's `## Models` replace that floor, one row per allowed model with its lowest effort. Subagents, and runner, queue and backlog children, keep their own rows' seats. A run in another worktree does not count.
 
 ## Ship runner (opt-in)
 

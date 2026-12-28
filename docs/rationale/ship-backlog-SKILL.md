@@ -1,0 +1,73 @@
+# ship-backlog: rationale
+
+Reasons behind skills/ship-backlog/ (SKILL.md, triage.md, comments.md, scripts/), its `## Backlog` config fields and the unattended mode of ship-issue and ship-plan. Read when changing a rule, not when running the skill. No real loop had been run when this was written (2026-12-28).
+
+## The shape
+
+- Why a new skill and not a mode of ship-queue: a mode would have been one skill fewer, but ship-queue is long and dense, is built never to wait for an answer, and its latest changes had not been used in a real queue. The loop never uses it.
+- Why not a background service: it would survive a closed session and poll cheaply, but needs a tracker API key and much more code. It can come later on the same state file and child contract.
+- Why one child per issue: the coordinator's context stays small, and the state is on disk, so any new session goes on.
+- Why a script: a lock, limits, a wait and a handoff must not depend on a model remembering them.
+- Why one worktree per issue: a blocked issue keeps its ledgers and uncommitted work, the next one starts clean, and the user's checkout stays free.
+- Why there is no default limit on issues or cost: the user's decision (2026-12-28). The loop runs until nothing can be executed; `--max`, `Max issues per day:` and `Max cost per day:` stop it earlier.
+- Why it does not stand still at a question: in one repo 17 of 74 ship-issue runs had waited on a batch of questions.
+
+## Comments and permissions
+
+- Why a visible marker: the user is the account that posts every ship comment, so the author tells nothing apart (on Linear the bot fields were empty too). Hidden markup can be dropped by a tracker. Runs the user starts by hand end their comments with it as well, since a blocked issue may be continued that way.
+- What the marker leaves open: another Claude session of the user can post an unmarked comment. So a comment counts only when it really answers the question, and the reply quotes the answer taken, where a mistake is easy to see.
+- Why a comment never gives a permission: the loop cannot prove that a comment is the user's own. A permission needs a session, or a change the user commits.
+- Why people are matched by account id or login: anyone can take another's display name.
+- Why an answer is stored in the state before the reply and before the run: a failed call, a lost loop, a crash or a reached limit then loses nothing, no reply is posted twice, and the answer keeps its `Comment` line, by which a child applies it once.
+- Why `lastSeen` starts at the first question's time and then moves only with handled reads, never to a newer question's: a comment written during a run would be skipped.
+- Why the baseline is `{}` on Linear and Jira: an edit has a time there, and long plan comments would be written out each time.
+- Why `updatedAt` is not noted while an unjudged comment stands beside it: a quiet start would miss that comment.
+
+## The list and the order
+
+- Why in doubt an issue is ready: ship-issue researches it and applies its own rules for what it may decide. Triage asks only about what the issue itself names as undecided, and quotes the line.
+- Why `Max new questions:`: an unclear backlog must not get a hundred comments.
+- Why a set priority is only ever proposed: it is a person's decision.
+- Why the triage agent runs only when something is new: else the stored verdicts give the order, and an hourly start costs little.
+- Why the issue's own PR is read by number once the ledger or the state names it: the run's lessons PR, or another PR that mentions the key, was taken for it, and an issue merged by hand or closed by the integration was then never finished.
+- Why only a `note` that gives `pr`, or a child that starts, marks a PR change as heard: comments, the title or the label are noted first, and a merge by hand was forgotten before anyone acted on it.
+- Why a `held` issue does not make a start loud, and why a comment on one the loop has asked on does: else every push by the person working on it sends a notification each hour; but the user's "go on with it" must be read.
+
+## When a run is blocked
+
+- Why the handoff is written before the wait, by the script: a session closed during the wait loses nothing, a script cannot forget it, and the user can go on by hand from its `resume:` line.
+- Why the wait is at most 90 minutes in all, also with a larger `Answer wait:`: each reply starts the first time anew, and the other issues must go on.
+- Why no automatic retry after a block: the same failure would repeat. Someone who can answer says `retry`.
+- Why a `not-merged` run is treated as blocked: with no PR, or one closed unmerged, nothing changes that the loop would see, so it was never looked at again.
+- Why `done` with a PR that reads not merged becomes `not-merged` and not `merged-open`: as `merged-open` it would count as shipped and nobody would look at the PR again.
+- Why `handled` is noted before any stop: a later start would act on the old result again (a weekly usage limit would stop every new loop), and after `stop` the note is refused.
+
+## The base branch
+
+- Why the answers of a `base-red` issue are judged first, and one that has them goes on while the base is red: the answer can be what makes the base green (a rerun of a known transient failure), and it was never read.
+- Why a read that works and finds no run counts as green: a repo whose workflows run only on PRs, and a failed validation, leave no base run, and the loop then stopped at every start.
+- Why it goes on by itself only once: a child that ends `base-red` on a green base would be started, and reported, at every hourly start.
+- Why a red run is told once and a failed read once a day, with the text of a silent stop copied unchanged: a new red run is news. While each silent stop wrote a new time, an hourly start never told it.
+- Why only a push run counts: a red nightly or manual workflow is not a red base.
+
+## Limits, waits and the lock
+
+- Why the script sleeps through a usage limit: the coordinator shares the limit, so it could not. The reset time comes from the stream's `rate_limit_event`, not from the message text, and a fresh child starts, not `--resume`: after hours the old session's cache is gone and the ledgers hold the state. A wait of more than 6 hours ends the loop instead.
+- The usage-limit message that was not recognised: `isLimitError` returned false for "You've hit your 5-hour limit · resets …" and for the weekly one, so such a child counted as cut off by a limit only when its error also held `rate limit rejected` or HTTP 429. The ship runner shares the code, so the fix is there.
+- Why the sign of life is 30 minutes and not 15: the triage and a full groom run without a script call. A person can take over sooner, after a question; a scheduled start never does.
+- Why `held` is never taken over while a process or child lives, and only the user removes the lock: after a restart the pid can belong to another program, and a script cannot tell safely.
+- Why `Max issues per day:` counts issues: going on with one started in these 24 hours is no new one.
+
+## The script and its limits
+
+- A child runs as the same user and can write `state.json`: the values that reach a prompt, a command or a path are checked at each use (a base branch name starting with `--upload-pack=` ran that command), the permission mode is the narrower of the loop's and the config's at each run, and unused answers are kept in the git dir, checked by hash. This narrows what a child can forge; it does not prevent it.
+- Why `tidy` looks, copies, looks again and only then removes, and never uses `--force`: git deletes ignored files without asking, and drops a worktree's registration also when the removal fails.
+- Not built: after a limit or network wait inside one run, the next child starts without looking whether a person changed the ledgers meanwhile. An ignored file made between `tidy`'s second look and git's delete is lost.
+
+## Unattended mode
+
+- Why "queued mode, except …": runner mode already builds on queued mode this way, so queued mode's text stays as it is.
+- Why its own variable, `SHIP_UNATTENDED`: the runner's child launcher sets `SHIP_RUNNER`, which puts a child in runner mode. The three hooks that know a headless child learned the new one.
+- Why `ship-backlog/` is not among the ledgers by which the dispatch hook sees a live run: every other session in the main checkout would get the model and effort rule.
+- Why a comment's answers are marked used (`Answers used:`): a cut-off child is started again with the same prompt.
+- Why a child never ends its turn while its subagent works: that ends the run. It was seen: a run stopped with its Spec stage still going.

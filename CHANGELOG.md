@@ -4,6 +4,13 @@ Every version of the `ai-skills` plugin that reached `main`, newest first.
 The format, the tags and how to roll a change back are in
 [docs/releases.md](docs/releases.md).
 
+## 0.72.0 - 2026-12-28
+
+- ship-backlog, a new skill (Jira, Linear or GitHub Issues): ships the most important issue of the backlog that can be executed with ship-issue, one at a time in a headless child, until nothing can be executed. It asks in issue comments, takes answers from them and resumes where the run stopped; a comment never gives a permission. It merges to the base branch on its own under ship-plan's rules, with no limit on issues or cost unless you set one: start with `--dry-run`, then `--max 1`. New, all optional: `## Backlog` `Answers from:`, `Answer wait:`, `Max issues per day:`, `Max cost per day:`, `Max new questions:`, `Groom every:` and `Blocked label:`, and the `## Models` rows `Backlog triage` and `Backlog run`. ship-issue and ship-plan get the unattended mode its children run in (issue [#193](https://github.com/tarmopr/ai-skills/issues/193)).
+- Every comment a ship skill posts on an issue now ends with the line `— ship run`, also in a run you start by hand (issue [#193](https://github.com/tarmopr/ai-skills/issues/193)).
+- Ship runner: a child that ends on "You've hit your … limit" is known as cut off by a usage limit, also when nothing else in its error says so (issue [#193](https://github.com/tarmopr/ai-skills/issues/193)).
+- ship-backlog limits: no real loop has been run yet, on any tracker. Jira and GitHub comments, the blocked label, the Azure DevOps commands and the Linear sign-in in headless children over several days were not tried live. It works on one issue at a time, needs its session open, continues blocked work only on the same machine, and does not run in OpenCode (issue [#193](https://github.com/tarmopr/ai-skills/issues/193)).
+
 ## 0.71.0 - 2026-12-28
 
 - groom-backlog: gives open issues without a priority one, with a quoted reason, and proposes a change where a priority is clearly wrong. `--milestone` and `--topic` narrow the backlog, `--priorities` only fills empty priorities, and `--unattended` asks nothing and writes only empty priorities. It now reads every open issue, up to 1000, and not only the 100 changed last. New config: `## Backlog` `Rules:` and `## GitHub Issues` `Priority labels:`; on GitHub there is a priority step only with two or more `Priority labels:`. On Jira, a superseded, merged or folded issue's sub-tasks are searched before its close, in ship-plan's close-out too ([#197](https://github.com/tarmopr/ai-skills/pull/197), issue [#193](https://github.com/tarmopr/ai-skills/issues/193)).
