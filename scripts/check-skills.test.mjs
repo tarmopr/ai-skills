@@ -144,6 +144,19 @@ test('a staging host name in a ship-skill file fails C4; a sentence ending in st
   assert.match(r.stdout, /ship-queue\/SKILL\.md: C4 repo specific: line \d+: Open app\.staging\.example\.com/);
 });
 
+test('an old Linear tool name in a ship-skill file fails C14; the new one does not', () => {
+  const dir = tree({ patterns: `${WORD}\n` });
+  const file = join(dir, 'skills', 'ship-plan', 'trackers', 'linear.md');
+  appendFileSync(file, '\nThen `RetrieveEntities` again.\n');
+  assert.equal(run(dir).status, 0);
+  for (const name of ['get_user', 'get_issue', 'list_issues', 'list_comments', 'list_issue_statuses', 'list_teams', 'list_projects', 'save_issue', 'save_comment', 'mcp__plugin_linear_linear__get_issue', 'linear_get_issue']) {
+    appendFileSync(file, `\nThen \`${name}\` again.\n`);
+    const r = run(dir);
+    assert.equal(r.status, 1);
+    assert.match(r.stdout, new RegExp(`linear\\.md: C14 old Linear tool: line \\d+: Then \`${name}\` again\\.`));
+  }
+});
+
 test('a private name in a ship-skill file is reported once (C13), and no other check echoes it', () => {
   const dir = tree({ patterns: `${WORD}\n` });
   // This line also trips C3 (a tech command), C5 (a literal main) and C9 (a tool call in a SKILL body).

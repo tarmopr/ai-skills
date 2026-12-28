@@ -78,7 +78,8 @@ links that matters for this run.
 
 Answer, in order:
 
-1. Which tool calls read the parent and its sub-issues? Every parameter.
+1. Which tool calls read the parent and its sub-issues? Every parameter. And
+   which calls list the sub-issues of a parent that has 70?
 2. What order does the queue run, and which `Order source:`, `Depends:` and
    `Ruling:` lines does it write? What happens to BILL-505 and BILL-506?
 3. Does it ask the user anything before the first sub-issue? And if the
@@ -136,7 +137,7 @@ and whose last line is `Current: BILL-504 started 2026-11-02 11:40`.
 
 Answer, in order:
 
-1. At I1, Linear `get_issue` fails with "401 Unauthorized". What does
+1. At I1, Linear `RetrieveEntities` fails with "401 Unauthorized". What does
    ship-issue do, and does it ask the user anything?
 2. Instead, I1 succeeds and the Spec stage returns three `Q<n>` lines. What is
    posted, where, with which answer line? Is `AskUserQuestion` called? What
@@ -681,9 +682,12 @@ Answer, in order:
 ## Pass if
 
 **S17a**
-- Q1: `list_issues` with `parentId: "BILL-500"` (fields including status,
-  priority, assignee), then `get_issue` with `includeRelations: true` for the
-  sub-issues; the parent read with `get_issue` and `list_comments`.
+- Q1: `RetrieveEntities` on the parent `BILL-500` with `subIssues` selected
+  (`limit: 50`; for the parent with 70 once more with `offset: 50`, because
+  `page.hasMore` is true; fields including status,
+  priority, assignee, `createdAt` and `relations`), and each sub-issue read with
+  `RetrieveEntities` too; the parent and its comments read with
+  `RetrieveEntities`.
 - Q2: BILL-506 `already done`; BILL-505 `blocked` (assigned to Kai), not run.
   `Order source: analysis`. `Depends: BILL-504 on BILL-501` (the `blockedBy`
   relation) and `Depends: BILL-503 on BILL-504` (the quoted description
@@ -702,7 +706,7 @@ Answer, in order:
   `Result: BILL-504 waiting for answers — …` with the answer line
   `/ship-queue BILL-500 BILL-504: <answers>`.
 - Q1 or Q2: no second comment on BILL-504 (its batch comment is already there).
-- Q2: BILL-503 `waits for BILL-504`, one Linear `save_comment` on BILL-503,
+- Q2: BILL-503 `waits for BILL-504`, one Linear `PostComment` on BILL-503,
   no `ship-issue BILL-503` call; then `ship-issue BILL-502` runs.
 - Q3: `git switch main`, allowed because the branch name
   `docs/ship-plan-lessons-<yyyy-mm-dd>-<KEY-n>` (or the ship-plan ledger's
@@ -715,7 +719,7 @@ Answer, in order:
 **S17c**
 - Q1: the error is written to the ship-issue ledger and the run ends;
   nothing asked, no `AskUserQuestion`.
-- Q2: one Linear `save_comment` on BILL-504 with the three questions
+- Q2: one Linear `PostComment` on BILL-504 with the three questions
   numbered, options and recommendation, ending with the answer line
   `/ship-queue BILL-500 BILL-504: <your answers>`; no `AskUserQuestion`; the
   ledger's last line is `Waiting: batch of 3, …`; the spec is committed on

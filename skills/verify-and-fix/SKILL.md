@@ -49,8 +49,8 @@ allowed-tools:
   - Bash(az repos policy list *)
   - Bash(gh pr list *)
   - Bash(gh pr diff *)
-  - mcp__plugin_linear_linear__get_issue
-  - mcp__plugin_linear_linear__save_comment
+  - mcp__plugin_linear_linear__RetrieveEntities
+  - mcp__plugin_linear_linear__PostComment
   - Bash(gh issue view *)
   - Bash(gh issue comment *)
 ---

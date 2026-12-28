@@ -1049,8 +1049,17 @@ const PHRASES = {
     ...SECRET_PHRASES],
   'ship-plan/trackers/jira.md': ['createJiraIssueLink', '32,767', 'parent = <key>', 'is blocked by', 'as `linked-<key>.md` files',
     ...SECRET_PHRASES],
-  'ship-plan/trackers/linear.md': ['gitBranchName', 'links', 'parentId', 'includeRelations', '`get_issue` with the id and `includeRelations: true`',
-    ...SECRET_PHRASES],
+  'ship-plan/trackers/linear.md': ['gitBranchName', 'links', 'Calls take UUIDs, never a key or a name', '`relationType` is `blockedBy`', 'while `page.hasMore` is true',
+    'exactly as `RetrieveEntities` returned it, `<issue …/>` tags included', 'An empty description: one `replace` operation',
+    '{"statusType": {"$not": ["completed", "canceled", "duplicate"]}}', 'the server renamed it',
+    // A missing tool, a missing issue, team or project, a cut or saved result, a write's warnings (#193).
+    'an entry names this connector or any tool of it, or has a wildcard that can match one', 'a file could not be read (a refused command too)', 'of the main checkout', "`jq -c '.permissions.deny' '<file>'`", 'tool of this same connector',
+    'the missing tool writes and the connector shows no tool that writes', "The run's issue, or the parent of a queue: a failed call", 'Any other issue: go on without it',
+    'only the team with exactly that key, whatever its name', 'starts nothing else (its I1)',
+    'Only the steps that need that id', 'never take a near match', 'No candidate covers it: look through *List open issues* too', 'never a call that deletes, merges or changes several issues at once',
+    'never `replace` a description that holds text', 'read the whole file, never only its preview', 'the part a warning names is not done',
+    'no proof that no such issue exists', '`<name> (<key>)`', 'while `comments.page.hasMore` is true', 'when `subIssues.page.hasMore` is true',
+    '"facet": "all"', '`skip: 50`', ...SECRET_PHRASES],
   'ship-plan/trackers/github.md': ['ship-queue does not support', '65,536', 'closing keyword', '--reason completed', 'hasIssuesEnabled',
     // Final review fixes: GHE host in -R and gh api; a branch number is a key only when the PR links that issue.
     '`<host>/<owner>/<name>` on GitHub Enterprise', 'milestones --hostname <host>', 'links that issue',
@@ -1082,6 +1091,8 @@ const AZ_BUILD_READ = [
   'Bash(az devops invoke --area build --resource logs *)',
 ];
 const linear = (...ops) => ops.map((o) => `mcp__plugin_linear_linear__${o}`);
+// Linear (#193), ship-plan and ship-issue. ListProjects only drafts a missing `## Linear` (linear.md *Where a new issue goes*); ListTeams also gives the team's id.
+const LINEAR_ISSUES = linear('GetCurrentUser', 'RetrieveEntities', 'ListIssues', 'SearchEntities', 'ListTeams', 'ListProjects', 'CreateIssue', 'UpdateIssue', 'PostComment');
 // GitHub Issues tracker (trackers/github.md), 2026-11-01.
 const GH_ISSUES = [
   'Bash(gh issue view *)', 'Bash(gh issue list *)', 'Bash(gh issue create *)',
@@ -1143,9 +1154,7 @@ const SHIP_PLAN_ALLOWED_TOOLS = [
   'Bash(az pipelines runs list *)', 'Bash(az pipelines runs show *)',
   ...AZ_BUILD_READ, ...AZ_THREADS,
   'Bash(git merge-base *)',
-  ...linear('get_user', 'get_issue', 'list_issues', 'list_comments', 'list_issue_statuses', 'save_issue', 'save_comment'),
-  // Task 8 fix round 1: drafting a missing `## Linear` (linear.md *Where a new issue goes*).
-  ...linear('list_teams', 'list_projects'),
+  ...LINEAR_ISSUES,
   'mcp__plugin_engineering_slack__slack_add_reaction',
   'mcp__plugin_engineering_slack__slack_search_users',
   ...GH_ISSUES,
@@ -1176,9 +1185,7 @@ const SHIP_ISSUE_ALLOWED_TOOLS = [
   'mcp__plugin_atlassian_atlassian__addOrEditJiraIssueComment',
   // Task 9 additions.
   'Bash(az account show)', 'Bash(az repos pr list *)', 'Bash(az pipelines runs list *)',
-  ...linear('get_user', 'get_issue', 'list_issues', 'list_comments', 'list_teams', 'list_projects', 'save_issue', 'save_comment'),
-  // Controller ruling, Task 9: drafting a missing `## Linear` (linear.md *Where a new issue goes*) reads the statuses.
-  ...linear('list_issue_statuses'),
+  ...LINEAR_ISSUES,
   // Task 9 fix round 1 (read-only): a named PR's state, and the Azure DevOps *Auth check*.
   'Bash(gh pr view *)', 'Bash(az repos pr show *)', 'Bash(az devops configure --list)',
   ...GH_ISSUES, 'Bash(gh repo view *)',
@@ -1208,7 +1215,7 @@ const VERIFY_AND_FIX_ALLOWED_TOOLS = [
   ...AZ_BUILD_READ, ...AZ_THREADS,
   'Bash(az account show)',
   'Bash(az devops configure --list)', 'Bash(az repos policy list *)', 'Bash(gh pr list *)', 'Bash(gh pr diff *)',
-  ...linear('get_issue', 'save_comment'),
+  ...linear('RetrieveEntities', 'PostComment'),
   'Bash(gh issue view *)', 'Bash(gh issue comment *)',
 ];
 
@@ -1222,7 +1229,7 @@ const SHIP_QUEUE_ALLOWED_TOOLS = [
   'Bash(az account show)', 'Bash(az devops configure --list)', 'Bash(az repos pr list *)',
   // Token wave 1 (2026-11-02): each sub-issue runs in a headless child session.
   'Bash(SHIP_QUEUE_PARENT=* claude -p *)', 'Bash(jq * .superpowers/ship-queue/*)',
-  ...linear('get_user', 'get_issue', 'list_issues', 'list_comments', 'save_comment'),
+  ...linear('GetCurrentUser', 'RetrieveEntities', 'PostComment'),
   'mcp__plugin_atlassian_atlassian__getAccessibleAtlassianResources',
   'mcp__plugin_atlassian_atlassian__atlassianUserInfo',
   'mcp__plugin_atlassian_atlassian__getJiraIssue',
@@ -1246,7 +1253,7 @@ const ALLOWED_TOOLS = {
     'Bash(gh pr list *)', 'Bash(gh api repos/*/issues/*/sub_issues*)', 'Bash(gh api repos/*/issues/*/parent*)', 'Bash(az repos pr list *)',
     ...['getAccessibleAtlassianResources', 'atlassianUserInfo', 'getJiraIssue', 'searchJiraIssuesUsingJql', 'executeRead', 'executeWrite',
       'editJiraIssue', 'transitionJiraIssue', 'addOrEditJiraIssueComment'].map((o) => `mcp__plugin_atlassian_atlassian__${o}`),
-    ...linear('get_issue', 'list_issues', 'list_comments', 'list_issue_statuses', 'save_issue', 'save_comment'),
+    ...linear('RetrieveEntities', 'SearchEntities', 'ListIssues', 'ListTeams', 'UpdateIssue', 'PostComment'),
   ],
 };
 // Never pre-approved, on any host.
@@ -1270,6 +1277,8 @@ const TECH_LINE_EXEMPT = {
 // host name, and SKILLS_REQUIRE_PRIVATE=1 turns that into a failure.
 // `staging\.[a-z]` catches a staging host name; a sentence that ends in "staging." is not one.
 const STAGING = /staging\.[a-z]/;
+// C14: the Linear connector renamed its tools (#193). Body lines only: C6 pins `allowed-tools`.
+const OLD_LINEAR = /(?<![A-Za-z0-9])(?:get_user|get_issue|list_issues|list_comments|list_issue_statuses|list_teams|list_projects|save_issue|save_comment)\b/;
 function privateSource() {
   if (process.env.SKILLS_PRIVATE_PATTERNS) return ['SKILLS_PRIVATE_PATTERNS', process.env.SKILLS_PRIVATE_PATTERNS];
   const repo = resolve(ROOT, '..');
@@ -1434,6 +1443,7 @@ for (const file of targets) {
     // ship-plan/config-drafting.md: its example config is illustrative (a `staging.` host), not a repo reference.
     if (file !== 'ship-plan/config-drafting.md' && STAGING.test(l)) fail(file, 'C4 repo specific', `line ${i + 1}: ${l.trim()}`);
     if (MAIN.test(l)) fail(file, 'C5 literal main', `line ${i + 1}: ${l.trim()}`);
+    if (i >= bodyStart && OLD_LINEAR.test(l)) fail(file, 'C14 old Linear tool', `line ${i + 1}: ${l.trim()}`);
     if (isSkill && i >= bodyStart && TOOL_CALL.some((re) => re.test(l))) fail(file, 'C9 tool call in SKILL body', `line ${i + 1}: ${l.trim()}`);
   });
   // Links inside fenced blocks are templates (seed files), resolved where they are written.
