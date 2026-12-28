@@ -60,7 +60,7 @@ const NUMBERED = /^(?:[A-Za-z0-9][A-Za-z0-9-]*\/[A-Za-z0-9._-]+)?#\d+$/;
 // a tracker that is not listed takes both forms
 const TRACKER_FORMS = new Map([['github', [NUMBERED]], ['jira', [DASHED]], ['linear', [DASHED]]]);
 
-const isKey = (key, forms = [DASHED, NUMBERED]) => typeof key === 'string' && !key.includes('\n') && forms.some((f) => f.test(key));
+export const isKey = (key, forms = [DASHED, NUMBERED]) => typeof key === 'string' && !key.includes('\n') && forms.some((f) => f.test(key));
 
 // An issue key in the tracker's form. It names files, a folder and an environment variable.
 export function checkKey(key, tracker) {
@@ -113,6 +113,24 @@ export function narrowerMode(main, mode) {
   return WIDTH[now] < WIDTH[mode] ? now : mode;
 }
 
+const listOf = (v) => (NONE.test(v) ? '' : v).split(',').map((s) => s.trim()).filter(Boolean);
+
+// Whose issues and whose answers count, by the loop's settings, or by the config as it is now where that
+// is narrower: a child that edits state.json lets nobody in.
+export function narrowerTrust(main, { issuesFrom, answersFrom } = {}) {
+  let field = () => '';
+  try {
+    ({ field } = configSections(readConfig(main)));
+  } catch {
+    // no config that can be read: nobody beside the user
+  }
+  const now = listOf(field('backlog', 'Answers from'));
+  return {
+    issuesFrom: issuesFrom === 'anyone' && field('backlog', 'Issues from').toLowerCase() === 'anyone' ? 'anyone' : 'trusted',
+    answersFrom: Array.isArray(answersFrom) ? answersFrom.filter((who) => now.includes(who)) : [],
+  };
+}
+
 // What the loop reads from the main checkout's .claude/ship-plan.md, once, at `start`. A limit that is
 // set but cannot be read is an error: it must never count as no limit.
 export function readSettings(main) {
@@ -153,7 +171,7 @@ export function readSettings(main) {
     runnerMode: field('runner', 'Mode').toLowerCase() === 'runner',
     logsLocal: runner.logsLocal,
     rules: value('Rules'),
-    answersFrom: (value('Answers from') ?? '').split(',').map((s) => s.trim()).filter(Boolean),
+    answersFrom: listOf(field('backlog', 'Answers from')),
     issuesFrom,
     answerWait: count('Answer wait', 30),
     maxIssuesPerDay: limit('Max issues per day', /^(\d+)$/, 'a whole number'),

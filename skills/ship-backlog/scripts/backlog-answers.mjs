@@ -7,12 +7,14 @@
 //  - for a script that was killed, the record beside the store does (readStore): the hash of each file,
 //    written with it. A child that forges both a file and its hash, and whose script is killed before
 //    the child ends, is not found out.
+// The questions of each issue, with their answers, stand in state.json for the session to read; what
+// counts is the copy beside the kept answers, <KEY>.questions.json, guarded in the same way.
 import { createHash } from 'node:crypto';
 import { chmodSync, lstatSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { makeDir, readAnswers } from '../../ship-plan/scripts/runner-lib.mjs';
 import { unusedName } from '../../ship-plan/scripts/runner.mjs';
-import { folderName } from './backlog-lib.mjs';
+import { folderName, isKey } from './backlog-lib.mjs';
 
 // The line above each comment's text. Every line of the text itself begins with `>` (answersText), so
 // nothing that a comment says can pass for one.
@@ -67,7 +69,10 @@ export function joinAnswers(kept, given) {
 const folder = (main) => join(main, '.git', 'ship-backlog');
 const store = (main) => join(folder(main), 'answers');
 const record = (main) => join(folder(main), 'answers.json');
+const noted = (main) => join(folder(main), 'noted.json');
 const fileName = (key) => `${folderName(key)}.md`;
+const QUESTIONS = '.questions.json';
+const questionsName = (key) => `${folderName(key)}${QUESTIONS}`;
 export const answersFile = (main, key) => join(store(main), fileName(key));
 const hash = (text) => createHash('sha256').update(text).digest('hex');
 const ASIDE = /@rejected-\d+\.md$/;
@@ -102,7 +107,7 @@ const writeRecord = (main, hashes) => write(main, record(main), `${JSON.stringif
 function sort(main, keys, names, good) {
   open(main);
   const dir = store(main);
-  const byName = new Map(keys.map((key) => [fileName(key), key]));
+  const byName = new Map(keys.flatMap((key) => [[fileName(key), key], [questionsName(key), key]]));
   const texts = new Map();
   const rejected = [];
   for (const name of readdirSync(dir).filter((f) => !ASIDE.test(f)).sort()) {
@@ -142,6 +147,7 @@ export function readStore(main, keys) {
   const whyNot = (name, text) => {
     if (!known(name).length) return 'not written by this script';
     if (!known(name).includes(hash(text))) return 'changed since this script wrote it';
+    if (name.endsWith(QUESTIONS)) return isQuestions(JSON.parse(text)) ? null : 'no list of questions';
     return startsWithComment(text) ? null : 'no "Comment <id>, read <time>:" line';
   };
   const { texts, rejected } = sort(main, keys, mustBeThere, whyNot);
@@ -177,20 +183,66 @@ export function restore(main, keys, texts) {
 
 export const kept = (texts, key) => texts.get(fileName(key)) ?? null;
 
-// Keep the text for the issue, or with null forget what is kept.
-export function keep(main, texts, key, text) {
-  if (kept(texts, key) === text) return;
+function keepFile(main, texts, name, text) {
+  const old = texts.get(name) ?? null;
+  if (old === text) return;
   open(main);
-  const both = [kept(texts, key), text].map((t) => (t === null ? null : hash(t)));
-  writeRecord(main, { ...hashesOf(texts), [fileName(key)]: both });
+  writeRecord(main, { ...hashesOf(texts), [name]: [old, text].map((t) => (t === null ? null : hash(t))) });
   if (text === null) {
-    texts.delete(fileName(key));
-    rmSync(answersFile(main, key), { force: true });
+    texts.delete(name);
+    rmSync(join(store(main), name), { force: true });
   } else {
-    texts.set(fileName(key), text);
-    write(main, answersFile(main, key), text);
+    texts.set(name, text);
+    write(main, join(store(main), name), text);
   }
   writeRecord(main, hashesOf(texts));
+}
+
+// Keep the text for the issue, or with null forget what is kept.
+export const keep = (main, texts, key, text) => keepFile(main, texts, fileName(key), text);
+
+// ---- the questions
+
+// The session's own: into the store, or, while a run or a wait lives (its script has the store in
+// memory: texts is null), beside it, for takeNoted.
+export function keepQuestions(main, texts, key, questions) {
+  if (texts) {
+    keepFile(main, texts, questionsName(key), questions === null ? null : JSON.stringify(questions));
+    return;
+  }
+  open(main);
+  write(main, noted(main), JSON.stringify({ ...readNoted(main), [key]: questions }));
+}
+function readNoted(main) {
+  try {
+    const all = JSON.parse(readAnswers(noted(main)));
+    return isObject(all) ? all : {};
+  } catch {
+    return {}; // none
+  }
+}
+
+// Take what was noted beside a run into the store. Returns the keys.
+export function takeNoted(main, texts) {
+  const all = Object.entries(readNoted(main)).filter(([key, q]) => isKey(key) && (q === null || isQuestions(q)));
+  for (const [key, q] of all) keepQuestions(main, texts, key, q);
+  rmSync(noted(main), { recursive: true, force: true });
+  return all.map(([key]) => key);
+}
+
+// The questions in the state as the store has them: what else is there was written by no note.
+export function settleQuestions(state, texts, keys) {
+  const rejected = [];
+  for (const key of new Set([...Object.keys(state.issues), ...keys])) {
+    const own = texts.get(questionsName(key)) ?? null;
+    const now = state.issues[key]?.questions;
+    if ((now === undefined ? null : JSON.stringify(now)) === own) continue;
+    const issue = (state.issues[key] ??= {});
+    if (own === null) delete issue.questions;
+    else issue.questions = JSON.parse(own);
+    rejected.push({ key, reason: 'its questions in state.json were changed by no note', restored: own !== null });
+  }
+  return rejected;
 }
 
 export const rejectedLines = (rejected) => rejected.map((r) => `${r.key ?? 'no known issue'}: kept answers rejected: ${r.reason}${r.restored ? '; the script\'s own text is back' : ''}`);

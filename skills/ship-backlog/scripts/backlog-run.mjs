@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { grantLogStore, isEnvError, isLimitError, isNetworkError, redact, runChild } from '../../ship-plan/scripts/runner-child.mjs';
 import { NET_RETRY_MINUTES } from '../../ship-plan/scripts/runner-phases.mjs';
 import { checkedLoop, DAY_MS, folderName, holding, inLoop, iso, living, log, MINUTE, narrowerMode, newLoop, oneLine, until, update, Usage } from './backlog-lib.mjs';
-import { allUsed, answersText, joinAnswers, keep, kept, readStore, rejectedLines, restore } from './backlog-answers.mjs';
+import { allUsed, answersText, joinAnswers, keep, kept, readStore, rejectedLines, restore, settleQuestions, takeNoted } from './backlog-answers.mjs';
 import { consumeHandoffs } from './backlog-handoff.mjs';
 import { ensureWorktree, heldBy, ledgersOf, pending, readTrees, snapshot, snapshotAfterLoss, worktreeOf } from './backlog-work.mjs';
 
@@ -56,8 +56,8 @@ function nextRun(dir, name, issue) {
 const cutShort = (issue, reason) => Object.assign(issue, { status: 'interrupted', reason, run: { ...issue.run, cutOff: true } });
 
 // The issues whose run ended without a word: neither its script nor its child lives, the state still
-// says `running`. Called in update() by start, seen, note and run.
-export function settleDead(main, dir, state) {
+// says `running`.
+function settleDead(main, dir, state) {
   if (living(dir)) return;
   for (const [key, issue] of Object.entries(state.issues)) {
     if (issue.status !== 'running') continue;
@@ -67,6 +67,18 @@ export function settleDead(main, dir, state) {
     child.to = iso();
     issue.ledgers = snapshotAfterLoss(main, dir, key, issue.ledgers);
   }
+}
+
+// What a command of the session finds first, in update(): an issue whose run is dead, and the questions
+// and answers as no child wrote them. Returns { texts, rejected }, texts null while a run or a wait
+// lives: its script has them in memory then.
+export function settle(main, dir, state) {
+  if (living(dir)) return { texts: null, rejected: [] };
+  settleDead(main, dir, state);
+  const { texts, rejected } = readStore(main, Object.keys(state.issues));
+  const all = [...rejected, ...settleQuestions(state, texts, takeNoted(main, texts))];
+  log(dir, ...rejectedLines(all));
+  return { texts, rejected: all };
 }
 
 // How many of the loop's last runs failed, one after the other.
@@ -84,10 +96,14 @@ export function run({ main, dir, loop, key, plan }) {
   // state.json, which is read only then. The ledgers as it left them are its own.
   const childEnded = (fn) => {
     progress.childRuns = false;
-    const rejected = restore(main, progress.keys, progress.texts);
-    progress.rejected.push(...rejected);
-    log(dir, ...rejectedLines(rejected));
+    const tell = (rejected) => {
+      progress.rejected.push(...rejected);
+      log(dir, ...rejectedLines(rejected));
+    };
+    tell(restore(main, progress.keys, progress.texts));
     change((issue, state) => {
+      progress.keys = [...new Set([...progress.keys, ...takeNoted(main, progress.texts)])];
+      tell(settleQuestions(state, progress.texts, progress.keys));
       Object.assign(issue.sessions.at(-1), { to: iso() });
       issue.ledgers = snapshot(main, key);
       fn?.(issue, state);
@@ -111,11 +127,9 @@ export function run({ main, dir, loop, key, plan }) {
       const twin = Object.keys(state.issues).find((k) => k !== key && folderName(k).toLowerCase() === name.toLowerCase());
       if (twin) throw new Usage(`${key} and ${twin} have the same folder name`);
       const issue = (state.issues[key] ??= {});
-      settleDead(main, dir, state);
       // stored before anything can refuse the run: the session has marked these comments as read
-      const found = readStore(main, Object.keys(state.issues));
+      const found = settle(main, dir, state);
       Object.assign(progress, { keys: Object.keys(state.issues), texts: found.texts, rejected: found.rejected, answers: joinAnswers(kept(found.texts, key), answersText(issue.questions)) });
-      log(dir, ...rejectedLines(found.rejected));
       keep(main, progress.texts, key, progress.answers);
       const refused = (result, reason, more) => {
         if (issue.goOn?.status && !issue.status) Object.assign(issue, { status: issue.goOn.status, reason: issue.goOn.reason });

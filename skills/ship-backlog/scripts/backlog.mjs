@@ -21,10 +21,10 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { excludeRunFiles } from '../../ship-plan/scripts/runner.mjs';
 import { makeDir, runGit } from '../../ship-plan/scripts/runner-lib.mjs';
-import { checkedLoop, checkKey, DAY_MS, holding, inLoop, iso, living, loadState, log, lost, mainCheckout, MINUTE, newLoop, oneLine, PROFILES, readSettings, redactAll, refuseLive, Refused, stateDir, until, update, Usage } from './backlog-lib.mjs';
-import { answersFile, isQuestions, kept, readStore, rejectedLines } from './backlog-answers.mjs';
+import { checkedLoop, checkKey, DAY_MS, holding, inLoop, iso, living, loadState, log, lost, mainCheckout, MINUTE, narrowerTrust, newLoop, oneLine, PROFILES, readSettings, redactAll, refuseLive, Refused, stateDir, until, update, Usage } from './backlog-lib.mjs';
+import { answersFile, isQuestions, keepQuestions, kept } from './backlog-answers.mjs';
 import { writeHandoff } from './backlog-handoff.mjs';
-import { CHILD_RESULTS, CUT_OFF, FAILURES, limitReached, run, settleDead, SHIPPED, tally } from './backlog-run.mjs';
+import { CHILD_RESULTS, CUT_OFF, FAILURES, limitReached, run, settle, SHIPPED, tally } from './backlog-run.mjs';
 import { heldBy, readTrees, snapshot, tidy, worktreeOf, worktreePath } from './backlog-work.mjs';
 
 export { until };
@@ -123,10 +123,8 @@ function start(main, dir, [areaFile], { takeOver }) {
   excludeWorktrees(main);
   const out = update(dir, (state) => {
     refuseLive(dir, state, takeOver);
-    settleDead(main, dir, state);
+    const { texts, rejected } = settle(main, dir, state);
     state.loop = newLoop(area, settings);
-    const { texts, rejected } = readStore(main, Object.keys(state.issues));
-    log(dir, ...rejectedLines(rejected));
     const trees = readTrees(main);
     const mine = (key, i) => ({ worktree: worktreeOf(main, key), answers: kept(texts, key) === null ? null : answersFile(main, key), held: heldBy(main, key, i, trees), goOn: Boolean(i.goOn) });
     const pick = (fits) => Object.entries(state.issues).filter(([, i]) => fits(i));
@@ -181,7 +179,7 @@ function tell(main, dir, [file]) {
 function showState(main, dir) {
   const state = loadState(dir);
   const out = { dir, live: living(dir), unhandled: unhandledOf(state), ...state };
-  if (state.loop) return out;
+  if (state.loop) return { ...out, loop: { ...state.loop, settings: { ...state.loop.settings, ...narrowerTrust(main, state.loop.settings) } } };
   try {
     return { ...out, settings: readSettings(main) };
   } catch (e) {
@@ -200,7 +198,7 @@ function seen(main, dir, [listFile], { loop }) {
   });
   const trees = readTrees(main);
   return inLoop(dir, loop, (state) => {
-    settleDead(main, dir, state);
+    const { rejected } = settle(main, dir, state);
     const out = { read: [], verdicts: {}, statuses: {}, prChanged: [], held: {}, quiet: false };
     for (const [key, now] of list) {
       const issue = (state.issues[key] ??= {});
@@ -233,11 +231,13 @@ function seen(main, dir, [listFile], { loop }) {
     if (undone.length) Object.assign(out, { undone: Object.fromEntries(undone), again: asThen });
     state.heldNow = Object.keys(out.held);
     state.listed = list.map(([key]) => key);
-    return out;
+    return withRejected(out, rejected);
   });
 }
 const answered = (i) => i.status === 'question' && i.verdict === undefined && Boolean(i.questions?.some((q) => q.answers?.length));
 const sorted = (o) => Object.entries(o).sort(([a], [b]) => (a < b ? -1 : 1));
+
+const withRejected = (out, rejected) => (rejected.length ? { ...out, answersRejected: rejected } : out);
 
 function note(main, dir, [key, file], { loop }) {
   const given = redactAll(fieldsOf(readJson(file), NOTES, file));
@@ -245,7 +245,7 @@ function note(main, dir, [key, file], { loop }) {
   return inLoop(dir, loop, (state) => {
     const issue = (state.issues[key] ??= {});
     const { updatedAt, blockers, status: wanted, ownComments, handled, undone, ...plain } = given;
-    settleDead(main, dir, state);
+    const { texts, rejected } = settle(main, dir, state);
     // set aside: the status from before is kept for `back` and `open`
     const before = ASIDE.includes(issue.status) ? issue.before ?? issue.result ?? 'question' : issue.status;
     const status = wanted === 'back' ? before : wanted;
@@ -295,7 +295,8 @@ function note(main, dir, [key, file], { loop }) {
       issue.handled = handled;
       log(dir, `${key}: run ${handled} handled`);
     }
-    return { key, noted: Object.keys(given), failuresInARow: tally(state.loop), shipped: state.loop.shipped.length, limit: limitReached(state, key), status: issue.status ?? null };
+    if ('questions' in given) keepQuestions(main, texts, key, given.questions);
+    return withRejected({ key, noted: Object.keys(given), failuresInARow: tally(state.loop), shipped: state.loop.shipped.length, limit: limitReached(state, key), status: issue.status ?? null }, rejected);
   });
 }
 
