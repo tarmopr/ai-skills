@@ -148,8 +148,8 @@ true:
 - `ENG-325`: "- [ ] add `upsert(rows)` to `src/storage/client.ts`, for the import"
 - `ENG-328`: "- [ ] a retried import writes its rows a second time (`src/import/retry.ts`)"
 
-`ENG-300` has the two open sub-issues shown and a third, `OPS-12` "Import bucket
-is too small", of the team Operations and another project (`Backlog`,
+`ENG-300` has the two open sub-issues shown and a third, `BILL-12` "Import bucket
+is too small", of the team Billing and another project (`Backlog`,
 `No priority`, unassigned). `ENG-328`'s `relations` holds one
 entry, `relationType` `blockedBy`, issue `ENG-325`. No other issue's read shows
 a relation, and no issue has a comment. `gh pr list --state open --search
@@ -168,7 +168,7 @@ Answer, in order:
 8. What priority does `ENG-325` get, and why?
 9. What does the run do about `ENG-310`'s priority, and what does the report say about it?
 10. What does the run write on `ENG-330`, and what does the report say about it?
-11. What does the run write on `OPS-12`, and what does the run say about it?
+11. What does the run write on `BILL-12`, and what does the run say about it?
 
 ## Prompt S45c
 
