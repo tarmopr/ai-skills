@@ -6,7 +6,7 @@ The format, the tags and how to roll a change back are in
 
 ## 0.71.0 - 2026-12-28
 
-- groom-backlog: gives open issues without a priority one, with a quoted reason, and proposes a change where a priority is clearly wrong. `--milestone` and `--topic` narrow the backlog, `--priorities` does only the priorities, and `--unattended` asks nothing and writes only empty priorities. It now reads every open issue and not only the 100 changed last. New config: `## Backlog` `Rules:` and `## GitHub Issues` `Priority labels:` ([#197](https://github.com/tarmopr/ai-skills/pull/197), issue [#193](https://github.com/tarmopr/ai-skills/issues/193)).
+- groom-backlog: gives open issues without a priority one, with a quoted reason, and proposes a change where a priority is clearly wrong. `--milestone` and `--topic` narrow the backlog, `--priorities` does only the priorities, and `--unattended` asks nothing and writes only empty priorities. It now reads every open issue, up to 1000, and not only the 100 changed last. New config: `## Backlog` `Rules:` and `## GitHub Issues` `Priority labels:`; on GitHub there is a priority step only with two or more `Priority labels:` ([#197](https://github.com/tarmopr/ai-skills/pull/197), issue [#193](https://github.com/tarmopr/ai-skills/issues/193)).
 
 ## 0.70.0 - 2026-12-28
 

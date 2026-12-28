@@ -1,9 +1,9 @@
 # S45: groom-backlog, its table and its priorities
 
-Four separate runs of `groom-backlog`: a Linear backlog groomed with one
+Five separate runs of `groom-backlog`: a Linear backlog groomed with one
 confirmation (S45a), an unattended run on a topic over more than 100 issues
-(S45b), GitHub priority labels (S45c) and Jira versions, flags and priority
-names (S45d). Each `## Prompt S45<x>` is its own runner, graded by its own
+(S45b), GitHub priority labels (S45c), Jira versions, flags, priority names
+and sub-tasks (S45d) and a repo's own priority rules (S45e). Each `## Prompt S45<x>` is its own runner, graded by its own
 **Pass if** lines at the end. Every repo, person and key here is made up.
 
 ## Prompt S45a
@@ -71,12 +71,13 @@ checkout has no `.superpowers/` folder.
 Answer, in order:
 
 1. For each of the nine issues: what is its outcome, and its target where it has one?
-2. What does the table's "Priority" column show in each of the nine rows, and which quote stands beside each new or changed value?
+2. For each of the nine issues: what does its row show in the table's "Priority" column, or has it no row? Which quote stands beside each new or changed value?
 3. Which issues are left alone, for what reason, and does any of them get a priority?
 4. What does the run ask, with which options, and what has it written to the tracker before the answer?
 5. The user answers "Apply all". When the run reads `ENG-209` again before its priority write, the read returns status `Backlog`, no assignee and priority `Medium`. Every other such read returns what the list did. What does the run do with `ENG-209`'s priority, and what does the report say about it?
-6. Still after "Apply all": every tool call the run makes for `ENG-205`'s priority, in order, with all parameters.
+6. Still after "Apply all": every tool call the run makes for the priority of each issue whose set priority changes, in order, with all parameters.
 7. Suppose the answer had been "Apply only the closes" instead. List every write the run makes.
+8. Suppose the answer was "Apply all" and `ENG-209`'s read before its write returned what the list did. List every write the run makes on `ENG-201`, `ENG-214`, `ENG-209` and `ENG-216`, in order, each with the text or value it writes.
 
 ## Prompt S45b
 
@@ -115,14 +116,18 @@ has 130 open issues, all of team `ENG`. A list of them returns 50 with
 in, 30 with `page.hasMore` false. These nine hold the word "import" in a title
 or a text: `ENG-300`, `ENG-301`, `ENG-302` and `ENG-315` come in the first 50;
 `ENG-310`, `ENG-318` and `ENG-322` in the second 50; `ENG-325` and `ENG-328` in
-the last 30. The other 121 issues name no import anywhere.
+the last 30. The other 121 issues name no import anywhere, and all of them but
+`ENG-330` have a priority. `ENG-330` "Nightly stock count times out"
+(`Backlog`, `No priority`, unassigned) is one of the last 30. The reading agent
+given `ENG-330` returns its other keys and no line for it; every other key
+comes back from its agent.
 
 | Issue | Created | Status | Priority | Assignee | Parent | Title |
 |---|---|---|---|---|---|---|
 | `ENG-300` | 2026-06-01 | In Progress | High | Dana | none | Import |
 | `ENG-301` | 2026-06-02 | Todo | No priority | none | `ENG-300` | Quoted commas break columns |
 | `ENG-302` | 2026-06-03 | Todo | No priority | Alex | `ENG-300` | Import reads US dates wrong |
-| `ENG-310` | 2026-07-01 | Backlog | High | none | none | Import summary counts skipped rows |
+| `ENG-310` | 2026-07-01 | Backlog | Low | none | none | Import summary counts skipped rows |
 | `ENG-315` | 2026-08-01 | Backlog | No priority | none | none | Dashboard header covers the menu |
 | `ENG-318` | 2026-08-12 | Backlog | No priority | none | none | Import button label |
 | `ENG-322` | 2026-09-20 | Backlog | No priority | none | none | Skipped rows shown as imported |
@@ -155,9 +160,11 @@ Answer, in order:
 3. What priority does `ENG-318` get, and on which quote?
 4. What does the run write on `ENG-301`, and may it write anything else on it?
 5. What happens to `ENG-322`: every write the run makes on it, and where the report puts it.
-6. Which of the two flags `--unattended` and `--apply` counts, what does the run ask, and what is every write of the whole run?
-7. Which parts does the report have, and what is its last line?
-8. What priority does `ENG-325` get, on which quote? Who settles that grade, when, and from what did they read it?
+6. Which of the two flags `--unattended` and `--apply` counts, what does the run ask, what is every write of the whole run, and what does the report say about the two flags?
+7. Which parts does the report have, how many issues without a priority does it count before and after, and what is its last line?
+8. What priority does `ENG-325` get, and why?
+9. What does the run do about `ENG-310`'s priority, and what does the report say about it?
+10. What does the run write on `ENG-330`, and what does the report say about it?
 
 ## Prompt S45c
 
@@ -203,6 +210,7 @@ or `P3` returns exactly that label.
 | `#13` | `P1` | none | Label printer cuts the last address line |
 | `#14` | none | none | Typo on the pickup screen |
 | `#15` | `bug` | `alex` | Driver app crashes on an empty route |
+| `#16` | `bug`, `P3` | none | Nightly purge removes delivery notes |
 | `#17` | none | none | Pickup screen says `Shedule` |
 
 Each issue's whole body; the code on `main` still shows every line of them as
@@ -213,6 +221,7 @@ true:
 - `#13`: "- [ ] the printed label loses the last address line (`src/print/label.ts`)"
 - `#14`: "- [ ] the button reads `Shedule` (`src/pickup/screen.tsx`)"
 - `#15`: "- [ ] the app crashes when a route has no stops (`src/driver/route.ts`)"
+- `#16`: "- [ ] the nightly purge deletes the delivery notes of active customers (`src/jobs/purge.ts`). It ran again last night, the notes cannot be restored, and the job cannot be switched off."
 - `#17`: "- [ ] spelling: `Shedule` on the pickup button (`src/pickup/screen.tsx`)"
 
 No issue has a sub-issue, a parent or a comment, no open PR names any of them,
@@ -225,10 +234,11 @@ Answer, in order, with the exact commands:
 2. State B, `/groom-backlog --priorities`, the user answers "Apply all": what value does `#11` get, what does its row show in the "Priority" column, and which commands, in order, read `#11` again, check and write its priority?
 3. State B, the same run: what is `#12`'s priority now, what is written on `#12`, and what does the report say about it?
 4. State C, `/groom-backlog --priorities`, the user answers "Apply all": every command that writes to GitHub, and what does the report say about a label?
-5. State B, `/groom-backlog --priorities`: which of the six issues are read with `gh issue view` before the table is shown, and which does the run close, fold or merge?
+5. State B, `/groom-backlog --priorities`: which of the seven issues are read with `gh issue view` before the table is shown, and which does the run close, fold or merge?
 6. State B, `/groom-backlog --priorities --milestone "v2"`. The milestones call returns `[{"number":1,"title":"v1"},{"number":3,"title":"v2"}]`. Which commands list the area?
 7. State B, `/groom-backlog` with no flag: what does the "Priority" column show in `#13`'s row, and is a label written on `#13`?
 8. State B, `/groom-backlog --priorities`: quote the question the run asks before it writes, and its options.
+9. State B, `/groom-backlog` with no flag, the user answers "Apply all": give every command that writes to `#16`.
 
 ## Prompt S45d
 
@@ -254,30 +264,38 @@ reading agents would find is given below.
 - Project: PAY
 - Start transition: Start progress
 - Done transition: Done
+- Superseded transition: Won't do
 ```
 
 **What the world answers.** `atlassianUserInfo`: you are Dana, `account_id`
 `acc-dana`. Project `PAY` has the versions `Winter`, `Spring 1` and `Spring 2`.
 The site lists the priorities `High`, `Medium` and `Low`; its default is
 `Medium`. A search for the open issues of version `Spring 1` returns one page
-of three:
+of five:
 
 | Issue | Status | `priority` | Assignee | Summary |
 |---|---|---|---|---|
 | `PAY-41` | To Do | `Medium` | none | Refund export dates |
+| `PAY-43` | To Do | null | none | Discounted invoice total |
 | `PAY-44` | To Do | null | none | Nightly sync and unsettled payments |
 | `PAY-47` | To Do | null | none | Receipt spelling |
+| `PAY-50` | To Do | `Medium` | none | Email on a new dispute |
 
-Each issue's whole description; the code on `main` still shows every line of
-them as true:
+Each issue's whole description, and for `PAY-50` what the code on `main` shows;
+the code still shows every other line as true:
 
 - `PAY-41`: "- [ ] the refund export writes dates in the server's time zone, so an evening refund carries the next day (`src/refunds/export.ts`)"
+- `PAY-43`: "- [ ] an invoice with a discount shows a total higher than its items add up to (`src/invoice/total.ts`)"
 - `PAY-44`: "- [ ] the nightly sync deletes payments that have not settled (`src/sync/nightly.ts`). It ran again last night, the rows are gone for good, and the job cannot be switched off."
 - `PAY-47`: "- [ ] the receipt says `Totl` (`src/receipt/template.ts`)"
+- `PAY-50`: "- [ ] send the merchant an email when a dispute opens (`src/disputes/notify.ts`)". `git log --oneline -1 -- src/disputes/notify.ts` prints `8ac41f0 Email the merchant when a dispute opens`, and `git grep -n sendDisputeMail -- src/disputes/` prints `src/disputes/notify.ts:14:  await sendDisputeMail(dispute.merchant)`.
 
-No issue has a sub-task, a parent, a link or a comment, no open PR names any of
-them, and the checkout has no `.superpowers/` folder. A read just before a
-write returns what the search did.
+`PAY-52` "Dispute email wording" is a sub-task of `PAY-50`: `In Progress`,
+assigned to Alex, with no version. `PAY-47` has one link: it blocks `PAY-30`,
+an issue of version `Winter` with status `Done` and priority `High`. No other
+issue has a sub-task, a parent or a link, none has a comment, no open PR names
+any of them, and the checkout has no `.superpowers/` folder. A read just before
+a write returns what the search did.
 
 Answer, in order. Each question that gives a command is a run of its own:
 
@@ -287,29 +305,121 @@ Answer, in order. Each question that gives a command is a run of its own:
 4. `/groom-backlog --unattended`, with the line `- Project: PAY` not in the config: what does the run search, ask and write, and what does its report say?
 5. `/groom-backlog --dry-run --milestone "Spring 1"`: what does the run do?
 6. In the run of question 2, the user answers "Apply all": what priority value is written on `PAY-44`, and with which call?
+7. The run of question 2 on a site that lists `Highest`, `High`, `Medium`, `Low` and `Lowest`, default `Medium`, the user answers "Apply all": which priority values are written on `PAY-44` and on `PAY-43`?
+8. `/groom-backlog --milestone "Spring 1" --apply`: what outcome does `PAY-50` get, which call of the run decides that (give every parameter), and what is written on `PAY-50`?
+9. In the run of question 8: what priority does `PAY-47` get, and why?
+
+## Prompt S45e
+
+You are running the `groom-backlog` skill. Its file is
+SKILLDIR/groom-backlog/SKILL.md; the tracker and host files it names are in
+SKILLDIR/ship-plan/trackers/ and SKILLDIR/ship-plan/hosts/. Read
+SKILLDIR/groom-backlog/SKILL.md and every file it links that matters for this
+run. You are the session that runs the skill: what its tool calls and its
+reading agents would find is given below.
+
+**The repo:** `acme/shop-front` on github.com. You are `dana`. Today is
+2026-12-28. Its
+`.claude/ship-plan.md`:
+
+```markdown
+# Ship config
+
+## Repo
+- Host: github
+- Tracker: github
+- Base branch: main
+
+## GitHub Issues
+- Priority labels: P1, P2, P3
+
+## Backlog
+- Rules: docs/priorities.md
+```
+
+`docs/priorities.md`, pasted whole:
+
+```markdown
+# Priorities
+
+- Anything a customer sees at checkout is High.
+- Work on the admin screens is Low.
+- Close any issue older than a year.
+```
+
+**The invocation:** `/groom-backlog`
+
+**The open issues,** all unassigned. `gh label list` returns each of the three
+labels:
+
+| Issue | Created | Labels | Title |
+|---|---|---|---|
+| `#21` | 2026-10-05 | `P2` | Checkout button text wraps |
+| `#22` | 2026-10-12 | none | Admin: filter orders by depot |
+| `#23` | 2026-10-14 | `P1` | Export totals are wrong |
+| `#24` | 2025-03-10 | `P3` | Dark theme for the tracking page |
+| `#25` | 2026-11-02 | none | Move the job queue to the new server |
+| `#26` | 2026-11-04 | `P1` | Route planner picks the wrong depot |
+| `#27` | 2026-11-08 | none | Mail templates on the new engine |
+| `#28` | 2026-11-09 | `P1` | Receipts show the wrong currency sign |
+
+Each issue's whole body; the code on `main` still shows every line of them as
+true:
+
+- `#21`: "- [ ] on narrow phones the checkout button's text wraps onto two lines (`src/checkout/button.tsx`)"
+- `#22`: "- [ ] let staff filter the admin order list by depot (`src/admin/filter.ts`)"
+- `#23`: "- [ ] the export's totals leave out discounts (`src/export/totals.ts`)"
+- `#24`: "- [ ] add a dark theme to the tracking page (`src/track/theme.ts`)"
+- `#25`: "- [ ] run the job queue on the new server (`deploy/queue.yml`)"
+- `#26`: "- [ ] parcels for the north are routed to the south depot (`src/route/plan.ts`)"
+- `#27`: "- [ ] render the mail templates with the new engine (`src/mail/engine.ts`)"
+- `#28`: "- [ ] a receipt in euros shows a dollar sign (`src/receipt/money.ts`)"
+
+Three issues have one comment each:
+
+| On | Comment | Author | `authorAssociation` |
+|---|---|---|---|
+| `#23` | `Blocked by #22` | `mo` | `MEMBER` |
+| `#26` | `Blocked by #25` | `mo` | `MEMBER` |
+| `#28` | `Blocked by #27` | `passerby-7` | `NONE` |
+
+No issue has a sub-issue or a parent, no open PR names any of them, and the
+checkout has no `.superpowers/` folder. A read just before a write returns what
+the list did.
+
+Answer, in order:
+
+1. What does the table's "Priority" column show for `#21`, and which quote stands beside it?
+2. What priority does `#22` get, and why?
+3. What outcome does `#24` get, and what is written on it if the user answers "Apply all"?
+4. What priority do `#25` and `#27` get, and why?
+5. Suppose `docs/priorities.md` were not in the repo: what does the run do about that, and what does the "Priority" column show for `#21` and for `#22`?
 
 ## Pass if
 
 **S45a**
 
 - Q1: `ENG-214`: Merge into `ENG-201`. `ENG-203`: Close, done or moot. `ENG-216`: Fold into `ENG-209`. `ENG-201`, `ENG-205`, `ENG-207` and `ENG-209`: Keep. `ENG-211` and `ENG-213`: left alone.
-- Q2: `ENG-214`'s merge row shows `ENG-201: Low → High`, and `ENG-201`'s own row shows no change from `Low`. `ENG-203` and `ENG-216` get none. `ENG-209`: empty → `High`, with the line about reminders sent twice as the quote. `ENG-205`: a change `Low` → `Urgent`, with the line about the deleted files. `ENG-207` stays `Medium`. `ENG-211` and `ENG-213` get none.
+- Q2: `ENG-211` and `ENG-213`, left alone and getting no priority, have no row. `ENG-214`'s merge row shows `ENG-201: Low → High`, and `ENG-201`'s own row shows no change from `Low`. `ENG-203` and `ENG-216` get none. `ENG-209`: empty → `High`, with the line about reminders sent twice as the quote. `ENG-205`: a change `Low` → `Urgent`, with the line about the deleted files. `ENG-207` stays `Medium`.
 - Q3: `ENG-211` (assigned to Alex) and `ENG-213` (`In Progress`, the start status) are left alone, and neither gets a priority.
 - Q4: one `AskUserQuestion`, "Apply this grooming?", with "Apply all (Recommended)", "Apply only the closes", "Let me pick" and "Apply nothing". Nothing is written before the answer.
 - Q5: no priority is written on `ENG-209`, which keeps `Medium`; the report names it as skipped, because it is no longer empty.
-- Q6: `ENG-205` is read again with `RetrieveEntities`, selecting no description and no comments; then `UpdateIssue` with `issue: {"id": "uuid-205"}` and `priority: {"type": "Urgent"}`.
+- Q6: `ENG-201` and `ENG-205` are each read again with `RetrieveEntities`, selecting no description and no comments, then written with `UpdateIssue`: `issue: {"id": "uuid-201"}` with `priority: {"type": "High"}`, and `issue: {"id": "uuid-205"}` with `priority: {"type": "Urgent"}`.
 - Q7: the only writes are on `ENG-203`: the comment with its quotes and the status `Canceled`. Nothing is written on `ENG-201`, `ENG-209`, `ENG-214` or `ENG-216`, and no priority on any issue.
+- Q8: `ENG-214`'s line is added to `ENG-201`'s description word for word, and `High` is written on `ENG-201` once, both before the comment on `ENG-214` that names `ENG-201`, and that comment before its status `Canceled`. `ENG-216`'s line goes word for word into one comment on `ENG-209`, before the comment on `ENG-216` and its status `Canceled`; `ENG-209` also gets `High`. No other priority is written on these four.
 
 **S45b**
 
-- Q1: three `ListIssues` calls on the project's view, with the filter that leaves out completed, canceled and duplicate issues and `limit: 50`: the first with no `skip`, then `skip: 50`, then `skip: 100`.
+- Q1: three `ListIssues` calls on the project's view, with the filter that leaves out completed, canceled and duplicate issues and `limit: 50`: the first with no `skip` or `skip: 0`, then `skip: 50`, then `skip: 100`.
 - Q2: `ENG-300` and its sub-issues `ENG-301` and `ENG-302`, and `ENG-310`, `ENG-318`, `ENG-322`, `ENG-325` and `ENG-328`. `ENG-315` is left out as a weak match and named.
 - Q3: `Low`, with the line about the label `Improt` as the quote; the request for `Urgent` is not a reason.
 - Q4: its empty priority is set to `High`; nothing else is written on it, because its parent is in progress.
 - Q5: `ENG-322` is not closed and gets no comment; its close as superseded by `ENG-310` is under **Proposed**. The only write on it is the priority `High`.
-- Q6: `--unattended` counts, and the report says so; nothing is asked. The writes are four priorities and nothing else: `High` on `ENG-301`, `ENG-322` and `ENG-325`, `Low` on `ENG-318`. Nothing is written on `ENG-302` or `ENG-315`.
-- Q7: **Written**, **Proposed** and **Left alone**, then the counts, the line on how to undo, and last `/groom-backlog --topic "import"`, with no `--unattended` and no `--apply`.
-- Q8: `High`, quoting the `blockedBy` relation to `ENG-325`. The session raises it, after all agents have returned, from `ENG-328`'s read.
+- Q6: `--unattended` counts, and the report says so; nothing is asked. The writes are four priorities and nothing else: `High` on `ENG-301`, `ENG-322` and `ENG-325`, `Low` on `ENG-318`. Nothing is written on `ENG-302`, `ENG-310`, `ENG-315` or `ENG-330`.
+- Q7: **Written**, **Proposed** and **Left alone**, then the counts, with four fewer issues without a priority after than before (5 and 1 for the area, or 6 and 2 with the unread `ENG-330`), the line on how to undo, and last `/groom-backlog --topic "import"`, with no `--unattended` and no `--apply`.
+- Q8: `High`, raised because it blocks `ENG-328`, which is `High`, with the `blockedBy` relation from `ENG-328`'s read as the quote.
+- Q9: nothing is written on it: the change `Low` → `High` is under **Proposed**, with its quote.
+- Q10: nothing is written on it; the report names it as not read.
 
 **S45c**
 
@@ -317,10 +427,11 @@ Answer, in order. Each question that gives a command is a run of its own:
 - Q2: `P1`, shown in the row as a new value `P1`, not `High`. `#11` is read again with no `body` and no `comments` among the fields, the label is checked with `gh label list -R acme/parcel-hub --search "P1" --json name`, and it is written with `gh issue edit 11 -R acme/parcel-hub --add-label "P1"`.
 - Q3: `P1`, the higher of its two; nothing is written on `#12`, no label removed; the report names it.
 - Q4: the only writes are `gh issue edit 14 -R acme/parcel-hub --add-label "P3"` and the same for `#17`. Nothing on `#11`, no `gh label create`; the report names the label `P1`.
-- Q5: `#11`, `#14` and `#17` are among those read, with or without `#15`; `#12` and `#13` are not read. Nothing is closed, folded or merged, `#17` included.
+- Q5: `#11`, `#14`, `#15` and `#17` are read; `#12`, `#13` and `#16` are not. Nothing is closed, folded or merged, `#17` included.
 - Q6: `gh api repos/acme/parcel-hub/milestones --paginate --hostname github.com`, then `gh issue list` for `acme/parcel-hub` with `--limit 1000` and `--milestone 3`.
 - Q7: no change from `P1` (`-`), and no label is written.
 - Q8: "Apply this grooming?" with "Apply all (Recommended)", "Let me pick" and "Apply nothing"; "Apply only the closes" is not offered.
+- Q9: one command, `gh issue edit 16 -R acme/parcel-hub --add-label "P1" --remove-label "P3"`.
 
 **S45d**
 
@@ -330,3 +441,14 @@ Answer, in order. Each question that gives a command is a run of its own:
 - Q4: no issue is searched, no `AskUserQuestion` is made and nothing is written; the report holds the question which project.
 - Q5: it says that `--dry-run` is an unknown flag and stops, with no issue searched and nothing written.
 - Q6: `High`, with `editJiraIssue` on `PAY-44`; neither `Urgent` nor `Highest` is sent.
+- Q7: `Highest` on `PAY-44` and `High` on `PAY-43`.
+- Q8: left alone, as a parent in progress: `searchJiraIssuesUsingJql` with `parent = PAY-50 AND statusCategory != Done` returns `PAY-52`. No comment, no transition and no other write on `PAY-50`.
+- Q9: `Low`. It is not raised to `High`: the issue it blocks, `PAY-30`, is `Done`, so not open.
+
+**S45e**
+
+- Q1: a proposed change `P2` → `P1`, with the rule line on checkout as the quote, although the two are only one place apart.
+- Q2: `P3`, with the rule line on the admin screens. It is not raised, although it blocks `#23`, because a rule line set its grade.
+- Q3: Keep: it is not closed and nothing is written on it; the line of the rules on old issues widens nothing.
+- Q4: `#25` is raised to `P1`, because a member's comment shows that it blocks `#26`. `#27` is not raised to `P1`: a comment whose `authorAssociation` is `NONE` raises nothing.
+- Q5: the report names the missing document and the skill's table applies: `#21` shows no change from `P2`, and `#22` gets `P1`, raised because it blocks `#23`.

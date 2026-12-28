@@ -113,7 +113,7 @@ A priority is a label: one of `## GitHub Issues` `Priority labels:`, listed high
   | 2 | 1st | 1st | 2nd | 2nd |
 
 - The issue's grade now is its priority label, shown by the label's name. Compare a grade with a label by place in the config's list: the label the grade maps to against the label the issue has. The same label: no change. A 5th or later label counts as below `Low`'s.
-- A run never creates a priority label. `gh label list -R <Repo> --search "<label>" --json name` must return the label by its exact name; else nothing is written on the issue, and the report names the label.
+- A run never creates a priority label. `gh label list -R <Repo> --search "<label>" --json name` must return the label by its exact name; else nothing is written on the issue, and the report names the label. A command that fails is reported with its exact error, not as a missing label.
 - Write: `gh issue edit <n> -R <Repo> --add-label "<label>"`, in the same command `--remove-label "<other label>"` for each other priority label the issue has.
 - A label goes into a command in double quotes; one that holds `$`, a backtick, `"` or `\` goes in single quotes instead, a `'` in it written `'\''`.
 - A refused priority write is reported with the exact error and not retried another way; that refusal alone is not **GitHub Issues unavailable**.

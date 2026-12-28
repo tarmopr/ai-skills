@@ -146,7 +146,7 @@ Empty: `priority` is `"No priority"` (*Read an issue* selects it). Write: `Updat
 **One milestone:** for a caller that names one. The name must match exactly one, ignoring case; none or several: the caller lists the names and stops.
 
 - With a `Project:`, the milestones are that project's: select them in the `SearchEntities` call that finds `<project id>` (run it again when the id was looked up without them), `selectByType: {"Project": {"name": true, "milestones": {"offset": 0, "limit": 50, "select": {"name": true}}}}`.
-- No `Project:` in the config: they are the team's projects', from `ListProjects` with `view: {"type": "Team", "teamId": "<team id>"}`, `limit: 50` and `select: {"name": true, "milestones": {"offset": 0, "limit": 50, "select": {"name": true}}}`. A `totalCount` higher than the number returned: the list was cut, and the report says so. The names listed are written `<project>: <milestone>`, and a name given in that form matches too, so two projects' milestones of one name can be told apart.
+- No `Project:` in the config: they are the team's projects', from `ListProjects` with `view: {"type": "Team", "teamId": "<team id>"}`, `limit: 50` and `select: {"name": true, "milestones": {"offset": 0, "limit": 50, "select": {"name": true}}}`. A `totalCount` higher than the number returned: the list was cut and proves no name unique, so the caller says so and stops. The names listed are written `<project>: <milestone>`, and a name given in that form matches too, so two projects' milestones of one name can be told apart.
 - While a `milestones.page.hasMore` is true, again with that `offset` 50 higher.
 
 Then list it: the `ListIssues` call above, with `view: {"type": "ProjectMilestone", "projectMilestoneId": "<milestone id>"}`.

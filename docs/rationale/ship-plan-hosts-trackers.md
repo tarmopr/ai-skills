@@ -22,8 +22,9 @@ Why the same paragraph keeps the SHA of a branch commit out (#176): a commit can
 - The local plan file is authoritative because Jira's markdown conversion can reflow lists, code and links.
 - `executeWrite` is pre-approved for `createJiraIssueLink` only, because the pre-approval covers every operation `executeWrite` can run. Attaching the plan (`uploadAttachmentToJiraIssue`) is therefore outside the authorization, and runs only when the user asks for it: a plan too long for the description once went into three chunked comments, and the user asked for it as a file. A `## Jira` `Notes:` line cannot stand in for the request: only `## Allowed` grants a permission (config-format.md, its *Closed* rule).
 - *Set the priority* counts a site's default value as set (#193): in a read it cannot be told from a person's choice.
-- The grades count from the site's `Medium`, not by place from the top: "the second highest" is `Medium` on a site with three levels.
-- The priority step, the versions list, the `fixVersion` filter and the paging of the whole list were not tried on a live site; only paper scenarios cover them.
+- `High` counts from the site's `Medium`, not by place from the top: "the second highest" is `Medium` on a site with three levels. `Urgent` is the highest level.
+- The priority step, the versions list and the `fixVersion` filter were not tried on a live site; only paper scenarios cover them. The paging of the whole list was not tried either, and no Jira scenario runs it.
+- Before a close, the run searches a parent's open sub-tasks (#193): a list narrowed to one version hides a sub-task without that version.
 
 ## Linear
 
