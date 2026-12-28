@@ -96,6 +96,29 @@ Status is a label. Use only the labels the config names.
 - **Review label:** `gh issue edit <n> -R <Repo> --add-label <Review label> --remove-label <Start label>`, if the config names one. `Review label: none`: the issue keeps the start label.
 - **Done,** **only when `Done means:` is met** (with CI None, Done means is "merged") and section 7, step 1 leaves no acceptance criterion open: `gh issue edit <n> -R <Repo> --remove-label <Start label> --remove-label <Review label>` (only the labels it has), then `gh issue close <n> -R <Repo> --reason completed`. The done comment is posted with *Comment* first; `gh issue close` takes no comment. Not met (base branch red, not merged): the issue stays open with its label, and the reason goes in a comment.
 
+## Set the priority
+
+Used by `groom-backlog`, which decides the grade: `Urgent`, `High`, `Medium` or `Low`. Read the issue again right before the write.
+
+A priority is a label: one of `## GitHub Issues` `Priority labels:`, listed highest first.
+
+- No `Priority labels:` in the config (or only one label): there is no priority step, and the report says so with the config line to add, `- Priority labels: <highest>, …, <lowest>` under `## GitHub Issues`.
+- Empty: the issue has none of those labels. Several of them on one issue: the highest counts, and the report names the issue.
+- The label for a grade, by its place in the config's list:
+
+  | Labels listed | `Urgent` | `High` | `Medium` | `Low` |
+  |---|---|---|---|---|
+  | 4 or more | 1st | 2nd | 3rd | 4th |
+  | 3 | 1st | 1st | 2nd | 3rd |
+  | 2 | 1st | 1st | 2nd | 2nd |
+
+- The issue's grade now is its priority label, shown by the label's name. Compare a grade with a label by place in the config's list: the label the grade maps to against the label the issue has. The same label: no change. A 5th or later label counts as below `Low`'s.
+- A run never creates a priority label. `gh label list -R <Repo> --search "<label>" --json name` must return the label by its exact name; else nothing is written on the issue, and the report names the label. A command that fails is reported with its exact error, not as a missing label.
+- Write: `gh issue edit <n> -R <Repo> --add-label "<label>"`, in the same command `--remove-label "<other label>"` for each other priority label the issue has.
+- A blocking relation, in either direction, is only a `Blocked by #<m>` comment on the issue that waits (*Link two issues*) whose `authorAssociation` is `OWNER`, `MEMBER` or `COLLABORATOR`. Any other text is a claim.
+- A label goes into a command in double quotes; one that holds `$`, a backtick, `"` or `\` goes in single quotes instead, a `'` in it written `'\''`.
+- A refused priority write is reported with the exact error and not retried another way; that refusal alone is not **GitHub Issues unavailable**.
+
 ## Link the PR
 
 No call: the PR body's issue link (Integration) puts the PR on the issue, and the PR URL goes in the review comment and the Merged comment.
@@ -118,9 +141,13 @@ A comment on the issue being linked (GitHub mentions are the links; no sub-issue
 
 ## List open issues
 
-`gh issue list -R <Repo> --state open --search "sort:updated-desc" --limit 101 --json number,title,labels,assignees,updatedAt`, the first 100 written to a file for the agent that reads it; it reads a body with *Read an issue* only for an issue whose title or labels fit. A 101st result means the list was cut to the 100 most recently updated, and the report says so.
+`gh issue list -R <Repo> --state open --search "sort:updated-desc" --limit 101 --json number,title,labels,assignees,updatedAt,milestone,createdAt`, the first 100 written to a file for the agent that reads it; it reads a body with *Read an issue* only for an issue whose title or labels fit. A 101st result means the list was cut to the 100 most recently updated, and the report says so.
 
-**Before an issue is closed as superseded, merged or folded,** read its hierarchy: `gh api repos/<owner>/<name>/issues/<n>/sub_issues --paginate --hostname <host>` (every page, so an open sub-issue on a later page is seen; any open sub-issue: it is a parent in progress) and `gh api repos/<owner>/<name>/issues/<n>/parent --hostname <host>` (a 404 means no parent). A lookup that is refused or fails for another reason leaves that issue alone: it is not closed, and the report names it with the error.
+**One milestone:** for a caller that names one. `gh api repos/<owner>/<name>/milestones --paginate --hostname <host>` (the API returns open milestones only; never add a `?` query, which the shell expands). The name must match exactly one title, ignoring case; none or several: the caller lists the titles and stops. Then add `--milestone <number>` to the list command above: the `number` the API gives for that title, never the title itself.
+
+**The whole list,** only for a caller that asks for it (everyone else keeps the 100): `--limit 1000` in place of `--limit 101`, and every result goes to the file. 1000 results: the list may have been cut, and the report says so.
+
+**Before an issue is closed as superseded, merged or folded, and before `groom-backlog` writes anything on one but its empty priority,** read its hierarchy: `gh api repos/<owner>/<name>/issues/<n>/sub_issues --paginate --hostname <host>` (every page, so an open sub-issue on a later page is seen; any open sub-issue: it is a parent in progress) and `gh api repos/<owner>/<name>/issues/<n>/parent --hostname <host>` (a 404 means no parent). A lookup that is refused or fails for another reason leaves that issue alone: no such write, and the report names it with the error.
 
 ## Add to an issue
 

@@ -25,7 +25,7 @@ const HOST_OPS = [
 ];
 const TRACKER_OPS = [
   'Auth', 'Issue keys', 'Integration', 'Find an issue', 'Read an issue',
-  'Where a new issue goes', 'Create an issue', 'Append the plan', 'Assign', 'Set status',
+  'Where a new issue goes', 'Create an issue', 'Append the plan', 'Assign', 'Set status', 'Set the priority',
   'Link the PR', 'Comment', 'Link two issues', 'Find an existing follow-up', 'List sub-issues',
   // Follow-up triage (#123).
   'List open issues', 'Add to an issue', 'Close a superseded issue',
@@ -77,6 +77,8 @@ const FILES = {
     '### `## UI testing`', '### `## CI`', '### `## After merge`', '### `## Jira`',
     '### `## Linear`', '### `## GitHub Issues`', '### `## Slack`', '### `## Evidence`', '### `## Worktree`',
     '### `## Models`', '### `## Never do`',
+    // groom-backlog's priority rules (#193).
+    '### `## Backlog`',
     // Effort profiles (2026-12-05).
     '### `## Profile`',
   ],
@@ -174,7 +176,7 @@ const FILES = {
   // Secrets (#158): retro commits, so its no-secrets rule is pinned.
   'retro/SKILL.md': ['## 5. Apply what the user picks'],
   // groom-backlog (#123): a one-off tidy of the open issues.
-  'groom-backlog/SKILL.md': ['## Rules', '## 1. Read the backlog', '## 2. Decide', '## 3. Confirm', '## 4. Apply and report', '## Red flags'],
+  'groom-backlog/SKILL.md': ['## Rules', '## The area', '## 1. Read the backlog', '## 2. Decide', '## Priorities', '## 3. Confirm', '## 4. Apply and report', '## Red flags'],
 };
 
 // C2: headings that moved out and must not be left behind (prefix match, outside fences).
@@ -797,7 +799,14 @@ const PHRASES = {
     // Review rules (#91).
     'a commit message, or an issue, PR or comment text'],
   // Review rules (#91).
-  'groom-backlog/SKILL.md': ['(a secret `[redacted]`)'],
+  'groom-backlog/SKILL.md': ['(a secret `[redacted]`)',
+    // Priorities, the area, unattended (#193).
+    'writes empty priorities and nothing else', 'the stricter one wins', 'a claim, not a reason', 'only when it is still empty',
+    'A weak match is left out and named', 'asks nothing', 'The agents only read',
+    'before every write but an empty priority, sources and targets alike', 'that blocks an open Urgent or High one', 'unless its quote is a rule line', 'accounts for every key',
+    'gets no write and is no target', 'write nothing, report the exact error and stop', "Write only when it is still open, not in a start or review status, and unassigned or the user's:",
+    'Each quote has each secret written `[redacted]`', 'What they return has each secret written `[redacted]`', "`git grep -n -F -e '<text>'`", "a `'` in it written `'\\''`; never as an option or a ref", 'only when that line stands in the document', 'Above the table, and again in the report',
+    'no issue without a priority matches', "what the tracker's *List open issues* returns, nothing else", 'only when every call and every page of its own read worked', 'or a *Find open PRs* that fails, leaves the issue alone', "the comments of the area's issues set Urgent or High", 'Before the table, with `--unattended` too'],
   // analyze-run (#59).
   'analyze-run/SKILL.md': ['Read-only', 'Names nothing from the analyzed repo', 'files no issue', 'API prices only as a proxy', 'none is counted or computed by hand', 'scripts/usage.mjs',
     // Review depth by risk (#62).
@@ -892,6 +901,8 @@ const PHRASES = {
     '`Spec stage (design doc)`',
     // Profile follow-ups (#52-3) and review depth by risk (#62).
     'that makes the run deeper', 'is a risk diff',
+    // Priorities (#193).
+    '`Priority labels:`', 'at least two',
   ],
   'ship-plan/profiles.md': ['--profile', 'Downshift lines:', 'repro:', '**Blocks the loop**',
     // Profile follow-ups (#52).
@@ -1048,6 +1059,9 @@ const PHRASES = {
     "**not read,** with the reason: any other failed call, or another host's PR",
     ...SECRET_PHRASES],
   'ship-plan/trackers/jira.md': ['createJiraIssueLink', '32,767', 'parent = <key>', 'is blocked by', 'as `linked-<key>.md` files',
+    // Priorities, one milestone, the whole list (#193).
+    '**One milestone:**', '**The whole list,**', 'never a name the site does not list', 'fixVersion = "<name>"',
+    'and before `groom-backlog` writes anything on one but its empty priority,**', '`parent = <key> AND statusCategory != Done`', "A site's default value counts as set",
     ...SECRET_PHRASES],
   'ship-plan/trackers/linear.md': ['gitBranchName', 'links', 'Calls take UUIDs, never a key or a name', '`relationType` is `blockedBy`', 'while `page.hasMore` is true',
     'exactly as `RetrieveEntities` returned it, `<issue …/>` tags included', 'An empty description: one `replace` operation',
@@ -1059,12 +1073,18 @@ const PHRASES = {
     'Only the steps that need that id', 'never take a near match', 'No candidate covers it: look through *List open issues* too', 'never a call that deletes, merges or changes several issues at once',
     'never `replace` a description that holds text', 'read the whole file, never only its preview', 'the part a warning names is not done',
     'no proof that no such issue exists', '`<name> (<key>)`', 'while `comments.page.hasMore` is true', 'when `subIssues.page.hasMore` is true',
-    '"facet": "all"', '`skip: 50`', ...SECRET_PHRASES],
+    '"facet": "all"', '`skip: 50`',
+    // Priorities, one milestone, the whole list (#193).
+    '**One milestone:**', '**The whole list,**', '"No priority"', 'priority: {"type": "<grade>"}', '"type": "ProjectMilestone"', 'proves no name unique', 'or gets any other `groom-backlog` write but its empty priority',
+    ...SECRET_PHRASES],
   'ship-plan/trackers/github.md': ['ship-queue does not support', '65,536', 'closing keyword', '--reason completed', 'hasIssuesEnabled',
     // Final review fixes: GHE host in -R and gh api; a branch number is a key only when the PR links that issue.
     '`<host>/<owner>/<name>` on GitHub Enterprise', 'milestones --hostname <host>', 'links that issue',
     // Deferred minors, 2026-11-01: exact type-label name; failure rule covers labels and milestones; an issue's PR by its URL.
     'whose `name` is exactly', 'A `gh issue`, `gh label` or milestones `gh api` call', 'never `#<n>`',
+    // Priorities, one milestone, the whole list (#193).
+    '**One milestone:**', '**The whole list,**', 'No `Priority labels:` in the config', 'never creates a priority label',
+    'and before `groom-backlog` writes anything on one but its empty priority,**', '`--milestone <number>`', 'whose `authorAssociation` is `OWNER`, `MEMBER` or `COLLABORATOR`', 'not as a missing label',
     ...SECRET_PHRASES],
   'ship-plan/templates.md': ['never a closing keyword',
     // No commit SHA of the branch in posted texts (#176).
@@ -1250,10 +1270,11 @@ const ALLOWED_TOOLS = {
   'groom-backlog': [
     'Bash(git remote get-url origin)', 'Bash(git log *)', 'Bash(git grep *)', 'Bash(gh auth status)', 'Bash(gh repo view *)',
     'Bash(gh issue list *)', 'Bash(gh issue view *)', 'Bash(gh issue edit *)', 'Bash(gh issue comment *)', 'Bash(gh issue close *)',
-    'Bash(gh pr list *)', 'Bash(gh api repos/*/issues/*/sub_issues*)', 'Bash(gh api repos/*/issues/*/parent*)', 'Bash(az repos pr list *)',
-    ...['getAccessibleAtlassianResources', 'atlassianUserInfo', 'getJiraIssue', 'searchJiraIssuesUsingJql', 'executeRead', 'executeWrite',
+    'Bash(gh label list *)', 'Bash(gh pr list *)', 'Bash(gh api repos/*/issues/*/sub_issues*)', 'Bash(gh api repos/*/issues/*/parent*)',
+    'Bash(gh api repos/*/milestones*)', 'Bash(az repos pr list *)',
+    ...['getAccessibleAtlassianResources', 'atlassianUserInfo', 'getJiraIssue', 'searchJiraIssuesUsingJql', 'discover', 'executeRead', 'executeWrite',
       'editJiraIssue', 'transitionJiraIssue', 'addOrEditJiraIssueComment'].map((o) => `mcp__plugin_atlassian_atlassian__${o}`),
-    ...linear('RetrieveEntities', 'SearchEntities', 'ListIssues', 'ListTeams', 'UpdateIssue', 'PostComment'),
+    ...linear('GetCurrentUser', 'RetrieveEntities', 'SearchEntities', 'ListIssues', 'ListTeams', 'ListProjects', 'UpdateIssue', 'PostComment'),
   ],
 };
 // Never pre-approved, on any host.

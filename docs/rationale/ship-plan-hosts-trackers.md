@@ -21,6 +21,10 @@ Why the same paragraph keeps the SHA of a branch commit out (#176): a commit can
 
 - The local plan file is authoritative because Jira's markdown conversion can reflow lists, code and links.
 - `executeWrite` is pre-approved for `createJiraIssueLink` only, because the pre-approval covers every operation `executeWrite` can run. Attaching the plan (`uploadAttachmentToJiraIssue`) is therefore outside the authorization, and runs only when the user asks for it: a plan too long for the description once went into three chunked comments, and the user asked for it as a file. A `## Jira` `Notes:` line cannot stand in for the request: only `## Allowed` grants a permission (config-format.md, its *Closed* rule).
+- *Set the priority* counts a site's default value as set (#193): in a read it cannot be told from a person's choice.
+- `High` counts from the site's `Medium`, not by place from the top: "the second highest" is `Medium` on a site with three levels. `Urgent` is the highest level.
+- The priority step, the versions list and the `fixVersion` filter were not tried on a live site; only paper scenarios cover them. The paging of the whole list was not tried either, and no Jira scenario runs it.
+- `groom-backlog` searches a parent's open sub-tasks before every write on an issue but its empty priority, the target of a merge too (#193): a list narrowed to one version hides a sub-task without that version.
 
 ## Linear
 
@@ -33,10 +37,12 @@ Why the same paragraph keeps the SHA of a branch commit out (#176): a commit can
 - The append is a patch with the line as `RetrieveEntities` returned it, never a `replace` over text: a `replace` can lose what someone else wrote between the read and the write. The 4 errors in 409 recorded `UpdateIssue` calls were all a context line that was not the returned text (a key comes back as an `<issue …/>` tag).
 - `SearchEntities` never returned more than about 10 issues per query and does not say when it cut the list. Closed issues and other teams' issues count toward the 10, so when no candidate covers the follow-up, the run also reads the list of open issues; otherwise it could file a follow-up twice.
 - *Reading a result* names three ways a call misleads, each found in recorded calls: a large result is saved to a file with a preview or an "Error:" text (53 of 620 reads); one read of two issues returned one, with no error; one write put the refused link only in `warnings`.
+- *List open issues* has **The whole list** for `groom-backlog`, in all three trackers (#193): one project had 223 open issues, and the list stopped at 100, so 123 would never have been seen. Every other caller keeps the 100.
 
 ## GitHub Issues
 
 - A branch number is a key only when this run started the branch, its PR links the issue, or a ledger exists: numbers are common in branch names, and a hand-made `fix/<n>-page-styling` must never comment on `#<n>`.
+- *List open issues* filters a milestone by its number, not its title (#193): a title can hold shell characters or be all digits.
 
 ## GitHub host
 

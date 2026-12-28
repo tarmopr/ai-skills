@@ -113,6 +113,12 @@ Read the description right before, and copy the context line exactly as `Retriev
 - **Review status:** `UpdateIssue` with `issue` and `state: {"name": "<Review status>"}`, if the config names one. Absent: the issue stays in the start status.
 - **Done status:** `UpdateIssue` with `issue` and `state: {"name": "<Done status>"}`, **only when `Done means:` is met** (with CI None, Done means is "merged") and section 7, step 1 leaves no acceptance criterion open.
 
+## Set the priority
+
+Used by `groom-backlog`, which decides the grade: `Urgent`, `High`, `Medium` or `Low`. Read the issue again right before the write.
+
+Empty: `priority` is `"No priority"` (*Read an issue* selects it). Write: `UpdateIssue` with `issue` and `priority: {"type": "<grade>"}`. A refused priority write is reported with the exact error and not retried another way; that refusal alone is not **Linear unavailable**.
+
 ## Link the PR
 
 `UpdateIssue` with `issue` and `links: [{"url": "<PR URL>", "title": "PR #n — <title>"}]`.
@@ -135,7 +141,17 @@ Read the description right before, and copy the context line exactly as `Retriev
 
 ## List open issues
 
-`ListIssues` with `view: {"type": "Project", "projectId": "<project id>"}` when the config names a `Project:` (a team can hold other repos' projects), else `{"type": "Team", "teamId": "<team id>", "facet": "all"}`; `filter: {"statusType": {"$not": ["completed", "canceled", "duplicate"]}}`, `orderBy: "updatedAt"`, `limit: 50`, `select: {"identifier": true, "title": true, "status": true, "statusType": true, "priority": true, "assignee": true, "labels": true, "parentIssue": {"select": {"identifier": true, "status": true, "statusType": true}}, "subIssues": {"select": {"identifier": true, "status": true, "statusType": true}}, "createdAt": true, "updatedAt": true}`; once more with `skip: 50`; the list was cut when `page.hasMore` is still true. Keep only the keys of the configured team (a project can hold other teams' issues). The result goes to the agent that reads it, which reads a description with *Read an issue* only for an issue whose title fits. An entry whose `subIssues.page.hasMore` is true: read them all with *List sub-issues* before the issue is closed or merged into another. A list that was cut: the report says so.
+`ListIssues` with `view: {"type": "Project", "projectId": "<project id>"}` when the config names a `Project:` (a team can hold other repos' projects), else `{"type": "Team", "teamId": "<team id>", "facet": "all"}`; `filter: {"statusType": {"$not": ["completed", "canceled", "duplicate"]}}`, `orderBy: "updatedAt"`, `limit: 50`, `select: {"identifier": true, "title": true, "status": true, "statusType": true, "priority": true, "assignee": true, "labels": true, "parentIssue": {"select": {"identifier": true, "status": true, "statusType": true}}, "subIssues": {"select": {"identifier": true, "status": true, "statusType": true}}, "createdAt": true, "updatedAt": true, "projectMilestone": true}`; once more with `skip: 50`; the list was cut when `page.hasMore` is still true. Keep only the keys of the configured team (a project can hold other teams' issues). The result goes to the agent that reads it, which reads a description with *Read an issue* only for an issue whose title fits. An entry whose `subIssues.page.hasMore` is true: read them all with *List sub-issues* before the issue is closed or merged into another, or gets any other `groom-backlog` write but its empty priority. A list that was cut: the report says so.
+
+**One milestone:** for a caller that names one. The name must match exactly one, ignoring case; none or several: the caller lists the names and stops.
+
+- With a `Project:`, the milestones are that project's: select them in the `SearchEntities` call that finds `<project id>` (run it again when the id was looked up without them), `selectByType: {"Project": {"name": true, "milestones": {"offset": 0, "limit": 50, "select": {"name": true}}}}`.
+- No `Project:` in the config: they are the team's projects', from `ListProjects` with `view: {"type": "Team", "teamId": "<team id>"}`, `limit: 50` and `select: {"name": true, "milestones": {"offset": 0, "limit": 50, "select": {"name": true}}}`. A `totalCount` higher than the number returned: the list was cut and proves no name unique, so the caller says so, proposes a `Project:` line for the config, and stops. The names listed are written `<project>: <milestone>`, and a name given in that form matches too, so two projects' milestones of one name can be told apart.
+- While a `milestones.page.hasMore` is true, again with that `offset` 50 higher.
+
+Then list it: the `ListIssues` call above, with `view: {"type": "ProjectMilestone", "projectMilestoneId": "<milestone id>"}`.
+
+**The whole list,** only for a caller that asks for it (everyone else keeps the 100): go on with `skip` 50 higher while `page.hasMore` is true, and stop at 1000 issues. A list of 1000 may have been cut, and the report says so.
 
 ## Add to an issue
 
