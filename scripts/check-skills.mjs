@@ -215,8 +215,8 @@ const RUNNER_PHRASES = ['printenv SHIP_RUNNER', 'printenv SHIP_RUNNER_KEY', 'sta
   'RUNNER: <phase-done|waiting|blocked|done> <text>', 'Blocked: <reason>', '`Asked: … — pending`',
   'Progress: <text>', 'Answer in the session that started the run.'];
 // Review rules (#91): the no-secrets paragraph of each host and tracker file.
-// ship-backlog (#193): what every tracker file says of a run's comments, word for word: only an unedited one of
-// this account shows what was posted, and what no comment gives away.
+// ship-backlog (#193): what every tracker file says of a run's comments, word for word: only one of this
+// account that is not unclear shows what was posted, and what no comment gives away.
 const RUNS_OWN_COMMENT = '**A run\'s own comment** has the marker and the signed-in account as its author, and is not unclear (*Read new comments*: **The user**, and when an edit makes a comment unclear). Only such a one shows that something was posted already: anyone can type the marker, and an edited comment holds no question.';
 const NO_COMMENT_HOLDS = '**What no comment on an issue holds,** whoever reads or asks: a secret; a path outside the checkout (a worktree is named by its folder); the content of a file git ignores, but for the run\'s own spec, plan and ledger; a private pattern; another repo\'s name from a local file; what a security finding that is not fixed is, or where. A block that such a finding causes says only that there is one and names the file with the details, the run\'s report or its ledger. An error is quoted without local paths.';
 const SECRET_PHRASES = ['Every text sent from here', 'This is for the text the run adds',
@@ -1132,7 +1132,7 @@ const PHRASES = {
     'and before `groom-backlog` writes anything on one but its empty priority,**', '`--milestone <number>`', 'whose `authorAssociation` is `OWNER`, `MEMBER` or `COLLABORATOR`', 'not as a missing label',
     // ship-backlog (#193): the marker tells a run's comment from the user's answer; whose issue the loop may take.
     '— ship run', '**For ranking:**', RUNS_OWN_COMMENT, NO_COMMENT_HOLDS,
-    '**Its author,** for a caller that takes only issues of trusted people', 'Only **The user** and **Others who may answer** there are trusted', '**On a public issue**', "has from the run's spec, plan and ledger only what its template asks for", 'unless the code repo is public too',
+    '**Its author,** for a caller that takes only issues of trusted people', 'Only **The user** and **Others who may answer** there are trusted', '**On a public issue**', "has from the run's spec, plan and ledger only what its template asks for", 'and a reply nothing that the issue does not show already', 'prints neither `PRIVATE` nor `INTERNAL`, or fails)', 'unless the code repo is public too',
     ...SECRET_PHRASES],
   'ship-plan/templates.md': ['never a closing keyword',
     // No commit SHA of the branch in posted texts (#176).

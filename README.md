@@ -47,7 +47,8 @@ lasts in headless children over several days.
   `/ship-issue <KEY>` once you have read it. Until then the loop does not ask, assign or ship there (`groom-backlog`
   may still fill its empty priority). Where the tracker connector does not name authors, the loop says so and stops.
   `Issues from: anyone` (below) then takes every issue that is unassigned or yours: **whoever can file an issue there
-  gets code merged,** so only for a tracker whose every member is trusted with that.
+  gets code merged,** so only for a tracker whose every member is trusted with that. Do not set it where the issues
+  are public: nothing stops it.
 - **What still counts as yours:** the author is checked, not who edited the text. Whoever your tracker lets edit your
   issues (on GitHub, people with write access) can change what gets built. An issue that a run you started by hand
   files, or that `groom-backlog` merges for you, is yours too, with what others wrote for it.
@@ -71,8 +72,10 @@ lasts in headless children over several days.
   asked before any run starts no wait.
 - **A comment can answer a question but never gives a permission.** A merge `## Allowed` does not cover, keeping
   someone else's commits or loosening the config needs you in a session: the comment gives the command.
-- **What its comments give away:** someone who may not answer is told only what the issue itself says. On a public
-  issue nobody is told what stands in the spec, plan or ledger, or in private code.
+- **What it gives away:** someone who may not answer is told only what the issue itself says. On a public issue the
+  loop's own replies hold nothing the issue does not say already. But `ship-issue` still writes the plan into the issue,
+  for a git-ignored plan its full text: where the issues are public and the code is private, do not use it, or expect
+  the plan there.
 - **When it stops:** nothing left that can be executed, a limit you set, a red base branch, a sign-in, API or model
   error, two failed runs in a row, a usage limit that resets more than 6 hours from now, or your "stop" (after the
   running issue; "stop now" at once). A nearer reset is slept through; a limit with no reset time is retried every

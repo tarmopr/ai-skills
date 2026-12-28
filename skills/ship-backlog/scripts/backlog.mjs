@@ -152,6 +152,31 @@ function start(main, dir, [areaFile], { takeOver }) {
   return out;
 }
 
+// ---- what the user knows: `told` of each issue, its word and its row in the list as they last heard them
+
+// The listed issues that the user hears about: not those that someone else works on.
+const known = (state) => state.listed.filter((key) => !state.heldNow.includes(key));
+
+// A reason without what differs each time: an amount, a time, a request id. The status in `HTTP 401` stays.
+const plain = (text) => text.split(/\s+/).filter((word, n, all) => !/\d/.test(word) || (/^\W*HTTP$/.test(all[n - 1]) && /^\d{3}\W*$/.test(word))).join(' ');
+
+// An issue's word: its verdict, its status with the reason, what kinds of things are undone, and
+// whether an answer waits for the triage.
+const wordOf = (i) => JSON.stringify([i.verdict ?? null, i.status ?? null, plain(i.reason ?? ''), Object.keys(i.undone ?? {}).sort(),
+  i.status === 'question' && i.verdict === undefined && Boolean(i.questions?.some((q) => q.answers?.length))]);
+const newWord = (state) => known(state).some((key) => state.issues[key].told?.word !== wordOf(state.issues[key]));
+
+// Of an issue that someone else works on only a comment counts, and only when the loop asked on it: it
+// can be the user's word to go on.
+const askedOn = (state) => state.listed.filter((key) => state.heldNow.includes(key) && state.issues[key].questions?.length);
+const newRow = (state) => known(state).some((key) => !same(state.issues[key].told?.row, state.issues[key].listed))
+  || askedOn(state).some((key) => state.issues[key].told?.row?.updatedAt !== state.issues[key].listed.updatedAt);
+
+function markTold(state) {
+  for (const key of known(state)) state.issues[key].told = { word: wordOf(state.issues[key]), row: state.issues[key].listed };
+  for (const key of askedOn(state)) state.issues[key].told = { ...state.issues[key].told, row: state.issues[key].listed };
+}
+
 // Whether this reason was not told in the last 24 hours; it counts as told now. Kept beside the state,
 // which a start that failed may not be able to read.
 function newToday(dir, reason) {
@@ -214,29 +239,20 @@ function seen(main, dir, [listFile], { loop }) {
       if (ledger) out.held[key] = ledger;
       issue.listed = now;
     }
-    // quiet: nothing new since a stop with `nothing`. What is new on an issue that someone else works on
-    // waits until it is free, which is new then, though its row may be as it was. But when the loop asked
-    // on it, a comment can be the user's word to go on with it. What the loop left undone makes it loud
-    // too, `again` says that nothing else does; and so does an answer that the triage has not judged.
-    const then = state.lastStop?.kind === 'nothing' ? state.lastStop : null;
-    const free = (key) => !heldBy(main, key, state.issues[key], trees);
-    const compared = (of) => sorted(Object.fromEntries(Object.entries(of).filter(([key]) => !out.held[key] || state.issues[key].questions?.length)
-      .map(([key, row]) => [key, out.held[key] ? row?.updatedAt : row])));
-    const asThen = Boolean(then?.list) && same(compared(then.list), compared(Object.fromEntries(list)))
-      && !out.prChanged.some((key) => !out.held[key]) && !(then.held ?? []).some(free)
-      && !Object.entries(state.issues).some(([key, i]) => (i.status === 'interrupted' || i.goOn) && free(key))
-      && !list.some(([key]) => answered(state.issues[key]) && !out.held[key]);
-    state.loop.asThen ??= asThen;
-    const undone = list.filter(([key]) => state.issues[key].undone && !out.held[key]).map(([key]) => [key, state.issues[key].undone]);
-    out.quiet = asThen && !undone.length;
-    if (undone.length) Object.assign(out, { undone: Object.fromEntries(undone), again: asThen });
-    state.heldNow = Object.keys(out.held);
     state.listed = list.map(([key]) => key);
+    state.heldNow = Object.keys(out.held);
+    const undone = known(state).filter((key) => state.issues[key].undone);
+    if (undone.length) out.undone = Object.fromEntries(undone.map((key) => [key, state.issues[key].undone]));
+    // quiet: nothing new since a stop with `nothing`, and nothing left undone. What is new on an issue
+    // that someone else works on waits until it is free, which is new then.
+    const then = state.lastStop;
+    const free = (key) => !heldBy(main, key, state.issues[key], trees);
+    out.quiet = then?.kind === 'nothing' && same(then.keys, [...state.listed].sort()) && !undone.length
+      && !newWord(state) && !newRow(state) && !out.prChanged.some((key) => !out.held[key]) && !then.held.some(free)
+      && !Object.entries(state.issues).some(([key, i]) => (i.status === 'interrupted' || i.goOn) && free(key));
     return withRejected(out, rejected);
   });
 }
-const answered = (i) => i.status === 'question' && i.verdict === undefined && Boolean(i.questions?.some((q) => q.answers?.length));
-const sorted = (o) => Object.entries(o).sort(([a], [b]) => (a < b ? -1 : 1));
 
 const withRejected = (out, rejected) => (rejected.length ? { ...out, answersRejected: rejected } : out);
 
@@ -355,19 +371,20 @@ function tidyIssue(main, dir, [key], { loop }) {
   return { key, removed: true, ...made };
 }
 
-// Whether the user hears of this stop: something ended or was posted in this loop, the list was new, or
-// the reason was not told in the last 24 hours. A word with a digit (an amount, a time, a request id)
-// makes no new reason. A red base is told once per text: triage.md says when it stays the same.
-function toldNow(dir, state, kind, text) {
-  const { news = false, asThen = false } = state.loop;
-  if (kind === 'user') return true;
-  if (text.startsWith('base red:')) return news || text !== state.lastStop?.text;
-  const undone = state.listed.filter((key) => state.issues[key]?.undone && !state.heldNow?.includes(key)).sort();
+// Whether the user hears of this stop: something ended or was posted in this loop, an issue's word is not
+// the one they know, or the reason, or that something is undone, was not told in the last 24 hours. With
+// `nothing` a row that changed counts too. A red base is told once per text: triage.md says when it stays
+// the same.
+function isTold(dir, state, kind, text) {
+  const baseRed = text.startsWith('base red:');
+  const undone = known(state).filter((key) => state.issues[key].undone).sort();
   const reasons = [];
-  if (kind !== 'nothing') reasons.push(`${kind}: ${text.split(/\s+/).filter((word) => !/\d/.test(word)).join(' ')}`);
   if (undone.length) reasons.push(`undone: ${undone.join(', ')}`);
+  if (['limit', 'fault'].includes(kind) && !baseRed) reasons.push(`${kind}: ${plain(text)}`);
   const fresh = reasons.filter((reason) => newToday(dir, reason)).length > 0; // every one of them counts as told now
-  return news || fresh || (kind === 'nothing' && !asThen);
+  return fresh || kind === 'user' || Boolean(state.loop.news) || newWord(state)
+    || (baseRed && text !== state.lastStop?.text)
+    || (kind === 'nothing' && (!state.lastStop || newRow(state)));
 }
 
 function stop(main, dir, [file], { loop }) {
@@ -378,8 +395,9 @@ function stop(main, dir, [file], { loop }) {
   const out = inLoop(dir, loop, (state) => {
     const { shipped, costUsd } = state.loop;
     const why = oneLine(text ?? '');
-    const now = toldNow(dir, state, kind, why);
-    state.lastStop = { kind, text: why, tell: now, at: iso(), held: state.heldNow ?? [], list: Object.fromEntries(state.listed.map((key) => [key, state.issues[key]?.listed ?? null])) };
+    const now = isTold(dir, state, kind, why);
+    if (now) markTold(state);
+    state.lastStop = { kind, text: why, tell: now, at: iso(), held: state.heldNow, keys: [...state.listed].sort() };
     state.loop = null;
     return { stopped: kind, tell: now, shipped, costUsd: Number(costUsd.toFixed(4)), kept: keptOf(main, state) };
   });

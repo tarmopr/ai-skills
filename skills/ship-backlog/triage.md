@@ -28,7 +28,7 @@ To it comes each issue the loop waits on that the list lacks: read it. Closed: i
 
   A PR that cannot be read: the value the state has, and `undone` (below), noted before `seen`.
 
-`backlog seen` answers with `read` (new, or changed since its verdict), `verdicts`, `statuses`, `prChanged`, `held`, `quiet` and, when there is such, `undone` with `again` (true: nothing else is new).
+`backlog seen` answers with `read` (new, or changed since its verdict), `verdicts`, `statuses`, `prChanged`, `held`, `quiet` (nothing is new since the last stop, and nothing undone) and, when there is such, `undone`.
 
 ## Left undone
 
@@ -55,7 +55,7 @@ These rules hold for `interrupted` ones too, the first that fits: closed, not ta
 | `skipped` | read for `go on` of someone who can answer, and nothing else |
 | any other, `base-red`, closed with its PR merged and `reassigned` that comes back now included | all judged |
 
-Where one thing is looked for and not found: no reply, and no `note` of the comments, so all are still new when the issue comes back. It stands only in an unclear comment: the summary says that a new one is needed. Before a quiet end, one new comment makes the start loud; where one thing is looked for, only that.
+Where one thing is looked for and not found: no reply, and no `note` of the comments, so all are still new when the issue comes back. It stands only in an unclear comment: the summary says that a new one is needed. Before a quiet end, one new comment makes the start loud; where one thing is looked for, only that. That round then goes on as any other, so that an answer is judged before the stop: the next start is quiet.
 
 **`prChanged`:** repeated until a `note` gives the `pr` or a child starts. The issue is due when:
 
@@ -88,7 +88,7 @@ Whichever rule fits, and also for an issue the loop does not wait on: due: `note
 1. **One is due by its answers** (*The loop*, step 2): log `base: <KEY> goes on by an answer` and go on with it, also while the base is red. After that, another issue's run in this loop that is not by this step needs the `base green` of step 2 first.
 2. **Else read the base branch's newest finished run** (the host's *Find the base-branch run*).
    - **Green,** or the read works and there is no run (as CI None): log `base green: run <id>` or `base green: no run`. Each `base-red` issue is gone on with by itself once: log `base green: <KEY> goes on` before that run. When its last run began so already (`log.md`), it waits for an answer like a blocked one: the summary names it, and the other issues go on.
-   - **Red, or the read failed twice:** start no child, for any issue: `stop` (`fault`), with the new text below. **The user was told already:** with the text of `lastStop` (`start`, the state) again, unchanged, so that `stop` prints `tell: false`. That text counts only when it begins with `base red:` and `log.md` has no `run <n> started` after that stop.
+   - **Red, or the read failed twice:** start no child, for any issue: `stop` (`fault`), with the new text below. **The user was told already:** with the text of `lastStop` (`start`, the state) again, unchanged, so that `stop` prints `tell: false`, unless something is new or undone on an issue. That text counts only when it begins with `base red:` and `log.md` has no `run <n> started` after that stop.
      - Red: told when the text begins with `base red: run <id>` of this run. New text: `base red: run <id>`.
      - Not read: told when the `(told <time>)` in the text is less than a day old. New text: `base red: run <id>; not read: <error> (told <time now>)`, with the run that the text of `lastStop` begins with; none: without `run <id>;`.
 

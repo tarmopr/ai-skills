@@ -76,8 +76,8 @@ export const folderName = (key) => key.replace(/^#/, '').replace(/[/#]/g, '-');
 const NONE = /^(?:none|no limit)?$/i;
 const BACKLOG_FIELDS = ['rules', 'answers from', 'issues from', 'answer wait', 'max issues per day', 'max cost per day', 'max new questions', 'groom every', 'blocked label'];
 
-// Throws for a line of `## Backlog` that looks like a limit and is not read as one; a warning for any
-// other field nobody knows.
+// Throws for a line of `## Backlog` that looks like a limit and is not read as one, and for a per-day
+// limit or `Issues from:` without a value; a warning for any other field nobody knows.
 function checkFields(file, lines, warnings) {
   for (const line of (lines ?? []).filter((l) => !l.trim().startsWith('<!--'))) {
     const name = /^\s*(?:[-*]\s+)?([^:|]+):/.exec(line)?.[1].trim(); // as configSections reads one
@@ -202,7 +202,7 @@ export function checkedLoop({ area, settings }) {
 
 // ---- state
 
-const EMPTY = { loop: null, lastStop: null, lastGroom: null, listed: [], starts: [], costs: [], issues: {} };
+const EMPTY = { loop: null, lastStop: null, lastGroom: null, listed: [], heldNow: [], starts: [], costs: [], issues: {} };
 export function loadState(dir) {
   const state = { ...structuredClone(EMPTY), ...readState(dir) };
   // the keys name files and folders

@@ -1048,18 +1048,20 @@ test('a run or a wait that lives renews the sign of life; without it, start says
     writeState(w.dir, s);
   };
   const held = () => w.cli(['start', w.file({}), '--take-over']).out.held;
-  const silent = w.bg(['wait', '100000']);
-  await eventually(() => readLock(w.dir)?.runner === silent.pid, 'the lock');
+  // past the wait's own first sign of life, which is no renewal and would hide the old one
+  const waiting = async (env) => {
+    const { beat } = w.state().loop;
+    const p = w.bg(['wait', '100000'], { env });
+    await eventually(() => readLock(w.dir)?.runner === p.pid && w.state().loop.beat !== beat, 'the first beat after the lock');
+    return p;
+  };
+  const silent = await waiting();
   assert.equal('stale' in held(), false);
   old();
   assert.deepEqual([held().process, held().stale], [silent.pid, true]);
   silent.kill('SIGTERM');
   await silent.done;
-  const p = w.bg(['wait', '100000'], { env: { SHIP_BACKLOG_BEAT_MS: '20' } });
-  await eventually(() => readLock(w.dir)?.runner === p.pid, 'the lock');
-  // past the wait's own first sign of life, which is no renewal
-  const { beat } = w.state().loop;
-  await eventually(() => w.state().loop.beat !== beat, 'the first beat after the lock');
+  await waiting({ SHIP_BACKLOG_BEAT_MS: '20' });
   old();
   await eventually(() => age() < 60000, 'a new sign of life');
   assert.equal('stale' in held(), false);
@@ -1231,16 +1233,16 @@ test('quiet: only after a stop with `nothing`, and only for the same list', (t) 
   assert.equal(quiet(after), false);
 });
 
-test('quiet: never while something is left undone; seen names it, and says when nothing else is new', (t) => {
+test('quiet: never while something is left undone; seen names it', (t) => {
   const w = setup(t);
   const row = (key, updatedAt = NOW) => ({ key, updatedAt, blockers: [], pr: null });
   const seen = (...rows) => {
-    const { quiet, undone, again } = w.ok(['seen', w.file(rows)]);
-    return { quiet, undone, again };
+    const { quiet, undone } = w.ok(['seen', w.file(rows)]);
+    return { quiet, undone };
   };
   const undone = (key, why) => w.ok(['note', key, w.file({ undone: why })]);
   const stop = () => w.ok(['stop', w.file({ kind: 'nothing', text: '' })]);
-  const QUIET = { quiet: true, undone: undefined, again: undefined };
+  const QUIET = { quiet: true, undone: undefined };
   w.start();
   seen(row('A-1'), row('A-2'));
   undone('A-1', { 'not read': 'HTTP 502' });
@@ -1248,13 +1250,16 @@ test('quiet: never while something is left undone; seen names it, and says when 
   stop();
   w.start();
   const LEFT = { 'A-1': { 'not read': 'HTTP 502' } };
-  assert.deepEqual(seen(row('A-1'), row('A-2')), { quiet: false, undone: LEFT, again: true });
-  assert.deepEqual(seen(row('A-1'), row('A-2', 'later')), { quiet: false, undone: LEFT, again: false });
+  assert.deepEqual(seen(row('A-1'), row('A-2')), { quiet: false, undone: LEFT });
+  assert.deepEqual(seen(row('A-1'), row('A-2', 'later')), { quiet: false, undone: LEFT });
   // someone else works on it: nothing to do until it is free
   const live = put(join(w.main, planLedger('A-1')), [planFirst('A-1', '3')]);
   assert.deepEqual(seen(row('A-1'), row('A-2')), QUIET);
   rmSync(live);
   w.ok(['note', 'A-1', w.file({ verdict: { ready: true }, undone: null })]);
+  assert.deepEqual(seen(row('A-1'), row('A-2')), { quiet: false, undone: undefined }); // the user knows it as not read
+  stop();
+  w.start();
   assert.deepEqual(seen(row('A-1'), row('A-2')), QUIET);
 });
 
@@ -1282,33 +1287,170 @@ test('undone: one kind neither overwrites nor clears another', (t) => {
   for (const bad of ['not posted: q.md', { other: 'x' }, { 'not read': 1 }, []]) assert.equal(note(bad).code, 2, JSON.stringify(bad));
 });
 
-test('quiet: never while an answer to a readiness question waits for the triage', (t) => {
+// ---- whether a stop is told
+
+const row = (key, more = {}) => ({ key, updatedAt: NOW, blockers: [], pr: null, ...more });
+const asked = (...given) => ({ ...question(...given), for: 'triage' });
+// one start: it lists these rows, does `during`, and stops: [quiet, tell]
+const oneStart = (w, rows, { kind = 'nothing', text = '', during = () => {} } = {}) => {
+  w.start();
+  const { quiet } = w.ok(['seen', w.file(rows)]);
+  during();
+  const { tell } = w.ok(['stop', w.file({ kind, text })]);
+  return [quiet, tell];
+};
+
+test('told once: an issue that was undone, then judged', (t) => {
   const w = setup(t);
-  const list = [{ key: 'A-1', updatedAt: NOW, blockers: [], pr: null }];
-  const seen = () => w.ok(['seen', w.file(list)]);
-  const asked = (...given) => ({ ...question(...given), for: 'triage' });
-  w.start();
-  seen();
-  w.ok(['note', 'A-1', w.file({ status: 'question', verdict: 'question', questions: [asked()] })]);
-  const stop = () => w.ok(['stop', w.file({ kind: 'nothing', text: '' })]);
-  stop();
-  w.start();
-  assert.equal(seen().quiet, true);
-  // found by the reading before a quiet end, and the loop stops with it
-  w.ok(['note', 'A-1', w.file({ verdict: null, questions: [asked(['c1', '1A'])] })]);
-  stop();
-  w.start();
-  const now = seen();
-  assert.deepEqual([now.quiet, now.read], [false, ['A-1']]);
-  w.ok(['note', 'A-1', w.file({ verdict: 'not-ready' })]);
-  assert.equal(seen().quiet, true);
+  const start = (fields) => oneStart(w, [row('A-2')], { during: () => fields && w.ok(['note', 'A-2', w.file(fields)]) });
+  assert.deepEqual(start({ undone: { 'not read': 'HTTP 502' } }), [false, true]);
+  assert.deepEqual(start({ verdict: 'not-ready: a phone call', undone: { 'not read': null } }), [false, true]);
+  assert.deepEqual(start(), [true, false]);
 });
 
-// ---- whether a stop is told
+test('told once: an answer on an issue that is no candidate', (t) => {
+  const w = setup(t);
+  const note = (fields) => () => w.ok(['note', 'A-1', w.file(fields)]);
+  const list = (updatedAt, done = false) => [row('A-1', { updatedAt, blockers: [{ key: 'A-2', done }] })];
+  assert.deepEqual(oneStart(w, list(NOW), { during: note({ status: 'question', verdict: 'question', questions: [asked()] }) }), [false, true]);
+  assert.deepEqual(oneStart(w, list('later'), { during: note({ verdict: null, questions: [asked(['c1', '1B, after A-2'])] }) }), [false, true]);
+  assert.deepEqual(oneStart(w, list('later')), [true, false]);
+  // its blocker is done: now the triage can judge it
+  w.start();
+  const { quiet, read } = w.ok(['seen', w.file(list('later', true))]);
+  assert.deepEqual([quiet, read], [false, ['A-1']]);
+});
+
+test('told once: an answer on a candidate; one found before a quiet end makes that start loud', (t) => {
+  const w = setup(t);
+  const list = [row('A-1')];
+  const note = (fields) => w.ok(['note', 'A-1', w.file(fields)]);
+  oneStart(w, list, { during: () => note({ status: 'question', verdict: 'question', questions: [asked()] }) });
+  assert.deepEqual(oneStart(w, list), [true, false]);
+  w.start();
+  const seen = () => {
+    const { quiet, read } = w.ok(['seen', w.file(list)]);
+    return [quiet, read];
+  };
+  assert.deepEqual(seen(), [true, []]);
+  note({ verdict: null, questions: [asked(['c1', '1A'])] });
+  assert.deepEqual(seen(), [false, ['A-1']]);
+  // a session closed right here, and one stopped by a limit before the triage came to it
+  w.start({}, '--take-over');
+  assert.deepEqual(seen(), [false, ['A-1']]);
+  assert.equal(w.ok(['stop', w.file({ kind: 'limit', text: 'usage limit' })]).tell, true);
+  assert.deepEqual(oneStart(w, list, { during: () => note({ verdict: 'not-ready: a phone call' }) }), [false, true]);
+  assert.deepEqual(oneStart(w, list), [true, false]);
+});
+
+test('told once: each kind left undone, also on one day; the same again once a day', (t) => {
+  const w = setup(t);
+  const start = (undone) => oneStart(w, [row('A-2')], { during: () => w.ok(['note', 'A-2', w.file({ undone })]) })[1];
+  assert.equal(start({ 'not read': 'HTTP 502' }), true);
+  assert.equal(start({ 'not read': 'HTTP 503' }), false);
+  assert.equal(start({ 'not read': null, 'not posted': 'q.md' }), true);
+  assert.equal(start({}), false);
+  const file = join(w.dir, 'told.json');
+  writeFileSync(file, readFileSync(file, 'utf8').replace(/"20[^"]*"/g, JSON.stringify(new Date(Date.now() - 25 * 3600e3).toISOString())));
+  assert.equal(start({}), true);
+  assert.equal(start({}), false);
+});
+
+test('told beside a red base the user knows: what is new or undone on an issue, a run that ended', (t) => {
+  const w = setup(t);
+  const start = (during) => oneStart(w, [row('A-1')], { kind: 'fault', text: 'base red: run 7', during })[1];
+  assert.equal(start(), true);
+  assert.equal(start(), false);
+  assert.equal(start(() => w.ok(['note', 'A-1', w.file({ undone: { 'comments not read': 'HTTP 502' } })])), true);
+  assert.equal(start(), false);
+  assert.equal(start(() => w.ok(['run', 'A-9'], { modes: [says('blocked x')] })), true);
+  assert.equal(start(), false);
+});
+
+test('told: nothing of an issue that someone else works on, and what is new on it once it is free', (t) => {
+  const w = setup(t);
+  const list = [row('A-1'), row('A-2')];
+  const note = (key, fields) => () => w.ok(['note', key, w.file(fields)]);
+  oneStart(w, list, { during: note('A-1', { status: 'question', verdict: 'question', questions: [asked()] }) });
+  const live = ['A-1', 'A-2'].map((key) => put(join(w.main, planLedger(key)), [planFirst(key, '3')]));
+  assert.deepEqual(oneStart(w, list, { during: note('A-1', { verdict: null, questions: [asked(['c1', '1A'])] }) }), [true, false]);
+  assert.deepEqual(oneStart(w, list, { during: note('A-2', { undone: { 'comments not read': 'HTTP 502' } }) }), [true, false]);
+  assert.deepEqual(oneStart(w, list, { kind: 'fault', text: 'base red: run 7' }), [true, true]);
+  assert.deepEqual(oneStart(w, list, { kind: 'fault', text: 'base red: run 7' }), [false, false]);
+  live.forEach((file) => rmSync(file));
+  assert.deepEqual(oneStart(w, list), [false, true]);
+  assert.equal(oneStart(w, list)[1], false);
+});
+
+test('an issue that gets free makes one start loud; it is told only when it has something new', (t) => {
+  const w = setup(t);
+  assert.deepEqual(oneStart(w, [row('A-1')]), [false, true]);
+  const live = put(join(w.main, planLedger('A-1')), [planFirst('A-1', '3')]);
+  assert.deepEqual(oneStart(w, [row('A-1')]), [true, false]);
+  rmSync(live);
+  assert.deepEqual(oneStart(w, [row('A-1')]), [false, false]);
+  assert.deepEqual(oneStart(w, [row('A-1')]), [true, false]);
+});
+
+test('told once: what a stop at a limit has told is not told again by one with `nothing`', (t) => {
+  const w = setup(t);
+  const list = [row('A-1', { updatedAt: 'later' })];
+  assert.deepEqual(oneStart(w, list, { kind: 'limit', text: 'usage limit', during: () => w.ok(['note', 'A-1', w.file({ verdict: 'ready' })]) }), [false, true]);
+  assert.deepEqual(oneStart(w, list), [false, false]);
+  assert.deepEqual(oneStart(w, list), [true, false]);
+});
+
+test('told once: a verdict that changes, whatever the loop stops with', (t) => {
+  const w = setup(t);
+  const start = (verdict, how) => oneStart(w, [row('A-1')], { ...how, during: () => verdict && w.ok(['note', 'A-1', w.file({ verdict })]) });
+  const limit = { kind: 'limit', text: 'Max issues per day: 1 is reached' };
+  assert.deepEqual(start('ready', limit), [false, true]);
+  assert.deepEqual(start(null, limit), [false, false]);
+  assert.deepEqual(start('not-ready: a phone call', limit), [false, true]);
+  assert.deepEqual(start({ kind: 'not-ready', why: 'a vendor setting' }, limit), [false, true]);
+  assert.deepEqual(start(null, limit), [false, false]);
+});
+
+test('told: an issue that leaves the list and comes back only when it is not as the user knows it', (t) => {
+  const w = setup(t);
+  const [one, two] = [row('A-1'), row('A-2')];
+  assert.deepEqual(oneStart(w, [one, two]), [false, true]);
+  assert.deepEqual(oneStart(w, [one]), [false, false]);
+  assert.deepEqual(oneStart(w, [one]), [true, false]);
+  assert.deepEqual(oneStart(w, [one, two]), [false, false]);
+  oneStart(w, [one]);
+  assert.deepEqual(oneStart(w, [one, row('A-2', { updatedAt: 'later' })]), [false, true]);
+  assert.deepEqual(oneStart(w, [one, row('A-3')]), [false, true]);
+});
+
+test('the first start of all is told, also with an empty list; a start after a limit, a fault or the user\'s stop is loud', (t) => {
+  const w = setup(t);
+  assert.deepEqual(oneStart(w, []), [false, true]);
+  assert.deepEqual(oneStart(w, []), [true, false]);
+  assert.deepEqual(oneStart(w, [row('A-1')]), [false, true]);
+  for (const kind of ['limit', 'fault', 'user']) {
+    assert.deepEqual(oneStart(w, [row('A-1')], { kind, text: 'x' }), [true, true], kind);
+    assert.deepEqual(oneStart(w, [row('A-1')]), [false, false], kind);
+  }
+});
+
+test('told once: a listed issue whose run is cut off at every start, whatever request id the error has', (t) => {
+  const w = setup(t);
+  const start = (id) => {
+    const reason = `API Error: HTTP 529 (request ${id})`;
+    return oneStart(w, [row('A-1')], { kind: 'fault', text: reason, during: () => {
+      w.ok(['run', 'A-1'], { modes: [{ FAKE_CLAUDE: 'apierror' }] });
+      const s = w.state();
+      s.issues['A-1'].reason = reason;
+      writeState(w.dir, s);
+    } })[1];
+  };
+  assert.deepEqual([start('7f3a'), start('99c1')], [true, false]);
+});
 
 test('stop: tell is false for what an earlier stop of the last 24 hours told, unless a run ended or something was posted', (t) => {
   const w = setup(t);
-  const row = (updatedAt = NOW) => [{ key: 'A-1', updatedAt, blockers: [], pr: null }];
+  const rows = (updatedAt = NOW) => [row('A-1', { updatedAt })];
   const loop = (kind, text, during = () => {}) => {
     w.start();
     during();
@@ -1321,10 +1463,15 @@ test('stop: tell is false for what an earlier stop of the last 24 hours told, un
   assert.equal(loop('limit', 'Max cost per day: 5 USD is reached ($7.01)'), false);
   assert.equal(loop('limit', 'Max issues per day: 1 is reached'), true);
   assert.equal(loop('fault', 'list page 2: HTTP 502 (request 7f3a:11)'), true);
-  assert.equal(loop('fault', 'list page 3: HTTP 503 (request 99c1:20)'), false);
+  assert.equal(loop('fault', 'list page 3: HTTP 502 (request 99c1:20)'), false);
+  assert.equal(loop('fault', 'list page 3: HTTP 401 (request 99c1:20)'), true); // another status is another reason
   // a run that was only cut off is no news; one that ended is, and so is a comment
   const api = { modes: [{ FAKE_CLAUDE: 'apierror' }] };
-  const cut = () => assert.equal(w.ok(['run', 'A-9'], api).result, 'env-error');
+  const cut = () => {
+    const { result, run } = w.ok(['run', 'A-9'], api);
+    assert.equal(result, 'env-error');
+    w.ok(['note', 'A-9', w.file({ handled: run })]);
+  };
   assert.equal(loop('fault', 'sign-in failed', cut), true);
   assert.equal(loop('fault', 'sign-in failed', cut), false);
   assert.equal(loop('fault', 'sign-in failed', () => w.ok(['run', 'A-8'], { modes: [says('blocked x')] })), true);
@@ -1340,19 +1487,19 @@ test('stop: tell is false for what an earlier stop of the last 24 hours told, un
   assert.deepEqual([loop('user', 'stop'), loop('user', 'stop')], [true, true]);
   // nothing: when the list is new, or once a day for what is left undone
   loop('user', 'stop', () => w.ok(['note', 'A-9', w.file({ status: 'skipped' })])); // one cut off makes each start loud
-  const seen = (rows) => () => w.ok(['seen', w.file(rows)]);
-  assert.equal(loop('nothing', '', seen(row())), true);
-  assert.equal(loop('nothing', '', seen(row())), false);
+  const seen = (list) => () => w.ok(['seen', w.file(list)]);
+  assert.equal(loop('nothing', '', seen(rows())), true);
+  assert.equal(loop('nothing', '', seen(rows())), false);
   const undone = () => {
-    seen(row())();
+    seen(rows())();
     w.ok(['note', 'A-1', w.file({ undone: { 'not read': 'HTTP 502' } })]);
   };
   assert.equal(loop('nothing', '', undone), true);
   assert.equal(loop('nothing', '', undone), false);
-  assert.equal(loop('nothing', '', seen(row('later'))), true);
+  assert.equal(loop('nothing', '', seen(rows('later'))), true);
   // left undone, and stopped by what was told already: the undone was not
   assert.equal(loop('limit', 'Max issues per day: 1 is reached', () => {
-    w.ok(['seen', w.file([...row(), { key: 'A-2', updatedAt: NOW, blockers: [], pr: null }])]);
+    w.ok(['seen', w.file([...rows(), row('A-2')])]);
     w.ok(['note', 'A-2', w.file({ undone: { 'question held back': 'x' } })]);
   }), true);
   // a day later

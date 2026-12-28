@@ -143,7 +143,7 @@ export function run({ main, dir, loop, key, plan }) {
       const asPlan = plan || Boolean(issue.run?.cutOff && issue.run.plan);
       Object.assign(issue, { status: 'running', reason: null, runs: n, run: { n, startedAt: iso(), plan: asPlan } });
       delete issue.goOn;
-      if (state.lastStop) state.lastStop.list = null; // from here on there is something new
+      if (state.lastStop) state.lastStop.keys = null; // from here on there is something new
       return { n, asPlan, halfMade: issue.making, area: state.loop.area, settings: { ...state.loop.settings, childMode } };
     });
     if (begin.refused) {

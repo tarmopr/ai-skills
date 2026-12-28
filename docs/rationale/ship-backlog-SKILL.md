@@ -39,7 +39,8 @@ Reasons behind skills/ship-backlog/ (SKILL.md, triage.md, comments.md, scripts/)
 - What the author check does not cover: an edit of the text by someone with write access (`gh issue view` shows no editor), and an issue filed from the user's own account with others' words in it, by a run started by hand or by groom-backlog. A child files none from a stranger's PR comment.
 - Why nobody but the user and `Answers from:` is trusted on GitHub: the list gives no association, and a wider `gh api` entry is not worth it (#198).
 - Why the loop notes what it left undone: a stop with `nothing` makes the next starts quiet, and an issue that could not be read, or whose question was held back, would never be looked at again. A read that fails at every start is told once a day, not every hour. It is kept per kind: a second failure overwrote the first, and a question was never posted.
-- Why an answer to a readiness question makes a start loud until the triage has judged it: the reading before a quiet end stored it, the loop stopped, and every later start was quiet.
+- Why one word per issue (its verdict, status, what is undone, a waiting answer), kept as the user last heard it, decides what is loud and what is told, and not flags for what happened: three rounds of flags each left a case that was never told (an issue undone, then judged `not-ready`) or told at every start (an answer on an issue that is no candidate). Its row in the list is kept beside it, since a new blocker or a cycle changes no word.
+- Why an answer found before a quiet end takes the round on to the triage: after the stop its word is known, and the next start is quiet.
 - Why comments are read before a quiet end: on Linear an edited answer does not move the issue's `updatedAt`.
 - Why in doubt an issue is ready: ship-issue researches it and applies its own rules for what it may decide. Triage asks only about what the issue itself names as undecided, and quotes the line.
 - Why `Max new questions:`: an unclear backlog must not get a hundred comments.
@@ -73,7 +74,7 @@ Reasons behind skills/ship-backlog/ (SKILL.md, triage.md, comments.md, scripts/)
 ## Limits, waits and the lock
 
 - Why a start that ends before there is a loop notifies: on a schedule nobody reads its chat, and a lost sign-in would go unseen.
-- Why `stop` decides whether the user is told: a daily limit, or a list that cannot be read, notified at every hourly start. The script leaves words with a digit out of the reason, since a cost or a request id made each one new.
+- Why `stop` decides whether the user is told: a daily limit, or a list that cannot be read, notified at every hourly start. The script leaves words with a digit out of the reason, since a cost or a request id made each one new; the status after `HTTP` stays, or a lost sign-in (401) would hide behind an outage told that day (502).
 - Why a `run` and a `wait` renew the sign of life each minute: a run or a limit wait lasts hours, and a held lock with no sign of life would look the same. `stale` therefore means a reused pid, or a child whose script died.
 - Why an unknown `Max …` line in `## Backlog`, or a limit without a value, stops the start: `Max cost per dya: 5` would mean no limit.
 - Why the script sleeps through a usage limit: the coordinator shares the limit, so it could not. The reset time comes from the stream's `rate_limit_event`, not from the message text, and a fresh child starts, not `--resume`: after hours the old session's cache is gone and the ledgers hold the state. A reset more than 6 hours away ends the loop instead. With no reset time in the stream (or one past, or over 8 days away) the script tries again every 30 minutes, with no bound.
