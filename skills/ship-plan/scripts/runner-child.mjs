@@ -1,4 +1,4 @@
-// Child launcher and stream reader for the ship runner.
+// Child launcher and stream reader for the ship runner and ship-backlog.
 // Starts `claude -p` with stream-json output, logs every stdout line, and reads the final result.
 import { spawn } from 'node:child_process';
 import { appendFileSync, existsSync, lstatSync, mkdirSync, realpathSync } from 'node:fs';
@@ -72,16 +72,17 @@ export function grantLogStore({ store, expected }) {
 
 const MARKER = /^RUNNER: (phase-done|waiting|blocked|done)\b ?(.*)$/gm;
 
-// The last RUNNER line in the result text, or null.
-export function parseMarker(resultText) {
+// The last marker line in the result text (default: RUNNER), or null. re: global and multiline,
+// groups status and text; it is copied, so its lastIndex neither counts nor changes.
+export function parseMarker(resultText, re = MARKER) {
   let last = null;
-  for (const m of String(resultText ?? '').matchAll(MARKER)) last = { status: m[1], text: m[2] };
+  for (const m of String(resultText ?? '').matchAll(new RegExp(re.source, re.flags))) last = { status: m[1], text: m[2] };
   return last;
 }
 
 // A child error that a usage or rate limit caused (the run is cut off and resumes once the limit
 // resets), as opposed to a crash, an API or auth error or a bad model (the item is blocked).
-const LIMIT = /usage limit|rate limit|limit reached|limit resets|out of (?:extra )?usage/i;
+const LIMIT = /usage limit|rate limit|limit reached|limit resets|hit your (?:[\w-]+ )?limit|out of (?:extra )?usage/i;
 export function isLimitError(error) {
   return LIMIT.test(String(error ?? '').split('; stderr: ')[0]);
 }
@@ -124,6 +125,9 @@ function isResumeFailure(result) {
   const texts = [result.result, ...(Array.isArray(result.errors) ? result.errors : [])].map(String);
   return texts.some((t) => /No conversation found/.test(t));
 }
+
+// What puts a child in runner or queued mode, and the runner's bypass permission.
+const RUNNER_VARS = ['SHIP_RUNNER', 'SHIP_RUNNER_KEY', 'SHIP_QUEUE_PARENT', 'SHIP_RUNNER_ALLOW_BYPASS'];
 
 // Children still running, so a runner that is stopped (a signal, an uncaught error) can end them
 // (endChildren).
@@ -190,7 +194,8 @@ export async function endChildren(opts) {
 
 // One child run. Returns the ChildResult plus whether it failed the way a dead resume fails.
 // idleMs: no stdout line for that long kills the child's process group (default: never).
-function runOnce({ dir, cwd, key, phase, prompt, model, effort, mode, resume, env, idleMs, logs }) {
+// markerRe: the marker line to read (parseMarker). runnerEnv false: no RUNNER_VARS in the child.
+function runOnce({ dir, cwd, key, phase, prompt, model, effort, mode, resume, env, idleMs, logs, markerRe = MARKER, runnerEnv = true }) {
   if (halted) return new Promise(() => {}); // the runner is ending: it writes the end itself
   makeDir(dir);
   const file = logFile(dir, key, phase);
@@ -220,19 +225,25 @@ function runOnce({ dir, cwd, key, phase, prompt, model, effort, mode, resume, en
     // a child with background tasks ends a turn per task notification: one result line each.
     // num_turns and duration_ms count that turn only, and the RUNNER: line may sit in an earlier one
     let turns = 0;
-    let marker = null; // the last RUNNER: line of any result; `stale` when a later result had none
+    let marker = null; // the last marker line of any result; `stale` when a later result had none
+    let markerText = null; // the text of the result that held it
+    let lastText = null;
     let costUsd = null;
     const startedAt = Date.now();
     let stderr = '';
     let spawnError = null;
     let idle = null;
     let rateLimited = false;
+    let limitResetsAt = null; // of the last rejected rate_limit_event, epoch seconds
 
+    // the run dir and the item's key (state.json's `current` while it runs), set last: the child
+    // reads its key here instead of deriving it
+    const childEnv = { ...process.env, ...env };
+    if (runnerEnv) Object.assign(childEnv, { SHIP_RUNNER: dir, SHIP_RUNNER_KEY: key });
+    else for (const name of RUNNER_VARS) delete childEnv[name];
     const child = spawn(process.env.CLAUDE_BIN || 'claude', childArgs({ model, effort, mode, resume, addDir }), {
       cwd,
-      // the run dir and the item's key (state.json's `current` while it runs), set last: the child
-      // reads its key here instead of deriving it
-      env: { ...process.env, ...env, SHIP_RUNNER: dir, SHIP_RUNNER_KEY: key },
+      env: childEnv,
       stdio: ['pipe', 'pipe', 'pipe'],
       detached: process.platform !== 'win32', // its own process group, so an idle kill ends its children too
     });
@@ -271,11 +282,18 @@ function runOnce({ dir, cwd, key, phase, prompt, model, effort, mode, resume, en
         // a later turn without a line (a background task's notice) keeps the earlier one, flagged:
         // the work after it may have overtaken a blocked or done, so runIssue trusts those only
         // while the ledgers stand still
-        const m = parseMarker(msg.result);
-        if (m) marker = m;
-        else if (marker) marker = { ...marker, stale: true };
+        lastText = typeof msg.result === 'string' ? msg.result : null;
+        const m = parseMarker(msg.result, markerRe);
+        if (m) {
+          marker = m;
+          markerText = lastText;
+        } else if (marker) marker = { ...marker, stale: true };
       }
-      if (msg && msg.type === 'rate_limit_event' && msg.rate_limit_info?.status === 'rejected') rateLimited = true;
+      if (msg && msg.type === 'rate_limit_event' && msg.rate_limit_info?.status === 'rejected') {
+        rateLimited = true;
+        const at = msg.rate_limit_info.resetsAt;
+        limitResetsAt = Number.isFinite(at) ? at : null;
+      }
     });
     const linesDone = new Promise((r) => lines.on('close', r));
 
@@ -311,6 +329,7 @@ function runOnce({ dir, cwd, key, phase, prompt, model, effort, mode, resume, en
       }
       if (errors.length && rateLimited) errors.push('rate limit rejected');
       if (errors.length && stderr.trim()) errors.push(`stderr: ${redact(stderr).trim().slice(-STDERR_TAIL)}`);
+      const text = marker ? markerText : lastText;
       resolve({
         // dead: the CLI said so, or the child started but never a session (no session id, no
         // result); one that could not be spawned is not: a fresh child would fail the same way
@@ -323,6 +342,8 @@ function runOnce({ dir, cwd, key, phase, prompt, model, effort, mode, resume, en
           turns: result ? turns : null,
           minutes: result ? Math.round((Date.now() - startedAt) / 60000) : null,
           error: errors.length ? redact(errors.join('; ')) : null,
+          limitResetsAt,
+          text: text === null ? null : redact(text),
         },
       });
     };
