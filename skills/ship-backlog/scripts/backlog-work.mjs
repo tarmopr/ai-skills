@@ -129,8 +129,9 @@ export function readTree(tree) {
       } catch (e) {
         if (['ENOENT', 'ENOTDIR'].includes(e.code)) continue;
       }
-      const issue = kind === 'verify' ? all.find((l) => l.kind === 'plan' && l.run === run)?.issue ?? null
-        : lines && kind !== 'queue' ? issueId(firstLineFields(lines[0]).Issue) : null;
+      let issue = null;
+      if (kind === 'verify') issue = all.find((l) => l.kind === 'plan' && l.run === run)?.issue ?? null;
+      else if (lines && kind !== 'queue') issue = issueId(firstLineFields(lines[0]).Issue);
       all.push({ tree, kind, run, file, lines, issue, stamp: `${st?.mtimeMs}:${st?.size}`, mtimeMs: st?.mtimeMs });
     }
   }
@@ -140,8 +141,11 @@ export function readTree(tree) {
 export const ofIssue = (ledgers, key) => ledgers.filter((l) => l.lines && l.issue === issueId(key));
 export const ledgersOf = (main, key) => ofIssue(readTree(worktreePath(main, key)), key);
 
+// A ledger's name in a snapshot: its path in its checkout.
+const nameOf = (l) => relative(l.tree, l.file);
+
 // The ledgers as they are now, to tell later whether someone else wrote in one.
-export const snapshot = (main, key) => Object.fromEntries(ledgersOf(main, key).map((l) => [relative(l.tree, l.file), l.stamp]));
+export const snapshot = (main, key) => Object.fromEntries(ledgersOf(main, key).map((l) => [nameOf(l), l.stamp]));
 
 // The same after a run that nobody saw end. Its child wrote no ledger after its last sign of life, the
 // last line of its transcript (a second is allowed for a write in the same moment): a ledger newer than
@@ -149,12 +153,12 @@ export const snapshot = (main, key) => Object.fromEntries(ledgersOf(main, key).m
 export function snapshotAfterLoss(main, dir, key, was = {}) {
   const mine = readdirSync(dir).filter((f) => f.startsWith(`${folderName(key)}-run-`) && f.endsWith('.jsonl'));
   const last = Math.max(0, ...mine.map((f) => statSync(join(dir, f)).mtimeMs));
-  return Object.fromEntries(ledgersOf(main, key).map((l) => [relative(l.tree, l.file), l])
-    .filter(([name, l]) => l.mtimeMs <= last + 1000 || was[name] === l.stamp).map(([name, l]) => [name, l.stamp]));
+  return Object.fromEntries(ledgersOf(main, key)
+    .filter((l) => l.mtimeMs <= last + 1000 || was[nameOf(l)] === l.stamp).map((l) => [nameOf(l), l.stamp]));
 }
 
 // The first ledger that is new or not as in the snapshot.
-const changedSince = (ledgers, was) => ledgers.find((l) => was[relative(l.tree, l.file)] !== l.stamp) ?? null;
+const changedSince = (ledgers, was) => ledgers.find((l) => was[nameOf(l)] !== l.stamp) ?? null;
 
 const last = (lines, re) => lines.filter((l) => re.test(l)).at(-1) ?? '';
 const verified = (l) => /^(?:Done|Stopped):/.test(last(l.lines, /\S/));

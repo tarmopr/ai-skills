@@ -61,6 +61,7 @@ export function writeHandoff({ main, key, issue, settings, questionsFile }) {
   const merged = issue.status === 'merged-open';
   const resume = `${merged ? `/ship-plan ${key}:` : `/ship-issue ${key}`} <your answers>${settings.runnerMode ? ' --session' : ''}`;
   const title = `${key}${issue.title ? ` ${line(issue.title)}` : ''}`;
+  const corrected = CORRECTED.includes(issue.status) && issue.result && issue.status !== issue.result;
   const now = iso();
   const text = `---
 title: ${yaml(title)}
@@ -84,7 +85,7 @@ ${title}, shipped to a merged PR on a green ${settings.base}.${issue.url ? ` The
 
 ## State
 As of ${now}, written by ship-backlog's script:
-- Result of its last run: ${line(issue.result ?? issue.status ?? 'not started')}${CORRECTED.includes(issue.status) && issue.result && issue.status !== issue.result ? ` (corrected to ${issue.status})` : ''}${issue.reason ? `: ${line(issue.reason)}` : ''}
+- Result of its last run: ${line(issue.result ?? issue.status ?? 'not started')}${corrected ? ` (corrected to ${issue.status})` : ''}${issue.reason ? `: ${line(issue.reason)}` : ''}
 - Worktree: ${there ? tick(path) : 'none'}, branch ${branch}, HEAD \`${head}\`
 - PR: ${line(typeof issue.pr === 'object' && issue.pr ? JSON.stringify(issue.pr) : String(fields.PR ?? issue.pr ?? 'none known'))}
 - Uncommitted there: ${dirty.length ? '' : 'nothing'}

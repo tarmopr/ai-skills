@@ -127,7 +127,8 @@ else if (mode === 'error') {
 } else if (mode === 'limit') {
   out({ type: 'system', subtype: 'init', cwd: process.cwd(), tools: [] });
   for (const at of (process.env.FAKE_CLAUDE_RESETS_AT ?? '').split(',')) {
-    const resetsAt = at === '' ? undefined : Number.isNaN(Number(at)) ? at : Number(at);
+    const given = Number.isNaN(Number(at)) ? at : Number(at);
+    const resetsAt = at === '' ? undefined : given;
     out({ type: 'rate_limit_event', rate_limit_info: { status: 'rejected', resetsAt, rateLimitType: 'five_hour' } });
   }
   out({ type: 'result', subtype: 'success', is_error: true, num_turns: 1, total_cost_usd: 0.01, duration_ms: 1000, result: "You've hit your 5-hour limit · resets 6:30pm (Europe/Tallinn)" });

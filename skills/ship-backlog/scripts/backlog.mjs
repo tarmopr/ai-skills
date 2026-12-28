@@ -183,9 +183,9 @@ function seen(main, dir, [listFile], { loop }) {
     // on it, a comment can be the user's word to go on with it.
     const then = state.lastStop?.kind === 'nothing' ? state.lastStop : null;
     const free = (key) => !heldBy(main, key, state.issues[key], trees);
-    const rows = (of) => sorted(Object.fromEntries(Object.entries(of).filter(([key]) => !out.held[key] || state.issues[key].questions?.length)
+    const compared = (of) => sorted(Object.fromEntries(Object.entries(of).filter(([key]) => !out.held[key] || state.issues[key].questions?.length)
       .map(([key, row]) => [key, out.held[key] ? row?.updatedAt : row])));
-    out.quiet = Boolean(then?.list) && same(rows(then.list), rows(Object.fromEntries(list)))
+    out.quiet = Boolean(then?.list) && same(compared(then.list), compared(Object.fromEntries(list)))
       && !out.prChanged.some((key) => !out.held[key]) && !(then.held ?? []).some(free)
       && !Object.entries(state.issues).some(([key, i]) => (i.status === 'interrupted' || i.goOn) && free(key));
     state.heldNow = Object.keys(out.held);
@@ -224,8 +224,8 @@ function note(main, dir, [key, file], { loop }) {
       if (status === 'open') issue.goOn = { status: before ?? issue.goOn?.status ?? null, reason: issue.reason ?? issue.goOn?.reason ?? null };
       for (const f of ['status', 'reason', 'ledgers', 'before']) delete issue[f];
       // the user's word that nobody works on it: its worktree's ledgers are as they should be now
-      const now = snapshot(main, key);
-      if (Object.keys(now).length) issue.ledgers = now;
+      const ledgers = snapshot(main, key);
+      if (Object.keys(ledgers).length) issue.ledgers = ledgers;
     } else if (status !== undefined) {
       if (ASIDE.includes(status)) issue.before = before ?? issue.goOn?.status;
       else delete issue.before;
@@ -301,7 +301,7 @@ function tidyIssue(main, dir, [key], { loop }) {
 }
 
 function stop(main, dir, [file], { loop }) {
-  const { kind, text = '' } = fieldsOf(readJson(file), { kind: (v) => STOP_KINDS.includes(v), text: isText }, file);
+  const { kind, text } = fieldsOf(readJson(file), { kind: (v) => STOP_KINDS.includes(v), text: isText }, file);
   if (!kind) throw new Usage(`${file}: "kind" must be one of ${STOP_KINDS.join(', ')}`);
   const left = living(dir);
   if (left) throw new Refused({ held: { beat: loadState(dir).loop?.beat ?? null, ...left } });
@@ -320,8 +320,8 @@ function stop(main, dir, [file], { loop }) {
 // How many arguments, whether the first is an issue key, which flags; every one but start and state
 // needs --loop.
 const COMMANDS = {
-  start: { args: 1, flags: ['--take-over'], free: true, call: (main, dir, a, f) => start(main, dir, a, f) },
-  state: { args: 0, free: true, call: (main, dir) => showState(main, dir) },
+  start: { args: 1, flags: ['--take-over'], free: true, call: start },
+  state: { args: 0, free: true, call: showState },
   seen: { args: 1, call: seen },
   note: { args: 2, key: true, call: note },
   groomed: { args: 0, call: (main, dir, a, f) => groomed(dir, f) },

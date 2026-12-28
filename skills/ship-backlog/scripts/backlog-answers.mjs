@@ -126,9 +126,13 @@ export function readStore(main, keys) {
     // no record: nothing vouches for a file
   }
   const known = (name) => (Object.hasOwn(hashes, name) ? [hashes[name]].flat() : []);
-  const { texts, rejected } = sort(main, keys, Object.keys(hashes).filter((name) => !known(name).includes(null)), (name, text) => (
-    !known(name).length ? 'not written by this script' : !known(name).includes(hash(text)) ? 'changed since this script wrote it'
-      : startsWithComment(text) ? null : 'no "Comment <id>, read <time>:" line'));
+  const mustBeThere = Object.keys(hashes).filter((name) => !known(name).includes(null));
+  const whyNot = (name, text) => {
+    if (!known(name).length) return 'not written by this script';
+    if (!known(name).includes(hash(text))) return 'changed since this script wrote it';
+    return startsWithComment(text) ? null : 'no "Comment <id>, read <time>:" line';
+  };
+  const { texts, rejected } = sort(main, keys, mustBeThere, whyNot);
   if (JSON.stringify(hashes) !== JSON.stringify(hashesOf(texts))) writeRecord(main, hashesOf(texts));
   return { texts, rejected: rejected.map(({ key, reason }) => ({ key, reason, restored: false })) };
 }

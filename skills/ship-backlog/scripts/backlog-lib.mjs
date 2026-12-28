@@ -27,8 +27,12 @@ export const iso = (ms = Date.now()) => new Date(ms).toISOString();
 // Text a child, a tracker or git wrote, as one safe line.
 export const oneLine = (text) => redact(clean(text)).trim();
 // A JSON value with every secret in its texts as [redacted].
-export const redactAll = (v) => (typeof v === 'string' ? redact(v) : v && typeof v === 'object'
-  ? (Array.isArray(v) ? v.map(redactAll) : Object.fromEntries(Object.entries(v).map(([k, x]) => [k, redactAll(x)]))) : v);
+export function redactAll(v) {
+  if (typeof v === 'string') return redact(v);
+  if (!v || typeof v !== 'object') return v;
+  if (Array.isArray(v)) return v.map(redactAll);
+  return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, redactAll(x)]));
+}
 export const gitWords = (e) => oneLine(String(e.stderr ?? '').trim() || e.message);
 
 // ---- where
@@ -52,13 +56,14 @@ export const stateDir = (main) => join(main, '.superpowers', 'ship-backlog');
 
 const DASHED = /^[A-Z][A-Z0-9]*-\d+$/;
 const NUMBERED = /^(?:[A-Za-z0-9][A-Za-z0-9-]*\/[A-Za-z0-9._-]+)?#\d+$/;
+// a tracker that is not listed takes both forms
+const TRACKER_FORMS = new Map([['github', [NUMBERED]], ['jira', [DASHED]], ['linear', [DASHED]]]);
 
 const isKey = (key, forms = [DASHED, NUMBERED]) => typeof key === 'string' && !key.includes('\n') && forms.some((f) => f.test(key));
 
 // An issue key in the tracker's form. It names files, a folder and an environment variable.
 export function checkKey(key, tracker) {
-  const forms = tracker === 'github' ? [NUMBERED] : tracker === 'jira' || tracker === 'linear' ? [DASHED] : [DASHED, NUMBERED];
-  if (!isKey(key, forms)) throw new Usage(`${JSON.stringify(key)} is not an issue key of this tracker`);
+  if (!isKey(key, TRACKER_FORMS.get(tracker))) throw new Usage(`${JSON.stringify(key)} is not an issue key of this tracker`);
   return key;
 }
 
@@ -286,14 +291,14 @@ export async function holding(dir, id, onEnd, body) {
     if (stopping) return;
     stopping = true;
     haltChildren();
-    let alive = [];
+    let survivors = [];
     try {
-      alive = await endChildren();
+      survivors = await endChildren();
     } finally {
       const end = attempt(() => onEnd(why)) ?? { error: why };
-      if (alive.length) attempt(() => setChildPid(dir, alive[0]));
+      if (survivors.length) attempt(() => setChildPid(dir, survivors[0]));
       else attempt(() => releaseLock(dir));
-      printNow(alive.length ? { ...end, childAlive: alive[0] } : end);
+      printNow(survivors.length ? { ...end, childAlive: survivors[0] } : end);
       process.exit(code);
     }
   };

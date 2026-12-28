@@ -3,7 +3,7 @@ import { readdirSync, realpathSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { grantLogStore, isEnvError, isLimitError, isNetworkError, redact, runChild } from '../../ship-plan/scripts/runner-child.mjs';
 import { NET_RETRY_MINUTES } from '../../ship-plan/scripts/runner-phases.mjs';
-import { checkedLoop, DAY_MS, folderName, holding, inLoop, iso, living, loadState, log, MINUTE, narrowerMode, newLoop, oneLine, until, update, Usage } from './backlog-lib.mjs';
+import { checkedLoop, DAY_MS, folderName, holding, inLoop, iso, living, log, MINUTE, narrowerMode, newLoop, oneLine, until, update, Usage } from './backlog-lib.mjs';
 import { allUsed, joinAnswers, keep, kept, readStore, rejectedLines, restore } from './backlog-answers.mjs';
 import { consumeHandoffs } from './backlog-handoff.mjs';
 import { ensureWorktree, heldBy, ledgersOf, pending, readTrees, snapshot, snapshotAfterLoss, worktreeOf } from './backlog-work.mjs';
@@ -79,13 +79,13 @@ export function tally(loop) {
 export function run({ main, dir, loop, key, given, plan }) {
   const name = folderName(key);
   const change = (fn) => update(dir, (state) => fn(state.issues[key], state));
-  const at = { keys: [], answers: null, texts: null, childRuns: false, rejected: [], costUsd: 0, costUnknown: 0, children: 0, ms: 0, text: null, extra: {}, notes: [] };
+  const progress = { keys: [], answers: null, texts: null, childRuns: false, rejected: [], costUsd: 0, costUnknown: 0, children: 0, ms: 0, text: null, extra: {}, notes: [] };
   // The child has ended, however it did. First the answers are as before it: whatever it made of
   // state.json, which is read only then. The ledgers as it left them are its own.
   const childEnded = (fn) => {
-    at.childRuns = false;
-    const rejected = restore(main, at.keys, at.texts);
-    at.rejected.push(...rejected);
+    progress.childRuns = false;
+    const rejected = restore(main, progress.keys, progress.texts);
+    progress.rejected.push(...rejected);
     log(dir, ...rejectedLines(rejected));
     change((issue, state) => {
       Object.assign(issue.sessions.at(-1), { to: iso() });
@@ -94,12 +94,12 @@ export function run({ main, dir, loop, key, given, plan }) {
     });
   };
   const onEnd = (why) => {
-    if (at.childRuns) childEnded();
+    if (progress.childRuns) childEnded();
     change((issue) => {
       if (issue?.status === 'running') cutShort(issue, why);
     });
     log(dir, `${key}: run interrupted: ${why}`);
-    return { key, result: 'interrupted', reason: why, worktree: worktreeOf(main, key), answersRejected: at.rejected };
+    return { key, result: 'interrupted', reason: why, worktree: worktreeOf(main, key), answersRejected: progress.rejected };
   };
 
   return holding(dir, loop, onEnd, async () => {
@@ -114,13 +114,13 @@ export function run({ main, dir, loop, key, given, plan }) {
       settleDead(main, dir, state);
       // stored before anything can refuse the run: the session has marked these comments as read
       const found = readStore(main, Object.keys(state.issues));
-      Object.assign(at, { keys: Object.keys(state.issues), texts: found.texts, rejected: found.rejected, answers: joinAnswers(kept(found.texts, key), given) });
+      Object.assign(progress, { keys: Object.keys(state.issues), texts: found.texts, rejected: found.rejected, answers: joinAnswers(kept(found.texts, key), given) });
       log(dir, ...rejectedLines(found.rejected));
-      keep(main, at.texts, key, at.answers);
+      keep(main, progress.texts, key, progress.answers);
       const refused = (result, reason, more) => {
         if (issue.goOn?.status && !issue.status) Object.assign(issue, { status: issue.goOn.status, reason: issue.goOn.reason });
         state.loop.results.push({ key, run: null, failed: false });
-        return { refused: { key, result, reason, ...more, answersRejected: at.rejected, failuresInARow: tally(state.loop), shipped: state.loop.shipped.length } };
+        return { refused: { key, result, reason, ...more, answersRejected: progress.rejected, failuresInARow: tally(state.loop), shipped: state.loop.shipped.length } };
       };
       const limit = limitReached(state, key);
       if (limit) return refused('limit-set', limit);
@@ -138,9 +138,9 @@ export function run({ main, dir, loop, key, given, plan }) {
       return begin.refused;
     }
     const { n, asPlan, settings } = begin;
-    log(dir, `${key}: run ${n} started${asPlan ? ' (ship-plan)' : ''}${at.answers ? ', with answers' : ''}`);
-    at.n = n;
-    const end = (result, reason, extra) => finish({ main, dir, loop, key, name, at, result, reason: oneLine(reason), extra: { ...at.extra, ...extra } });
+    log(dir, `${key}: run ${n} started${asPlan ? ' (ship-plan)' : ''}${progress.answers ? ', with answers' : ''}`);
+    progress.n = n;
+    const end = (result, reason, extra) => finish({ main, dir, loop, key, name, progress, result, reason: oneLine(reason), extra: { ...progress.extra, ...extra } });
 
     // 2. the worktree
     const made = await ensureWorktree(main, key, settings.base, { halfMade: begin.halfMade, onMake: () => change((issue) => { issue.making = true; }) });
@@ -148,22 +148,22 @@ export function run({ main, dir, loop, key, given, plan }) {
     change((issue) => Object.assign(issue, { making: false, worktree: made.path }));
 
     // 3. the prompt
-    const prompt = promptText(key, { plan: asPlan, profile: begin.area.profile, answers: at.answers });
+    const prompt = promptText(key, { plan: asPlan, profile: begin.area.profile, answers: progress.answers });
     writeFileSync(join(dir, `${name}-prompt-${n}.md`), prompt);
 
     // 4. the child
     let mode = settings.childMode;
     if (mode === 'bypassPermissions' && process.env.SHIP_RUNNER_ALLOW_BYPASS !== '1') {
       mode = 'auto';
-      at.notes.push('bypassPermissions refused, auto used: set SHIP_RUNNER_ALLOW_BYPASS=1');
+      progress.notes.push('bypassPermissions refused, auto used: set SHIP_RUNNER_ALLOW_BYPASS=1');
     }
-    at.extra.mode = mode;
+    progress.extra.mode = mode;
     // the local log store, from the main checkout: a child can rewrite its worktree's `.git` file
     const logs = settings.logsLocal ? { store: join(main, '.superpowers', 'ship-logs'), expected: join(realpathSync(main), '.superpowers', 'ship-logs') } : null;
     const grant = logs ? grantLogStore(logs) : {};
-    if (grant.why) at.notes.push(`log store not granted: ${oneLine(grant.why)}`);
-    if (at.notes.length) at.extra.note = at.notes.join('; ');
-    for (const text of at.notes) log(dir, `${key}: run ${n}: ${text}`);
+    if (grant.why) progress.notes.push(`log store not granted: ${oneLine(grant.why)}`);
+    if (progress.notes.length) progress.extra.note = progress.notes.join('; ');
+    for (const text of progress.notes) log(dir, `${key}: run ${n}: ${text}`);
     const child = {
       dir, cwd: made.path, key: name, phase: 'run', prompt, model: settings.model, effort: settings.effort, mode,
       env: { SHIP_UNATTENDED: key }, runnerEnv: false, markerRe: RESULT_LINE, idleMs: IDLE_MS, logs,
@@ -184,14 +184,14 @@ export function run({ main, dir, loop, key, given, plan }) {
     let again = false;
     for (;;) {
       const t0 = Date.now();
-      at.childRuns = true;
+      progress.childRuns = true;
       change((issue) => (issue.sessions ??= []).push({ run: n, at: iso(t0), to: null, sessionId: null, costUsd: null, minutes: null }));
       const r = await runChild(child);
-      at.children++;
-      at.ms += Date.now() - t0;
-      at.costUsd += r.costUsd ?? 0;
-      if (r.costUsd === null) at.costUnknown++;
-      if (r.text) at.text = r.text;
+      progress.children++;
+      progress.ms += Date.now() - t0;
+      progress.costUsd += r.costUsd ?? 0;
+      if (r.costUsd === null) progress.costUnknown++;
+      if (r.text) progress.text = r.text;
       childEnded((issue, state) => {
         state.costs = [...within24h(state.costs), { key, at: iso(), costUsd: r.costUsd }];
         if (state.loop) state.loop.costUsd += r.costUsd ?? 0;
@@ -200,8 +200,8 @@ export function run({ main, dir, loop, key, given, plan }) {
       });
       if (isLimitError(r.error)) {
         network = 0;
-        const given = r.limitResetsAt === null ? null : r.limitResetsAt * 1000;
-        const reset = given !== null && given - Date.now() < LIMIT_ABSURD_MS ? given : null;
+        const stated = r.limitResetsAt === null ? null : r.limitResetsAt * 1000;
+        const reset = stated !== null && stated - Date.now() < LIMIT_ABSURD_MS ? stated : null;
         if (reset !== null && reset - Date.now() > LIMIT_MAX_MS) return end('usage-limit', `usage limit until ${iso(reset)}`, { resetsAt: iso(reset) });
         const left = reset === null ? 0 : reset + MINUTE - Date.now();
         await pause(left > 0 ? left : LIMIT_PAUSE_MINUTES * MINUTE, 'usage limit');
@@ -226,29 +226,29 @@ export function run({ main, dir, loop, key, given, plan }) {
 
 // 6. The report, the handoff and the state, in this order: cut off before the state is written, the
 // issue is still `running`, and the next start goes on with it.
-function finish({ main, dir, loop, key, name, at, result, reason, extra }) {
-  const report = at.text === null ? null : join(dir, `${name}-report-${at.n}.md`);
-  if (report) writeFileSync(report, `${redact(at.text).trimEnd()}\n`);
+function finish({ main, dir, loop, key, name, progress, result, reason, extra }) {
+  const report = progress.text === null ? null : join(dir, `${name}-report-${progress.n}.md`);
+  if (report) writeFileSync(report, `${redact(progress.text).trimEnd()}\n`);
   const ledgers = ledgersOf(main, key);
   const asked = pending(ledgers);
-  const applied = at.answers && at.children && ledgers.length && !asked.length && ![...CUT_OFF, 'no-result'].includes(result);
+  const applied = progress.answers && progress.children && ledgers.length && !asked.length && ![...CUT_OFF, 'no-result'].includes(result);
   if (result === 'done' || applied) consumeHandoffs(main, key);
   const out = update(dir, (state) => {
     const issue = state.issues[key];
     if (CUT_OFF.includes(result)) cutShort(issue, reason);
     else Object.assign(issue, { status: result, reason });
     // `done` with a question still pending is no proof that the answers were used
-    if (at.answers && (allUsed(at.answers, ledgers) || (result === 'done' && !asked.length))) keep(main, at.texts, key, null);
-    Object.assign(issue, { result, report, endedRun: at.n, endedAt: iso(), pending: asked.map(oneLine) });
+    if (progress.answers && (allUsed(progress.answers, ledgers) || (result === 'done' && !asked.length))) keep(main, progress.texts, key, null);
+    Object.assign(issue, { result, report, endedRun: progress.n, endedAt: iso(), pending: asked.map(oneLine) });
     const mine = state.loop?.id === loop ? state.loop : newLoop({}, {});
     mine.beat = iso();
-    mine.results.push({ key, run: at.n, failed: FAILURES.includes(result) });
+    mine.results.push({ key, run: progress.n, failed: FAILURES.includes(result) });
     if (SHIPPED.includes(result) && !mine.shipped.includes(key)) mine.shipped.push(key);
     return {
-      key, result, reason, run: at.n, minutes: Math.round(at.ms / 60000), costUsd: Number(at.costUsd.toFixed(4)), costUnknown: at.costUnknown,
-      children: at.children, worktree: worktreeOf(main, key), report, pending: issue.pending, answersRejected: at.rejected, failuresInARow: tally(mine), shipped: mine.shipped.length, ...extra,
+      key, result, reason, run: progress.n, minutes: Math.round(progress.ms / 60000), costUsd: Number(progress.costUsd.toFixed(4)), costUnknown: progress.costUnknown,
+      children: progress.children, worktree: worktreeOf(main, key), report, pending: issue.pending, answersRejected: progress.rejected, failuresInARow: tally(mine), shipped: mine.shipped.length, ...extra,
     };
   });
-  log(dir, `${key}: run ${at.n} ended: ${result}${reason ? `: ${reason}` : ''} ($${out.costUsd.toFixed(2)}, ${out.children} ${out.children === 1 ? 'child' : 'children'})`);
+  log(dir, `${key}: run ${progress.n} ended: ${result}${reason ? `: ${reason}` : ''} ($${out.costUsd.toFixed(2)}, ${out.children} ${out.children === 1 ? 'child' : 'children'})`);
   return out;
 }
