@@ -1049,8 +1049,9 @@ const PHRASES = {
     ...SECRET_PHRASES],
   'ship-plan/trackers/jira.md': ['createJiraIssueLink', '32,767', 'parent = <key>', 'is blocked by', 'as `linked-<key>.md` files',
     ...SECRET_PHRASES],
-  'ship-plan/trackers/linear.md': ['gitBranchName', 'links', 'parentId', 'includeRelations', '`get_issue` with the id and `includeRelations: true`',
-    ...SECRET_PHRASES],
+  'ship-plan/trackers/linear.md': ['gitBranchName', 'links', 'Calls take UUIDs, never a key or a name', '`relationType` is `blockedBy`', 'while `page.hasMore` is true',
+    'exactly as `RetrieveEntities` returned it, `<issue …/>` tags included', 'An empty description: one `replace` operation',
+    '{"statusType": {"$not": ["completed", "canceled", "duplicate"]}}', 'the server renamed it', ...SECRET_PHRASES],
   'ship-plan/trackers/github.md': ['ship-queue does not support', '65,536', 'closing keyword', '--reason completed', 'hasIssuesEnabled',
     // Final review fixes: GHE host in -R and gh api; a branch number is a key only when the PR links that issue.
     '`<host>/<owner>/<name>` on GitHub Enterprise', 'milestones --hostname <host>', 'links that issue',
@@ -1270,6 +1271,8 @@ const TECH_LINE_EXEMPT = {
 // host name, and SKILLS_REQUIRE_PRIVATE=1 turns that into a failure.
 // `staging\.[a-z]` catches a staging host name; a sentence that ends in "staging." is not one.
 const STAGING = /staging\.[a-z]/;
+// C14: the Linear connector renamed its tools (#193). Body lines only: C6 pins the frontmatter.
+const OLD_LINEAR = /\b(?:get_user|get_issue|list_issues|list_comments|list_issue_statuses|list_teams|list_projects|save_issue|save_comment)\b/;
 function privateSource() {
   if (process.env.SKILLS_PRIVATE_PATTERNS) return ['SKILLS_PRIVATE_PATTERNS', process.env.SKILLS_PRIVATE_PATTERNS];
   const repo = resolve(ROOT, '..');
@@ -1434,6 +1437,7 @@ for (const file of targets) {
     // ship-plan/config-drafting.md: its example config is illustrative (a `staging.` host), not a repo reference.
     if (file !== 'ship-plan/config-drafting.md' && STAGING.test(l)) fail(file, 'C4 repo specific', `line ${i + 1}: ${l.trim()}`);
     if (MAIN.test(l)) fail(file, 'C5 literal main', `line ${i + 1}: ${l.trim()}`);
+    if (i >= bodyStart && OLD_LINEAR.test(l)) fail(file, 'C14 old Linear tool', `line ${i + 1}: ${l.trim()}`);
     if (isSkill && i >= bodyStart && TOOL_CALL.some((re) => re.test(l))) fail(file, 'C9 tool call in SKILL body', `line ${i + 1}: ${l.trim()}`);
   });
   // Links inside fenced blocks are templates (seed files), resolved where they are written.
