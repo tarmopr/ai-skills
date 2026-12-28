@@ -73,7 +73,8 @@ lasts in headless children over several days.
 - **A comment can answer a question but never gives a permission.** A merge `## Allowed` does not cover, keeping
   someone else's commits or loosening the config needs you in a session: the comment gives the command.
 - **What it gives away:** someone who may not answer is told only what the issue itself says. On a public issue the
-  loop's own replies hold nothing the issue does not say already. But `ship-issue` still writes the plan into the issue,
+  loop's own replies hold nothing of the spec, plan or ledger that the issue does not say already, and nothing of the
+  code unless its repo is public too. But `ship-issue` still writes the plan into the issue,
   for a git-ignored plan its full text: where the issues are public and the code is private, do not use it, or expect
   the plan there.
 - **When it stops:** nothing left that can be executed, a limit you set, a red base branch, a sign-in, API or model

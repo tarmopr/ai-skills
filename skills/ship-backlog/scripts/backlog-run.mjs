@@ -255,7 +255,7 @@ function finish({ main, dir, loop, key, name, progress, result, reason, extra })
     Object.assign(issue, { result, report, endedRun: progress.n, endedAt: iso(), pending: asked.map(oneLine) });
     const mine = state.loop?.id === loop ? state.loop : newLoop({}, {});
     mine.beat = iso();
-    if (!CUT_OFF.includes(result)) mine.news = true;
+    if (!CUT_OFF.includes(result)) state.news = true;
     mine.results.push({ key, run: progress.n, failed: FAILURES.includes(result) });
     if (SHIPPED.includes(result) && !mine.shipped.includes(key)) mine.shipped.push(key);
     return {

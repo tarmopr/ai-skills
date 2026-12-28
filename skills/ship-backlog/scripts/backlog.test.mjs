@@ -1509,6 +1509,27 @@ test('stop: tell is false for what an earlier stop of the last 24 hours told, un
   assert.equal(loop('limit', 'Max cost per day: 5 USD is reached ($5.02)'), true);
 });
 
+test('stop: what a session that was closed did not tell is told by the next stop, whatever its kind', (t) => {
+  const w = setup(t);
+  const again = () => {
+    w.start({}, '--take-over');
+    w.ok(['seen', w.file([row('A-2')])]);
+  };
+  const stop = (kind, text) => w.ok(['stop', w.file({ kind, text })]).tell;
+  for (const [kind, text] of [['nothing', ''], ['limit', 'Max issues per day: 1 is reached'], ['fault', 'base red: run 7']]) {
+    w.start({}, '--take-over');
+    w.ok(['seen', w.file([row('A-1'), row('A-2')])]);
+    stop(kind, text);
+    // A-1 ships and is handled, and the session is closed before its stop
+    w.start();
+    const { run } = w.ok(['run', 'A-1'], { modes: [says('done x')] });
+    w.ok(['note', 'A-1', w.file({ handled: run })]);
+    again();
+    assert.equal(stop(kind, text), true, kind);
+    again();
+    assert.equal(stop(kind, text), false, kind);
+  }
+});
 test('stop: a red base is told once per text, by the text of the last stop', (t) => {
   const w = setup(t);
   const stop = (text) => {

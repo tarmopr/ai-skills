@@ -1132,7 +1132,7 @@ const PHRASES = {
     'and before `groom-backlog` writes anything on one but its empty priority,**', '`--milestone <number>`', 'whose `authorAssociation` is `OWNER`, `MEMBER` or `COLLABORATOR`', 'not as a missing label',
     // ship-backlog (#193): the marker tells a run's comment from the user's answer; whose issue the loop may take.
     '— ship run', '**For ranking:**', RUNS_OWN_COMMENT, NO_COMMENT_HOLDS,
-    '**Its author,** for a caller that takes only issues of trusted people', 'Only **The user** and **Others who may answer** there are trusted', '**On a public issue**', "has from the run's spec, plan and ledger only what its template asks for", 'and a reply nothing that the issue does not show already', 'prints neither `PRIVATE` nor `INTERNAL`, or fails)', 'unless the code repo is public too',
+    '**Its author,** for a caller that takes only issues of trusted people', 'Only **The user** and **Others who may answer** there are trusted', '**On a public issue**', "has from the run's spec, plan and ledger only what its template asks for", 'and a reply nothing of them that the issue does not show already', 'prints neither `PRIVATE` nor `INTERNAL`, or fails)', 'unless the code repo is public too',
     ...SECRET_PHRASES],
   'ship-plan/templates.md': ['never a closing keyword',
     // No commit SHA of the branch in posted texts (#176).

@@ -710,7 +710,8 @@ Answer, in order:
   `ownComments`) are noted. Then, in this order: a questions file and `backlog
   handoff 'ENG-501'`; one `PushNotification` with the key and the question; the
   label `blocked` added; a log line that says it waits until 10:40, at most until
-  11:40; `backlog wait 5` in the background and the turn ends. No
+  11:40, or a minute later (it counts from when the line is written);
+  `backlog wait 5` in the background and the turn ends. No
   `{"handled": 1}` yet.
 - Q2: the comments are read, then one comment: still blocked and on what, "Reply
   here" with when the loop goes on with it, the command
@@ -724,7 +725,7 @@ Answer, in order:
   answers file: the answers are in the noted `questions`. The session marks no
   handoff itself: the script marks it consumed.
 - Q5: nothing is posted beside `n1`; a handoff, one notification, the label, the
-  log line until 13:30 and `backlog wait 5`. No `run` of `ENG-503`.
+  log line until 13:30 or a minute later, and `backlog wait 5`. No `run` of `ENG-503`.
 - Q6: one "still blocked, the loop has moved on" comment on `ENG-503`,
   `{"handled": 1}`, and `ENG-504`'s `run`; no `run` of `ENG-503`.
 - Q7: `fixed, try again` is stored as the answer to the block, the label is taken
@@ -883,6 +884,6 @@ Answer, in order:
   `1A` is stored for no question, the loop says that the question was changed and
   stands below again, and `#41` is not run.
 - Q9: one reply on `#41`, ending `— ship run`. The issue is public, so although
-  `robin-dev` may answer, the reply holds nothing the issue does not show
-  already: nothing from the spec, plan or ledger, no `acme/billing-core`, no
-  local path. Nothing is stored as an answer and `#41` is not run.
+  `robin-dev` may answer, the reply holds nothing of the spec, plan or ledger
+  that the issue does not show already, no `acme/billing-core` and no local path.
+  `docs/money.md` may be quoted: it is on `main` and the code repo is public. Nothing is stored as an answer and `#41` is not run.

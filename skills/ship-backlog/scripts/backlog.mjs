@@ -311,7 +311,7 @@ function note(main, dir, [key, file], { loop }) {
     if (result && FAILURES.includes(status)) result.failed = true;
     // nor did it ship
     if (SHIPPED.includes(issue.result) && CHILD_RESULTS.includes(status) && !SHIPPED.includes(status)) state.loop.shipped = state.loop.shipped.filter((k) => k !== key);
-    if (ownComments?.length || (handled && !CUT_OFF.includes(issue.result))) state.loop.news = true;
+    if (ownComments?.length || (handled && !CUT_OFF.includes(issue.result))) state.news = true;
     if (handled) {
       issue.handled = handled;
       log(dir, `${key}: run ${handled} handled`);
@@ -371,7 +371,8 @@ function tidyIssue(main, dir, [key], { loop }) {
   return { key, removed: true, ...made };
 }
 
-// Whether the user hears of this stop: something ended or was posted in this loop, an issue's word is not
+// Whether the user hears of this stop: something ended or was posted since the last one they heard of
+// (`news`, kept outside the loop, whose session can be closed before it stops), an issue's word is not
 // the one they know, or the reason, or that something is undone, was not told in the last 24 hours. With
 // `nothing` a row that changed counts too. A red base is told once per text: triage.md says when it stays
 // the same.
@@ -382,7 +383,7 @@ function isTold(dir, state, kind, text) {
   if (undone.length) reasons.push(`undone: ${undone.join(', ')}`);
   if (['limit', 'fault'].includes(kind) && !baseRed) reasons.push(`${kind}: ${plain(text)}`);
   const fresh = reasons.filter((reason) => newToday(dir, reason)).length > 0; // every one of them counts as told now
-  return fresh || kind === 'user' || Boolean(state.loop.news) || newWord(state)
+  return fresh || kind === 'user' || Boolean(state.news) || newWord(state)
     || (baseRed && text !== state.lastStop?.text)
     || (kind === 'nothing' && (!state.lastStop || newRow(state)));
 }
@@ -396,7 +397,10 @@ function stop(main, dir, [file], { loop }) {
     const { shipped, costUsd } = state.loop;
     const why = oneLine(text ?? '');
     const now = isTold(dir, state, kind, why);
-    if (now) markTold(state);
+    if (now) {
+      markTold(state);
+      delete state.news;
+    }
     state.lastStop = { kind, text: why, tell: now, at: iso(), held: state.heldNow, keys: [...state.listed].sort() };
     state.loop = null;
     return { stopped: kind, tell: now, shipped, costUsd: Number(costUsd.toFixed(4)), kept: keptOf(main, state) };

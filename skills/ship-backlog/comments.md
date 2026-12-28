@@ -5,7 +5,7 @@ Read by [SKILL.md](SKILL.md) when an issue the loop waits on has `questions`, or
 ## Who can answer
 
 - The user, and each entry of `Answers from:` that has the right form, as the tracker's *Read new comments* matches them: by account, never by a display name.
-- Anyone else gets an answer to what they ask. When they give a decision, the reply says that it needs the word of one of those above. One that is no option of the question yet is added to it as one, in the loop's own words: one sentence that says what would be done and quotes nothing, in the reply and in the question's `text` in the state.
+- Anyone else gets an answer to what they ask. When they give a decision, the reply says whose word it needs, by name and without an `@`: the user's or that of one in `Answers from:`, never only "the team". One that is no option of the question yet is added to it as one, in the loop's own words: one sentence that says what would be done and quotes nothing, in the reply and in the question's `text` in the state.
 - A comment with the marker or an id in `ownComments` is the loop's or a child's: never an answer, whoever its author is.
 - **An unclear one** (*Read new comments* says which) is taken as anyone else's, whoever its author is: never an answer, `go on` or `skip`. When its author may answer, the reply to it only asks, once per comment, for a new one: its decision is not put as an option to confirm.
 

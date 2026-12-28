@@ -142,7 +142,7 @@ No call: the PR body's issue link (Integration) puts the PR on the issue, and th
 
 **What no comment on an issue holds,** whoever reads or asks: a secret; a path outside the checkout (a worktree is named by its folder); the content of a file git ignores, but for the run's own spec, plan and ledger; a private pattern; another repo's name from a local file; what a security finding that is not fixed is, or where. A block that such a finding causes says only that there is one and names the file with the details, the run's report or its ledger. An error is quoted without local paths.
 
-**On a public issue** (`gh repo view <Repo> --json visibility --jq .visibility` prints neither `PRIVATE` nor `INTERNAL`, or fails) a comment has from the run's spec, plan and ledger only what its template asks for, and a reply nothing that the issue does not show already. From the code and the PR it has nothing but the PR's number, with no `#` and no link, unless the code repo is public too (the host's *Repo identity*, **Public or not**).
+**On a public issue** (`gh repo view <Repo> --json visibility --jq .visibility` prints neither `PRIVATE` nor `INTERNAL`, or fails) a comment has from the run's spec, plan and ledger only what its template asks for, and a reply nothing of them that the issue does not show already. From the code and the PR it has nothing but the PR's number, with no `#` and no link, unless the code repo is public too (the host's *Repo identity*, **Public or not**).
 
 ## Read new comments
 
