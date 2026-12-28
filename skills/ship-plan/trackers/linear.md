@@ -146,9 +146,9 @@ For a caller that waits for an answer. In: an issue, a time, and the **baseline*
 
 **The user** is the account *Auth* returns: a comment is theirs when its `author` has that `id`.
 
-**Others who may answer** are the entries of `## Backlog` `Answers from:`, each compared whole with the comment's `author` `id`, never with a display name. An entry that does not have the form of a user id does not count, and the run reports it; a well-formed but wrong one never matches. A name or an email does not have it.
+**Others who may answer** are the entries of `## Backlog` `Answers from:`, each compared whole with the comment's `author` `id`, never with a display name. An entry that does not have the form of a user id does not count, and the run reports it; a well-formed but wrong one never matches. A user id is a UUID (hex digits in groups of 8-4-4-4-12), so a name or an email does not have that form.
 
-`RetrieveEntities` with one `entities` entry per issue, up to 10 issues in one call, and `selectByType: {"Issue": {"identifier": true, "comments": {"offset": 0, "limit": 50, "select": {"author": true, "createdAt": true, "updatedAt": true, "body": true, "replies": {"select": {"author": true, "createdAt": true, "updatedAt": true, "body": true}}}}}}}`, which is *Read an issue*'s `comments` selection plus `updatedAt`; each comment and reply comes with its `id`. Again with the comments' `offset` 50 higher while an issue's `comments.page.hasMore` is true. New: `updatedAt` later than the time, so nothing is unclear here. The comments themselves are read each time, never only the issue's `updatedAt`: an edit moves only the comment's own.
+`RetrieveEntities` with one `entities` entry per issue, up to 10 issues in one call, and `selectByType: {"Issue": {"identifier": true, "comments": {"offset": 0, "limit": 50, "select": {"author": true, "createdAt": true, "updatedAt": true, "body": true, "replies": {"select": {"author": true, "createdAt": true, "updatedAt": true, "body": true}}}}}}}`, which is *Read an issue*'s `comments` selection plus `updatedAt`; each comment and reply comes with its `id`. Again with the comments' `offset` 50 higher while an issue's `comments.page.hasMore` is true. New: `updatedAt` later than the time, so nothing is unclear here. The comments themselves are read each time, never only the issue's `updatedAt`.
 
 ## Link two issues
 

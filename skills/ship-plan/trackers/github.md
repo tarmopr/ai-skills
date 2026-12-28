@@ -151,9 +151,9 @@ For a caller that waits for an answer. In: an issue, a time, and the **baseline*
 `gh issue view <n> -R <Repo> --json comments`: each comment has `id`, `author`, `createdAt`, `body` and `includesCreatedEdit`; there are no replies, and an edit has no time. New:
 
 - `createdAt` later than the time;
-- created earlier, only with `includesCreatedEdit` true and a text that differs from the baseline's under that `id`. No text in the baseline under that `id`: not new.
+- created at or before the time, only with `includesCreatedEdit` true and a text that differs from the baseline's under that `id`. No text in the baseline under that `id`: not new.
 
-With no baseline at all (lost, or never taken), a comment created earlier with `includesCreatedEdit` true is unclear.
+With no baseline at all (lost, or never taken), a comment created at or before the time with `includesCreatedEdit` true is unclear.
 
 ## Link two issues
 

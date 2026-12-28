@@ -132,7 +132,7 @@ For a caller that waits for an answer. In: an issue, a time, and the **baseline*
 
 **The user** is the account *Auth* returns: a comment is theirs when its author's account id is that `account_id`.
 
-**Others who may answer** are the entries of `## Backlog` `Answers from:`, each compared whole with the comment author's account id, never with a display name. An entry that does not have the form of an account id does not count, and the run reports it; a well-formed but wrong one never matches. A name or an email (a space, an `@`) does not have it.
+**Others who may answer** are the entries of `## Backlog` `Answers from:`, each compared whole with the comment author's account id, never with a display name. An entry that does not have the form of an account id does not count, and the run reports it; a well-formed but wrong one never matches. Only an entry with a space or an `@` (a name, an email) is known not to have it; any other, a one-word name too, is compared as written and never matches when wrong.
 
 The comments as *Read an issue* reads them (`executeRead` with `listJiraIssueComments`), with each one's `created` and `updated`, every page the result offers. New: `created` or `updated` later than the time, so nothing is unclear here.
 
