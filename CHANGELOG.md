@@ -6,7 +6,7 @@ The format, the tags and how to roll a change back are in
 
 ## 0.70.0 - 2026-12-28
 
-- ship-issue, ship-plan, verify-and-fix, ship-queue, groom-backlog: the Linear steps use the tools the Linear connector has now, and the skills pre-approve those in place of the old ones. A run that meets a renamed Linear tool finds its successor by itself, never for a tool that a settings file denies, and it reads cut lists, saved results and `warnings` for what they are. The connector renamed its tools in December 2026, so every Linear call was outside `allowed-tools` and could prompt or stop an unattended run ([#PR](https://github.com/tarmopr/ai-skills/pull/PR), issue [#193](https://github.com/tarmopr/ai-skills/issues/193)).
+- ship-issue, ship-plan, verify-and-fix, ship-queue, groom-backlog: the Linear steps use the tools the Linear connector has now, and the skills pre-approve those in place of the old ones. A run that meets a renamed Linear tool finds its successor by itself, never when a settings file denies one of the connector's tools, and it reads cut lists, saved results and `warnings` for what they are. The connector renamed its tools in December 2026, so every Linear call was outside `allowed-tools` and could prompt or stop an unattended run ([#PR](https://github.com/tarmopr/ai-skills/pull/PR), issue [#193](https://github.com/tarmopr/ai-skills/issues/193)).
 
 ## 0.69.0 - 2026-12-26
 

@@ -8,20 +8,29 @@ Tools are `mcp__plugin_linear_linear__*`; a connector under another name prompts
 
 - **`<issue id>`:** any result that holds the issue holds its `id`, without it being selected; else *Read an issue*. When that read fails and a step still needs the id, such as the Done comment at close-out: `SearchEntities` with `entityType: "Issue"`, `queries: ["<key>"]`, `selectByType: {"Issue": {"identifier": true}}`, the one whose `identifier` is exactly the key, and nothing else from that result, so a criterion that was not read stays not checked.
 - **`<user id>`:** your own, with `GetCurrentUser`.
-- **`<team id>`:** `ListTeams`. The config's `Team:` is a name, a key or `<name> (<key>)`: `query` the name when there is one, else the key. Take the team whose key is the configured key, else the one whose name is exactly the configured name. No team in the result matches: once more with no `query`.
-- **`<project id>`,** only when the config names a `Project:`: `SearchEntities` with `entityType: "Project"`, `queries: ["<project>"]`, the one with exactly that name.
+- **`<team id>`:** `ListTeams` with `query`. No team in the result fits: once more with no `query`. The config's `Team:` is one of:
+  - `<name> (<key>)`: `query` the name; only the team with exactly that key, whatever its name.
+  - a name or a key: `query` it; the team whose key is exactly it, else the one whose name is exactly it.
+- **`<project id>`,** only when the config names a `Project:`: `SearchEntities` with `entityType: "Project"`, `queries: ["<project>"]`, the one with exactly that name (two of them: as none).
 
-No such team or project: never take a near match. Park "no team/project named <name>" and name it in the report; only the steps that need that id are not done, every other step goes on. `issue` in a call below is `{"id": "<issue id>"}`.
+No such team or project: never take a near match. Park "no team/project named <name> found (the list may have been cut)", with each step not done for it and the title of each issue or follow-up not filed, and name it in the report. Only the steps that need that id are not done; every other step goes on. Under ship-issue, a run whose own issue cannot be created for it asks now and starts nothing else (its I1).
+
+`issue` in a call below is `{"id": "<issue id>"}`.
 
 **Reading a result:**
 
 - A result that was too large and was saved to a file is a successful read: read the whole file, never only its preview.
-- An issue you asked for that is not in the result was not read. The run's issue, or the parent of a queue: a failed call (**Linear unavailable**). Any other issue: go on without it, as the step that reads it says (a `Tickets:` key: one that does not resolve), and the report names it as not read.
-- A write can succeed in part: when its result has `warnings`, the part a warning names is a failed step, and the report says so; do again only that part, never the whole call. A link that is already on this same issue is done.
+- An issue you asked for that is not in the result was not read. The run's issue, or the parent of a queue: a failed call (**Linear unavailable**). Any other issue: go on without it, as the step that reads it says (a `Tickets:` key: one that does not resolve; a queue's sub-issue: not run, `blocked: not read`), and the report names it as not read.
+- A write can succeed in part: when its result has `warnings`, the part a warning names is not done, and the report says so. The other parts are done: never repeat the whole call. A link that is already on this same issue is done.
 
 **A tool named here that the connector does not have** (a tool search for its exact name finds nothing, while other `mcp__plugin_linear_linear__*` tools are there) was renamed, or is hidden by a permission rule or a read-only connector:
 
-1. Read only the `permissions` of the user's, the project's, the local and the managed settings file (one that does not exist holds no rule). A `deny` entry that covers the tool, a settings file you cannot read, or a tool that writes on a connector that shows no tool that writes: that is "Linear unavailable", and no other tool is tried.
+1. Read the deny rules with `jq -c '.permissions.deny' '<file>'`, never the whole file (it can hold tokens), of each of these files that exists:
+   - `settings.json` in `$CLAUDE_CONFIG_DIR`, or in `~/.claude` when that is not set;
+   - `.claude/settings.json` and `.claude/settings.local.json` of this checkout and of the main checkout (the folder that holds what `git rev-parse --path-format=absolute --git-common-dir` prints);
+   - `managed-settings.json` in `/Library/Application Support/ClaudeCode` (macOS) or `/etc/claude-code` (Linux), and the files of `managed-settings.d` beside it.
+
+   It is "Linear unavailable", and no other tool is tried, when an entry names any tool of this connector or covers every MCP tool, when a file could not be read, or when the missing tool writes and the connector shows no tool that writes.
 2. Otherwise the server renamed it. Find the tool of this same connector (`mcp__plugin_linear_linear__*`) whose call does the same operation and nothing more (the tool itself may be able to do more), never a call that deletes, merges or changes several issues at once. Use it, and write a `Lesson:` with both names. With no such tool, Linear is unavailable.
 3. When the substitute's call prompts or is refused, propose its allow line, as for a connector under another name; a refused call is also a failed one (**Linear unavailable**).
 
@@ -64,7 +73,7 @@ The issue description may be the plan; with Linear unavailable there is no plan,
 
 ## List sub-issues
 
-Used by ship-queue, and by *Read an issue* when its list was cut. `RetrieveEntities` on the parent, selecting `subIssues: {"offset": 0, "limit": 50, "select": {"identifier": true, "title": true, "status": true, "statusType": true, "priority": true, "assignee": true, "createdAt": true, "relations": true}}`; again with `offset` 50 higher while `page.hasMore` is true. Each sub-issue's hard dependencies: its `relations` whose `relationType` is `blockedBy`. A `statusType` of completed or canceled, or a duplicate, is a done status category. Tracker order: creation time (`createdAt`, oldest first); order them yourself, the tools return no manual sort order.
+Used by ship-queue, and by *Read an issue* and *List open issues* when a list of sub-issues was cut. `RetrieveEntities` on the parent, selecting `subIssues: {"offset": 0, "limit": 50, "select": {"identifier": true, "title": true, "status": true, "statusType": true, "priority": true, "assignee": true, "createdAt": true, "relations": true}}`; again with `offset` 50 higher while `page.hasMore` is true. Each sub-issue's hard dependencies: its `relations` whose `relationType` is `blockedBy`. A `statusType` of completed or canceled, or a duplicate, is a done status category. Tracker order: creation time (`createdAt`, oldest first); order them yourself, the tools return no manual sort order.
 
 ## Where a new issue goes
 
@@ -130,7 +139,7 @@ Read the description right before, and copy the context line exactly as `Retriev
 
 ## Add to an issue
 
-For a follow-up added to another open issue: as *Append the plan* on it (read only its `description`), the patch adding the one line `- [ ] <the line> (from <run issue key>)` and no heading, and `issueRelations: [{"isRelatedTo": "<run issue's id>"}]` in the same call.
+For a follow-up added to another open issue: as *Append the plan* on it (read only its `description`), the patch adding the one line `- [ ] <the line> (from <run issue key>)` and no heading, and `issueRelations: [{"isRelatedTo": "<run issue's id>"}]` in the same call. A second `Invalid Context` here: only this line is not added, and the report names it.
 
 ## Close a superseded issue
 
