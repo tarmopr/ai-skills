@@ -1,0 +1,740 @@
+// Tests for backlog.mjs. Run: node --test 'skills/ship-backlog/scripts/*.test.mjs'
+// Every test has a scratch HOME, a scratch checkout with a bare `origin` and a fake `claude`
+// (fake-claude.mjs): no GIT_* or SHIP_* variable, no real config, no network.
+import { after, test } from 'node:test';
+import assert from 'node:assert/strict';
+import { spawn, spawnSync } from 'node:child_process';
+import { appendFileSync, chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, symlinkSync, utimesSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { basename, dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { alive, groupAlive, readLock, readState, writeState } from '../../ship-plan/scripts/runner-lib.mjs';
+import { parse } from '../../handoff/scripts/lib.mjs';
+import { until } from './backlog.mjs';
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const CLI = join(HERE, 'backlog.mjs');
+const CHECK = join(HERE, '..', '..', 'handoff', 'scripts', 'check.mjs');
+const made = [];
+const scratch = (p) => {
+  const dir = realpathSync(mkdtempSync(join(tmpdir(), `backlog-${p}-`)));
+  made.push(dir);
+  return dir;
+};
+after(() => made.forEach((d) => rmSync(d, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 })));
+
+const BIN = scratch('bin');
+writeFileSync(join(BIN, 'gh'), '#!/bin/sh\nexit 1\n');
+chmodSync(join(BIN, 'gh'), 0o755);
+// The fake `claude`: call n (counted in CALLS) takes the n-th entry of MODES (the last one again
+// after that) as its FAKE_CLAUDE_* variables, and logs to CALLS/<n>.json.
+const CLAUDE = join(BIN, 'claude.mjs');
+writeFileSync(CLAUDE, `#!/usr/bin/env node
+import { writeFileSync } from 'node:fs';
+let n = 1;
+for (;; n++) try { writeFileSync(process.env.CALLS + '/' + n + '.claim', '', { flag: 'wx' }); break; } catch (e) { if (e.code !== 'EEXIST') throw e; }
+const modes = JSON.parse(process.env.MODES);
+Object.assign(process.env, modes[Math.min(n, modes.length) - 1], { FAKE_CLAUDE_LOG: process.env.CALLS + '/' + n + '.json' });
+await import(${JSON.stringify(new URL('../../ship-plan/scripts/fake-claude.mjs', import.meta.url).href)});
+`);
+chmodSync(CLAUDE, 0o755);
+const ENV = {
+  ...Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^(GIT|SHIP|FAKE)_/.test(k))),
+  GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_NOSYSTEM: '1', PATH: `${BIN}:${process.env.PATH}`,
+  CLAUDE_BIN: CLAUDE, SHIP_BACKLOG_MINUTE_MS: '5',
+};
+
+const GIT_ID = ['-c', 'user.name=t', '-c', 'user.email=t@example.com', '-c', 'commit.gpgsign=false', '-c', 'core.hooksPath=/dev/null'];
+function git(cwd, ...args) {
+  const r = spawnSync('git', [...GIT_ID, ...args], { cwd, encoding: 'utf8', env: ENV });
+  assert.equal(r.status, 0, `git ${args.join(' ')}: ${r.stderr}`);
+  return r.stdout.trim();
+}
+const put = (file, text) => {
+  mkdirSync(dirname(file), { recursive: true });
+  writeFileSync(file, Array.isArray(text) ? `${text.join('\n')}\n` : text);
+  return file;
+};
+const CONFIG = ['## Repo', '- Host: github', '- Tracker: linear', '- Base branch: main'];
+const DONE = { FAKE_CLAUDE: 'ok:UNATTENDED: done merged' };
+const says = (line) => ({ FAKE_CLAUDE: `ok:UNATTENDED: ${line}` });
+
+// A checkout with one pushed commit on main, and what a test does with it.
+function setup(t, { config = [], base = CONFIG } = {}) {
+  const top = scratch('t');
+  const [origin, main, home, files] = ['origin.git', 'repo', 'home', 'files'].map((d) => join(top, d));
+  for (const d of [home, files]) mkdirSync(d);
+  git(top, 'init', '-q', '--bare', '-b', 'main', origin);
+  git(top, 'init', '-q', '-b', 'main', main);
+  put(join(main, '.claude', 'ship-plan.md'), [...base, ...config]);
+  put(join(main, 'README.md'), 'x\n');
+  git(main, 'add', '.');
+  git(main, 'commit', '-q', '-m', 'init');
+  git(main, 'remote', 'add', 'origin', origin);
+  git(main, 'push', '-q', 'origin', 'main');
+  const dir = join(main, '.superpowers', 'ship-backlog');
+  let n = 0;
+  const w = {
+    main, home, dir, origin,
+    file: (text) => put(join(files, `f${++n}`), typeof text === 'string' ? text : JSON.stringify(text)),
+    env: (modes = [DONE], extra = {}) => {
+      const calls = join(files, `calls-${++n}`);
+      mkdirSync(calls);
+      w.children = () => readdirSync(calls).filter((f) => f.endsWith('.json')).map((f) => Number(f.slice(0, -5))).sort((a, b) => a - b)
+        .map((i) => JSON.parse(readFileSync(join(calls, `${i}.json`), 'utf8')));
+      return { ...ENV, HOME: home, USERPROFILE: home, CALLS: calls, MODES: JSON.stringify(modes), ...extra };
+    },
+    // one call to its end: { code, out (the one JSON object), err }
+    cli: (args, { modes, env, cwd = main } = {}) => {
+      const r = spawnSync(process.execPath, [CLI, ...args], { cwd, env: w.env(modes, env), encoding: 'utf8', timeout: 60000 });
+      assert.notEqual(r.stdout, '', `no output: ${r.stderr}`);
+      return { code: r.status, out: JSON.parse(r.stdout), err: r.stderr };
+    },
+    start: (area = {}, ...flags) => {
+      const r = w.cli(['start', w.file(area), ...flags]);
+      assert.equal(r.code, 0, JSON.stringify(r.out));
+      w.loop = r.out.loop;
+      return r.out;
+    },
+    // a command of the loop that must end with exit 0
+    ok: (args, opts) => {
+      const r = w.cli([...args, '--loop', w.loop], opts);
+      assert.equal(r.code, 0, JSON.stringify(r.out) + r.err);
+      return r.out;
+    },
+    // a command left running; its script, its children and theirs are ended with the test
+    bg: (args, opts = {}) => {
+      const p = spawn(process.execPath, [CLI, ...args, '--loop', w.loop], { cwd: main, env: w.env(opts.modes, opts.env), stdio: ['ignore', 'pipe', 'pipe'] });
+      p.text = '';
+      p.stdout.on('data', (d) => { p.text += d; });
+      p.done = new Promise((r) => p.on('close', (code, signal) => r({ code, signal })));
+      t.after(async () => {
+        const child = readLock(dir)?.child;
+        p.kill('SIGKILL');
+        if (child) killGroup(child);
+        await p.done;
+      });
+      return p;
+    },
+    // the child of a command left running, once it hangs: its first line is out (before that, it would
+    // end by itself when the script that reads it is killed)
+    childPid: (p) => eventually(() => readLock(dir)?.runner === p.pid
+      && readdirSync(dir).some((f) => f.endsWith('.jsonl') && statSync(join(dir, f)).size) && readLock(dir)?.child, 'a hanging child in the lock'),
+    state: () => readState(dir),
+    wt: (key) => join(main, '.claude', 'worktrees', key),
+  };
+  return w;
+}
+const killGroup = (pid) => { try { process.kill(-pid, 'SIGKILL'); } catch { /* gone */ } };
+async function eventually(fn, what, ms = 20000) {
+  for (const t0 = Date.now(); Date.now() - t0 < ms;) {
+    const v = fn();
+    if (v) return v;
+    await new Promise((r) => setTimeout(r, 20));
+  }
+  assert.fail(`not in ${ms} ms: ${what}`);
+}
+
+const planLedger = (key) => `.superpowers/ship-plan/feat-${key}/ledger.md`;
+const issueLedger = (key) => `.superpowers/ship-issue/${key}/ledger.md`;
+const planFirst = (key, phase) => `Phase: ${phase} | Plan: docs/plan.md | Issue: ${key} | PR: #4`;
+const issueFirst = (key) => `Phase: I6 | Issue: ${key} | Branch: feat/${key} | Plan: docs/plan.md | ship-plan ledger: ${planLedger(key)}`;
+const ops = (o) => ({ FAKE_CLAUDE_LEDGER_APPEND: JSON.stringify(o) });
+// a child that leaves both ledgers, the plan's at `phase` with these lines
+const ledgers = (key, phase, append = []) => ops([{ file: issueLedger(key), firstLine: issueFirst(key) }, { file: planLedger(key), firstLine: planFirst(key, phase), append }]);
+const Q = 'Asked: which db? — pending';
+const NOW = '2026-12-01T10:00:00Z';
+const answersText = (id, text) => `Comment ${id}, read ${NOW}:\n${text}\n`;
+
+// ---- the lock
+
+test('start twice: the second is held and names the beat; --take-over gets a new id, and the old one is lost', (t) => {
+  const w = setup(t);
+  const first = w.start({ topic: 'billing "and" $(more)', max: 3 });
+  assert.deepEqual(first.waiting, []);
+  assert.deepEqual(first.interrupted, []);
+  assert.equal(first.lastStop, null);
+  assert.equal(first.settings.base, 'main');
+  assert.match(readFileSync(join(w.main, '.git', 'info', 'exclude'), 'utf8'), /^\.superpowers\/$/m);
+  const beat = w.state().loop.beat;
+  const again = w.cli(['start', w.file({})]);
+  assert.equal(again.code, 3);
+  assert.deepEqual(again.out, { held: { beat, process: null, child: null } });
+  const old = w.loop;
+  w.start({}, '--take-over');
+  assert.notEqual(w.loop, old);
+  for (const args of [['wait', '1'], ['log', w.file('x\n')], ['run', 'A-1'], ['stop', w.file({ kind: 'user', text: '' })]]) {
+    const r = w.cli([...args, '--loop', old]);
+    assert.equal(r.code, 3, args[0]);
+    assert.ok(r.out.lost, args[0]);
+  }
+  assert.equal(existsSync(w.wt('A-1')), false);
+});
+
+test('start: a loop whose last sign of life is over 30 minutes old is taken over', (t) => {
+  const w = setup(t);
+  w.start();
+  const s = w.state();
+  s.loop.beat = new Date(Date.now() - 31 * 60000).toISOString();
+  writeState(w.dir, s);
+  w.start();
+});
+
+test('two starts at the same time: one gets the loop', async (t) => {
+  const w = setup(t);
+  const area = w.file({});
+  const codes = await Promise.all([1, 2, 3, 4].map(() => new Promise((r) => {
+    spawn(process.execPath, [CLI, 'start', area], { cwd: w.main, env: w.env(), stdio: 'ignore' }).on('close', r);
+  })));
+  assert.deepEqual(codes.sort(), [0, 3, 3, 3]);
+});
+
+test('--take-over never passes a living child, also when the script that started it is gone', async (t) => {
+  const w = setup(t);
+  w.start();
+  const p = w.bg(['run', 'A-1', '--answers', w.file(answersText('c1', '1A'))], { modes: [{ FAKE_CLAUDE: 'hang', ...ledgers('A-1', '3') }] });
+  const child = await w.childPid(p);
+  t.after(() => killGroup(child));
+  const held = w.cli(['start', w.file({}), '--take-over']);
+  assert.equal(held.code, 3);
+  assert.equal(held.out.held.child, child);
+  assert.ok(alive(child));
+  p.kill('SIGKILL');
+  await p.done;
+  const orphan = w.cli(['start', w.file({}), '--take-over']);
+  assert.equal(orphan.code, 3);
+  assert.equal(orphan.out.held.child, child);
+  assert.equal(w.cli(['run', 'A-2', '--loop', w.loop]).code, 3);
+  assert.ok(alive(child));
+  killGroup(child);
+  await eventually(() => !groupAlive(child), 'the child gone');
+  const s = w.start({}, '--take-over');
+  assert.deepEqual(s.interrupted.map((i) => i.key), ['A-1']);
+  // the answers the lost child was given go to the next one
+  const r = w.ok(['run', 'A-1']);
+  assert.equal(r.result, 'done');
+  assert.match(w.children()[0].stdin, /Comment c1, read .*:\n1A\n/);
+});
+
+test('a run ended by SIGTERM: the child is gone, and start lists the issue as interrupted', async (t) => {
+  const w = setup(t);
+  w.start();
+  const p = w.bg(['run', 'A-1'], { modes: [{ FAKE_CLAUDE: 'hang', ...ledgers('A-1', '3') }] });
+  const child = await w.childPid(p);
+  p.kill('SIGTERM');
+  assert.equal((await p.done).code, 143);
+  assert.equal(JSON.parse(p.text).result, 'interrupted');
+  assert.equal(groupAlive(child), false);
+  assert.equal(readLock(w.dir), null);
+  const s = w.start({}, '--take-over');
+  assert.deepEqual(s.interrupted.map((i) => [i.key, i.worktree]), [['A-1', w.wt('A-1')]]);
+  // the interrupted child's own ledger lines are no reason to leave the issue alone
+  assert.equal(w.ok(['run', 'A-1']).result, 'done');
+});
+
+test('a run ended while it waits for a limit: no child is started after it', async (t) => {
+  const w = setup(t);
+  w.start();
+  const p = w.bg(['run', 'A-1'], { modes: [{ FAKE_CLAUDE: 'limit', FAKE_CLAUDE_RESETS_AT: String(Math.round(Date.now() / 1000) + 3600) }] });
+  await eventually(() => w.state().issues['A-1']?.run?.waitingUntil, 'the wait in the state');
+  p.kill('SIGINT');
+  assert.equal((await p.done).code, 130);
+  assert.equal(w.children().length, 1);
+  assert.equal(w.state().issues['A-1'].status, 'interrupted');
+  assert.equal(readLock(w.dir), null);
+});
+
+test('a ship child may not use the loop', (t) => {
+  const w = setup(t);
+  assert.equal(w.cli(['start', w.file({})], { env: { SHIP_UNATTENDED: 'A-1' } }).code, 2);
+  assert.equal(existsSync(w.dir), false);
+});
+
+// ---- run
+
+test('run: a detached worktree on origin/<base>; the main checkout stays as it is', (t) => {
+  const w = setup(t);
+  const other = join(dirname(w.main), 'other');
+  git(dirname(w.main), 'clone', '-q', w.origin, other);
+  put(join(other, 'new.txt'), 'new\n');
+  git(other, 'add', '.');
+  git(other, 'commit', '-q', '-m', 'newer');
+  git(other, 'push', '-q', 'origin', 'main');
+  git(w.main, 'switch', '-q', '-c', 'mine');
+  put(join(w.main, 'staged.txt'), 's\n');
+  git(w.main, 'add', 'staged.txt');
+  put(join(w.main, 'README.md'), 'dirty\n');
+  put(join(w.main, '.claude', 'ship-plan.local.md'), 'local\n');
+  w.start({ profile: 'fast' });
+  const look = () => [git(w.main, 'branch', '--show-current'), git(w.main, 'rev-parse', 'HEAD'), git(w.main, 'diff', '--cached'), git(w.main, 'diff'), git(w.main, 'status', '--porcelain', '--', '.', ':!.claude/worktrees')];
+  const before = look();
+  const r = w.ok(['run', 'A-1']);
+  assert.deepEqual(look(), before);
+  assert.equal(readFileSync(join(w.main, 'README.md'), 'utf8'), 'dirty\n');
+  const wt = w.wt('A-1');
+  assert.equal(git(wt, 'rev-parse', 'HEAD'), git(other, 'rev-parse', 'HEAD'));
+  assert.equal(git(wt, 'branch', '--show-current'), '');
+  assert.equal(readFileSync(join(wt, '.claude', 'ship-plan.local.md'), 'utf8'), 'local\n');
+  const [child] = w.children();
+  assert.equal(child.shipUnattended, 'A-1');
+  assert.equal(child.shipRunner, undefined);
+  assert.equal(child.shipRunnerKey, null);
+  assert.equal(child.stdin.split('\n')[0], 'Invoke the ai-skills:ship-issue skill with the Skill tool, with the arguments "A-1 --session --profile fast". You are a ship-backlog child run: nobody is watching; follow the skill\'s Unattended mode.');
+  assert.deepEqual(child.argv.slice(child.argv.indexOf('--model')), ['--model', 'opus', '--effort', 'high', '--permission-mode', 'auto']);
+  assert.deepEqual({ ...r, report: basename(r.report) }, {
+    key: 'A-1', result: 'done', reason: 'merged', run: 1, minutes: 0, costUsd: 0.42, costUnknown: 0, worktree: wt, report: 'A-1-report-1.md',
+    failuresInARow: 0, shipped: 1, pending: [], children: 1, mode: 'auto',
+  });
+  assert.equal(readFileSync(r.report, 'utf8'), 'Work done.\nUNATTENDED: done merged\n');
+  assert.equal(w.cli(['state'], { cwd: join(wt, '.claude') }).out.dir, w.dir);
+  assert.equal(readLock(w.dir), null);
+});
+
+test('run: --plan starts ship-plan; the config sets the seat, and bypassPermissions needs the variable', (t) => {
+  const w = setup(t, { config: ['## Queue', '- Child permission mode: bypassPermissions', '## Models', '| Role | Model | Effort |', '|---|---|---|', '| Backlog run | sonnet | max |'] });
+  w.start();
+  const r = w.ok(['run', 'A-1', '--plan']);
+  const [child] = w.children();
+  assert.match(child.stdin, /^Invoke the ai-skills:ship-plan skill with the Skill tool, with the arguments "A-1: --session"\./);
+  assert.deepEqual(child.argv.slice(child.argv.indexOf('--model')), ['--model', 'sonnet', '--effort', 'max', '--permission-mode', 'auto']);
+  assert.equal(r.mode, 'auto');
+  assert.match(r.note, /bypassPermissions refused/);
+  const allowed = w.ok(['run', 'A-2'], { env: { SHIP_RUNNER_ALLOW_BYPASS: '1' } });
+  assert.equal(allowed.mode, 'bypassPermissions');
+  assert.equal(w.children()[0].allowBypass, null);
+});
+
+test('answers reach the child word for word, on stdin only, and nothing in them runs', (t) => {
+  const w = setup(t);
+  w.start();
+  const text = answersText('c1', '`touch pwned` $(touch pwned) "x"');
+  w.ok(['run', 'A-1', '--answers', w.file(text)]);
+  const [child] = w.children();
+  assert.ok(child.stdin.endsWith(`\n\nAnswers from the issue's comments, copied exactly:\n${text}`));
+  assert.equal(child.argv.some((a) => a.includes('pwned')), false);
+  for (const d of [w.main, w.wt('A-1'), w.dir]) assert.equal(existsSync(join(d, 'pwned')), false);
+});
+
+test('an answers file without its Comment line is a usage error, and starts nothing', (t) => {
+  const w = setup(t);
+  w.start();
+  for (const text of ['1A\n', '', 'Comment c1:\n1A\n', '1A\nComment c1, read x:\n']) {
+    const r = w.cli(['run', 'A-1', '--loop', w.loop, '--answers', w.file(text)]);
+    assert.equal(r.code, 2, text);
+    assert.equal(w.children().length, 0);
+  }
+  assert.equal(existsSync(w.wt('A-1')), false);
+});
+
+test('a usage limit: the same prompt in a fresh child after the reset, one result, both costs', (t) => {
+  const w = setup(t);
+  w.start();
+  const r = w.ok(['run', 'A-1', '--answers', w.file(answersText('c1', '1A'))],
+    { modes: [{ FAKE_CLAUDE: 'limit', FAKE_CLAUDE_RESETS_AT: String(Math.round(Date.now() / 1000)) }, { FAKE_CLAUDE: 'limit' }, DONE] });
+  const kids = w.children();
+  assert.equal(kids.length, 3);
+  assert.equal(new Set(kids.map((k) => k.stdin)).size, 1);
+  assert.equal(r.result, 'done');
+  assert.equal(r.costUsd, 0.44);
+  assert.equal(r.children, 3);
+  assert.equal(w.state().costs.length, 3);
+});
+
+test('a usage limit more than 6 hours away: usage-limit with the time, and the issue is interrupted', (t) => {
+  const w = setup(t);
+  w.start();
+  const at = Math.round(Date.now() / 1000) + 7 * 3600;
+  const r = w.ok(['run', 'A-1'], { modes: [{ FAKE_CLAUDE: 'limit', FAKE_CLAUDE_RESETS_AT: String(at) }] });
+  assert.equal(w.children().length, 1);
+  assert.equal(r.result, 'usage-limit');
+  assert.equal(r.resetsAt, new Date(at * 1000).toISOString());
+  assert.equal(w.state().issues['A-1'].status, 'interrupted');
+});
+
+test('no result line twice: no-result after two children; failures in a row count, a question resets them', (t) => {
+  const w = setup(t);
+  w.start();
+  const none = w.ok(['run', 'A-1'], { modes: [{ FAKE_CLAUDE: 'ok:no line' }] });
+  assert.equal(w.children().length, 2);
+  assert.deepEqual([none.result, none.failuresInARow, none.shipped], ['no-result', 1, 0]);
+  assert.equal(w.ok(['run', 'A-2'], { modes: [says('blocked no sign-in')] }).failuresInARow, 2);
+  const waiting = w.ok(['run', 'A-3'], { modes: [{ ...says('waiting 1 question'), ...ledgers('A-3', '3', [Q]) }] });
+  assert.deepEqual([waiting.failuresInARow, waiting.pending], [0, [Q]]);
+  const s = w.start({}, '--take-over');
+  assert.deepEqual(s.waiting.map((i) => [i.key, i.status]), [['A-1', 'no-result'], ['A-2', 'blocked'], ['A-3', 'waiting']]);
+});
+
+test('an idle child is run once more, then no-result', (t) => {
+  const w = setup(t);
+  w.start();
+  const r = w.ok(['run', 'A-1'], { modes: [{ FAKE_CLAUDE: 'hang' }], env: { SHIP_BACKLOG_IDLE_MS: '700' } });
+  assert.equal(r.result, 'no-result');
+  assert.match(r.reason, /child idle/);
+  assert.deepEqual([r.children, r.costUsd, r.costUnknown], [2, 0, 2]);
+});
+
+test('an API error: env-error after one child; a network error is tried again', (t) => {
+  const w = setup(t);
+  w.start();
+  const r = w.ok(['run', 'A-1'], { modes: [{ FAKE_CLAUDE: 'apierror' }] });
+  assert.equal(w.children().length, 1);
+  assert.equal(r.result, 'env-error');
+  assert.match(r.reason, /API Error: 401/);
+  const net = { FAKE_CLAUDE_NETFAILS: `99:${join(dirname(w.main), 'net')}` };
+  assert.equal(w.ok(['run', 'A-2'], { modes: [net, net, DONE] }).result, 'done');
+  const down = w.ok(['run', 'A-3'], { modes: [net] });
+  assert.deepEqual([down.result, down.children], ['env-error', 4]);
+});
+
+test('a token in the result line or the report is never stored or printed', (t) => {
+  const w = setup(t);
+  w.start();
+  const token = `ghp_${'a'.repeat(30)}`;
+  const r = w.ok(['run', 'A-1'], { modes: [says(`blocked push refused: ${token}`)] });
+  assert.equal(r.reason, 'push refused: [redacted]');
+  for (const f of ['state.json', 'log.md', 'A-1-report-1.md']) assert.equal(readFileSync(join(w.dir, f), 'utf8').includes(token), false, f);
+});
+
+test('limits: issues per day over all starts, cost per day, max of one loop; none set, none applied', (t) => {
+  const w = setup(t, { config: ['## Backlog', '- Max issues per day: 1'] });
+  w.start();
+  w.ok(['run', 'A-1'], { modes: [says('blocked x')] });
+  w.ok(['stop', w.file({ kind: 'user', text: 'stop' })]);
+  w.start();
+  const r = w.ok(['run', 'A-2']);
+  assert.deepEqual([r.result, w.children().length], ['limit-set', 0]);
+  assert.match(r.reason, /Max issues per day: 1/);
+  assert.equal(existsSync(w.wt('A-2')), false);
+  // an issue already started in these 24 hours is no new one
+  assert.equal(w.ok(['run', 'A-1']).result, 'done');
+
+  const c = setup(t, { config: ['## Backlog', '- Max cost per day: 0.40'] });
+  c.start();
+  c.ok(['run', 'A-1'], { modes: [says('waiting x')] });
+  assert.match(c.ok(['run', 'A-1']).reason, /Max cost per day/);
+
+  const m = setup(t);
+  m.start({ max: 1 });
+  m.ok(['run', 'A-1']);
+  assert.match(m.ok(['run', 'A-2']).reason, /max 1/);
+  m.start({}, '--take-over');
+  for (let i = 2; i <= 13; i++) assert.equal(m.ok(['run', `A-${i}`]).result, 'done');
+  assert.equal(m.state().loop.shipped.length, 12);
+});
+
+test('answers given to a run that a limit refuses are kept for the next one', (t) => {
+  const w = setup(t);
+  w.start({ max: 1 });
+  w.ok(['run', 'A-1'], { modes: [says('waiting x')] });
+  w.ok(['run', 'A-2']);
+  assert.equal(w.ok(['run', 'A-1', '--answers', w.file(answersText('c1', '1A'))]).result, 'limit-set');
+  const [waiting] = w.start({}, '--take-over').waiting;
+  assert.equal(readFileSync(waiting.answers, 'utf8'), answersText('c1', '1A'));
+  w.ok(['run', 'A-1']);
+  assert.ok(w.children()[0].stdin.endsWith(answersText('c1', '1A')));
+});
+
+test('start: a limit that cannot be read is an error, never no limit', (t) => {
+  const w = setup(t, { config: ['## Backlog', '- Max issues per day: two'] });
+  const r = w.cli(['start', w.file({})]);
+  assert.equal(r.code, 1);
+  assert.match(r.out.error, /Max issues per day/);
+  assert.equal(w.state(), null);
+});
+
+test('held: the ledger changed after the child ended, or another checkout has a live one', (t) => {
+  const w = setup(t);
+  w.start();
+  w.ok(['run', 'A-1'], { modes: [{ ...says('waiting x'), ...ledgers('A-1', '3', [Q]) }] });
+  const seen = () => w.ok(['seen', w.file([{ key: 'A-1', updatedAt: 'u', blockers: [], pr: null }])]);
+  assert.deepEqual(seen().held, {});
+  assert.equal(w.ok(['run', 'A-1'], { modes: [says('waiting x')] }).result, 'waiting');
+  const file = join(w.wt('A-1'), planLedger('A-1'));
+  appendFileSync(file, 'Resumed: by hand\n');
+  assert.deepEqual(seen().held, { 'A-1': file });
+  const r = w.ok(['run', 'A-1']);
+  assert.deepEqual([r.result, r.ledger, w.children().length], ['held', file, 0]);
+  w.ok(['note', 'A-1', w.file({ status: 'open' })]);
+  // now only the live-run rule counts, and a fresh open ledger is live
+  assert.equal(w.ok(['run', 'A-1']).result, 'held');
+
+  const mine = put(join(w.main, planLedger('A-2')), [planFirst('A-2', '2')]);
+  assert.equal(w.ok(['run', 'A-2']).ledger, mine);
+  const old = Date.now() / 1000 - 3 * 3600;
+  utimesSync(mine, old, old);
+  assert.equal(w.ok(['run', 'A-2']).result, 'done');
+  put(join(w.main, planLedger('A-3')), [planFirst('A-3', 'done')]);
+  put(join(w.main, planLedger('A-4')), [planFirst('A-4', '3'), 'Waiting: handoff x', 'Progress: y']);
+  for (const k of ['A-3', 'A-4']) assert.equal(w.ok(['run', k]).result, 'done', k);
+});
+
+test('a path that is no worktree of this repo is blocked, and left as it is', (t) => {
+  const w = setup(t);
+  w.start();
+  put(join(w.wt('A-1'), 'keep.txt'), 'mine\n');
+  symlinkSync(w.main, w.wt('A-2'));
+  for (const k of ['A-1', 'A-2']) {
+    const r = w.ok(['run', k]);
+    assert.deepEqual([r.result, r.worktree, w.children().length], ['blocked', null, 0], k);
+  }
+  assert.equal(readFileSync(join(w.wt('A-1'), 'keep.txt'), 'utf8'), 'mine\n');
+});
+
+test('a worktree an earlier run was cut off making: used when it is whole, else blocked', (t) => {
+  const w = setup(t);
+  put(join(w.main, '.claude', 'ship-plan.local.md'), 'local\n');
+  w.start();
+  for (const key of ['A-1', 'A-2']) {
+    w.ok(['run', key], { modes: [says('blocked x')] });
+    const s = w.state();
+    Object.assign(s.issues[key], { making: true, status: 'interrupted' });
+    writeState(w.dir, s);
+  }
+  assert.equal(w.ok(['run', 'A-1']).result, 'done');
+  rmSync(join(w.wt('A-2'), 'README.md'));
+  const r = w.ok(['run', 'A-2']);
+  assert.deepEqual([r.result, w.children().length], ['blocked', 0]);
+  assert.match(r.reason, /half made/);
+});
+
+test('an unknown loop id writes nothing, not even the folder', (t) => {
+  const w = setup(t);
+  assert.equal(w.cli(['run', 'A-1', '--loop', 'x']).code, 3);
+  assert.equal(existsSync(join(w.main, '.superpowers')), false);
+});
+
+test('origin cannot be read: env-error, no child', (t) => {
+  const w = setup(t);
+  w.start();
+  git(w.main, 'remote', 'set-url', 'origin', join(dirname(w.main), 'gone.git'));
+  const r = w.ok(['run', 'A-1']);
+  assert.deepEqual([r.result, w.children().length], ['env-error', 0]);
+});
+
+test('a GitHub key: its folder has no # and no /, and the child gets the key itself', (t) => {
+  const w = setup(t, { base: ['## Repo', '- Tracker: github', '- Base branch: main'] });
+  w.start();
+  assert.equal(w.ok(['run', '#12']).worktree, w.wt('12'));
+  assert.equal(w.children()[0].shipUnattended, '#12');
+  assert.equal(w.ok(['run', 'some-org/app.x#7']).worktree, w.wt('some-org-app.x-7'));
+  for (const bad of ['A-1', '12', '#12;x', '../x#1', '#1/..', '']) assert.equal(w.cli(['run', bad, '--loop', w.loop]).code, 2, bad);
+  const linear = setup(t);
+  linear.start();
+  for (const bad of ['#12', 'a-1', 'A-1 x', '../A-1', '-1', 'A-1\n']) assert.equal(linear.cli(['run', bad, '--loop', linear.loop]).code, 2, bad);
+});
+
+test('answers no child has used go into the next run too; used ones do not', (t) => {
+  const w = setup(t);
+  w.start();
+  w.ok(['run', 'A-1', '--answers', w.file(answersText('c1', '1A'))], { modes: [{ ...says('waiting x'), ...ledgers('A-1', '3', [Q]) }] });
+  w.ok(['run', 'A-1', '--answers', w.file(answersText('c2', '2B'))],
+    { modes: [{ ...says('waiting x'), ...ops([{ file: planLedger('A-1'), append: [`Answers used: comment c1, read ${NOW}`, `Answers used: comment c2, read ${NOW}`] }]) }] });
+  assert.ok(w.children()[0].stdin.endsWith(`copied exactly:\n${answersText('c1', '1A')}\n${answersText('c2', '2B')}`));
+  w.ok(['run', 'A-1']);
+  assert.equal(w.children()[0].stdin.includes('Answers from'), false);
+});
+
+// ---- seen, note, log, state, stop, wait
+
+test('seen: a new key, a changed updatedAt and a blocker now done are read again, others are not', (t) => {
+  const w = setup(t);
+  w.start();
+  const list = () => ['A-1', 'A-2', 'A-3', 'A-4'].map((key) => ({ key, updatedAt: NOW, blockers: [{ key: 'B-1', done: false }], pr: null }));
+  const seen = (l) => w.ok(['seen', w.file(l)]);
+  assert.deepEqual(seen(list()), { read: ['A-1', 'A-2', 'A-3', 'A-4'], verdicts: {}, statuses: {}, prChanged: [], held: {}, quiet: false });
+  for (const k of ['A-1', 'A-2', 'A-3']) w.ok(['note', k, w.file({ verdict: { ready: k } })]);
+  const next = list();
+  next[0].updatedAt = 'later';
+  next[1].blockers[0].done = true;
+  assert.deepEqual(seen(next), { read: ['A-1', 'A-2', 'A-4'], verdicts: { 'A-3': { ready: 'A-3' } }, statuses: {}, prChanged: [], held: {}, quiet: false });
+  // the loop's own write to an issue is no news
+  w.ok(['note', 'A-1', w.file({ updatedAt: 'later' })]);
+  assert.deepEqual(seen(next).read, ['A-2', 'A-4']);
+  for (const bad of [{}, [{ key: 'A-1' }], [{ key: 'x', updatedAt: NOW, blockers: [], pr: null }], [{ key: 'A-1', updatedAt: NOW, blockers: ['B-1'], pr: null }]]) {
+    assert.equal(w.cli(['seen', w.file(bad), '--loop', w.loop]).code, 2, JSON.stringify(bad));
+  }
+});
+
+test('quiet: only after a stop with `nothing`, and only for the same list', (t) => {
+  const w = setup(t);
+  const list = () => [{ key: 'A-1', updatedAt: NOW, blockers: [], pr: null }, { key: 'A-2', updatedAt: NOW, blockers: [], pr: 'OPEN' }];
+  const quiet = (l) => w.ok(['seen', w.file(l)]).quiet;
+  const stop = (kind) => w.ok(['stop', w.file({ kind, text: 'why' })]);
+  w.start();
+  quiet(list());
+  w.ok(['note', 'A-1', w.file({ updatedAt: 'own write' })]); // the loop's own question
+  stop('nothing');
+  const after = list();
+  after[0].updatedAt = 'own write';
+  assert.equal(w.start().lastStop.kind, 'nothing');
+  assert.equal(quiet(after), true);
+  assert.equal(quiet(list()), false);
+  assert.equal(quiet([after[0], { ...after[1], pr: 'MERGED' }]), false);
+  assert.equal(quiet([after[0]]), false);
+  assert.equal(quiet([...after, { key: 'A-3', updatedAt: NOW, blockers: [], pr: null }]), false);
+  assert.equal(quiet(after), true);
+  stop('limit');
+  w.start();
+  assert.equal(quiet(after), false);
+});
+
+test('note: merges the allowed fields, refuses unknown and script-only ones by name', (t) => {
+  const w = setup(t);
+  w.start();
+  const note = (o) => w.cli(['note', 'A-1', w.file(o), '--loop', w.loop]);
+  assert.equal(note({ title: 'T', ownComments: ['c1'], baseline: { c1: 'text' } }).code, 0);
+  assert.equal(note({ ownComments: ['c2', 'c1'], questions: ['1. x'], title: null }).code, 0);
+  const i = w.state().issues['A-1'];
+  assert.deepEqual([i.title, i.ownComments, i.baseline, i.questions], [undefined, ['c1', 'c2'], { c1: 'text' }, ['1. x']]);
+  for (const [bad, name] of [[{ colour: 1 }, 'colour'], [{ costUsd: 0 }, 'costUsd'], [{ worktree: '/x' }, 'worktree'], [{ sessions: [] }, 'sessions'], [{ status: 'running' }, 'status'], [{ baseline: ['x'] }, 'baseline'], [{ ownComments: 'c1' }, 'ownComments']]) {
+    const r = note(bad);
+    assert.equal(r.code, 2, name);
+    assert.match(r.out.error, new RegExp(name));
+  }
+  assert.deepEqual(w.state().issues['A-1'], i);
+});
+
+test('log, wait and state; state writes nothing', (t) => {
+  const w = setup(t);
+  assert.equal(w.cli(['state']).out.loop, null);
+  assert.equal(existsSync(join(w.main, '.superpowers')), false);
+  w.start();
+  assert.deepEqual(w.ok(['log', w.file('took A-1: first\n\nleft A-2\u0007\n')]), { logged: 2 });
+  assert.match(readFileSync(join(w.dir, 'log.md'), 'utf8'), /^\d{4}-\d\d-\d\dT\S+ took A-1: first\n\d{4}-\S+ left A-2\n$/m);
+  assert.deepEqual(w.ok(['wait', '3']), { waited: 3 });
+  for (const bad of ['0', '-1', 'x', '']) assert.equal(w.cli(['wait', bad, '--loop', w.loop]).code, 2);
+  const before = readFileSync(join(w.dir, 'state.json'), 'utf8');
+  const s = w.cli(['state'], { cwd: join(w.main, '.claude') });
+  assert.equal(s.out.loop.id, w.loop);
+  assert.equal(readFileSync(join(w.dir, 'state.json'), 'utf8'), before);
+  assert.equal(w.cli(['log', w.file('x')]).code, 2); // no --loop
+  assert.equal(w.cli(['nonsense']).code, 2);
+  assert.equal(w.cli(['start', w.file({ topik: 'x' })]).code, 2);
+});
+
+test('a state.json that cannot be read is an error, and is left as it is', (t) => {
+  const w = setup(t);
+  w.start();
+  writeFileSync(join(w.dir, 'state.json'), '{ half');
+  const r = w.cli(['start', w.file({}), '--take-over']);
+  assert.equal(r.code, 1);
+  assert.match(r.out.error, /state\.json/);
+  assert.equal(readFileSync(join(w.dir, 'state.json'), 'utf8'), '{ half');
+});
+
+test('notes written at the same time are all kept', async (t) => {
+  const w = setup(t);
+  w.start();
+  const keys = Array.from({ length: 12 }, (_, i) => `A-${i + 1}`);
+  await Promise.all(keys.map((k) => new Promise((r) => {
+    spawn(process.execPath, [CLI, 'note', k, w.file({ title: k }), '--loop', w.loop], { cwd: w.main, env: w.env(), stdio: 'ignore' }).on('close', r);
+  })));
+  assert.deepEqual(keys.map((k) => w.state().issues[k]?.title), keys);
+});
+
+// ---- handoff
+
+test('handoff: passes check.mjs, carries the resume line, and marks the one before it consumed', (t) => {
+  const w = setup(t);
+  w.start();
+  w.ok(['run', 'A-1'], { modes: [{ ...says('waiting which db'), ...ledgers('A-1', '3', [Q, 'Push error: secret-ish words']) }] });
+  w.ok(['note', 'A-1', w.file({ title: 'Fix: the "db" # now', url: 'https://example.com/A-1' })]);
+  const q = w.file('1. Which db, `src/not/there.ts`?\n   A. one (Recommended)\nPush error: secret-ish words\n');
+  const first = w.ok(['handoff', 'A-1', q]);
+  assert.equal(first.check, 'ok');
+  assert.ok(first.handoff.startsWith(join(w.home, '.claude', 'handoffs')));
+  const text = readFileSync(first.handoff, 'utf8');
+  const { meta } = parse(text);
+  assert.equal(meta.resume, '/ship-issue A-1 <your answers>');
+  assert.equal(meta.status, 'pending');
+  assert.equal(meta.head, git(w.wt('A-1'), 'rev-parse', 'HEAD'));
+  assert.match(text, /## Waiting on the user\n[^]*1\. Which db/);
+  assert.equal(text.includes('secret-ish'), false);
+  const chk = spawnSync(process.execPath, [CHECK, first.handoff], { cwd: w.main, env: w.env(), encoding: 'utf8' });
+  assert.match(chk.stdout, /^ok: /);
+  const second = w.ok(['handoff', 'A-1', q]);
+  assert.notEqual(second.handoff, first.handoff);
+  assert.equal(parse(readFileSync(first.handoff, 'utf8')).meta.status, 'consumed');
+  assert.equal(parse(readFileSync(second.handoff, 'utf8')).meta.status, 'pending');
+  // answers given, a question still pending: it stays; answered: consumed
+  const status = () => parse(readFileSync(second.handoff, 'utf8')).meta.status;
+  w.ok(['run', 'A-1', '--answers', w.file(answersText('c1', 'hm'))], { modes: [says('waiting x')] });
+  assert.equal(status(), 'pending');
+  w.ok(['run', 'A-1', '--answers', w.file(answersText('c2', '1A'))],
+    { modes: [{ ...says('blocked x'), ...ops([{ file: planLedger('A-1'), replace: [[Q, 'Asked: which db? — one']] }]) }] });
+  assert.equal(status(), 'consumed');
+});
+
+test('handoff: --session under Mode: runner; ship-plan when the PR is merged; no worktree yet', (t) => {
+  const w = setup(t, { config: ['## Runner', '- Mode: runner'] });
+  w.start();
+  const q = w.file('1. x\n');
+  const resume = (key) => parse(readFileSync(w.ok(['handoff', key, q]).handoff, 'utf8')).meta.resume;
+  assert.equal(resume('A-1'), '/ship-issue A-1 <your answers> --session');
+  w.ok(['run', 'A-2'], { modes: [says('merged-open item 1')] });
+  assert.equal(resume('A-2'), '/ship-plan A-2: <your answers> --session');
+});
+
+// ---- tidy
+
+test('tidy: a clean, done issue: ledgers copied, worktree gone, branch kept', (t) => {
+  const w = setup(t);
+  put(join(w.main, '.claude', 'ship-plan.local.md'), 'local\n');
+  w.start();
+  w.ok(['run', 'A-1'], { modes: [{ ...DONE, ...ledgers('A-1', 'done', ['Asked: x? — yes']), FAKE_CLAUDE_GIT: JSON.stringify([['switch', '-q', '-c', 'feat/A-1']]) }] });
+  assert.deepEqual(w.start({}, '--take-over').kept, [{ key: 'A-1', worktree: w.wt('A-1') }]);
+  const r = w.ok(['tidy', 'A-1']);
+  assert.deepEqual(r, { key: 'A-1', removed: true, ledgers: join(w.dir, 'done', 'A-1') });
+  assert.equal(existsSync(w.wt('A-1')), false);
+  assert.match(readFileSync(join(r.ledgers, 'ship-plan', 'feat-A-1', 'ledger.md'), 'utf8'), /^Phase: done/);
+  assert.match(readFileSync(join(r.ledgers, 'ship-issue', 'A-1', 'ledger.md'), 'utf8'), /^Phase: I6/);
+  assert.equal(git(w.main, 'branch', '--list', 'feat/A-1').trim(), 'feat/A-1');
+  assert.match(w.ok(['tidy', 'A-1']).reason, /no worktree/);
+});
+
+test('tidy: anything pending, unsaved or unclear keeps the worktree, with the reason', (t) => {
+  const w = setup(t);
+  w.start();
+  const commit = [...GIT_ID, 'commit', '-q', '--allow-empty', '-m', 'x'];
+  const cases = [
+    [/uncommitted or untracked/, ledgers('A-1', 'done'), (wt) => put(join(wt, 'README.md'), 'changed\n')],
+    [/uncommitted or untracked/, ledgers('A-2', 'done'), (wt) => put(join(wt, 'new.txt'), 'x\n')],
+    [/question is pending/, ledgers('A-3', 'done', [Q])],
+    [/lesson/, ledgers('A-4', 'done', ['Lessons: held — lessons/x: its push was refused'])],
+    [/lesson/, ledgers('A-5', 'done', ['Lessons: not written — blockers.md: x'])],
+    [/Phase: 7/, ledgers('A-6', '7')],
+    [/no ledger/, {}],
+    [/on no branch/, { ...ledgers('A-8', 'done'), FAKE_CLAUDE_GIT: JSON.stringify([commit]) }],
+    [/done status/, ledgers('A-9', 'done', ['Ruling: done status withheld — open: x — none'])],
+    [/changed after/, ledgers('A-10', 'done'), (wt) => appendFileSync(join(wt, planLedger('A-10')), 'x\n')],
+    [/ship-issue.*pending/, ops([{ file: issueLedger('A-11'), firstLine: issueFirst('A-11'), append: [Q] }, { file: planLedger('A-11'), firstLine: planFirst('A-11', 'done') }])],
+  ];
+  cases.forEach(([why, mode, then], n) => {
+    const key = `A-${n + 1}`;
+    w.ok(['run', key], { modes: [{ ...DONE, ...mode }] });
+    then?.(w.wt(key));
+    const r = w.ok(['tidy', key]);
+    assert.equal(r.removed, false, key);
+    assert.match(r.reason, why, key);
+    assert.ok(existsSync(w.wt(key)), key);
+  });
+  assert.equal(existsSync(join(w.dir, 'done')), false);
+  w.ok(['run', 'A-12'], { modes: [{ ...says('merged-open x'), ...ledgers('A-12', 'done') }] });
+  assert.match(w.ok(['tidy', 'A-12']).reason, /merged-open/);
+});
+
+// ---- until
+
+test('until: a clock that jumps ahead ends the wait at once; one that jumps back never makes it longer', async () => {
+  let clock = 0;
+  let ticks = 0;
+  const run = (jumpAt, jump) => until(4 * 3600e3, {
+    now: () => clock,
+    tick: async (ms) => { assert.ok(ms <= 60000); ticks++; clock += ms; if (ticks === jumpAt) clock += jump; },
+  });
+  await run(2, 3 * 3600e3 + 58 * 60000);
+  assert.equal(ticks, 2);
+  ticks = 0;
+  await run(2, -3 * 3600e3);
+  assert.equal(ticks, 240);
+});

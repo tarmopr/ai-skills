@@ -1,0 +1,298 @@
+#!/usr/bin/env node
+// ship-backlog's script: what must not depend on a model. The lock, the state, the limits, the
+// worktrees, the headless child runs, the waits and the handoff file. Run from any checkout of the repo:
+//   node backlog.mjs start <area.json> [--take-over]   takes the loop: { milestone, topic, max, profile }
+//   node backlog.mjs state                             prints the state, writes nothing
+// and, each with --loop <the id start printed>:
+//   seen <list.json>                   which issues to read again: [{ key, updatedAt, blockers: [{ key, done }], pr }]
+//   note <KEY> <fields.json>           merges NOTES' fields into the issue
+//   log <file>                         one dated line per line, in log.md
+//   run <KEY> [--answers <file>] [--plan]   one child run, to its result
+//   wait <minutes>
+//   handoff <KEY> <questions.md>
+//   tidy <KEY>                         copies the ledgers and removes the worktree, or says why not
+//   stop <reason.json>                 { kind, text }; releases the loop
+// Free text comes only from files. Each call prints one JSON object. Exit: 0 done, 1 error, 2 usage,
+// 3 the loop is held or lost; 128+n when signal n ended a run or a wait.
+import { existsSync, readFileSync, realpathSync } from 'node:fs';
+import { pathToFileURL } from 'node:url';
+import { excludeRunFiles } from '../../ship-plan/scripts/runner.mjs';
+import { checkKey, holding, inLoop, iso, living, loadState, log, lost, mainCheckout, MINUTE, newLoop, oneLine, readSettings, refuseLive, Refused, stateDir, until, update, Usage } from './backlog-lib.mjs';
+import { writeHandoff } from './backlog-handoff.mjs';
+import { CHILD_RESULTS, interrupt, readAnswersFile, run } from './backlog-run.mjs';
+import { heldBy, readTrees, tidy } from './backlog-work.mjs';
+
+export { until };
+
+// ---- input
+
+function readJson(file) {
+  try {
+    return JSON.parse(readFileSync(file, 'utf8'));
+  } catch (e) {
+    throw new Usage(`${file}: ${e.code ?? oneLine(e.message)}`);
+  }
+}
+const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+const isText = (v) => typeof v === 'string';
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+function fieldsOf(value, known, what) {
+  if (!isObject(value)) throw new Usage(`${what}: not a JSON object`);
+  for (const [name, v] of Object.entries(value)) {
+    if (!Object.hasOwn(known, name)) throw new Usage(`${what}: unknown field "${name}" (known: ${Object.keys(known).join(', ')})`);
+    if (v !== null && !known[name](v)) throw new Usage(`${what}: "${name}" does not have the right form`);
+  }
+  return value;
+}
+
+const AREA = {
+  milestone: isText,
+  topic: isText,
+  max: (v) => Number.isInteger(v) && v > 0,
+  profile: (v) => ['fast', 'balanced', 'thorough'].includes(v),
+};
+
+const blockerList = (v) => Array.isArray(v) && v.every((b) => isObject(b) && isText(b.key) && typeof b.done === 'boolean');
+const blockersOf = (v) => (v ?? []).map(({ key, done }) => ({ key, done })).sort((a, b) => (a.key < b.key ? -1 : 1));
+
+// The statuses the session may set: a child's result, once checked against the world, or `question`
+// (asked about its readiness), `skipped`, and `open` (as if the loop had never run it).
+const NOTED_STATUS = [...CHILD_RESULTS, 'no-result', 'question', 'skipped', 'open'];
+const NOTES = {
+  verdict: (v) => isText(v) || isObject(v),
+  updatedAt: isText,
+  blockers: blockerList,
+  pr: () => true,
+  status: (v) => NOTED_STATUS.includes(v),
+  title: isText,
+  url: isText,
+  askedAt: isText,
+  lastSeen: isText,
+  ownComments: (v) => Array.isArray(v) && v.every(isText),
+  questions: (v) => isText(v) || Array.isArray(v),
+  baseline: (v) => isObject(v) && Object.values(v).every(isText),
+};
+const STOP_KINDS = ['nothing', 'limit', 'fault', 'user'];
+
+// ---- commands
+
+// What the loop waits on, a person or a PR; `interrupted` issues are listed apart.
+const WAITING = NOTED_STATUS.filter((s) => !['done', 'skipped', 'open'].includes(s));
+const keptOf = (state) => Object.entries(state.issues).filter(([, i]) => i.status === 'done' && i.worktree && existsSync(i.worktree)).map(([key, i]) => ({ key, worktree: i.worktree }));
+
+function start(main, dir, [areaFile], { takeOver }) {
+  const area = { milestone: null, topic: null, max: null, profile: null, ...fieldsOf(readJson(areaFile), AREA, areaFile) };
+  const settings = readSettings(main);
+  refuseLive(dir, loadState(dir), takeOver);
+  excludeRunFiles(main);
+  const out = update(dir, (state) => {
+    refuseLive(dir, state, takeOver);
+    // a run whose script and child are both gone: cut off
+    for (const [key, issue] of Object.entries(state.issues)) if (issue.status === 'running') interrupt(main, key, issue, 'the script ended without a word');
+    state.loop = newLoop(area, settings);
+    const pick = (status) => Object.entries(state.issues).filter(([, i]) => status.includes(i.status));
+    return {
+      loop: state.loop.id,
+      settings,
+      waiting: pick(WAITING).map(([key, i]) => ({
+        key, status: i.status, reason: i.reason ?? null, title: i.title ?? null, url: i.url ?? null, pr: i.pr ?? null, questions: i.questions ?? null,
+        askedAt: i.askedAt ?? null, lastSeen: i.lastSeen ?? null, worktree: i.worktree ?? null, handoff: i.handoff ?? null, report: i.report ?? null, answers: i.answers ?? null,
+      })),
+      interrupted: pick(['interrupted']).map(([key, i]) => ({ key, reason: i.reason, plan: Boolean(i.run?.plan), answers: i.answers ?? null, worktree: i.worktree ?? null })),
+      kept: keptOf(state),
+      lastStop: state.lastStop && { kind: state.lastStop.kind, text: state.lastStop.text, at: state.lastStop.at },
+    };
+  });
+  log(dir, `loop ${out.loop} started${takeOver ? ' (taken over)' : ''}: ${JSON.stringify(area)}`);
+  return out;
+}
+
+function showState(main, dir) {
+  const state = loadState(dir);
+  const out = { dir, live: living(dir), ...state };
+  if (state.loop) return out;
+  try {
+    return { ...out, settings: readSettings(main) };
+  } catch (e) {
+    return { ...out, settings: null, settingsError: oneLine(e.message) };
+  }
+}
+
+function seen(main, dir, [listFile], { loop }) {
+  const rows = readJson(listFile);
+  if (!Array.isArray(rows)) throw new Usage(`${listFile}: not a JSON list`);
+  const tracker = loadState(dir).loop?.settings.tracker;
+  const list = rows.map((row, n) => {
+    const { key, updatedAt, blockers, pr = null } = isObject(row) ? row : {};
+    if (!isText(updatedAt) || !blockerList(blockers)) throw new Usage(`${listFile}: entry ${n + 1} is not { key, updatedAt, blockers: [{ key, done }], pr }`);
+    return [checkKey(key, tracker), { updatedAt, blockers: blockersOf(blockers), pr }];
+  });
+  const trees = readTrees(main);
+  return inLoop(dir, loop, (state) => {
+    const out = { read: [], verdicts: {}, statuses: {}, prChanged: [], held: {}, quiet: false };
+    for (const [key, now] of list) {
+      const issue = (state.issues[key] ??= {});
+      const was = issue.judged; // what the stored verdict was made from
+      if (issue.verdict !== undefined && was && was.updatedAt === now.updatedAt && same(was.blockers, now.blockers)) out.verdicts[key] = issue.verdict;
+      else out.read.push(key);
+      if (issue.status) out.statuses[key] = issue.status;
+      if (issue.listed && !same(issue.listed.pr, now.pr)) out.prChanged.push(key);
+      const ledger = heldBy(main, key, issue, trees);
+      if (ledger) out.held[key] = ledger;
+      issue.listed = now;
+    }
+    const then = state.lastStop?.kind === 'nothing' ? state.lastStop.list : null;
+    out.quiet = Boolean(then) && same(sorted(then), sorted(Object.fromEntries(list))) && !Object.values(state.issues).some((i) => i.status === 'interrupted');
+    state.listed = list.map(([key]) => key);
+    return out;
+  });
+}
+const sorted = (o) => Object.entries(o).sort(([a], [b]) => (a < b ? -1 : 1));
+
+function note(main, dir, [key, file], { loop }) {
+  const given = fieldsOf(readJson(file), NOTES, file);
+  if ('blockers' in given) given.blockers = blockersOf(given.blockers);
+  return inLoop(dir, loop, (state) => {
+    const issue = (state.issues[key] ??= {});
+    const { updatedAt, blockers, status, ownComments, ...plain } = given;
+    if (status !== undefined && issue.status === 'running') throw new Error(`a run of ${key} is going: it sets the status`);
+    for (const [name, v] of Object.entries(plain)) {
+      if (v === null) delete issue[name];
+      else issue[name] = v;
+    }
+    // what the issue looks like now: known to the next `seen` and to `stop`
+    const now = Object.fromEntries(['updatedAt', 'blockers', 'pr'].filter((f) => f in given).map((f) => [f, given[f]]));
+    issue.listed = { updatedAt: null, blockers: [], pr: null, ...issue.listed, ...now };
+    if ('verdict' in given) issue.judged = structuredClone(issue.listed);
+    else if (issue.judged) Object.assign(issue.judged, now);
+    if (ownComments === null) delete issue.ownComments;
+    else if (ownComments) issue.ownComments = [...new Set([...(issue.ownComments ?? []), ...ownComments])];
+    if (status === 'open' || status === null) for (const f of ['status', 'reason', 'ledgers']) delete issue[f];
+    else if (status) issue.status = status;
+    return { key, noted: Object.keys(given) };
+  });
+}
+
+function addLog(dir, [file], { loop }) {
+  let lines;
+  try {
+    lines = readFileSync(file, 'utf8').split(/\r?\n/).filter((l) => l.trim());
+  } catch (e) {
+    throw new Usage(`${file}: ${e.code}`);
+  }
+  inLoop(dir, loop);
+  if (lines.length) log(dir, ...lines);
+  return { logged: lines.length };
+}
+
+function wait(dir, [text], { loop }) {
+  const minutes = Number(text);
+  if (!/^\d+(\.\d+)?$/.test(text) || !(minutes > 0)) throw new Usage(`wait: "${text}" is not a number of minutes`);
+  return holding(dir, loop, (why) => ({ waited: null, reason: why }), async () => {
+    inLoop(dir, loop);
+    await until(minutes * MINUTE);
+    inLoop(dir, loop);
+    return { waited: minutes };
+  });
+}
+
+function handoff(main, dir, [key, questionsFile], { loop }) {
+  const [issue, settings] = inLoop(dir, loop, (state) => [state.issues[key] ?? {}, state.loop.settings]);
+  const made = writeHandoff({ main, key, issue, settings, questionsFile });
+  if (made.problems) throw Object.assign(new Error('the handoff file has problems'), { more: { key, handoff: made.handoff, problems: made.problems } });
+  inLoop(dir, loop, (state) => {
+    (state.issues[key] ??= {}).handoff = made.handoff;
+  });
+  return { key, handoff: made.handoff, check: 'ok', consumed: made.consumed };
+}
+
+function tidyIssue(main, dir, [key], { loop }) {
+  const issue = inLoop(dir, loop, (state) => state.issues[key]);
+  const made = tidy(main, dir, key, issue);
+  if (made.reason) return { key, removed: false, reason: made.reason };
+  inLoop(dir, loop, (state) => Object.assign(state.issues[key], { worktree: null, ledgers: null, ledgersAt: made.ledgers }));
+  log(dir, `${key}: worktree removed, its ledgers are in ${made.ledgers}`);
+  return { key, removed: true, ledgers: made.ledgers };
+}
+
+function stop(dir, [file], { loop }) {
+  const { kind, text = '' } = fieldsOf(readJson(file), { kind: (v) => STOP_KINDS.includes(v), text: isText }, file);
+  if (!kind) throw new Usage(`${file}: "kind" must be one of ${STOP_KINDS.join(', ')}`);
+  const left = living(dir);
+  if (left) throw new Refused({ held: { beat: loadState(dir).loop?.beat ?? null, ...left } });
+  const out = inLoop(dir, loop, (state) => {
+    const { shipped, costUsd } = state.loop;
+    state.lastStop = { kind, text: oneLine(text ?? ''), at: iso(), list: Object.fromEntries(state.listed.map((key) => [key, state.issues[key]?.listed ?? null])) };
+    state.loop = null;
+    return { stopped: kind, shipped, costUsd: Number(costUsd.toFixed(4)), kept: keptOf(state) };
+  });
+  log(dir, `loop ${loop} stopped: ${kind}: ${text ?? ''}`);
+  return out;
+}
+
+// ---- the command line
+
+// How many arguments, whether the first is an issue key, which flags; every one but start and state
+// needs --loop.
+const COMMANDS = {
+  start: { args: 1, flags: ['--take-over'], free: true, call: (main, dir, a, f) => start(main, dir, a, f) },
+  state: { args: 0, free: true, call: (main, dir) => showState(main, dir) },
+  seen: { args: 1, call: seen },
+  note: { args: 2, key: true, call: note },
+  log: { args: 1, call: (main, dir, a, f) => addLog(dir, a, f) },
+  run: {
+    args: 1, key: true, flags: ['--answers', '--plan'],
+    call: (main, dir, [key], f) => run({ main, dir, loop: f.loop, key, plan: Boolean(f.plan), given: f.answers === undefined ? null : readAnswersFile(f.answers) }),
+  },
+  wait: { args: 1, call: (main, dir, a, f) => wait(dir, a, f) },
+  handoff: { args: 2, key: true, call: handoff },
+  tidy: { args: 1, key: true, call: tidyIssue },
+  stop: { args: 1, call: (main, dir, a, f) => stop(dir, a, f) },
+};
+const VALUES = ['--loop', '--answers'];
+
+function parseArgs([name, ...rest]) {
+  if (!Object.hasOwn(COMMANDS, name ?? '')) throw new Usage(`usage: backlog.mjs <${Object.keys(COMMANDS).join('|')}> … (not ${JSON.stringify(name ?? '')})`);
+  const command = COMMANDS[name];
+  const args = [];
+  const flags = {};
+  for (let i = 0; i < rest.length; i++) {
+    const a = rest[i];
+    if (!a.startsWith('--')) args.push(a);
+    else if (a !== '--loop' && !command.flags?.includes(a)) throw new Usage(`${name}: unknown flag ${a}`);
+    else {
+      const to = a.slice(2).replace(/-(\w)/g, (m, c) => c.toUpperCase());
+      if (VALUES.includes(a) && !rest[i + 1]) throw new Usage(`${name}: ${a} needs a value`);
+      flags[to] = VALUES.includes(a) ? rest[++i] : true;
+    }
+  }
+  if (args.length !== command.args) throw new Usage(`${name}: ${command.args} argument(s) expected, ${args.length} given`);
+  if (!command.free && !flags.loop) throw new Usage(`${name}: --loop <id> is missing`);
+  return { name, command, args, flags };
+}
+
+// { code, out } of one call.
+async function main(argv) {
+  try {
+    const { name, command, args, flags } = parseArgs(argv);
+    // a ship child must not start runs or change the limits it runs under
+    const child = ['SHIP_UNATTENDED', 'SHIP_RUNNER', 'SHIP_QUEUE_PARENT'].find((v) => process.env[v]);
+    if (child && name !== 'state') throw new Usage(`${name}: refused in a ship child (${child} is set)`);
+    const root = mainCheckout(process.cwd());
+    const dir = stateDir(root);
+    const now = command.free ? null : loadState(dir).loop;
+    if (command.key) checkKey(args[0], now?.settings.tracker);
+    if (!command.free && now?.id !== flags.loop) throw lost(flags.loop, now); // checked again with each write
+    return { code: 0, out: await command.call(root, dir, args, flags) };
+  } catch (e) {
+    if (e instanceof Refused) return { code: 3, out: e.body };
+    return { code: e instanceof Usage ? 2 : 1, out: { error: oneLine(e.message), ...e.more } };
+  }
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) {
+  const { code, out } = await main(process.argv.slice(2));
+  process.stdout.write(`${JSON.stringify(out)}\n`);
+  process.exitCode = code;
+}
