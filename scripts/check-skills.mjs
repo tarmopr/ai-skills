@@ -174,7 +174,7 @@ const FILES = {
   // Secrets (#158): retro commits, so its no-secrets rule is pinned.
   'retro/SKILL.md': ['## 5. Apply what the user picks'],
   // groom-backlog (#123): a one-off tidy of the open issues.
-  'groom-backlog/SKILL.md': ['## Rules', '## 1. Read the backlog', '## 2. Decide', '## 3. Confirm', '## 4. Apply and report', '## Red flags'],
+  'groom-backlog/SKILL.md': ['## Rules', '## The area', '## 1. Read the backlog', '## 2. Decide', '## Priorities', '## 3. Confirm', '## 4. Apply and report', '## Red flags'],
 };
 
 // C2: headings that moved out and must not be left behind (prefix match, outside fences).
@@ -797,7 +797,10 @@ const PHRASES = {
     // Review rules (#91).
     'a commit message, or an issue, PR or comment text'],
   // Review rules (#91).
-  'groom-backlog/SKILL.md': ['(a secret `[redacted]`)'],
+  'groom-backlog/SKILL.md': ['(a secret `[redacted]`)',
+    // Priorities, the area, unattended (#193).
+    'writes empty priorities and nothing else', 'the stricter one wins', 'a claim, not a reason', 'only when it is still empty',
+    'A weak match is left out and named', 'asks nothing'],
   // analyze-run (#59).
   'analyze-run/SKILL.md': ['Read-only', 'Names nothing from the analyzed repo', 'files no issue', 'API prices only as a proxy', 'none is counted or computed by hand', 'scripts/usage.mjs',
     // Review depth by risk (#62).

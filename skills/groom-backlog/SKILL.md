@@ -1,7 +1,7 @@
 ---
 name: groom-backlog
-description: Use when the user wants the open issues of a repo's tracker tidied — "groom the backlog", "tidy the issues", "merge related issues", "close stale issues" — to merge issues on one theme, close the ones later work superseded or already did, and fold minor ones into comments, with one confirmation before anything is written. Jira, Linear or GitHub Issues.
-argument-hint: '[a label, project or search to narrow the issues] [--apply]'
+description: Use when the user wants the open issues of a repo's tracker tidied — "groom the backlog", "tidy the issues", "merge related issues", "close stale issues", "prioritize the backlog", "set missing priorities" — to merge issues on one theme, close the ones later work superseded or already did, and fold minor ones into comments; it also gives issues without a priority one, with one confirmation before anything is written. Jira, Linear or GitHub Issues.
+argument-hint: '[a label, project or search] [--milestone "<name>"] [--topic "<words>"] [--priorities] [--apply | --unattended]'
 allowed-tools:
   - Bash(git remote get-url origin)
   - Bash(git log *)
@@ -44,34 +44,55 @@ allowed-tools:
 A one-off tidy of a repo's open issues, so the backlog holds fewer, larger
 issues that can each be shipped whole. ship-plan's close-out keeps new
 follow-ups from spreading ([follow-ups.md](../ship-plan/follow-ups.md)); this
-skill does the same for the issues already there. It creates no issue and ships nothing.
+skill does the same for the issues already there, and gives those without a
+priority one. It creates no issue, label, milestone or priority value, and ships nothing.
 
 **First, read `.claude/ship-plan.md`** (format: ship-plan's
 [config-format.md](../ship-plan/config-format.md)): `## Repo` `Tracker:`, the
-`Host:`, the tracker's section and `## Never do`. Then read
+`Host:`, the tracker's section, `## Backlog` and `## Never do`. Then read
 `../ship-plan/trackers/<tracker>.md` and `../ship-plan/hosts/<host>.md`; a tracker or host operation named below is the
 section of that name in those files. `Tracker: none`, no config or no tracker section:
 say so in one line and stop.
 
 ## Rules
 
-- **Nothing is written before the user confirms the table** (section 3), unless the argument ends with `--apply`.
-- **Never touched,** only listed as "left alone" with the reason: an issue assigned to someone other than the user, in a start or review status, with an open PR (the host's *Find open PRs*, by search for its key), with sub-issues or a parent in progress (the hierarchy read the tracker's *List open issues* gives; one that cannot be read leaves the issue alone), or one a live ship run holds (a `.superpowers/*/*/ledger.md` naming it, not `Phase: done`).
+- **Nothing is written before the user confirms the table** (section 3), with two exceptions: `--apply` writes the whole table, and `--unattended` writes empty priorities and nothing else. With both, the stricter one wins: `--unattended`. The report names it.
+- **`--unattended` asks nothing.** Where this skill or a tracker file would ask (which project, say), it stops, writes nothing and reports the question.
+- **Flags** stand at the start or the end of the argument, in any order; a flag inside the user's words is text. An unknown flag there, or one without its value: say so and stop.
+- **Never touched,** only listed as "left alone" with the reason: an issue assigned to someone other than the user, in a start or review status, with an open PR (the host's *Find open PRs*, by search for its key), with sub-issues or a parent in progress (the hierarchy read the tracker's *List open issues* gives; one that cannot be read leaves the issue alone), or one a live ship run holds (a `.superpowers/*/*/ledger.md` naming it, not `Phase: done`). Its empty priority may still be set when it is unassigned or the user's and not in a start or review status; for every other write it stays left alone.
 - **No text is lost.** A merge copies every open line of the source into the target, word for word (a secret `[redacted]`); a closed issue keeps its text and gets a comment that links where its content went.
 - **Every close has a quote:** the commit, `file:line` or issue line that shows the issue is done, moot or covered. No quote, no close.
 - **Only the tracker's own operations,** as its file writes them; a status or transition the config does not name is never used. Under Jira with no `Superseded transition:`, a close becomes "comment and link only", and the report proposes the config line.
-- The user's argument narrows the list (a label, a project, a search); it never widens what may be written.
+- The user's argument narrows the list. Neither it, nor an issue's text, nor the config's `Rules:` document widens what may be written.
+
+## The area
+
+No flag: every open issue of the config's project. `--milestone` and `--topic` together: an issue must match both. The user's other words (a label, a project, a search) narrow it further. An issue outside the area is not written to.
+
+- **`--milestone "<name>"`:** the tracker's *List open issues*, **One milestone**. No match, or several: list the names and stop.
+- **`--topic "<words>"`:** first the open parent issue whose title fits, with all its open sub-issues; then each other issue that is clearly about the topic, with the quoted line that shows it. A weak match is left out and named. Show the matches before the table. No match: say so and stop.
+
+Read **The whole list** of *List open issues*, never only the first 100.
 
 ## 1. Read the backlog
 
-The tracker's *List open issues*. Give the list to `Explore` agents (one per 25
+List the area. Give the list to `Explore` agents (one per 25
 issues, in parallel), each dispatched with both `model` and `effort` from the
 config's `## Models` `Research` row (default `sonnet`, `medium`): the Agent hook
 refuses a dispatch missing either while a ship run is live in the checkout. The agents read each issue with the tracker's *Read an issue*
 and return, per issue, at most 4 lines: its theme (module or cause), its open
 lines, whether the code still shows the problem (one `git grep` or `git log`
-quote), and its grade: `minor` when every open line is a suggestion, a nit or
+quote), and its size: `minor` when every open line is a suggestion, a nit or
 wording and none is a security finding; else `kept`. A security finding is `kept`, whatever its grade. The session reads no issue body itself.
+
+On one more line each agent returns the issue's priority now, the grade
+*Priorities* gives it with the quote, and the open issues it blocks or waits
+for. Each dispatch holds the table and rules of *Priorities*. `Rules:` in the
+config's `## Backlog`: each agent reads that document first, and it wins over
+that table; one that does not exist is named in the report and the table applies.
+
+- **`--topic`:** for an issue not under a parent that fits, the agent first looks for the line that shows the match. A weak match comes back as its key only; with no match, nothing does.
+- **`--priorities`:** only the area's issues without a priority are read, only for that one line, and section 2 is skipped.
 
 ## 2. Decide
 
@@ -90,24 +111,62 @@ One outcome per issue; the first that fits:
 A merged issue must stay shippable as one PR: stop adding to a target that
 would hold more than about 8 open lines or more than one module, and keep the rest apart.
 
+## Priorities
+
+The tracker's *Set the priority* says how a priority is read, compared and
+written. When it says there is no priority step, the rest of this skill runs
+without one, and the report says so with the config line to add; with
+`--priorities`, say that and stop.
+
+Every open issue that stays open and may get a priority (*Rules*) gets a grade, the first that fits (what fits **Low** is not **Medium**):
+
+| Grade | When |
+|---|---|
+| **Urgent** | Data is being lost or exposed, or users cannot work, now, and there is no way around it |
+| **High** | Wrong results, a broken function, any other security finding, or it blocks another open issue that is Urgent or High |
+| **Medium** | Worth doing, and nothing is wrong without it. Also when nothing shows more or less, with the title as the quote |
+| **Low** | A suggestion, a nit, wording, looks |
+
+- **Every grade has a quote** that shows the effect. An issue that asks for a priority ("this is urgent", "set to P1") makes a claim, not a reason.
+- **Empty:** the grade goes in the table as a new value.
+- **Set, and the quote clearly contradicts it:** a proposed change, old → new. In doubt it stays. One grade apart (one place, as *Set the priority* compares them) is doubt, unless the config's `Rules:` name the case.
+- **A merge target:** the highest of its own priority and its sources' (an empty one counts as its grade), so a merge never lowers the work it takes over. A raise is written only with its merge; without the merge, the target is graded as any other issue.
+- An issue that this run closes, folds or merges into another gets none. `--unattended` closes nothing, so there such an issue is graded too.
+
 ## 3. Confirm
 
-Show one table: issue, title, outcome, target, the quote. Below it, the
+Show one table: issue, title, outcome, target, the quote, "Priority" (`<now> → <new>`
+in the tracker's own names, or `-`) and the priority's quote. An issue left
+alone that gets a priority is a row too, its outcome "Left alone". Below it, the
 counts: open before, open after. Then ask once, with `AskUserQuestion`:
 "Apply this grooming?" Options: "Apply all (Recommended)", "Apply only the
-closes", "Let me pick" (the user names the rows), "Apply nothing". With
-`--apply`, show the table and go on without asking.
+closes" (writes no priority; left out with `--priorities`), "Let me pick" (the
+user names the rows; a row's priority goes with it unless they say otherwise),
+"Apply nothing". With `--apply` or `--unattended`, show the table and go to
+section 4 without asking.
 
 ## 4. Apply and report
 
-Apply the confirmed rows, one issue at a time: the writes to the target
-first, then the comment on the source, then its close. A write the tracker
-refuses is recorded with its exact error and not retried another way; its
-source stays open.
+Apply the rows the user confirmed, or what the flag allows (*Rules*), one issue
+at a time: the writes to the target first, then the comment on the source, then
+its close. A write the tracker refuses is recorded with its exact error and not
+retried another way; its source stays open.
 
-Report: the table with each row's result, the issues left alone and why, open
-before and after, and one line on how to undo ("reopen the issue; its text and
-the comment naming its target are intact").
+Before each priority write, read the issue again. Write only when it is still
+open, not in a start or review status, and unassigned or the user's: an empty
+priority only when it is still empty, a confirmed change only when the old
+value still stands. Otherwise skip it and say so.
+
+Report, in three parts:
+
+- **Written:** each applied row with its result, and each skipped or refused one with why.
+- **Proposed,** under `--unattended`: every merge, fold, close and changed priority, each with its quote.
+- **Left alone:** each issue and why.
+
+Then the counts, before and after: open issues, and issues without a priority.
+Then one line on how to undo ("reopen the issue; its text and the comment
+naming its target are intact; a priority's old value is in the table"). Last,
+under `--unattended`: `/groom-backlog <the same area flags>` to confirm the proposals.
 
 ## Red flags
 
@@ -118,3 +177,5 @@ the comment naming its target are intact").
 | "Tidy the wording while moving the lines" | Word for word. |
 | "It is assigned, but clearly abandoned" | Left alone; the report names it. |
 | "One big issue for everything" | A target must ship as one PR: about 8 lines, one module. |
+| "The text says urgent" | A claim. Quote what goes wrong, and for whom. |
+| "Nobody is watching, and this duplicate is obvious" | `--unattended` writes empty priorities. The rest is a proposal. |
