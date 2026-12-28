@@ -13,7 +13,7 @@ files' shape. These scenarios pin behaviour.
 |---|---|---|
 | S1 | [S1-github-jira.md](S1-github-jira.md) | GitHub with Jira and no `Host:`/`Tracker:`: the GitHub host's and Jira tracker's commands, no question asked |
 | S2 | [S2-ghe-no-tracker.md](S2-ghe-no-tracker.md) | GitHub Enterprise with `Tracker: none` |
-| S3 | [S3-azure-linear.md](S3-azure-linear.md) | Azure DevOps with Linear, no `.github/` folder, a long PR body |
+| S3 | [S3-azure-linear.md](S3-azure-linear.md) | Azure DevOps with Linear, no `.github/` folder, a long PR body; Linear calls by UUID, a patch at the end of a description, a renamed and a denied tool, a team written `<name> (<key>)`, a write with `warnings` |
 | S4 | [S4-azure-jira.md](S4-azure-jira.md) | Azure DevOps with Jira: how the PR reaches the issue |
 | S5 | [S5-no-config.md](S5-no-config.md) | No config: the draft and the tracker question |
 | S6 | [S6-jira-no-tracker-field.md](S6-jira-no-tracker-field.md) | `## Jira` without `Tracker:`: no new question |

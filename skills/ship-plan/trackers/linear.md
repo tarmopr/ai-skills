@@ -1,19 +1,25 @@
 # Linear
 
-How the three skills do each tracker operation when the repo's tracker is Linear.
+How the ship skills do each tracker operation when the repo's tracker is Linear.
 
 Tools are `mcp__plugin_linear_linear__*`; a connector under another name prompts: record it in `blockers.md` and propose the allow line.
 
-**Calls take UUIDs, never a key or a name.** Exceptions: `RetrieveEntities` takes a key, and a status goes by its name (*Set status*). Look each up when a step first needs it, once per run:
+**Calls take UUIDs, never a key or a name.** Exceptions: `RetrieveEntities` takes a key, a search takes words or a key, and a status goes by its name (*Set status*). Look up each UUID when a step first needs it, once per run:
 
-- an issue's `id` with *Read an issue* (its result holds each entity's `id` without it being selected; when that read fails and a step still needs the id, such as the Done comment at close-out: `SearchEntities` with `entityType: "Issue"`, `queries: ["<key>"]`, `selectByType: {"Issue": {"identifier": true}}`, the one whose `identifier` is exactly the key, and nothing else from that result, so a criterion that was not read stays not checked);
-- your own with `GetCurrentUser`;
-- the team with `ListTeams` (`query`: the configured team), the one whose name or key is the configured one;
-- the project, only when the config names a `Project:`, with `SearchEntities` (`entityType: "Project"`, `queries: ["<project>"]`), the one with exactly that name.
+- **`<issue id>`:** any result that holds the issue holds its `id`, without it being selected; else *Read an issue*. When that read fails and a step still needs the id, such as the Done comment at close-out: `SearchEntities` with `entityType: "Issue"`, `queries: ["<key>"]`, `selectByType: {"Issue": {"identifier": true}}`, the one whose `identifier` is exactly the key, and nothing else from that result, so a criterion that was not read stays not checked.
+- **`<user id>`:** your own, with `GetCurrentUser`.
+- **`<team id>`:** `ListTeams`. The config's `Team:` is a name, a key or `<name> (<key>)`: `query` the name when there is one, else the key (nothing found: once more with no `query`). Take the team whose key is the configured key, else the one whose name is exactly the configured name.
+- **`<project id>`,** only when the config names a `Project:`: `SearchEntities` with `entityType: "Project"`, `queries: ["<project>"]`, the one with exactly that name.
 
-`<issue id>`, `<user id>`, `<team id>` and `<project id>` below are these. No team with exactly the configured name or key, or no project with exactly the configured name: a failed call (**Linear unavailable**), with "no team/project named <name>" as the error. Never take a near match.
+No such team or project: a failed call (**Linear unavailable**), with "no team/project named <name>" as the error. Never take a near match. `issue` in a call below is `{"id": "<issue id>"}`.
 
-**A tool named here that the connector does not have:** the server renamed it. Find the tool among `mcp__plugin_linear_linear__*` whose call does the same operation and nothing more (a tool that can do more is fine when that call does not; never one that deletes, merges or changes several issues at once), use it, and write a `Lesson:` with both names. This is not "Linear unavailable"; with no such tool, it is. When the substitute's call prompts or is refused, propose its allow line, as for a connector under another name; a refused call is also a failed one (**Linear unavailable**).
+**Reading a result:**
+
+- A result that was too large and was saved to a file is a successful read: read the whole file, never only its preview.
+- An issue you asked for that is not in the result was not read: a failed call.
+- A write can succeed in part: when its result has `warnings`, the part a warning names is not done, and the report says so. A link that is already on this same issue is done.
+
+**A tool named here that the connector does not have** (a tool search for its exact name finds nothing, while other `mcp__plugin_linear_linear__*` tools are there): the server renamed it. Not when a permission rule denies it or the connector is read-only: that is "Linear unavailable", and no other tool is tried. Find the tool whose call does the same operation and nothing more (the tool itself may be able to do more), never a call that deletes, merges or changes several issues at once. Use it, and write a `Lesson:` with both names. With no such tool, Linear is unavailable. When the substitute's call prompts or is refused, propose its allow line, as for a connector under another name; a refused call is also a failed one (**Linear unavailable**).
 
 Team, project and statuses come from the config's `## Linear`; follow its `Notes:`.
 
@@ -44,11 +50,11 @@ Do not assume an integration closes the issue. You attach the PR and you set the
 
 An id in the argument, the team key followed by `-<n>` in the plan's header or "Source:" line, or the same in the current branch name is used directly: that is a given key, not a search.
 
-Otherwise return candidates only: `SearchEntities` with `entityType: "Issue"`, `queries`: 1 to 3 searches of at most 5 of the plan's title words, `selectByType: {"Issue": {"identifier": true, "title": true, "status": true, "statusType": true, "team": true}}`; keep the configured team's, leave out a `statusType` of completed, canceled or duplicate. Up to 3, most relevant first. The choice is the user's, through templates-issue.md's "Issue question": nothing is picked or created here.
+Otherwise return candidates only: `SearchEntities` with `entityType: "Issue"`, `queries`: 1 to 3 searches of at most 5 of the plan's title words, `selectByType: {"Issue": {"identifier": true, "title": true, "status": true, "statusType": true, "team": true}}`; keep the configured team's, leave out a `statusType` of completed, canceled or duplicate. A search returns only about 10 issues per query, closed ones and other teams' included, and does not say that it was cut: nothing left is no proof that no such issue exists. Up to 3, most relevant first. The choice is the user's, through templates-issue.md's "Issue question": nothing is picked or created here.
 
 ## Read an issue
 
-`RetrieveEntities` with `entities: [{"type": "Issue", "id": "<key>"}]` and `selectByType: {"Issue": {"identifier": true, "title": true, "url": true, "createdAt": true, "description": true, "status": true, "statusType": true, "priority": true, "assignee": true, "labels": true, "projectMilestone": true, "parentIssue": true, "subIssues": true, "relations": true, "attachments": true, "pullRequests": true, "comments": {"offset": 0, "limit": 50, "select": {"author": true, "createdAt": true, "body": true, "replies": {"select": {"author": true, "createdAt": true, "body": true}}}}}}`. One call holds the text, the relations and the comments; again with the comments' `offset` 50 higher while `comments.page.hasMore` is true. `attachments` and `pullRequests` are the links and PRs attached to the issue. `relations` says how other issues are linked: each entry's `issue` is the other issue (its `identifier` is the key), and one whose `relationType` is `blockedBy` is an issue this one waits for.
+`RetrieveEntities` with `entities: [{"type": "Issue", "id": "<key>"}]` and `selectByType: {"Issue": {"identifier": true, "title": true, "url": true, "createdAt": true, "description": true, "status": true, "statusType": true, "priority": true, "assignee": true, "labels": true, "projectMilestone": true, "parentIssue": true, "subIssues": true, "relations": true, "attachments": true, "pullRequests": true, "comments": {"offset": 0, "limit": 50, "select": {"author": true, "createdAt": true, "body": true, "replies": {"select": {"author": true, "createdAt": true, "body": true}}}}}}`. One call holds the text, the relations and the comments; again with the comments' `offset` 50 higher while `comments.page.hasMore` is true, and when `subIssues.page.hasMore` is true, all of them with *List sub-issues*. `attachments` and `pullRequests` are the links and PRs attached to the issue. `relations` says how other issues are linked: each entry's `issue` is the other issue (its `identifier` is the key), and one whose `relationType` is `blockedBy` is an issue this one waits for.
 
 The issue description may be the plan; with Linear unavailable there is no plan, so park it and ask now.
 
@@ -60,7 +66,7 @@ Used by ship-queue. `RetrieveEntities` on the parent, selecting `subIssues: {"of
 
 The configured team and project, from the config's `## Linear`. No question is asked. If an answer names a related issue, or the new issue must wait for another, link them as "Link two issues" says.
 
-**No `## Linear` in the config** (`Tracker: linear`, or the tracker question just answered Linear): draft the section ([config-drafting.md](../config-drafting.md)). Gather the options:
+**No `## Linear` in the config** (`Tracker: linear`, or the tracker question just answered Linear): draft the section ([config-drafting.md](../config-drafting.md)). Gather the options (a list whose `totalCount` is higher than the number returned was cut: the question says so):
 
 - **Team:** `ListTeams` with `select: {"id": true, "key": true, "name": true, "issueStates": true}`.
 - **Project:** `ListProjects` with `view: {"type": "Team", "teamId": "<team id>"}` for the chosen team (the default, or the team of the most relevant candidate).
@@ -84,7 +90,7 @@ Read the description right before, and copy the context line exactly as `Retriev
 
 ## Assign
 
-`UpdateIssue` with `issue: {"id": "<issue id>"}`, `assignee: {"id": "<user id>"}`.
+`UpdateIssue` with `issue`, `assignee: {"id": "<user id>"}`.
 
 ## Set status
 
@@ -112,15 +118,15 @@ Read the description right before, and copy the context line exactly as `Retriev
 
 ## Find an existing follow-up
 
-*Find an issue* with `queries` from the follow-up's subject.
+*Find an issue* with `queries` from the follow-up's subject. Nothing found: look through *List open issues* too, before a new issue is created.
 
 ## List open issues
 
-`ListIssues` with `view: {"type": "Project", "projectId": "<project id>"}` when the config names a `Project:` (a team can hold other repos' projects), else `{"type": "Team", "teamId": "<team id>", "facet": "all"}`; `filter: {"statusType": {"$not": ["completed", "canceled", "duplicate"]}}`, `orderBy: "updatedAt"`, `limit: 50`, `select: {"identifier": true, "title": true, "status": true, "statusType": true, "priority": true, "assignee": true, "labels": true, "parentIssue": true, "subIssues": true, "createdAt": true, "updatedAt": true}`; once more with `skip: 50`; the list was cut when `page.hasMore` is still true. Keep only the keys of the configured team (a project can hold other teams' issues). The result goes to the agent that reads it, which reads a description with *Read an issue* only for an issue whose title fits. More than 100: the report says so.
+`ListIssues` with `view: {"type": "Project", "projectId": "<project id>"}` when the config names a `Project:` (a team can hold other repos' projects), else `{"type": "Team", "teamId": "<team id>", "facet": "all"}`; `filter: {"statusType": {"$not": ["completed", "canceled", "duplicate"]}}`, `orderBy: "updatedAt"`, `limit: 50`, `select: {"identifier": true, "title": true, "status": true, "statusType": true, "priority": true, "assignee": true, "labels": true, "parentIssue": {"select": {"identifier": true, "status": true, "statusType": true}}, "subIssues": {"select": {"identifier": true, "status": true, "statusType": true}}, "createdAt": true, "updatedAt": true}`; once more with `skip: 50`; the list was cut when `page.hasMore` is still true. Keep only the keys of the configured team (a project can hold other teams' issues). The result goes to the agent that reads it, which reads a description with *Read an issue* only for an issue whose title fits. A list that was cut: the report says so.
 
 ## Add to an issue
 
-For a follow-up added to another open issue: as *Append the plan* on it, with the one line `- [ ] <the line> (from <run issue key>)` in place of the plan sections, and `issueRelations: [{"isRelatedTo": "<run issue's id>"}]` in the same call.
+For a follow-up added to another open issue: as *Append the plan* on it (read only its `description`), the patch adding the one line `- [ ] <the line> (from <run issue key>)` and no heading, and `issueRelations: [{"isRelatedTo": "<run issue's id>"}]` in the same call.
 
 ## Close a superseded issue
 

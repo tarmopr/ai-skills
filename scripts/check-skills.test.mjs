@@ -149,9 +149,11 @@ test('an old Linear tool name in a ship-skill file fails C14; the new one does n
   const file = join(dir, 'skills', 'ship-plan', 'trackers', 'linear.md');
   appendFileSync(file, '\nThen `RetrieveEntities` again.\n');
   assert.equal(run(dir).status, 0);
-  for (const name of ['get_user', 'get_issue', 'list_issues', 'list_comments', 'list_issue_statuses', 'list_teams', 'list_projects', 'save_issue', 'save_comment', 'mcp__plugin_linear_linear__get_issue']) {
+  for (const name of ['get_user', 'get_issue', 'list_issues', 'list_comments', 'list_issue_statuses', 'list_teams', 'list_projects', 'save_issue', 'save_comment', 'mcp__plugin_linear_linear__get_issue', 'linear_get_issue']) {
     appendFileSync(file, `\nThen \`${name}\` again.\n`);
-    assert.match(run(dir).stdout, new RegExp(`linear\\.md: C14 old Linear tool: line \\d+: Then \`${name}\` again\\.`));
+    const r = run(dir);
+    assert.equal(r.status, 1);
+    assert.match(r.stdout, new RegExp(`linear\\.md: C14 old Linear tool: line \\d+: Then \`${name}\` again\\.`));
   }
 });
 

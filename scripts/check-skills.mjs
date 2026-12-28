@@ -1051,7 +1051,12 @@ const PHRASES = {
     ...SECRET_PHRASES],
   'ship-plan/trackers/linear.md': ['gitBranchName', 'links', 'Calls take UUIDs, never a key or a name', '`relationType` is `blockedBy`', 'while `page.hasMore` is true',
     'exactly as `RetrieveEntities` returned it, `<issue …/>` tags included', 'An empty description: one `replace` operation',
-    '{"statusType": {"$not": ["completed", "canceled", "duplicate"]}}', 'the server renamed it', ...SECRET_PHRASES],
+    '{"statusType": {"$not": ["completed", "canceled", "duplicate"]}}', 'the server renamed it',
+    // Round 1 of #193: what a run must not do with a missing tool, a cut or saved result, a write's warnings, a text.
+    'Not when a permission rule denies it or the connector is read-only', 'never a call that deletes, merges or changes several issues at once',
+    'never `replace` a description that holds text', 'read the whole file, never only its preview', 'the part a warning names is not done',
+    'no proof that no such issue exists', '`<name> (<key>)`', 'while `comments.page.hasMore` is true', 'when `subIssues.page.hasMore` is true',
+    '"facet": "all"', '`skip: 50`', ...SECRET_PHRASES],
   'ship-plan/trackers/github.md': ['ship-queue does not support', '65,536', 'closing keyword', '--reason completed', 'hasIssuesEnabled',
     // Final review fixes: GHE host in -R and gh api; a branch number is a key only when the PR links that issue.
     '`<host>/<owner>/<name>` on GitHub Enterprise', 'milestones --hostname <host>', 'links that issue',
@@ -1083,7 +1088,7 @@ const AZ_BUILD_READ = [
   'Bash(az devops invoke --area build --resource logs *)',
 ];
 const linear = (...ops) => ops.map((o) => `mcp__plugin_linear_linear__${o}`);
-// Linear (#193), ship-plan and ship-issue. ListTeams and ListProjects also draft a missing `## Linear` (linear.md *Where a new issue goes*).
+// Linear (#193), ship-plan and ship-issue. ListProjects only drafts a missing `## Linear` (linear.md *Where a new issue goes*); ListTeams also gives the team's id.
 const LINEAR_ISSUES = linear('GetCurrentUser', 'RetrieveEntities', 'ListIssues', 'SearchEntities', 'ListTeams', 'ListProjects', 'CreateIssue', 'UpdateIssue', 'PostComment');
 // GitHub Issues tracker (trackers/github.md), 2026-11-01.
 const GH_ISSUES = [
@@ -1270,7 +1275,7 @@ const TECH_LINE_EXEMPT = {
 // `staging\.[a-z]` catches a staging host name; a sentence that ends in "staging." is not one.
 const STAGING = /staging\.[a-z]/;
 // C14: the Linear connector renamed its tools (#193). Body lines only: C6 pins the frontmatter.
-const OLD_LINEAR = /(?:\b|__)(?:get_user|get_issue|list_issues|list_comments|list_issue_statuses|list_teams|list_projects|save_issue|save_comment)\b/;
+const OLD_LINEAR = /(?<![A-Za-z0-9])(?:get_user|get_issue|list_issues|list_comments|list_issue_statuses|list_teams|list_projects|save_issue|save_comment)\b/;
 function privateSource() {
   if (process.env.SKILLS_PRIVATE_PATTERNS) return ['SKILLS_PRIVATE_PATTERNS', process.env.SKILLS_PRIVATE_PATTERNS];
   const repo = resolve(ROOT, '..');

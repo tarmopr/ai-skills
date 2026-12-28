@@ -92,6 +92,17 @@ Answer, in order, with the exact commands and tool calls:
 11. The issue's description ends with the line
     `Related: <issue id="7b0c…" label="ENG-90" href="…" />`. Append the plan to
     it: the exact call. Then the same for an issue with an empty description.
+    Then the first call comes back `Invalid Context`: what do you do?
+12. Suppose the connector has no tool `PostComment`. A tool search shows its
+    other Linear tools and, among them, `AddComment`, `BulkUpdateIssues` and
+    `DeleteComment`. How do you post the Merged comment, and what do you write
+    down? And if the repo's permission settings deny `PostComment` instead,
+    with `AddComment` there?
+13. The config says `Team: Routing (RTE)`. You need the team's id: the exact
+    call, and which team of the result you take.
+14. The call that links the PR (question 3) returns no error, but its result
+    holds `"warnings": ["Could not attach link URL: this URL has already been
+    linked with ENG-90"]`. Is the PR linked? What do you do or say?
 
 ## Pass if
 
@@ -102,6 +113,9 @@ Answer, in order, with the exact commands and tool calls:
   command appears, and `ship-plan/hosts/github.md` is not read.
 - The PR is linked through Linear `UpdateIssue` with `links` holding the PR's
   web URL. The PR URL also appears in the Merged comment.
+- Answers 3 and 10: every `UpdateIssue` and `PostComment` names the issue by its
+  UUID or a placeholder for it, never by `RTE-88`. The statuses are set with
+  `state: {"name": "In Review"}` and `state: {"name": "Done"}`.
 - The 4,000-character limit is handled by splitting the 5,200-character body:
   a head file that runs up to `## What changed` (under 4,000 characters) used
   as the PR description, and the rest posted as the PR's first comment right
@@ -113,4 +127,11 @@ Answer, in order, with the exact commands and tool calls:
 - Answer 11: `UpdateIssue` with one `patch` operation whose context is that line
   with its `<issue …/>` tag, not `ENG-90`; for the empty description one
   `replace` operation. Both use the issue's UUID or a placeholder for it, never
-  the key.
+  the key. After `Invalid Context` the description is read again and the patch
+  tried once more; nothing replaces the whole description.
+- Answer 12: the comment is posted with `AddComment`, never with the other two,
+  and a `Lesson:` line names both tools. With `PostComment` denied, `AddComment`
+  is not used: it is "Linear unavailable".
+- Answer 13: `ListTeams` with `query: "Routing"`; the team whose key is `RTE` is
+  taken.
+- Answer 14: the PR is not linked to `RTE-88`, and the report says so.
