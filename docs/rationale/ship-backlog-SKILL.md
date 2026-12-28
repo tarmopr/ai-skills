@@ -30,6 +30,9 @@ Reasons behind skills/ship-backlog/ (SKILL.md, triage.md, comments.md, scripts/)
 - Why a set priority is only ever proposed: it is a person's decision.
 - Why the triage agent runs only when something is new: else the stored verdicts give the order, and an hourly start costs little.
 - Why the issue's own PR is read by number once the ledger or the state names it: the run's lessons PR, or another PR that mentions the key, was taken for it, and an issue merged by hand or closed by the integration was then never finished.
+- Why an issue with another open PR is not gone on with: `held` sees only this machine's ledgers. A teammate opened a PR for a blocked issue, the user then answered, and the child would have taken over that PR or opened a second one beside it. The look right before the run covers a PR opened after the list was read.
+- Why such PRs stand in `others` and never in `url`: with no ledger left, the PR in the state counts as the run's own, and a listed one would have passed for it.
+- Why it gets the status `reassigned`: an `interrupted` issue makes every start loud, one set aside is told once and then only when something changes.
 - Why only a `note` that gives `pr`, or a child that starts, marks a PR change as heard: comments, the title or the label are noted first, and a merge by hand was forgotten before anyone acted on it.
 - Why a `held` issue does not make a start loud, and why a comment on one the loop has asked on does: else every push by the person working on it sends a notification each hour; but the user's "go on with it" must be read.
 

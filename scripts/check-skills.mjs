@@ -829,7 +829,8 @@ const PHRASES = {
     'No polling', 'No automatic retry', 'always before a stop', 'neither assigned nor its label touched', 'its answers are given again', 'secrets to revoke are named only here'],
   'ship-backlog/triage.md': ['so once per question', 'In doubt it is ready', 'Always pass `model` and `effort`', 'You only read', 'Return every key you got', 'A priority that is set is never changed',
     "it is unassigned or the user's", "never another person's", 'First read the issue again', '**All open PRs at once**',
-    'start no child, for any issue', 'is gone on with by itself once', 'also while the base is red'],
+    'start no child, for any issue', 'is gone on with by itself once', 'also while the base is red',
+    'A PR that only the list shows is never its own', 'again right before every run', 'gets no label, no assignment and no reply'],
   'ship-backlog/comments.md': ['An answer settles its question and nothing else', 'never the recommended option instead', 'Comment <id>, read <time>:', 'An entry that is there keeps its time for ever',
     'by account, never by a display name', 'Never an answer. Ask for a new comment', 'goes to no child', 'at most until <now + 90 minutes>', 'Never post one that is there'],
   // analyze-run (#59).

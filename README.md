@@ -38,7 +38,9 @@ lasts in headless children over several days.
 
 - **What it takes:** open issues, unassigned or yours, not in progress or in review, with every blocker done, no open
   sub-issues and no open PR. One that itself names an open decision gets a question instead; one that needs no
-  change in the repo is left. By priority, then by how many issues wait for it, milestone, readiness and age. An empty
+  change in the repo is left. An issue it had already started is left too while a PR that is not its own run's is
+  open for it, until that PR is merged or closed or you say `go on with it`. By priority, then by how many issues
+  wait for it, milestone, readiness and age. An empty
   priority is filled first (`groom-backlog --unattended`; on GitHub this needs `## GitHub Issues` `Priority labels:`,
   without which all rank equal). A priority that is set is never changed. A full groom runs every `Groom every:`
   days; its merges and closes are only proposed.
@@ -58,7 +60,7 @@ lasts in headless children over several days.
   what needs you.
 - **Where it runs:** the session must stay open; started again, it goes on from the state in
   `.superpowers/ship-backlog/` of this machine. One issue at a time. It does not notice that an issue was closed or
-  reassigned while its run is going. Not available in OpenCode.
+  reassigned, or that someone opened a PR for it, while its run is going. Not available in OpenCode.
 
 Config, all optional, in `.claude/ship-plan.md` ([config-format.md](skills/ship-plan/config-format.md)):
 

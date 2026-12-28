@@ -327,7 +327,7 @@ Read by `groom-backlog` (`Rules:`) and `ship-backlog`.
 |---|---|---|
 | `Rules:` | Path of a document in the repo with its own priority rules. They win over the skill's grades; they never widen what may be written | none: the skill's grades |
 | `Answers from:` | People besides the user whose answers in an issue comment unblock it, comma-separated, each in the form the tracker's *Read new comments* gives (a GitHub login, a Linear or Jira account id), never a display name; an entry of another form does not count and is reported | none |
-| `Answer wait:` | Minutes a run waits for an answer to its question before it moves on | `30` |
+| `Answer wait:` | Minutes `ship-backlog` waits for an answer to a question of a run before it moves on. A reply that leaves something open starts them anew; in all it waits at most 90 minutes, also with a larger value | `30` |
 | `Max issues per day:` | Issues started in 24 hours, over all starts | no limit |
 | `Max cost per day:` | USD: the sum of the children's reported cost in 24 hours | no limit |
 | `Max new questions:` | Issues that may get a question about their readiness in one run | `10` |

@@ -99,7 +99,7 @@ Never: production, another person's issue, a new label or milestone, a change of
 5. **Tell the user at once:** each of `settings.warnings`; each `answersFrom` entry without the form the tracker's *Read new comments* gives; `answersRejected` (*Results*). Call `tidy` once for each issue of `kept`.
 6. **`unhandled`:** results the last session did not act on: *Results*, steps 2 to 4, for each. Then the first round.
 
-**Dry run.** Nothing is posted, assigned or started under `--dry-run`: no file is written, `state` is the only command of the script, groom-backlog does not run, no notification is sent. `settings` come from `state` (`settingsError`: report it and stop; a config without `## Backlog` is no error, the defaults hold). List the area, judge it by [triage.md](triage.md) with the list in the dispatch's prompt (a live run shows in the checkouts of `git worktree list`: a `.superpowers/*/*/ledger.md` naming the issue, changed in the last 30 minutes, not `Phase: done`), and show in the chat: the ranked list with each verdict, its quote and the question it would post; the empty priorities; what the loop already waits on; each issue left out and why.
+**Dry run.** Nothing is posted, assigned or started under `--dry-run`: no file is written, `state` is the only command of the script, groom-backlog does not run, no notification is sent. `settings` come from `state` (`settingsError`: report it and stop; a config without `## Backlog` is no error, the defaults hold). List the area, judge it by [triage.md](triage.md) with the list in the dispatch's prompt, and show in the chat: the ranked list with each verdict, its quote and the question it would post; the empty priorities; what the loop already waits on; each issue left out and why.
 
 ## The loop
 
@@ -108,14 +108,14 @@ Each choice gets a line with its reason, by `backlog log <file>`.
 **Before the first list, what was cut off,** one a round, whatever the area, also after a compaction: the `base-red` issues with no run in this loop (`loop.results`), by triage.md's *The base branch*, then each `interrupted` one. Read it; triage.md, *Issues the loop waits on*, says whether it is ended, gone on with (step 5), or left: named once, then the next. **When there is one, or the first list is due, read [triage.md](triage.md).** Then each round:
 
 1. **List,** once a round, as [triage.md](triage.md), *The list*, says, then `backlog seen <list.json>`. The first `seen` prints `quiet: true`: `stop` with `nothing`, and end with one line and no notification.
-2. **Answers.** **When an issue the loop waits on has `questions`, read [comments.md](comments.md).** Read and judge their new comments; then triage.md, *Issues the loop waits on*. An issue is **due** when it has `questions` with `for: "child"` and each of those has an answer, when `goOn` is set (`start`, the state), or when triage.md says so; never one in `held`, `skipped` or `reassigned`. Take the first due one by *Order* to step 5; log the others as due, they stay so.
+2. **Answers.** **When an issue the loop waits on has `questions`, read [comments.md](comments.md).** First triage.md, *Issues the loop waits on*; then read and judge the new comments of those it does not leave alone. An issue is **due** when it has `questions` with `for: "child"` and each of those has an answer, when `goOn` is set (`start`, the state), or when triage.md says so; never one in `held`, `skipped` or `reassigned`. Take the first due one by *Order* to step 5; log the others as due, they stay so.
 3. **Groom check,** with the Skill tool and this loop's `--milestone` and `--topic`. A groom that stops ends only the groom.
    - `lastGroom` is null or older than `groomEvery` days, and no full one was tried in this loop: `ai-skills:groom-backlog` `--unattended`, and `backlog groomed` only when it went through to its report.
    - Else, an open issue that is unassigned or the user's, in no start or review status, has no priority: `--priorities --unattended`.
    - After either, log its proposals, and the keys whose priority is still empty, with why: neither is run again for those in this loop. It wrote something: a new round.
 4. **Rank, and check from the top** (triage.md). `question`: post it, once per question, and take the next. Not ready: the next. Ready: step 5. None ready, none due: stop (`nothing`).
 5. **Ship.**
-   - Read the issue again. A new one is still open, unassigned or the user's, in no start or review status, with no open blocker and no open PR (the host's *Find open PRs*, by search, for its key). One that goes on is unassigned or the user's, and open or its PR is merged (which one: triage.md, *The list*). Else log why and take the next.
+   - Read the issue and the open PRs again. A new one is still open, unassigned or the user's, in no start or review status, with no open blocker. One that goes on is unassigned or the user's, and open or its own PR is merged. For neither is another PR open (triage.md, *The list* and **Another PR**). Else log why and take the next.
    - `note` its `title` and `url`. That prints `limit`: not null, stop (`limit`), with the issue neither assigned nor its label touched.
    - Unassigned: the tracker's *Assign*. The blocked label is on it: take it off (the tracker's *Set the blocked label*).
    - `backlog run '<KEY>'`, with `--answers <file>` when a `for: "child"` question of it has an answer, with `--plan` when its PR is merged. Start it in the background and **end the turn.** No polling, no `sleep`: its completion wakes the session. The script waits out a usage limit itself.
@@ -134,11 +134,11 @@ After every `run`, in this order:
 | Result | What the loop does |
 |---|---|
 | `done` | `tidy '<KEY>'`. `removed: false`, but for "no worktree is there": the summary names the folder and the reason, with `ledgers` both paths. |
-| `merged-open` | comments.md, *When a run is blocked*, steps 1 and 2. No wait. It counts as shipped and is never picked again. |
+| `merged-open` | comments.md, *When a run is blocked*, steps 1 and 2. No wait. It counts as shipped and is never ranked again; an answer makes it due. |
 | `waiting`, `blocked`, `no-result`, `not-merged` | All of *When a run is blocked*. `no-result`, which the script gives after two tries, is a block: "the run ended without a result". |
 | `awaiting-review` | Log what it needs and from whom. |
 | `awaiting-merge` | Steps 1 and 3 there. The notification names the PR and the two ways on: a merge by hand, or a line in `## Allowed` on the base branch. No wait. |
-| `base-red` | Step 1 there, then stop (`fault`, `base red: run <id>`, as in its comment). |
+| `base-red` | Step 1 there, then stop (`fault`, `base red: run <id>`, as in its comment; it names none: `base red: validation`). |
 | `held` | A person works on it: leave it alone. Its answers are kept. |
 | `limit-set` | Stop (`limit`). Its answers are kept. |
 | `usage-limit` | It lasts more than 6 hours: stop (`limit`), with `resetsAt`. |
