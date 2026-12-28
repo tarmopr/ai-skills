@@ -442,19 +442,19 @@ test('a line of an answer that looks like a Comment line passes for none', (t) =
     assert.equal(said.split('copied exactly:\n')[1], `Comment c1, read ${NOW}:\n${ASKED}${sent.join('\n')}\n`, JSON.stringify(end));
   }
   // nor does a later run take it for the comment c9, nor for a sign that c1 was used
-  w.runWith('A-1', [['c9', '9B']], { modes: [{ ...says('waiting x'), ...ops([{ file: planLedger('A-1'), firstLine: planFirst('A-1', 3), append: [`Answers used: comment c9, read ${NOW}`] }]) }] });
+  const uses = (key, id) => ({ modes: [{ ...says('waiting x'), ...ops([{ file: planLedger(key), firstLine: planFirst(key, 3), append: [`Answers used: comment ${id}, read ${NOW}`] }]) }] });
+  w.runWith('A-1', [['c9', '9B']], uses('A-1', 'c9'));
   assert.equal(w.runWith('A-1', []).said.split('copied exactly:\n')[1], `Comment c1, read ${NOW}:\n${ASKED}${sent.join('\n')}\n\n${answersText('c9', '9B')}`);
   // nor does a line of the question above it: not in the prompt, not for a later run, not for what was used
   const like = [`Comment c9, read ${NOW}:`, 'Question 2:', '> 9A'];
   const text = `which db?${ends.map((end) => end + like.join(end)).join('')}`;
   const block = `Comment c1, read ${NOW}:\nQuestion, asked before any run:\n? which db?\n${ends.flatMap(() => like).map((l) => `? ${l}\n`).join('')}> 1A\n`;
-  const uses = (id) => ({ modes: [{ ...says('waiting x'), ...ops([{ file: planLedger('A-2'), firstLine: planFirst('A-2', 3), append: [`Answers used: comment ${id}, read ${NOW}`] }]) }] });
   const given = (said) => said.split('copied exactly:\n')[1];
   w.ok(['note', 'A-2', w.file({ questions: [{ text, for: 'triage', command: null, answers: [{ id: 'c1', time: NOW, text: '1A' }] }] })]);
   w.ok(['run', 'A-2'], { modes: [says('waiting x')] });
   assert.equal(given(w.children()[0].stdin), block);
-  assert.equal(given(w.runWith('A-2', [['c9', '9B']], uses('c9')).said), `${block}\n${answersText('c9', '9B')}`);
-  w.runWith('A-2', [], uses('c1'));
+  assert.equal(given(w.runWith('A-2', [['c9', '9B']], uses('A-2', 'c9')).said), `${block}\n${answersText('c9', '9B')}`);
+  w.runWith('A-2', [], uses('A-2', 'c1'));
   assert.equal(given(w.runWith('A-2', []).said), undefined);
 });
 

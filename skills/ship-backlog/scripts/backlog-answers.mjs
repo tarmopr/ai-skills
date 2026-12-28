@@ -39,15 +39,15 @@ export function answersText(questions) {
     for (const a of q.answers ?? []) {
       const had = byId.get(a.id);
       const newest = !had || Date.parse(a.time) > Date.parse(had.time) ? a : had;
-      // a question that holds the id twice stands there once
-      byId.set(a.id, { ...newest, asked: had?.asked.includes(q) ? had.asked : [...(had?.asked ?? []), q] });
+      // a Set: a question that holds the id twice stands there once
+      byId.set(a.id, { ...newest, asked: (had?.asked ?? new Set()).add(q) });
     }
   }
   const marked = (mark, text) => text.split(LINE_ENDS).map((l) => (l ? `${mark} ${l}` : mark)).join('\n');
   // what `1A` answers, from the guarded questions, so the child looks no comment up for it
   const above = (q) => `Question${Number.isInteger(q.n) ? ` ${q.n}` : ''}${q.for === 'triage' ? ', asked before any run' : ''}:\n${marked('?', q.text)}\n`;
   return [...byId.values()].sort((a, b) => Date.parse(a.time) - Date.parse(b.time) || 0)
-    .map(({ id, time, text, asked }) => `Comment ${id}, read ${time}:\n${asked.map(above).join('')}${marked('>', text)}\n`).join('\n') || null;
+    .map(({ id, time, text, asked }) => `Comment ${id}, read ${time}:\n${[...asked].map(above).join('')}${marked('>', text)}\n`).join('\n') || null;
 }
 
 // Whether a ledger says of every comment in the text that it was used.

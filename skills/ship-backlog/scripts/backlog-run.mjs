@@ -220,17 +220,17 @@ export function run({ main, dir, loop, key, plan }) {
       const r = await runChild(child);
       // a child that never started cost nothing
       const costUsd = /^spawn failed:/.test(r.error ?? '') ? 0 : r.costUsd;
-      const allCosts = COST_IN_PART.test(r.error ?? '') ? null : costUsd; // the sums take the part too
+      const wholeCost = COST_IN_PART.test(r.error ?? '') ? null : costUsd; // the sums take the part too
       progress.children++;
       progress.ms += Date.now() - t0;
       progress.costUsd += costUsd ?? 0;
-      if (allCosts === null) progress.costUnknown++;
+      if (wholeCost === null) progress.costUnknown++;
       if (r.text) progress.text = r.text;
       childEnded((issue, state) => {
         state.costs = [...within24h(state.costs), { key, at: iso(), costUsd }];
         if (state.loop) state.loop.costUsd += costUsd ?? 0;
         issue.costUsd = (issue.costUsd ?? 0) + (costUsd ?? 0);
-        Object.assign(issue.sessions.at(-1), { sessionId: r.sessionId, costUsd: allCosts, minutes: Math.round((Date.now() - t0) / 60000) });
+        Object.assign(issue.sessions.at(-1), { sessionId: r.sessionId, costUsd: wholeCost, minutes: Math.round((Date.now() - t0) / 60000) });
       });
       if (isLimitError(r.error)) {
         network = 0;
