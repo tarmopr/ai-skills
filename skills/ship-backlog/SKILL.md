@@ -80,7 +80,7 @@ Never: production, another person's issue, a new label or milestone, a change of
 - **Every comment ends with the line `— ship run`** (the tracker's *Comment*). One with that line, or with an id in the issue's `ownComments`, is never an answer.
 - **After a write on an issue,** read its `updatedAt` with its comments, and `note` it with the new comment's id (`ownComments`). A comment there that nobody has judged: leave `updatedAt` out, so the next `seen` shows the change.
 - **Small context.** Of a child read its result, its comments, the first line of its ledger and the **Needs you** part of its report file, never a transcript (`*.jsonl`). Look up `state.json` by key when `state` is too long to print; only the script writes it.
-- **After a compaction** go by `backlog state` (the loop's id is `loop.id`) and the last 40 lines of `<dir>/log.md`, not memory. `live` not null: a `run` or `wait` still goes; end the turn, its completion wakes the session. Else, when the newest `waits for an answer until` line is newer than each `run <n> started` and `run <n> handled` line: go on with that wait. Else each `unhandled` entry goes through *Results*. Else a new round. A `the user said stop` line of this loop still holds.
+- **After a compaction** go by `backlog state` (the loop's id is `loop.id`) and the last 40 lines of `<dir>/log.md`, not memory. `live` not null: a `run` or `wait` still goes; end the turn, its completion wakes the session. Else, when the newest `waits for an answer until` line is newer than each `run <n> started` and `run <n> handled` line: go on with that wait. Else *Results*: each `unhandled` entry, and step 5 for this loop's last run. Else a new round. `loop` null: *Start* again, or after `stop` the summary. A `the user said stop` line of this loop still holds.
 - **Exit codes** besides 0:
   - 1: stop the loop (`fault`) with the error; from `start` or `state`, there is no loop yet: just end with it. A failed `handoff` stops nothing. A `run` may then have stored nothing: its answers are given again, from the issue's `questions`.
   - 2: a wrong call. Correct it once; again the same: as 1.
@@ -105,7 +105,7 @@ Never: production, another person's issue, a new label or milestone, a change of
 
 Each choice gets a line with its reason, by `backlog log <file>`.
 
-**Before the first list, what was cut off,** one a round, whatever the area, also after a compaction: each `base-red` issue with no run in this loop (`loop.results`), then each `interrupted` one. Read it; triage.md, *Issues the loop waits on*, says whether it is ended, gone on with (step 5), or left: named once, then the next. **When there is one, or the first list is due, read [triage.md](triage.md).** Then each round:
+**Before the first list, what was cut off,** one a round, whatever the area, also after a compaction: the `base-red` issues with no run in this loop (`loop.results`), by triage.md's *The base branch*, then each `interrupted` one. Read it; triage.md, *Issues the loop waits on*, says whether it is ended, gone on with (step 5), or left: named once, then the next. **When there is one, or the first list is due, read [triage.md](triage.md).** Then each round:
 
 1. **List,** once a round, as [triage.md](triage.md), *The list*, says, then `backlog seen <list.json>`. The first `seen` prints `quiet: true`: `stop` with `nothing`, and end with one line and no notification.
 2. **Answers.** **When an issue the loop waits on has `questions`, read [comments.md](comments.md).** Read and judge their new comments; then triage.md, *Issues the loop waits on*. An issue is **due** when it has `questions` with `for: "child"` and each of those has an answer, when `goOn` is set (`start`, the state), or when triage.md says so; never one in `held`, `skipped` or `reassigned`. Take the first due one by *Order* to step 5; log the others as due, they stay so.
@@ -138,7 +138,7 @@ After every `run`, in this order:
 | `waiting`, `blocked`, `no-result`, `not-merged` | All of *When a run is blocked*. `no-result`, which the script gives after two tries, is a block: "the run ended without a result". |
 | `awaiting-review` | Log what it needs and from whom. |
 | `awaiting-merge` | Steps 1 and 3 there. The notification names the PR and the two ways on: a merge by hand, or a line in `## Allowed` on the base branch. No wait. |
-| `base-red` | Step 1 there, then stop (`fault`). |
+| `base-red` | Step 1 there, then stop (`fault`, `base red: <KEY>`). |
 | `held` | A person works on it: leave it alone. Its answers are kept. |
 | `limit-set` | Stop (`limit`). Its answers are kept. |
 | `usage-limit` | It lasts more than 6 hours: stop (`limit`), with `resetsAt`. |

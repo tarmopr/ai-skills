@@ -31,7 +31,7 @@ To it comes each issue the loop waits on that the list lacks: read it. Closed: i
 
 ## Issues the loop waits on
 
-These rules hold for `interrupted` ones too, the first that fits: closed, `held`, someone else's, set aside, `prChanged`. **An `interrupted` or `base-red` one that is open or merged, the user's or unassigned, and neither in `held` nor set aside is gone on with,** a `base-red` one after *The base branch* below.
+These rules hold for `interrupted` ones too, the first that fits: closed, `held`, someone else's, set aside, `prChanged`. **An `interrupted` or `base-red` one that is open or merged, the user's or unassigned, and neither in `held` nor set aside is gone on with,** a `base-red` one as *The base branch* below says.
 
 **`prChanged`:** repeated until a `note` gives the `pr` or a child starts. The issue is due when:
 
@@ -57,11 +57,12 @@ Whichever rule fits, and also for an issue the loop does not wait on: due: `note
 - `"back"`, the status it had before, when the loop never ran it or a question of it has no answer. It is waited on as before.
 - else `"open"`: it is due, since what changed meanwhile was not acted on.
 
-**The base branch,** before the run of a `base-red` issue and of no other: read its newest finished run (the host's *Find the base-branch run*). The config says CI `None`: go on.
+**The base branch,** when a `base-red` issue would be gone on with. First read and judge the new comments of each such issue, as [comments.md](comments.md) says; one without `questions` first gets step 1 of its *When a run is blocked*. A `retry` of someone who can answer settles each open `"child"` question of the issue. Then:
 
-- Green: the issue is gone on with.
-- Red: start no child, for any issue. Log `base red: run <id>` and `stop` (`fault`), with the usual summary and notification. When the newest `base red: run` line in `log.md` already named that run, one line in the chat instead of both.
-- It cannot be read, or there is none: as red, with the error; the line is `base red: run not read: <error>`, and any newest line with `not read` is the same one.
+1. **One is due by its answers** (*The loop*, step 2): log `base: <KEY> goes on by an answer` and go on with it, also while the base is red. After that, another issue's run in this loop that is not by this step needs the `base green` of step 2 first.
+2. **Else read the base branch's newest finished run** (the host's *Find the base-branch run*).
+   - **Green,** or the read works and there is no run (as CI None): log `base green: run <id>` or `base green: no run`. Each `base-red` issue is gone on with by itself once: log `base green: <KEY> goes on` before that run. When its last run began so already (`log.md`), it waits for an answer like a blocked one: the summary names it, and the other issues go on.
+   - **Red, or the read failed twice:** start no child, for any issue. `stop` (`fault`) with the text `base red: run <id>` or `base red: not read: <error>`, and the usual summary and notification. The user knows it already when `lastStop` (`start`, the state) begins with `base red`, either names this run or is less than a day old, and `log.md` has no `run <n> started` after it: then one line in the chat instead of both.
 
 ## Order
 
