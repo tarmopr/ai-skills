@@ -266,7 +266,7 @@ const PHRASES = {
   'ship-issue/modes.md': ['/ship-queue <parent> <KEY>: <answers>', 'never `AskUserQuestion`', 'started by ship-queue as its child session', 'Phase: I6',
     // ship-backlog (#193): the child's contract with the script, and what a comment can never settle.
     'printenv SHIP_UNATTENDED', 'UNATTENDED: <result>', 'settles its question and nothing else', 'whose `Asked:` line is still pending',
-    "Answers from the issue's comments, copied exactly:"],
+    "Answers from the issue's comments, copied exactly:", 'Answers used: comment <id>, read <time>', 'Comment <id>, read <time>:', 'No answer from a comment becomes a standing answer', 'no standing answer)`'],
   'verify-and-fix/modes.md': ['`kind` `verify`', 'Done:',
     // Review rules (#91).
     'except where section 7 writes `Stopped:`'],
