@@ -2254,7 +2254,8 @@ test('a git fetch that fails on the network is tried again', (t) => {
     + 'echo "ssh: Could not resolve host: example.invalid" >&2\nexit 128\n');
   chmodSync(helper, 0o755);
   git(w.main, 'config', 'protocol.ext.allow', 'always');
-  git(w.main, 'remote', 'set-url', 'origin', `ext::${helper} ${tries} %s ${w.origin}`);
+  const word = (path) => path.replaceAll('%', '%%').replaceAll(' ', '% '); // git splits the helper's line at spaces
+  git(w.main, 'remote', 'set-url', 'origin', `ext::${word(helper)} ${word(tries)} %s ${word(w.origin)}`);
   assert.equal(w.ok(['run', 'A-1']).result, 'done');
   assert.equal(readFileSync(tries, 'utf8'), 'x\nx\n');
 });
