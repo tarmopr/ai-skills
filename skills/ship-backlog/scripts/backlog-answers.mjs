@@ -14,7 +14,7 @@ import { chmodSync, lstatSync, readdirSync, readFileSync, renameSync, rmSync, wr
 import { join } from 'node:path';
 import { makeDir, readAnswers } from '../../ship-plan/scripts/runner-lib.mjs';
 import { unusedName } from '../../ship-plan/scripts/runner.mjs';
-import { folderName, isKey } from './backlog-lib.mjs';
+import { folderName } from './backlog-lib.mjs';
 
 // The line above each comment's text. Every line of the text itself begins with `>` (answersText), so
 // nothing that a comment says can pass for one.
@@ -69,7 +69,6 @@ export function joinAnswers(kept, given) {
 const folder = (main) => join(main, '.git', 'ship-backlog');
 const store = (main) => join(folder(main), 'answers');
 const record = (main) => join(folder(main), 'answers.json');
-const noted = (main) => join(folder(main), 'noted.json');
 const fileName = (key) => `${folderName(key)}.md`;
 const QUESTIONS = '.questions.json';
 const questionsName = (key) => `${folderName(key)}${QUESTIONS}`;
@@ -133,9 +132,8 @@ function sort(main, keys, names, good) {
   return { texts, rejected: rejected.sort((a, b) => (a.key === null) - (b.key === null) || (a.name < b.name ? -1 : 1)) };
 }
 
-// What is kept, as far as the record vouches for it: { texts, rejected: [{ key, reason, restored }] }.
-// Only for a command beside which no child lives.
-export function readStore(main, keys) {
+// What the record says: { hashes, known(name): the hashes a file may have, whyNot(name, text) }.
+function vouched(main) {
   let hashes = {};
   try {
     hashes = JSON.parse(readAnswers(record(main))) ?? {};
@@ -143,13 +141,20 @@ export function readStore(main, keys) {
     // no record: nothing vouches for a file
   }
   const known = (name) => (Object.hasOwn(hashes, name) ? [hashes[name]].flat() : []);
-  const mustBeThere = Object.keys(hashes).filter((name) => !known(name).includes(null));
   const whyNot = (name, text) => {
     if (!known(name).length) return 'not written by this script';
     if (!known(name).includes(hash(text))) return 'changed since this script wrote it';
     if (name.endsWith(QUESTIONS)) return isQuestions(JSON.parse(text)) ? null : 'no list of questions';
     return startsWithComment(text) ? null : 'no "Comment <id>, read <time>:" line';
   };
+  return { hashes, known, whyNot };
+}
+
+// What is kept, as far as the record vouches for it: { texts, rejected: [{ key, reason, restored }] }.
+// Only for a command beside which no child lives.
+export function readStore(main, keys) {
+  const { hashes, known, whyNot } = vouched(main);
+  const mustBeThere = Object.keys(hashes).filter((name) => !known(name).includes(null));
   const { texts, rejected } = sort(main, keys, mustBeThere, whyNot);
   if (JSON.stringify(hashes) !== JSON.stringify(hashesOf(texts))) writeRecord(main, hashesOf(texts));
   return { texts, rejected: rejected.map(({ key, reason }) => ({ key, reason, restored: false })) };
@@ -203,35 +208,33 @@ export const keep = (main, texts, key, text) => keepFile(main, texts, fileName(k
 
 // ---- the questions
 
-// The session's own: into the store, or, while a run or a wait lives (its script has the store in
-// memory: texts is null), beside it, for takeNoted.
-export function keepQuestions(main, texts, key, questions) {
-  if (texts) {
-    keepFile(main, texts, questionsName(key), questions === null ? null : JSON.stringify(questions));
-    return;
-  }
-  open(main);
-  write(main, noted(main), JSON.stringify({ ...readNoted(main), [key]: questions }));
-}
-function readNoted(main) {
-  try {
-    const all = JSON.parse(readAnswers(noted(main)));
-    return isObject(all) ? all : {};
-  } catch {
-    return {}; // none
-  }
-}
+// Only for a command beside which no child lives.
+export const keepQuestions = (main, texts, key, questions) => keepFile(main, texts, questionsName(key), questions === null ? null : JSON.stringify(questions));
 
-// Take what was noted beside a run into the store. Returns the keys.
-export function takeNoted(main, texts) {
-  const all = Object.entries(readNoted(main)).filter(([key, q]) => isKey(key) && (q === null || isQuestions(q)));
-  for (const [key, q] of all) keepQuestions(main, texts, key, q);
-  rmSync(noted(main), { recursive: true, force: true });
-  return all.map(([key]) => key);
+// The questions as the store has them, for a command that writes nothing: readStore without its clean-up,
+// also while a child lives.
+export function peekQuestions(main, keys) {
+  const { known, whyNot } = vouched(main);
+  const texts = new Map();
+  const rejected = [];
+  const real = [folder(main), store(main)].every((dir) => lstatSync(dir, { throwIfNoEntry: false })?.isDirectory());
+  for (const key of keys) {
+    const name = questionsName(key);
+    let why;
+    try {
+      const text = real ? readAnswers(join(store(main), name)) : null;
+      why = text === null ? 'the store is no folder' : whyNot(name, text);
+      if (!why) texts.set(name, text);
+    } catch (e) {
+      why = e.code === 'ENOENT' ? 'the file is gone' : 'not a plain file that can be read';
+    }
+    if (why && known(name).length && !known(name).includes(null)) rejected.push({ key, reason: why, restored: false });
+  }
+  return { texts, rejected };
 }
 
 // The questions in the state as the store has them: what else is there was written by no note.
-export function settleQuestions(state, texts, keys) {
+export function settleQuestions(state, texts, keys = []) {
   const rejected = [];
   for (const key of new Set([...Object.keys(state.issues), ...keys])) {
     const own = texts.get(questionsName(key)) ?? null;

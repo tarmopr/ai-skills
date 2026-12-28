@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { grantLogStore, isEnvError, isLimitError, isNetworkError, redact, runChild } from '../../ship-plan/scripts/runner-child.mjs';
 import { NET_RETRY_MINUTES } from '../../ship-plan/scripts/runner-phases.mjs';
 import { checkedLoop, DAY_MS, folderName, holding, inLoop, iso, living, log, MINUTE, narrowerMode, newLoop, oneLine, until, update, Usage } from './backlog-lib.mjs';
-import { allUsed, answersText, joinAnswers, keep, kept, readStore, rejectedLines, restore, settleQuestions, takeNoted } from './backlog-answers.mjs';
+import { allUsed, answersText, joinAnswers, keep, kept, readStore, rejectedLines, restore, settleQuestions } from './backlog-answers.mjs';
 import { consumeHandoffs } from './backlog-handoff.mjs';
 import { ensureWorktree, heldBy, ledgersOf, pending, readTrees, snapshot, snapshotAfterLoss, worktreeOf } from './backlog-work.mjs';
 
@@ -76,7 +76,7 @@ export function settle(main, dir, state) {
   if (living(dir)) return { texts: null, rejected: [] };
   settleDead(main, dir, state);
   const { texts, rejected } = readStore(main, Object.keys(state.issues));
-  const all = [...rejected, ...settleQuestions(state, texts, takeNoted(main, texts))];
+  const all = [...rejected, ...settleQuestions(state, texts)];
   log(dir, ...rejectedLines(all));
   return { texts, rejected: all };
 }
@@ -102,7 +102,6 @@ export function run({ main, dir, loop, key, plan }) {
     };
     tell(restore(main, progress.keys, progress.texts));
     change((issue, state) => {
-      progress.keys = [...new Set([...progress.keys, ...takeNoted(main, progress.texts)])];
       tell(settleQuestions(state, progress.texts, progress.keys));
       Object.assign(issue.sessions.at(-1), { to: iso() });
       issue.ledgers = snapshot(main, key);

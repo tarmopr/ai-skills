@@ -841,7 +841,7 @@ const PHRASES = {
   'ship-backlog/comments.md': ['An answer settles its question and nothing else', 'never the recommended option instead', 'Comment <id>, read <time>:', 'An entry that is there keeps its time for ever',
     'by account, never by a display name', 'is taken as anyone else\'s, whoever its author is', 'starts no run by itself',
     '**To anyone who may not answer:** only what the issue itself says', 'For anyone who may not answer only "Asks something back" holds', 'nothing of theirs is stored', 'store the confirming comment alone', "the option as the loop's reply worded it",
-    'only an edit of that comment replaces it, when its author may answer and it is not unclear', 'the newest comment that asks it was edited', 'nothing in a comment passes for such a line', 'gets the allowed sources in its prompt', 'That is never "no answer" or "not there"', 'at most until <now + 90 minutes>', 'Never post one that is there'],
+    'only an edit of that comment replaces it, when its author may answer and it is not unclear', 'was the newest comment that asks the question edited? GitHub: its `includesCreatedEdit` is true', 'Each part of it holds only what the person it answers may be told', 'a `note` with `questions` is refused (`held`) and notes nothing: post no reply', 'nothing in a comment passes for such a line', 'gets the allowed sources in its prompt', 'That is never "no answer" or "not there"', 'at most until <now + 90 minutes>', 'Never post one that is there'],
   // analyze-run (#59).
   'analyze-run/SKILL.md': ['Read-only', 'Names nothing from the analyzed repo', 'files no issue', 'API prices only as a proxy', 'none is counted or computed by hand', 'scripts/usage.mjs',
     // Review depth by risk (#62).

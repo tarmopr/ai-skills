@@ -6,7 +6,7 @@
 //   node backlog.mjs tell <reason file>                whether this reason was not told in the last 24 hours; it counts as told now
 // and, each with --loop <the id start printed>:
 //   seen <list.json>                   which issues to read again: [{ key, updatedAt, blockers: [{ key, done }], pr }]
-//   note <KEY> <fields.json>           merges NOTES' fields into the issue
+//   note <KEY> <fields.json>           merges NOTES' fields into the issue; `questions` not while a run or a wait lives
 //   groomed                            stores that a full groom ended now
 //   log <file>                         one dated line per line, in log.md
 //   run <KEY> [--plan]                 one child run with the answers in the issue's questions, to its result
@@ -22,7 +22,7 @@ import { pathToFileURL } from 'node:url';
 import { excludeRunFiles } from '../../ship-plan/scripts/runner.mjs';
 import { makeDir, runGit } from '../../ship-plan/scripts/runner-lib.mjs';
 import { checkedLoop, checkKey, DAY_MS, holding, inLoop, iso, living, loadState, log, lost, mainCheckout, MINUTE, narrowerTrust, newLoop, oneLine, PROFILES, readSettings, redactAll, refuseLive, Refused, stateDir, until, update, Usage } from './backlog-lib.mjs';
-import { answersFile, isQuestions, keepQuestions, kept } from './backlog-answers.mjs';
+import { answersFile, isQuestions, keepQuestions, kept, peekQuestions, settleQuestions } from './backlog-answers.mjs';
 import { writeHandoff } from './backlog-handoff.mjs';
 import { CHILD_RESULTS, CUT_OFF, FAILURES, limitReached, run, settle, SHIPPED, tally } from './backlog-run.mjs';
 import { heldBy, readTrees, snapshot, tidy, worktreeOf, worktreePath } from './backlog-work.mjs';
@@ -178,7 +178,8 @@ function tell(main, dir, [file]) {
 
 function showState(main, dir) {
   const state = loadState(dir);
-  const out = { dir, live: living(dir), unhandled: unhandledOf(state), ...state };
+  const { texts, rejected } = peekQuestions(main, Object.keys(state.issues));
+  const out = withRejected({ dir, live: living(dir), unhandled: unhandledOf(state), ...state }, [...rejected, ...settleQuestions(state, texts)]);
   if (state.loop) return { ...out, loop: { ...state.loop, settings: { ...state.loop.settings, ...narrowerTrust(main, state.loop.settings) } } };
   try {
     return { ...out, settings: readSettings(main) };
@@ -239,6 +240,8 @@ const sorted = (o) => Object.entries(o).sort(([a], [b]) => (a < b ? -1 : 1));
 
 const withRejected = (out, rejected) => (rejected.length ? { ...out, answersRejected: rejected } : out);
 
+const heldNow = (dir, state) => new Refused({ held: { beat: state.loop?.beat ?? null, process: null, child: null, ...living(dir) } });
+
 function note(main, dir, [key, file], { loop }) {
   const given = redactAll(fieldsOf(readJson(file), NOTES, file));
   if ('blockers' in given) given.blockers = blockersOf(given.blockers);
@@ -246,6 +249,8 @@ function note(main, dir, [key, file], { loop }) {
     const issue = (state.issues[key] ??= {});
     const { updatedAt, blockers, status: wanted, ownComments, handled, undone, ...plain } = given;
     const { texts, rejected } = settle(main, dir, state);
+    // a child could write whatever such a note left for later
+    if ('questions' in given && !texts) throw heldNow(dir, state);
     // set aside: the status from before is kept for `back` and `open`
     const before = ASIDE.includes(issue.status) ? issue.before ?? issue.result ?? 'question' : issue.status;
     const status = wanted === 'back' ? before : wanted;

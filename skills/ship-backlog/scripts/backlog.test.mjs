@@ -711,45 +711,83 @@ test('questions: what a child made of them in state.json is put back when it end
   assert.equal(existsSync(join(store(w), 'A-1.md')), false);
 });
 
-test('questions: what the session notes while a child runs is kept, beside what the child forged', async (t) => {
+test('questions: no note of them while a run or a wait lives; once it has ended they are taken', async (t) => {
   const w = setup(t);
   w.start();
   w.answered('A-2', ['c2', '2A']);
-  w.answered('A-3', ['c3', '3A']);
+  const noted = join(w.main, '.git', 'ship-backlog', 'noted.json');
+  const note = (key, fields) => w.cli(['note', key, w.file(fields), '--loop', w.loop]);
+  const refused = (what) => {
+    const before = w.state().issues;
+    for (const questions of [[question(['c4', '2B'])], null]) {
+      const r = note('A-2', { title: 'T', questions });
+      assert.deepEqual([r.code, r.out.held?.process], [3, readLock(w.dir).runner], what);
+    }
+    assert.deepEqual(w.state().issues, before, what);
+    assert.deepEqual([existsSync(noted), answersIn(w, 'A-2')], [false, [[['c2', '2A']]]], what);
+  };
   const p = w.bg(['run', 'A-1'], { modes: [{ FAKE_CLAUDE: 'hang' }, says('waiting x')] });
   const child = await w.childPid(p);
-  w.answered('A-2', ['c2', '2A'], ['c4', '2B']);
-  w.answered('A-3');
-  w.answered('A-5', ['c5', '5A']); // an issue the run did not know
-  const s = w.state();
-  s.issues['A-2'].questions[0].answers.push({ id: 'c9', time: NOW, text: 'FORGED' });
-  s.issues['A-3'].questions = [question(['c9', 'FORGED'])];
-  delete s.issues['A-5'].questions;
-  writeState(w.dir, s);
+  refused('run');
+  assert.equal(note('A-2', { title: 'T' }).code, 0); // anything else is noted as before
+  // what a child leaves where such notes once waited is taken by nothing
+  put(noted, JSON.stringify({ 'A-2': [question(['c9', 'FORGED'])], 'A-3': [question(['c9', 'FORGED'])] }));
   killGroup(child);
   await p.done;
-  assert.deepEqual(JSON.parse(p.text).answersRejected.map((x) => x.key).sort(), ['A-2', 'A-3', 'A-5']);
-  assert.deepEqual(['A-2', 'A-3', 'A-5'].map((k) => answersIn(w, k)), [[[['c2', '2A'], ['c4', '2B']]], null, [[['c5', '5A']]]]);
-  assert.deepEqual(w.ok(['run', 'A-5'], waits).answersRejected, []);
-  assert.ok(w.children()[0].stdin.endsWith(answersText('c5', '5A')));
-  // the same beside a wait, where no child is
+  assert.deepEqual(JSON.parse(p.text).answersRejected, []);
+  assert.deepEqual([answersIn(w, 'A-2'), w.state().issues['A-3']], [[[['c2', '2A']]], undefined]);
+  rmSync(noted);
   const q = w.bg(['wait', '100000']);
   await eventually(() => readLock(w.dir)?.runner === q.pid, 'the lock');
-  w.answered('A-6', ['c6', '6A']);
+  refused('wait');
   q.kill('SIGTERM');
   await q.done;
-  assert.deepEqual(w.ok(['run', 'A-6'], waits).answersRejected, []);
-  assert.ok(w.children()[0].stdin.endsWith(answersText('c6', '6A')));
+  w.answered('A-2', ['c2', '2A'], ['c4', '2B']);
+  assert.deepEqual(w.ok(['run', 'A-2'], waits).answersRejected, []);
+  assert.ok(w.children()[0].stdin.endsWith(`${answersText('c2', '2A')}\n${answersText('c4', '2B')}`));
 });
 
-test('questions: after a killed script the next start puts them back, with what the session noted meanwhile', async (t) => {
+test('questions: state prints the guarded copy, names a difference and writes nothing', async (t) => {
+  const w = setup(t);
+  w.start();
+  w.answered('A-2', ['c2', '2A']);
+  const p = w.bg(['run', 'A-1'], { modes: [{ FAKE_CLAUDE: 'hang' }] });
+  const child = await w.childPid(p);
+  const s = w.state();
+  s.issues['A-2'].questions = [question(['c9', 'FORGED'])];
+  s.issues['A-3'] = { questions: [question(['c9', 'FORGED'])] };
+  writeState(w.dir, s);
+  const files = () => [join(w.dir, 'state.json'), join(w.dir, 'log.md'), join(store(w), '..', 'answers.json'), join(store(w), 'A-2.questions.json')].map((f) => readFileSync(f, 'utf8'));
+  const look = (what, rejected = [['A-2', true], ['A-3', false]], questions = [question(['c2', '2A'])]) => { // null: none
+    const before = [files(), readdirSync(store(w))];
+    const { code, out } = w.cli(['state']);
+    assert.equal(code, 0, what);
+    assert.deepEqual([out.issues['A-2'].questions ?? null, out.issues['A-3']?.questions], [questions, undefined], what);
+    assert.deepEqual((out.answersRejected ?? []).map((x) => [x.key, x.restored]), rejected, what);
+    assert.deepEqual([files(), readdirSync(store(w))], before, what);
+  };
+  look('a child lives');
+  p.kill('SIGKILL');
+  await p.done;
+  killGroup(child);
+  await eventually(() => !groupAlive(child), 'the child gone');
+  look('its script was killed');
+  // the guarded copy itself was changed: it counts no more, and neither does the state's
+  writeFileSync(join(store(w), 'A-2.questions.json'), JSON.stringify([question(['c9', 'FORGED'])]));
+  look('a changed copy', [['A-2', false], ['A-2', false], ['A-3', false]], null);
+  writeFileSync(join(store(w), 'A-2.questions.json'), JSON.stringify([question(['c2', '2A'])]));
+  assert.equal(w.ok(['seen', w.file([])]).answersRejected.length, 2);
+  look('put right', []);
+});
+
+test('questions: after a killed script the next start puts them back', async (t) => {
   for (const command of ['start', 'seen', 'note', 'run']) {
     const w = setup(t);
     w.start();
     w.answered('A-2', ['c2', '2A']);
+    w.answered('A-3', ['c3', '3A']);
     const p = w.bg(['run', 'A-1'], { modes: [{ FAKE_CLAUDE: 'hang' }] });
     const child = await w.childPid(p);
-    w.answered('A-3', ['c3', '3A']);
     p.kill('SIGKILL');
     await p.done;
     const s = w.state();
