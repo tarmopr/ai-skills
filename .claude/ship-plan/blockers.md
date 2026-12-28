@@ -21,6 +21,15 @@ Entry: `### <the symptom, with the exact error text>`, then at most 3 lines:
 - Cause: the hook looks at the session's checkout, not at the repo the command pushes from.
 - Seen: 3×, last 2026-12-26
 
+### Git on the main checkout is refused in a run that works in a linked worktree: "This session is isolated in the worktree <path>, but this command runs git outside it, in the shared checkout or another worktree"
+- Fix: run git without `-C`, from the worktree: branches, tags and `origin/main` are shared. Read the main checkout's untracked files (`.claude/ship-plan.md` with a local change, plans, specs) by their absolute path with `cat` or `grep`. One such `git -C` refuses the whole compound command: nothing of it ran.
+- Seen: 1×, last 2026-12-28
+
+### `git grep -nE '\b(<a>|<b>)\b'` prints nothing on macOS though the words are there
+- Fix: `git grep -nwE '(<a>|<b>)'`. Before a check that expects no output, run it once where the words are known to be, and see it print them.
+- Cause: git's `-E` does not know `\b` there.
+- Seen: 1×, last 2026-12-28
+
 ## CI
 
 ### `gh pr merge` says "the base branch policy prohibits the merge" with every check green (`mergeStateStatus` BLOCKED)
@@ -31,6 +40,6 @@ Entry: `### <the symptom, with the exact error text>`, then at most 3 lines:
 ### Copilot's review of a push says "Copilot encountered an error and was unable to review this pull request", or "Copilot was unable to review this pull request because the user who requested the review has insufficient remaining quota"
 - Fix: it is no review, though it has the state `COMMENTED` and the pushed commit. The quota answer is final for that push: do not wait the 20 minutes, go on at once when CI is green and no thread is open, with a `Ruling:`; have the review agents read the fixes Copilot did not see. After the other error, leave out reviews whose body has "unable to review", wait for a real one until 20 minutes after the push, then go on without it, with the same `Ruling:`. Either way say so in the Done comment. Never re-request Copilot.
 - Cause: a wait that only checks for a Copilot review on the head commit takes the error for a review.
-- Seen: 4×, last 2026-12-26
+- Seen: 5×, last 2026-12-28
 
 ## UI
