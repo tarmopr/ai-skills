@@ -9,7 +9,7 @@ Reasons behind skills/ship-backlog/ (SKILL.md, triage.md, comments.md, scripts/)
 - Why one child per issue: the coordinator's context stays small, and the state is on disk, so any new session goes on.
 - Why a script: a lock, limits, a wait and a handoff must not depend on a model remembering them.
 - Why one worktree per issue: a blocked issue keeps its ledgers and uncommitted work, the next one starts clean, and the user's checkout stays free.
-- Why there is no default limit on issues or cost: the user's decision (2026-12-28). The loop runs until nothing can be executed; `--max`, `Max issues per day:` and `Max cost per day:` stop it earlier.
+- Why there is no default limit on issues or cost: the user's decision (2026-12-28). The loop runs until nothing can be executed; `--max` (merged issues only), `Max issues per day:` (issues started) and `Max cost per day:` stop it earlier.
 - Why it does not stand still at a question: in one repo 17 of 74 ship-issue runs had waited on a batch of questions.
 
 ## Comments and permissions
@@ -55,7 +55,7 @@ Reasons behind skills/ship-backlog/ (SKILL.md, triage.md, comments.md, scripts/)
 
 ## Limits, waits and the lock
 
-- Why the script sleeps through a usage limit: the coordinator shares the limit, so it could not. The reset time comes from the stream's `rate_limit_event`, not from the message text, and a fresh child starts, not `--resume`: after hours the old session's cache is gone and the ledgers hold the state. A wait of more than 6 hours ends the loop instead.
+- Why the script sleeps through a usage limit: the coordinator shares the limit, so it could not. The reset time comes from the stream's `rate_limit_event`, not from the message text, and a fresh child starts, not `--resume`: after hours the old session's cache is gone and the ledgers hold the state. A reset more than 6 hours away ends the loop instead. With no reset time in the stream (or one past, or over 8 days away) the script tries again every 30 minutes, with no bound.
 - The usage-limit message that was not recognised: `isLimitError` returned false for "You've hit your 5-hour limit · resets …" and for the weekly one, so such a child counted as cut off by a limit only when its error also held `rate limit rejected` or HTTP 429. The ship runner shares the code, so the fix is there.
 - Why the sign of life is 30 minutes and not 15: the triage and a full groom run without a script call. A person can take over sooner, after a question; a scheduled start never does.
 - Why `held` is never taken over while a process or child lives, and only the user removes the lock: after a restart the pid can belong to another program, and a script cannot tell safely.

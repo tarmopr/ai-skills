@@ -28,9 +28,14 @@ starts again. It asks nothing in the session after it has started: what needs yo
 
 ```
 /ai-skills:ship-backlog --dry-run    # the ranking, each verdict and what it would ask; writes nothing
-/ai-skills:ship-backlog --max 1      # one shipped issue, then stop
+/ai-skills:ship-backlog --max 1      # stop after the first merged issue
 /ai-skills:ship-backlog [--milestone "<name>"] [--topic "<words>"] [--max <n>] [--profile <level>]
 ```
+
+**`--max` counts merged issues only,** so `--max 1` does not mean one issue tried. A run that ends awaiting review,
+awaiting a merge or waiting for an answer does not count and is no failure. Where a merge needs an approval, or
+deploys somewhere `## Allowed` does not cover, `--max 1` can go through every ready issue and open a PR for each. To
+bound the issues it tries, set `Max issues per day: 1` under `## Backlog` (below): one issue in 24 hours, over all starts.
 
 No real loop has been run yet, on any tracker: the script has unit tests and the skill text has paper scenarios. Not
 tried live: Jira and GitHub comments, the blocked label, the Azure DevOps commands, and whether the Linear sign-in
@@ -55,9 +60,10 @@ lasts in headless children over several days.
 - **A comment can answer a question but never gives a permission.** A merge `## Allowed` does not cover, keeping
   someone else's commits or loosening the config needs you in a session: the comment gives the command.
 - **When it stops:** nothing left that can be executed, a limit you set, a red base branch, a sign-in, API or model
-  error, two failed runs in a row, a usage limit of more than 6 hours (a shorter one is slept through), or your
-  "stop" (after the running issue; "stop now" at once). It then sends one notification and prints what shipped and
-  what needs you.
+  error, two failed runs in a row, a usage limit that resets more than 6 hours from now, or your "stop" (after the
+  running issue; "stop now" at once). A nearer reset is slept through; a limit with no reset time is retried every
+  30 minutes, with no bound, until it passes or you say "stop now". On stopping it sends one notification and prints
+  what shipped and what needs you.
 - **Where it runs:** the session must stay open; started again, it goes on from the state in
   `.superpowers/ship-backlog/` of this machine. One issue at a time. It does not notice that an issue was closed or
   reassigned, or that someone opened a PR for it, while its run is going. Not available in OpenCode.
