@@ -29,7 +29,7 @@ Read with the tracker's *Read new comments*, from `lastSeen` and `baseline` as t
 | Answers all, and also asks something that no answer depends on | It is an answer. The same reply answers the question; the run does not wait |
 | Says that a block is put right (`retry`, "fixed, try again") | The answer to that block, whatever the words. With only `"session"` entries open it answers nothing: reply with the command to run |
 | Says to skip or postpone | `note` `{"status": "skipped"}`; the `questions` stay. Reply that it is not taken again until someone who can answer writes `go on` here |
-| Says to go on with a skipped one | `note` the `status` back: `question` when the loop never ran it, else the state's `result`. Then judge the same comment as any: `go on` answers a block, not a question, so with one still open reply which |
+| Says to go on with a skipped one | It comes back ([triage.md](triage.md), *Issues the loop waits on*, **Set aside**). Then judge the same comment as any: `go on` answers a block, not a question, so with one still open reply which |
 | Gives a permission | Not an answer, to nothing. Reply that a comment cannot give it, with the command to run in a session |
 | Is **unclear** (an edit that cannot be told) | Never an answer. Ask for a new comment |
 | Is not about the question | Nothing |

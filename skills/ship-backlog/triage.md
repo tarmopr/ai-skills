@@ -11,15 +11,19 @@ The tracker's *List open issues*, **The whole list** and **For ranking**, cut to
 - An issue in the area that waits for one outside it is named; the outside issue is not taken.
 - A page that fails stops the loop (`fault`). A list cut at its limit does not; the summary says so. Where the tracker's section would ask which project: stop (`fault`) and name the config line to add.
 
-To it comes each issue the loop waits on that the list lacks: read it. Closed: it goes in the list, whatever the area. Open: it is outside this area, so it is left out and only named in the summary.
+To it comes each issue the loop waits on that the list lacks: read it. Closed: it goes in the list, whatever the area. Open: with `goOn` it goes in too; else it is outside this area, so it is left out and only named in the summary.
 
 **`list.json`** has one entry for each of these issues, `{"key", "updatedAt", "blockers": [{"key", "done"}], "pr"}`:
 
 - `blockers`: each issue it waits for, by the relations of *For ranking*; `done` is a done status category, also when it lies outside the area. On GitHub the list shows none: take those of the issue's last verdict (`judged.blockers` in the state; none yet: `[]`), with their state now.
-- `pr`: null without a PR. List them once a round (the host's *Find open PRs*, **All open PRs at once**, which says how a key matches). Always the same fields, by the issue's status in the state:
+- `pr`: null without a PR. Which PR is the issue's:
+  - The loop has run it: the one its ship-plan ledger's first line names, with no ledger left the one in the state's `pr`. Read that one by its number, open or not, whatever other PR names the issue.
+  - Not run, or its ledger names none: an open one that matches, listed once a round (the host's *Find open PRs*, **All open PRs at once**, which says how a key matches). None matches: null.
+
+  Always the same fields, by the issue's status in the state:
   - `awaiting-review`, `not-merged`: read the PR: `{"url", "state", "review", "head", "talk"}`: open, merged or closed; the review decision (Azure DevOps: the votes); the head commit; the number of reviews and comments, null where the host's reads do not give it.
   - `awaiting-merge`: `{"url", "state", "allowed"}`: what `git fetch origin <base>` and then `git grep -n -F -e 'Merge that deploys to:' origin/<base> -- .claude/ship-plan.md` print, or null.
-  - any other: `{"url", "state"}`. For an issue whose PR is not open any more, the PR is the one in the state's `pr`, else in the first line of its ship-plan ledger.
+  - any other: `{"url", "state"}`.
 
   A PR that cannot be read: the value the state has, and the summary names it.
 
@@ -27,7 +31,7 @@ To it comes each issue the loop waits on that the list lacks: read it. Closed: i
 
 ## Issues the loop waits on
 
-These rules hold for `interrupted` ones too.
+These rules hold for `interrupted` ones too, the first that fits: closed, `held`, someone else's, set aside, `prChanged`. **An `interrupted` or `base-red` one that is open or merged, the user's or unassigned, and neither in `held` nor set aside is gone on with.**
 
 **`prChanged`:** repeated until a `note` gives the `pr` or a child starts. The issue is due when:
 
@@ -37,18 +41,21 @@ These rules hold for `interrupted` ones too.
 | `awaiting-merge` | the PR was merged by hand, or `allowed` now covers the merge its question names |
 | any other | never |
 
-Due: `note` no `pr`, its run takes it. Not due: `note` the new `pr`.
+Due: `note` no `pr`, its run takes it. Not due: `note` the new `pr`. In `held`: `note` nothing. It is told again when the issue is free, and makes no start loud until then.
 
 **`held`** (in `seen`; `start` gives it for each issue): someone else works on it, or went on with it by hand. It is not taken and gets no reply; the summary names it. When the loop has asked on it, read its new comments for one thing only, the user's own word to go on with this issue ("go on with it"; never another person's), and `note` nothing without it. That word, there or typed in the session, makes it the first due one: `note` `{"status": "open"}`, which sets `goOn` until a run is let in, then judge its new comments.
 
 **Closed in the tracker:**
 
-- Its PR is merged, and it is not in `held`: it is `merged-open` in all but name. Its comments are read, its run goes with `--plan`, and an `interrupted` one is gone on with.
+- Its PR is merged: it is `merged-open` in all but name. The other rules here hold for it as for an open one, and its run goes with `--plan`. Only when it is in `held` without the user's word to go on, the next line holds.
 - Else a person ended it, or finished it by hand. Take the blocked label off, `note` `{"status": "done", "questions": null}`, `tidy`, and name it in the summary. It is not run again.
 
-**Assigned to someone else by now:** left as it is and named; an `interrupted` one gets `note` `{"status": "reassigned"}`. A `reassigned` one that is unassigned or the user's again is due.
+**Assigned to someone else by now:** left as it is and named. One the loop waits on gets `note` `{"status": "reassigned"}`, with the new `pr` when that changed. Unassigned or the user's again: it comes back.
 
-**`skipped`:** waited on like any other: only a comment that says to go on brings it back ([comments.md](comments.md), *Judge a comment*).
+**Set aside** (`skipped`, `reassigned`): never due, also merged or with every question answered. A `skipped` one comes back only by the word to go on ([comments.md](comments.md), *Judge a comment*). **It comes back** by a `note` of its `status`:
+
+- `"back"`, the status it had before, when the loop never ran it or a question of it has no answer. It is waited on as before.
+- else `"open"`: it is due, since what changed meanwhile was not acted on.
 
 ## Order
 

@@ -60,9 +60,10 @@ const blockerList = (v) => Array.isArray(v) && v.every((b) => isObject(b) && isT
 const blockersOf = (v) => (v ?? []).map(({ key, done }) => ({ key, done })).sort((a, b) => (a.key < b.key ? -1 : 1));
 
 // The statuses the session may set: a child's result, once checked against the world, or `question`
-// (asked about its readiness), `skipped`, `reassigned` (cut off, and someone else's by now), and
-// `open` (the user's word to go on with it).
-const NOTED_STATUS = [...CHILD_RESULTS, 'no-result', 'question', 'skipped', 'reassigned', 'open'];
+// (asked about its readiness), `skipped` or `reassigned` (someone else's by now), which set it aside,
+// `back` (the status it had before that), and `open` (the user's word to go on with it).
+const ASIDE = ['skipped', 'reassigned'];
+const NOTED_STATUS = [...CHILD_RESULTS, 'no-result', 'question', ...ASIDE, 'back', 'open'];
 const NOTES = {
   verdict: (v) => isText(v) || isObject(v),
   updatedAt: isText,
@@ -83,7 +84,7 @@ const STOP_KINDS = ['nothing', 'limit', 'fault', 'user'];
 // ---- commands
 
 // What the loop waits on, a person or a PR; `interrupted` issues are listed apart.
-const WAITING = NOTED_STATUS.filter((s) => !['done', 'open'].includes(s));
+const WAITING = NOTED_STATUS.filter((s) => !['done', 'back', 'open'].includes(s));
 // The issues whose last run ended with a result that the session has not noted as handled.
 const unhandledOf = (state) => Object.entries(state.issues).filter(([, i]) => i.status !== 'running' && i.runs && i.endedRun === i.runs && i.handled !== i.runs)
   .map(([key, i]) => ({ key, run: i.runs, result: i.result, reason: i.reason ?? null, pending: i.pending ?? [], report: i.report ?? null }));
@@ -177,9 +178,14 @@ function seen(main, dir, [listFile], { loop }) {
       if (ledger) out.held[key] = ledger;
       issue.listed = now;
     }
-    const then = state.lastStop?.kind === 'nothing' ? state.lastStop.list : null;
-    out.quiet = Boolean(then) && !out.prChanged.length && same(sorted(then), sorted(Object.fromEntries(list)))
-      && !Object.entries(state.issues).some(([key, i]) => i.status === 'interrupted' && !heldBy(main, key, i, trees));
+    // quiet: nothing new since a stop with `nothing`. What is new on an issue that someone else works on
+    // waits until it is free, which is new then, though its row may be as it was.
+    const then = state.lastStop?.kind === 'nothing' ? state.lastStop : null;
+    const free = (key) => !heldBy(main, key, state.issues[key], trees);
+    out.quiet = Boolean(then?.list) && same(sorted(then.list), sorted(Object.fromEntries(list)))
+      && !out.prChanged.some((key) => !out.held[key]) && !(then.held ?? []).some(free)
+      && !Object.entries(state.issues).some(([key, i]) => (i.status === 'interrupted' || i.goOn) && free(key));
+    state.heldNow = Object.keys(out.held);
     state.listed = list.map(([key]) => key);
     return out;
   });
@@ -191,8 +197,11 @@ function note(main, dir, [key, file], { loop }) {
   if ('blockers' in given) given.blockers = blockersOf(given.blockers);
   return inLoop(dir, loop, (state) => {
     const issue = (state.issues[key] ??= {});
-    const { updatedAt, blockers, status, ownComments, handled, ...plain } = given;
+    const { updatedAt, blockers, status: wanted, ownComments, handled, ...plain } = given;
     settleDead(main, dir, state);
+    // set aside: the status from before is kept for `back` and `open`
+    const before = ASIDE.includes(issue.status) ? issue.before ?? issue.result ?? 'question' : issue.status;
+    const status = wanted === 'back' ? before : wanted;
     if (handled && handled !== issue.endedRun) throw new Error(`${key}: run ${handled} is not its last one that ended (${issue.endedRun ?? 'none'})`);
     if (status !== undefined && issue.status === 'running') throw new Error(`a run of ${key} is going: it sets the status`);
     for (const [name, v] of Object.entries(plain)) {
@@ -209,12 +218,14 @@ function note(main, dir, [key, file], { loop }) {
     else if (ownComments) issue.ownComments = [...new Set([...(issue.ownComments ?? []), ...ownComments])];
     if (status === 'open' || status === null) {
       // until a run is let in: one that is refused, or never comes, must not lose the issue
-      if (status === 'open') issue.goOn = { status: issue.status ?? issue.goOn?.status ?? null, reason: issue.reason ?? issue.goOn?.reason ?? null };
-      for (const f of ['status', 'reason', 'ledgers']) delete issue[f];
+      if (status === 'open') issue.goOn = { status: before ?? issue.goOn?.status ?? null, reason: issue.reason ?? issue.goOn?.reason ?? null };
+      for (const f of ['status', 'reason', 'ledgers', 'before']) delete issue[f];
       // the user's word that nobody works on it: its worktree's ledgers are as they should be now
       const now = snapshot(main, key);
       if (Object.keys(now).length) issue.ledgers = now;
     } else if (status !== undefined) {
+      if (ASIDE.includes(status)) issue.before = before ?? issue.goOn?.status;
+      else delete issue.before;
       issue.status = status;
       delete issue.goOn;
     }
@@ -227,7 +238,7 @@ function note(main, dir, [key, file], { loop }) {
       issue.handled = handled;
       log(dir, `${key}: run ${handled} handled`);
     }
-    return { key, noted: Object.keys(given), failuresInARow: tally(state.loop), shipped: state.loop.shipped.length, limit: limitReached(state, key) };
+    return { key, noted: Object.keys(given), failuresInARow: tally(state.loop), shipped: state.loop.shipped.length, limit: limitReached(state, key), status: issue.status ?? null };
   });
 }
 
@@ -293,7 +304,7 @@ function stop(main, dir, [file], { loop }) {
   if (left) throw new Refused({ held: { beat: loadState(dir).loop?.beat ?? null, ...left } });
   const out = inLoop(dir, loop, (state) => {
     const { shipped, costUsd } = state.loop;
-    state.lastStop = { kind, text: oneLine(text ?? ''), at: iso(), list: Object.fromEntries(state.listed.map((key) => [key, state.issues[key]?.listed ?? null])) };
+    state.lastStop = { kind, text: oneLine(text ?? ''), at: iso(), held: state.heldNow ?? [], list: Object.fromEntries(state.listed.map((key) => [key, state.issues[key]?.listed ?? null])) };
     state.loop = null;
     return { stopped: kind, shipped, costUsd: Number(costUsd.toFixed(4)), kept: keptOf(main, state) };
   });

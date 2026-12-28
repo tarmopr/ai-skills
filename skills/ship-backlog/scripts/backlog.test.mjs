@@ -1009,6 +1009,73 @@ test('an interrupted issue that a person finished or that went to someone else c
   assert.equal(w.ok(['run', 'A-2']).result, 'done');
 });
 
+test('quiet: a held issue is not loud, and nothing about it is lost once it is free', (t) => {
+  const w = setup(t);
+  const live = put(join(w.main, planLedger('A-1')), [planFirst('A-1', '3')]);
+  const seen = (pr = 'MERGED') => w.ok(['seen', w.file([{ key: 'A-1', updatedAt: NOW, blockers: [], pr }])]);
+  const again = () => {
+    w.ok(['stop', w.file({ kind: 'nothing', text: '' })]);
+    w.start();
+    const { quiet, prChanged, held } = seen();
+    return [quiet, prChanged, Object.keys(held)];
+  };
+  w.start();
+  seen('OPEN');
+  w.ok(['note', 'A-1', w.file({ status: 'awaiting-merge', pr: 'OPEN' })]);
+  seen();
+  assert.deepEqual(again(), [true, ['A-1'], ['A-1']]);
+  assert.deepEqual(again(), [true, ['A-1'], ['A-1']]);
+  const old = Date.now() / 1000 - 31 * 60;
+  utimesSync(live, old, old);
+  assert.deepEqual(again(), [false, ['A-1'], []]);
+  // an issue the loop has nothing on is taken up again too, though its row did not change
+  w.ok(['note', 'A-1', w.file({ pr: 'MERGED' })]);
+  utimesSync(live, new Date(), new Date());
+  seen();
+  assert.deepEqual(again(), [true, [], ['A-1']]);
+  utimesSync(live, old, old);
+  assert.deepEqual(w.start({}, '--take-over').waiting.map((i) => i.held), [null]);
+  assert.equal(seen().quiet, false);
+});
+
+test('quiet: never while the user\'s word to go on with an issue that is free has not been followed', (t) => {
+  const w = setup(t);
+  const live = put(join(w.main, planLedger('A-1')), [planFirst('A-1', '3')]);
+  const quiet = () => w.ok(['seen', w.file([{ key: 'A-2', updatedAt: NOW, blockers: [], pr: null }])]).quiet;
+  w.start();
+  w.ok(['note', 'A-1', w.file({ status: 'open' })]);
+  assert.equal(w.ok(['run', 'A-1']).result, 'held');
+  quiet();
+  w.ok(['stop', w.file({ kind: 'nothing', text: '' })]);
+  w.start();
+  assert.equal(quiet(), true);
+  const old = Date.now() / 1000 - 31 * 60;
+  utimesSync(live, old, old);
+  assert.equal(quiet(), false);
+});
+
+test('back: an issue that was skipped or someone else\'s gets the status it had, a corrected one too', (t) => {
+  const w = setup(t);
+  w.start();
+  const note = (key, status) => w.ok(['note', key, w.file({ status })]).status;
+  w.ok(['run', 'A-1']);
+  assert.equal(note('A-1', 'not-merged'), 'not-merged');
+  assert.equal(note('A-1', 'skipped'), 'skipped');
+  assert.equal(note('A-1', 'reassigned'), 'reassigned');
+  assert.equal(note('A-1', 'back'), 'not-merged');
+  assert.equal(note('A-1', 'back'), 'not-merged');
+  // the word to go on at once: a refused run gives that status back too
+  note('A-1', 'skipped');
+  assert.equal(note('A-1', 'open'), null);
+  put(join(w.main, planLedger('A-1')), [planFirst('A-1', '3')]);
+  assert.equal(w.ok(['run', 'A-1']).result, 'held');
+  assert.equal(w.state().issues['A-1'].status, 'not-merged');
+  // never run: asked about its readiness only
+  note('A-2', 'question');
+  note('A-2', 'skipped');
+  assert.equal(note('A-2', 'back'), 'question');
+});
+
 test('unhandled: a result stays in start and state until it is noted as handled; a cut-off or red one is no such result', (t) => {
   const w = setup(t);
   w.start();
@@ -1029,7 +1096,7 @@ test('a result the session corrects is taken out of the shipped ones, and note p
   const w = setup(t);
   w.start({ max: 1 });
   assert.equal(w.ok(['run', 'A-1']).shipped, 1);
-  assert.deepEqual(w.ok(['note', 'A-1', w.file({ title: 'T' })]), { key: 'A-1', noted: ['title'], failuresInARow: 0, shipped: 1, limit: 'max 1 is reached' });
+  assert.deepEqual(w.ok(['note', 'A-1', w.file({ title: 'T' })]), { key: 'A-1', noted: ['title'], failuresInARow: 0, shipped: 1, limit: 'max 1 is reached', status: 'done' });
   const fixed = w.ok(['note', 'A-1', w.file({ status: 'not-merged' })]);
   assert.deepEqual([fixed.shipped, fixed.limit, fixed.failuresInARow], [0, null, 1]);
   assert.match(readFileSync(w.ok(['handoff', 'A-1', w.file('Why?\n')]).handoff, 'utf8'), /Result of its last run: done \(corrected to not-merged\)/);
