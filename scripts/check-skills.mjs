@@ -1053,7 +1053,7 @@ const PHRASES = {
     'exactly as `RetrieveEntities` returned it, `<issue …/>` tags included', 'An empty description: one `replace` operation',
     '{"statusType": {"$not": ["completed", "canceled", "duplicate"]}}', 'the server renamed it',
     // A missing tool, a missing issue, team or project, a cut or saved result, a write's warnings (#193).
-    'an entry names any tool of this connector', 'a file could not be read', 'of the main checkout', "`jq -c '.permissions.deny' '<file>'`", 'tool of this same connector',
+    'an entry names this connector or any tool of it, or has a wildcard that can match one', 'a file could not be read (a refused command too)', 'of the main checkout', "`jq -c '.permissions.deny' '<file>'`", 'tool of this same connector',
     'the missing tool writes and the connector shows no tool that writes', "The run's issue, or the parent of a queue: a failed call", 'Any other issue: go on without it',
     'only the team with exactly that key, whatever its name', 'starts nothing else (its I1)',
     'Only the steps that need that id', 'never take a near match', 'No candidate covers it: look through *List open issues* too', 'never a call that deletes, merges or changes several issues at once',

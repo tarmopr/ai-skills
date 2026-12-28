@@ -20,17 +20,17 @@ No such team or project: never take a near match. Park "no team/project named <n
 **Reading a result:**
 
 - A result that was too large and was saved to a file is a successful read: read the whole file, never only its preview.
-- An issue you asked for that is not in the result was not read. The run's issue, or the parent of a queue: a failed call (**Linear unavailable**). Any other issue: go on without it, as the step that reads it says (a `Tickets:` key: one that does not resolve; a queue's sub-issue: not run, `blocked: not read`), and the report names it as not read.
+- An issue you asked for that is not in the result was not read. The run's issue, or the parent of a queue: a failed call (**Linear unavailable**). Any other issue: go on without it, as the step that reads it says (a `Tickets:` key: one that does not resolve; a queue's sub-issue: not run, its `Result:` `blocked: not read` written at once, next action `/ship-queue <parent>`), and the report names it as not read.
 - A write can succeed in part: when its result has `warnings`, the part a warning names is not done, and the report says so. The other parts are done: never repeat the whole call. A link that is already on this same issue is done.
 
 **A tool named here that the connector does not have** (a tool search for its exact name finds nothing, while other `mcp__plugin_linear_linear__*` tools are there) was renamed, or is hidden by a permission rule or a read-only connector:
 
-1. Read the deny rules with `jq -c '.permissions.deny' '<file>'`, never the whole file (it can hold tokens), of each of these files that exists:
+1. Read the deny rules with `jq -c '.permissions.deny' '<file>'`, never the whole file (it can hold tokens), the path written out in full (`~` and a variable do not expand inside the quotes), of each of these files that exists:
    - `settings.json` in `$CLAUDE_CONFIG_DIR`, or in `~/.claude` when that is not set;
-   - `.claude/settings.json` and `.claude/settings.local.json` of this checkout and of the main checkout (the folder that holds what `git rev-parse --path-format=absolute --git-common-dir` prints);
+   - `.claude/settings.json` and `.claude/settings.local.json` of this checkout, of the folder the session started in, and of the main checkout (the folder that holds what `git rev-parse --path-format=absolute --git-common-dir` prints);
    - `managed-settings.json` in `/Library/Application Support/ClaudeCode` (macOS) or `/etc/claude-code` (Linux), and the files of `managed-settings.d` beside it.
 
-   It is "Linear unavailable", and no other tool is tried, when an entry names any tool of this connector or covers every MCP tool, when a file could not be read, or when the missing tool writes and the connector shows no tool that writes.
+   It is "Linear unavailable", and no other tool is tried, when an entry names this connector or any tool of it, or has a wildcard that can match one (such as `mcp__*`), when a file could not be read (a refused command too), or when the missing tool writes and the connector shows no tool that writes.
 2. Otherwise the server renamed it. Find the tool of this same connector (`mcp__plugin_linear_linear__*`) whose call does the same operation and nothing more (the tool itself may be able to do more), never a call that deletes, merges or changes several issues at once. Use it, and write a `Lesson:` with both names. With no such tool, Linear is unavailable.
 3. When the substitute's call prompts or is refused, propose its allow line, as for a connector under another name; a refused call is also a failed one (**Linear unavailable**).
 
