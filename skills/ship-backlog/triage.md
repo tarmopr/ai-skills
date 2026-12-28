@@ -154,4 +154,4 @@ After a compaction `backlog state` prints `loop` null. The newest `loop <id> sto
 
 ## Dry run
 
-`settings` come from `state` (`settingsError`: report it and stop; a config without `## Backlog` is no error, the defaults hold); the list goes in the dispatch's prompt. Show: the ranked list with each verdict, its quote and the question it would post; the empty priorities; what the loop already waits on; each issue left out and why (one that is not takeable as [SKILL.md](SKILL.md), *Rules*, says).
+`settings` come from `state` (`settingsError`: report it and stop; a config without `## Backlog` is no error, the defaults hold); the list goes in the dispatch's prompt. With no `seen`, the keys to read are all candidates but those with a `verdict` in the state whose `judged` has the `updatedAt` and `blockers` of the list: that verdict holds. Show: the ranked list with each verdict, its quote and the question it would post; the empty priorities; what the loop already waits on; each issue left out and why (one that is not takeable as [SKILL.md](SKILL.md), *Rules*, says).
