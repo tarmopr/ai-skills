@@ -1272,7 +1272,7 @@ const TECH_LINE_EXEMPT = {
 // `staging\.[a-z]` catches a staging host name; a sentence that ends in "staging." is not one.
 const STAGING = /staging\.[a-z]/;
 // C14: the Linear connector renamed its tools (#193). Body lines only: C6 pins the frontmatter.
-const OLD_LINEAR = /\b(?:get_user|get_issue|list_issues|list_comments|list_issue_statuses|list_teams|list_projects|save_issue|save_comment)\b/;
+const OLD_LINEAR = /(?:\b|__)(?:get_user|get_issue|list_issues|list_comments|list_issue_statuses|list_teams|list_projects|save_issue|save_comment)\b/;
 function privateSource() {
   if (process.env.SKILLS_PRIVATE_PATTERNS) return ['SKILLS_PRIVATE_PATTERNS', process.env.SKILLS_PRIVATE_PATTERNS];
   const repo = resolve(ROOT, '..');
