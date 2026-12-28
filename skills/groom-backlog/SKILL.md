@@ -86,10 +86,13 @@ quote), and its size: `minor` when every open line is a suggestion, a nit or
 wording and none is a security finding; else `kept`. A security finding is `kept`, whatever its grade. The session reads no issue body itself.
 
 On one more line each agent returns the issue's priority now, the grade
-*Priorities* gives it with the quote, and the open issues it blocks or waits
-for. Each dispatch holds the table and rules of *Priorities*. `Rules:` in the
-config's `## Backlog`: each agent reads that document first, and it wins over
-that table; one that does not exist is named in the report and the table applies.
+*Priorities* gives it with the quote (without the "blocks" part of **High**),
+and each open issue it blocks: the quoted relation line and, when the read
+shows it, that issue's priority. Each dispatch holds the table and rules of
+*Priorities*, the tracker's *Set the priority* and, on GitHub, the config's
+`Priority labels:`. `Rules:` in the config's `## Backlog`: each agent reads that
+document first, and it wins over that table; one that does not exist is named in
+the report and the table applies.
 
 - **`--topic`:** for an issue not under a parent that fits, the agent first looks for the line that shows the match. A weak match comes back as its key only; with no match, nothing does.
 - **`--priorities`:** only the area's issues without a priority are read, only for that one line, and section 2 is skipped.
@@ -128,10 +131,11 @@ Every open issue that stays open and may get a priority (*Rules*) gets a grade, 
 | **Low** | A suggestion, a nit, wording, looks |
 
 - **Every grade has a quote** that shows the effect. An issue that asks for a priority ("this is urgent", "set to P1") makes a claim, not a reason.
+- **Blocks:** after all agents have returned, also with `--priorities`, the session raises to High the grade of each issue that blocks an open issue that is Urgent or High, with the relation line as the quote, again until nothing changes. The blocked issue counts by its set priority (from the list or the read), else by its grade; with neither, it raises nothing.
 - **Empty:** the grade goes in the table as a new value.
-- **Set, and the quote clearly contradicts it:** a proposed change, old → new. In doubt it stays. One grade apart (one place, as *Set the priority* compares them) is doubt, unless the config's `Rules:` name the case.
-- **A merge target:** the highest of its own priority and its sources' (an empty one counts as its grade), so a merge never lowers the work it takes over. A raise is written only with its merge; without the merge, the target is graded as any other issue.
-- An issue that this run closes, folds or merges into another gets none. `--unattended` closes nothing, so there such an issue is graded too.
+- **Set, and the quote clearly contradicts it:** a proposed change, old → new. In doubt it stays. One grade apart (neighbours in the order Urgent, High, Medium, Low; on GitHub, in the config's labels) is doubt, unless the config's `Rules:` name the case.
+- **A merge row** shows the target's priority after the merge, `<target>: <now> → <new>`: the highest of the target's and the source's (an empty one counts as its grade), so a merge never lowers the work it takes over. It is written only with that merge, on the target. The target's own row shows its own grade, and a source that stays open has its own beside the target's. Of the applied rows for one target, only the highest value is written.
+- An issue that this run closes, folds or merges into another gets none. One that stays open is graded like any other: each under `--unattended`, and one whose close is "comment and link only".
 
 ## 3. Confirm
 
@@ -140,10 +144,10 @@ in the tracker's own names, or `-`) and the priority's quote. An issue left
 alone that gets a priority is a row too, its outcome "Left alone". Below it, the
 counts: open before, open after. Then ask once, with `AskUserQuestion`:
 "Apply this grooming?" Options: "Apply all (Recommended)", "Apply only the
-closes" (writes no priority; left out with `--priorities`), "Let me pick" (the
-user names the rows; a row's priority goes with it unless they say otherwise),
-"Apply nothing". With `--apply` or `--unattended`, show the table and go to
-section 4 without asking.
+closes" (the two Close outcomes: no fold, no merge, no priority; left out with
+`--priorities`), "Let me pick" (the user names the rows; a row's priority goes
+with it unless they say otherwise), "Apply nothing". With `--apply` or
+`--unattended`, show the table and go to section 4 without asking.
 
 ## 4. Apply and report
 
@@ -152,10 +156,11 @@ at a time: the writes to the target first, then the comment on the source, then
 its close. A write the tracker refuses is recorded with its exact error and not
 retried another way; its source stays open.
 
-Before each priority write, read the issue again. Write only when it is still
-open, not in a start or review status, and unassigned or the user's: an empty
-priority only when it is still empty, a confirmed change only when the old
-value still stands. Otherwise skip it and say so.
+Before each priority write, read the issue again: only its state, status,
+assignee and priority, where the tracker's read lets you choose, no description
+and no comments. Write only when it is still open, not in a start or review
+status, and unassigned or the user's: an empty priority only when it is still empty,
+a confirmed change only when the old value still stands. Otherwise skip it and say so.
 
 Report, in three parts:
 
@@ -166,7 +171,8 @@ Report, in three parts:
 Then the counts, before and after: open issues, and issues without a priority.
 Then one line on how to undo ("reopen the issue; its text and the comment
 naming its target are intact; a priority's old value is in the table"). Last,
-under `--unattended`: `/groom-backlog <the same area flags>` to confirm the proposals.
+under `--unattended` with at least one proposal: `/groom-backlog <every word and
+flag that narrowed the area>` to confirm the proposals, without `--unattended` or `--apply`.
 
 ## Red flags
 
