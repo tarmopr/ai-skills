@@ -56,7 +56,7 @@ const FILES = {
     '## 6b. Validate the deploy — see [phase-merge.md](phase-merge.md); read it when this phase starts',
     '## 7. Close out — see [phase-close.md](phase-close.md); read it when this phase starts',
     '## 8. Lessons — see [phase-close.md](phase-close.md); read it when this phase starts',
-    '## Queued mode (ship-queue)', '## Follow-up run', '## Runner mode (ship-runner)', '## Red flags',
+    '## Queued mode (ship-queue)', '## Unattended mode (ship-backlog)', '## Follow-up run', '## Runner mode (ship-runner)', '## Red flags',
   ],
   // Ship runner (2026-11-03): phase sections moved verbatim from SKILL.md.
   'ship-plan/phase-implement.md': ['## 0. Pre-flight',
@@ -91,8 +91,8 @@ const FILES = {
   // Lean wave 1 (2026-11-10): queued and runner mode text moved out of the SKILL.md files.
   'ship-plan/runner-child.md': ['## Is this a runner child', '## Questions and answers', '## Ledger lines',
     '## Never touch what the runner guards', '## The final line'],
-  'ship-plan/modes.md': ['## Queued mode', '## Follow-up run', '## Runner mode'],
-  'ship-issue/modes.md': ['## Queued mode', '## Follow-up run', '## Runner mode'],
+  'ship-plan/modes.md': ['## Queued mode', '## Unattended mode', '## Follow-up run', '## Runner mode'],
+  'ship-issue/modes.md': ['## Queued mode', '## Unattended mode', '## Follow-up run', '## Runner mode'],
   'verify-and-fix/modes.md': ['## Runner mode'],
   'verify-and-fix/lessons.md': [],
   'ship-plan/templates.md': ['## PR body'],
@@ -149,7 +149,7 @@ const FILES = {
     '## I3. The one question batch — see [phase-spec.md](phase-spec.md); read it when this phase starts',
     '## I4. Plan: the Plan stage — see [phase-plan.md](phase-plan.md); read it when this phase starts',
     '## I5. Tracker — see [phase-plan.md](phase-plan.md); read it when this phase starts',
-    '## I6. Hand off', '## Queued mode (ship-queue)', '## Follow-up run', '## Runner mode (ship-runner)', '## Red flags',
+    '## I6. Hand off', '## Queued mode (ship-queue)', '## Unattended mode (ship-backlog)', '## Follow-up run', '## Runner mode (ship-runner)', '## Red flags',
   ],
   // Ship runner (2026-11-03): phase sections moved verbatim from SKILL.md.
   'ship-issue/phase-spec.md': ['## I0. Route: what already exists',
@@ -222,6 +222,8 @@ const PHRASES = {
     '## 6b. Validate the deploy', '.claude/ship-plan/ship-plan/',
     // Ship runner (2026-11-03): the phrases of moved sections are pinned in their phase files below.
     ...SKILL_RUNNER, 'started by ship-queue as its child session', 'printenv SHIP_QUEUE_PARENT',
+    // ship-backlog (#193): the unattended test.
+    'printenv SHIP_UNATTENDED',
     // Effort profiles (2026-12-05): the flag, passed on only when given.
     '--profile <level>',
     // ship-plan logs follow-ups (#39).
@@ -258,8 +260,13 @@ const PHRASES = {
     // Lessons PRs after a cut-off (#131).
     'do its `Phase: 8` too',
     // Rare cases in files of their own (#187).
-    "each on its condition, the files that one, or a file so read, names"],
-  'ship-issue/modes.md': ['/ship-queue <parent> <KEY>: <answers>', 'never `AskUserQuestion`', 'started by ship-queue as its child session', 'Phase: I6'],
+    "each on its condition, the files that one, or a file so read, names",
+    // ship-backlog (#193).
+    'printenv SHIP_UNATTENDED', '(../ship-issue/modes.md#unattended-mode)'],
+  'ship-issue/modes.md': ['/ship-queue <parent> <KEY>: <answers>', 'never `AskUserQuestion`', 'started by ship-queue as its child session', 'Phase: I6',
+    // ship-backlog (#193): the child's contract with the script, and what a comment can never settle.
+    'printenv SHIP_UNATTENDED', 'UNATTENDED: <result>', 'settles its question and nothing else', 'whose `Asked:` line is still pending',
+    "Answers from the issue's comments, copied exactly:"],
   'verify-and-fix/modes.md': ['`kind` `verify`', 'Done:',
     // Review rules (#91).
     'except where section 7 writes `Stopped:`'],
@@ -879,6 +886,8 @@ const PHRASES = {
     'a mode-only change or a pure rename', 'no diff at all for a clean merge'],
   'ship-issue/SKILL.md': ["The Slack channel's answer never names a channel", ...SKILL_RUNNER, 'read [worktree.md](worktree.md)', '.claude/ship-plan/ship-issue/',
     'started by ship-queue as its child session', 'printenv SHIP_QUEUE_PARENT',
+    // ship-backlog (#193): the unattended test.
+    'printenv SHIP_UNATTENDED',
     // Effort profiles (2026-12-05).
     '--profile <level>',
     // ship-plan logs follow-ups (#39).
@@ -1012,7 +1021,7 @@ const PHRASES = {
     'in the checkout that holds the branch, while no run works there', 'filled in (not when a later `Still pending:` line says that only the answer is missing)', 'one that says `not read`: its error', 'with the reason in a later `Still pending:` line',
     'one that says `perhaps in`: that text is checked', 'one `in an earlier text of` a log: only revoked, not removed', 'a run reads those messages only right before a merge',
     'one that says `history rewritten`: that the branch was rewritten', 'the answer alone does not settle it'],
-  'ship-issue/worktree.md': ['The ship-queue worktree'],
+  'ship-issue/worktree.md': ['The ship-queue worktree', 'The ship-backlog worktree (unattended mode)'],
   'ship-plan/notifiers/slack.md': ["No SHA of a commit on a PR's branch goes in it.", 'Merged reaction:', 'thread_ts', 'Slack: re-review', 'Slack: merged reaction',
     // Secrets, untrusted text and permissions (#74).
     'where everyone who can read this repo sees them', 'channel_types: "private_channel"', 'with no public one found, "Don\'t post to Slack" is',
@@ -1135,6 +1144,7 @@ const GH_ISSUES = [
 
 const SHIP_PLAN_ALLOWED_TOOLS = [
   'Bash(printenv SHIP_QUEUE_PARENT)', // Token wave 1: the queued test of a ship-queue child.
+  'Bash(printenv SHIP_UNATTENDED)', // ship-backlog (#193): the unattended test of its child.
   'Bash(printenv SHIP_RUNNER)', // Ship runner (2026-11-03): the Runner mode test of a runner child.
   'Bash(printenv SHIP_RUNNER_KEY)', // Ship runner review round 3 (D5): the item key the runner gives a child.
   ...BRANCH_TYPES.map((t) => `Bash(git switch -c ${t}/*)`),
@@ -1194,6 +1204,7 @@ const SHIP_PLAN_ALLOWED_TOOLS = [
 
 const SHIP_ISSUE_ALLOWED_TOOLS = [
   'Bash(printenv SHIP_QUEUE_PARENT)', // Token wave 1: the queued test of a ship-queue child.
+  'Bash(printenv SHIP_UNATTENDED)', // ship-backlog (#193): the unattended test of its child.
   'Bash(printenv SHIP_RUNNER)', // Ship runner (2026-11-03): the Runner mode test of a runner child.
   'Bash(printenv SHIP_RUNNER_KEY)', // Ship runner review round 3 (D5): the item key the runner gives a child.
   ...BRANCH_TYPES.map((t) => `Bash(git switch -c ${t}/*)`),

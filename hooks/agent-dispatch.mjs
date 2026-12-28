@@ -160,9 +160,10 @@ const shipSkillLoaded = (transcript) => read(transcript).split('\n')
 
 // The deny reason when a ship run's main session is on a seat below the floor, or null. The floor is
 // FLOOR, or the config's `Session` rows when it has a valid one. It runs before `decide`, so a fork,
-// which inherits the seat, is refused too. findLedger runs only on a refused seat.
+// which inherits the seat, is refused too. findLedger runs only on a refused seat. A headless child
+// (ship runner, ship-queue, or ship-backlog's SHIP_UNATTENDED) keeps the seat its starter gave it.
 export function decideSeat(input, env, findLedger, readConfig = () => '') {
-  if (input.agent_id || env.SHIP_RUNNER || env.SHIP_QUEUE_PARENT) return null;
+  if (input.agent_id || env.SHIP_RUNNER || env.SHIP_QUEUE_PARENT || env.SHIP_UNATTENDED) return null;
   const effort = input.effort?.level;
   const rows = sessionFloors(attempt(readConfig, ''));
   const floors = rows ?? FLOOR;

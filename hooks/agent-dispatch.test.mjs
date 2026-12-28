@@ -516,9 +516,9 @@ test('seat: a subagent (agent_id set) on a wrong seat: allowed', () => {
   assert.equal(runHook(dir, FULL, { ...SONNET, transcript_path, agent_id: 'a1' }), null);
 });
 
-test('seat: SHIP_RUNNER or SHIP_QUEUE_PARENT set, wrong seat: allowed', () => {
+test('seat: SHIP_RUNNER, SHIP_QUEUE_PARENT or SHIP_UNATTENDED set, wrong seat: allowed', () => {
   const { dir, transcript_path } = shipSession();
-  for (const name of ['SHIP_RUNNER', 'SHIP_QUEUE_PARENT']) {
+  for (const name of ['SHIP_RUNNER', 'SHIP_QUEUE_PARENT', 'SHIP_UNATTENDED']) {
     assert.equal(runHook(dir, FULL, { ...SONNET, transcript_path }, { [name]: '1' }), null, name);
   }
 });

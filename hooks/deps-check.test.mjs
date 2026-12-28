@@ -246,7 +246,7 @@ test('hook: after an update, only newly missing items are reported', noWin, () =
   assert.doesNotMatch(msg, /- az — /);
 });
 
-for (const marker of ['SHIP_RUNNER', 'SHIP_QUEUE_PARENT']) {
+for (const marker of ['SHIP_RUNNER', 'SHIP_QUEUE_PARENT', 'SHIP_UNATTENDED']) {
   test(`hook: a headless ship child (${marker}) neither reports nor stamps`, noWin, () => {
     const w = world({ clis: [] });
     const r = run({ ...w.env, [marker]: '1' });

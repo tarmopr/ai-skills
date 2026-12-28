@@ -20,6 +20,21 @@ SKILL.md and the phase files applies, except:
 - **Follow-ups** (section 7, step 7): the triage and the supersede check run as unqueued; a `Triage: ask` table goes in the batch comment. No follow-up runs: the report names `/ship-issue <KEY>` for each follow-up issue.
 - **Lessons** (section 8): branch `docs/ship-plan-lessons-<yyyy-mm-dd>-<KEY-n>`, so a queue's runs on one day do not collide (none under `## Logs` `Location: local`). Write `Lessons branch: <name>` on creating it; the queue reads it to know the branch is its own. Write `Lessons PR:` as unqueued. The rest of section 8 is unchanged.
 
+## Unattended mode
+
+**A run is unattended** when `printenv SHIP_UNATTENDED` prints this run's issue
+key (its ledger's first-line `Issue:`, or before the ledger exists the plan's
+`From ship-issue` block). Another key, or none: it is not. Queued mode applies,
+and an unattended run counts as a queued run wherever a file names one, except
+as ship-issue's *Unattended mode* says. **Read
+[that section](../ship-issue/modes.md#unattended-mode) first,** unless it is
+still in this conversation: its rules for questions, answers, permissions, the
+checkout, the end of the turn and the final line hold here as they stand. And:
+
+- **Which run** (section 0, step 2): the one whose `Issue:` is that key, open or `Phase: done`. No `Current:` line is needed, and it never asks which. The answers in the prompt are for that ledger, also when nothing stands after the argument's `<run>:`.
+- **As queued:** the `Outcome:` line, the review wait, no follow-up runs, and the lessons branch name.
+- **A next part** (section 7, step 2): no handoff; the report names it with its start line.
+
 ## Follow-up run
 
 **A run is a follow-up run** when its issue's text has, on a line of its own, `Follow-up of <KEY> (generation 1)` (anywhere: the plan is appended below it) and the ledger of that `<KEY>`'s run, in this checkout or any other that `git worktree list` shows (a follow-up moved to a worktree leaves it behind; keep its absolute path for the result line and the chain report), has a `Follow-up run: <this issue> started …` line with no `Follow-up result: <this issue>` line after it ([follow-ups.md](follow-ups.md), *Follow-up runs*). Nobody answers during the chain. All of SKILL.md and the phase files applies, except:

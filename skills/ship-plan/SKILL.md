@@ -4,6 +4,7 @@ description: Use when a written implementation plan exists and the user wants it
 argument-hint: '[plan file path, or issue key] [--runner | --session] [--profile <level>] [--follow-ups]'
 allowed-tools:
   - Bash(printenv SHIP_QUEUE_PARENT)
+  - Bash(printenv SHIP_UNATTENDED)
   - Bash(printenv SHIP_RUNNER)
   - Bash(printenv SHIP_RUNNER_KEY)
   - Bash(git switch -c feature/*)
@@ -380,6 +381,10 @@ there, for that step, in every mode.
 
 A run started by ship-queue as its child session follows different rules
 (nobody watches, it asks nothing). **When `printenv SHIP_QUEUE_PARENT` prints a parent key, read [modes.md](modes.md#queued-mode).**
+
+## Unattended mode (ship-backlog)
+
+**When `printenv SHIP_UNATTENDED` prints an issue key, read [modes.md](modes.md#unattended-mode).**
 
 ## Follow-up run
 
