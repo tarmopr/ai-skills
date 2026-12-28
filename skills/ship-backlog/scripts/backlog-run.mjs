@@ -15,7 +15,7 @@ export const SHIPPED = ['done', 'merged-open'];
 // What the user has not heard of yet, by issue: true when a run ended, false when only a comment was posted.
 export const addNews = (state, key, ended) => { state.news = { ...state.news, [key]: ended || Boolean(state.news?.[key]) }; };
 // The work was cut off by something that has nothing to do with the issue: the next start goes on with it.
-export const CUT_OFF = ['usage-limit', 'env-error'];
+export const CUT_OFF = ['usage-limit', 'env-error', 'limit-set'];
 const RESULT_LINE = new RegExp(`^[*\`]*UNATTENDED: (${CHILD_RESULTS.join('|')})(?![\\w-])[ :—-]*(.*)$`, 'gm');
 
 const IDLE_MS = Number(process.env.SHIP_BACKLOG_IDLE_MS) || 120 * 60000;
@@ -34,6 +34,10 @@ function promptText(key, { plan, profile, answers }) {
 
 const within24h = (list) => list.filter((x) => Date.now() - Date.parse(x.at) < DAY_MS);
 
+// The children that ended and told no cost (killed, or no result line), by when each ended.
+const unknownCosts = (state) => Object.entries(state.issues)
+  .flatMap(([key, i]) => (i.sessions ?? []).filter((c) => c.costUsd === null && c.to).map((c) => ({ key, at: c.to })));
+
 // Which limit stops a run of this issue, or null. The issues of a day are counted by issue: going on
 // with one that was started in these 24 hours is no new one.
 export function limitReached(state, key) {
@@ -41,6 +45,10 @@ export function limitReached(state, key) {
   if (area.max !== null && shipped.length >= area.max) return `max ${area.max} is reached`;
   const started = new Set(within24h(state.starts).map((s) => s.key));
   if (settings.maxIssuesPerDay !== null && !started.has(key) && started.size >= settings.maxIssuesPerDay) return `Max issues per day: ${settings.maxIssuesPerDay} is reached`;
+  if (settings.maxCostPerDay !== null) {
+    const last = within24h(unknownCosts(state)).sort((a, b) => Date.parse(a.at) - Date.parse(b.at)).at(-1);
+    if (last) return `Max cost per day: ${settings.maxCostPerDay} USD, and the cost of a child of ${last.key} is unknown: no run before ${iso(Date.parse(last.at) + DAY_MS)}`;
+  }
   const cost = within24h(state.costs).reduce((sum, c) => sum + (c.costUsd ?? 0), 0);
   if (settings.maxCostPerDay !== null && cost >= settings.maxCostPerDay) return `Max cost per day: ${settings.maxCostPerDay} USD is reached ($${cost.toFixed(2)})`;
   return null;
@@ -198,20 +206,25 @@ export function run({ main, dir, loop, key, plan }) {
     let network = 0;
     let again = false;
     for (;;) {
+      // the child before may have used a limit up, or told no cost
+      const limit = progress.children ? inLoop(dir, loop, (state) => limitReached(state, key)) : null;
+      if (limit) return end('limit-set', limit);
       const t0 = Date.now();
       progress.childRuns = true;
       change((issue) => (issue.sessions ??= []).push({ run: n, at: iso(t0), to: null, sessionId: null, costUsd: null, minutes: null }));
       const r = await runChild(child);
+      // a child that never started cost nothing
+      const costUsd = /^spawn failed:/.test(r.error ?? '') ? 0 : r.costUsd;
       progress.children++;
       progress.ms += Date.now() - t0;
-      progress.costUsd += r.costUsd ?? 0;
-      if (r.costUsd === null) progress.costUnknown++;
+      progress.costUsd += costUsd ?? 0;
+      if (costUsd === null) progress.costUnknown++;
       if (r.text) progress.text = r.text;
       childEnded((issue, state) => {
-        state.costs = [...within24h(state.costs), { key, at: iso(), costUsd: r.costUsd }];
-        if (state.loop) state.loop.costUsd += r.costUsd ?? 0;
-        issue.costUsd = (issue.costUsd ?? 0) + (r.costUsd ?? 0);
-        Object.assign(issue.sessions.at(-1), { sessionId: r.sessionId, costUsd: r.costUsd, minutes: Math.round((Date.now() - t0) / 60000) });
+        state.costs = [...within24h(state.costs), { key, at: iso(), costUsd }];
+        if (state.loop) state.loop.costUsd += costUsd ?? 0;
+        issue.costUsd = (issue.costUsd ?? 0) + (costUsd ?? 0);
+        Object.assign(issue.sessions.at(-1), { sessionId: r.sessionId, costUsd, minutes: Math.round((Date.now() - t0) / 60000) });
       });
       if (isLimitError(r.error)) {
         network = 0;

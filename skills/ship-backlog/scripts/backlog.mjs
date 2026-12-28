@@ -102,7 +102,7 @@ const WAITING = NOTED_STATUS.filter((s) => !['done', 'back', 'open'].includes(s)
 const unhandledOf = (state) => Object.entries(state.issues).filter(([, i]) => i.status !== 'running' && i.runs && i.endedRun === i.runs && i.handled !== i.runs)
   .map(([key, i]) => ({ key, run: i.runs, result: i.result, reason: i.reason ?? null, pending: i.pending ?? [], report: i.report ?? null }));
 // Of these, what stopped the loop then is no reason to stop a new one.
-const LOOP_ENDS = ['usage-limit', 'env-error', 'base-red'];
+const LOOP_ENDS = ['usage-limit', 'env-error', 'limit-set', 'base-red'];
 const keptOf = (main, state) => Object.entries(state.issues).filter(([key, i]) => i.status === 'done' && existsSync(worktreePath(main, key))).map(([key]) => ({ key, worktree: worktreePath(main, key) }));
 
 // The worktrees the loop makes in the main checkout never show up there as untracked files.

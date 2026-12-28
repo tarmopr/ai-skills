@@ -128,7 +128,7 @@ After every `run`, in this order:
 
 1. **`answersRejected`**, from any command: `restored: true`: nothing. `restored: false` with a key: read that issue's comments again from before its `lastSeen`. `key: null`: tell the user the reason.
 2. **Check the line against the world,** and correct it with `note` `{"status": …}`. `done`: its PR reads merged and the issue is in its done status. The PR reads not merged: `not-merged`; anything else missing or not to be read: `merged-open`. `waiting`: `pending` holds a line, else `blocked`.
-3. **`note`** the `pr` as it reads now, in triage.md's form for the new status, so only a later change counts, and the `questions` (comments.md), null when none is left. After `usage-limit`, `env-error` and `interrupted` the old `questions` stay; after `limit-set` and `held`, where no child ran, note neither.
+3. **`note`** the `pr` as it reads now, in triage.md's form for the new status, so only a later change counts, and the `questions` (comments.md), null when none is left. After `usage-limit`, `env-error`, `interrupted` and a `limit-set` that has a `run`, the old `questions` stay; after `held`, and a `limit-set` with no `run`, where no child ran, note neither.
 4. **Act** by the table, then `note` `{"handled": <run>}` (no `run` in the result: nothing), always before a stop.
 5. **Stop,** when the table says so; when the newest `failuresInARow` is 2 or more (`fault`), or `shipped` has reached `--max` (`limit`): `note` prints both; when the user said stop (`user`). Else a new round.
 

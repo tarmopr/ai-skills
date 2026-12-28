@@ -2110,3 +2110,56 @@ test('until: a clock that jumps ahead ends the wait at once; one that jumps back
   await run(2, -3 * 3600e3);
   assert.equal(ticks, 240);
 });
+
+// ---- limits and guards that hold with nobody watching (#206)
+
+const DAY = 24 * 3600e3;
+const COSTLY = { config: ['## Backlog', '- Max cost per day: 100'] };
+
+test('Max cost per day: a child that told no cost stops the next one, also within the run', (t) => {
+  const w = setup(t, COSTLY);
+  w.start();
+  const r = w.ok(['run', 'A-1'], { modes: [{ FAKE_CLAUDE: 'hang' }], env: { SHIP_BACKLOG_IDLE_MS: '700' } });
+  assert.deepEqual([r.result, r.children, r.costUnknown], ['limit-set', 1, 1]);
+  assert.match(r.reason, /cost of a child of A-1 is unknown: no run before \d{4}-/);
+  assert.equal(w.state().issues['A-1'].status, 'interrupted');
+  const next = w.ok(['run', 'A-2']);
+  assert.deepEqual([next.result, w.children().length], ['limit-set', 0]);
+  // it ended that loop: the next one does not stop on it again
+  assert.deepEqual(w.start({}, '--take-over').unhandled, []);
+  // and it counts for 24 hours, not for ever
+  const s = w.state();
+  s.issues['A-1'].sessions[0].to = new Date(Date.now() - DAY - 60000).toISOString();
+  writeState(w.dir, s);
+  assert.equal(w.ok(['run', 'A-2']).result, 'done');
+});
+
+test('Max cost per day: a child whose script was killed told no cost', async (t) => {
+  for (const signal of ['SIGTERM', 'SIGKILL']) {
+    const w = setup(t, COSTLY);
+    w.start();
+    if (signal === 'SIGKILL') await killed(t, w, ['A-1']);
+    else {
+      const p = w.bg(['run', 'A-1'], { modes: [{ FAKE_CLAUDE: 'hang' }] });
+      await w.childPid(p);
+      p.kill(signal);
+      await p.done;
+    }
+    const r = w.ok(['run', 'A-2']);
+    assert.deepEqual([r.result, w.children().length], ['limit-set', 0], signal);
+  }
+});
+
+test('Max cost per day: a child that never started cost nothing', (t) => {
+  const w = setup(t, COSTLY);
+  w.start();
+  assert.equal(w.ok(['run', 'A-1'], { env: { CLAUDE_BIN: join(BIN, 'no-such') } }).result, 'env-error');
+  assert.equal(w.ok(['run', 'A-2']).result, 'done');
+});
+
+test('a further child of a run is held to the limits too', (t) => {
+  const w = setup(t, { config: ['## Backlog', '- Max cost per day: 0.005'] });
+  w.start();
+  const r = w.ok(['run', 'A-1'], { modes: [{ FAKE_CLAUDE: 'limit' }, DONE] });
+  assert.deepEqual([r.result, r.children, w.children().length], ['limit-set', 1, 1]);
+});
