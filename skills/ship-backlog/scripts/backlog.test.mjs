@@ -1541,6 +1541,19 @@ test('stop: what a session that was closed did not tell is told by the next stop
   w.ok(['note', 'A-1', w.file({ handled: run, status: 'not-merged' })]);
   again();
   assert.deepEqual(stop('nothing', ''), { tell: true, shipped: [] });
+  // nor is one that a person closed after a run that did not ship
+  w.start();
+  w.ok(['run', 'A-3'], { modes: [says('blocked x')] });
+  w.ok(['note', 'A-3', w.file({ handled: 1 })]);
+  w.ok(['note', 'A-3', w.file({ status: 'done' })]);
+  assert.deepEqual(stop('nothing', ''), { tell: true, shipped: [] });
+  // a stop before the result was handled told it: handling it later is no news
+  w.start();
+  w.ok(['run', 'A-4'], { modes: [says('done x')] });
+  assert.deepEqual(stop('fault', 'note failed'), { tell: true, shipped: ['A-4'] });
+  w.start();
+  w.ok(['note', 'A-4', w.file({ handled: 1 })]);
+  assert.deepEqual(stop('fault', 'note failed'), { tell: false, shipped: [] });
 });
 test('stop: a red base is told once per text, by the text of the last stop', (t) => {
   const w = setup(t);

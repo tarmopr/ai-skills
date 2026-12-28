@@ -24,7 +24,7 @@ import { makeDir, runGit } from '../../ship-plan/scripts/runner-lib.mjs';
 import { checkedLoop, checkKey, DAY_MS, holding, inLoop, iso, living, loadState, log, lost, mainCheckout, MINUTE, narrowerTrust, newLoop, oneLine, PROFILES, readSettings, redactAll, refuseLive, Refused, stateDir, until, update, Usage } from './backlog-lib.mjs';
 import { answersFile, isQuestions, keepQuestions, kept, peekQuestions, settleQuestions } from './backlog-answers.mjs';
 import { writeHandoff } from './backlog-handoff.mjs';
-import { addNews, CHILD_RESULTS, CUT_OFF, FAILURES, limitReached, run, settle, SHIPPED, tally } from './backlog-run.mjs';
+import { addNews, CHILD_RESULTS, FAILURES, limitReached, run, settle, SHIPPED, tally } from './backlog-run.mjs';
 import { heldBy, readTrees, snapshot, tidy, worktreeOf, worktreePath } from './backlog-work.mjs';
 
 export { until };
@@ -311,8 +311,7 @@ function note(main, dir, [key, file], { loop }) {
     if (result && FAILURES.includes(status)) result.failed = true;
     // nor did it ship
     if (SHIPPED.includes(issue.result) && CHILD_RESULTS.includes(status) && !SHIPPED.includes(status)) state.loop.shipped = state.loop.shipped.filter((k) => k !== key);
-    const ended = Boolean(handled) && !CUT_OFF.includes(issue.result);
-    if (ownComments?.length || ended) addNews(state, key, ended);
+    if (ownComments?.length) addNews(state, key, false);
     if (handled) {
       issue.handled = handled;
       log(dir, `${key}: run ${handled} handled`);
@@ -397,7 +396,7 @@ function stop(main, dir, [file], { loop }) {
   const out = inLoop(dir, loop, (state) => {
     const { costUsd } = state.loop;
     // with those that an earlier loop shipped and nobody told
-    const untold = Object.keys(state.news ?? {}).filter((key) => state.news[key] && SHIPPED.includes(state.issues[key]?.status));
+    const untold = Object.keys(state.news ?? {}).filter((key) => state.news[key] && [state.issues[key]?.result, state.issues[key]?.status].every((s) => SHIPPED.includes(s)));
     const shipped = [...new Set([...untold, ...state.loop.shipped])];
     const why = oneLine(text ?? '');
     const now = isTold(dir, state, kind, why);
