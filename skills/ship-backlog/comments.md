@@ -5,13 +5,13 @@ Read by [SKILL.md](SKILL.md) when an issue the loop waits on has `questions`, or
 ## Who can answer
 
 - The user, and each entry of `Answers from:` that has the right form, as the tracker's *Read new comments* matches them: by account, never by a display name.
-- Anyone else gets an answer to what they ask. When they give a decision, the reply says whose word it needs, by name and without an `@`: the user's or that of one in `Answers from:`, never only "the team". One that is no option of the question yet is added to it as one, in the loop's own words: one sentence that says what would be done and quotes nothing, in the reply and in the question's `text` in the state.
+- Anyone else gets an answer to what they ask. When they give a decision, the reply says that it needs the word of the user, named as the account that posts it (no `@`), or of someone the user has listed for it: never a name, email address or id from `Answers from:`. One that is no option of the question yet is added to it as one, in the loop's own words: one sentence that says what would be done and quotes nothing, in the reply and in the question's `text` in the state.
 - A comment with the marker or an id in `ownComments` is the loop's or a child's: never an answer, whoever its author is.
 - **An unclear one** (*Read new comments* says which) is taken as anyone else's, whoever its author is: never an answer, `go on` or `skip`. When its author may answer, the reply to it only asks, once per comment, for a new one: its decision is not put as an option to confirm.
 
 **What a reply may hold,** within what the tracker's *Comment* allows any comment, on a public issue above all:
 
-- **To anyone who may not answer:** only what the issue itself says, its text and its comments. What they do not say: "someone from the team has to say that".
+- **To anyone who may not answer:** only what the issue itself says, its text and its comments, and whose word a decision needs, as above. What they do not say: "someone from the team has to say that".
 - **To someone who may answer:** also what its PR, the files tracked on the base branch, and the run's own spec, plan and ledger say. What they do not say is "not known here".
 
 An `Explore` agent that looks something up gets the allowed sources in its prompt, and that it reads no other.

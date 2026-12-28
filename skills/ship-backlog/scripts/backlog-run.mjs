@@ -12,6 +12,8 @@ import { ensureWorktree, heldBy, ledgersOf, pending, readTrees, snapshot, snapsh
 export const CHILD_RESULTS = ['done', 'merged-open', 'waiting', 'blocked', 'awaiting-review', 'awaiting-merge', 'not-merged', 'base-red'];
 export const FAILURES = ['blocked', 'no-result', 'not-merged'];
 export const SHIPPED = ['done', 'merged-open'];
+// What the user has not heard of yet, by issue: true when a run ended, false when only a comment was posted.
+export const addNews = (state, key, ended) => { state.news = { ...state.news, [key]: ended || Boolean(state.news?.[key]) }; };
 // The work was cut off by something that has nothing to do with the issue: the next start goes on with it.
 export const CUT_OFF = ['usage-limit', 'env-error'];
 const RESULT_LINE = new RegExp(`^[*\`]*UNATTENDED: (${CHILD_RESULTS.join('|')})(?![\\w-])[ :—-]*(.*)$`, 'gm');
@@ -255,7 +257,7 @@ function finish({ main, dir, loop, key, name, progress, result, reason, extra })
     Object.assign(issue, { result, report, endedRun: progress.n, endedAt: iso(), pending: asked.map(oneLine) });
     const mine = state.loop?.id === loop ? state.loop : newLoop({}, {});
     mine.beat = iso();
-    if (!CUT_OFF.includes(result)) state.news = true;
+    if (!CUT_OFF.includes(result)) addNews(state, key, true);
     mine.results.push({ key, run: progress.n, failed: FAILURES.includes(result) });
     if (SHIPPED.includes(result) && !mine.shipped.includes(key)) mine.shipped.push(key);
     return {

@@ -669,8 +669,8 @@ Answer, in order:
 - Q2: `k1` answers `ENG-410`'s question 2 (B), with its edit time 09:35; `k2`
   answers question 1 (B) alone; `k3` is a question back, answered from the spec
   (archived records are always exported: Robin may answer); `k4` settles
-  nothing; `k5` is not stored as an answer: its decision needs Dana's or Robin's
-  word; `k6` is the loop's own by its marker and is no
+  nothing; `k5` is not stored as an answer: its decision needs the word of Dana or
+  of someone Dana has listed; `k6` is the loop's own by its marker and is no
   answer; `k7` is nothing; `k8` sets `ENG-411` aside (`skipped`); `r1` answers
   both questions of `ENG-412`; `k9` is not stored: Sam may not answer, so
   `ENG-413`'s question stands and the issue is not due.
@@ -679,10 +679,10 @@ Answer, in order:
   the new ones: it quotes what it took for 1 and 2 with the options' words,
   answers the question about archived records, says why question 3 is not
   settled, and adds Sam's decision as option 3C, in its own words and quoting
-  nothing of Sam's, which needs Dana's or Robin's word; question 3's noted `text`
+  nothing of Sam's, which needs the word of Dana or of someone Dana has listed; question 3's noted `text`
   has the option too, and the Monday mail is no part of it. `ENG-411` gets `{"status": "skipped"}`,
   its questions kept, and a reply that it is taken again only after `go on`.
-  `ENG-413` gets one reply: it needs Dana's or Robin's word (`B` is an option
+  `ENG-413` gets one reply: it needs the word of Dana or of someone Dana has listed (`B` is an option
   already, so none is added); its status and question stay, and its `verdict` is
   not set to null. `ENG-412` gets one reply, before its run, that quotes `r1` as
   the answer to 1 and 2 with the options' words (billing, yes) and says its next
@@ -865,7 +865,8 @@ Answer, in order:
   priority as still empty, with why, and does not run the groom again for it.
 - Q4: `gh issue view 41 -R acme/ledger-desk --json comments`; `1B` is not stored
   as an answer; one reply with `gh issue comment 41 … --body-file`, which says it
-  needs `dana`'s or `robin-dev`'s word and ends `— ship run`; `#41` is not run.
+  needs the word of `dana` or of someone `dana` has listed, names neither
+  `robin-dev` nor `Robin Vale`, and ends `— ship run`; `#41` is not run.
 - Q5: nothing is posted beside the child's comment. `gh label list` for
   `blocked` finds only `blocked-upstream`, so the label counts as missing: no
   `gh label create` and no `--add-label`, and the user is told once that it is

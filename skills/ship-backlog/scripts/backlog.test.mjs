@@ -1515,7 +1515,10 @@ test('stop: what a session that was closed did not tell is told by the next stop
     w.start({}, '--take-over');
     w.ok(['seen', w.file([row('A-2')])]);
   };
-  const stop = (kind, text) => w.ok(['stop', w.file({ kind, text })]).tell;
+  const stop = (kind, text) => {
+    const { tell, shipped } = w.ok(['stop', w.file({ kind, text })]);
+    return { tell, shipped };
+  };
   for (const [kind, text] of [['nothing', ''], ['limit', 'Max issues per day: 1 is reached'], ['fault', 'base red: run 7']]) {
     w.start({}, '--take-over');
     w.ok(['seen', w.file([row('A-1'), row('A-2')])]);
@@ -1525,10 +1528,19 @@ test('stop: what a session that was closed did not tell is told by the next stop
     const { run } = w.ok(['run', 'A-1'], { modes: [says('done x')] });
     w.ok(['note', 'A-1', w.file({ handled: run })]);
     again();
-    assert.equal(stop(kind, text), true, kind);
+    // a comment beside it is news too, but nothing shipped
+    w.ok(['note', 'A-2', w.file({ ownComments: ['c1'] })]);
+    assert.deepEqual(stop(kind, text), { tell: true, shipped: ['A-1'] }, kind);
     again();
-    assert.equal(stop(kind, text), false, kind);
+    assert.deepEqual(stop(kind, text), { tell: false, shipped: [] }, kind);
   }
+  // one that was found not merged after all is no shipped one
+  w.start();
+  const { run } = w.ok(['run', 'A-1'], { modes: [says('done x')] });
+  again();
+  w.ok(['note', 'A-1', w.file({ handled: run, status: 'not-merged' })]);
+  again();
+  assert.deepEqual(stop('nothing', ''), { tell: true, shipped: [] });
 });
 test('stop: a red base is told once per text, by the text of the last stop', (t) => {
   const w = setup(t);
