@@ -537,6 +537,7 @@ test('an API error: env-error after one child; a network error is tried again', 
   assert.equal(w.children().length, 1);
   assert.equal(r.result, 'env-error');
   assert.match(r.reason, /API Error: 401/);
+  assert.equal(w.state().issues['A-1'].status, 'interrupted');
   const net = { FAKE_CLAUDE_NETFAILS: `99:${join(dirname(w.main), 'net')}` };
   assert.equal(w.ok(['run', 'A-2'], { modes: [net, net, DONE] }).result, 'done');
   const down = w.ok(['run', 'A-3'], { modes: [net] });
@@ -2206,5 +2207,74 @@ test('Max cost per day: a child cut off after a result line told only a part of 
   const r = w.ok(['run', 'A-1'], { modes: [{ FAKE_CLAUDE: 'apierror' }], env: does('process.exitCode = 1') });
   assert.deepEqual([r.result, r.costUnknown], ['env-error', 0]);
   assert.match(r.reason, /^exit 1; is_error: /);
+  assert.equal(w.ok(['run', 'A-2']).result, 'done');
+});
+
+test('both daily limits count the last 24 hours, no more and no less', (t) => {
+  const w = setup(t, { config: ['## Backlog', '- Max issues per day: 1', '- Max cost per day: 1'] });
+  w.start();
+  const minutesShort = (n) => new Date(Date.now() - DAY + n * 60000).toISOString();
+  const run = (key, past) => {
+    writeState(w.dir, { ...w.state(), starts: [], costs: [], ...past });
+    return w.ok(['run', key]);
+  };
+  assert.match(run('A-1', { starts: [{ key: 'A-9', at: minutesShort(1) }] }).reason, /Max issues per day/);
+  assert.equal(run('A-1', { starts: [{ key: 'A-9', at: minutesShort(-1) }] }).result, 'done');
+  assert.match(run('A-2', { costs: [{ key: 'A-9', at: minutesShort(1), costUsd: 5 }] }).reason, /Max cost per day/);
+  assert.equal(run('A-2', { costs: [{ key: 'A-9', at: minutesShort(-1), costUsd: 5 }] }).result, 'done');
+});
+
+test('a run that ends done with no answers marks the pending handoff as used', (t) => {
+  const w = setup(t);
+  w.start();
+  w.ok(['run', 'A-1'], { modes: [says('blocked x')] });
+  const { handoff } = w.ok(['handoff', 'A-1', w.file('1. put the sign-in right\n')]);
+  const status = () => parse(readFileSync(handoff, 'utf8')).meta.status;
+  assert.equal(status(), 'pending');
+  assert.equal(w.ok(['run', 'A-1']).result, 'done');
+  assert.equal(status(), 'consumed');
+});
+
+test('a usage limit: the next child starts at the stated reset, not before', (t) => {
+  const w = setup(t);
+  w.start();
+  const at = Math.round(Date.now() / 1000) + 3;
+  assert.equal(w.ok(['run', 'A-1'], { modes: [{ FAKE_CLAUDE: 'limit', FAKE_CLAUDE_RESETS_AT: String(at) }, DONE] }).result, 'done');
+  assert.ok(Date.parse(w.state().issues['A-1'].sessions[1].at) >= at * 1000);
+});
+
+test('a git fetch that fails on the network is tried again', (t) => {
+  const w = setup(t);
+  w.start();
+  // `origin` through a helper: the first call fails as a lost network does, later ones serve the repo
+  const tries = w.file('');
+  const helper = w.file('#!/bin/sh\necho x >> "$1"\n[ "$(wc -l < "$1")" -gt 1 ] && exec git "$2" "$3"\n'
+    + 'echo "ssh: Could not resolve host: example.invalid" >&2\nexit 128\n');
+  chmodSync(helper, 0o755);
+  git(w.main, 'config', 'protocol.ext.allow', 'always');
+  git(w.main, 'remote', 'set-url', 'origin', `ext::${helper} ${tries} %s ${w.origin}`);
+  assert.equal(w.ok(['run', 'A-1']).result, 'done');
+  assert.equal(readFileSync(tries, 'utf8'), 'x\nx\n');
+});
+
+test('held: a live ship-issue or verify-and-fix ledger in another checkout', (t) => {
+  const w = setup(t);
+  w.start();
+  const other = join(dirname(w.main), 'other');
+  git(w.main, 'worktree', 'add', '-q', '--detach', other);
+  const issue = put(join(other, issueLedger('A-1')), [issueFirst('A-1')]);
+  const first = w.ok(['run', 'A-1']);
+  assert.deepEqual([first.result, first.ledger, w.children().length], ['held', issue, 0]);
+  // once ship-plan has a ledger, that one decides
+  put(join(other, planLedger('A-1')), [planFirst('A-1', 'done')]);
+  assert.equal(w.ok(['run', 'A-1']).result, 'done');
+
+  // a ship-plan run that looks dead, with verify-and-fix still at work in it
+  const plan = put(join(other, planLedger('A-2')), [planFirst('A-2', '4')]);
+  const old = Date.now() / 1000 - 31 * 60;
+  utimesSync(plan, old, old);
+  const verify = put(join(other, '.superpowers', 'verify-and-fix', 'feat-A-2', 'ledger.md'), ['Round: 1']);
+  assert.equal(w.ok(['run', 'A-2']).ledger, verify);
+  put(verify, ['Round: 1', 'Done: clean']);
   assert.equal(w.ok(['run', 'A-2']).result, 'done');
 });
