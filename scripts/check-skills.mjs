@@ -805,8 +805,8 @@ const PHRASES = {
     'A weak match is left out and named', 'asks nothing', 'The agents only read',
     'before every write but an empty priority, sources and targets alike', 'that blocks an open Urgent or High one', 'unless its quote is a rule line', 'accounts for every key',
     'gets no write and is no target', 'write nothing, report the exact error and stop', "Write only when it is still open, not in a start or review status, and unassigned or the user's:",
-    'has each secret written `[redacted]`', "`git grep -n -F -e '<text>'`", 'only when that line stands in the document', 'Above the table, and again in the report',
-    'no issue without a priority matches'],
+    'Each quote has each secret written `[redacted]`', 'What they return has each secret written `[redacted]`', "`git grep -n -F -e '<text>'`", "a `'` in it written `'\\''`; never as an option or a ref", 'only when that line stands in the document', 'Above the table, and again in the report',
+    'no issue without a priority matches', "what the tracker's *List open issues* returns, nothing else", 'only when every call and every page of its read worked', 'or a *Find open PRs* that fails, leaves the issue alone', 'the comments of the issues set Urgent or High', 'Before the table, with `--unattended` too'],
   // analyze-run (#59).
   'analyze-run/SKILL.md': ['Read-only', 'Names nothing from the analyzed repo', 'files no issue', 'API prices only as a proxy', 'none is counted or computed by hand', 'scripts/usage.mjs',
     // Review depth by risk (#62).

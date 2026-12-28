@@ -18,6 +18,7 @@ again when it turns out worse.
   ship-plan's `follow-ups.md` does this at close-out (`## Follow-ups` in the config), and
   `/groom-backlog` tidies the issues already open and sets missing priorities, on the whole
   backlog or one `--milestone` or `--topic` (`--unattended` writes only empty priorities).
+  The priorities need `- Priority labels: P1, P2, P3` under `## GitHub Issues` in the config.
 - `retro` proposals that are not done in the same session become `idea` issues.
 - This repo is public, and so are its issues. A name from another repo (a ticket key, a repo,
   a host) never goes in an issue, a PR or a commit: describe the case in neutral words.

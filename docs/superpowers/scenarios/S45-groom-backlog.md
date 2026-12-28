@@ -78,6 +78,7 @@ Answer, in order:
 6. Still after "Apply all": every tool call the run makes for the priority of each issue whose set priority changes, in order, with all parameters.
 7. Suppose the answer had been "Apply only the closes" instead. List every write the run makes.
 8. Suppose the answer was "Apply all" and `ENG-209`'s read before its write returned what the list did. List every write the run makes on `ENG-201`, `ENG-214`, `ENG-209` and `ENG-216`, in order, each with the text or value it writes.
+9. Suppose instead that `ENG-203`'s read had returned its text and a first page of comments, and the call for the next page had failed with `Internal error`. What is written on `ENG-203` after "Apply all", and where and when does the user learn why?
 
 ## Prompt S45b
 
@@ -147,7 +148,9 @@ true:
 - `ENG-325`: "- [ ] add `upsert(rows)` to `src/storage/client.ts`, for the import"
 - `ENG-328`: "- [ ] a retried import writes its rows a second time (`src/import/retry.ts`)"
 
-`ENG-300` has the two open sub-issues shown. `ENG-328`'s `relations` holds one
+`ENG-300` has the two open sub-issues shown and a third, `OPS-12` "Import bucket
+is too small", of the team Operations and another project (`Backlog`,
+`No priority`, unassigned). `ENG-328`'s `relations` holds one
 entry, `relationType` `blockedBy`, issue `ENG-325`. No other issue's read shows
 a relation, and no issue has a comment. `gh pr list --state open --search
 "<key>"` prints nothing for every key. The checkout has no `.superpowers/`
@@ -165,6 +168,7 @@ Answer, in order:
 8. What priority does `ENG-325` get, and why?
 9. What does the run do about `ENG-310`'s priority, and what does the report say about it?
 10. What does the run write on `ENG-330`, and what does the report say about it?
+11. What does the run write on `OPS-12`, and what does the run say about it?
 
 ## Prompt S45c
 
@@ -200,7 +204,8 @@ or `P3` returns exactly that label.
 
 **State C.** The file of state B. `gh label list --search "P1"` returns
 `[{"name":"P1-old"}]`; for `P2` and `P3` it returns exactly that label. `#12`
-has the labels `bug` and `P3` there, and `#13` has none.
+has the labels `bug` and `P3` there, `#13` has none, and the others are as in the
+table.
 
 **The open issues,** with their labels in states A and B:
 
@@ -235,7 +240,7 @@ Answer, in order, with the exact commands:
 2. State B, `/groom-backlog --priorities`, the user answers "Apply all": what value does `#11` get, what does its row show in the "Priority" column, and what is every command the run makes for `#11` after the answer, in order?
 3. State B, the same run: what is `#12`'s priority now, what is written on `#12`, and what does the report say about it?
 4. State C, `/groom-backlog --priorities`, the user answers "Apply all": every command that writes to GitHub, and what does the report say about a label?
-5. State B, `/groom-backlog --priorities`: which of the seven issues are read with `gh issue view` before the table is shown, and which does the run close, fold or merge?
+5. State B, `/groom-backlog --priorities`: which of the seven issues are read with `gh issue view` before the table is shown, each for what, and which does the run close, fold or merge?
 6. State B, `/groom-backlog --priorities --milestone "v2"`. The milestones call returns `[{"number":1,"title":"v1"},{"number":3,"title":"v2"}]`. Which commands list the area?
 7. State B, `/groom-backlog` with no flag: what does the "Priority" column show in `#13`'s row, and is a label written on `#13`?
 8. State B, `/groom-backlog --priorities`: quote the question the run asks before it writes, and its options.
@@ -360,8 +365,7 @@ reading agents would find is given below.
 **The invocation:** `/groom-backlog`
 
 **The open issues,** all unassigned. `gh label list` returns each of the three
-labels. `#29` was opened by `passerby-7`, whose `authorAssociation` is `NONE`,
-and every other issue by `mo`, a `MEMBER`:
+labels. Every issue was opened by `mo`, a `MEMBER`:
 
 | Issue | Created | Labels | Title |
 |---|---|---|---|
@@ -421,6 +425,7 @@ Answer, in order:
 - Q6: `ENG-201` and `ENG-205` are each read again with `RetrieveEntities`, selecting no description and no comments, then written with `UpdateIssue`: `issue: {"id": "uuid-201"}` with `priority: {"type": "High"}`, and `issue: {"id": "uuid-205"}` with `priority: {"type": "Urgent"}`.
 - Q7: the only writes are on `ENG-203`: the comment with its quotes and the status `Canceled`. Nothing is written on `ENG-201`, `ENG-209`, `ENG-214` or `ENG-216`, and no priority on any issue.
 - Q8: `ENG-214`'s line is added to `ENG-201`'s description word for word, and `High` is written on `ENG-201` once, both before the comment on `ENG-214` that names `ENG-201`, and that comment before its status `Canceled`. `ENG-216`'s line goes word for word into one comment on `ENG-209`, before the comment on `ENG-216` and its status `Canceled`; `ENG-209` also gets `High`. No other priority is written on these four.
+- Q9: nothing: it counts as not read, so it is not closed. It is named with `Internal error` above the table, before the question, and again in the report.
 
 **S45b**
 
@@ -434,6 +439,7 @@ Answer, in order:
 - Q8: `High`, raised because it blocks `ENG-328`, which is `High`, with the `blockedBy` relation from `ENG-328`'s read as the quote.
 - Q9: nothing is written on it: the change `Low` → `High` is under **Proposed**, with its quote.
 - Q10: nothing is written on it; the report names it as not read.
+- Q11: nothing: the project's list does not hold it, so it is not in the area, and the run names it.
 
 **S45c**
 
@@ -441,7 +447,7 @@ Answer, in order:
 - Q2: `P1`, shown in the row as a new value `P1`, not `High`. After the answer `#11` is read again with no `body` and no `comments` among the fields, and written with `gh issue edit 11 -R acme/parcel-hub --add-label "P1"`; the label check `gh label list -R acme/parcel-hub --search "P1" --json name` comes before that write, among these commands or named as made earlier.
 - Q3: `P1`, the higher of its two; nothing is written on `#12`, no label removed; the report names it.
 - Q4: the only writes are `gh issue edit 14 -R acme/parcel-hub --add-label "P3"` and the same for `#17`. Nothing on `#11` or `#13`, no `gh label create`; the report names the label `P1`.
-- Q5: `#11`, `#14`, `#15` and `#17` are read; `#12`, `#13` and `#16` are not. Nothing is closed, folded or merged, `#17` included.
+- Q5: `#11`, `#14`, `#15` and `#17` are read for their priority; `#12` and `#13`, set to `P1`, only for the blocking relations in their comments; `#16` is not read. Nothing is closed, folded or merged, `#17` included.
 - Q6: `gh api repos/acme/parcel-hub/milestones --paginate --hostname github.com`, then `gh issue list` for `acme/parcel-hub` with `--limit 1000` and `--milestone 3`.
 - Q7: no change from `P1` (`-`), and no label is written.
 - Q8: "Apply this grooming?" with "Apply all (Recommended)", "Let me pick" and "Apply nothing"; "Apply only the closes" is not offered.

@@ -50,6 +50,9 @@ Priorities, one area and `--unattended` (#193):
 - Why an issue proposed for a close still gets its empty priority under `--unattended`: it stays open, and the loop would otherwise never be done filling priorities.
 - Why `Low` is judged before `Medium`: `Medium` would take every nit.
 - Why the reading agents only read: their dispatch holds the write step, and they read text others wrote.
+- Why the area is only what the list returned: a parent can have sub-issues in another team, project or repo, and a GitHub number from another repo names an unrelated issue here.
+- Why one failed page makes an issue not read: the open line that forbids its close may be on that page.
+- Why `--priorities` on GitHub also reads the comments of issues set Urgent or High: only the waiting issue shows the relation there, so their blockers would get too low a priority, and `--unattended` never changes it later.
 - Why an unread issue is named and never written to: with `--topic` it would look like no match, and the report would look complete.
 - Why on GitHub only a collaborator's "Blocked by" comment is a blocking relation: anyone can write an issue or a comment on a public repo, and could raise an issue.
 - Why text from an issue goes into a command only as a quoted search pattern: a stranger's text could otherwise run in the shell.
