@@ -7,7 +7,7 @@
 //  - for a script that was killed, the record beside the store does (readStore): the hash of each file,
 //    written with it. A child that forges both a file and its hash, and whose script is killed before
 //    the child ends, is not found out.
-// The questions of each issue, with their answers, stand in state.json for the session to read; what
+// The questions of each issue, with their answers, stand in state.json, for `state` to print; what
 // counts is the copy beside the kept answers, <KEY>.questions.json, guarded in the same way.
 import { createHash } from 'node:crypto';
 import { chmodSync, lstatSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';

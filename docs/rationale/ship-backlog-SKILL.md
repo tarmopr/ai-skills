@@ -32,7 +32,7 @@ Reasons behind skills/ship-backlog/ (SKILL.md, triage.md, comments.md, scripts/)
 - Why a run's own comment needs the account too: anyone can type the marker, and a stranger's copy of a question would keep it from being asked.
 - Why a call that fails twice is never "nothing there": a failed post would count as asked, with nobody seeing the question; a failed read would count as no answer, or as "not posted", and the question would come twice.
 - Why `updatedAt` is not noted while an unjudged comment stands beside it: a quiet start would miss that comment.
-- Why the script puts the question above the answer: the child looked the options up in a comment, and the text did not say it must be a run's own.
+- Why the script puts the question above the answer: the old rule sent the child to a comment for the options, and did not say that the comment must be a run's own.
 
 ## The list and the order
 
@@ -96,7 +96,7 @@ Reasons behind skills/ship-backlog/ (SKILL.md, triage.md, comments.md, scripts/)
 - Not built: after a limit or network wait inside one run, the next child starts without looking whether a person changed the ledgers meanwhile. An ignored file made between `tidy`'s second look and git's delete is lost.
 - Why a long `state` goes to a file and is indented: `state.json` skips the check of its questions, and one long line cannot be searched by key.
 - Why one `log` call writes one line: `log.md` is read back as state, and a quote's line break made a line of its own. A refusal would be a wrong call, which twice stops the loop.
-- Why `start` tidies only the kept worktrees with no unhandled result: the ledger in the worktree names the PR that the check of the result reads.
+- Why the start of a loop tidies only the kept worktrees with no unhandled result: the ledger in the worktree names the PR that the check of the result reads.
 
 ## Unattended mode
 

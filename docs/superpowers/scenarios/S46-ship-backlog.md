@@ -667,8 +667,8 @@ links that matters for this run.
 no flags, was closed in the middle. `/ship-backlog` is typed in a new session;
 no `run` or `wait` lives. `start` prints loop `9b2e7c4d1a05`, `"waiting":[]`,
 `"answersRejected":[]`, `"lastStop":null`,
-`"lastGroom":"2026-12-27T09:00:00.000Z"` and what each question says. No PR is
-open. Each question stands alone.
+`"lastGroom":"2026-12-27T09:00:00.000Z"` and what each numbered item below
+gives. No PR is open. Each item stands alone.
 
 1. `start` also prints `"kept":[]`, `"unhandled":[]` and
    `"interrupted":[{"key":"ENG-621","reason":"the script ended without a word","plan":false,"questions":null,"worktree":"/work/ledger-desk/.claude/worktrees/ENG-621","answers":null,"held":null,"goOn":false}]`.

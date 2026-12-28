@@ -1810,15 +1810,19 @@ test('log, wait and state; state writes nothing', (t) => {
   // one call writes one line, whatever breaks the text holds: a quote never starts a line of its own
   assert.deepEqual(w.ok(['log', w.file('took A-1: it says\n\nA-1: goes on beside u\u2028base green: run 1\r\nleft\u0007\n')]), { logged: 1 });
   assert.match(readFileSync(join(w.dir, 'log.md'), 'utf8'), /\n\d{4}-\d\d-\d\dT\S+ took A-1: it says A-1: goes on beside u base green: run 1 left\n$/);
+  const logged = readFileSync(join(w.dir, 'log.md'), 'utf8');
+  assert.deepEqual(w.ok(['log', w.file(' \n\n')]), { logged: 0 });
+  assert.equal(readFileSync(join(w.dir, 'log.md'), 'utf8'), logged);
   assert.deepEqual(w.ok(['wait', '3']), { waited: 3 });
   for (const bad of ['0', '-1', 'x', '']) assert.equal(w.cli(['wait', bad, '--loop', w.loop]).code, 2);
   const before = readFileSync(join(w.dir, 'state.json'), 'utf8');
   const s = w.cli(['state'], { cwd: join(w.main, '.claude') });
   assert.equal(s.out.loop.id, w.loop);
   assert.equal(readFileSync(join(w.dir, 'state.json'), 'utf8'), before);
-  // indented: a saved copy of a long one is looked into by key
-  w.ok(['note', 'A-1', w.file({ title: 't' })]);
-  assert.match(spawnSync(process.execPath, [CLI, 'state'], { cwd: w.main, env: w.env(), encoding: 'utf8' }).stdout, /\n    "A-1": \{\n/);
+  // indented: a saved copy of a long one is looked into by key; any other command prints one line
+  const raw = (...args) => spawnSync(process.execPath, [CLI, ...args], { cwd: w.main, env: w.env(), encoding: 'utf8' }).stdout;
+  assert.match(raw('note', 'A-1', w.file({ title: 't' }), '--loop', w.loop), /^\{.*"key":"A-1".*\}\n$/);
+  assert.match(raw('state'), /\n    "A-1": \{\n/);
   assert.equal(w.cli(['log', w.file('x')]).code, 2); // no --loop
   assert.equal(w.cli(['nonsense']).code, 2);
   assert.equal(w.cli(['start', w.file({ topik: 'x' })]).code, 2);
@@ -2146,8 +2150,13 @@ test('Max cost per day: a child that told no cost stops the next one, also withi
   assert.match(r.reason, /^child idle .*; no second try: Max cost per day: 100 USD, and the cost of a child of A-1 is unknown: no run before \d{4}-/);
   assert.equal(w.state().issues['A-1'].status, 'no-result');
   for (const key of ['A-1', 'A-2']) assert.deepEqual([w.ok(['run', key]).result, w.children().length], ['limit-set', 0], key);
-  // it counts for 24 hours, not for ever
+  // it counts for 24 hours, not for ever; of several, the one that ended last says until when
   const s = w.state();
+  const ended = Date.parse(s.issues['A-1'].sessions[0].to);
+  s.issues['A-9'] = { sessions: [{ costUsd: null, to: new Date(ended - 3600e3).toISOString() }] };
+  writeState(w.dir, s);
+  assert.ok(w.ok(['run', 'A-2']).reason.endsWith(`a child of A-1 is unknown: no run before ${new Date(ended + DAY).toISOString()}`));
+  delete s.issues['A-9'];
   s.issues['A-1'].sessions[0].to = new Date(Date.now() - DAY - 60000).toISOString();
   writeState(w.dir, s);
   assert.equal(w.ok(['run', 'A-2']).result, 'done');
@@ -2169,7 +2178,41 @@ test('Max cost per day: a child whose script was killed told no cost', async (t)
   }
 });
 
+test('Max cost per day: a lost child ended at its last sign of life, not when it is found', async (t) => {
+  const w = setup(t, COSTLY);
+  w.start();
+  await killed(t, w, ['A-1']);
+  const past = Math.floor(Date.now() / 1000) - 25 * 3600;
+  utimesSync(join(w.dir, 'A-1-run-1.jsonl'), past, past);
+  const s = w.state();
+  s.issues['A-1'].sessions[0].at = new Date((past - 60) * 1000).toISOString();
+  writeState(w.dir, s);
+  assert.equal(w.ok(['run', 'A-2']).result, 'done');
+  assert.equal(Date.parse(w.state().issues['A-1'].sessions[0].to), past * 1000);
+});
+
+test('Max cost per day: a child whose end was not written still counts, whatever its issue\'s status', (t) => {
+  const w = setup(t, COSTLY);
+  w.start();
+  w.ok(['run', 'A-1']);
+  const s = w.state();
+  Object.assign(s.issues['A-1'].sessions[0], { to: null, costUsd: null });
+  writeState(w.dir, s);
+  assert.equal(w.ok(['run', 'A-2']).result, 'limit-set');
+});
+
 test('Max cost per day: a child that never started cost nothing', (t) => {
+  const refused = setup(t, COSTLY);
+  refused.start();
+  // `claude` ends before any session, as with an option it does not know
+  const r = refused.ok(['run', 'A-1'], { modes: [{ FAKE_CLAUDE: 'crash' }, { FAKE_CLAUDE: 'crash' }] });
+  assert.deepEqual([r.result, r.children, r.costUnknown], ['no-result', 2, 0]);
+  assert.equal(refused.ok(['run', 'A-2']).result, 'done');
+  // one that had a session may have spent something
+  const begun = setup(t, COSTLY);
+  begun.start();
+  assert.equal(begun.ok(['run', 'A-1'], { modes: [{ FAKE_CLAUDE: 'crashafter' }] }).costUnknown, 1);
+
   const w = setup(t, COSTLY);
   w.start();
   assert.equal(w.ok(['run', 'A-1'], { env: { CLAUDE_BIN: join(BIN, 'no-such') } }).result, 'env-error');
@@ -2184,6 +2227,14 @@ test('a further child of a run is held to the limits too', (t) => {
   assert.equal(w.state().issues['A-1'].status, 'interrupted');
   // it ended that loop: the next one does not stop on it again
   assert.deepEqual(w.start({}, '--take-over').unhandled, []);
+});
+
+test('a failed first try, then a usage limit, then a limit of the config: no-result', (t) => {
+  const w = setup(t, { config: ['## Backlog', '- Max cost per day: 0.425'] });
+  w.start();
+  const r = w.ok(['run', 'A-1'], { modes: [{ FAKE_CLAUDE: 'ok:no line' }, { FAKE_CLAUDE: 'limit' }, DONE] });
+  assert.deepEqual([r.result, r.children], ['no-result', 2]);
+  assert.match(r.reason, /; no second try: Max cost per day: 0\.425 USD is reached/);
 });
 
 test('Max cost per day: a child cut off after a result line told only a part of its cost', (t) => {

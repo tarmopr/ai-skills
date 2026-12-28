@@ -330,7 +330,7 @@ Read by `groom-backlog` (`Rules:`) and `ship-backlog`. `ship-backlog` warns of a
 | `Issues from:` | Whose issues `ship-backlog` takes, of those unassigned or yours. `trusted`: only those whose author is you, an `Answers from:` account or, on Linear and Jira, a member. `anyone`: whoever filed them, so **whoever can file an issue in the tracker gets code merged**; only for a tracker whose every member is trusted with that. Do not set it where the issues are public: nothing stops it. It changes nothing about whose answers count | `trusted` |
 | `Answer wait:` | Minutes `ship-backlog` waits for an answer to a question of a run before it moves on. A reply that leaves something open starts them anew; in all it waits at most 90 minutes, also with a larger value | `30` |
 | `Max issues per day:` | Issues started in 24 hours, over all starts | no limit |
-| `Max cost per day:` | USD: the sum of the children's reported cost in 24 hours. While a child of those hours told none, or only a part (hung, killed or crashed), no run starts, and no further child of a run | no limit |
+| `Max cost per day:` | USD: the sum of the children's reported cost in 24 hours. While a child of those hours told none, or only a part (hung, killed or crashed), no run starts, and no further child of a run, until 24 hours after that child ended. A higher value does not lift that; without this line the next `start` does | no limit |
 | `Max new questions:` | Issues that may get a question about their readiness in one loop, from its start to its stop | `10` |
 | `Groom every:` | Days between full grooms | `7` |
 | `Blocked label:` | An existing label for blocked issues, never created (the tracker's *Set the blocked label*) | none |

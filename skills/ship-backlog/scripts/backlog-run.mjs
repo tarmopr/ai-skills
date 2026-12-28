@@ -6,7 +6,7 @@ import { NET_RETRY_MINUTES } from '../../ship-plan/scripts/runner-phases.mjs';
 import { checkedLoop, DAY_MS, folderName, holding, inLoop, iso, living, log, MINUTE, narrowerMode, newLoop, oneLine, until, update, Usage } from './backlog-lib.mjs';
 import { allUsed, answersText, joinAnswers, keep, kept, readStore, rejectedLines, restore, settleQuestions } from './backlog-answers.mjs';
 import { consumeHandoffs } from './backlog-handoff.mjs';
-import { ensureWorktree, heldBy, ledgersOf, pending, readTrees, snapshot, snapshotAfterLoss, worktreeOf } from './backlog-work.mjs';
+import { ensureWorktree, heldBy, lastSign, ledgersOf, pending, readTrees, snapshot, snapshotAfterLoss, worktreeOf } from './backlog-work.mjs';
 
 // What a child's last line can say, and which of them, with the script's own, count as a failure.
 export const CHILD_RESULTS = ['done', 'merged-open', 'waiting', 'blocked', 'awaiting-review', 'awaiting-merge', 'not-merged', 'base-red'];
@@ -23,8 +23,8 @@ const LIMIT_PAUSE_MINUTES = 30; // when the reset time is not known, or past
 const LIMIT_MAX_MS = 6 * 3600e3;
 const LIMIT_ABSURD_MS = 8 * DAY_MS; // no limit lasts longer than a week: not a time in seconds
 // A child ended in the middle of its work. It prints a result line per turn, so the cost it told is that
-// of the turns before: after an idle kill or a signal always. Only a non-zero exit after an error as the
-// last result is the end of the work: that cost is the whole one.
+// of the turns before: after an idle kill or a signal always. Of the non-zero exits only one after an
+// error as the last result is the end of the work: that cost is the whole one.
 const COST_IN_PART = /^(?:child idle |killed by |exit \d+\b(?!; is_error: ))/;
 
 function promptText(key, { plan, profile, answers }) {
@@ -74,12 +74,14 @@ const cutShort = (issue, reason) => Object.assign(issue, { status: 'interrupted'
 function settleDead(main, dir, state) {
   if (living(dir)) return;
   for (const [key, issue] of Object.entries(state.issues)) {
+    // also one whose end could not be written: with no end its unknown cost would count nowhere
+    const child = issue.sessions?.find((c) => !c.to);
+    // it ended at its last sign of life, maybe days ago, not now
+    if (child) child.to = iso(Math.max(lastSign(dir, key), Date.parse(child.at) || Date.now()));
     if (issue.status !== 'running') continue;
     cutShort(issue, 'the script ended without a word');
-    const child = issue.sessions?.find((c) => !c.to);
-    if (!child) continue; // none was running: the ledgers are as the last child to end left them
-    child.to = iso();
-    issue.ledgers = snapshotAfterLoss(main, dir, key, issue.ledgers);
+    // none was running: the ledgers are as the last child to end left them
+    if (child) issue.ledgers = snapshotAfterLoss(main, dir, key, issue.ledgers);
   }
 }
 
@@ -218,9 +220,11 @@ export function run({ main, dir, loop, key, plan }) {
       progress.childRuns = true;
       change((issue) => (issue.sessions ??= []).push({ run: n, at: iso(t0), to: null, sessionId: null, costUsd: null, minutes: null }));
       const r = await runChild(child);
-      // a child that never started cost nothing
-      const costUsd = /^spawn failed:/.test(r.error ?? '') ? 0 : r.costUsd;
-      const wholeCost = COST_IN_PART.test(r.error ?? '') ? null : costUsd; // the sums take the part too
+      // a child that never started, or that `claude` refused before a session began, cost nothing
+      const error = r.error ?? '';
+      const neverBegan = /^spawn failed:/.test(error) || (/^exit \d/.test(error) && !r.sessionId && r.costUsd === null);
+      const costUsd = neverBegan ? 0 : r.costUsd;
+      const wholeCost = !neverBegan && COST_IN_PART.test(error) ? null : costUsd; // the sums take the part too
       progress.children++;
       progress.ms += Date.now() - t0;
       progress.costUsd += costUsd ?? 0;
@@ -253,7 +257,7 @@ export function run({ main, dir, loop, key, plan }) {
       const why = r.error ?? 'the child ended without an UNATTENDED: line';
       if (failed) return end('no-result', why);
       failed = why;
-      log(dir, `${key}: ${why}; once more`);
+      log(dir, `${key}: ${why}; once more, if no limit forbids it`);
     }
   });
 }

@@ -85,7 +85,7 @@ Never: production, another person's issue, a new label or milestone, a change of
   - 2: a wrong call. Correct it once; again the same: as 1.
   - 3 `held`: something lives. This session's own `run` or `wait`: end the turn. Another's: say so and end, with no `stop`.
   - 3 `lost`: another session has the loop. Write nothing more anywhere, say so, end.
-  - 128 or more: a signal. The user said "stop now": stop (`user`). Else stop (`fault`); the next start goes on with the issue.
+  - 128 or more: a signal. The user said "stop now": stop (`user`). Else stop (`fault`); the next start goes on with the issue, once no limit forbids it.
 
 ## Start
 

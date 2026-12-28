@@ -7,8 +7,8 @@ The format, the tags and how to roll a change back are in
 ## 0.73.0 - 2026-12-28
 
 - ship-backlog: with `Max cost per day:` set, no run or further child starts while a child of the last 24 hours told no cost, or only a part of it; the limits are looked at before each further child of a run ([#207](https://github.com/tarmopr/ai-skills/pull/207), [#206](https://github.com/tarmopr/ai-skills/issues/206)).
-- ship-backlog: a PR conversation comment of someone who may not answer starts no child; a child gets each question above its answer; a long `state` is saved to a file, never read from `state.json`; one `log` call writes one line ([#207](https://github.com/tarmopr/ai-skills/pull/207), [#206](https://github.com/tarmopr/ai-skills/issues/206)).
-- ship-backlog: after a session closed in the middle, the PR of a finished issue is checked before its worktree is removed; an issue whose child hung and whose second try a limit forbids counts as failed, so it does not go first the next day ([#207](https://github.com/tarmopr/ai-skills/pull/207), [#206](https://github.com/tarmopr/ai-skills/issues/206)).
+- ship-backlog: a PR conversation comment of someone who may not answer starts no child (a PR that already has some is looked at once more after the update); a child gets each question above its answer; a long `state` is saved to a file, never read from `state.json`; one `log` call writes one line ([#207](https://github.com/tarmopr/ai-skills/pull/207), [#206](https://github.com/tarmopr/ai-skills/issues/206)).
+- ship-backlog: after a session closed in the middle, the PR of a finished issue is checked before its worktree is removed; an issue whose child gave no result and whose second try a limit forbids counts as failed, so it does not go first the next day ([#207](https://github.com/tarmopr/ai-skills/pull/207), [#206](https://github.com/tarmopr/ai-skills/issues/206)).
 
 ## 0.72.0 - 2026-12-28
 

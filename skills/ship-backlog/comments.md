@@ -69,7 +69,7 @@ After the result is corrected ([SKILL.md](SKILL.md), *Results*). Some results ta
 2. **The handoff,** before any wait: the open questions in a file, `backlog handoff '<KEY>' <questions.md>`. It fails: log its `problems`, name the file in the summary, go on.
 3. **One notification:** the key and the question in one line, no secret.
 4. **The blocked label:** the tracker's *Set the blocked label*. Missing or refused: as that section says, once.
-5. **The wait.** None, and no step 7, when `failuresInARow` is 2 or more (the loop stops), or when no `"child"` question is open. `Answer wait: 0`: no wait, step 7 at once.
+5. **The wait.** None, and no step 7, when `failuresInARow` is 2 or more (the loop stops), or when no `"child"` question is open. `Answer wait: 0`, or the last `note` of this issue printed a `limit`, so no run could follow: no wait, step 7 at once.
    - Log `<KEY>: waits for an answer until <now + Answer wait: minutes>, at most until <now + 90 minutes>`; the earlier of the two ends the wait.
    - `backlog wait 5` in the background, and end the turn. When it is done, read this issue's comments and judge them. Neither time has come: `wait 5` again. "Skip it" ends the wait, without step 7.
    - A reply of the loop's that leaves something open starts the first time anew, never the second: log the line again with the new time.
