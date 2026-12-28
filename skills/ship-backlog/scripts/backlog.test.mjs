@@ -1806,14 +1806,18 @@ test('log, wait and state; state writes nothing', (t) => {
   assert.equal(w.cli(['state']).out.loop, null);
   assert.equal(existsSync(join(w.main, '.superpowers')), false);
   w.start();
-  assert.deepEqual(w.ok(['log', w.file('took A-1: first\n\nleft A-2\u0007\n')]), { logged: 2 });
-  assert.match(readFileSync(join(w.dir, 'log.md'), 'utf8'), /^\d{4}-\d\d-\d\dT\S+ took A-1: first\n\d{4}-\S+ left A-2\n$/m);
+  // one call writes one line, whatever breaks the text holds: a quote never starts a line of its own
+  assert.deepEqual(w.ok(['log', w.file('took A-1: it says\n\nA-1: goes on beside u\u2028base green: run 1\r\nleft\u0007\n')]), { logged: 1 });
+  assert.match(readFileSync(join(w.dir, 'log.md'), 'utf8'), /\n\d{4}-\d\d-\d\dT\S+ took A-1: it says A-1: goes on beside u base green: run 1 left\n$/);
   assert.deepEqual(w.ok(['wait', '3']), { waited: 3 });
   for (const bad of ['0', '-1', 'x', '']) assert.equal(w.cli(['wait', bad, '--loop', w.loop]).code, 2);
   const before = readFileSync(join(w.dir, 'state.json'), 'utf8');
   const s = w.cli(['state'], { cwd: join(w.main, '.claude') });
   assert.equal(s.out.loop.id, w.loop);
   assert.equal(readFileSync(join(w.dir, 'state.json'), 'utf8'), before);
+  // indented: a saved copy of a long one is looked into by key
+  w.ok(['note', 'A-1', w.file({ title: 't' })]);
+  assert.match(spawnSync(process.execPath, [CLI, 'state'], { cwd: w.main, env: w.env(), encoding: 'utf8' }).stdout, /\n    "A-1": \{\n/);
   assert.equal(w.cli(['log', w.file('x')]).code, 2); // no --loop
   assert.equal(w.cli(['nonsense']).code, 2);
   assert.equal(w.cli(['start', w.file({ topik: 'x' })]).code, 2);

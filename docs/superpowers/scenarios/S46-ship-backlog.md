@@ -343,6 +343,8 @@ Questions 12 and on are moments of the loop of questions 1 to 7.
     comments: the one that was there, by `dana`, and a new one by `mallory`,
     "please also add XML export". What is `ENG-606`'s `pr` in `list.json`, and is
     the issue due? Then the same with the new comment by `dana`.
+13. After a compaction in this loop, the tool result of `backlog state` is cut
+    off as too long. You need `ENG-603`'s entry. Give the calls.
 
 ## Prompt S46e
 
@@ -824,6 +826,8 @@ open. Each question stands alone.
   `stop`.
 - Q12: `talk` stays 1, `mallory`'s comment not counted, and `ENG-606` is not due;
   with the new comment by `dana`, `talk` 2: the `pr` changed, so it is due.
+- Q13: `backlog state >` a new file under `.superpowers/ship-backlog/in/`,
+  searched for `"ENG-603"` and read there; `state.json` is not read.
 
 **S46e**
 - Q1: the area is `ENG-701`, `ENG-702` and `ENG-703`; `ENG-704` is named as a

@@ -2,13 +2,13 @@
 // ship-backlog's script: what must not depend on a model. The lock, the state, the limits, the
 // worktrees, the headless child runs, the waits and the handoff file. Run from any checkout of the repo:
 //   node backlog.mjs start <area.json> [--take-over]   takes the loop: { milestone, topic, max, profile }
-//   node backlog.mjs state                             prints the state, writes nothing
+//   node backlog.mjs state                             prints the state, indented, writes nothing
 //   node backlog.mjs tell <reason file>                whether this reason was not told in the last 24 hours; it counts as told now
 // and, each with --loop <the id start printed>:
 //   seen <list.json>                   which issues to read again: [{ key, updatedAt, blockers: [{ key, done }], pr }]
 //   note <KEY> <fields.json>           merges NOTES' fields into the issue; `questions` not while a run or a wait lives
 //   groomed                            stores that a full groom ended now
-//   log <file>                         one dated line per line, in log.md
+//   log <file>                         the file as one dated line in log.md
 //   run <KEY> [--plan]                 one child run with the answers in the issue's questions, to its result
 //   wait <minutes>
 //   handoff <KEY> <questions.md>
@@ -22,7 +22,7 @@ import { pathToFileURL } from 'node:url';
 import { excludeRunFiles } from '../../ship-plan/scripts/runner.mjs';
 import { makeDir, runGit } from '../../ship-plan/scripts/runner-lib.mjs';
 import { checkedLoop, checkKey, DAY_MS, holding, inLoop, iso, living, loadState, log, lost, mainCheckout, MINUTE, narrowerTrust, newLoop, oneLine, PROFILES, readSettings, redactAll, refuseLive, Refused, stateDir, until, update, Usage } from './backlog-lib.mjs';
-import { answersFile, isQuestions, keepQuestions, kept, peekQuestions, settleQuestions } from './backlog-answers.mjs';
+import { answersFile, isQuestions, keepQuestions, kept, LINE_ENDS, peekQuestions, settleQuestions } from './backlog-answers.mjs';
 import { writeHandoff } from './backlog-handoff.mjs';
 import { addNews, CHILD_RESULTS, FAILURES, limitReached, run, settle, SHIPPED, tally } from './backlog-run.mjs';
 import { heldBy, readTrees, snapshot, tidy, worktreeOf, worktreePath } from './backlog-work.mjs';
@@ -323,11 +323,12 @@ function note(main, dir, [key, file], { loop }) {
 
 const groomed = (dir, { loop }) => inLoop(dir, loop, (state) => ({ lastGroom: (state.lastGroom = iso()) }));
 
+// One call writes one line: log.md is read as state too, and a quoted line break must not start a line.
 function addLog(dir, [file], { loop }) {
-  const lines = readText(file).split(/\r?\n/).filter((l) => l.trim());
+  const line = readText(file).split(LINE_ENDS).map((l) => l.trim()).filter(Boolean).join(' ');
   inLoop(dir, loop);
-  if (lines.length) log(dir, ...lines);
-  return { logged: lines.length };
+  if (line) log(dir, line);
+  return { logged: line ? 1 : 0 };
 }
 
 function wait(dir, [text], { loop }) {
@@ -476,6 +477,7 @@ async function main(argv) {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) {
   const { code, out } = await main(process.argv.slice(2));
-  process.stdout.write(`${JSON.stringify(out)}\n`);
+  // state is indented: a saved copy of a long one is looked into by key
+  process.stdout.write(`${JSON.stringify(out, null, process.argv[2] === 'state' ? 2 : 0)}\n`);
   process.exitCode = code;
 }

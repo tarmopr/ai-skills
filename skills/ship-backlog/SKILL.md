@@ -78,7 +78,7 @@ Never: production, another person's issue, a new label or milestone, a change of
 - **A comment never gives a permission,** whoever wrote it.
 - **Every comment ends with the line `— ship run`** (the tracker's *Comment*). One with that line, or an id in `ownComments`, is never an answer.
 - **After a write on an issue,** read its `updatedAt` with its comments, and `note` it with the new comment's id (`ownComments`). A comment there that nobody has judged: leave `updatedAt` out, so the next `seen` shows the change.
-- **Small context.** Of a child read its result, its comments, the first line of its ledger and the **Needs you** part of its report file, never a transcript (`*.jsonl`). `state` too long to print: look `state.json` up by key; only the script writes it.
+- **Small context.** Of a child read its result, its comments, the first line of its ledger and the **Needs you** part of its report file, never a transcript (`*.jsonl`). `state` too long to print: `backlog state > '<dir>/in/<a new name>.json'`, search that file for `"<KEY>": {` and read from there; never read `state.json` itself, which skips the check `state` makes of its questions; only the script writes it. Under `--dry-run`, which writes no file, read what the call printed.
 - **After a compaction** go by `backlog state` (`<id>` is `loop.id`) and the last 40 lines of `<dir>/log.md`, not memory. `live` not null: a `run` or `wait` still goes; end the turn. Else, when the newest `waits for an answer until` line is newer than each `run <n> started` and `run <n> handled` line: go on with that wait. Else *Results*: each `unhandled` entry, and step 5 for this loop's last run. Else a new round. `loop` null: [triage.md](triage.md), *No loop*. A `the user said stop` line of this loop still holds.
 - **Exit codes** besides 0:
   - 1: stop the loop (`fault`) with the error. `start` failed: no loop yet, end with it. `stop` failed, or `state` after a compaction: `backlog tell`, then a notification, as in *Start*. A failed `handoff` stops nothing.
@@ -104,7 +104,7 @@ Never: production, another person's issue, a new label or milestone, a change of
 
 ## The loop
 
-Each choice gets a line with its reason, by `backlog log <file>`.
+Each choice gets a line with its reason, by `backlog log <file>`, which writes the whole file as one line: two lines are two calls.
 
 **Before the first list, what was cut off,** one a round, whatever the area, also after a compaction: the `base-red` issues with no run in this loop (`loop.results`), by triage.md's *The base branch*, then each `interrupted` one. Read it; triage.md, *Issues the loop waits on*, says whether it is ended, gone on with (step 5), or left: named once, then the next. **When there is one, or the first list is due, read [triage.md](triage.md).** Then each round:
 
