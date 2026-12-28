@@ -94,9 +94,9 @@ Config, all optional, in `.claude/ship-plan.md` ([config-format.md](skills/ship-
 | `Rules:` | Document in the repo with your own priority rules | none |
 | `Answers from:` | People besides you whose answers unblock, and whose issues it takes: GitHub logins, or Linear or Jira account ids | none |
 | `Issues from:` | Whose issues it takes: `trusted` or `anyone` (above) | `trusted` |
-| `Answer wait:` | Minutes to wait for an answer | `30` |
+| `Answer wait:` | Minutes to wait for an answer; none when a limit forbids the run that would follow | `30` |
 | `Max issues per day:` | Issues started in 24 hours | no limit |
-| `Max cost per day:` | USD, the children's reported cost in 24 hours | no limit |
+| `Max cost per day:` | USD, the children's reported cost in 24 hours; while a child of those hours told none, or only a part, no run or further child starts | no limit |
 | `Max new questions:` | Issues that may get a readiness question in one loop, start to stop | `10` |
 | `Groom every:` | Days between full grooms | `7` |
 | `Blocked label:` | An existing label for blocked issues | none |

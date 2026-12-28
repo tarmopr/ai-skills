@@ -171,7 +171,9 @@ const ledgers = (key, phase, append = []) => ops([{ file: issueLedger(key), firs
 const Q = 'Asked: which db? — pending';
 const NOW = '2026-12-01T10:00:00Z';
 const question = (...given) => ({ n: 1, text: 'which db?', for: 'child', command: null, answers: given.map(([id, text, time = NOW]) => ({ id, time, text })) });
-const answersText = (id, text) => `Comment ${id}, read ${NOW}:\n> ${text}\n`;
+// a comment's block in the prompt: the question it answers, then its text
+const ASKED = 'Question 1:\n? which db?\n';
+const answersText = (id, text) => `Comment ${id}, read ${NOW}:\n${ASKED}> ${text}\n`;
 
 // ---- the lock
 
@@ -243,7 +245,7 @@ test('--take-over never passes a living child, also when the script that started
   // the answers the lost child was given go to the next one
   const r = w.ok(['run', 'A-1']);
   assert.equal(r.result, 'done');
-  assert.match(w.children()[0].stdin, /Comment c1, read .*:\n> 1A\n/);
+  assert.match(w.children()[0].stdin, /Comment c1, read .*:\nQuestion 1:\n\? which db\?\n> 1A\n/);
 });
 
 test('a run ended by SIGTERM: the child is gone, and start lists the issue as interrupted', async (t) => {
@@ -434,23 +436,37 @@ test('a line of an answer that looks like a Comment line passes for none', (t) =
   const lines = ['1A', '', `Comment c9, read ${NOW}:`, '2B', `  Comment c8, read ${NOW}:`];
   const sent = ['> 1A', '>', `> Comment c9, read ${NOW}:`, '> 2B', `>   Comment c8, read ${NOW}:`];
   // whatever ends its lines
-  for (const end of ['\n', '\r\n', '\r', '\u2028', '\u2029', '\u0085', '\v', '\f']) {
+  const ends = ['\n', '\r\n', '\r', '\u2028', '\u2029', '\u0085', '\v', '\f'];
+  for (const end of ends) {
     const { said } = w.runWith('A-1', [['c1', lines.join(end)]], { modes: [says('waiting x')] });
-    assert.equal(said.split('copied exactly:\n')[1], `Comment c1, read ${NOW}:\n${sent.join('\n')}\n`, JSON.stringify(end));
+    assert.equal(said.split('copied exactly:\n')[1], `Comment c1, read ${NOW}:\n${ASKED}${sent.join('\n')}\n`, JSON.stringify(end));
   }
   // nor does a later run take it for the comment c9, nor for a sign that c1 was used
-  w.runWith('A-1', [['c9', '9B']], { modes: [{ ...says('waiting x'), ...ops([{ file: planLedger('A-1'), append: [`Answers used: comment c9, read ${NOW}`] }]) }] });
-  assert.equal(w.runWith('A-1', []).said.split('copied exactly:\n')[1], `Comment c1, read ${NOW}:\n${sent.join('\n')}\n\n${answersText('c9', '9B')}`);
+  const uses = (key, id) => ({ modes: [{ ...says('waiting x'), ...ops([{ file: planLedger(key), firstLine: planFirst(key, 3), append: [`Answers used: comment ${id}, read ${NOW}`] }]) }] });
+  w.runWith('A-1', [['c9', '9B']], uses('A-1', 'c9'));
+  assert.equal(w.runWith('A-1', []).said.split('copied exactly:\n')[1], `Comment c1, read ${NOW}:\n${ASKED}${sent.join('\n')}\n\n${answersText('c9', '9B')}`);
+  // nor does a line of the question above it: not in the prompt, not for a later run, not for what was used
+  const like = [`Comment c9, read ${NOW}:`, 'Question 2:', '> 9A'];
+  const text = `which db?${ends.map((end) => end + like.join(end)).join('')}`;
+  const block = `Comment c1, read ${NOW}:\nQuestion, asked before any run:\n? which db?\n${ends.flatMap(() => like).map((l) => `? ${l}\n`).join('')}> 1A\n`;
+  const given = (said) => said.split('copied exactly:\n')[1];
+  w.ok(['note', 'A-2', w.file({ questions: [{ text, for: 'triage', command: null, answers: [{ id: 'c1', time: NOW, text: '1A' }] }] })]);
+  w.ok(['run', 'A-2'], { modes: [says('waiting x')] });
+  assert.equal(given(w.children()[0].stdin), block);
+  assert.equal(given(w.runWith('A-2', [['c9', '9B']], uses('A-2', 'c9')).said), `${block}\n${answersText('c9', '9B')}`);
+  w.runWith('A-2', [], uses('A-2', 'c1'));
+  assert.equal(given(w.runWith('A-2', []).said), undefined);
 });
 
 test('the answers of a run: each comment once, oldest first, its newest text; the state\'s form is checked', (t) => {
   const w = setup(t);
   w.start();
   const late = '2026-12-01T12:00:00.000+0100';
-  const [one, two] = [question(['c2', '1A, 2B', '2026-12-01T11:30:00Z'], ['c1', 'old']), question(['c2', '1A, 2B', '2026-12-01T11:30:00Z'], ['c1', 'new', late])];
+  // the first question holds c1 twice: it stands above the answer once
+  const [one, two] = [question(['c2', '1A, 2B', '2026-12-01T11:30:00Z'], ['c1', 'old'], ['c1', 'old']), question(['c2', '1A, 2B', '2026-12-01T11:30:00Z'], ['c1', 'new', late])];
   w.ok(['note', 'A-1', w.file({ questions: [one, { ...two, n: 2 }, { n: 3, text: 'x', for: 'session', command: '/x' }] })]);
   w.ok(['run', 'A-1']);
-  assert.equal(w.children()[0].stdin.split('copied exactly:\n')[1], `Comment c1, read ${late}:\n> new\n\nComment c2, read 2026-12-01T11:30:00Z:\n> 1A, 2B\n`);
+  assert.equal(w.children()[0].stdin.split('copied exactly:\n')[1], `Comment c1, read ${late}:\n${ASKED}Question 2:\n? which db?\n> new\n\nComment c2, read 2026-12-01T11:30:00Z:\n${ASKED}Question 2:\n? which db?\n> 1A, 2B\n`);
   const bad = [
     'text', ['1. x'], [{ n: 1, text: 'x' }], [{ ...question(), for: 'anyone' }], [{ ...question(), answers: '1A' }],
     [question(['c1', 1])], [question(['c 1', 'x'])], [question(['c1,', 'x'])], [question(['c1', 'x', `${NOW}:\n1A`])], [question(['c1', 'x', ''])],
@@ -521,6 +537,7 @@ test('an API error: env-error after one child; a network error is tried again', 
   assert.equal(w.children().length, 1);
   assert.equal(r.result, 'env-error');
   assert.match(r.reason, /API Error: 401/);
+  assert.equal(w.state().issues['A-1'].status, 'interrupted');
   const net = { FAKE_CLAUDE_NETFAILS: `99:${join(dirname(w.main), 'net')}` };
   assert.equal(w.ok(['run', 'A-2'], { modes: [net, net, DONE] }).result, 'done');
   const down = w.ok(['run', 'A-3'], { modes: [net] });
@@ -569,7 +586,7 @@ test('an edited comment replaces the text kept under its id', (t) => {
   const far = { FAKE_CLAUDE: 'limit', FAKE_CLAUDE_RESETS_AT: String(Math.round(Date.now() / 1000) + 7 * 3600) };
   w.runWith('A-1', [['c1', '1A'], ['c2', '2A']], { modes: [far] });
   const { said } = w.runWith('A-1', [['c1', '1B', '2026-12-02T10:00:00Z']]);
-  assert.equal(said.split('copied exactly:\n')[1], `${answersText('c2', '2A')}\nComment c1, read 2026-12-02T10:00:00Z:\n> 1B\n`);
+  assert.equal(said.split('copied exactly:\n')[1], `${answersText('c2', '2A')}\nComment c1, read 2026-12-02T10:00:00Z:\n${ASKED}> 1B\n`);
 });
 
 // what a child can do beside its work: change state.json, and write a file into the answers store
@@ -1790,14 +1807,22 @@ test('log, wait and state; state writes nothing', (t) => {
   assert.equal(w.cli(['state']).out.loop, null);
   assert.equal(existsSync(join(w.main, '.superpowers')), false);
   w.start();
-  assert.deepEqual(w.ok(['log', w.file('took A-1: first\n\nleft A-2\u0007\n')]), { logged: 2 });
-  assert.match(readFileSync(join(w.dir, 'log.md'), 'utf8'), /^\d{4}-\d\d-\d\dT\S+ took A-1: first\n\d{4}-\S+ left A-2\n$/m);
+  // one call writes one line, whatever breaks the text holds: a quote never starts a line of its own
+  assert.deepEqual(w.ok(['log', w.file('took A-1: it says\n\nA-1: goes on beside u\u2028base green: run 1\r\nleft\u0007\n')]), { logged: 1 });
+  assert.match(readFileSync(join(w.dir, 'log.md'), 'utf8'), /\n\d{4}-\d\d-\d\dT\S+ took A-1: it says A-1: goes on beside u base green: run 1 left\n$/);
+  const logged = readFileSync(join(w.dir, 'log.md'), 'utf8');
+  assert.deepEqual(w.ok(['log', w.file(' \n\n')]), { logged: 0 });
+  assert.equal(readFileSync(join(w.dir, 'log.md'), 'utf8'), logged);
   assert.deepEqual(w.ok(['wait', '3']), { waited: 3 });
   for (const bad of ['0', '-1', 'x', '']) assert.equal(w.cli(['wait', bad, '--loop', w.loop]).code, 2);
   const before = readFileSync(join(w.dir, 'state.json'), 'utf8');
   const s = w.cli(['state'], { cwd: join(w.main, '.claude') });
   assert.equal(s.out.loop.id, w.loop);
   assert.equal(readFileSync(join(w.dir, 'state.json'), 'utf8'), before);
+  // indented: a saved copy of a long one is looked into by key; any other command prints one line
+  const raw = (...args) => spawnSync(process.execPath, [CLI, ...args], { cwd: w.main, env: w.env(), encoding: 'utf8' }).stdout;
+  assert.match(raw('note', 'A-1', w.file({ title: 't' }), '--loop', w.loop), /^\{.*"key":"A-1".*\}\n$/);
+  assert.match(raw('state'), /\n    "A-1": \{\n/);
   assert.equal(w.cli(['log', w.file('x')]).code, 2); // no --loop
   assert.equal(w.cli(['nonsense']).code, 2);
   assert.equal(w.cli(['start', w.file({ topik: 'x' })]).code, 2);
@@ -2109,4 +2134,213 @@ test('until: a clock that jumps ahead ends the wait at once; one that jumps back
   ticks = 0;
   await run(2, -3 * 3600e3);
   assert.equal(ticks, 240);
+});
+
+// ---- limits and guards that hold with nobody watching (#206)
+
+const DAY = 24 * 3600e3;
+const COSTLY = { config: ['## Backlog', '- Max cost per day: 100'] };
+
+test('Max cost per day: a child that told no cost stops the next one, also within the run', (t) => {
+  const w = setup(t, COSTLY);
+  w.start();
+  const r = w.ok(['run', 'A-1'], { modes: [{ FAKE_CLAUDE: 'hang' }], env: { SHIP_BACKLOG_IDLE_MS: '700' } });
+  // its own failure, which waits for a word: as an interrupted issue it would hang first in every loop
+  assert.deepEqual([r.result, r.children, r.costUnknown, r.failuresInARow], ['no-result', 1, 1, 1]);
+  assert.match(r.reason, /^child idle .*; no second try: Max cost per day: 100 USD, and the cost of a child of A-1 is unknown: no run before \d{4}-/);
+  assert.equal(w.state().issues['A-1'].status, 'no-result');
+  for (const key of ['A-1', 'A-2']) assert.deepEqual([w.ok(['run', key]).result, w.children().length], ['limit-set', 0], key);
+  // it counts for 24 hours, not for ever; of several, the one that ended last says until when
+  const s = w.state();
+  const ended = Date.parse(s.issues['A-1'].sessions[0].to);
+  s.issues['A-9'] = { sessions: [{ costUsd: null, to: new Date(ended - 3600e3).toISOString() }] };
+  writeState(w.dir, s);
+  assert.ok(w.ok(['run', 'A-2']).reason.endsWith(`a child of A-1 is unknown: no run before ${new Date(ended + DAY).toISOString()}`));
+  delete s.issues['A-9'];
+  s.issues['A-1'].sessions[0].to = new Date(Date.now() - DAY - 60000).toISOString();
+  writeState(w.dir, s);
+  assert.equal(w.ok(['run', 'A-2']).result, 'done');
+});
+
+test('Max cost per day: a child whose script was killed told no cost', async (t) => {
+  for (const signal of ['SIGTERM', 'SIGKILL']) {
+    const w = setup(t, COSTLY);
+    w.start();
+    if (signal === 'SIGKILL') await killed(t, w, ['A-1']);
+    else {
+      const p = w.bg(['run', 'A-1'], { modes: [{ FAKE_CLAUDE: 'hang' }] });
+      await w.childPid(p);
+      p.kill(signal);
+      await p.done;
+    }
+    const r = w.ok(['run', 'A-2']);
+    assert.deepEqual([r.result, w.children().length], ['limit-set', 0], signal);
+  }
+});
+
+test('Max cost per day: a lost child ended at its last sign of life, not when it is found', async (t) => {
+  const w = setup(t, COSTLY);
+  w.start();
+  await killed(t, w, ['A-1']);
+  const past = Math.floor(Date.now() / 1000) - 25 * 3600;
+  utimesSync(join(w.dir, 'A-1-run-1.jsonl'), past, past);
+  const s = w.state();
+  s.issues['A-1'].sessions[0].at = new Date((past - 60) * 1000).toISOString();
+  writeState(w.dir, s);
+  assert.equal(w.ok(['run', 'A-2']).result, 'done');
+  assert.equal(Date.parse(w.state().issues['A-1'].sessions[0].to), past * 1000);
+  // with no transcript left it ended when it began, not before every limit's day
+  const v = setup(t, COSTLY);
+  v.start();
+  await killed(t, v, ['A-1']);
+  rmSync(join(v.dir, 'A-1-run-1.jsonl'));
+  assert.equal(v.ok(['run', 'A-2']).result, 'limit-set');
+  // a higher limit does not lift the block, none does
+  for (const [line, result] of [['- Max cost per day: 1000', 'limit-set'], ['', 'done']]) {
+    writeFileSync(join(v.main, '.claude', 'ship-plan.md'), [...CONFIG, '## Backlog', line, ''].join('\n'));
+    v.start({}, '--take-over');
+    assert.equal(v.ok(['run', 'A-2']).result, result, line);
+  }
+});
+
+test('Max cost per day: a child whose end was not written still counts, whatever its issue\'s status', (t) => {
+  const w = setup(t, COSTLY);
+  w.start();
+  w.ok(['run', 'A-1']);
+  const s = w.state();
+  Object.assign(s.issues['A-1'].sessions[0], { to: null, costUsd: null });
+  writeState(w.dir, s);
+  assert.equal(w.ok(['run', 'A-2']).result, 'limit-set');
+});
+
+test('Max cost per day: a child that never started cost nothing', (t) => {
+  const refused = setup(t, COSTLY);
+  refused.start();
+  // `claude` ends before any session, as with an option it does not know
+  const r = refused.ok(['run', 'A-1'], { modes: [{ FAKE_CLAUDE: 'crash' }, { FAKE_CLAUDE: 'crash' }] });
+  assert.deepEqual([r.result, r.children, r.costUnknown], ['no-result', 2, 0]);
+  assert.equal(refused.ok(['run', 'A-2']).result, 'done');
+  // one that had a session may have spent something
+  const begun = setup(t, COSTLY);
+  begun.start();
+  assert.equal(begun.ok(['run', 'A-1'], { modes: [{ FAKE_CLAUDE: 'crashafter' }] }).costUnknown, 1);
+
+  const w = setup(t, COSTLY);
+  w.start();
+  assert.equal(w.ok(['run', 'A-1'], { env: { CLAUDE_BIN: join(BIN, 'no-such') } }).result, 'env-error');
+  assert.equal(w.ok(['run', 'A-2']).result, 'done');
+});
+
+test('a further child of a run is held to the limits too', (t) => {
+  const w = setup(t, { config: ['## Backlog', '- Max cost per day: 0.005'] });
+  w.start();
+  const r = w.ok(['run', 'A-1'], { modes: [{ FAKE_CLAUDE: 'limit' }, DONE] });
+  assert.deepEqual([r.result, r.children, w.children().length], ['limit-set', 1, 1]);
+  assert.equal(w.state().issues['A-1'].status, 'interrupted');
+  // it ended that loop: the next one does not stop on it again
+  assert.deepEqual(w.start({}, '--take-over').unhandled, []);
+});
+
+test('a failed first try, then a usage limit, then a limit of the config: no-result', (t) => {
+  const w = setup(t, { config: ['## Backlog', '- Max cost per day: 0.425'] });
+  w.start();
+  const r = w.ok(['run', 'A-1'], { modes: [{ FAKE_CLAUDE: 'ok:no line' }, { FAKE_CLAUDE: 'limit' }, DONE] });
+  assert.deepEqual([r.result, r.children], ['no-result', 2]);
+  assert.match(r.reason, /; no second try: Max cost per day: 0\.425 USD is reached/);
+});
+
+test('Max cost per day: a child cut off after a result line told only a part of its cost', (t) => {
+  const does = (code) => ({ CHILD_DOES: `data:text/javascript,${encodeURIComponent(code)}` });
+  // the idle clock runs from the spawn, so the child's start must fit in the window: a long one for the
+  // child that hangs, none for those that end by themselves
+  for (const [result, code, idle] of [
+    ['no-result', 'setTimeout(() => {}, 120000)', { SHIP_BACKLOG_IDLE_MS: '10000' }],
+    ['done', "process.on('exit', () => process.kill(process.pid, 'SIGKILL'))"],
+    ['done', 'process.exitCode = 3'],
+  ]) {
+    const w = setup(t, COSTLY);
+    w.start();
+    const r = w.ok(['run', 'A-1'], { env: { ...does(code), ...idle } });
+    assert.deepEqual([r.result, r.children, r.costUsd, r.costUnknown], [result, 1, 0.42, 1], code);
+    const s = w.state();
+    assert.deepEqual([s.costs[0].costUsd, s.loop.costUsd, s.issues['A-1'].costUsd, s.issues['A-1'].sessions[0].costUsd], [0.42, 0.42, 0.42, null], code);
+    assert.deepEqual([w.ok(['run', 'A-2']).result, w.children().length], ['limit-set', 0], code);
+  }
+  // an error as the last result is the end of the child: that cost is the whole one, also with exit 1
+  const w = setup(t, COSTLY);
+  w.start();
+  const r = w.ok(['run', 'A-1'], { modes: [{ FAKE_CLAUDE: 'apierror' }], env: does('process.exitCode = 1') });
+  assert.deepEqual([r.result, r.costUnknown], ['env-error', 0]);
+  assert.match(r.reason, /^exit 1; is_error: /);
+  assert.equal(w.ok(['run', 'A-2']).result, 'done');
+});
+
+test('both daily limits count the last 24 hours, no more and no less', (t) => {
+  const w = setup(t, { config: ['## Backlog', '- Max issues per day: 1', '- Max cost per day: 1'] });
+  w.start();
+  const minutesShort = (n) => new Date(Date.now() - DAY + n * 60000).toISOString();
+  const run = (key, past) => {
+    writeState(w.dir, { ...w.state(), starts: [], costs: [], ...past });
+    return w.ok(['run', key]);
+  };
+  assert.match(run('A-1', { starts: [{ key: 'A-9', at: minutesShort(1) }] }).reason, /Max issues per day/);
+  assert.equal(run('A-1', { starts: [{ key: 'A-9', at: minutesShort(-1) }] }).result, 'done');
+  assert.match(run('A-2', { costs: [{ key: 'A-9', at: minutesShort(1), costUsd: 5 }] }).reason, /Max cost per day/);
+  assert.equal(run('A-2', { costs: [{ key: 'A-9', at: minutesShort(-1), costUsd: 5 }] }).result, 'done');
+});
+
+test('a run that ends done with no answers marks the pending handoff as used', (t) => {
+  const w = setup(t);
+  w.start();
+  w.ok(['run', 'A-1'], { modes: [says('blocked x')] });
+  const { handoff } = w.ok(['handoff', 'A-1', w.file('1. put the sign-in right\n')]);
+  const status = () => parse(readFileSync(handoff, 'utf8')).meta.status;
+  assert.equal(status(), 'pending');
+  assert.equal(w.ok(['run', 'A-1']).result, 'done');
+  assert.equal(status(), 'consumed');
+});
+
+test('a usage limit: the next child starts at the stated reset, not before', (t) => {
+  const w = setup(t);
+  w.start();
+  const at = Math.round(Date.now() / 1000) + 3;
+  assert.equal(w.ok(['run', 'A-1'], { modes: [{ FAKE_CLAUDE: 'limit', FAKE_CLAUDE_RESETS_AT: String(at) }, DONE] }).result, 'done');
+  assert.ok(Date.parse(w.state().issues['A-1'].sessions[1].at) >= at * 1000);
+});
+
+test('a git fetch that fails on the network is tried again', (t) => {
+  const w = setup(t);
+  w.start();
+  // `origin` through a helper: the first call fails as a lost network does, later ones serve the repo
+  const tries = w.file('');
+  const helper = w.file('#!/bin/sh\necho x >> "$1"\n[ "$(wc -l < "$1")" -gt 1 ] && exec git "$2" "$3"\n'
+    + 'echo "ssh: Could not resolve host: example.invalid" >&2\nexit 128\n');
+  chmodSync(helper, 0o755);
+  git(w.main, 'config', 'protocol.ext.allow', 'always');
+  const word = (path) => path.replaceAll('%', '%%').replaceAll(' ', '% '); // git splits the helper's line at spaces
+  git(w.main, 'remote', 'set-url', 'origin', `ext::${word(helper)} ${word(tries)} %s ${word(w.origin)}`);
+  assert.equal(w.ok(['run', 'A-1']).result, 'done');
+  assert.equal(readFileSync(tries, 'utf8'), 'x\nx\n');
+});
+
+test('held: a live ship-issue or verify-and-fix ledger in another checkout', (t) => {
+  const w = setup(t);
+  w.start();
+  const other = join(dirname(w.main), 'other');
+  git(w.main, 'worktree', 'add', '-q', '--detach', other);
+  const issue = put(join(other, issueLedger('A-1')), [issueFirst('A-1')]);
+  const first = w.ok(['run', 'A-1']);
+  assert.deepEqual([first.result, first.ledger, w.children().length], ['held', issue, 0]);
+  // once ship-plan has a ledger, that one decides
+  put(join(other, planLedger('A-1')), [planFirst('A-1', 'done')]);
+  assert.equal(w.ok(['run', 'A-1']).result, 'done');
+
+  // a ship-plan run that looks dead, with verify-and-fix still at work in it
+  const plan = put(join(other, planLedger('A-2')), [planFirst('A-2', '4')]);
+  const old = Date.now() / 1000 - 31 * 60;
+  utimesSync(plan, old, old);
+  const verify = put(join(other, '.superpowers', 'verify-and-fix', 'feat-A-2', 'ledger.md'), ['Round: 1']);
+  assert.equal(w.ok(['run', 'A-2']).ledger, verify);
+  put(verify, ['Round: 1', 'Done: clean']);
+  assert.equal(w.ok(['run', 'A-2']).result, 'done');
 });

@@ -144,6 +144,12 @@ export const ledgersOf = (main, key) => ofIssue(readTree(worktreePath(main, key)
 // A ledger's name in a snapshot: its path in its checkout.
 const nameOf = (l) => relative(l.tree, l.file);
 
+// When an issue's children last wrote to a transcript, in ms; 0 with none.
+export function lastSign(dir, key) {
+  const mine = readdirSync(dir).filter((f) => f.startsWith(`${folderName(key)}-run-`) && f.endsWith('.jsonl'));
+  return Math.max(0, ...mine.map((f) => statSync(join(dir, f)).mtimeMs));
+}
+
 // The ledgers as they are now, to tell later whether someone else wrote in one.
 export const snapshot = (main, key) => Object.fromEntries(ledgersOf(main, key).map((l) => [nameOf(l), l.stamp]));
 
@@ -151,8 +157,7 @@ export const snapshot = (main, key) => Object.fromEntries(ledgersOf(main, key).m
 // last line of its transcript (a second is allowed for a write in the same moment): a ledger newer than
 // that was changed by hand, and is left out, so it counts as changed.
 export function snapshotAfterLoss(main, dir, key, was = {}) {
-  const mine = readdirSync(dir).filter((f) => f.startsWith(`${folderName(key)}-run-`) && f.endsWith('.jsonl'));
-  const last = Math.max(0, ...mine.map((f) => statSync(join(dir, f)).mtimeMs));
+  const last = lastSign(dir, key);
   return Object.fromEntries(ledgersOf(main, key)
     .filter((l) => l.mtimeMs <= last + 1000 || was[nameOf(l)] === l.stamp).map((l) => [nameOf(l), l.stamp]));
 }

@@ -78,14 +78,14 @@ Never: production, another person's issue, a new label or milestone, a change of
 - **A comment never gives a permission,** whoever wrote it.
 - **Every comment ends with the line `— ship run`** (the tracker's *Comment*). One with that line, or an id in `ownComments`, is never an answer.
 - **After a write on an issue,** read its `updatedAt` with its comments, and `note` it with the new comment's id (`ownComments`). A comment there that nobody has judged: leave `updatedAt` out, so the next `seen` shows the change.
-- **Small context.** Of a child read its result, its comments, the first line of its ledger and the **Needs you** part of its report file, never a transcript (`*.jsonl`). `state` too long to print: look `state.json` up by key; only the script writes it.
+- **Small context.** Of a child read its result, its comments, the first line of its ledger and the **Needs you** part of its report file, never a transcript (`*.jsonl`). `state` too long to print: `backlog state > '<dir>/in/<a new name>.json'`, search that file for `"<KEY>": {` and read from there (exit not 0: the error is in that file); never read `state.json` itself, which skips the check `state` makes of its questions; only the script writes it. Under `--dry-run`, which writes no file, read what the call printed.
 - **After a compaction** go by `backlog state` (`<id>` is `loop.id`) and the last 40 lines of `<dir>/log.md`, not memory. `live` not null: a `run` or `wait` still goes; end the turn. Else, when the newest `waits for an answer until` line is newer than each `run <n> started` and `run <n> handled` line: go on with that wait. Else *Results*: each `unhandled` entry, and step 5 for this loop's last run. Else a new round. `loop` null: [triage.md](triage.md), *No loop*. A `the user said stop` line of this loop still holds.
 - **Exit codes** besides 0:
   - 1: stop the loop (`fault`) with the error. `start` failed: no loop yet, end with it. `stop` failed, or `state` after a compaction: `backlog tell`, then a notification, as in *Start*. A failed `handoff` stops nothing.
   - 2: a wrong call. Correct it once; again the same: as 1.
   - 3 `held`: something lives. This session's own `run` or `wait`: end the turn. Another's: say so and end, with no `stop`.
   - 3 `lost`: another session has the loop. Write nothing more anywhere, say so, end.
-  - 128 or more: a signal. The user said "stop now": stop (`user`). Else stop (`fault`); the next start goes on with the issue.
+  - 128 or more: a signal. The user said "stop now": stop (`user`). Else stop (`fault`); the next start goes on with the issue, once no limit forbids it.
 
 ## Start
 
@@ -97,14 +97,14 @@ Never: production, another person's issue, a new label or milestone, a change of
 4. **`backlog start <area.json>`:** `{"milestone", "topic", "max", "profile"}`, null for a flag not given. Exit 3 `held`:
    - `process` or `child` is set: a run lives, and `--take-over` cannot pass it. Say so and stop. `stale: true`: it gives no sign of life, and after a restart of the computer the pid can be another program's: the user checks `ps -p <pid> -o lstart,command`, and when it is neither `backlog.mjs` nor `claude`, removes `<dir>/lock`, that one file, and starts again with this skill. Never remove it yourself.
    - both null: ask once whether to take the loop over, with the time of `beat`. Yes: `start` with `--take-over`.
-5. **Tell the user at once:** each of `settings.warnings`; each `answersFrom` entry without the form the tracker's *Read new comments* gives; `answersRejected` (*Results*); unwatched, in a notification too (`backlog tell` first). Call `tidy` once for each issue of `kept`.
+5. **Tell the user at once:** each of `settings.warnings`; each `answersFrom` entry without the form the tracker's *Read new comments* gives; `answersRejected` (*Results*); unwatched, in a notification too (`backlog tell` first). Call `tidy` once for each issue of `kept` that is not in `unhandled`.
 6. **`unhandled`:** results the last session did not act on: *Results*, steps 2 to 4, for each. Then the first round.
 
 **Dry run.** Nothing is posted, assigned or started under `--dry-run`: no file is written, `state` is the only command of the script, groom-backlog does not run, no notification is sent. List the area, judge it by [triage.md](triage.md), and show in the chat what its *Dry run* names.
 
 ## The loop
 
-Each choice gets a line with its reason, by `backlog log <file>`.
+Each choice gets a line with its reason, by `backlog log <file>`, which writes the whole file as one line: two lines are two calls.
 
 **Before the first list, what was cut off,** one a round, whatever the area, also after a compaction: the `base-red` issues with no run in this loop (`loop.results`), by triage.md's *The base branch*, then each `interrupted` one. Read it; triage.md, *Issues the loop waits on*, says whether it is ended, gone on with (step 5), or left: named once, then the next. **When there is one, or the first list is due, read [triage.md](triage.md).** Then each round:
 
@@ -128,7 +128,7 @@ After every `run`, in this order:
 
 1. **`answersRejected`**, from any command: `restored: true`: nothing. `restored: false` with a key: read that issue's comments again from before its `lastSeen`. `key: null`: tell the user the reason.
 2. **Check the line against the world,** and correct it with `note` `{"status": …}`. `done`: its PR reads merged and the issue is in its done status. The PR reads not merged: `not-merged`; anything else missing or not to be read: `merged-open`. `waiting`: `pending` holds a line, else `blocked`.
-3. **`note`** the `pr` as it reads now, in triage.md's form for the new status, so only a later change counts, and the `questions` (comments.md), null when none is left. After `usage-limit`, `env-error` and `interrupted` the old `questions` stay; after `limit-set` and `held`, where no child ran, note neither.
+3. **`note`** the `pr` as it reads now, in triage.md's form for the new status, so only a later change counts, and the `questions` (comments.md), null when none is left. After `usage-limit`, `env-error`, `interrupted` and a `limit-set` that has a `run`, the old `questions` stay; after `held`, and a `limit-set` with no `run`, where no child ran, note neither.
 4. **Act** by the table, then `note` `{"handled": <run>}` (no `run` in the result: nothing), always before a stop.
 5. **Stop,** when the table says so; when the newest `failuresInARow` is 2 or more (`fault`), or `shipped` has reached `--max` (`limit`): `note` prints both; when the user said stop (`user`). Else a new round.
 
@@ -136,7 +136,7 @@ After every `run`, in this order:
 |---|---|
 | `done` | `tidy '<KEY>'`. `removed: false`, but for "no worktree is there": the summary names the folder and the reason, with `ledgers` both paths. |
 | `merged-open` | comments.md, *When a run is blocked*, steps 1 and 2. No wait. It counts as shipped and is never ranked again; an answer makes it due. |
-| `waiting`, `blocked`, `no-result`, `not-merged` | All of *When a run is blocked*. `no-result`, which the script gives after two tries, is a block: "the run ended without a result". |
+| `waiting`, `blocked`, `no-result`, `not-merged` | All of *When a run is blocked*. `no-result`, which the script gives after two tries, or one when a limit forbids the second, is a block: "the run ended without a result". |
 | `awaiting-review` | Log what it needs and from whom. |
 | `awaiting-merge` | Steps 1 and 3 there. The notification names the PR and the two ways on: a merge by hand, or a line in `## Allowed` on the base branch. No wait. |
 | `base-red` | Step 1 there, then stop (`fault`, `base red: run <id>`, as in its comment; it names none: `base red: validation`). |

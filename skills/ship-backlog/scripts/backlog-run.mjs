@@ -6,7 +6,7 @@ import { NET_RETRY_MINUTES } from '../../ship-plan/scripts/runner-phases.mjs';
 import { checkedLoop, DAY_MS, folderName, holding, inLoop, iso, living, log, MINUTE, narrowerMode, newLoop, oneLine, until, update, Usage } from './backlog-lib.mjs';
 import { allUsed, answersText, joinAnswers, keep, kept, readStore, rejectedLines, restore, settleQuestions } from './backlog-answers.mjs';
 import { consumeHandoffs } from './backlog-handoff.mjs';
-import { ensureWorktree, heldBy, ledgersOf, pending, readTrees, snapshot, snapshotAfterLoss, worktreeOf } from './backlog-work.mjs';
+import { ensureWorktree, heldBy, lastSign, ledgersOf, pending, readTrees, snapshot, snapshotAfterLoss, worktreeOf } from './backlog-work.mjs';
 
 // What a child's last line can say, and which of them, with the script's own, count as a failure.
 export const CHILD_RESULTS = ['done', 'merged-open', 'waiting', 'blocked', 'awaiting-review', 'awaiting-merge', 'not-merged', 'base-red'];
@@ -15,13 +15,17 @@ export const SHIPPED = ['done', 'merged-open'];
 // What the user has not heard of yet, by issue: true when a run ended, false when only a comment was posted.
 export const addNews = (state, key, ended) => { state.news = { ...state.news, [key]: ended || Boolean(state.news?.[key]) }; };
 // The work was cut off by something that has nothing to do with the issue: the next start goes on with it.
-export const CUT_OFF = ['usage-limit', 'env-error'];
+export const CUT_OFF = ['usage-limit', 'env-error', 'limit-set'];
 const RESULT_LINE = new RegExp(`^[*\`]*UNATTENDED: (${CHILD_RESULTS.join('|')})(?![\\w-])[ :—-]*(.*)$`, 'gm');
 
 const IDLE_MS = Number(process.env.SHIP_BACKLOG_IDLE_MS) || 120 * 60000;
 const LIMIT_PAUSE_MINUTES = 30; // when the reset time is not known, or past
 const LIMIT_MAX_MS = 6 * 3600e3;
 const LIMIT_ABSURD_MS = 8 * DAY_MS; // no limit lasts longer than a week: not a time in seconds
+// A child ended in the middle of its work. It prints a result line per turn, so the cost it told is that
+// of the turns before: after an idle kill or a signal always. Of the non-zero exits only one after an
+// error as the last result is the end of the work: that cost is the whole one.
+const COST_IN_PART = /^(?:child idle |killed by |exit \d+\b(?!; is_error: ))/;
 
 function promptText(key, { plan, profile, answers }) {
   const [skill, args] = plan ? ['ship-plan', `${key}: --session`] : ['ship-issue', `${key} --session`];
@@ -34,6 +38,10 @@ function promptText(key, { plan, profile, answers }) {
 
 const within24h = (list) => list.filter((x) => Date.now() - Date.parse(x.at) < DAY_MS);
 
+// The children that ended and told no cost, or only a part of it, by when each ended.
+const unknownCosts = (state) => Object.entries(state.issues)
+  .flatMap(([key, i]) => (i.sessions ?? []).filter((c) => c.costUsd === null && c.to).map((c) => ({ key, at: c.to })));
+
 // Which limit stops a run of this issue, or null. The issues of a day are counted by issue: going on
 // with one that was started in these 24 hours is no new one.
 export function limitReached(state, key) {
@@ -41,8 +49,12 @@ export function limitReached(state, key) {
   if (area.max !== null && shipped.length >= area.max) return `max ${area.max} is reached`;
   const started = new Set(within24h(state.starts).map((s) => s.key));
   if (settings.maxIssuesPerDay !== null && !started.has(key) && started.size >= settings.maxIssuesPerDay) return `Max issues per day: ${settings.maxIssuesPerDay} is reached`;
-  const cost = within24h(state.costs).reduce((sum, c) => sum + (c.costUsd ?? 0), 0);
-  if (settings.maxCostPerDay !== null && cost >= settings.maxCostPerDay) return `Max cost per day: ${settings.maxCostPerDay} USD is reached ($${cost.toFixed(2)})`;
+  if (settings.maxCostPerDay !== null) {
+    const last = within24h(unknownCosts(state)).sort((a, b) => Date.parse(a.at) - Date.parse(b.at)).at(-1);
+    if (last) return `Max cost per day: ${settings.maxCostPerDay} USD, and the cost of a child of ${last.key} is unknown: no run before ${iso(Date.parse(last.at) + DAY_MS)}`;
+    const cost = within24h(state.costs).reduce((sum, c) => sum + (c.costUsd ?? 0), 0);
+    if (cost >= settings.maxCostPerDay) return `Max cost per day: ${settings.maxCostPerDay} USD is reached ($${cost.toFixed(2)})`;
+  }
   return null;
 }
 
@@ -57,17 +69,19 @@ function nextRun(dir, name, issue) {
 // The issue's work was cut off, and what the run was for (`plan`) holds for the one that goes on with it.
 const cutShort = (issue, reason) => Object.assign(issue, { status: 'interrupted', reason, run: { ...issue.run, cutOff: true } });
 
-// The issues whose run ended without a word: neither its script nor its child lives, the state still
-// says `running`.
+// What a run left open that ended without a word, neither its script nor its child alive: a child with no
+// end in the state, and the issue still `running`.
 function settleDead(main, dir, state) {
   if (living(dir)) return;
   for (const [key, issue] of Object.entries(state.issues)) {
+    // whatever the issue's status, as the write of an end can fail: with none, its cost counts nowhere
+    const child = issue.sessions?.find((c) => !c.to);
+    // it ended at its last sign of life, maybe days ago, not now
+    if (child) child.to = iso(Math.max(lastSign(dir, key), Date.parse(child.at) || Date.now()));
     if (issue.status !== 'running') continue;
     cutShort(issue, 'the script ended without a word');
-    const child = issue.sessions?.find((c) => !c.to);
-    if (!child) continue; // none was running: the ledgers are as the last child to end left them
-    child.to = iso();
-    issue.ledgers = snapshotAfterLoss(main, dir, key, issue.ledgers);
+    // with no child running, they are as the last one to end left them
+    if (child) issue.ledgers = snapshotAfterLoss(main, dir, key, issue.ledgers);
   }
 }
 
@@ -196,22 +210,31 @@ export function run({ main, dir, loop, key, plan }) {
       change((issue) => { delete issue.run.waitingUntil; });
     };
     let network = 0;
-    let again = false;
+    let failed = null; // why the first try gave no result
     for (;;) {
+      // the child before may have used a limit up, or told no cost. After a failed try the run is a
+      // failure: left as interrupted, the issue would go first in the next loop and fail again
+      const limit = progress.children ? inLoop(dir, loop, (state) => limitReached(state, key)) : null;
+      if (limit) return failed ? end('no-result', `${failed}; no second try: ${limit}`) : end('limit-set', limit);
       const t0 = Date.now();
       progress.childRuns = true;
       change((issue) => (issue.sessions ??= []).push({ run: n, at: iso(t0), to: null, sessionId: null, costUsd: null, minutes: null }));
       const r = await runChild(child);
+      // a child that never started, or that `claude` refused before a session began, cost nothing
+      const error = r.error ?? '';
+      const neverBegan = /^spawn failed:/.test(error) || (/^exit \d/.test(error) && !r.sessionId && r.costUsd === null);
+      const costUsd = neverBegan ? 0 : r.costUsd;
+      const wholeCost = !neverBegan && COST_IN_PART.test(error) ? null : costUsd; // the sums take the part too
       progress.children++;
       progress.ms += Date.now() - t0;
-      progress.costUsd += r.costUsd ?? 0;
-      if (r.costUsd === null) progress.costUnknown++;
+      progress.costUsd += costUsd ?? 0;
+      if (wholeCost === null) progress.costUnknown++;
       if (r.text) progress.text = r.text;
       childEnded((issue, state) => {
-        state.costs = [...within24h(state.costs), { key, at: iso(), costUsd: r.costUsd }];
-        if (state.loop) state.loop.costUsd += r.costUsd ?? 0;
-        issue.costUsd = (issue.costUsd ?? 0) + (r.costUsd ?? 0);
-        Object.assign(issue.sessions.at(-1), { sessionId: r.sessionId, costUsd: r.costUsd, minutes: Math.round((Date.now() - t0) / 60000) });
+        state.costs = [...within24h(state.costs), { key, at: iso(), costUsd }];
+        if (state.loop) state.loop.costUsd += costUsd ?? 0;
+        issue.costUsd = (issue.costUsd ?? 0) + (costUsd ?? 0);
+        Object.assign(issue.sessions.at(-1), { sessionId: r.sessionId, costUsd: wholeCost, minutes: Math.round((Date.now() - t0) / 60000) });
       });
       if (isLimitError(r.error)) {
         network = 0;
@@ -232,9 +255,9 @@ export function run({ main, dir, loop, key, plan }) {
       const idle = /^child idle /.test(r.error ?? '');
       if (r.marker && !idle) return end(r.marker.status, r.marker.text.replace(/[*`]+$/, ''));
       const why = r.error ?? 'the child ended without an UNATTENDED: line';
-      if (again) return end('no-result', why);
-      again = true;
-      log(dir, `${key}: ${why}; once more`);
+      if (failed) return end('no-result', why);
+      failed = why;
+      log(dir, `${key}: ${why}; once more, if no limit forbids it`);
     }
   });
 }

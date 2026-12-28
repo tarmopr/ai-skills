@@ -32,6 +32,7 @@ Reasons behind skills/ship-backlog/ (SKILL.md, triage.md, comments.md, scripts/)
 - Why a run's own comment needs the account too: anyone can type the marker, and a stranger's copy of a question would keep it from being asked.
 - Why a call that fails twice is never "nothing there": a failed post would count as asked, with nobody seeing the question; a failed read would count as no answer, or as "not posted", and the question would come twice.
 - Why `updatedAt` is not noted while an unjudged comment stands beside it: a quiet start would miss that comment.
+- Why the script puts the question above the answer: the old rule sent the child to "the comment that asks it", and did not say that the comment must be a run's own; a stranger's could give `1A` another meaning.
 
 ## The list and the order
 
@@ -54,6 +55,7 @@ Reasons behind skills/ship-backlog/ (SKILL.md, triage.md, comments.md, scripts/)
 - Why it gets the status `reassigned`: an `interrupted` issue makes every start loud, one set aside is told once and then only when something changes.
 - Why only a `note` that gives `pr`, or a child that starts, marks a PR change as heard: comments, the title or the label are noted first, and a merge by hand was forgotten before anyone acted on it.
 - Why a `held` issue does not make a start loud, and why a comment on one the loop has asked on does: else every push by the person working on it sends a notification each hour; but the user's "go on with it" must be read.
+- Why only the conversation comments of those who may answer move `talk`: anyone can comment on a public PR, and each change pays for a child. Reviews all count.
 
 ## When a run is blocked
 
@@ -63,6 +65,7 @@ Reasons behind skills/ship-backlog/ (SKILL.md, triage.md, comments.md, scripts/)
 - Why a `not-merged` run is treated as blocked: with no PR, or one closed unmerged, nothing changes that the loop would see, so it was never looked at again.
 - Why `done` with a PR that reads not merged becomes `not-merged` and not `merged-open`: as `merged-open` it would count as shipped and nobody would look at the PR again.
 - Why `handled` is noted before any stop: a later start would act on the old result again (a weekly usage limit would stop every new loop), and after `stop` the note is refused.
+- Why there is no wait after a `limit`: no run could follow the answer in this loop, and the comment must not promise one.
 
 ## The base branch
 
@@ -83,6 +86,8 @@ Reasons behind skills/ship-backlog/ (SKILL.md, triage.md, comments.md, scripts/)
 - Why the sign of life is 30 minutes and not 15: the triage and a full groom run without a script call. A person can take over sooner, after a question; a scheduled start never does.
 - Why `held` is never taken over while a process or child lives, and only the user removes the lock: after a restart the pid can belong to another program, and a script cannot tell safely.
 - Why `Max issues per day:` counts issues: going on with one started in these 24 hours is no new one.
+- Why an unknown cost stops the runs instead of counting an estimate: any number would be made up, and a limit that can be passed is none. It ends after 24 hours; a child that never started, or that `claude` refused before a session began (an option it does not know), cost nothing: else a broken install would block a day. A child that was killed after a result line told only a part of its cost: that is unknown too.
+- Why a second try that a limit refuses ends as `no-result`: left as `interrupted`, the issue would go first in the next loop, hang again and block every run for another day.
 
 ## The script and its limits
 
@@ -90,6 +95,9 @@ Reasons behind skills/ship-backlog/ (SKILL.md, triage.md, comments.md, scripts/)
 - Why no `questions` are noted while a run or a wait lives: whatever such a note left for later in a file, a child could write too. `state` prints the guarded copy for the same reason: a session that reads a forged answer there could note it as the user's.
 - Why `tidy` looks, copies, looks again and only then removes, and never uses `--force`: git deletes ignored files without asking, and drops a worktree's registration also when the removal fails.
 - Not built: after a limit or network wait inside one run, the next child starts without looking whether a person changed the ledgers meanwhile. An ignored file made between `tidy`'s second look and git's delete is lost.
+- Why a long `state` goes to a file and is indented: `state.json` skips the check of its questions, and one long line cannot be searched by key.
+- Why one `log` call writes one line: `log.md` is read back as state, and a quote's line break made a line of its own. A refusal would be a wrong call, which twice stops the loop.
+- Why the start of a loop tidies only the kept worktrees with no unhandled result: the ledger in the worktree names the PR that the check of the result reads.
 
 ## Unattended mode
 
