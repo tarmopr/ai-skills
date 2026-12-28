@@ -41,7 +41,11 @@ No real loop has been run yet, on any tracker: the script has unit tests and the
 tried live: Jira and GitHub comments, the blocked label, the Azure DevOps commands, and whether the Linear sign-in
 lasts in headless children over several days.
 
-- **What it takes:** open issues, unassigned or yours, not in progress or in review, with every blocker done, no open
+- **Whose issues:** those assigned to you alone, and unassigned ones that you or an `Answers from:` account wrote; on
+  Linear and Jira also those of any member (no guest, bot or customer). For a teammate's issue on GitHub, or a
+  stranger's anywhere, assign it to yourself: until then the loop does not ask,
+  assign or ship there and the summary names it (`groom-backlog` may still fill its empty priority).
+- **What it takes:** of these, open issues, not in progress or in review, with every blocker done, no open
   sub-issues and no open PR. One that itself names an open decision gets a question instead; one that needs no
   change in the repo is left. An issue it had already started is left too while a PR that is not its own run's is
   open for it, until that PR is merged or closed or you say `go on with it`. By priority, then by how many issues
@@ -53,7 +57,8 @@ lasts in headless children over several days.
   and removes the blocked label, and makes and removes its own worktrees under `.claude/worktrees/`. It never touches
   production or another person's issue, and creates no label or milestone.
 - **How to answer:** reply on the issue, for example `1A, 2B`, or in your own words; `retry` after you have put a
-  block right; `skip it`, and later `go on`. Yours and the `Answers from:` people's answers count. When a run stops
+  block right; `skip it`, and later `go on`. Yours and the `Answers from:` people's answers count. On GitHub an
+  edited comment does not count, since others can edit it: write a new one. When a run stops
   on a question, it notifies you and reads every 5 minutes for `Answer wait:` minutes (at most 90 in all), then goes
   on with the next issue and takes up your answer after the issue it then works on, or at its next start. A question
   asked before any run starts no wait.
@@ -73,11 +78,11 @@ Config, all optional, in `.claude/ship-plan.md` ([config-format.md](skills/ship-
 | `## Backlog` field | Meaning | Default |
 | :- | :- | :- |
 | `Rules:` | Document in the repo with your own priority rules | none |
-| `Answers from:` | People besides you whose answers unblock: GitHub logins, or Linear or Jira account ids | none |
+| `Answers from:` | People besides you whose answers unblock, and whose unassigned issues it takes: GitHub logins, or Linear or Jira account ids | none |
 | `Answer wait:` | Minutes to wait for an answer | `30` |
 | `Max issues per day:` | Issues started in 24 hours | no limit |
 | `Max cost per day:` | USD, the children's reported cost in 24 hours | no limit |
-| `Max new questions:` | Issues that may get a readiness question in one run | `10` |
+| `Max new questions:` | Issues that may get a readiness question in one loop, start to stop | `10` |
 | `Groom every:` | Days between full grooms | `7` |
 | `Blocked label:` | An existing label for blocked issues | none |
 
@@ -85,7 +90,8 @@ Config, all optional, in `.claude/ship-plan.md` ([config-format.md](skills/ship-
 permission mode is `## Queue` `Child permission mode:` (default `auto`).
 
 - **On a schedule:** an hourly scheduled task in the Claude desktop app can start `/ship-backlog`: a second loop is
-  refused, and a start with nothing new after "nothing can be executed" ends quietly. The app must be open and the
+  refused, and a start with nothing new after "nothing can be executed" ends quietly. A start that fails (a sign-in, a
+  config error, a lock left behind) notifies you, at most once a day per reason. The app must be open and the
   computer awake.
 - **Phone notifications** need Remote Control and the push setting in `/config`.
 

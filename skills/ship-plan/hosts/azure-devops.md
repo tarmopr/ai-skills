@@ -29,6 +29,8 @@ Your login is `user.name` in `az account show`'s output. It is the `uniqueName` 
 - `<repo id>`: `az repos show --repository <repo> --query id -o tsv`. `az repos policy list` needs it.
 - The repository web URL: `az repos show --repository <repo> --query webUrl -o tsv`. It can be a `https://<org>.visualstudio.com/DefaultCollection/<project>/_git/<repo>` URL even when the remote is `dev.azure.com`; use it as it is.
 
+**Public or not,** for a caller that posts what it read: `az repos pr list --repository <repo> --status all --top 1 --query "[0].repository.project.visibility" -o tsv`. Only `private` is not public; an empty result (no PR yet) or a failed call counts as public.
+
 ## Default branch
 
 `az repos show --repository <repo> --query defaultBranch -o tsv`, minus `refs/heads/`.

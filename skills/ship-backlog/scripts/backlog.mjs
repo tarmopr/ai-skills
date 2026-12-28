@@ -3,6 +3,7 @@
 // worktrees, the headless child runs, the waits and the handoff file. Run from any checkout of the repo:
 //   node backlog.mjs start <area.json> [--take-over]   takes the loop: { milestone, topic, max, profile }
 //   node backlog.mjs state                             prints the state, writes nothing
+//   node backlog.mjs tell <reason file>                whether this reason was not told in the last 24 hours; it counts as told now
 // and, each with --loop <the id start printed>:
 //   seen <list.json>                   which issues to read again: [{ key, updatedAt, blockers: [{ key, done }], pr }]
 //   note <KEY> <fields.json>           merges NOTES' fields into the issue
@@ -15,11 +16,12 @@
 //   stop <reason.json>                 { kind, text }; releases the loop
 // Free text comes only from files. Each call prints one JSON object. Exit: 0 done, 1 error, 2 usage,
 // 3 the loop is held or lost; 128+n when signal n ended a run or a wait.
-import { existsSync, readFileSync, realpathSync } from 'node:fs';
+import { existsSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { excludeRunFiles } from '../../ship-plan/scripts/runner.mjs';
-import { runGit } from '../../ship-plan/scripts/runner-lib.mjs';
-import { checkedLoop, checkKey, holding, inLoop, iso, living, loadState, log, lost, mainCheckout, MINUTE, newLoop, oneLine, PROFILES, readSettings, redactAll, refuseLive, Refused, stateDir, until, update, Usage } from './backlog-lib.mjs';
+import { makeDir, runGit } from '../../ship-plan/scripts/runner-lib.mjs';
+import { checkedLoop, checkKey, DAY_MS, holding, inLoop, iso, living, loadState, log, lost, mainCheckout, MINUTE, newLoop, oneLine, PROFILES, readSettings, redactAll, refuseLive, Refused, stateDir, until, update, Usage } from './backlog-lib.mjs';
 import { answersFile, kept, readAnswersFile, readStore, rejectedLines } from './backlog-answers.mjs';
 import { writeHandoff } from './backlog-handoff.mjs';
 import { CHILD_RESULTS, FAILURES, limitReached, run, settleDead, SHIPPED, tally } from './backlog-run.mjs';
@@ -29,11 +31,19 @@ export { until };
 
 // ---- input
 
-function readJson(file) {
+function readText(file) {
   try {
-    return JSON.parse(readFileSync(file, 'utf8'));
+    return readFileSync(file, 'utf8');
   } catch (e) {
-    throw new Usage(`${file}: ${e.code ?? oneLine(e.message)}`);
+    throw new Usage(`${file}: ${e.code}`);
+  }
+}
+function readJson(file) {
+  const text = readText(file);
+  try {
+    return JSON.parse(text);
+  } catch (e) {
+    throw new Usage(`${file}: ${oneLine(e.message)}`);
   }
 }
 const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
@@ -76,7 +86,8 @@ const NOTES = {
   lastSeen: isText,
   ownComments: (v) => Array.isArray(v) && v.every(isText),
   questions: (v) => isText(v) || Array.isArray(v),
-  baseline: (v) => isObject(v) && Object.values(v).every(isText),
+  baseline: (v) => Array.isArray(v) && v.every(isText),
+  undone: isText, // what the loop still owes the issue (a read or a post that failed, a question held back)
   handled: (v) => Number.isInteger(v) && v > 0,
 };
 const STOP_KINDS = ['nothing', 'limit', 'fault', 'user'];
@@ -141,6 +152,25 @@ function start(main, dir, [areaFile], { takeOver }) {
   return out;
 }
 
+// Kept beside the state, which a start that failed may not be able to read.
+function tell(main, dir, [file]) {
+  const reason = oneLine(readText(file));
+  if (!reason) throw new Usage(`${file}: no reason in it`);
+  makeDir(dir);
+  excludeRunFiles(main);
+  const store = join(dir, 'told.json');
+  let told = {};
+  try {
+    told = JSON.parse(readFileSync(store, 'utf8'));
+  } catch {
+    // none yet, or not to be read: nothing counts as told
+  }
+  const lately = Object.fromEntries(Object.entries(isObject(told) ? told : {}).filter(([, at]) => Math.abs(Date.now() - Date.parse(at)) < DAY_MS));
+  if (Object.hasOwn(lately, reason)) return { tell: false };
+  writeFileSync(store, `${JSON.stringify({ ...lately, [reason]: iso() })}\n`);
+  return { tell: true };
+}
+
 function showState(main, dir) {
   const state = loadState(dir);
   const out = { dir, live: living(dir), unhandled: unhandledOf(state), ...state };
@@ -180,14 +210,18 @@ function seen(main, dir, [listFile], { loop }) {
     }
     // quiet: nothing new since a stop with `nothing`. What is new on an issue that someone else works on
     // waits until it is free, which is new then, though its row may be as it was. But when the loop asked
-    // on it, a comment can be the user's word to go on with it.
+    // on it, a comment can be the user's word to go on with it. What the loop left undone makes it loud
+    // too; `again` says that nothing else does.
     const then = state.lastStop?.kind === 'nothing' ? state.lastStop : null;
     const free = (key) => !heldBy(main, key, state.issues[key], trees);
     const compared = (of) => sorted(Object.fromEntries(Object.entries(of).filter(([key]) => !out.held[key] || state.issues[key].questions?.length)
       .map(([key, row]) => [key, out.held[key] ? row?.updatedAt : row])));
-    out.quiet = Boolean(then?.list) && same(compared(then.list), compared(Object.fromEntries(list)))
+    const asThen = Boolean(then?.list) && same(compared(then.list), compared(Object.fromEntries(list)))
       && !out.prChanged.some((key) => !out.held[key]) && !(then.held ?? []).some(free)
       && !Object.entries(state.issues).some(([key, i]) => (i.status === 'interrupted' || i.goOn) && free(key));
+    const undone = list.filter(([key]) => state.issues[key].undone && !out.held[key]).map(([key]) => [key, state.issues[key].undone]);
+    out.quiet = asThen && !undone.length;
+    if (undone.length) Object.assign(out, { undone: Object.fromEntries(undone), again: asThen });
     state.heldNow = Object.keys(out.held);
     state.listed = list.map(([key]) => key);
     return out;
@@ -248,12 +282,7 @@ function note(main, dir, [key, file], { loop }) {
 const groomed = (dir, { loop }) => inLoop(dir, loop, (state) => ({ lastGroom: (state.lastGroom = iso()) }));
 
 function addLog(dir, [file], { loop }) {
-  let lines;
-  try {
-    lines = readFileSync(file, 'utf8').split(/\r?\n/).filter((l) => l.trim());
-  } catch (e) {
-    throw new Usage(`${file}: ${e.code}`);
-  }
+  const lines = readText(file).split(/\r?\n/).filter((l) => l.trim());
   inLoop(dir, loop);
   if (lines.length) log(dir, ...lines);
   return { logged: lines.length };
@@ -317,11 +346,12 @@ function stop(main, dir, [file], { loop }) {
 
 // ---- the command line
 
-// How many arguments, whether the first is an issue key, which flags; every one but start and state
+// How many arguments, whether the first is an issue key, which flags; every one that is not `free`
 // needs --loop.
 const COMMANDS = {
   start: { args: 1, flags: ['--take-over'], free: true, call: start },
   state: { args: 0, free: true, call: showState },
+  tell: { args: 1, free: true, call: tell },
   seen: { args: 1, call: seen },
   note: { args: 2, key: true, call: note },
   groomed: { args: 0, call: (main, dir, a, f) => groomed(dir, f) },

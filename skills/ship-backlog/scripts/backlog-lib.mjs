@@ -11,7 +11,8 @@ import { baseBranch, CHILD_MODES, configSections, EFFORTS, MODEL_NAME, modelRows
 // One minute of every wait; the tests make it short. Never used for the clock rules (the sign of
 // life, the 24 hours of a daily limit, a reset 6 hours away).
 export const MINUTE = Number(process.env.SHIP_BACKLOG_MINUTE_MS) || 60000;
-const BEAT_MS = 30 * 60000;
+const BEAT_MS = 30 * 60000; // older than this, the sign of life is none
+const BEAT_EVERY_MS = Number(process.env.SHIP_BACKLOG_BEAT_MS) || 60000; // how often a run or wait renews it
 export const DAY_MS = 24 * 3600e3;
 
 export class Usage extends Error {} // exit 2
@@ -73,6 +74,18 @@ export const folderName = (key) => key.replace(/^#/, '').replace(/[/#]/g, '-');
 // ---- settings
 
 const NONE = /^(?:none|no limit)?$/i;
+const BACKLOG_FIELDS = ['rules', 'answers from', 'answer wait', 'max issues per day', 'max cost per day', 'max new questions', 'groom every', 'blocked label'];
+
+// Throws for a line of `## Backlog` that looks like a limit and is not read as one; a warning for any
+// other field nobody knows.
+function checkFields(file, lines, warnings) {
+  for (const line of (lines ?? []).filter((l) => !l.trim().startsWith('<!--'))) {
+    const name = /^\s*(?:[-*]\s+)?([^:|]+):/.exec(line)?.[1].trim(); // as configSections reads one
+    if (BACKLOG_FIELDS.includes(name?.toLowerCase())) continue;
+    if (/^\W*max/i.test(line)) throw new Error(`${file}: ## Backlog "${line.trim()}" is no field that is known: a limit must not be lost`);
+    if (name) warnings.push(`## Backlog "${name}": no such field; ignored`);
+  }
+}
 
 const configFile = (main) => join(main, '.claude', 'ship-plan.md');
 function readConfig(main) {
@@ -104,6 +117,7 @@ export function readSettings(main) {
   const { sections, field } = configSections(text);
   const runner = parseConfig(text);
   const warnings = runner.warnings.filter((w) => w.startsWith('Location:'));
+  checkFields(file, sections.get('backlog'), warnings);
   const value = (name) => {
     const v = field('backlog', name);
     return NONE.test(v) ? null : v;
@@ -211,10 +225,13 @@ export function living(dir) {
 const beatFresh = (loop) => Math.abs(Date.now() - Date.parse(loop.beat)) < BEAT_MS;
 
 // Refuse a new loop beside a live one. take: go past the sign of life, never past a living process.
+// stale: one lives and gives no sign of life: a pid that another program has now, or a child whose
+// script is gone.
 export function refuseLive(dir, state, take) {
   const left = living(dir);
   if (left || (state.loop && !take && beatFresh(state.loop))) {
-    throw new Refused({ held: { beat: state.loop?.beat ?? null, process: null, child: null, ...left } });
+    const stale = left && !(state.loop && beatFresh(state.loop)) ? { stale: true } : {};
+    throw new Refused({ held: { beat: state.loop?.beat ?? null, process: null, child: null, ...left, ...stale } });
   }
 }
 
@@ -290,6 +307,7 @@ export async function holding(dir, id, onEnd, body) {
   const stop = async (code, why) => {
     if (stopping) return;
     stopping = true;
+    clearInterval(beats);
     haltChildren();
     let survivors = [];
     try {
@@ -307,6 +325,9 @@ export async function holding(dir, id, onEnd, body) {
   for (const s of SIGNALS) process.on(s, onSignal);
   process.on('uncaughtException', onCrash);
   process.on('unhandledRejection', onCrash);
+  const beats = setInterval(() => attempt(() => update(dir, (state) => {
+    if (state.loop?.id === id) state.loop.beat = iso();
+  })), BEAT_EVERY_MS);
   // stop() is ending the process: nothing here goes on beside it
   const park = async () => {
     if (stopping) await new Promise(() => {});
@@ -320,6 +341,7 @@ export async function holding(dir, id, onEnd, body) {
     if (!(e instanceof Refused || e instanceof Usage)) attempt(() => onEnd(`script error: ${oneLine(e.message)}`));
     throw e;
   } finally {
+    clearInterval(beats);
     for (const s of SIGNALS) process.off(s, onSignal);
     process.off('uncaughtException', onCrash);
     process.off('unhandledRejection', onCrash);

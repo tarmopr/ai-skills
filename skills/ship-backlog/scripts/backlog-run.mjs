@@ -56,7 +56,7 @@ function nextRun(dir, name, issue) {
 const cutShort = (issue, reason) => Object.assign(issue, { status: 'interrupted', reason, run: { ...issue.run, cutOff: true } });
 
 // The issues whose run ended without a word: neither its script nor its child lives, the state still
-// says `running`. Called in update(), by every command that reads or sets a status.
+// says `running`. Called in update() by start, seen, note and run.
 export function settleDead(main, dir, state) {
   if (living(dir)) return;
   for (const [key, issue] of Object.entries(state.issues)) {

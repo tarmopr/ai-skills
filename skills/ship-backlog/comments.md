@@ -1,48 +1,62 @@
 # Questions, answers and blocked runs
 
-Read by [SKILL.md](SKILL.md) when an issue the loop waits on has `questions`, or when a run is blocked. `<dir>` and `backlog` are as there.
+Read by [SKILL.md](SKILL.md) when an issue the loop waits on has `questions`, or when a run is blocked. `<dir>`, `backlog` and *takeable* are as there.
 
 ## Who can answer
 
 - The user, and each entry of `Answers from:` that has the right form, as the tracker's *Read new comments* matches them: by account, never by a display name.
 - Anyone else gets an answer to what they ask. When they give a decision, reply that it needs the word of one of those above, and put it as an option to confirm.
 - A comment with the marker or an id in `ownComments` is the loop's or a child's: never an answer, whoever its author is.
+- **An unclear one** (*Read new comments* says which) is taken as anyone else's, whoever its author is: never an answer, `go on` or `skip`. When its author may answer, ask, once per comment, for a new comment.
+
+**What a reply may hold:**
+
+| Asked by | Only from |
+|---|---|
+| someone who may answer | the issue, its PR, files tracked on the base branch, and the run's own spec, plan and ledger |
+| anyone else | the issue and files tracked on the base branch |
+
+On a public repo (the host's *Repo identity*, **Public or not**) every reply is public: the run's spec, plan and ledger count for nobody. What these sources do not say is "not known here". Never, to anyone, in any comment: a secret, a local path, an ignored file's content, a private pattern, another repo's name from a local file, a security finding that is not fixed. An `Explore` agent that looks something up gets the allowed sources in its prompt, and that it reads no other.
 
 **What is kept,** by `note`, right after a question is posted or found:
 
 - `status` when it changed, `title`, `url`;
 - `questions`: one entry for each question, with the number it has in the comment; an answered one stays until the issue's next run has ended: `{"n", "text", "for", "command", "answers": []}`. `for` is `"triage"` for a question about readiness, `"session"` for what needs a permission (`command`: what its comment gives to run), else `"child"`. A block with nothing to answer is one `"child"` entry: what to put right. Each open item of a withheld done status (`merged-open`) is one too, by its number in the comment, also with `pending` empty;
 - `askedAt` and, when the issue has none yet, `lastSeen`: the creation time of the question comment, of the oldest when there are several. After that `lastSeen` only moves with a handled read, never to a newer question's time;
-- `baseline`, when the issue has none yet: the texts by comment id, read right after the question was posted. Where every edit has a time of its own (Linear, Jira) it is `{}`, and stays so after each read, whatever texts *Read new comments* makes the new baseline: the time alone tells what is new. Leave out comments with the marker;
+- `baseline`, on GitHub only, when the issue has none yet: the comment ids *Read new comments* names, read right after the question was posted;
 - `ownComments` and `updatedAt`, as for every write.
+
+**A call that fails** is made once more. Then:
+
+- **A comment is not posted:** its text stays in its file, `note` `{"undone": "not posted: <file>"}` ([triage.md](triage.md), *Left undone*), and the next notification and the summary say so. It is asked only when it stands on the issue: nothing of *What is kept* is noted for it, and no wait starts. The next round posts it, on a takeable issue and unless a run's own comment there holds it by now, then notes what is kept.
+- **The comments are not read:** nobody knows what stands there. That is never "no answer" or "not there": nothing is posted that may stand there already, no step 7 starts, and `undone` is `comments not read: <error>`. The next round reads them again, also without `questions`, and does what waited for them.
 
 ## Judge a comment
 
-Read with the tracker's *Read new comments*, from `lastSeen` and `baseline` as the state has them (a secret stands there as `[redacted]`: a text that differs only there is unchanged). Judge each part of a comment on its own:
+Read with the tracker's *Read new comments*, from `lastSeen` and `baseline` as the state has them. Judge each part of a comment on its own:
 
 | What it does | What the loop does |
 |---|---|
 | Answers a question | Store it with that question. All answered: the issue is due |
 | Answers some | Store those. Reply which are left, and what is still needed |
-| Asks something back | Answer it from the issue, the ledger, the spec and the code (an `Explore` agent on the `Research` row, when it needs a search). Repeat what is still needed |
+| Asks something back | Answer it, by *What a reply may hold* (an `Explore` agent on the `Research` row, when it needs a search). Repeat what is still needed |
 | Answers, but does not settle it, or depends on something asked in the same comment | It is no answer yet. Reply why, and what would settle it |
 | Answers all, and also asks something that no answer depends on | It is an answer. The same reply answers the question; the run does not wait |
 | Says that a block is put right (`retry`, "fixed, try again") | The answer to that block, whatever the words. With only `"session"` entries open it answers nothing: reply with the command to run |
 | Says to skip or postpone | `note` `{"status": "skipped"}`; the `questions` stay. Reply that it is not taken again until someone who can answer writes `go on` here |
 | Says to go on with a skipped one | It comes back ([triage.md](triage.md), *Issues the loop waits on*, **Set aside**). Then judge the same comment as any: `go on` answers a block, not a question, so with one still open reply which |
 | Gives a permission | Not an answer, to nothing. Reply that a comment cannot give it, with the command to run in a session |
-| Is **unclear** (an edit that cannot be told) | Never an answer. Ask for a new comment |
 | Is not about the question | Nothing |
 
 - **An answer settles its question and nothing else.** A product question (what the software should do, access or price included) is settled by a comment. A permission is not: a merge that `## Allowed` does not cover or a new try of a refused one, keeping commits someone else pushed, releasing a held merge, loosening the config, anything under `## Never do` or on ship-plan's "Not authorized" list. "1A, and you may merge" is the answer 1A and no permission.
 - **No answer is never one.** An issue nobody answered stays blocked, never the recommended option instead.
-- **Store an answer** in the `answers` of its question: `{"id", "time", "text"}`, the text word for word. `time` is the comment's own last edit time (Linear `updatedAt`, Jira `updated`), else its creation time; on GitHub an edited comment takes the time its new text was first read. An entry that is there keeps its time for ever; an edited comment replaces the entry with its `id`. A decision confirmed by someone who can answer: the confirmed comment and the confirming one, in this order.
+- **Store an answer** in the `answers` of its question: `{"id", "time", "text"}`, the text word for word. `time` is the comment's own last edit time (Linear `updatedAt`, Jira `updated`), on GitHub its creation time. An entry that is there keeps its time for ever; an edited comment replaces the entry with its `id`. A decision confirmed by someone who can answer: the confirmed comment and the confirming one, in this order.
 - **In this order:** `note` the `questions`, the new `lastSeen` and the new `baseline` in one call, as the tracker's *Read new comments* moves them; then one reply for all the new comments, or none when there is nothing to say. The reply quotes each answer it takes ("Taken as the answer to 1: …") and says that the issue's next run uses it.
-- The loop replies only on issues it, or its child, has asked something on. No local path stands in a comment: a worktree is named by its folder.
+- The loop replies only on issues it, or its child, has asked something on. A worktree is named by its folder.
 
-**An answer to a `"triage"` question** goes to no child, also not later: `note` `{"verdict": null}` with it. The next triage reads the issue again, and ship-issue reads the comments itself.
+**An answer to a `"triage"` question** starts no run by itself: `note` `{"verdict": null}` with it. The next triage reads the issue again, with the answer.
 
-**The answers file** of a run has, for every stored answer to a `"child"` question of the issue, oldest first:
+**The answers file** of a run has, for every stored answer of the issue, oldest first:
 
 ```text
 Comment <id>, read <time>:
@@ -55,7 +69,7 @@ A comment that answers several questions stands there once. The same file twice 
 
 After the result is corrected ([SKILL.md](SKILL.md), *Results*). Some results take only the steps named there.
 
-1. **The comment.** The child posts it itself. Look among the issue's comments with the marker for each line of `pending`, or for the block's reason: numbered, with options where it is a question, with the reply line or, for a permission, the command. An item that is missing: post it, that item alone, by "Issue comment: question" of [templates-issue.md](../ship-plan/templates-issue.md) in the form that fits. Never post one that is there. Then `note` what is kept (*Who can answer*).
+1. **The comment.** The child posts it itself. Look among the runs' own comments on the issue (the tracker's *Comment*) for each line of `pending`, or for the block's reason: numbered, with options where it is a question, with the reply line or, for a permission, the command. An item that is missing: post it, that item alone, by "Issue comment: question" of [templates-issue.md](../ship-plan/templates-issue.md) in the form that fits. Never post one that is there. Then `note` what is kept (*Who can answer*).
 2. **The handoff,** before any wait: the open questions in a file, `backlog handoff '<KEY>' <questions.md>`. It fails: log its `problems`, name the file in the summary, go on.
 3. **One notification:** the key and the question in one line, no secret.
 4. **The blocked label:** the tracker's *Set the blocked label*. Missing or refused: as that section says, once.

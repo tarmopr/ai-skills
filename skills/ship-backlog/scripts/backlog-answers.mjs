@@ -79,8 +79,9 @@ function open(main) {
 }
 
 // The record: { <name>: [hashes, any of which the file may have; null: it may be missing] }. It is always
-// written before a file is, with the old and the new hash of that file, so a script killed in between
-// leaves nothing that looks forged, and one that cannot go on leaves nothing forged that looks its own.
+// written before a file is, by `keep` with the old and the new hash of that file: a script killed in
+// between leaves nothing that looks forged. `restore` writes only the hashes of its own texts: one that
+// cannot go on leaves nothing forged that looks its own.
 const hashesOf = (texts) => Object.fromEntries([...texts].map(([name, text]) => [name, [hash(text)]]));
 const writeRecord = (main, hashes) => write(main, record(main), `${JSON.stringify(hashes)}\n`);
 

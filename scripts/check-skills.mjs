@@ -271,7 +271,8 @@ const PHRASES = {
   'ship-issue/modes.md': ['/ship-queue <parent> <KEY>: <answers>', 'never `AskUserQuestion`', 'started by ship-queue as its child session', 'Phase: I6',
     // ship-backlog (#193): the child's contract with the script, and what a comment can never settle.
     'printenv SHIP_UNATTENDED', 'UNATTENDED: <result>', 'settles its question and nothing else', 'whose `Asked:` line is still pending',
-    "Answers from the issue's comments, copied exactly:", 'Answers used: comment <id>, read <time>', 'Comment <id>, read <time>:', 'No answer from a comment becomes a standing answer', 'no standing answer)`'],
+    "Answers from the issue's comments, copied exactly:", 'Answers used: comment <id>, read <time>', 'Comment <id>, read <time>:', 'No answer from a comment becomes a standing answer', 'no standing answer)`',
+    '**Whose comments decide.**', 'a question that only it would settle is open'],
   'verify-and-fix/modes.md': ['`kind` `verify`', 'Done:',
     // Review rules (#91).
     'except where section 7 writes `Stopped:`'],
@@ -824,15 +825,16 @@ const PHRASES = {
     'Each quote has each secret written `[redacted]`', 'What they return has each secret written `[redacted]`', "`git grep -n -F -e '<text>'`", "a `'` in it written `'\\''`; never as an option or a ref", 'only when that line stands in the document', 'Above the table, and again in the report',
     'no issue without a priority matches', "what the tracker's *List open issues* returns, nothing else", 'only when every call and every page of its own read worked', 'or a *Find open PRs* that fails, leaves the issue alone', "the comments of the area's issues set Urgent or High", 'Before the table, with `--unattended` too'],
   // ship-backlog (#193): whose issues, what a comment can do, what is written where.
-  'ship-backlog/SKILL.md': ['never gives a permission', '— ship run', "unassigned or the user's", 'Nothing is posted, assigned or started under `--dry-run`',
+  'ship-backlog/SKILL.md': ['never gives a permission', '— ship run', 'unassigned and by a trusted author', 'No other is taken, gone on with, asked on', '**An unwatched start:**', 'Nothing is posted, assigned or started under `--dry-run`',
     'once per question', 'never the recommended option instead', 'in the chat only', 'never in a command', '`--take-over` cannot pass it', 'Never remove it yourself',
     'No polling', 'No automatic retry', 'always before a stop', 'neither assigned nor its label touched', 'its answers are given again', 'secrets to revoke are named only here'],
   'ship-backlog/triage.md': ['so once per question', 'In doubt it is ready', 'Always pass `model` and `effort`', 'You only read', 'Return every key you got', 'A priority that is set is never changed',
-    "it is unassigned or the user's", "never another person's", 'First read the issue again', '**All open PRs at once**',
+    'it is takeable;', '**Not takeable any more**', 'What anyone else decides in a comment settles nothing', '- who may answer: the ids or logins', 'each round and before a quiet end', '## Left undone', "never another person's", 'First read the issue again', '**All open PRs at once**',
     'start no child, for any issue', 'is gone on with by itself once', 'also while the base is red',
     'PR that only the list shows is never its own', '**Whose comments** are read', 'again right before every run', 'gets no label, no assignment and no reply'],
   'ship-backlog/comments.md': ['An answer settles its question and nothing else', 'never the recommended option instead', 'Comment <id>, read <time>:', 'An entry that is there keeps its time for ever',
-    'by account, never by a display name', 'Never an answer. Ask for a new comment', 'goes to no child', 'at most until <now + 90 minutes>', 'Never post one that is there'],
+    'by account, never by a display name', 'is taken as anyone else\'s, whoever its author is', 'starts no run by itself',
+    'every reply is public', 'count for nobody', 'a security finding that is not fixed', 'gets the allowed sources in its prompt', 'That is never "no answer" or "not there"', 'at most until <now + 90 minutes>', 'Never post one that is there'],
   // analyze-run (#59).
   'analyze-run/SKILL.md': ['Read-only', 'Names nothing from the analyzed repo', 'files no issue', 'API prices only as a proxy', 'none is counted or computed by hand', 'scripts/usage.mjs',
     // Review depth by risk (#62).
@@ -1051,7 +1053,7 @@ const PHRASES = {
     'write the PR as `PR #<n>`', '`Secret on the host: ', 'never its value',
     // A moved PR branch (#178).
     'Secret on the host: perhaps in the issue: text not read:'],
-  'ship-plan/hosts/github.md': ['`gh pr view <n> --json title,body`', '--hostname', '**A PR is an issue\'s**', 'only mentions the issue is not',
+  'ship-plan/hosts/github.md': ['**Public or not,**', 'a failed call counts as public', '`gh pr view <n> --json title,body`', '--hostname', '**A PR is an issue\'s**', 'only mentions the issue is not',
     // Secrets, untrusted text and permissions (#74).
     '+pull/<n>/head:refs/remotes/origin/pr/<n>', 'head not verified',
     // Resume and handoff gaps (#77).
@@ -1073,7 +1075,7 @@ const PHRASES = {
     "a URL that does not match and, once its login is cut, holds an `@`, plain or percent-encoded (`%40`, `%2540`), anywhere (query, fragment and later path included), another host's too", 'the call fails with `Could not resolve to a PullRequest`',
     "**not read,** with the reason: any other failed call, or another host's PR",
     ...SECRET_PHRASES],
-  'ship-plan/hosts/azure-devops.md': ['{title:title,description:description}', 'git merge-base --is-ancestor', 'Full description in the first comment',
+  'ship-plan/hosts/azure-devops.md': ['**Public or not,**', 'a failed call counts as public', '{title:title,description:description}', 'git merge-base --is-ancestor', 'Full description in the first comment',
     // Resume and handoff gaps (#77).
     'only the cut URL is matched', 'percent-decoded, case ignored', 'target:targetRefName', 'the number is its whole path segment', 'project:repository.project.name', 'and `project` with its project', 'any URL that does not match, unless it is another host\'s PR',
     'no match: no command', 'up to the last `@` before the first `/`', 'dev\\.azure\\.com/[A-Za-z0-9-]+/([\\p{L}\\p{M}\\p{N}._%()-]+/)?_git/[\\p{L}\\p{M}\\p{N}._%()-]+/pullrequest/',
@@ -1090,8 +1092,8 @@ const PHRASES = {
     // Priorities, one milestone, the whole list (#193).
     '**One milestone:**', '**The whole list,**', 'never a name the site does not list', 'fixVersion = "<name>"',
     'and before `groom-backlog` writes anything on one but its empty priority,**', '`parent = <key> AND statusCategory != Done`', "A site's default value counts as set",
-    // ship-backlog (#193): the marker tells a run's comment from the user's answer.
-    '— ship run', '**For ranking:**',
+    // ship-backlog (#193): the marker tells a run's comment from the user's answer; whose issue the loop may take.
+    '— ship run', "**A run's own comment**", '**For ranking:**', '**Its author,**',
     ...SECRET_PHRASES],
   'ship-plan/trackers/linear.md': ['gitBranchName', 'links', 'Calls take UUIDs, never a key or a name', '`relationType` is `blockedBy`', 'while `page.hasMore` is true',
     'exactly as `RetrieveEntities` returned it, `<issue …/>` tags included', 'An empty description: one `replace` operation',
@@ -1106,10 +1108,10 @@ const PHRASES = {
     '"facet": "all"', '`skip: 50`',
     // Priorities, one milestone, the whole list (#193).
     '**One milestone:**', '**The whole list,**', '"No priority"', 'priority: {"type": "<grade>"}', '"type": "ProjectMilestone"', 'proves no name unique', 'or gets any other `groom-backlog` write but its empty priority',
-    // ship-backlog (#193): the marker tells a run's comment from the user's answer.
-    '— ship run', '**For ranking:**',
+    // ship-backlog (#193): the marker tells a run's comment from the user's answer; whose issue the loop may take.
+    '— ship run', "**A run's own comment**", '**For ranking:**', '**Its author,**',
     ...SECRET_PHRASES],
-  'ship-plan/trackers/github.md': ['ship-queue does not support', '65,536', 'closing keyword', '--reason completed', 'hasIssuesEnabled',
+  'ship-plan/trackers/github.md': ['is unclear, whatever its text', 'ship-queue does not support', '65,536', 'closing keyword', '--reason completed', 'hasIssuesEnabled',
     // Final review fixes: GHE host in -R and gh api; a branch number is a key only when the PR links that issue.
     '`<host>/<owner>/<name>` on GitHub Enterprise', 'milestones --hostname <host>', 'links that issue',
     // Deferred minors, 2026-11-01: exact type-label name; failure rule covers labels and milestones; an issue's PR by its URL.
@@ -1117,8 +1119,8 @@ const PHRASES = {
     // Priorities, one milestone, the whole list (#193).
     '**One milestone:**', '**The whole list,**', 'No `Priority labels:` in the config', 'never creates a priority label',
     'and before `groom-backlog` writes anything on one but its empty priority,**', '`--milestone <number>`', 'whose `authorAssociation` is `OWNER`, `MEMBER` or `COLLABORATOR`', 'not as a missing label',
-    // ship-backlog (#193): the marker tells a run's comment from the user's answer.
-    '— ship run', '**For ranking:**',
+    // ship-backlog (#193): the marker tells a run's comment from the user's answer; whose issue the loop may take.
+    '— ship run', "**A run's own comment**", '**For ranking:**', '**Its author,**',
     ...SECRET_PHRASES],
   'ship-plan/templates.md': ['never a closing keyword',
     // No commit SHA of the branch in posted texts (#176).

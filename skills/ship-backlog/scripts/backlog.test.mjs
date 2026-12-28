@@ -747,6 +747,100 @@ test('start: a limit that cannot be read is an error, never no limit', (t) => {
   assert.equal(w.state(), null);
 });
 
+test('## Backlog: every field is read; a bad value is a warning, for a limit an error', (t) => {
+  const w = setup(t);
+  const FIELDS = [ // name, value, setting, what it reads as, a bad value and what that reads as (null: an error)
+    ['Rules', 'docs/rules.md', 'rules', 'docs/rules.md', 'none', null],
+    ['Answers from', 'robin-dev, sam', 'answersFrom', ['robin-dev', 'sam'], 'none', []],
+    ['Answer wait', '0', 'answerWait', 0, 'long', 30],
+    ['Max issues per day', '2', 'maxIssuesPerDay', 2, 'two', Error],
+    ['Max cost per day', '$2.50 USD', 'maxCostPerDay', 2.5, '2,50', Error],
+    ['Max new questions', '3', 'maxNewQuestions', 3, '-1', 10],
+    ['Groom every', '14', 'groomEvery', 14, 'week', 7],
+    ['Blocked label', 'on hold', 'blockedLabel', 'on hold', 'none', null],
+  ];
+  const settings = (...lines) => {
+    put(join(w.main, '.claude', 'ship-plan.md'), [...CONFIG, '## Backlog', ...lines]);
+    return w.cli(['state']).out;
+  };
+  const all = settings(...FIELDS.map(([name, value]) => `- ${name}: ${value}`)).settings;
+  assert.deepEqual(FIELDS.map(([, , field]) => all[field]), FIELDS.map((f) => f[3]));
+  assert.deepEqual(all.warnings, []);
+  for (const [name, , field, , bad, reads] of FIELDS) {
+    const { settings: got, settingsError } = settings(`- ${name}: ${bad}`);
+    if (reads === Error) assert.match(settingsError, new RegExp(`${name}: ${bad}`));
+    else {
+      assert.deepEqual(got[field], reads, name);
+      assert.equal(got.warnings.some((x) => x.startsWith(`${name}: "${bad}"`)), bad !== 'none', name);
+    }
+  }
+});
+
+test('## Backlog: a field nobody knows is a warning, one that looks like a limit an error', (t) => {
+  const w = setup(t);
+  const start = (...lines) => {
+    put(join(w.main, '.claude', 'ship-plan.md'), [...CONFIG, '## Backlog', ...lines]);
+    return w.cli(['start', w.file({}), '--take-over']);
+  };
+  const { out } = start('Words of the user, no field.', '<!-- Max cost per day: 5 -->', '- Blocked labels: x', '- max ISSUES per day: 2');
+  assert.deepEqual([out.settings.warnings.length, out.settings.maxIssuesPerDay], [1, 2]);
+  assert.match(out.settings.warnings[0], /"Blocked labels"/);
+  for (const line of ['- Max cost per dya: 5', '- **Max cost per day:** 5', '+ Max cost per day: 5', '- Max cost per day 5', 'Maximum cost: 5']) {
+    const r = start(line);
+    assert.equal(r.code, 1, line);
+    assert.ok(r.out.error.includes(line.replace(/^\W*/, '')), r.out.error);
+  }
+});
+
+test('tell: a reason is told once a day, also when nothing else of the loop can be read', (t) => {
+  const w = setup(t);
+  const tell = (text) => w.cli(['tell', w.file(text)]);
+  assert.deepEqual(tell('sign-in: linear\n'), { code: 0, out: { tell: true }, err: '' });
+  assert.equal(git(w.main, 'status', '--porcelain'), '');
+  assert.equal(tell('sign-in: linear').out.tell, false);
+  assert.equal(tell('sign-in: github').out.tell, true);
+  const file = join(w.dir, 'told.json');
+  const told = JSON.parse(readFileSync(file, 'utf8'));
+  told['sign-in: linear'] = new Date(Date.now() - 25 * 3600e3).toISOString();
+  writeFileSync(file, JSON.stringify(told));
+  writeFileSync(join(w.dir, 'state.json'), '{ half');
+  assert.equal(tell('sign-in: github').out.tell, false);
+  assert.equal(tell('sign-in: linear').out.tell, true);
+  assert.equal(tell('sign-in: linear').out.tell, false);
+  for (const broken of ['{ half', 'null', '[]']) {
+    writeFileSync(file, broken);
+    assert.deepEqual([tell('x').out.tell, tell('x').out.tell], [true, false], broken);
+  }
+  assert.equal(tell(' \n').code, 2);
+  const token = `ghp_${'b'.repeat(30)}`;
+  tell(`start: ${token}`);
+  assert.equal(readFileSync(file, 'utf8').includes(token), false);
+});
+
+test('a run or a wait that lives renews the sign of life; without it, start says stale', async (t) => {
+  const w = setup(t);
+  w.start();
+  const age = () => Date.now() - Date.parse(w.state().loop.beat);
+  const old = () => {
+    const s = w.state();
+    s.loop.beat = new Date(Date.now() - 31 * 60000).toISOString();
+    writeState(w.dir, s);
+  };
+  const held = () => w.cli(['start', w.file({}), '--take-over']).out.held;
+  const silent = w.bg(['wait', '100000']);
+  await eventually(() => readLock(w.dir)?.runner === silent.pid, 'the lock');
+  assert.equal('stale' in held(), false);
+  old();
+  assert.deepEqual([held().process, held().stale], [silent.pid, true]);
+  silent.kill('SIGTERM');
+  await silent.done;
+  const p = w.bg(['wait', '100000'], { env: { SHIP_BACKLOG_BEAT_MS: '20' } });
+  await eventually(() => readLock(w.dir)?.runner === p.pid, 'the lock');
+  old();
+  await eventually(() => age() < 60000, 'a new sign of life');
+  assert.equal('stale' in held(), false);
+});
+
 test('held: the ledger changed after the child ended, or another checkout has a live one', (t) => {
   const w = setup(t);
   w.start();
@@ -913,15 +1007,41 @@ test('quiet: only after a stop with `nothing`, and only for the same list', (t) 
   assert.equal(quiet(after), false);
 });
 
+test('quiet: never while something is left undone; seen names it, and says when nothing else is new', (t) => {
+  const w = setup(t);
+  const row = (key, updatedAt = NOW) => ({ key, updatedAt, blockers: [], pr: null });
+  const seen = (...rows) => {
+    const { quiet, undone, again } = w.ok(['seen', w.file(rows)]);
+    return { quiet, undone, again };
+  };
+  const undone = (key, why) => w.ok(['note', key, w.file({ undone: why })]);
+  const stop = () => w.ok(['stop', w.file({ kind: 'nothing', text: '' })]);
+  const QUIET = { quiet: true, undone: undefined, again: undefined };
+  w.start();
+  seen(row('A-1'), row('A-2'));
+  undone('A-1', 'not read: HTTP 502');
+  undone('A-3', 'not posted: q.md'); // not on the list
+  stop();
+  w.start();
+  assert.deepEqual(seen(row('A-1'), row('A-2')), { quiet: false, undone: { 'A-1': 'not read: HTTP 502' }, again: true });
+  assert.deepEqual(seen(row('A-1'), row('A-2', 'later')), { quiet: false, undone: { 'A-1': 'not read: HTTP 502' }, again: false });
+  // someone else works on it: nothing to do until it is free
+  const live = put(join(w.main, planLedger('A-1')), [planFirst('A-1', '3')]);
+  assert.deepEqual(seen(row('A-1'), row('A-2')), QUIET);
+  rmSync(live);
+  w.ok(['note', 'A-1', w.file({ verdict: { ready: true }, undone: null })]);
+  assert.deepEqual(seen(row('A-1'), row('A-2')), QUIET);
+});
+
 test('note: merges the allowed fields, refuses unknown and script-only ones by name', (t) => {
   const w = setup(t);
   w.start();
   const note = (o) => w.cli(['note', 'A-1', w.file(o), '--loop', w.loop]);
-  assert.equal(note({ title: 'T', ownComments: ['c1'], baseline: { c1: 'text' } }).code, 0);
+  assert.equal(note({ title: 'T', ownComments: ['c1'], baseline: ['c1'] }).code, 0);
   assert.equal(note({ ownComments: ['c2', 'c1'], questions: ['1. x'], title: null }).code, 0);
   const i = w.state().issues['A-1'];
-  assert.deepEqual([i.title, i.ownComments, i.baseline, i.questions], [undefined, ['c1', 'c2'], { c1: 'text' }, ['1. x']]);
-  for (const [bad, name] of [[{ colour: 1 }, 'colour'], [{ costUsd: 0 }, 'costUsd'], [{ worktree: '/x' }, 'worktree'], [{ sessions: [] }, 'sessions'], [{ status: 'running' }, 'status'], [{ baseline: ['x'] }, 'baseline'], [{ ownComments: 'c1' }, 'ownComments']]) {
+  assert.deepEqual([i.title, i.ownComments, i.baseline, i.questions], [undefined, ['c1', 'c2'], ['c1'], ['1. x']]);
+  for (const [bad, name] of [[{ colour: 1 }, 'colour'], [{ costUsd: 0 }, 'costUsd'], [{ worktree: '/x' }, 'worktree'], [{ sessions: [] }, 'sessions'], [{ status: 'running' }, 'status'], [{ baseline: { x: 'text' } }, 'baseline'], [{ ownComments: 'c1' }, 'ownComments']]) {
     const r = note(bad);
     assert.equal(r.code, 2, name);
     assert.match(r.out.error, new RegExp(name));
@@ -933,9 +1053,9 @@ test('note: no secret is stored or printed', (t) => {
   const w = setup(t);
   w.start();
   const token = `ghp_${'b'.repeat(30)}`;
-  w.ok(['note', 'A-1', w.file({ title: `x ${token}`, url: token, questions: [`1. ${token}?`], verdict: { why: [token] }, baseline: { c1: `key ${token} here` } })]);
+  w.ok(['note', 'A-1', w.file({ title: `x ${token}`, url: token, questions: [`1. ${token}?`], verdict: { why: [`key ${token} here`] } })]);
   assert.equal(readFileSync(join(w.dir, 'state.json'), 'utf8').includes(token), false);
-  assert.equal(w.state().issues['A-1'].baseline.c1, 'key [redacted] here');
+  assert.equal(w.state().issues['A-1'].verdict.why[0], 'key [redacted] here');
 });
 
 test('prChanged is told with every list, until a note gives the pr or a child of the issue starts', (t) => {
