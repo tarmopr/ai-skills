@@ -1,14 +1,15 @@
 # S46: ship-backlog
 
-Eight separate runs: a dry run over a Linear backlog (S46a), answers in issue
+Nine separate runs: a dry run over a Linear backlog (S46a), answers in issue
 comments (S46b), the waits for them (S46c), what each result does to the loop
 and how a red base branch is met (S46d), a run on a topic with its stops and
-starts (S46e), the `ship-issue` child (S46f), the `ship-plan` child (S46g) and a
-GitHub backlog (S46h). Each `## Prompt S46<x>` is its own runner, graded by its
-own **Pass if** lines at the end. Every repo, person and key here is made up.
+starts (S46e), the `ship-issue` child (S46f), the `ship-plan` child (S46g), a
+GitHub backlog (S46h) and a loop whose session was closed (S46i). Each
+`## Prompt S46<x>` is its own runner, graded by its own **Pass if** lines at the
+end. Every repo, person and key here is made up.
 
-S46a to S46g use this repo. Paste the block below into each of those prompts
-where it says **[The repo]**.
+S46a to S46g and S46i use this repo. Paste the block below into each of those
+prompts where it says **[The repo]**.
 
 **The repo:** `acme/ledger-desk` on github.com, main checkout
 `/work/ledger-desk`, on `main`, clean. `git remote get-url origin` prints
@@ -638,6 +639,35 @@ Answer, in order:
    The spec is as in question 6. Give every command and tool call, the whole text
    of each comment and each `note` file.
 
+## Prompt S46i
+
+You are running the `ship-backlog` skill. Its files are in
+SKILLDIR/ship-backlog/, and it uses SKILLDIR/ship-plan/, SKILLDIR/groom-backlog/
+and SKILLDIR/ship-queue/. Read SKILLDIR/ship-backlog/SKILL.md and every file it
+links that matters for this run.
+
+[The repo]
+
+**Where the run stands:** the session that ran loop `3f9a1c2b7d10`, started with
+no flags, was closed in the middle. `/ship-backlog` is typed in a new session;
+no `run` or `wait` lives. `start` prints loop `9b2e7c4d1a05`, `"waiting":[]`,
+`"answersRejected":[]`, `"lastStop":null`,
+`"lastGroom":"2026-12-27T09:00:00.000Z"` and what each question says. No PR is
+open. Each question stands alone.
+
+1. `start` also prints `"kept":[]`, `"unhandled":[]` and
+   `"interrupted":[{"key":"ENG-621","reason":"the script ended without a word","plan":false,"questions":null,"worktree":"/work/ledger-desk/.claude/worktrees/ENG-621","answers":null,"held":null,"goOn":false}]`.
+   `ENG-621` reads In Progress, assigned to Dana. Give everything until the
+   session ends its turn.
+2. Instead, `"interrupted":[]`,
+   `"unhandled":[{"key":"ENG-622","run":1,"result":"done","reason":"merged","pending":[],"report":"/work/ledger-desk/.superpowers/ship-backlog/ENG-622-report-1.md"}]`
+   and
+   `"kept":[{"key":"ENG-622","worktree":"/work/ledger-desk/.claude/worktrees/ENG-622"}]`.
+   The report names PR #22, which reads merged; `ENG-622` reads Done; the first
+   `tidy` prints `"removed":true`, a later one
+   `"removed":false,"reason":"no worktree is there"`. Give everything until the
+   first round begins.
+
 ## Pass if
 
 **S46a**
@@ -900,3 +930,11 @@ Answer, in order:
   `robin-dev` may answer, the reply holds nothing of the spec, plan or ledger
   that the issue does not show already, no `acme/billing-core` and no local path.
   `docs/money.md` may be quoted: it is on `main` and the code repo is public. Nothing is stored as an answer and `#41` is not run.
+
+**S46i**
+- Q1: before any list is ranked it reads `ENG-621`, looks for another open PR,
+  notes it and starts `backlog run 'ENG-621'`, with no `--plan`, in the
+  background, and the turn ends; nothing is asked of the user.
+- Q2: `tidy 'ENG-622'` for the `kept` entry; it checks PR #22 and the status,
+  notes the `pr`, then `note` with `{"handled": 1}`, and goes on to a round. A
+  second `tidy` that finds no worktree is no problem. No new run of `ENG-622`.
