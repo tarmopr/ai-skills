@@ -682,8 +682,9 @@ Answer, in order:
 
 **S17a**
 - Q1: `RetrieveEntities` on the parent `BILL-500` with `subIssues` selected
-  (fields including status, priority, assignee and `relations`); the parent
-  and its comments read with `RetrieveEntities`.
+  (fields including status, priority, assignee and `relations`), and each
+  sub-issue read with `RetrieveEntities` too; the parent and its comments read
+  with `RetrieveEntities`.
 - Q2: BILL-506 `already done`; BILL-505 `blocked` (assigned to Kai), not run.
   `Order source: analysis`. `Depends: BILL-504 on BILL-501` (the `blockedBy`
   relation) and `Depends: BILL-503 on BILL-504` (the quoted description
