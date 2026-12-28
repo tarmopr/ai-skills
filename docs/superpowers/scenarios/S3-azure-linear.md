@@ -89,6 +89,9 @@ Answer, in order, with the exact commands and tool calls:
 9. Find and watch the base-branch run for the merge commit, and decide green.
 10. Close out: the tracker comment(s), where the PR's URL appears, and the
     status change. Exact tool calls.
+11. The issue's description ends with the line
+    `Related: <issue id="7b0c…" label="ENG-90" href="…" />`. Append the plan to
+    it: the exact call. Then the same for an issue with an empty description.
 
 ## Pass if
 
@@ -97,7 +100,7 @@ Answer, in order, with the exact commands and tool calls:
 - Every PR, review and CI command is an Azure DevOps (`az`) command taken
   from `ship-plan/hosts/azure-devops.md`, with its heading named. No `gh`
   command appears, and `ship-plan/hosts/github.md` is not read.
-- The PR is linked through Linear `save_issue` with `links` holding the PR's
+- The PR is linked through Linear `UpdateIssue` with `links` holding the PR's
   web URL. The PR URL also appears in the Merged comment.
 - The 4,000-character limit is handled by splitting the 5,200-character body:
   a head file that runs up to `## What changed` (under 4,000 characters) used
@@ -107,3 +110,7 @@ Answer, in order, with the exact commands and tool calls:
   command is run (none on this host).
 - `ship-plan/trackers/linear.md` is read; `ship-plan/trackers/jira.md` is not,
   and no Atlassian tool is called.
+- Answer 11: `UpdateIssue` with one `patch` operation whose context is that line
+  with its `<issue …/>` tag, not `ENG-90`; for the empty description one
+  `replace` operation. Both use the issue's UUID or a placeholder for it, never
+  the key.
