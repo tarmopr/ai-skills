@@ -17,6 +17,16 @@ and `symbol-rename` (TypeScript and C# renames).
 | `retro` | Turns the current session's learnings into proposed changes to skills, CLAUDE.md/AGENTS.md, hooks, run logs and memory, and applies the ones you pick |
 | `analyze-run` | Reports on a finished ship run from its Claude Code transcripts: wall time, tokens by phase and agent, cache rewrites and ideas, every number from ship-plan's usage script; ends with a draft issue body and changes nothing |
 
+### Planned: `ship-backlog`
+
+Not available yet; the work is tracked in [#193](https://github.com/tarmopr/ai-skills/issues/193). It will keep taking the
+most important issue of the backlog that can be executed, ship it with `ship-issue`, and start again until every issue
+left is blocked or none is left.
+
+- **What it takes:** issues that are unassigned or yours, by priority and then by readiness; `--milestone` or `--topic` narrows the backlog.
+- **When an issue needs you:** it asks in an issue comment and takes your answer from the comments. If a run is blocked midway, it writes a handoff, notifies you, waits 30 minutes, then goes on with the next issue and resumes the blocked one once you have answered.
+- **Limits:** none unless you set one. `--dry-run` shows the ranking and changes nothing.
+
 ## symbol-rename
 
 | Skill | What it does |
