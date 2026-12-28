@@ -1083,6 +1083,8 @@ const AZ_BUILD_READ = [
   'Bash(az devops invoke --area build --resource logs *)',
 ];
 const linear = (...ops) => ops.map((o) => `mcp__plugin_linear_linear__${o}`);
+// Linear (#193), ship-plan and ship-issue. ListTeams and ListProjects also draft a missing `## Linear` (linear.md *Where a new issue goes*).
+const LINEAR_ISSUES = linear('GetCurrentUser', 'RetrieveEntities', 'ListIssues', 'SearchEntities', 'ListTeams', 'ListProjects', 'CreateIssue', 'UpdateIssue', 'PostComment');
 // GitHub Issues tracker (trackers/github.md), 2026-11-01.
 const GH_ISSUES = [
   'Bash(gh issue view *)', 'Bash(gh issue list *)', 'Bash(gh issue create *)',
@@ -1144,8 +1146,7 @@ const SHIP_PLAN_ALLOWED_TOOLS = [
   'Bash(az pipelines runs list *)', 'Bash(az pipelines runs show *)',
   ...AZ_BUILD_READ, ...AZ_THREADS,
   'Bash(git merge-base *)',
-  // Linear (#193). ListTeams and ListProjects also draft a missing `## Linear` (linear.md *Where a new issue goes*).
-  ...linear('GetCurrentUser', 'RetrieveEntities', 'ListIssues', 'SearchEntities', 'ListTeams', 'ListProjects', 'CreateIssue', 'UpdateIssue', 'PostComment'),
+  ...LINEAR_ISSUES,
   'mcp__plugin_engineering_slack__slack_add_reaction',
   'mcp__plugin_engineering_slack__slack_search_users',
   ...GH_ISSUES,
@@ -1176,8 +1177,7 @@ const SHIP_ISSUE_ALLOWED_TOOLS = [
   'mcp__plugin_atlassian_atlassian__addOrEditJiraIssueComment',
   // Task 9 additions.
   'Bash(az account show)', 'Bash(az repos pr list *)', 'Bash(az pipelines runs list *)',
-  // Linear (#193). ListTeams and ListProjects also draft a missing `## Linear` (linear.md *Where a new issue goes*).
-  ...linear('GetCurrentUser', 'RetrieveEntities', 'ListIssues', 'SearchEntities', 'ListTeams', 'ListProjects', 'CreateIssue', 'UpdateIssue', 'PostComment'),
+  ...LINEAR_ISSUES,
   // Task 9 fix round 1 (read-only): a named PR's state, and the Azure DevOps *Auth check*.
   'Bash(gh pr view *)', 'Bash(az repos pr show *)', 'Bash(az devops configure --list)',
   ...GH_ISSUES, 'Bash(gh repo view *)',
