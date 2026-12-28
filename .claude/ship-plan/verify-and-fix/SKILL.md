@@ -32,3 +32,11 @@ corrected in the same PR, and its scenario is run again.
 
 Why: #134 changed when `ship-issue` reads the issue and left S24a's pass line as it was; a rerun for #105
 found the contradiction a day later.
+
+## Scenario runs wait for the review rounds
+
+When the diff changes text in `skills/`, start the paper scenarios it needs only after a review round, or the
+delta review after the cap, whose fixes change no skill text any more: never beside a round. They still run
+before the loop ends, and the PR reports each graded run, failed ones too.
+
+Why: on #193 the runs were started beside two rounds, both rounds changed the text, and 8 runs were thrown away.
