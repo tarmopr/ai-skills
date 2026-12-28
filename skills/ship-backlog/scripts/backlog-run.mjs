@@ -69,18 +69,18 @@ function nextRun(dir, name, issue) {
 // The issue's work was cut off, and what the run was for (`plan`) holds for the one that goes on with it.
 const cutShort = (issue, reason) => Object.assign(issue, { status: 'interrupted', reason, run: { ...issue.run, cutOff: true } });
 
-// The issues whose run ended without a word: neither its script nor its child lives, the state still
-// says `running`.
+// What a run left open that ended without a word, neither its script nor its child alive: a child with no
+// end in the state, and the issue still `running`.
 function settleDead(main, dir, state) {
   if (living(dir)) return;
   for (const [key, issue] of Object.entries(state.issues)) {
-    // also one whose end could not be written: with no end its unknown cost would count nowhere
+    // whatever the issue's status, as the write of an end can fail: with none, its cost counts nowhere
     const child = issue.sessions?.find((c) => !c.to);
     // it ended at its last sign of life, maybe days ago, not now
     if (child) child.to = iso(Math.max(lastSign(dir, key), Date.parse(child.at) || Date.now()));
     if (issue.status !== 'running') continue;
     cutShort(issue, 'the script ended without a word');
-    // none was running: the ledgers are as the last child to end left them
+    // with no child running, they are as the last one to end left them
     if (child) issue.ledgers = snapshotAfterLoss(main, dir, key, issue.ledgers);
   }
 }

@@ -2189,6 +2189,18 @@ test('Max cost per day: a lost child ended at its last sign of life, not when it
   writeState(w.dir, s);
   assert.equal(w.ok(['run', 'A-2']).result, 'done');
   assert.equal(Date.parse(w.state().issues['A-1'].sessions[0].to), past * 1000);
+  // with no transcript left it ended when it began, not before every limit's day
+  const v = setup(t, COSTLY);
+  v.start();
+  await killed(t, v, ['A-1']);
+  rmSync(join(v.dir, 'A-1-run-1.jsonl'));
+  assert.equal(v.ok(['run', 'A-2']).result, 'limit-set');
+  // a higher limit does not lift the block, none does
+  for (const [line, result] of [['- Max cost per day: 1000', 'limit-set'], ['', 'done']]) {
+    writeFileSync(join(v.main, '.claude', 'ship-plan.md'), [...CONFIG, '## Backlog', line, ''].join('\n'));
+    v.start({}, '--take-over');
+    assert.equal(v.ok(['run', 'A-2']).result, result, line);
+  }
 });
 
 test('Max cost per day: a child whose end was not written still counts, whatever its issue\'s status', (t) => {

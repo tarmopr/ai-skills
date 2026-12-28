@@ -32,7 +32,7 @@ Reasons behind skills/ship-backlog/ (SKILL.md, triage.md, comments.md, scripts/)
 - Why a run's own comment needs the account too: anyone can type the marker, and a stranger's copy of a question would keep it from being asked.
 - Why a call that fails twice is never "nothing there": a failed post would count as asked, with nobody seeing the question; a failed read would count as no answer, or as "not posted", and the question would come twice.
 - Why `updatedAt` is not noted while an unjudged comment stands beside it: a quiet start would miss that comment.
-- Why the script puts the question above the answer: the old rule sent the child to a comment for the options, and did not say that the comment must be a run's own.
+- Why the script puts the question above the answer: the old rule sent the child to "the comment that asks it", and did not say that the comment must be a run's own; a stranger's could give `1A` another meaning.
 
 ## The list and the order
 
@@ -65,6 +65,7 @@ Reasons behind skills/ship-backlog/ (SKILL.md, triage.md, comments.md, scripts/)
 - Why a `not-merged` run is treated as blocked: with no PR, or one closed unmerged, nothing changes that the loop would see, so it was never looked at again.
 - Why `done` with a PR that reads not merged becomes `not-merged` and not `merged-open`: as `merged-open` it would count as shipped and nobody would look at the PR again.
 - Why `handled` is noted before any stop: a later start would act on the old result again (a weekly usage limit would stop every new loop), and after `stop` the note is refused.
+- Why there is no wait after a `limit`: no run could follow the answer in this loop, and the comment must not promise one.
 
 ## The base branch
 
@@ -85,7 +86,7 @@ Reasons behind skills/ship-backlog/ (SKILL.md, triage.md, comments.md, scripts/)
 - Why the sign of life is 30 minutes and not 15: the triage and a full groom run without a script call. A person can take over sooner, after a question; a scheduled start never does.
 - Why `held` is never taken over while a process or child lives, and only the user removes the lock: after a restart the pid can belong to another program, and a script cannot tell safely.
 - Why `Max issues per day:` counts issues: going on with one started in these 24 hours is no new one.
-- Why an unknown cost stops the runs instead of counting an estimate: any number would be made up, and a limit that can be passed is none. It ends after 24 hours; a child that never started cost nothing. A child that was killed after a result line told only a part of its cost: that is unknown too.
+- Why an unknown cost stops the runs instead of counting an estimate: any number would be made up, and a limit that can be passed is none. It ends after 24 hours; a child that never started, or that `claude` refused before a session began (an option it does not know), cost nothing: else a broken install would block a day. A child that was killed after a result line told only a part of its cost: that is unknown too.
 - Why a second try that a limit refuses ends as `no-result`: left as `interrupted`, the issue would go first in the next loop, hang again and block every run for another day.
 
 ## The script and its limits

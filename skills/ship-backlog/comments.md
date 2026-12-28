@@ -74,4 +74,4 @@ After the result is corrected ([SKILL.md](SKILL.md), *Results*). Some results ta
    - `backlog wait 5` in the background, and end the turn. When it is done, read this issue's comments and judge them. Neither time has come: `wait 5` again. "Skip it" ends the wait, without step 7.
    - A reply of the loop's that leaves something open starts the first time anew, never the second: log the line again with the new time.
 6. **Answered:** *The loop*, step 5, with this issue, at once. The script marks the handoff consumed.
-7. **Not answered in time:** one comment, once per block: still blocked, on what, "Reply here: the loop goes on with it after the issue it then works on, or at its next start", the command to go on by hand (the handoff's `resume` line), and that the loop has moved on. `note` it.
+7. **Not answered in time:** one comment, once per block: still blocked, on what, "Reply here: the loop goes on with it after the issue it then works on, or at its next start" (after a `limit`: "at the first start that no limit forbids", with the limit), the command to go on by hand (the handoff's `resume` line), and that the loop has moved on. `note` it.
