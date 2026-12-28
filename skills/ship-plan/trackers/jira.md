@@ -98,6 +98,14 @@ they lead to: "Start progress" may lead to "In Progress". Use only the transitio
 - **Review transition:** `transitionJiraIssue` with `transitionName: <Review transition>`, if the config names one. Absent: the issue stays in the start status.
 - **Done transition:** `transitionJiraIssue` with `transitionName: <Done transition>`, **only when `Done means:` is met** (with CI None, Done means is "merged") and section 7, step 1 leaves no acceptance criterion open.
 
+## Set the priority
+
+Used by `groom-backlog`, which decides the grade: `Urgent`, `High`, `Medium` or `Low`. Read the issue again right before the write.
+
+Empty: the `priority` field is null, or a value named `None` or `Not set`. A site's default value counts as set. A read that does not hold the field says nothing about it: ask for the `priority` field.
+
+Write: `editJiraIssue` with `priority` set to a name. The names are those `executeRead` lists (`discover` "list priorities"), never a name the site does not list: `Urgent` is the highest, `High` the second, `Medium` the site's `Medium`, `Low` its `Low`. A grade with no clear counterpart is not written, and the report says which. A refused field is not written and is reported with the exact error; that refusal alone is not **Jira unavailable**. No list (the read fails, or `discover` finds no such operation): no priority is written, and the report says so with the exact error.
+
 ## Link the PR
 
 None: see *Integration*.
@@ -120,7 +128,11 @@ None: see *Integration*.
 
 ## List open issues
 
-`searchJiraIssuesUsingJql` with `project = <Project:> AND statusCategory != Done ORDER BY updated DESC`, the fields `summary, status, assignee, labels, parent, updated`, up to 100; the result goes to the agent that reads it, which reads a description with *Read an issue* only for an issue whose summary fits. No `Project:` in the config: the run issue's project; with no run issue (`groom-backlog`), the project the user's argument names, else ask which project and search nothing until it is named. Ask for 101: the first 100 are used, and a 101st means the list was cut, which the report says.
+`searchJiraIssuesUsingJql` with `project = <Project:> AND statusCategory != Done ORDER BY updated DESC`, the fields `summary, status, assignee, labels, parent, updated, priority, fixVersions, created`, up to 100; the result goes to the agent that reads it, which reads a description with *Read an issue* only for an issue whose summary fits. No `Project:` in the config: the run issue's project; with no run issue (`groom-backlog`), the project the user's argument names, else ask which project and search nothing until it is named. Ask for 101: the first 100 are used, and a 101st means the list was cut, which the report says.
+
+**One milestone:** for a caller that names one. A milestone is a version of the project: list them all with `executeRead` (`discover` "list versions of a project"). The name must match exactly one, ignoring case; none or several: the caller lists the names and stops. Then list it: the JQL above with `AND fixVersion = "<name>"` before `ORDER BY`, the name as the site writes it, a `\` before each `"` or `\` in it.
+
+**The whole list,** only for a caller that asks for it (everyone else keeps the 100): take every issue of each page and go on with the result's page token until there is none, and stop at 1000 issues. A list of 1000 may have been cut, and the report says so.
 
 ## Add to an issue
 

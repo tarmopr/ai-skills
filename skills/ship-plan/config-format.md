@@ -250,6 +250,7 @@ question drafts this section with the defaults, and asks nothing for it.
 | `Start label:` | Added when implementation starts | `in-progress` |
 | `Review label:` | Replaces the start label when the PR is opened for review; `none` keeps the start label | `in-review` |
 | `Type labels:` | Branch type to the label a new issue gets, e.g. `fix → bug, feature → enhancement`; a label the repo lacks is skipped | `fix → bug, feature → enhancement` |
+| `Priority labels:` | The repo's priority labels, highest first, e.g. `P1, P2, P3`. Read by `groom-backlog`; a label the repo lacks is never created | none: no priority is read or written |
 | `Done means:` | When the issue may be closed, once no acceptance criterion is open | merged and base-branch CI green; with CI `None`, merged |
 | `Notes:` | Facts about the repo, e.g. whether something closes issues on merge | none |
 
@@ -316,6 +317,14 @@ The flag `--follow-ups` (ship-issue, ship-plan) sets `Triage: auto` and
 never starts follow-up runs (depth 1), and a chain never has more than 2. Follow-up
 runs need a tracker and session mode: a queued run or a runner child names the
 follow-up's start line in its report instead.
+
+### `## Backlog`
+
+Read by `groom-backlog`.
+
+| Field | Meaning | Default |
+|---|---|---|
+| `Rules:` | Path of a document in the repo with its own priority rules. They win over the skill's grades; they never widen what may be written | none: the skill's grades |
 
 ### `## Runner`
 

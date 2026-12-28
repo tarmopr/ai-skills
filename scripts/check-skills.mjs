@@ -25,7 +25,7 @@ const HOST_OPS = [
 ];
 const TRACKER_OPS = [
   'Auth', 'Issue keys', 'Integration', 'Find an issue', 'Read an issue',
-  'Where a new issue goes', 'Create an issue', 'Append the plan', 'Assign', 'Set status',
+  'Where a new issue goes', 'Create an issue', 'Append the plan', 'Assign', 'Set status', 'Set the priority',
   'Link the PR', 'Comment', 'Link two issues', 'Find an existing follow-up', 'List sub-issues',
   // Follow-up triage (#123).
   'List open issues', 'Add to an issue', 'Close a superseded issue',
@@ -1048,6 +1048,8 @@ const PHRASES = {
     "**not read,** with the reason: any other failed call, or another host's PR",
     ...SECRET_PHRASES],
   'ship-plan/trackers/jira.md': ['createJiraIssueLink', '32,767', 'parent = <key>', 'is blocked by', 'as `linked-<key>.md` files',
+    // Priorities, one milestone, the whole list (#193).
+    '**One milestone:**', '**The whole list,**', 'never a name the site does not list', 'fixVersion = "<name>"',
     ...SECRET_PHRASES],
   'ship-plan/trackers/linear.md': ['gitBranchName', 'links', 'Calls take UUIDs, never a key or a name', '`relationType` is `blockedBy`', 'while `page.hasMore` is true',
     'exactly as `RetrieveEntities` returned it, `<issue …/>` tags included', 'An empty description: one `replace` operation',
@@ -1059,12 +1061,17 @@ const PHRASES = {
     'Only the steps that need that id', 'never take a near match', 'No candidate covers it: look through *List open issues* too', 'never a call that deletes, merges or changes several issues at once',
     'never `replace` a description that holds text', 'read the whole file, never only its preview', 'the part a warning names is not done',
     'no proof that no such issue exists', '`<name> (<key>)`', 'while `comments.page.hasMore` is true', 'when `subIssues.page.hasMore` is true',
-    '"facet": "all"', '`skip: 50`', ...SECRET_PHRASES],
+    '"facet": "all"', '`skip: 50`',
+    // Priorities, one milestone, the whole list (#193).
+    '**One milestone:**', '**The whole list,**', '"No priority"', 'priority: {"type": "<grade>"}', '"type": "ProjectMilestone"',
+    ...SECRET_PHRASES],
   'ship-plan/trackers/github.md': ['ship-queue does not support', '65,536', 'closing keyword', '--reason completed', 'hasIssuesEnabled',
     // Final review fixes: GHE host in -R and gh api; a branch number is a key only when the PR links that issue.
     '`<host>/<owner>/<name>` on GitHub Enterprise', 'milestones --hostname <host>', 'links that issue',
     // Deferred minors, 2026-11-01: exact type-label name; failure rule covers labels and milestones; an issue's PR by its URL.
     'whose `name` is exactly', 'A `gh issue`, `gh label` or milestones `gh api` call', 'never `#<n>`',
+    // Priorities, one milestone, the whole list (#193).
+    '**One milestone:**', '**The whole list,**', 'No `Priority labels:` in the config', 'never creates a priority label',
     ...SECRET_PHRASES],
   'ship-plan/templates.md': ['never a closing keyword',
     // No commit SHA of the branch in posted texts (#176).
