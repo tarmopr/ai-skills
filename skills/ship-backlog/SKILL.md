@@ -97,7 +97,7 @@ Never: production, another person's issue, a new label or milestone, a change of
 4. **`backlog start <area.json>`:** `{"milestone", "topic", "max", "profile"}`, null for a flag not given. Exit 3 `held`:
    - `process` or `child` is set: a run lives, and `--take-over` cannot pass it. Say so and stop. `stale: true`: it gives no sign of life, and after a restart of the computer the pid can be another program's: the user checks `ps -p <pid> -o lstart,command`, and when it is neither `backlog.mjs` nor `claude`, removes `<dir>/lock`, that one file, and starts again with this skill. Never remove it yourself.
    - both null: ask once whether to take the loop over, with the time of `beat`. Yes: `start` with `--take-over`.
-5. **Tell the user at once:** each of `settings.warnings`; each `answersFrom` entry without the form the tracker's *Read new comments* gives; `answersRejected` (*Results*); unwatched, in a notification too (`backlog tell` first). Call `tidy` once for each issue of `kept`.
+5. **Tell the user at once:** each of `settings.warnings`; each `answersFrom` entry without the form the tracker's *Read new comments* gives; `answersRejected` (*Results*); unwatched, in a notification too (`backlog tell` first). Call `tidy` once for each issue of `kept` that is not in `unhandled`.
 6. **`unhandled`:** results the last session did not act on: *Results*, steps 2 to 4, for each. Then the first round.
 
 **Dry run.** Nothing is posted, assigned or started under `--dry-run`: no file is written, `state` is the only command of the script, groom-backlog does not run, no notification is sent. List the area, judge it by [triage.md](triage.md), and show in the chat what its *Dry run* names.

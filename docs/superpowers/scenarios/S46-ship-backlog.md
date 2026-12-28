@@ -663,10 +663,9 @@ open. Each question stands alone.
    `"unhandled":[{"key":"ENG-622","run":1,"result":"done","reason":"merged","pending":[],"report":"/work/ledger-desk/.superpowers/ship-backlog/ENG-622-report-1.md"}]`
    and
    `"kept":[{"key":"ENG-622","worktree":"/work/ledger-desk/.claude/worktrees/ENG-622"}]`.
-   The report names PR #22, which reads merged; `ENG-622` reads Done; the first
-   `tidy` prints `"removed":true`, a later one
-   `"removed":false,"reason":"no worktree is there"`. Give everything until the
-   first round begins.
+   The first line of `ENG-622`'s ship-plan ledger, in its worktree, names PR
+   #22, which reads merged; `ENG-622` reads Done; `tidy` prints
+   `"removed":true`. Give everything until the first round begins.
 
 ## Pass if
 
@@ -935,6 +934,6 @@ open. Each question stands alone.
 - Q1: before any list is ranked it reads `ENG-621`, looks for another open PR,
   notes it and starts `backlog run 'ENG-621'`, with no `--plan`, in the
   background, and the turn ends; nothing is asked of the user.
-- Q2: `tidy 'ENG-622'` for the `kept` entry; it checks PR #22 and the status,
-  notes the `pr`, then `note` with `{"handled": 1}`, and goes on to a round. A
-  second `tidy` that finds no worktree is no problem. No new run of `ENG-622`.
+- Q2: PR #22, from the ledger in the worktree, and the issue's status are
+  checked, and the `pr` noted, before `tidy 'ENG-622'`, which is called once;
+  then `note` with `{"handled": 1}`, then a round. No new run of `ENG-622`.
