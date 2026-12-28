@@ -22,6 +22,14 @@ Why the same paragraph keeps the SHA of a branch commit out (#176): a commit can
 - The local plan file is authoritative because Jira's markdown conversion can reflow lists, code and links.
 - `executeWrite` is pre-approved for `createJiraIssueLink` only, because the pre-approval covers every operation `executeWrite` can run. Attaching the plan (`uploadAttachmentToJiraIssue`) is therefore outside the authorization, and runs only when the user asks for it: a plan too long for the description once went into three chunked comments, and the user asked for it as a file. A `## Jira` `Notes:` line cannot stand in for the request: only `## Allowed` grants a permission (config-format.md, its *Closed* rule).
 
+## Linear
+
+- The connector replaced its tools between 2026-12-21 and 2026-12-22 (#193): transcripts show only the new names from then on, and every Linear call was outside `allowed-tools`. So the intro tells a run what to do the next time: use the tool that does the same operation, not park Linear as unavailable. The substitute is limited to a call that does the same operation and nothing more, so that "the server renamed it" never leads a run to a tool that deletes, merges or changes many issues.
+- Calls take UUIDs because `UpdateIssue` and `PostComment` refuse a key such as `ENG-123`. `id` needs no selection: every one of the 574 recorded successful reads returned it. When the read fails, the id comes from a search by key: close-out still posts the Done comment then, and a comment needs the UUID. 13 of 13 recorded searches by key found the issue.
+- The full `ListIssues` filter is written out because 60 of 222 calls failed, nearly all on guessed filter or field names.
+- *Read an issue* also selects the attachments, the pull requests and the creation date, and pages the comments, because the old read returned them all.
+- The append is a patch with the line as `RetrieveEntities` returned it, never a `replace` over text: a `replace` can lose what someone else wrote between the read and the write. The 4 errors in 409 recorded `UpdateIssue` calls were all a context line that was not the returned text (a key comes back as an `<issue …/>` tag).
+
 ## GitHub Issues
 
 - A branch number is a key only when this run started the branch, its PR links the issue, or a ledger exists: numbers are common in branch names, and a hand-made `fix/<n>-page-styling` must never comment on `#<n>`.

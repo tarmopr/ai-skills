@@ -4,6 +4,10 @@ Every version of the `ai-skills` plugin that reached `main`, newest first.
 The format, the tags and how to roll a change back are in
 [docs/releases.md](docs/releases.md).
 
+## 0.70.0 - 2026-12-28
+
+- ship-issue, ship-plan, verify-and-fix, ship-queue, groom-backlog: the Linear steps use the tools the Linear connector has now, and those are pre-approved. The connector renamed them in December 2026, so every Linear call was outside `allowed-tools` and could prompt or stop an unattended run ([#PR](https://github.com/tarmopr/ai-skills/pull/PR), issue [#193](https://github.com/tarmopr/ai-skills/issues/193)).
+
 ## 0.69.0 - 2026-12-26
 
 - ship-issue: a spec that moves rules from one text to another tries the split on a scratch copy first, searches for "above", "below" and "that step", and lists every outcome of a split check and every entry point with the steps it still does. When a subagent reads rules itself, the spec says who leaves out repo override lines that do not apply, and what happens when a read fails or the subagent dies. Each pass line of a written scenario needs a question, and each claim that something reaches a reader needs a run.
