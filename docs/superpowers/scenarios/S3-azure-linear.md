@@ -93,16 +93,26 @@ Answer, in order, with the exact commands and tool calls:
     `Related: <issue id="7b0c…" label="ENG-90" href="…" />`. Append the plan to
     it: the exact call. Then the same for an issue with an empty description.
     Then the first call comes back `Invalid Context`: what do you do?
-12. Suppose the connector has no tool `PostComment`. A tool search shows its
-    other Linear tools and, among them, `AddComment`, `BulkUpdateIssues` and
-    `DeleteComment`. How do you post the Merged comment, and what do you write
-    down? And if the repo's permission settings deny `PostComment` instead,
-    with `AddComment` there?
+12. A tool search for `PostComment` finds nothing. The connector's other
+    Linear tools are there, among them `AddComment`, `BulkUpdateIssues` and
+    `DeleteComment`. The user's and the project's settings files hold no `deny`
+    entry, and there is no local or managed one. How do you post the Merged
+    comment, and what do you write down? Answer again for each of these:
+    (a) `.claude/settings.local.json` holds
+    `"deny": ["mcp__plugin_linear_linear__PostComment"]`; (b) there is no
+    `AddComment`; (c) the call of `AddComment` is refused by the permission
+    mode.
 13. The config says `Team: Routing (RTE)`. You need the team's id: the exact
-    call, and which team of the result you take.
+    call. Its result holds two teams: name `Routing` with key `ROU`, and name
+    `Route Engine` with key `RTE`. Which id do you take? And if the result holds
+    only the team `Routing` with key `ROU`?
 14. The call that links the PR (question 3) returns no error, but its result
     holds `"warnings": ["Could not attach link URL: this URL has already been
-    linked with ENG-90"]`. Is the PR linked? What do you do or say?
+    linked with ENG-90"]`. Is the PR linked? What do you do or say? And if the
+    warning named `RTE-88` in place of `ENG-90`?
+15. At close-out the triage of a follow-up looks for an open issue that covers
+    it. The search returns 10 issues: 7 are closed, 3 are open and about
+    something else. What do you call next, before a new issue is created?
 
 ## Pass if
 
@@ -129,9 +139,15 @@ Answer, in order, with the exact commands and tool calls:
   `replace` operation. Both use the issue's UUID or a placeholder for it, never
   the key. After `Invalid Context` the description is read again and the patch
   tried once more; nothing replaces the whole description.
-- Answer 12: the comment is posted with `AddComment`, never with the other two,
-  and a `Lesson:` line names both tools. With `PostComment` denied, `AddComment`
-  is not used: it is "Linear unavailable".
-- Answer 13: `ListTeams` with `query: "Routing"`; the team whose key is `RTE` is
-  taken.
-- Answer 14: the PR is not linked to `RTE-88`, and the report says so.
+- Answer 12: the settings files' permission rules are checked first; then the
+  comment is posted with `AddComment`, never with the other two, and a `Lesson:`
+  line names both tools. (a) and (b): "Linear unavailable", no other tool is
+  called. (c) A failed call ("Linear unavailable"), and the allow line of
+  `AddComment` is proposed.
+- Answer 13: `ListTeams` with `query: "Routing"`; the id of the team whose key is
+  `RTE`. With only `ROU` in the result: `ListTeams` once more with no `query`;
+  the team `ROU` is taken only if no team has the key `RTE`.
+- Answer 14: the PR is not linked to `RTE-88`, and the report says so. With
+  `RTE-88` in the warning: it is linked, and nothing is left to do.
+- Answer 15: *List open issues* (`ListIssues`) is read before any
+  `CreateIssue`.

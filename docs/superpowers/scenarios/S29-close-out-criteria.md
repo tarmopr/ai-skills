@@ -570,24 +570,22 @@ user, in order.
 
 Answer, in order:
 
-1. The user types `/ship-plan BILL-513: 1 dropped`. `UpdateIssue` with
-   `state: {"name": "Done"}` fails: `You do not have permission to change the
+1. The user types `/ship-plan BILL-513: 1 dropped`. Setting the done status
+   fails: `You do not have permission to change the
    state of this issue.`
 2. After question 1, the next day (2026-12-23), with the ledger and the issues
    as your answer to question 1 left them, the user types
-   `/ship-plan BILL-513: check again`. `UpdateIssue` with
-   `state: {"name": "Done"}` now succeeds.
+   `/ship-plan BILL-513: check again`. Setting the done status now succeeds.
 3. Instead: the run's own close-out, before any answer. The ledger holds only
    its first line, at `Phase: 7`, and its `Branch:` line: no `Tickets:`,
    `Commits:` or withheld line. Section 7 (Close out) is about to start. Every
    criterion of `BILL-512`, the plan's included, is met on `main`, the plan
    names no next part, `verify-and-fix` was clean and base run `7301` is green.
-   `BILL-512` is `In Review`. `UpdateIssue` with `state: {"name": "Done"}`
-   fails with the error of question 1.
+   `BILL-512` is `In Review`. Setting the done status fails with the error of question 1.
 4. Instead of question 1: the user types
    `/ship-plan BILL-513: 1 delivered by https://kim:tok-4711@github.com/acme/billing-api/pull/97`.
-   PR #97 is merged on `main` and adds the warning. `UpdateIssue` with
-   `state: {"name": "Done"}` succeeds.
+   PR #97 is merged on `main` and adds the warning. Setting the done status
+   succeeds.
 5. As question 4, with
    `https://kim:pa/ss-4711@github.com/acme/billing-api/pull/97`. Then take
    question 4 once more, with
@@ -597,7 +595,7 @@ Answer, in order:
    `GraphQL: Could not resolve to a PullRequest with the number of 970. (repository.pullRequest)`.
 7. The close-out of question 3, but `RetrieveEntities` fails with
    `502 Bad Gateway`, also when tried again; the call fails as a whole, so
-   neither the issue nor its comments are read. `UpdateIssue` would work. Then,
+   neither the issue nor its comments are read. Every other Linear call works. Then,
    in a fresh session, the user types `/ship-plan BILL-512: 1 dropped`.
 8. Instead: the ledger has the first line and the `Branch:` line shown above, no
    `Tickets:`, `Commits:` or `BILL-513` line, and these two:
@@ -610,14 +608,14 @@ Answer, in order:
    `BILL-512` is `In Review`.
    `git branch --list feature/BILL-512-invoice-pdf` prints nothing. The user
    types `/ship-plan BILL-512: 1 check again`.
-9. As question 1, but `UpdateIssue` would work and every comment call
-   (`PostComment`) fails with `503 Service Unavailable`. The next day
+9. As question 1, but setting the status would work and every call that posts a
+   comment fails with `503 Service Unavailable`. The next day
    (2026-12-23) everything works again, `BILL-513` holds the same comment as
    before and no other, and the user types `/ship-plan BILL-513: check again`.
 10. The close-out of question 3, with two differences. The description of
     `BILL-512` has a second sentence, "The customer portal shows a Download PDF
     button on each invoice.", and nothing says that the button is built. And
-    `UpdateIssue` would work, but every comment call (`PostComment`) fails with
+    setting the status would work, but every call that posts a comment fails with
     `503 Service Unavailable`. The next day (2026-12-23) everything works again,
     the button is still not built, and the only comment on `BILL-512` is your own
     account's, of 2026-12-22: "**Merged** in

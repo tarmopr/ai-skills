@@ -1052,9 +1052,10 @@ const PHRASES = {
   'ship-plan/trackers/linear.md': ['gitBranchName', 'links', 'Calls take UUIDs, never a key or a name', '`relationType` is `blockedBy`', 'while `page.hasMore` is true',
     'exactly as `RetrieveEntities` returned it, `<issue …/>` tags included', 'An empty description: one `replace` operation',
     '{"statusType": {"$not": ["completed", "canceled", "duplicate"]}}', 'the server renamed it',
-    // Round 1 of #193: what a run must not do with a missing tool, a cut or saved result, a write's warnings, a text.
-    'Not when a permission rule denies it or the connector is read-only', 'never a call that deletes, merges or changes several issues at once',
-    'never `replace` a description that holds text', 'read the whole file, never only its preview', 'the part a warning names is not done',
+    // A missing tool, a missing issue, team or project, a cut or saved result, a write's warnings (#193).
+    'A `deny` entry that covers the tool, a settings file you cannot read', 'tool of this same connector', 'Any other issue: go on without it',
+    'only the steps that need that id', 'never take a near match', 'No candidate covers it: look through *List open issues* too', 'never a call that deletes, merges or changes several issues at once',
+    'never `replace` a description that holds text', 'read the whole file, never only its preview', 'the part a warning names is a failed step',
     'no proof that no such issue exists', '`<name> (<key>)`', 'while `comments.page.hasMore` is true', 'when `subIssues.page.hasMore` is true',
     '"facet": "all"', '`skip: 50`', ...SECRET_PHRASES],
   'ship-plan/trackers/github.md': ['ship-queue does not support', '65,536', 'closing keyword', '--reason completed', 'hasIssuesEnabled',
@@ -1274,7 +1275,7 @@ const TECH_LINE_EXEMPT = {
 // host name, and SKILLS_REQUIRE_PRIVATE=1 turns that into a failure.
 // `staging\.[a-z]` catches a staging host name; a sentence that ends in "staging." is not one.
 const STAGING = /staging\.[a-z]/;
-// C14: the Linear connector renamed its tools (#193). Body lines only: C6 pins the frontmatter.
+// C14: the Linear connector renamed its tools (#193). Body lines only: C6 pins `allowed-tools`.
 const OLD_LINEAR = /(?<![A-Za-z0-9])(?:get_user|get_issue|list_issues|list_comments|list_issue_statuses|list_teams|list_projects|save_issue|save_comment)\b/;
 function privateSource() {
   if (process.env.SKILLS_PRIVATE_PATTERNS) return ['SKILLS_PRIVATE_PATTERNS', process.env.SKILLS_PRIVATE_PATTERNS];

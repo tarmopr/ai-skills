@@ -8,18 +8,22 @@ Tools are `mcp__plugin_linear_linear__*`; a connector under another name prompts
 
 - **`<issue id>`:** any result that holds the issue holds its `id`, without it being selected; else *Read an issue*. When that read fails and a step still needs the id, such as the Done comment at close-out: `SearchEntities` with `entityType: "Issue"`, `queries: ["<key>"]`, `selectByType: {"Issue": {"identifier": true}}`, the one whose `identifier` is exactly the key, and nothing else from that result, so a criterion that was not read stays not checked.
 - **`<user id>`:** your own, with `GetCurrentUser`.
-- **`<team id>`:** `ListTeams`. The config's `Team:` is a name, a key or `<name> (<key>)`: `query` the name when there is one, else the key (nothing found: once more with no `query`). Take the team whose key is the configured key, else the one whose name is exactly the configured name.
+- **`<team id>`:** `ListTeams`. The config's `Team:` is a name, a key or `<name> (<key>)`: `query` the name when there is one, else the key. Take the team whose key is the configured key, else the one whose name is exactly the configured name. No team in the result matches: once more with no `query`.
 - **`<project id>`,** only when the config names a `Project:`: `SearchEntities` with `entityType: "Project"`, `queries: ["<project>"]`, the one with exactly that name.
 
-No such team or project: a failed call (**Linear unavailable**), with "no team/project named <name>" as the error. Never take a near match. `issue` in a call below is `{"id": "<issue id>"}`.
+No such team or project: never take a near match. Park "no team/project named <name>" and name it in the report; only the steps that need that id are not done, every other step goes on. `issue` in a call below is `{"id": "<issue id>"}`.
 
 **Reading a result:**
 
 - A result that was too large and was saved to a file is a successful read: read the whole file, never only its preview.
-- An issue you asked for that is not in the result was not read: a failed call.
-- A write can succeed in part: when its result has `warnings`, the part a warning names is not done, and the report says so. A link that is already on this same issue is done.
+- An issue you asked for that is not in the result was not read. The run's issue, or the parent of a queue: a failed call (**Linear unavailable**). Any other issue: go on without it, as the step that reads it says (a `Tickets:` key: one that does not resolve), and the report names it as not read.
+- A write can succeed in part: when its result has `warnings`, the part a warning names is a failed step, and the report says so; do again only that part, never the whole call. A link that is already on this same issue is done.
 
-**A tool named here that the connector does not have** (a tool search for its exact name finds nothing, while other `mcp__plugin_linear_linear__*` tools are there): the server renamed it. Not when a permission rule denies it or the connector is read-only: that is "Linear unavailable", and no other tool is tried. Find the tool whose call does the same operation and nothing more (the tool itself may be able to do more), never a call that deletes, merges or changes several issues at once. Use it, and write a `Lesson:` with both names. With no such tool, Linear is unavailable. When the substitute's call prompts or is refused, propose its allow line, as for a connector under another name; a refused call is also a failed one (**Linear unavailable**).
+**A tool named here that the connector does not have** (a tool search for its exact name finds nothing, while other `mcp__plugin_linear_linear__*` tools are there) was renamed, or is hidden by a permission rule or a read-only connector:
+
+1. Read only the `permissions` of the user's, the project's, the local and the managed settings file (one that does not exist holds no rule). A `deny` entry that covers the tool, a settings file you cannot read, or a tool that writes on a connector that shows no tool that writes: that is "Linear unavailable", and no other tool is tried.
+2. Otherwise the server renamed it. Find the tool of this same connector (`mcp__plugin_linear_linear__*`) whose call does the same operation and nothing more (the tool itself may be able to do more), never a call that deletes, merges or changes several issues at once. Use it, and write a `Lesson:` with both names. With no such tool, Linear is unavailable.
+3. When the substitute's call prompts or is refused, propose its allow line, as for a connector under another name; a refused call is also a failed one (**Linear unavailable**).
 
 Team, project and statuses come from the config's `## Linear`; follow its `Notes:`.
 
@@ -50,7 +54,7 @@ Do not assume an integration closes the issue. You attach the PR and you set the
 
 An id in the argument, the team key followed by `-<n>` in the plan's header or "Source:" line, or the same in the current branch name is used directly: that is a given key, not a search.
 
-Otherwise return candidates only: `SearchEntities` with `entityType: "Issue"`, `queries`: 1 to 3 searches of at most 5 of the plan's title words, `selectByType: {"Issue": {"identifier": true, "title": true, "status": true, "statusType": true, "team": true}}`; keep the configured team's, leave out a `statusType` of completed, canceled or duplicate. A search returns only about 10 issues per query, closed ones and other teams' included, and does not say that it was cut: nothing left is no proof that no such issue exists. Up to 3, most relevant first. The choice is the user's, through templates-issue.md's "Issue question": nothing is picked or created here.
+Otherwise return candidates only: `SearchEntities` with `entityType: "Issue"`, `queries`: 1 to 3 searches of at most 5 of the plan's title words, `selectByType: {"Issue": {"identifier": true, "title": true, "status": true, "statusType": true, "team": true}}`; keep the configured team's, leave out a `statusType` of completed, canceled or duplicate. A search returns only about 10 issues per query, closed ones and other teams' included, and does not say that it was cut: nothing left is no proof that no such issue exists, and the question then says that the search may have missed one. Up to 3, most relevant first. The choice is the user's, through templates-issue.md's "Issue question": nothing is picked or created here.
 
 ## Read an issue
 
@@ -60,7 +64,7 @@ The issue description may be the plan; with Linear unavailable there is no plan,
 
 ## List sub-issues
 
-Used by ship-queue. `RetrieveEntities` on the parent, selecting `subIssues: {"offset": 0, "limit": 50, "select": {"identifier": true, "title": true, "status": true, "statusType": true, "priority": true, "assignee": true, "createdAt": true, "relations": true}}`; again with `offset` 50 higher while `page.hasMore` is true. Each sub-issue's hard dependencies: its `relations` whose `relationType` is `blockedBy`. A `statusType` of completed or canceled, or a duplicate, is a done status category. Tracker order: creation time (`createdAt`, oldest first); order them yourself, the tools return no manual sort order.
+Used by ship-queue, and by *Read an issue* when its list was cut. `RetrieveEntities` on the parent, selecting `subIssues: {"offset": 0, "limit": 50, "select": {"identifier": true, "title": true, "status": true, "statusType": true, "priority": true, "assignee": true, "createdAt": true, "relations": true}}`; again with `offset` 50 higher while `page.hasMore` is true. Each sub-issue's hard dependencies: its `relations` whose `relationType` is `blockedBy`. A `statusType` of completed or canceled, or a duplicate, is a done status category. Tracker order: creation time (`createdAt`, oldest first); order them yourself, the tools return no manual sort order.
 
 ## Where a new issue goes
 
@@ -69,7 +73,7 @@ The configured team and project, from the config's `## Linear`. No question is a
 **No `## Linear` in the config** (`Tracker: linear`, or the tracker question just answered Linear): draft the section ([config-drafting.md](../config-drafting.md)). Gather the options (a list whose `totalCount` is higher than the number returned was cut: the question says so):
 
 - **Team:** `ListTeams` with `select: {"id": true, "key": true, "name": true, "issueStates": true}`.
-- **Project:** `ListProjects` with `view: {"type": "Team", "teamId": "<team id>"}` for the chosen team (the default, or the team of the most relevant candidate).
+- **Project:** `ListProjects` with `view: {"type": "Team", "teamId": "<team id>"}` and `limit: 50` for the chosen team (the default, or the team of the most relevant candidate).
 - **Start, Review and Done status:** that team's `issueStates`, by `stateType` ("started", "completed") and `position`: the first "started" status, a review status if the team has one, and the first "completed" status.
 
 Ask them in the issue question's batch, one question each (Team, Project, Start status, Review status, Done status), with that question's option rules. More than 4 questions in the batch: ask the rest in a second `AskUserQuestion` call right after. The answers are the drafted `## Linear` (`Done means:` and `Notes:` left at their defaults), each a `Ruling: user <date>`. It goes in the question batch like any draft config; once confirmed it is committed on the feature branch (ship-plan: with the product change; ship-issue: with the spec, or on its own when the spec is git-ignored). "No issue": no draft.
@@ -118,11 +122,11 @@ Read the description right before, and copy the context line exactly as `Retriev
 
 ## Find an existing follow-up
 
-*Find an issue* with `queries` from the follow-up's subject. Nothing found: look through *List open issues* too, before a new issue is created.
+*Find an issue* with `queries` from the follow-up's subject. No candidate covers it: look through *List open issues* too, before a new issue is created.
 
 ## List open issues
 
-`ListIssues` with `view: {"type": "Project", "projectId": "<project id>"}` when the config names a `Project:` (a team can hold other repos' projects), else `{"type": "Team", "teamId": "<team id>", "facet": "all"}`; `filter: {"statusType": {"$not": ["completed", "canceled", "duplicate"]}}`, `orderBy: "updatedAt"`, `limit: 50`, `select: {"identifier": true, "title": true, "status": true, "statusType": true, "priority": true, "assignee": true, "labels": true, "parentIssue": {"select": {"identifier": true, "status": true, "statusType": true}}, "subIssues": {"select": {"identifier": true, "status": true, "statusType": true}}, "createdAt": true, "updatedAt": true}`; once more with `skip: 50`; the list was cut when `page.hasMore` is still true. Keep only the keys of the configured team (a project can hold other teams' issues). The result goes to the agent that reads it, which reads a description with *Read an issue* only for an issue whose title fits. A list that was cut: the report says so.
+`ListIssues` with `view: {"type": "Project", "projectId": "<project id>"}` when the config names a `Project:` (a team can hold other repos' projects), else `{"type": "Team", "teamId": "<team id>", "facet": "all"}`; `filter: {"statusType": {"$not": ["completed", "canceled", "duplicate"]}}`, `orderBy: "updatedAt"`, `limit: 50`, `select: {"identifier": true, "title": true, "status": true, "statusType": true, "priority": true, "assignee": true, "labels": true, "parentIssue": {"select": {"identifier": true, "status": true, "statusType": true}}, "subIssues": {"select": {"identifier": true, "status": true, "statusType": true}}, "createdAt": true, "updatedAt": true}`; once more with `skip: 50`; the list was cut when `page.hasMore` is still true. Keep only the keys of the configured team (a project can hold other teams' issues). The result goes to the agent that reads it, which reads a description with *Read an issue* only for an issue whose title fits. An entry whose `subIssues.page.hasMore` is true: read them all with *List sub-issues* before the issue is closed or merged into another. A list that was cut: the report says so.
 
 ## Add to an issue
 
