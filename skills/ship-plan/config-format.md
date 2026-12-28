@@ -326,7 +326,7 @@ Read by `groom-backlog` (`Rules:`) and `ship-backlog`.
 | Field | Meaning | Default |
 |---|---|---|
 | `Rules:` | Path of a document in the repo with its own priority rules. They win over the skill's grades; they never widen what may be written | none: the skill's grades |
-| `Answers from:` | People besides the user whose answers in an issue comment unblock it, comma-separated, as the tracker names a comment's author (GitHub: the login) | none |
+| `Answers from:` | People besides the user whose answers in an issue comment unblock it, comma-separated, each written as the tracker's *Read new comments* says: a unique account field, never a display name | none |
 | `Answer wait:` | Minutes a run waits for an answer to its question before it moves on | `30` |
 | `Max issues per day:` | Issues started in 24 hours, over all starts | no limit |
 | `Max cost per day:` | USD: the sum of the children's reported cost in 24 hours | no limit |

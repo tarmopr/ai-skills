@@ -175,4 +175,4 @@ Reply here, for example `1A, 2B`, or in your own words.
 
 For a block with nothing to answer: the first line is `**Blocked:** <the exact error, secrets [redacted]>`, the list says what to put right, and the reply line reads "Reply `retry` here once that is done."
 
-A permission is never asked here (a merge that `## Allowed` does not cover, keeping commits someone else pushed, releasing a held merge, loosening the config, a `## Never do` line): the comment says what is needed and gives the command to run in a session.
+A permission is never asked here (a merge that `## Allowed` does not cover, keeping commits someone else pushed, releasing a held merge, loosening the config, a `## Never do` line): the first line is `**Needs you in a session:** <what is needed and why>`, there are no options, and the reply line is replaced by `Run this in a session: <command>`, with `After that:` in place of `After your answer:`. Nothing in the comment asks for a reply that would give the permission.
