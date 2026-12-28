@@ -138,7 +138,11 @@ No call: the PR body's issue link (Integration) puts the PR on the issue, and th
 
 `gh issue comment <n> -R <Repo> --body-file <file>`, the comment in markdown.
 
-**The marker.** Every comment a ship skill posts on an issue ends with the line `— ship run`, on its own, after an empty line, also after a template's or a skill's own last line. It tells a run's comment from an answer (*Read new comments*). A PR comment (the host's *PR comment*) does not get it. *Link two issues*' comments get it too: a `Blocked by #<m>` comment with the marker still counts as a relation. **A run's own comment** has the marker and the signed-in account as its author (*Read new comments*, **The user**): only such a one shows that something was posted already, since anyone can type the marker.
+**The marker.** Every comment a ship skill posts on an issue ends with the line `— ship run`, on its own, after an empty line, also after a template's or a skill's own last line. It tells a run's comment from an answer (*Read new comments*). A PR comment (the host's *PR comment*) does not get it. *Link two issues*' comments get it too: a `Blocked by #<m>` comment with the marker still counts as a relation. **A run's own comment** has the marker and the signed-in account as its author, and is not unclear (*Read new comments*: **The user**, and when an edit makes a comment unclear). Only such a one shows that something was posted already: anyone can type the marker, and an edited comment holds no question.
+
+**What no comment on an issue holds,** whoever reads or asks: a secret; a path outside the checkout (a worktree is named by its folder); the content of a file git ignores, but for the run's own spec, plan and ledger; a private pattern; another repo's name from a local file; what a security finding that is not fixed is, or where. A block that such a finding causes says only that there is one and names the file with the details, the run's report or its ledger. An error is quoted without local paths.
+
+**On a public issue** (`gh repo view <Repo> --json visibility --jq .visibility` prints neither `PRIVATE` nor `INTERNAL`, or fails) a comment has from the run's spec, plan and ledger only what its template asks for, and a reply nothing that the issue does not show already. From the code and the PR it has nothing but the PR's number, with no `#` and no link, unless the code repo is public too (the host's *Repo identity*, **Public or not**).
 
 ## Read new comments
 
@@ -148,7 +152,7 @@ For a caller that waits for an answer. In: an issue and a time, first the questi
 
 **Others who may answer** are the entries of `## Backlog` `Answers from:`, each compared whole with the comment's `author.login`, case ignored, never with a display name. An entry that does not have the form of a login does not count, and the run reports it; a well-formed but wrong one never matches. A login's form, with a leading `@` cut first: letters, digits, `_` and single hyphens, at most 39 characters.
 
-`gh issue view <n> -R <Repo> --json comments`: each comment has `id`, `author`, `createdAt`, `body` and `includesCreatedEdit`; there are no replies. New: `createdAt` later than the time, or `includesCreatedEdit` true and the `id` not in the baseline. Each new one with `includesCreatedEdit` true is unclear, whatever its text: anyone with write access can edit a comment, and the call does not name the editor.
+`gh issue view <n> -R <Repo> --json comments`: each comment has `id`, `author`, `createdAt`, `body` and `includesCreatedEdit`; there are no replies. New: `createdAt` later than the time, or `includesCreatedEdit` true and the `id` not in the baseline. Each one with `includesCreatedEdit` true is unclear, whatever its text: anyone with write access can edit a comment, and the call does not name the editor.
 
 ## Link two issues
 

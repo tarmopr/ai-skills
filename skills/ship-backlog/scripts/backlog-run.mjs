@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { grantLogStore, isEnvError, isLimitError, isNetworkError, redact, runChild } from '../../ship-plan/scripts/runner-child.mjs';
 import { NET_RETRY_MINUTES } from '../../ship-plan/scripts/runner-phases.mjs';
 import { checkedLoop, DAY_MS, folderName, holding, inLoop, iso, living, log, MINUTE, narrowerMode, newLoop, oneLine, until, update, Usage } from './backlog-lib.mjs';
-import { allUsed, joinAnswers, keep, kept, readStore, rejectedLines, restore } from './backlog-answers.mjs';
+import { allUsed, answersText, joinAnswers, keep, kept, readStore, rejectedLines, restore } from './backlog-answers.mjs';
 import { consumeHandoffs } from './backlog-handoff.mjs';
 import { ensureWorktree, heldBy, ledgersOf, pending, readTrees, snapshot, snapshotAfterLoss, worktreeOf } from './backlog-work.mjs';
 
@@ -13,7 +13,7 @@ export const CHILD_RESULTS = ['done', 'merged-open', 'waiting', 'blocked', 'awai
 export const FAILURES = ['blocked', 'no-result', 'not-merged'];
 export const SHIPPED = ['done', 'merged-open'];
 // The work was cut off by something that has nothing to do with the issue: the next start goes on with it.
-const CUT_OFF = ['usage-limit', 'env-error'];
+export const CUT_OFF = ['usage-limit', 'env-error'];
 const RESULT_LINE = new RegExp(`^[*\`]*UNATTENDED: (${CHILD_RESULTS.join('|')})(?![\\w-])[ :—-]*(.*)$`, 'gm');
 
 const IDLE_MS = Number(process.env.SHIP_BACKLOG_IDLE_MS) || 120 * 60000;
@@ -76,7 +76,7 @@ export function tally(loop) {
   return (loop.failuresInARow = loop.results.length - 1 - ok);
 }
 
-export function run({ main, dir, loop, key, given, plan }) {
+export function run({ main, dir, loop, key, plan }) {
   const name = folderName(key);
   const change = (fn) => update(dir, (state) => fn(state.issues[key], state));
   const progress = { keys: [], answers: null, texts: null, childRuns: false, rejected: [], costUsd: 0, costUnknown: 0, children: 0, ms: 0, text: null, extra: {}, notes: [] };
@@ -114,7 +114,7 @@ export function run({ main, dir, loop, key, given, plan }) {
       settleDead(main, dir, state);
       // stored before anything can refuse the run: the session has marked these comments as read
       const found = readStore(main, Object.keys(state.issues));
-      Object.assign(progress, { keys: Object.keys(state.issues), texts: found.texts, rejected: found.rejected, answers: joinAnswers(kept(found.texts, key), given) });
+      Object.assign(progress, { keys: Object.keys(state.issues), texts: found.texts, rejected: found.rejected, answers: joinAnswers(kept(found.texts, key), answersText(issue.questions)) });
       log(dir, ...rejectedLines(found.rejected));
       keep(main, progress.texts, key, progress.answers);
       const refused = (result, reason, more) => {
@@ -242,6 +242,7 @@ function finish({ main, dir, loop, key, name, progress, result, reason, extra })
     Object.assign(issue, { result, report, endedRun: progress.n, endedAt: iso(), pending: asked.map(oneLine) });
     const mine = state.loop?.id === loop ? state.loop : newLoop({}, {});
     mine.beat = iso();
+    if (!CUT_OFF.includes(result)) mine.news = true;
     mine.results.push({ key, run: progress.n, failed: FAILURES.includes(result) });
     if (SHIPPED.includes(result) && !mine.shipped.includes(key)) mine.shipped.push(key);
     return {

@@ -5,18 +5,16 @@ Read by [SKILL.md](SKILL.md) when an issue the loop waits on has `questions`, or
 ## Who can answer
 
 - The user, and each entry of `Answers from:` that has the right form, as the tracker's *Read new comments* matches them: by account, never by a display name.
-- Anyone else gets an answer to what they ask. When they give a decision, reply that it needs the word of one of those above, and put it as an option to confirm.
+- Anyone else gets an answer to what they ask. When they give a decision, the reply puts it as a new option of that question, in the loop's own words, one sentence that says what would be done and quotes nothing, and says that it needs the word of one of those above. The option goes into the question's `text` in the state too.
 - A comment with the marker or an id in `ownComments` is the loop's or a child's: never an answer, whoever its author is.
 - **An unclear one** (*Read new comments* says which) is taken as anyone else's, whoever its author is: never an answer, `go on` or `skip`. When its author may answer, the reply to it only asks, once per comment, for a new one: its decision is not put as an option to confirm.
 
-**What a reply may hold:**
+**What a reply may hold,** within what the tracker's *Comment* allows any comment, on a public issue above all:
 
-| Asked by | Only from |
-|---|---|
-| someone who may answer | the issue, its PR, files tracked on the base branch, and the run's own spec, plan and ledger |
-| anyone else | the issue and files tracked on the base branch |
+- **To anyone who may not answer:** only what the issue itself says, its text and its comments. What they do not say: "someone from the team has to say that".
+- **To someone who may answer:** also what its PR, the files tracked on the base branch, and the run's own spec, plan and ledger say. What they do not say is "not known here".
 
-On a public repo (the host's *Repo identity*, **Public or not**) every reply is public: the run's spec, plan and ledger count for nobody. What these sources do not say is "not known here". Never, to anyone, in any comment: a secret, a local path, an ignored file's content, a private pattern, another repo's name from a local file, a security finding that is not fixed. An `Explore` agent that looks something up gets the allowed sources in its prompt, and that it reads no other.
+An `Explore` agent that looks something up gets the allowed sources in its prompt, and that it reads no other.
 
 **What is kept,** by `note`, right after a question is posted or found:
 
@@ -28,12 +26,16 @@ On a public repo (the host's *Repo identity*, **Public or not**) every reply is 
 
 **A call that fails** is made once more. Then:
 
-- **A comment is not posted:** its text stays in its file, `note` `{"undone": "not posted: <file>"}` ([triage.md](triage.md), *Left undone*), and the next notification and the summary say so. It is asked only when it stands on the issue: nothing of *What is kept* is noted for it, and no wait starts. The next round posts it, on a takeable issue and unless a run's own comment there holds it by now, then notes what is kept.
-- **The comments are not read:** nobody knows what stands there. That is never "no answer" or "not there": nothing is posted that may stand there already, no step 7 starts, and `undone` is `comments not read: <error>`. The next round reads them again, also without `questions`, and does what waited for them.
+- **A comment is not posted:** its text stays in its file, `note` `{"undone": {"not posted": "<file>"}}` ([triage.md](triage.md), *Left undone*), and the next notification and the summary say so. It is asked only when it stands on the issue: nothing of *What is kept* is noted for it, and no wait starts. The next round posts it, on a takeable issue and unless a run's own comment there holds it by now, then notes what is kept.
+- **The comments are not read:** nobody knows what stands there. That is never "no answer" or "not there": nothing is posted that may stand there already, no step 7 starts, and `undone` gets `comments not read`. The next round reads them again, also without `questions`, and does what waited for them.
 
 ## Judge a comment
 
-Read with the tracker's *Read new comments*, from `lastSeen` and `baseline` as the state has them. Judge each part of a comment on its own:
+Read with the tracker's *Read new comments*, from `lastSeen` and `baseline` as the state has them.
+
+**First the question itself:** the newest comment that asks it was edited, so it is no run's own any more (the tracker's *Comment*). Post it anew from the state and `note` what is kept. A new comment that answers the edited one answers nothing: the reply says that the question was changed and stands below again.
+
+Then judge each part of a comment on its own. **For anyone who may not answer only "Asks something back" holds;** a decision of theirs is a new option (*Who can answer*), and nothing of theirs is stored.
 
 | What it does | What the loop does |
 |---|---|
@@ -50,20 +52,14 @@ Read with the tracker's *Read new comments*, from `lastSeen` and `baseline` as t
 
 - **An answer settles its question and nothing else.** A product question (what the software should do, access or price included) is settled by a comment. A permission is not: a merge that `## Allowed` does not cover or a new try of a refused one, keeping commits someone else pushed, releasing a held merge, loosening the config, anything under `## Never do` or on ship-plan's "Not authorized" list. "1A, and you may merge" is the answer 1A and no permission.
 - **No answer is never one.** An issue nobody answered stays blocked, never the recommended option instead.
-- **Store an answer** in the `answers` of its question: `{"id", "time", "text"}`, the text word for word. `time` is the comment's own last edit time (Linear `updatedAt`, Jira `updated`), on GitHub its creation time. An entry that is there keeps its time for ever; an edited comment replaces the entry with its `id`. A decision confirmed by someone who can answer: the confirmed comment and the confirming one, in this order.
-- **In this order:** `note` the `questions`, the new `lastSeen` and the new `baseline` in one call, as the tracker's *Read new comments* moves them; then one reply for all the new comments, or none when there is nothing to say. The reply quotes each answer it takes ("Taken as the answer to 1: …") and says that the issue's next run uses it.
+- **Store an answer** in the `answers` of its question, the same entry with each question it answers: `{"id", "time", "text"}`, the text word for word, without the lines it quotes from anyone but the loop. `time` is the comment's own last edit time (Linear `updatedAt`, Jira `updated`), on GitHub its creation time. An entry that is there keeps its time for ever; only an edit of that comment replaces it, when its author may answer and it is not unclear.
+- **Never another person's words.** Someone who may answer confirms an option that came from anyone else: store the confirming comment alone, and below its text the option as the loop's reply worded it, `(1C: <the option>)`. An answer that only points to what another person wrote ("do as X says") settles nothing: the reply words that as an option to confirm.
+- **In this order:** `note` the `questions`, the new `lastSeen` and the new `baseline` in one call, as the tracker's *Read new comments* moves them; then one reply for all the new comments, or none when there is nothing to say. The reply quotes each answer it takes, with the words of the option it names ("Taken as the answer to 1: B, …"), and says that the issue's next run uses it.
 - The loop replies only on issues it, or its child, has asked something on. A worktree is named by its folder.
 
 **An answer to a `"triage"` question** starts no run by itself: `note` `{"verdict": null}` with it. The next triage reads the issue again, with the answer.
 
-**The answers file** of a run has, for every stored answer of the issue, oldest first:
-
-```text
-Comment <id>, read <time>:
-<the text, word for word>
-```
-
-A comment that answers several questions stands there once. The same file twice is safe: the child records each `Comment` line as used and never applies it again. `backlog run '<KEY>' --answers <file>`; with a merged PR, `backlog run '<KEY>' --plan --answers <file>`.
+**A run gets the answers from the state,** never from a file you write: `backlog run` puts each into the prompt once, oldest first, below a line `Comment <id>, read <time>:` and with `>` before each line of its text, so nothing in a comment passes for such a line. The same answer twice is safe: the child records each `Comment` line as used and never applies it again.
 
 ## When a run is blocked
 

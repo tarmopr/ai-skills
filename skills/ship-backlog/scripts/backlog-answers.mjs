@@ -12,22 +12,33 @@ import { chmodSync, lstatSync, readdirSync, readFileSync, renameSync, rmSync, wr
 import { join } from 'node:path';
 import { makeDir, readAnswers } from '../../ship-plan/scripts/runner-lib.mjs';
 import { unusedName } from '../../ship-plan/scripts/runner.mjs';
-import { folderName, Usage } from './backlog-lib.mjs';
+import { folderName } from './backlog-lib.mjs';
 
+// The line above each comment's text. Every line of the text itself begins with `>` (answersText), so
+// nothing that a comment says can pass for one.
 const COMMENT_LINE = /^Comment ([^\s,]+), read (\S.*?):\s*$/;
+const LINE_ENDS = /\r\n|[\n\r\v\f\u0085\u2028\u2029]/;
 const startsWithComment = (text) => COMMENT_LINE.test(text.split(/\r?\n/).find((l) => l.trim()) ?? '');
 
-// The answers file's text, as it is. Its first line that is not empty must name the comment: the
-// child tells by it which answers it has used.
-export function readAnswersFile(file) {
-  let text;
-  try {
-    text = readFileSync(file, 'utf8');
-  } catch (e) {
-    throw new Usage(`the answers file cannot be read: ${file}: ${e.code}`);
+const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+const oneWord = (v) => typeof v === 'string' && /^[^\s,]+$/.test(v);
+const isTime = (v) => typeof v === 'string' && v !== '' && v === v.trim() && !LINE_ENDS.test(v);
+const isAnswer = (a) => isObject(a) && oneWord(a.id) && isTime(a.time) && typeof a.text === 'string';
+// Whether v is the list of an issue's questions, each with its answers.
+export const isQuestions = (v) => Array.isArray(v) && v.every((q) => isObject(q) && typeof q.text === 'string'
+  && ['triage', 'child', 'session'].includes(q.for) && (q.answers === undefined || (Array.isArray(q.answers) && q.answers.every(isAnswer))));
+
+// The answers in an issue's questions as the text its child gets, or null: each comment once, with its
+// newest text, the oldest comment first.
+export function answersText(questions) {
+  if (!isQuestions(questions ?? [])) throw new Error('state.json: the questions of the issue do not have the right form');
+  const byId = new Map();
+  for (const a of (questions ?? []).flatMap((q) => q.answers ?? [])) {
+    if (!byId.has(a.id) || Date.parse(a.time) > Date.parse(byId.get(a.id).time)) byId.set(a.id, a);
   }
-  if (!startsWithComment(text)) throw new Usage(`${file}: the first line must be "Comment <id>, read <time>:"`);
-  return text;
+  const quoted = (text) => text.split(LINE_ENDS).map((l) => (l ? `> ${l}` : '>')).join('\n');
+  return [...byId.values()].sort((a, b) => Date.parse(a.time) - Date.parse(b.time) || 0)
+    .map(({ id, time, text }) => `Comment ${id}, read ${time}:\n${quoted(text)}\n`).join('\n') || null;
 }
 
 // Whether a ledger says of every comment in the text that it was used.

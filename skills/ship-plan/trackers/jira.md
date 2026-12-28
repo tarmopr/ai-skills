@@ -124,7 +124,9 @@ None: see *Integration*.
 
 `addOrEditJiraIssueComment` with the issue key and the comment in markdown.
 
-**The marker.** Every comment a ship skill posts on an issue ends with the line `— ship run`, on its own, after an empty line, also after a template's or a skill's own last line. It tells a run's comment from an answer (*Read new comments*). A PR comment (the host's *PR comment*) does not get it. **A run's own comment** has the marker and the signed-in account as its author (*Read new comments*, **The user**): only such a one shows that something was posted already, since anyone can type the marker.
+**The marker.** Every comment a ship skill posts on an issue ends with the line `— ship run`, on its own, after an empty line, also after a template's or a skill's own last line. It tells a run's comment from an answer (*Read new comments*). A PR comment (the host's *PR comment*) does not get it. **A run's own comment** has the marker and the signed-in account as its author, and is not unclear (*Read new comments*: **The user**, and when an edit makes a comment unclear). Only such a one shows that something was posted already: anyone can type the marker, and an edited comment holds no question.
+
+**What no comment on an issue holds,** whoever reads or asks: a secret; a path outside the checkout (a worktree is named by its folder); the content of a file git ignores, but for the run's own spec, plan and ledger; a private pattern; another repo's name from a local file; what a security finding that is not fixed is, or where. A block that such a finding causes says only that there is one and names the file with the details, the run's report or its ledger. An error is quoted without local paths.
 
 ## Read new comments
 

@@ -22,7 +22,7 @@ Your login: `gh api user --jq .login --hostname <host>` (see *Repo identity* for
 
 Run each once.
 
-**Public or not,** for a caller that posts what it read: `gh repo view --json visibility --jq .visibility`, and with GitHub Issues as the tracker the same for its `<Repo>` (`gh repo view <Repo> …`). Only `PRIVATE` and `INTERNAL`, from each call made, are not public; a failed call counts as public.
+**Public or not,** the code repo, for a caller that posts what it read: `gh repo view --json visibility --jq .visibility`. Only `PUBLIC` is public; a failed call counts as not public.
 
 ## Default branch
 

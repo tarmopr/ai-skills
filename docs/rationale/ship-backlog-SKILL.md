@@ -20,19 +20,26 @@ Reasons behind skills/ship-backlog/ (SKILL.md, triage.md, comments.md, scripts/)
 - Why people are matched by account id or login: anyone can take another's display name.
 - Why an answer is stored in the state before the reply and before the run: a failed call, a lost loop, a crash or a reached limit then loses nothing, no reply is posted twice, and the answer keeps its `Comment` line, by which a child applies it once.
 - Why `lastSeen` starts at the first question's time and then moves only with handled reads, never to a newer question's: a comment written during a run would be skipped.
+- Why a change of the issue's text settles no posted question: whoever wrote the issue, or may edit it, could settle it after the user had read it. A person who may answer needs one line in a comment for the same.
+- Why a confirmed decision is stored as the confirming comment and the loop's own wording: the other person's comment, stored word for word, made everything else in it an answer too, and its author can still change it after the user has read it.
+- Why the script writes the answers into the prompt, with `>` before each line: a line in a comment that looked like `Comment <id>, read <time>:` was taken for one, by the script and by the child.
+- Why an edited comment of a run holds no question: on GitHub anyone with write access can swap its options, and `1A` then means something else.
 - Why an edited GitHub comment is never an answer: anyone with write access can edit it, and `gh issue view` does not name the editor. The baseline then needs only the ids of edited comments, so that each is told once; Linear and Jira give an edit a time and need none.
 - Why Jira wants `updateAuthor`: a project can let people edit each other's comments. In Linear only the author can.
 - Why an answer to a readiness question goes to the child too: a child that only read the comments, and was not told whose count, could let a stranger's settle what the issue left open.
-- Why a reply's sources depend on who asks, and on a public repo exclude the local spec, plan and ledger: anyone who can comment would else get answers from files that are not published.
+- Why someone who may not answer is told only what the issue says: a portal customer, a guest or a stranger can comment where the code is private, and would else get answers from it.
 - Why a run's own comment needs the account too: anyone can type the marker, and a stranger's copy of a question would keep it from being asked.
 - Why a call that fails twice is never "nothing there": a failed post would count as asked, with nobody seeing the question; a failed read would count as no answer, or as "not posted", and the question would come twice.
 - Why `updatedAt` is not noted while an unjudged comment stands beside it: a quiet start would miss that comment.
 
 ## The list and the order
 
-- Why the author of an unassigned issue counts: on a public repo anyone can open one, and the loop would build and merge it. Assigning needs rights in the repo, so an issue assigned to the user is vouched for; the loop assigns only what it may take already.
+- Why the author counts, and an assignment for nothing: anyone can open an issue on a public repo, and the loop would build and merge it. An issue template's `assignees:`, a default assignee or a guest assigns it to the user without the user. Two rounds of patches for ways to vouch each left a way around, so there is none: the user types `/ship-issue`.
+- Why `Issues from: anyone` exists: whether the Linear and Jira connectors name an author is not proven, and without one the loop could take nothing. Only the config sets it, and a wrong value stops the start.
+- What the author check does not cover: an edit of the text by someone with write access (`gh issue view` shows no editor), and an issue filed from the user's own account with others' words in it, by a run started by hand or by groom-backlog. A child files none from a stranger's PR comment.
 - Why nobody but the user and `Answers from:` is trusted on GitHub: the list gives no association, and a wider `gh api` entry is not worth it (#198).
-- Why the loop notes what it left undone: a stop with `nothing` makes the next starts quiet, and an issue that could not be read, or whose question was held back, would never be looked at again. A read that fails at every start is told once a day, not every hour.
+- Why the loop notes what it left undone: a stop with `nothing` makes the next starts quiet, and an issue that could not be read, or whose question was held back, would never be looked at again. A read that fails at every start is told once a day, not every hour. It is kept per kind: a second failure overwrote the first, and a question was never posted.
+- Why an answer to a readiness question makes a start loud until the triage has judged it: the reading before a quiet end stored it, the loop stopped, and every later start was quiet.
 - Why comments are read before a quiet end: on Linear an edited answer does not move the issue's `updatedAt`.
 - Why in doubt an issue is ready: ship-issue researches it and applies its own rules for what it may decide. Triage asks only about what the issue itself names as undecided, and quotes the line.
 - Why `Max new questions:`: an unclear backlog must not get a hundred comments.
@@ -66,8 +73,9 @@ Reasons behind skills/ship-backlog/ (SKILL.md, triage.md, comments.md, scripts/)
 ## Limits, waits and the lock
 
 - Why a start that ends before there is a loop notifies: on a schedule nobody reads its chat, and a lost sign-in would go unseen.
+- Why `stop` decides whether the user is told: a daily limit, or a list that cannot be read, notified at every hourly start. The script leaves words with a digit out of the reason, since a cost or a request id made each one new.
 - Why a `run` and a `wait` renew the sign of life each minute: a run or a limit wait lasts hours, and a held lock with no sign of life would look the same. `stale` therefore means a reused pid, or a child whose script died.
-- Why an unknown `Max …` line in `## Backlog` stops the start: `Max cost per dya: 5` would mean no limit.
+- Why an unknown `Max …` line in `## Backlog`, or a limit without a value, stops the start: `Max cost per dya: 5` would mean no limit.
 - Why the script sleeps through a usage limit: the coordinator shares the limit, so it could not. The reset time comes from the stream's `rate_limit_event`, not from the message text, and a fresh child starts, not `--resume`: after hours the old session's cache is gone and the ledgers hold the state. A reset more than 6 hours away ends the loop instead. With no reset time in the stream (or one past, or over 8 days away) the script tries again every 30 minutes, with no bound.
 - The usage-limit message that was not recognised: `isLimitError` returned false for "You've hit your 5-hour limit · resets …" and for the weekly one, so such a child counted as cut off by a limit only when its error also held `rate limit rejected`. The ship runner shares the code, so the fix is there.
 - Why the sign of life is 30 minutes and not 15: the triage and a full groom run without a script call. A person can take over sooner, after a question; a scheduled start never does.

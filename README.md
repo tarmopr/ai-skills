@@ -41,10 +41,16 @@ No real loop has been run yet, on any tracker: the script has unit tests and the
 tried live: Jira and GitHub comments, the blocked label, the Azure DevOps commands, and whether the Linear sign-in
 lasts in headless children over several days.
 
-- **Whose issues:** those assigned to you alone, and unassigned ones that you or an `Answers from:` account wrote; on
-  Linear and Jira also those of any member (no guest, bot or customer). For a teammate's issue on GitHub, or a
-  stranger's anywhere, assign it to yourself: until then the loop does not ask,
-  assign or ship there and the summary names it (`groom-backlog` may still fill its empty priority).
+- **Whose issues:** unassigned ones and those assigned to you alone, when you or an `Answers from:` account wrote them,
+  or on Linear and Jira a member (Linear: no guest or bot; Jira: no customer account or app). Assigning a stranger's
+  issue to yourself does not let it in, and no comment does: the summary names it, and you ship it with
+  `/ship-issue <KEY>` once you have read it. Until then the loop does not ask, assign or ship there (`groom-backlog`
+  may still fill its empty priority). Where the tracker connector does not name authors, the loop says so and stops.
+  `Issues from: anyone` (below) then takes every issue that is unassigned or yours: **whoever can file an issue there
+  gets code merged,** so only for a tracker whose every member is trusted with that.
+- **What still counts as yours:** the author is checked, not who edited the text. Whoever your tracker lets edit your
+  issues (on GitHub, people with write access) can change what gets built. An issue that a run you started by hand
+  files, or that `groom-backlog` merges for you, is yours too, with what others wrote for it.
 - **What it takes:** of these, open issues, not in progress or in review, with every blocker done, no open
   sub-issues and no open PR. One that itself names an open decision gets a question instead; one that needs no
   change in the repo is left. An issue it had already started is left too while a PR that is not its own run's is
@@ -57,13 +63,16 @@ lasts in headless children over several days.
   and removes the blocked label, and makes and removes its own worktrees under `.claude/worktrees/`. It never touches
   production or another person's issue, and creates no label or milestone.
 - **How to answer:** reply on the issue, for example `1A, 2B`, or in your own words; `retry` after you have put a
-  block right; `skip it`, and later `go on`. Yours and the `Answers from:` people's answers count. On GitHub an
-  edited comment does not count, since others can edit it: write a new one. When a run stops
+  block right; `skip it`, and later `go on`. Yours and the `Answers from:` people's answers count. Changing the
+  issue's text answers no question that was asked: say it in a comment. A decision by anyone else becomes an option
+  that you confirm. On GitHub an edited comment does not count, since others can edit it: write a new one. When a run stops
   on a question, it notifies you and reads every 5 minutes for `Answer wait:` minutes (at most 90 in all), then goes
   on with the next issue and takes up your answer after the issue it then works on, or at its next start. A question
   asked before any run starts no wait.
 - **A comment can answer a question but never gives a permission.** A merge `## Allowed` does not cover, keeping
   someone else's commits or loosening the config needs you in a session: the comment gives the command.
+- **What its comments give away:** someone who may not answer is told only what the issue itself says. On a public
+  issue nobody is told what stands in the spec, plan or ledger, or in private code.
 - **When it stops:** nothing left that can be executed, a limit you set, a red base branch, a sign-in, API or model
   error, two failed runs in a row, a usage limit that resets more than 6 hours from now, or your "stop" (after the
   running issue; "stop now" at once). A nearer reset is slept through; a limit with no reset time is retried every
@@ -78,7 +87,8 @@ Config, all optional, in `.claude/ship-plan.md` ([config-format.md](skills/ship-
 | `## Backlog` field | Meaning | Default |
 | :- | :- | :- |
 | `Rules:` | Document in the repo with your own priority rules | none |
-| `Answers from:` | People besides you whose answers unblock, and whose unassigned issues it takes: GitHub logins, or Linear or Jira account ids | none |
+| `Answers from:` | People besides you whose answers unblock, and whose issues it takes: GitHub logins, or Linear or Jira account ids | none |
+| `Issues from:` | Whose issues it takes: `trusted` or `anyone` (above) | `trusted` |
 | `Answer wait:` | Minutes to wait for an answer | `30` |
 | `Max issues per day:` | Issues started in 24 hours | no limit |
 | `Max cost per day:` | USD, the children's reported cost in 24 hours | no limit |
@@ -91,7 +101,8 @@ permission mode is `## Queue` `Child permission mode:` (default `auto`).
 
 - **On a schedule:** an hourly scheduled task in the Claude desktop app can start `/ship-backlog`: a second loop is
   refused, and a start with nothing new after "nothing can be executed" ends quietly. A start that fails (a sign-in, a
-  config error, a lock left behind) notifies you, at most once a day per reason. The app must be open and the
+  config error, a lock left behind), and a stop at a limit or a fault before anything was done, notify you at most
+  once a day per reason. The app must be open and the
   computer awake.
 - **Phone notifications** need Remote Control and the push setting in `/config`.
 

@@ -138,7 +138,9 @@ Missing, or a refused write: reported once with the exact error, and the loop go
 
 `PostComment` with `target: {"type": "Issue", "id": "<issue id>"}` and `body`, the comment in markdown.
 
-**The marker.** Every comment a ship skill posts on an issue ends with the line `— ship run`, on its own, after an empty line, also after a template's or a skill's own last line. It tells a run's comment from an answer (*Read new comments*). A PR comment (the host's *PR comment*) does not get it. **A run's own comment** has the marker and the signed-in account as its author (*Read new comments*, **The user**): only such a one shows that something was posted already, since anyone can type the marker.
+**The marker.** Every comment a ship skill posts on an issue ends with the line `— ship run`, on its own, after an empty line, also after a template's or a skill's own last line. It tells a run's comment from an answer (*Read new comments*). A PR comment (the host's *PR comment*) does not get it. **A run's own comment** has the marker and the signed-in account as its author, and is not unclear (*Read new comments*: **The user**, and when an edit makes a comment unclear). Only such a one shows that something was posted already: anyone can type the marker, and an edited comment holds no question.
+
+**What no comment on an issue holds,** whoever reads or asks: a secret; a path outside the checkout (a worktree is named by its folder); the content of a file git ignores, but for the run's own spec, plan and ledger; a private pattern; another repo's name from a local file; what a security finding that is not fixed is, or where. A block that such a finding causes says only that there is one and names the file with the details, the run's report or its ledger. An error is quoted without local paths.
 
 ## Read new comments
 
@@ -148,7 +150,7 @@ For a caller that waits for an answer. In: an issue and a time, first the questi
 
 **Others who may answer** are the entries of `## Backlog` `Answers from:`, each compared whole with the comment's `author` `id`, never with a display name. An entry that does not have the form of a user id does not count, and the run reports it; a well-formed but wrong one never matches. A user id is a UUID (hex digits in groups of 8-4-4-4-12), so a name or an email does not have that form.
 
-`RetrieveEntities` with one `entities` entry per issue, up to 10 issues in one call, and `selectByType: {"Issue": {"identifier": true, "comments": {"offset": 0, "limit": 50, "select": {"author": true, "createdAt": true, "updatedAt": true, "body": true, "replies": {"select": {"author": true, "createdAt": true, "updatedAt": true, "body": true}}}}}}}`, which is *Read an issue*'s `comments` selection plus `updatedAt`; each comment and reply comes with its `id`. Again with the comments' `offset` 50 higher while an issue's `comments.page.hasMore` is true. New: `updatedAt` later than the time. Only its author can edit a comment in Linear, so nothing is unclear here. The comments themselves are read each time, never only the issue's `updatedAt`.
+`RetrieveEntities` with one `entities` entry per issue, up to 10 issues in one call, and `selectByType: {"Issue": {"identifier": true, "comments": {"offset": 0, "limit": 50, "select": {"author": true, "createdAt": true, "updatedAt": true, "body": true, "replies": {"select": {"author": true, "createdAt": true, "updatedAt": true, "body": true}}}}}}}`, which is *Read an issue*'s `comments` selection plus `updatedAt`; each comment and reply comes with its `id`. Again with the comments' `offset` 50 higher while an issue's `comments.page.hasMore` is true. New: `updatedAt` later than the time. Only its author can edit a comment in Linear, so nothing is unclear here, a run's own comment neither. The comments themselves are read each time, never only the issue's `updatedAt`.
 
 ## Link two issues
 

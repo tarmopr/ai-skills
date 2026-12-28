@@ -74,15 +74,19 @@ export const folderName = (key) => key.replace(/^#/, '').replace(/[/#]/g, '-');
 // ---- settings
 
 const NONE = /^(?:none|no limit)?$/i;
-const BACKLOG_FIELDS = ['rules', 'answers from', 'answer wait', 'max issues per day', 'max cost per day', 'max new questions', 'groom every', 'blocked label'];
+const BACKLOG_FIELDS = ['rules', 'answers from', 'issues from', 'answer wait', 'max issues per day', 'max cost per day', 'max new questions', 'groom every', 'blocked label'];
 
 // Throws for a line of `## Backlog` that looks like a limit and is not read as one; a warning for any
 // other field nobody knows.
 function checkFields(file, lines, warnings) {
   for (const line of (lines ?? []).filter((l) => !l.trim().startsWith('<!--'))) {
     const name = /^\s*(?:[-*]\s+)?([^:|]+):/.exec(line)?.[1].trim(); // as configSections reads one
-    if (BACKLOG_FIELDS.includes(name?.toLowerCase())) continue;
-    if (/^\W*max/i.test(line)) throw new Error(`${file}: ## Backlog "${line.trim()}" is no field that is known: a limit must not be lost`);
+    if (BACKLOG_FIELDS.includes(name?.toLowerCase())) {
+      // no value is no `none`
+      if (/^(?:max (?:issues|cost) per day|issues from)$/i.test(name) && !line.slice(line.indexOf(':') + 1).replace(/`/g, '').trim()) throw new Error(`${file}: ## Backlog "${name}" has no value`);
+      continue;
+    }
+    if (/^[\W\d]*max/i.test(line)) throw new Error(`${file}: ## Backlog "${line.trim()}" is no field that is known: a limit must not be lost`);
     if (name) warnings.push(`## Backlog "${name}": no such field; ignored`);
   }
 }
@@ -136,6 +140,8 @@ export function readSettings(main) {
     warnings.push(`${name}: "${v}" is not a whole number; using ${fallback}`);
     return fallback;
   };
+  const issuesFrom = field('backlog', 'Issues from').toLowerCase() || 'trusted';
+  if (!['trusted', 'anyone'].includes(issuesFrom)) throw new Error(`${file}: ## Backlog "Issues from: ${field('backlog', 'Issues from')}" is not trusted or anyone`);
   const base = baseBranch(main, runner);
   if (!isBranch(base.name)) throw new Error(`${file}: "${base.name}" is not a branch name`);
   return {
@@ -148,6 +154,7 @@ export function readSettings(main) {
     logsLocal: runner.logsLocal,
     rules: value('Rules'),
     answersFrom: (value('Answers from') ?? '').split(',').map((s) => s.trim()).filter(Boolean),
+    issuesFrom,
     answerWait: count('Answer wait', 30),
     maxIssuesPerDay: limit('Max issues per day', /^(\d+)$/, 'a whole number'),
     maxCostPerDay: limit('Max cost per day', /^\$?(\d+(?:\.\d+)?)(?: ?USD)?$/i, 'an amount in USD'),

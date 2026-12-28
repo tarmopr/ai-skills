@@ -9,11 +9,11 @@
 //   note <KEY> <fields.json>           merges NOTES' fields into the issue
 //   groomed                            stores that a full groom ended now
 //   log <file>                         one dated line per line, in log.md
-//   run <KEY> [--answers <file>] [--plan]   one child run, to its result
+//   run <KEY> [--plan]                 one child run with the answers in the issue's questions, to its result
 //   wait <minutes>
 //   handoff <KEY> <questions.md>
 //   tidy <KEY>                         copies the ledgers and removes the worktree, or says why not
-//   stop <reason.json>                 { kind, text }; releases the loop
+//   stop <reason.json>                 { kind, text }; releases the loop, and says whether the user is told
 // Free text comes only from files. Each call prints one JSON object. Exit: 0 done, 1 error, 2 usage,
 // 3 the loop is held or lost; 128+n when signal n ended a run or a wait.
 import { existsSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
@@ -22,9 +22,9 @@ import { pathToFileURL } from 'node:url';
 import { excludeRunFiles } from '../../ship-plan/scripts/runner.mjs';
 import { makeDir, runGit } from '../../ship-plan/scripts/runner-lib.mjs';
 import { checkedLoop, checkKey, DAY_MS, holding, inLoop, iso, living, loadState, log, lost, mainCheckout, MINUTE, newLoop, oneLine, PROFILES, readSettings, redactAll, refuseLive, Refused, stateDir, until, update, Usage } from './backlog-lib.mjs';
-import { answersFile, kept, readAnswersFile, readStore, rejectedLines } from './backlog-answers.mjs';
+import { answersFile, isQuestions, kept, readStore, rejectedLines } from './backlog-answers.mjs';
 import { writeHandoff } from './backlog-handoff.mjs';
-import { CHILD_RESULTS, FAILURES, limitReached, run, settleDead, SHIPPED, tally } from './backlog-run.mjs';
+import { CHILD_RESULTS, CUT_OFF, FAILURES, limitReached, run, settleDead, SHIPPED, tally } from './backlog-run.mjs';
 import { heldBy, readTrees, snapshot, tidy, worktreeOf, worktreePath } from './backlog-work.mjs';
 
 export { until };
@@ -74,6 +74,8 @@ const blockersOf = (v) => (v ?? []).map(({ key, done }) => ({ key, done })).sort
 // `back` (the status it had before that), and `open` (the user's word to go on with it).
 const ASIDE = ['skipped', 'reassigned'];
 const NOTED_STATUS = [...CHILD_RESULTS, 'no-result', 'question', ...ASIDE, 'back', 'open'];
+// What the loop can owe an issue: a read or a post that failed, a question held back.
+const UNDONE = ['not read', 'question held back', 'PR not read', 'comments not read', 'not posted'];
 const NOTES = {
   verdict: (v) => isText(v) || isObject(v),
   updatedAt: isText,
@@ -85,9 +87,9 @@ const NOTES = {
   askedAt: isText,
   lastSeen: isText,
   ownComments: (v) => Array.isArray(v) && v.every(isText),
-  questions: (v) => isText(v) || Array.isArray(v),
+  questions: isQuestions,
   baseline: (v) => Array.isArray(v) && v.every(isText),
-  undone: isText, // what the loop still owes the issue (a read or a post that failed, a question held back)
+  undone: (v) => isObject(v) && Object.entries(v).every(([kind, why]) => UNDONE.includes(kind) && (why === null || isText(why))),
   handled: (v) => Number.isInteger(v) && v > 0,
 };
 const STOP_KINDS = ['nothing', 'limit', 'fault', 'user'];
@@ -152,12 +154,9 @@ function start(main, dir, [areaFile], { takeOver }) {
   return out;
 }
 
-// Kept beside the state, which a start that failed may not be able to read.
-function tell(main, dir, [file]) {
-  const reason = oneLine(readText(file));
-  if (!reason) throw new Usage(`${file}: no reason in it`);
-  makeDir(dir);
-  excludeRunFiles(main);
+// Whether this reason was not told in the last 24 hours; it counts as told now. Kept beside the state,
+// which a start that failed may not be able to read.
+function newToday(dir, reason) {
   const store = join(dir, 'told.json');
   let told = {};
   try {
@@ -166,9 +165,17 @@ function tell(main, dir, [file]) {
     // none yet, or not to be read: nothing counts as told
   }
   const lately = Object.fromEntries(Object.entries(isObject(told) ? told : {}).filter(([, at]) => Math.abs(Date.now() - Date.parse(at)) < DAY_MS));
-  if (Object.hasOwn(lately, reason)) return { tell: false };
+  if (Object.hasOwn(lately, reason)) return false;
   writeFileSync(store, `${JSON.stringify({ ...lately, [reason]: iso() })}\n`);
-  return { tell: true };
+  return true;
+}
+
+function tell(main, dir, [file]) {
+  const reason = oneLine(readText(file));
+  if (!reason) throw new Usage(`${file}: no reason in it`);
+  makeDir(dir);
+  excludeRunFiles(main);
+  return { tell: newToday(dir, reason) };
 }
 
 function showState(main, dir) {
@@ -211,14 +218,16 @@ function seen(main, dir, [listFile], { loop }) {
     // quiet: nothing new since a stop with `nothing`. What is new on an issue that someone else works on
     // waits until it is free, which is new then, though its row may be as it was. But when the loop asked
     // on it, a comment can be the user's word to go on with it. What the loop left undone makes it loud
-    // too; `again` says that nothing else does.
+    // too, `again` says that nothing else does; and so does an answer that the triage has not judged.
     const then = state.lastStop?.kind === 'nothing' ? state.lastStop : null;
     const free = (key) => !heldBy(main, key, state.issues[key], trees);
     const compared = (of) => sorted(Object.fromEntries(Object.entries(of).filter(([key]) => !out.held[key] || state.issues[key].questions?.length)
       .map(([key, row]) => [key, out.held[key] ? row?.updatedAt : row])));
     const asThen = Boolean(then?.list) && same(compared(then.list), compared(Object.fromEntries(list)))
       && !out.prChanged.some((key) => !out.held[key]) && !(then.held ?? []).some(free)
-      && !Object.entries(state.issues).some(([key, i]) => (i.status === 'interrupted' || i.goOn) && free(key));
+      && !Object.entries(state.issues).some(([key, i]) => (i.status === 'interrupted' || i.goOn) && free(key))
+      && !list.some(([key]) => answered(state.issues[key]) && !out.held[key]);
+    state.loop.asThen ??= asThen;
     const undone = list.filter(([key]) => state.issues[key].undone && !out.held[key]).map(([key]) => [key, state.issues[key].undone]);
     out.quiet = asThen && !undone.length;
     if (undone.length) Object.assign(out, { undone: Object.fromEntries(undone), again: asThen });
@@ -227,6 +236,7 @@ function seen(main, dir, [listFile], { loop }) {
     return out;
   });
 }
+const answered = (i) => i.status === 'question' && i.verdict === undefined && Boolean(i.questions?.some((q) => q.answers?.length));
 const sorted = (o) => Object.entries(o).sort(([a], [b]) => (a < b ? -1 : 1));
 
 function note(main, dir, [key, file], { loop }) {
@@ -234,7 +244,7 @@ function note(main, dir, [key, file], { loop }) {
   if ('blockers' in given) given.blockers = blockersOf(given.blockers);
   return inLoop(dir, loop, (state) => {
     const issue = (state.issues[key] ??= {});
-    const { updatedAt, blockers, status: wanted, ownComments, handled, ...plain } = given;
+    const { updatedAt, blockers, status: wanted, ownComments, handled, undone, ...plain } = given;
     settleDead(main, dir, state);
     // set aside: the status from before is kept for `back` and `open`
     const before = ASIDE.includes(issue.status) ? issue.before ?? issue.result ?? 'question' : issue.status;
@@ -244,6 +254,15 @@ function note(main, dir, [key, file], { loop }) {
     for (const [name, v] of Object.entries(plain)) {
       if (v === null) delete issue[name];
       else issue[name] = v;
+    }
+    if (undone === null) delete issue.undone;
+    for (const [kind, why] of Object.entries(undone ?? {})) {
+      const left = { ...issue.undone };
+      if (why === null) delete left[kind];
+      else if (kind !== 'not posted' || !left[kind]) left[kind] = why;
+      else if (!left[kind].split(', ').includes(why)) left[kind] += `, ${why}`; // each text waits for its post
+      if (Object.keys(left).length) issue.undone = left;
+      else delete issue.undone;
     }
     // what the issue looks like now: known to the next `seen` and to `stop`
     const now = Object.fromEntries(['updatedAt', 'blockers', 'pr'].filter((f) => f in given).map((f) => [f, given[f]]));
@@ -271,6 +290,7 @@ function note(main, dir, [key, file], { loop }) {
     if (result && FAILURES.includes(status)) result.failed = true;
     // nor did it ship
     if (SHIPPED.includes(issue.result) && CHILD_RESULTS.includes(status) && !SHIPPED.includes(status)) state.loop.shipped = state.loop.shipped.filter((k) => k !== key);
+    if (ownComments?.length || (handled && !CUT_OFF.includes(issue.result))) state.loop.news = true;
     if (handled) {
       issue.handled = handled;
       log(dir, `${key}: run ${handled} handled`);
@@ -329,6 +349,21 @@ function tidyIssue(main, dir, [key], { loop }) {
   return { key, removed: true, ...made };
 }
 
+// Whether the user hears of this stop: something ended or was posted in this loop, the list was new, or
+// the reason was not told in the last 24 hours. A word with a digit (an amount, a time, a request id)
+// makes no new reason. A red base is told once per text: triage.md says when it stays the same.
+function toldNow(dir, state, kind, text) {
+  const { news = false, asThen = false } = state.loop;
+  if (kind === 'user') return true;
+  if (text.startsWith('base red:')) return news || text !== state.lastStop?.text;
+  const undone = state.listed.filter((key) => state.issues[key]?.undone && !state.heldNow?.includes(key)).sort();
+  const reasons = [];
+  if (kind !== 'nothing') reasons.push(`${kind}: ${text.split(/\s+/).filter((word) => !/\d/.test(word)).join(' ')}`);
+  if (undone.length) reasons.push(`undone: ${undone.join(', ')}`);
+  const fresh = reasons.filter((reason) => newToday(dir, reason)).length > 0; // every one of them counts as told now
+  return news || fresh || (kind === 'nothing' && !asThen);
+}
+
 function stop(main, dir, [file], { loop }) {
   const { kind, text } = fieldsOf(readJson(file), { kind: (v) => STOP_KINDS.includes(v), text: isText }, file);
   if (!kind) throw new Usage(`${file}: "kind" must be one of ${STOP_KINDS.join(', ')}`);
@@ -336,9 +371,11 @@ function stop(main, dir, [file], { loop }) {
   if (left) throw new Refused({ held: { beat: loadState(dir).loop?.beat ?? null, ...left } });
   const out = inLoop(dir, loop, (state) => {
     const { shipped, costUsd } = state.loop;
-    state.lastStop = { kind, text: oneLine(text ?? ''), at: iso(), held: state.heldNow ?? [], list: Object.fromEntries(state.listed.map((key) => [key, state.issues[key]?.listed ?? null])) };
+    const why = oneLine(text ?? '');
+    const now = toldNow(dir, state, kind, why);
+    state.lastStop = { kind, text: why, tell: now, at: iso(), held: state.heldNow ?? [], list: Object.fromEntries(state.listed.map((key) => [key, state.issues[key]?.listed ?? null])) };
     state.loop = null;
-    return { stopped: kind, shipped, costUsd: Number(costUsd.toFixed(4)), kept: keptOf(main, state) };
+    return { stopped: kind, tell: now, shipped, costUsd: Number(costUsd.toFixed(4)), kept: keptOf(main, state) };
   });
   log(dir, `loop ${loop} stopped: ${kind}: ${text ?? ''}`);
   return out;
@@ -357,15 +394,15 @@ const COMMANDS = {
   groomed: { args: 0, call: (main, dir, a, f) => groomed(dir, f) },
   log: { args: 1, call: (main, dir, a, f) => addLog(dir, a, f) },
   run: {
-    args: 1, key: true, flags: ['--answers', '--plan'],
-    call: (main, dir, [key], f) => run({ main, dir, loop: f.loop, key, plan: Boolean(f.plan), given: f.answers === undefined ? null : readAnswersFile(f.answers) }),
+    args: 1, key: true, flags: ['--plan'],
+    call: (main, dir, [key], f) => run({ main, dir, loop: f.loop, key, plan: Boolean(f.plan) }),
   },
   wait: { args: 1, call: (main, dir, a, f) => wait(dir, a, f) },
   handoff: { args: 2, key: true, call: handoff },
   tidy: { args: 1, key: true, call: tidyIssue },
   stop: { args: 1, call: stop },
 };
-const VALUES = ['--loop', '--answers'];
+const VALUES = ['--loop'];
 
 function parseArgs([name, ...rest]) {
   if (!Object.hasOwn(COMMANDS, name ?? '')) throw new Usage(`usage: backlog.mjs <${Object.keys(COMMANDS).join('|')}> … (not ${JSON.stringify(name ?? '')})`);
