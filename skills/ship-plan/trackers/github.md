@@ -29,7 +29,7 @@ Status is labels, progress is comments. There is no board: never call
 
 Branch pattern: `<type>/<n>-<slug>`.
 
-An issue's open PR (the host's *Find open PRs*, by search) is one whose body links the issue's URL, matched on `/issues/<n>)`, never `#<n>`: a search for `#<n>` or `<n>` matches any PR that mentions the number.
+An issue's open PR: the host's *Find open PRs*, by search, whose rule **A PR is an issue's** says how a PR names it: by the issue's URL or number in the places given there, never `#<n>` anywhere in its text, which matches any PR that mentions the number.
 
 From a branch name, the key is only the digits between `<type>/` and the next `-` (`fix/7-sync-auth`: `#7`; `fix/2fa-login`: none). A branch this run did not start (verify-and-fix on its own, a resumed or someone else's branch) carries that key only when its PR body links that issue (`[#<n>](…/issues/<n>)`) or a ship-plan or ship-issue ledger exists for the branch; otherwise it has no issue.
 

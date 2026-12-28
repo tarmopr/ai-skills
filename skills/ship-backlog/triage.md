@@ -18,7 +18,7 @@ To it comes each issue the loop waits on that the list lacks: read it. Closed: i
 - `blockers`: each issue it waits for, by the relations of *For ranking*; `done` is a done status category, also when it lies outside the area. On GitHub the list shows none: take those of the issue's last verdict (`judged.blockers` in the state; none yet: `[]`), with their state now.
 - `pr`: the PR of the loop's own run, and in `others` each further open PR for the issue. Neither: null. "Its PR" in these files is its own.
   - **Its own:** the one its ship-plan ledger's first line names; that line names none yet: the open one on the branch of the ledger's `Branch:` line (a child can end before it wrote the number down); no ledger left: the `url` in the state's `pr`. Read it by its number, open or not. Its own too, but in no field: any other open PR on that branch, and one on a branch `fix/…-base-after-<n>` or `fix/revert-<n>`, `<n>` being the number of an own one. A fork's PR is never known by its branch. Any other PR that only the list shows is never its own: without an own one there is no `url`.
-  - **`"others": ["<url>", …]`,** sorted (Azure DevOps: the ids): each other open PR that matches the issue, listed once a round (the host's *Find open PRs*, **All open PRs at once**, which says when a PR is an issue's; one that is another issue's own names that issue). A list that may have been cut: search too, by the key of each issue the loop waits on or is about to run, and match the same way. A call that fails twice is a page that fails. Not in it: a PR for which `log.md` has the line `<KEY>: goes on beside <url>`. None: no such field; else it stands last in `pr`.
+  - **`"others": ["<url>", …]`,** sorted (Azure DevOps: the ids): each other open PR that matches the issue, listed once a round (the host's *Find open PRs*, **All open PRs at once**, which says when a PR is an issue's; one that is another issue's own names that issue). A list that may have been cut: complete it as the host file says, for each issue the loop waits on or is about to run, and match the same way. A call that fails twice is a page that fails. Not in it: a PR for which `log.md` has the line `<KEY>: goes on beside <url>`. None: no such field; else it stands last in `pr`.
 
   The own one always with the same fields, by the issue's status in the state:
   - `awaiting-review`, `not-merged`: read the PR: `{"url", "state", "review", "head", "talk"}`: open, merged or closed; the review decision (Azure DevOps: the votes); the head commit; the number of reviews and comments, null where the host's reads do not give it.
@@ -37,8 +37,10 @@ These rules hold for `interrupted` ones too, the first that fits: closed, `held`
 
 | Issue | Its new comments |
 |---|---|
-| closed without its PR merged, or assigned to someone else | not read |
-| in `held`; with `others` | read for the user's own word to go on, and nothing else (below) |
+| closed without its PR merged | not read |
+| in `held` | read for the user's own word to go on, and nothing else |
+| assigned to someone else | not read |
+| with `others` | as in `held` |
 | `skipped` | read for `go on` of someone who can answer, and nothing else |
 | any other, `base-red`, closed with its PR merged and `reassigned` that comes back now included | all judged |
 

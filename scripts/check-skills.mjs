@@ -1051,7 +1051,7 @@ const PHRASES = {
     'write the PR as `PR #<n>`', '`Secret on the host: ', 'never its value',
     // A moved PR branch (#178).
     'Secret on the host: perhaps in the issue: text not read:'],
-  'ship-plan/hosts/github.md': ['`gh pr view <n> --json title,body`', '--hostname', 'contains("/issues/<n>)")',
+  'ship-plan/hosts/github.md': ['`gh pr view <n> --json title,body`', '--hostname', '**A PR is an issue\'s**', 'only mentions the issue is not',
     // Secrets, untrusted text and permissions (#74).
     '+pull/<n>/head:refs/remotes/origin/pr/<n>', 'head not verified',
     // Resume and handoff gaps (#77).

@@ -11,9 +11,9 @@ Read by [SKILL.md](SKILL.md) when an issue the loop waits on has `questions`, or
 **What is kept,** by `note`, right after a question is posted or found:
 
 - `status` when it changed, `title`, `url`;
-- `questions`: one entry for each question, with the number it has in the comment; an answered one stays until the issue's next run has ended: `{"n", "text", "for", "command", "answers": []}`. `for` is `"triage"` for a question about readiness, `"session"` for what needs a permission (`command`: what its comment gives to run), else `"child"`. A block with nothing to answer is one `"child"` entry: what to put right;
+- `questions`: one entry for each question, with the number it has in the comment; an answered one stays until the issue's next run has ended: `{"n", "text", "for", "command", "answers": []}`. `for` is `"triage"` for a question about readiness, `"session"` for what needs a permission (`command`: what its comment gives to run), else `"child"`. A block with nothing to answer is one `"child"` entry: what to put right. Each open item of a withheld done status (`merged-open`) is one too, by its number in the comment, also with `pending` empty;
 - `askedAt` and, when the issue has none yet, `lastSeen`: the creation time of the question comment, of the oldest when there are several. After that `lastSeen` only moves with a handled read, never to a newer question's time;
-- `baseline`, when the issue has none yet: the texts by comment id, read right after the question was posted. Where every edit has a time of its own (Linear, Jira) it is `{}`. Leave out comments with the marker;
+- `baseline`, when the issue has none yet: the texts by comment id, read right after the question was posted. Where every edit has a time of its own (Linear, Jira) it is `{}`, and stays so after each read, whatever texts *Read new comments* makes the new baseline: the time alone tells what is new. Leave out comments with the marker;
 - `ownComments` and `updatedAt`, as for every write.
 
 ## Judge a comment
