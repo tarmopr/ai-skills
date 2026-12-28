@@ -17,8 +17,8 @@ To it comes each issue the loop waits on that the list lacks: read it. Closed: i
 
 - `blockers`: each issue it waits for, by the relations of *For ranking*; `done` is a done status category, also when it lies outside the area. On GitHub the list shows none: take those of the issue's last verdict (`judged.blockers` in the state; none yet: `[]`), with their state now.
 - `pr`: the PR of the loop's own run, and in `others` each further open PR for the issue. Neither: null. "Its PR" in these files is its own.
-  - **Its own:** the one its ship-plan ledger's first line names, with no ledger left the `url` in the state's `pr`. Read it by its number, open or not. A PR on a branch `fix/…-base-after-<n>` or `fix/revert-<n>`, `<n>` being the number of an own one, is the run's own too and stands in no field. A PR that only the list shows is never its own: without an own one there is no `url`.
-  - **`"others": ["<url>", …]`,** sorted (Azure DevOps: the ids): each other open PR that matches the issue, listed once a round (the host's *Find open PRs*, **All open PRs at once**, which says how a key matches). A list that may have been cut: search too, by the key of each issue the loop waits on or is about to run, and match the same way. A call that fails twice is a page that fails. Not in it: a PR for which `log.md` has the line `<KEY>: goes on beside <url>`. None: no such field; else it stands last in `pr`.
+  - **Its own:** the one its ship-plan ledger's first line names; that line names none yet: the open one on the branch of the ledger's `Branch:` line (a child can end before it wrote the number down); no ledger left: the `url` in the state's `pr`. Read it by its number, open or not. Its own too, but in no field: any other open PR on that branch, and one on a branch `fix/…-base-after-<n>` or `fix/revert-<n>`, `<n>` being the number of an own one. A fork's PR is never known by its branch. Any other PR that only the list shows is never its own: without an own one there is no `url`.
+  - **`"others": ["<url>", …]`,** sorted (Azure DevOps: the ids): each other open PR that matches the issue, listed once a round (the host's *Find open PRs*, **All open PRs at once**, which says when a PR is an issue's; one that is another issue's own names that issue). A list that may have been cut: search too, by the key of each issue the loop waits on or is about to run, and match the same way. A call that fails twice is a page that fails. Not in it: a PR for which `log.md` has the line `<KEY>: goes on beside <url>`. None: no such field; else it stands last in `pr`.
 
   The own one always with the same fields, by the issue's status in the state:
   - `awaiting-review`, `not-merged`: read the PR: `{"url", "state", "review", "head", "talk"}`: open, merged or closed; the review decision (Azure DevOps: the votes); the head commit; the number of reviews and comments, null where the host's reads do not give it.
@@ -32,6 +32,17 @@ To it comes each issue the loop waits on that the list lacks: read it. Closed: i
 ## Issues the loop waits on
 
 These rules hold for `interrupted` ones too, the first that fits: closed, `held`, someone else's, another PR, set aside, `prChanged`. **An `interrupted` or `base-red` one that is open or merged, the user's or unassigned, without `others`, and neither in `held` nor set aside is gone on with,** a `base-red` one as *The base branch* below says.
+
+**Whose comments** are read, each round, of the issues with `questions`; the first that fits:
+
+| Issue | Its new comments |
+|---|---|
+| closed without its PR merged, or assigned to someone else | not read |
+| in `held`; with `others` | read for the user's own word to go on, and nothing else (below) |
+| `skipped` | read for `go on` of someone who can answer, and nothing else |
+| any other, `base-red`, closed with its PR merged and `reassigned` that comes back now included | all judged |
+
+Where one thing is looked for and not found: no reply, and no `note` of the comments, so all are still new when the issue comes back.
 
 **`prChanged`:** repeated until a `note` gives the `pr` or a child starts. The issue is due when:
 
@@ -52,7 +63,7 @@ Whichever rule fits, and also for an issue the loop does not wait on: due: `note
 
 **Assigned to someone else by now:** left as it is and named. One the loop waits on gets `note` `{"status": "reassigned"}`, but a `skipped` one stays `skipped`. A `reassigned` one that is unassigned or the user's again, and has no `others`, comes back.
 
-**Another PR** is open for it (`others`): someone, perhaps the user, works on it there. Look with each list, for one that was cut off before anything else is done with it, and again right before every run. The issue is not run and gets no label, no assignment and no reply. One the loop waits on, `interrupted` and `base-red` included: `note` `{"status": "reassigned", "pr": …}`, the `pr` in the form of that status (a `skipped` one stays `skipped`); its questions and answers stay. Log it; the summary names the PR and the ways on: that PR merged or closed, or the user's own word to go on with this issue. Look for that word as in `held`. It covers the PRs open at that time, in `held` too: log `<KEY>: goes on beside <url>` for each of `others` before the `note` of `open`.
+**Another PR** is open for it (`others`): someone, perhaps the user, works on it there. Look with each list, for one that was cut off before anything else is done with it, and again right before every run. The issue is not run and gets no label, no assignment and no reply. One the loop waits on, `interrupted` and `base-red` included: `note` `{"status": "reassigned", "pr": …}`, the `pr` in the form of that status (a `skipped` one stays `skipped`); its questions and answers stay. Log it; the summary names the PR and the ways on: that PR merged or closed, or the user's own word to go on with this issue. Look for that word as in `held`. It covers the PRs open at that time, in `held` too: log `<KEY>: goes on beside <url>` for each of `others` before the `note` of `open`. On a `skipped` one their `go on` is that word.
 
 **Set aside** (`skipped`, `reassigned`): never due, also merged or with every question answered. A `skipped` one comes back only by the word to go on ([comments.md](comments.md), *Judge a comment*). **It comes back** by a `note` of its `status`:
 
@@ -124,4 +135,4 @@ Compare the keys it returns with those it got. Then put all candidates in one or
 
 ## No loop
 
-After a compaction `backlog state` prints `loop` null. The newest `loop <id> stopped` line of `log.md` has no file `<dir>/in/told-<id>`: its summary is still owed, so give it (*Stop and summary*). Else, or with no such line: start nothing, and say in one line that no loop runs, with the command to start it. Send nothing, with one exception: this session was started for this loop, not with `--dry-run`, and `log.md` has no `loop <id> started` line since. Then send that line as the one notification.
+After a compaction `backlog state` prints `loop` null. The newest `loop <id> stopped` line of `log.md` has no file `<dir>/in/told-<id>`: its summary is still owed, so give it (*Stop and summary*). Else, or with no such line: start nothing, and say in one line that no loop runs, with the command to start it. Send nothing, with one exception: this session was started for this loop, not with `--dry-run`, and since its first message neither `log.md` has a `loop <id> started` line nor `<dir>/in/` a file `told-no-loop-<yyyymmddhhmmss>`. Then send that line as the one notification, and write that file, empty, with the time now (`log` needs a loop).
