@@ -10,7 +10,8 @@ again when it turns out worse.
 - Status is labels: `in-progress` while a run implements it, `in-review` once its PR is open.
   `.claude/ship-plan.md` has `Tracker: github`, so `ship-issue <n>` and `ship-plan` set them
   and close the issue once the PR is merged and `main` is green. `ship-queue` does not support
-  GitHub Issues: ship each issue on its own.
+  GitHub Issues: ship each issue on its own, or let `/ship-backlog` take them one by one. It
+  puts a higher priority first only when the config names the labels in `Priority labels:`.
 - Priority is a label: `P1` (wrong results, lost runs or security; next), `P2` (worth
   shipping, nothing breaks without it), `P3` (take an item with other work in its area).
 - One theme per issue. A run's follow-ups are added as `- [ ]` lines to the open issue on

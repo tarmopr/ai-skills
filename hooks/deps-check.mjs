@@ -138,8 +138,8 @@ function readPlugins(claudePath) {
 
 function main() {
   const { CLAUDE_PLUGIN_DATA: data, CLAUDE_PLUGIN_ROOT: root, PATH: pathValue } = process.env;
-  // A ship runner or ship-queue child: its context is headless, so the one-time report would be lost there.
-  if (!data || !root || process.env.SHIP_RUNNER || process.env.SHIP_QUEUE_PARENT) return;
+  // A ship runner, ship-queue or ship-backlog child: its context is headless, so the one-time report would be lost there.
+  if (!data || !root || process.env.SHIP_RUNNER || process.env.SHIP_QUEUE_PARENT || process.env.SHIP_UNATTENDED) return;
   const where = (cmd) => onPath(cmd, pathValue, process.platform);
   const found = findMissing({
     has: (cmd) => where(cmd) !== null,

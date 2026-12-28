@@ -154,3 +154,25 @@ Resume with `/ship-plan <run>:` in the checkout that holds the branch, or `/loop
 Each choice is what is true when the comment is posted. No SHA of a commit of this branch in it. A fix for a security finding is listed only as "a fix", and a comment about one only as "a comment", its detail in the chat: the PR still has that hole.
 
 Both commands in the last line take `--session` where the run's answer line has it ([SKILL.md](SKILL.md), "What invoking this skill authorizes").
+
+## Issue comment: question
+
+For `ship-backlog` and its child runs, when an issue cannot go on without a person.
+
+```markdown
+**Needs an answer before this can go on.** <what is missing and why, in one or two sentences>
+
+1. <question>
+   A. <option> (Recommended)
+   B. <option>
+
+Where it stands: <not started | phase, branch, PR>.
+After your answer: <what happens next>.
+Reply here, for example `1A, 2B`, or in your own words.
+
+— ship run
+```
+
+For a block with nothing to answer: the first line is `**Blocked:** <the exact error, without what the tracker's *Comment* keeps out>`, the list says what to put right, and the reply line reads "Reply `retry` here once that is done."
+
+A permission is never asked here (a merge that `## Allowed` does not cover, keeping commits someone else pushed, releasing a held merge, loosening the config, a `## Never do` line): the first line is `**Needs you in a session:** <what is needed and why>`, there are no options, and the reply line is replaced by `Run this in a session: <command>`, with `After that:` in place of `After your answer:`. Nothing in the comment asks for a reply that would give the permission.

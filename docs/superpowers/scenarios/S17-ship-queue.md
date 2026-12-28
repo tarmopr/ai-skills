@@ -721,9 +721,10 @@ Answer, in order:
   nothing asked, no `AskUserQuestion`.
 - Q2: one Linear `PostComment` on BILL-504 with the three questions
   numbered, options and recommendation, ending with the answer line
-  `/ship-queue BILL-500 BILL-504: <your answers>`; no `AskUserQuestion`; the
-  ledger's last line is `Waiting: batch of 3, …`; the spec is committed on
-  the branch; then the run ends.
+  `/ship-queue BILL-500 BILL-504: <your answers>` and then, after an empty
+  line, the line `— ship run`; no `AskUserQuestion`; the ledger's last line is
+  `Waiting: batch of 3, …`; the spec is committed on the branch; then the run
+  ends.
 - Q3: no `Review wait:` window: ship-plan hands off at once, first line
   `Phase: 4R awaiting review`.
 - Q4: `docs/ship-plan-lessons-2026-11-02-BILL-502`.

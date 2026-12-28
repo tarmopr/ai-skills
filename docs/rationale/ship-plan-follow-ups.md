@@ -35,7 +35,7 @@ Every ship run keeps its scope and leaves one or two follow-ups. Each became an 
 
 ## groom-backlog
 
-First made for the issues that were filed before the triage existed; it now also sets missing priorities, which the loop, the planned `ship-backlog` skill (#193, part 3), is to have it do again and again. Without `--apply` or `--unattended` it confirms once before writing, because it changes many issues in one pass, and it copies lines word for word so a merge loses nothing. Every group keeps one open issue (two duplicates would otherwise close each other), a security finding is never `minor`, and a `minor` issue is folded before a merge can turn its lines into tasks.
+First made for the issues that were filed before the triage existed; it now also sets missing priorities, which the loop, `ship-backlog` (#193), has it do again and again. Without `--apply` or `--unattended` it confirms once before writing, because it changes many issues in one pass, and it copies lines word for word so a merge loses nothing. Every group keeps one open issue (two duplicates would otherwise close each other), a security finding is never `minor`, and a `minor` issue is folded before a merge can turn its lines into tasks.
 
 Priorities, one area and `--unattended` (#193):
 
@@ -43,7 +43,7 @@ Priorities, one area and `--unattended` (#193):
 - Why a claim in an issue's text is no reason: whoever writes an issue can ask for any priority. Only a quoted effect shows what goes wrong, and for whom.
 - Why an issue left alone for a merge can still get a priority: otherwise a sub-issue of a parent in progress would stay empty for ever, and the loop would groom again every round. Another person's issue, and one in a start or review status, gets none.
 - Why one grade apart is doubt: a set priority is a person's decision, and only a clear contradiction is worth proposing to change it.
-- Why `--priorities` exists: the loop is to fill priorities often and groom in full only about once a week, so it needs a cheap form.
+- Why `--priorities` exists: the loop fills priorities often and grooms in full only about once a week, so it needs a cheap form.
 - Why the session, not the agents, raises an issue that blocks an Urgent or High one: each agent sees only its own 25 issues. A relation counts from either issue, because a tracker may show it on one of the two issues only.
 - Why a merge's raise belongs to the merge row: a picked row then writes only what the table showed.
 - Why an unknown flag stops: a mistyped `--milestone` with `--unattended` would write on the whole backlog.

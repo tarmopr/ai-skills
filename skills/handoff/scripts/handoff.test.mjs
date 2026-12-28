@@ -277,7 +277,7 @@ test('session-start: a headless ship child is told of no handoff', () => {
   const home = scratch('home');
   writeHandoff(withHome(home, () => handoffDir(dir)), 'p', { meta: { title: 'Open one' } });
   const input = JSON.stringify({ source: 'startup', cwd: dir });
-  for (const marker of ['SHIP_RUNNER', 'SHIP_QUEUE_PARENT']) {
+  for (const marker of ['SHIP_RUNNER', 'SHIP_QUEUE_PARENT', 'SHIP_UNATTENDED']) {
     const r = script('session-start.mjs', [], { home, input, env: { [marker]: 'x' } });
     assert.equal(r.status, 0, r.stderr);
     assert.equal(r.stdout, '');

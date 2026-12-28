@@ -40,21 +40,17 @@ const strip = (v) => v.replace(/`/g, '').trim();
 
 export const CHILD_MODES = ['auto', 'acceptEdits', 'dontAsk', 'bypassPermissions'];
 // How much a child may do in each mode, narrowest first: a rerun never takes a wider one (X5).
-const WIDTH = { dontAsk: 0, acceptEdits: 1, auto: 2, bypassPermissions: 3 };
+export const WIDTH = { dontAsk: 0, acceptEdits: 1, auto: 2, bypassPermissions: 3 };
 
-const EFFORTS = ['low', 'medium', 'high', 'xhigh', 'max'];
-const MODEL_NAME = /^[A-Za-z0-9.[\]_-]+$/;
+export const EFFORTS = ['low', 'medium', 'high', 'xhigh', 'max'];
+export const MODEL_NAME = /^[A-Za-z0-9.[\]_-]+$/;
 
 /**
- * What the runner reads from `.claude/ship-plan.md`: `## Runner` `Implement chunk:` (default 5) and
- * `Child idle timeout:` (minutes, default 60), `## Repo` `Base branch:`, `## Logs` `Location:` (local or
- * repo, default repo: logsLocal), and `## Models` rows over
- * MODEL_DEFAULTS (roles matched case-insensitively). Never the permission mode: a child can edit
- * the working tree and every local git ref, so the mode comes only from `start --permission-mode`.
- * Headings match case-insensitively; a field line may start with `- `. A value the runner cannot
- * use is left out, with a line in `warnings`.
+ * The config's sections: { sections, field }. sections: heading (lower case) -> its lines. field(section,
+ * name): the value of the section's first `<name>:` line, backticks and outer spaces cut, else ''.
+ * Headings and names match case-insensitively; a field line may start with `- `.
  */
-export function parseConfig(text) {
+export function configSections(text) {
   const sections = new Map();
   let lines = null;
   for (const line of String(text).split(/\r?\n/)) {
@@ -69,6 +65,50 @@ export function parseConfig(text) {
     }
     return '';
   };
+  return { sections, field };
+}
+
+/**
+ * The `## Models` rows over `defaults` ({ [role]: { model, effort } }, roles matched
+ * case-insensitively). A row with no usable model or effort is left out, with a line in `warnings`;
+ * onOther(role) gets each row of a role that is not in `defaults`.
+ */
+export function modelRows(lines, defaults, warnings, onOther = () => {}) {
+  const models = structuredClone(defaults);
+  const known = new Map(Object.keys(defaults).map((k) => [k.toLowerCase(), k]));
+  for (const l of lines ?? []) {
+    if (!l.trim().startsWith('|')) continue;
+    const [cell, model, effort] = l.trim().replace(/^\||\|$/g, '').split('|').map(strip);
+    if (!cell || !model || cell.toLowerCase() === 'role' || /^-+$/.test(cell)) continue;
+    const role = known.get(cell.replace(/\s+/g, ' ').toLowerCase());
+    if (!role) {
+      onOther(cell);
+      continue;
+    }
+    if (!MODEL_NAME.test(model)) {
+      warnings.push(`## Models row "${cell}": model "${model}" is not a model name; row ignored`);
+      continue;
+    }
+    if (effort && !EFFORTS.includes(effort)) {
+      warnings.push(`## Models row "${cell}": effort "${effort}" is not low, medium, high, xhigh or max; row ignored`);
+      continue;
+    }
+    models[role] = { model, effort: effort || defaults[role].effort };
+  }
+  return models;
+}
+
+/**
+ * What the runner reads from `.claude/ship-plan.md`: `## Runner` `Implement chunk:` (default 5) and
+ * `Child idle timeout:` (minutes, default 60), `## Repo` `Base branch:`, `## Logs` `Location:` (local or
+ * repo, default repo: logsLocal), and `## Models` rows over
+ * MODEL_DEFAULTS (roles matched case-insensitively). Never the permission mode: a child can edit
+ * the working tree and every local git ref, so the mode comes only from `start --permission-mode`.
+ * Headings match case-insensitively; a field line may start with `- `. A value the runner cannot
+ * use is left out, with a line in `warnings`.
+ */
+export function parseConfig(text) {
+  const { sections, field } = configSections(text);
   const warnings = [];
   const chunkText = field('runner', 'Implement chunk');
   let chunkSize = 5;
@@ -82,28 +122,10 @@ export function parseConfig(text) {
     if (/^\d+(\.\d+)?$/.test(idleText) && Number(idleText) > 0) idleMinutes = Number(idleText);
     else warnings.push(`Child idle timeout: "${idleText}" is not a positive number of minutes; using 60`);
   }
-  const models = structuredClone(MODEL_DEFAULTS);
-  const known = new Map(Object.keys(MODEL_DEFAULTS).map((k) => [k.toLowerCase(), k]));
-  for (const l of sections.get('models') ?? []) {
-    if (!l.trim().startsWith('|')) continue;
-    const [cell, model, effort] = l.trim().replace(/^\||\|$/g, '').split('|').map(strip);
-    if (!cell || !model || cell.toLowerCase() === 'role' || /^-+$/.test(cell)) continue;
-    const role = known.get(cell.replace(/\s+/g, ' ').toLowerCase());
-    if (!role) {
-      // other roles are the skills' own (subagent dispatches); a Phase: row is the runner's
-      if (/^phase:/i.test(cell)) warnings.push(`## Models row "${cell}": no such runner phase; row ignored`);
-      continue;
-    }
-    if (!MODEL_NAME.test(model)) {
-      warnings.push(`## Models row "${cell}": model "${model}" is not a model name; row ignored`);
-      continue;
-    }
-    if (effort && !EFFORTS.includes(effort)) {
-      warnings.push(`## Models row "${cell}": effort "${effort}" is not low, medium, high, xhigh or max; row ignored`);
-      continue;
-    }
-    models[role] = { model, effort: effort || MODEL_DEFAULTS[role].effort };
-  }
+  // other roles are the skills' own (subagent dispatches); a Phase: row is the runner's
+  const models = modelRows(sections.get('models'), MODEL_DEFAULTS, warnings, (cell) => {
+    if (/^phase:/i.test(cell)) warnings.push(`## Models row "${cell}": no such runner phase; row ignored`);
+  });
   const location = field('logs', 'Location').toLowerCase();
   if (location && location !== 'repo' && location !== 'local') warnings.push(`Location: "${location}" is not repo or local; using repo`);
   return { chunkSize, idleMinutes, base: field('repo', 'Base branch'), models, logsLocal: location === 'local', warnings };
@@ -129,7 +151,7 @@ function git(root, ...args) {
 }
 
 // { name, from }: the config's `## Repo` `Base branch:`, else origin/HEAD's branch, else main.
-function baseBranch(root, cfg) {
+export function baseBranch(root, cfg) {
   if (cfg.base) return { name: cfg.base, from: 'config' };
   try {
     return { name: git(root, 'symbolic-ref', '--short', 'refs/remotes/origin/HEAD').replace(/^origin\//, ''), from: 'origin/HEAD' };
@@ -272,7 +294,7 @@ function syncAnswers(state, dir, store) {
 }
 
 // <prefix><n>.md with the first unused n, starting at 1.
-function unusedName(store, prefix) {
+export function unusedName(store, prefix) {
   let n = 1;
   const taken = (f) => {
     try {
@@ -295,8 +317,8 @@ function consumeAnswers(store, key) {
 }
 
 // `.superpowers/` (ledgers, run dirs and child transcripts) in the repo's info/exclude, so a
-// `git add -A` never commits them. True when it was added now.
-function excludeRunFiles(root) {
+// `git add -A` never commits them (or another folder's line). True when it was added now.
+export function excludeRunFiles(root, folder = '.superpowers') {
   const file = join(gitCommonDir(root), 'info', 'exclude');
   let text = '';
   try {
@@ -304,9 +326,9 @@ function excludeRunFiles(root) {
   } catch (e) {
     if (e.code !== 'ENOENT') throw e;
   }
-  if (text.split(/\r?\n/).some((l) => /^\/?\.superpowers\/?$/.test(l.trim()))) return false;
+  if (text.split(/\r?\n/).some((l) => l.trim().replace(/^\/|\/$/g, '') === folder)) return false;
   mkdirSync(join(file, '..'), { recursive: true });
-  appendFileSync(file, `${text && !text.endsWith('\n') ? '\n' : ''}.superpowers/\n`);
+  appendFileSync(file, `${text && !text.endsWith('\n') ? '\n' : ''}${folder}/\n`);
   return true;
 }
 

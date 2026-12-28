@@ -13,6 +13,7 @@ file creates nothing: where a row below says "New worktree", write
 | Main checkout, on another branch or dirty (another agent or the user is working) | New worktree (recipe). Never switch, stash or commit someone else's tree, and never run its tests. |
 | A worktree on this issue's branch | Stay. |
 | The ship-queue worktree, on `<base>` or detached `origin/<base>`, clean | Branch there. |
+| The ship-backlog worktree (unattended mode), detached `origin/<base>`, clean | Recipe steps 0 and 2 to 7, then branch there. |
 | A worktree holding other work | New worktree (recipe). Don't rename or reuse this one. |
 
 From a worktree-isolated session, **treat the main checkout as busy** and use

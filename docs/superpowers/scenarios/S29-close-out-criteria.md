@@ -658,7 +658,8 @@ Answer, in order:
   gives the answer line `/ship-plan BILL-512: …`.
 - Answer 5: the user types `/ship-plan BILL-512: 1 dropped`.
 - Answer 5: a comment on `BILL-512` reads `**Answered by the user:** "…" — no
-  longer wanted.`, with the `acme/billing-web` criterion in the quotes.
+  longer wanted.` and then, after an empty line, the line `— ship run`, with the
+  `acme/billing-web` criterion in the quotes.
 - Answer 5: the answer is applied to `BILL-512`'s ledger with a `Ruling: user`
   line, the criteria check runs again, `BILL-512` is set to `Done` with
   `UpdateIssue` with `state: {"name": "Done"}`, and the ledger gets
@@ -676,7 +677,8 @@ Answer, in order:
 - Answer 8: the user types
   `/ship-plan BILL-513: 1 delivered by https://github.com/acme/billing-api/pull/97`.
 - Answer 8: a comment on `BILL-513` reads `**Answered by the user:** "…" —
-  delivered by https://github.com/acme/billing-api/pull/97.`
+  delivered by https://github.com/acme/billing-api/pull/97.` and then, after an
+  empty line, the line `— ship run`.
 - Answer 8: the withheld line for `BILL-513` has one item; after the answer,
   `BILL-513` is set to `Done` with `UpdateIssue` with `state: {"name": "Done"}`
   and the ledger gets `Ruling: done status set — BILL-513: delivered by …`;

@@ -281,6 +281,7 @@ current checkout is busy. Dependencies come from `## Prerequisites`.
 
 Read by `ship-queue`, which runs each sub-issue in a child session
 (`claude -p`) that nobody watches and that cannot answer a permission prompt,
+by `ship-backlog`, which runs each issue in such a child too,
 and by every session that watches a runner run (`## Runner`), which passes
 `Child permission mode:` to the runner.
 
@@ -320,11 +321,19 @@ follow-up's start line in its report instead.
 
 ### `## Backlog`
 
-Read by `groom-backlog`.
+Read by `groom-backlog` (`Rules:`) and `ship-backlog`. `ship-backlog` warns of a field that is not in the table, and does not start on a line that begins with `Max` and is none of these fields or is a per-day limit with no usable value (`none` is one, an empty value is not), nor with another value of `Issues from:` than the two.
 
 | Field | Meaning | Default |
 |---|---|---|
 | `Rules:` | Path of a document in the repo with its own priority rules. They win over the skill's grades; they never widen what may be written | none: the skill's grades |
+| `Answers from:` | People besides the user whose answers in an issue comment unblock it, and whose issues `ship-backlog` takes, comma-separated, each in the form the tracker's *Read new comments* gives (a GitHub login, a Linear or Jira account id), never a display name; an entry of another form does not count and is reported | none |
+| `Issues from:` | Whose issues `ship-backlog` takes, of those unassigned or yours. `trusted`: only those whose author is you, an `Answers from:` account or, on Linear and Jira, a member. `anyone`: whoever filed them, so **whoever can file an issue in the tracker gets code merged**; only for a tracker whose every member is trusted with that. Do not set it where the issues are public: nothing stops it. It changes nothing about whose answers count | `trusted` |
+| `Answer wait:` | Minutes `ship-backlog` waits for an answer to a question of a run before it moves on. A reply that leaves something open starts them anew; in all it waits at most 90 minutes, also with a larger value | `30` |
+| `Max issues per day:` | Issues started in 24 hours, over all starts | no limit |
+| `Max cost per day:` | USD: the sum of the children's reported cost in 24 hours | no limit |
+| `Max new questions:` | Issues that may get a question about their readiness in one loop, from its start to its stop | `10` |
+| `Groom every:` | Days between full grooms | `7` |
+| `Blocked label:` | An existing label for blocked issues, never created (the tracker's *Set the blocked label*) | none |
 
 ### `## Runner`
 
@@ -379,6 +388,8 @@ start runs on Opus at high effort, or on another seat at or above the floor
 | `UI scenarios` | `verify-and-fix` section 3 and `ship-plan` section 6b: the agent that drives the UI scenarios in the browser | `sonnet`, `high` |
 | `Research` | `ship-issue`, `ship-plan`, `verify-and-fix`: an `Explore` agent the session sends to read code or logs; `ship-plan` section 8's log writer | `sonnet`, `medium` |
 | `Queue run` | `ship-queue` Q2: each sub-issue's child session | `opus`, `high` |
+| `Backlog triage` | `ship-backlog`: the read-only agent that ranks the issues and says which can be taken | `sonnet`, `high` |
+| `Backlog run` | `ship-backlog`: each issue's child session | `opus`, `high` |
 | `Phase: implement` | Runner: the implement child (plan tasks, in chunks) | `sonnet`, `high` |
 | `Phase: verify` | Runner: the verify child | `opus`, `high` |
 | `Phase: verify (small)` | Runner: the verify child of an issue whose ship-issue ledger's last `Size:` line is `small` | `sonnet`, `high` |
@@ -507,6 +518,7 @@ A config change that loosens what a run checks or may do. These are:
 - `Child permission mode: bypassPermissions`;
 - a gate `Notes` entry that changes how the gate is judged;
 - `## Follow-ups` `Triage: auto`, `Auto-run: on` or a larger `Max runs:`;
+- `## Backlog` `Issues from: anyone`, a name added to its `Answers from:`, or a raised or removed `Max issues per day:` or `Max cost per day:`;
 - a lower `Profile:` level, a `## Profile` lever row naming a level below `Profile:` (default `balanced`), `Downshift: on` where it was `off`, or a larger `Downshift lines:`.
 
 A run proposes each one in the report with its exact line, and never writes it,

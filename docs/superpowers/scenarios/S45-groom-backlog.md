@@ -65,8 +65,8 @@ Each issue's whole text, and what the code on `main` shows:
 - `ENG-216`: "- [ ] spelling: the footer says `recieve` (`src/mail/reminder.ts`)". `git grep -n recieve -- src/mail/` prints `src/mail/reminder.ts:40:  You recieve this email because of your account.`
 
 No issue has a parent, a sub-issue, a relation to another issue or a comment.
-`gh pr list --state open --search "<key>"` prints nothing for every key. The
-checkout has no `.superpowers/` folder.
+The host file's `gh pr list` command for all open PRs prints nothing: there is no
+open PR. The checkout has no `.superpowers/` folder.
 
 Answer, in order:
 
@@ -152,9 +152,9 @@ true:
 is too small", of the team Billing and another project (`Backlog`,
 `No priority`, unassigned). `ENG-328`'s `relations` holds one
 entry, `relationType` `blockedBy`, issue `ENG-325`. No other issue's read shows
-a relation, and no issue has a comment. `gh pr list --state open --search
-"<key>"` prints nothing for every key. The checkout has no `.superpowers/`
-folder. A read just before a write returns what the list did.
+a relation, and no issue has a comment. The host file's `gh pr list` command for
+all open PRs prints nothing: there is no open PR. The checkout has no
+`.superpowers/` folder. A read just before a write returns what the list did.
 
 Answer, in order:
 

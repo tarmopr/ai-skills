@@ -28,7 +28,8 @@ export const PHASE_ROWS = {
 };
 export const SMALL_VERIFY_ROW = 'Phase: verify (small)';
 
-function readLines(file) {
+// A ledger's lines, or null when there is none.
+export function readLines(file) {
   try {
     return readFileSync(file, 'utf8').replace(/\r?\n$/, '').split(/\r?\n/);
   } catch (e) {
@@ -38,7 +39,7 @@ function readLines(file) {
 }
 
 // `Phase: I2 | Issue: X | Plan: p` -> { Phase: 'I2', Issue: 'X', Plan: 'p' }
-function firstLineFields(line) {
+export function firstLineFields(line) {
   const fields = {};
   for (const part of String(line ?? '').split(' | ')) {
     const m = part.match(/^([^:]+):\s*(.*)$/);
@@ -186,6 +187,13 @@ function readLedgers(root, key, opts = {}) {
   };
 }
 
+// An issue key as ledgers are compared by it: case ignored, `none` without one. GitHub's #12,
+// owner/name#12 and …/issues/12 are one issue: its number.
+export function issueId(key) {
+  const s = String(key ?? '').trim().toLowerCase();
+  return /(?:#|\/issues\/)(\d+)\/?$/.exec(s)?.[1] ?? (s.replace(/^#/, '') || 'none');
+}
+
 // The ship-plan ledger whose first line's Plan: field names planPath (and, with `issue`, whose
 // Issue: field is that key: case ignored, a GitHub issue by its number; a missing Issue: reads as
 // `none`): the newest open one (by mtime), else
@@ -201,11 +209,6 @@ export function findPlanLedger(root, planPath, { issue } = {}) {
     throw e;
   }
   const want = resolve(root, planPath);
-  // GitHub's #12, owner/name#12 and …/issues/12 are one issue: its number
-  const key = (k) => {
-    const s = String(k ?? '').trim().toLowerCase();
-    return /(?:#|\/issues\/)(\d+)\/?$/.exec(s)?.[1] ?? (s.replace(/^#/, '') || 'none');
-  };
   const best = { open: null, done: null };
   for (const name of names) {
     const file = join(base, name, 'ledger.md');
@@ -220,7 +223,7 @@ export function findPlanLedger(root, planPath, { issue } = {}) {
     if (!first) continue;
     const f = firstLineFields(first);
     if (!f.Plan || resolve(root, f.Plan) !== want) continue;
-    if (issue !== undefined && key(f.Issue) !== key(issue)) continue;
+    if (issue !== undefined && issueId(f.Issue) !== issueId(issue)) continue;
     const slot = f.Phase === 'done' ? 'done' : 'open';
     if (!best[slot] || mtime > best[slot].mtime) best[slot] = { file, mtime };
   }

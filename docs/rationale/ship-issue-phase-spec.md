@@ -10,6 +10,8 @@ Why a ledger changed in the last 2 hours with a waiting last line counts as live
 
 Why a live run stops this one: two sessions resuming the same run cause double reruns, merges and comments. A ledger older than the windows means the session died.
 
+Why the batch row (#193): a batch's PR names only its run issue in title and branch, and a PR that only mentions an issue is not that issue's. Without the row a ticket of a batch that waits for review would be implemented a second time. A finished batch does not match, so what it left undone can be shipped as the issue's own run.
+
 Why a worktree-isolated session stops when the issue's branch is in the main checkout: git does not allow the same branch in two worktrees.
 
 Why a run asks for a fresh session: every step re-reads the whole conversation, so earlier work is paid for again at each step. #52's session started at 125,830 tokens against about 58k for a fresh start (the three runs named next; #59's comment gives 126k less the carried 67k, about 59k, and the issue body about 52k); #40 (58,638), #67 (59,082) and #59 (56,869) started near the fresh figure. #59's comment priced the carried 67k at about $1.8, 12% of the run.

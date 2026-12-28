@@ -3,10 +3,14 @@
 // Reads the prompt from stdin, then acts per FAKE_CLAUDE:
 //   ok:<marker line>  init, hook, assistant, rate_limit_event and result lines; result ends with the marker
 //   error             a result line with is_error: true
+//   limit             a rejected rate_limit_event per comma-separated value of FAKE_CLAUDE_RESETS_AT
+//                     (its resetsAt; an empty value or no variable: none), then a result line with
+//                     is_error: true and the 5-hour limit message
 //   crash             exit 1, no output
 //   crashafter        init and assistant lines (a session id), then exit 1 with no result line
 //   apierror          a result line with is_error: true and an API authentication error
-//   hang              an init line, then nothing, never exits by itself; ignores SIGTERM when
+//   hang              an init line, then nothing until FAKE_CLAUDE_HANG_MS (default 2 minutes, so a
+//                     killed test run leaves none behind), then exit 1; ignores SIGTERM when
 //                     FAKE_CLAUDE_IGNORE_TERM=1 (only SIGKILL ends it)
 //   badresult         a result line whose `result` and `errors` cannot be turned into text (an
 //                     object with no usable toString): the runner's reading of it throws
@@ -19,8 +23,9 @@
 //                     task notification's turn) with none; num_turns 4 and 2, total_cost_usd 0.30 and 0.35
 //   noresume          with --resume: the CLI's "No conversation found" result line, exit 1;
 //                     otherwise like ok (marker from FAKE_CLAUDE_MARKER)
-// FAKE_CLAUDE_LOG: when set, argv, stdin, SHIP_RUNNER, SHIP_RUNNER_KEY, SHIP_RUNNER_ALLOW_BYPASS and
-//   the run dir's state.json `current` (null without one) are written there as JSON.
+// FAKE_CLAUDE_LOG: when set, argv, stdin, SHIP_RUNNER, SHIP_RUNNER_KEY, SHIP_QUEUE_PARENT,
+//   SHIP_UNATTENDED, SHIP_RUNNER_ALLOW_BYPASS and the run dir's state.json `current` (null without
+//   one) are written there as JSON.
 // FAKE_CLAUDE_LEDGER_APPEND: JSON [{file, when?, firstLine?, append?: string[]}], applied before
 //   the output: file is relative to cwd; an op runs only when the prompt contains `when` (if set);
 //   firstLine replaces line 1, replace [[old, new], …] swaps every line equal to old, append adds
@@ -40,8 +45,9 @@
 // FAKE_CLAUDE_NETFAILS: "<n>:<counter file>": the first n runs (counted in the file) write only a
 //   result line with is_error: true and an ECONNREFUSED API error, before any ledger op; with
 //   "<i>,<j>,…:<file>" (a comma in it), only those runs, numbered from 1.
-// FAKE_CLAUDE_BY_KEY: JSON {<key>: {<env var>: <value>}}; the key is SHIP_RUNNER_KEY, else the prompt's
-//   `with the arguments "<key>"`; its values override the env vars above for that child.
+// FAKE_CLAUDE_BY_KEY: JSON {<key>: {<env var>: <value>}}; the key is SHIP_RUNNER_KEY, else
+//   SHIP_UNATTENDED, else the prompt's `with the arguments "<key>"`; its values override the env
+//   vars above for that child.
 // The log's `head` is cwd's .git/HEAD (the branch the child started on), or null.
 import { execFileSync, spawn } from 'node:child_process';
 import { chmodSync, existsSync, linkSync, mkdirSync, readFileSync, rmSync, symlinkSync, utimesSync, writeFileSync } from 'node:fs';
@@ -51,8 +57,9 @@ const chunks = [];
 for await (const c of process.stdin) chunks.push(c);
 const stdin = Buffer.concat(chunks).toString('utf8');
 const argv = process.argv.slice(2);
-// the item's key: SHIP_RUNNER_KEY (set for every runner child), else the prompt's arguments
-const promptKey = process.env.SHIP_RUNNER_KEY || /with the arguments "([^"]*)"/.exec(stdin)?.[1];
+// the item's key: SHIP_RUNNER_KEY (set for every runner child), else SHIP_UNATTENDED (an unattended
+// child's), else the prompt's arguments
+const promptKey = process.env.SHIP_RUNNER_KEY || process.env.SHIP_UNATTENDED || /with the arguments "([^"]*)"/.exec(stdin)?.[1];
 Object.assign(process.env, JSON.parse(process.env.FAKE_CLAUDE_BY_KEY || '{}')[promptKey] ?? {});
 const head = existsSync('.git/HEAD') ? readFileSync('.git/HEAD', 'utf8').trim() : null;
 const stateCurrent = () => {
@@ -62,7 +69,7 @@ const stateCurrent = () => {
     return null;
   }
 };
-if (process.env.FAKE_CLAUDE_LOG) writeFileSync(process.env.FAKE_CLAUDE_LOG, JSON.stringify({ argv, stdin, head, shipRunner: process.env.SHIP_RUNNER, shipRunnerKey: process.env.SHIP_RUNNER_KEY ?? null, allowBypass: process.env.SHIP_RUNNER_ALLOW_BYPASS ?? null, stateCurrent: stateCurrent() }));
+if (process.env.FAKE_CLAUDE_LOG) writeFileSync(process.env.FAKE_CLAUDE_LOG, JSON.stringify({ argv, stdin, head, shipRunner: process.env.SHIP_RUNNER, shipRunnerKey: process.env.SHIP_RUNNER_KEY ?? null, shipQueueParent: process.env.SHIP_QUEUE_PARENT ?? null, shipUnattended: process.env.SHIP_UNATTENDED ?? null, allowBypass: process.env.SHIP_RUNNER_ALLOW_BYPASS ?? null, stateCurrent: stateCurrent() }));
 
 if (process.env.FAKE_CLAUDE_NETFAILS) {
   const [n, file] = process.env.FAKE_CLAUDE_NETFAILS.split(/:(.*)/s);
@@ -117,6 +124,14 @@ if (mode.startsWith('ok:')) ok(mode.slice(3));
 else if (mode === 'error') {
   out({ type: 'system', subtype: 'init', cwd: process.cwd(), tools: [] });
   out({ type: 'result', subtype: 'success', is_error: true, num_turns: 1, total_cost_usd: 0.01, duration_ms: 1000, result: 'usage limit reached' });
+} else if (mode === 'limit') {
+  out({ type: 'system', subtype: 'init', cwd: process.cwd(), tools: [] });
+  for (const at of (process.env.FAKE_CLAUDE_RESETS_AT ?? '').split(',')) {
+    const given = Number.isNaN(Number(at)) ? at : Number(at);
+    const resetsAt = at === '' ? undefined : given;
+    out({ type: 'rate_limit_event', rate_limit_info: { status: 'rejected', resetsAt, rateLimitType: 'five_hour' } });
+  }
+  out({ type: 'result', subtype: 'success', is_error: true, num_turns: 1, total_cost_usd: 0.01, duration_ms: 1000, result: "You've hit your 5-hour limit · resets 6:30pm (Europe/Tallinn)" });
 } else if (mode === 'apierror') {
   out({ type: 'system', subtype: 'init', cwd: process.cwd(), tools: [] });
   out({ type: 'result', subtype: 'success', is_error: true, num_turns: 0, total_cost_usd: 0, duration_ms: 500, result: 'API Error: 401 {"type":"authentication_error","message":"invalid x-api-key"}' });
@@ -132,7 +147,7 @@ else if (mode === 'crashafter') {
 } else if (mode === 'hang') {
   if (process.env.FAKE_CLAUDE_IGNORE_TERM === '1') process.on('SIGTERM', () => {});
   out({ type: 'system', subtype: 'init', cwd: process.cwd(), tools: ['Skill'] });
-  setInterval(() => {}, 1 << 30);
+  setTimeout(() => process.exit(1), Number(process.env.FAKE_CLAUDE_HANG_MS) || 120000);
 } else if (mode === 'grandchild') {
   const ms = Number(process.env.FAKE_CLAUDE_HOLD_MS) || 3000;
   const ignore = process.env.FAKE_CLAUDE_IGNORE_TERM === '1' ? "process.on('SIGTERM', () => {}); " : '';

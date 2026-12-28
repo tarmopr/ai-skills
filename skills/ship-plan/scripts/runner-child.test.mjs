@@ -114,6 +114,7 @@ test('runChild ok: sessionId, marker, cost; jsonl written; prompt not in argv', 
   assert.deepEqual(r, {
     ok: true, sessionId: 's-1', marker: { status: 'phase-done', text: 'spec written' },
     costUsd: 0.42, turns: 3, minutes: 0, error: null, // minutes: the child's wall clock, not duration_ms
+    limitResetsAt: null, text: 'Work done.\nRUNNER: phase-done spec written',
   });
   const lines = readFileSync(join(dir, 'BILL-1-spec-1.jsonl'), 'utf8').trim().split('\n');
   assert.deepEqual(lines.map((l) => JSON.parse(l).type), ['system', 'system', 'assistant', 'rate_limit_event', 'result']);
@@ -454,4 +455,79 @@ test('runChild: a store that resolves elsewhere than expected is refused', async
   assert.equal((await runChild(base(dir, { FAKE_CLAUDE: 'ok:RUNNER: done', FAKE_CLAUDE_LOG: log }, { cwd: wt, logs }))).ok, true);
   assert.ok(!argvOf(log).includes('--add-dir'));
   assert.match(notGranted(dir)[0], /resolves to/);
+});
+
+// ship-backlog (#193): the same launcher, for a child that is not in runner mode
+
+test('isLimitError: the messages of Claude Code 2.1', () => {
+  for (const m of ["You've hit your 5-hour limit · resets 6:30pm (Europe/Tallinn)", "You've hit your weekly limit · resets Dec 7 at 2am (Europe/Tallinn)", "You've hit your session limit · resets 12:10pm"])
+    assert.equal(isLimitError(`is_error: ${m}`), true, m);
+  assert.equal(isLimitError("is_error: the upload hit your plan's file size limit"), false);
+});
+
+// env vars set in this process for the length of fn, then restored
+const withEnv = async (vars, fn) => {
+  const saved = Object.keys(vars).map((k) => [k, process.env[k]]);
+  Object.assign(process.env, vars);
+  try {
+    return await fn();
+  } finally {
+    for (const [k, v] of saved) {
+      if (v === undefined) delete process.env[k];
+      else process.env[k] = v;
+    }
+  }
+};
+
+test('runChild: runnerEnv false sets no SHIP_RUNNER and passes none on', async () => {
+  const dir = fresh();
+  const log = join(dir, 'fake.json');
+  const runner = { SHIP_RUNNER: '/outer/run', SHIP_RUNNER_KEY: 'OUTER-1', SHIP_QUEUE_PARENT: 'OUTER-2', SHIP_RUNNER_ALLOW_BYPASS: '1' };
+  await withEnv(runner, async () => {
+    // neither the caller's own env nor the env it passes gets through
+    const env = { FAKE_CLAUDE: 'ok:RUNNER: done', FAKE_CLAUDE_LOG: log, SHIP_UNATTENDED: 'BILL-1', ...runner };
+    assert.equal((await runChild(base(dir, env, { runnerEnv: false }))).ok, true);
+  });
+  const seen = JSON.parse(readFileSync(log, 'utf8'));
+  assert.equal(seen.shipUnattended, 'BILL-1');
+  assert.equal(seen.shipRunner, undefined);
+  assert.equal(seen.shipRunnerKey, null);
+  assert.equal(seen.shipQueueParent, null);
+  assert.equal(seen.allowBypass, null);
+});
+
+test('runChild: markerRe reads UNATTENDED, the default still reads RUNNER', async () => {
+  const markerRe = /^UNATTENDED: (waiting|blocked|done)\b ?(.*)$/gm;
+  const env = { FAKE_CLAUDE: 'ok:UNATTENDED: waiting 2 questions' };
+  const r = await runChild(base(fresh(), env, { markerRe }));
+  assert.deepEqual(r.marker, { status: 'waiting', text: '2 questions' });
+  assert.equal(r.text, 'Work done.\nUNATTENDED: waiting 2 questions');
+  const plain = await runChild(base(fresh(), env));
+  assert.equal(plain.marker, null);
+  assert.equal(plain.text, 'Work done.\nUNATTENDED: waiting 2 questions'); // no marker: the last result
+  // a g regex keeps lastIndex: what the caller did with it before does not count
+  markerRe.lastIndex = 1000;
+  assert.deepEqual(parseMarker('UNATTENDED: done', markerRe), { status: 'done', text: '' });
+  assert.equal(markerRe.lastIndex, 1000);
+});
+
+test('runChild: text is the redacted result that held the marker, null without a result', async () => {
+  const dir = fresh();
+  const multi = await runChild(base(dir, { FAKE_CLAUDE: 'multi', FAKE_CLAUDE_MARKER: 'RUNNER: blocked key ghp_abcdefghijklmnopqrstuvwxyz0123' }));
+  assert.equal(multi.text, 'Tasks done.\nRUNNER: blocked key [redacted]');
+  assert.equal((await runChild(base(dir, { FAKE_CLAUDE: 'crash' }))).text, null);
+  assert.equal((await runChild(base(dir, { FAKE_CLAUDE: 'noresume' }, { resume: 's-old' }))).text, null); // errors[] only
+});
+
+test('runChild: a usage limit gives its reset time', async () => {
+  const limit = (at) => runChild(base(fresh(), { FAKE_CLAUDE: 'limit', ...(at === undefined ? {} : { FAKE_CLAUDE_RESETS_AT: at }) }));
+  const r = await limit('1794667200');
+  assert.equal(r.ok, false);
+  assert.equal(isLimitError(r.error), true, r.error);
+  assert.equal(r.limitResetsAt, 1794667200);
+  assert.equal((await limit()).limitResetsAt, null);
+  assert.equal((await limit('soon')).limitResetsAt, null);
+  // several rejected events: the last one counts
+  assert.equal((await limit('1794667200,1794670800')).limitResetsAt, 1794670800);
+  assert.equal((await limit('1794667200,')).limitResetsAt, null);
 });
