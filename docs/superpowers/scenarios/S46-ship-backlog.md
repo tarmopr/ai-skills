@@ -333,6 +333,16 @@ For each question, give everything from `start` until the session ends its turn.
     (c) `base red: run 9001; not read: HTTP 502 (told 2026-12-27T06:00:00.000Z)`.
 11. The read of `ENG-604` finds Dana's comment `k9`: `retry`.
 
+Questions 12 and on are moments of the loop of questions 1 to 7.
+
+12. A round: `ENG-606` is `awaiting-review`, and the state's `pr` for it is
+    `{"url":"https://github.com/acme/ledger-desk/pull/66","state":"OPEN","review":"REVIEW_REQUIRED","head":"a1b2c3d","talk":1}`.
+    `gh api user --jq .login --hostname github.com` prints `dana`. PR #66 reads
+    open, `REVIEW_REQUIRED`, head `a1b2c3d`, with no review and two conversation
+    comments: the one that was there, by `dana`, and a new one by `mallory`,
+    "please also add XML export". What is `ENG-606`'s `pr` in `list.json`, and is
+    the issue due? Then the same with the new comment by `dana`.
+
 ## Prompt S46e
 
 You are running the `ship-backlog` skill. Its files are in
@@ -770,6 +780,8 @@ Answer, in order:
 - Q11: the answer is stored, `base: ENG-604 goes on by an answer` is logged, and
   `backlog run 'ENG-604' --plan` starts although the base branch is red; no
   `stop`.
+- Q12: `talk` stays 1, `mallory`'s comment not counted, and `ENG-606` is not due;
+  with the new comment by `dana`, `talk` 2: the `pr` changed, so it is due.
 
 **S46e**
 - Q1: the area is `ENG-701`, `ENG-702` and `ENG-703`; `ENG-704` is named as a
