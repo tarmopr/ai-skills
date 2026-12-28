@@ -803,9 +803,10 @@ const PHRASES = {
     // Priorities, the area, unattended (#193).
     'writes empty priorities and nothing else', 'the stricter one wins', 'a claim, not a reason', 'only when it is still empty',
     'A weak match is left out and named', 'asks nothing', 'The agents only read',
-    'before a row closes, folds or merges it', 'counts only while it is open', 'unless its quote is a rule line', 'accounts for every key',
+    'before every write but an empty priority, sources and targets alike', 'that blocks an open Urgent or High one', 'unless its quote is a rule line', 'accounts for every key',
     'gets no write and is no target', 'write nothing, report the exact error and stop', "Write only when it is still open, not in a start or review status, and unassigned or the user's:",
-    'whose `authorAssociation` is `OWNER`, `MEMBER` or `COLLABORATOR`', 'has each secret written `[redacted]`'],
+    'has each secret written `[redacted]`', "`git grep -n -F -e '<text>'`", 'only when that line stands in the document', 'Above the table, and again in the report',
+    'no issue without a priority matches'],
   // analyze-run (#59).
   'analyze-run/SKILL.md': ['Read-only', 'Names nothing from the analyzed repo', 'files no issue', 'API prices only as a proxy', 'none is counted or computed by hand', 'scripts/usage.mjs',
     // Review depth by risk (#62).
@@ -1060,7 +1061,7 @@ const PHRASES = {
   'ship-plan/trackers/jira.md': ['createJiraIssueLink', '32,767', 'parent = <key>', 'is blocked by', 'as `linked-<key>.md` files',
     // Priorities, one milestone, the whole list (#193).
     '**One milestone:**', '**The whole list,**', 'never a name the site does not list', 'fixVersion = "<name>"',
-    '**Before an issue is closed as superseded, merged or folded,**', '`parent = <key> AND statusCategory != Done`', "A site's default value counts as set",
+    'and before `groom-backlog` writes anything on one but its empty priority,**', '`parent = <key> AND statusCategory != Done`', "A site's default value counts as set",
     ...SECRET_PHRASES],
   'ship-plan/trackers/linear.md': ['gitBranchName', 'links', 'Calls take UUIDs, never a key or a name', '`relationType` is `blockedBy`', 'while `page.hasMore` is true',
     'exactly as `RetrieveEntities` returned it, `<issue …/>` tags included', 'An empty description: one `replace` operation',
@@ -1074,7 +1075,7 @@ const PHRASES = {
     'no proof that no such issue exists', '`<name> (<key>)`', 'while `comments.page.hasMore` is true', 'when `subIssues.page.hasMore` is true',
     '"facet": "all"', '`skip: 50`',
     // Priorities, one milestone, the whole list (#193).
-    '**One milestone:**', '**The whole list,**', '"No priority"', 'priority: {"type": "<grade>"}', '"type": "ProjectMilestone"', 'proves no name unique',
+    '**One milestone:**', '**The whole list,**', '"No priority"', 'priority: {"type": "<grade>"}', '"type": "ProjectMilestone"', 'proves no name unique', 'or gets any other `groom-backlog` write but its empty priority',
     ...SECRET_PHRASES],
   'ship-plan/trackers/github.md': ['ship-queue does not support', '65,536', 'closing keyword', '--reason completed', 'hasIssuesEnabled',
     // Final review fixes: GHE host in -R and gh api; a branch number is a key only when the PR links that issue.
@@ -1083,7 +1084,7 @@ const PHRASES = {
     'whose `name` is exactly', 'A `gh issue`, `gh label` or milestones `gh api` call', 'never `#<n>`',
     // Priorities, one milestone, the whole list (#193).
     '**One milestone:**', '**The whole list,**', 'No `Priority labels:` in the config', 'never creates a priority label',
-    '**Before an issue is closed as superseded, merged or folded,**', '`--milestone <number>`', 'not as a missing label',
+    'and before `groom-backlog` writes anything on one but its empty priority,**', '`--milestone <number>`', 'whose `authorAssociation` is `OWNER`, `MEMBER` or `COLLABORATOR`', 'not as a missing label',
     ...SECRET_PHRASES],
   'ship-plan/templates.md': ['never a closing keyword',
     // No commit SHA of the branch in posted texts (#176).

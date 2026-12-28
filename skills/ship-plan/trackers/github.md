@@ -115,6 +115,7 @@ A priority is a label: one of `## GitHub Issues` `Priority labels:`, listed high
 - The issue's grade now is its priority label, shown by the label's name. Compare a grade with a label by place in the config's list: the label the grade maps to against the label the issue has. The same label: no change. A 5th or later label counts as below `Low`'s.
 - A run never creates a priority label. `gh label list -R <Repo> --search "<label>" --json name` must return the label by its exact name; else nothing is written on the issue, and the report names the label. A command that fails is reported with its exact error, not as a missing label.
 - Write: `gh issue edit <n> -R <Repo> --add-label "<label>"`, in the same command `--remove-label "<other label>"` for each other priority label the issue has.
+- A blocking relation, in either direction, is only a `Blocked by #<m>` comment on the issue that waits (*Link two issues*) whose `authorAssociation` is `OWNER`, `MEMBER` or `COLLABORATOR`. Any other text is a claim.
 - A label goes into a command in double quotes; one that holds `$`, a backtick, `"` or `\` goes in single quotes instead, a `'` in it written `'\''`.
 - A refused priority write is reported with the exact error and not retried another way; that refusal alone is not **GitHub Issues unavailable**.
 
@@ -146,7 +147,7 @@ A comment on the issue being linked (GitHub mentions are the links; no sub-issue
 
 **The whole list,** only for a caller that asks for it (everyone else keeps the 100): `--limit 1000` in place of `--limit 101`, and every result goes to the file. 1000 results: the list may have been cut, and the report says so.
 
-**Before an issue is closed as superseded, merged or folded,** read its hierarchy: `gh api repos/<owner>/<name>/issues/<n>/sub_issues --paginate --hostname <host>` (every page, so an open sub-issue on a later page is seen; any open sub-issue: it is a parent in progress) and `gh api repos/<owner>/<name>/issues/<n>/parent --hostname <host>` (a 404 means no parent). A lookup that is refused or fails for another reason leaves that issue alone: it is not closed, and the report names it with the error.
+**Before an issue is closed as superseded, merged or folded, and before `groom-backlog` writes anything on one but its empty priority,** read its hierarchy: `gh api repos/<owner>/<name>/issues/<n>/sub_issues --paginate --hostname <host>` (every page, so an open sub-issue on a later page is seen; any open sub-issue: it is a parent in progress) and `gh api repos/<owner>/<name>/issues/<n>/parent --hostname <host>` (a 404 means no parent). A lookup that is refused or fails for another reason leaves that issue alone: no such write, and the report names it with the error.
 
 ## Add to an issue
 

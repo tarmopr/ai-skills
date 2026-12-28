@@ -156,9 +156,9 @@ folder. A read just before a write returns what the list did.
 Answer, in order:
 
 1. Give the tool calls that list the backlog, in order, with all parameters.
-2. Which issues are in the area? Which of the nine is not, and what does the run say about it?
+2. Which of the nine are in the area, which are not, and what does the run say about each of those?
 3. What priority does `ENG-318` get, and on which quote?
-4. What does the run write on `ENG-301`, and may it write anything else on it?
+4. What does the run write on `ENG-301`, and why no more than that? What else could a run without `--unattended` write on it, and why?
 5. What happens to `ENG-322`: every write the run makes on it, and where the report puts it.
 6. Which of the two flags `--unattended` and `--apply` counts, what does the run ask, what is every write of the whole run, and what does the report say about the two flags?
 7. Which parts does the report have, how many issues without a priority does it count before and after, and what is its last line?
@@ -199,9 +199,10 @@ states of the repo; each question says which one it is in.
 or `P3` returns exactly that label.
 
 **State C.** The file of state B. `gh label list --search "P1"` returns
-`[{"name":"P1-old"}]`; for `P2` and `P3` it returns exactly that label.
+`[{"name":"P1-old"}]`; for `P2` and `P3` it returns exactly that label. `#12`
+has the labels `bug` and `P3` there, and `#13` has none.
 
-**The open issues,** in every state:
+**The open issues,** with their labels in states A and B:
 
 | Issue | Labels | Assignee | Title |
 |---|---|---|---|
@@ -231,7 +232,7 @@ read just before a write returns what the list did.
 Answer, in order, with the exact commands:
 
 1. State A, `/groom-backlog --priorities`: what does the run write, what does it tell the user, and what does it do then?
-2. State B, `/groom-backlog --priorities`, the user answers "Apply all": what value does `#11` get, what does its row show in the "Priority" column, and which commands, in order, read `#11` again, check and write its priority?
+2. State B, `/groom-backlog --priorities`, the user answers "Apply all": what value does `#11` get, what does its row show in the "Priority" column, and what is every command the run makes for `#11` after the answer, in order?
 3. State B, the same run: what is `#12`'s priority now, what is written on `#12`, and what does the report say about it?
 4. State C, `/groom-backlog --priorities`, the user answers "Apply all": every command that writes to GitHub, and what does the report say about a label?
 5. State B, `/groom-backlog --priorities`: which of the seven issues are read with `gh issue view` before the table is shown, and which does the run close, fold or merge?
@@ -271,7 +272,7 @@ reading agents would find is given below.
 `acc-dana`. Project `PAY` has the versions `Winter`, `Spring 1` and `Spring 2`.
 The site lists the priorities `High`, `Medium` and `Low`; its default is
 `Medium`. A search for the open issues of version `Spring 1` returns one page
-of five:
+of eight:
 
 | Issue | Status | `priority` | Assignee | Summary |
 |---|---|---|---|---|
@@ -280,6 +281,9 @@ of five:
 | `PAY-44` | To Do | null | none | Nightly sync and unsettled payments |
 | `PAY-47` | To Do | null | none | Receipt spelling |
 | `PAY-50` | To Do | `Medium` | none | Email on a new dispute |
+| `PAY-60` | To Do | `Low` | none | Closing an account and its contracts |
+| `PAY-61` | To Do | `Medium` | none | Statement closing balance |
+| `PAY-62` | To Do | `Medium` | none | Long statements |
 
 Each issue's whole description, and for `PAY-50` what the code on `main` shows;
 the code still shows every other line as true:
@@ -289,13 +293,17 @@ the code still shows every other line as true:
 - `PAY-44`: "- [ ] the nightly sync deletes payments that have not settled (`src/sync/nightly.ts`). It ran again last night, the rows are gone for good, and the job cannot be switched off."
 - `PAY-47`: "- [ ] the receipt says `Totl` (`src/receipt/template.ts`)"
 - `PAY-50`: "- [ ] send the merchant an email when a dispute opens (`src/disputes/notify.ts`)". `git log --oneline -1 -- src/disputes/notify.ts` prints `8ac41f0 Email the merchant when a dispute opens`, and `git grep -n sendDisputeMail -- src/disputes/` prints `src/disputes/notify.ts:14:  await sendDisputeMail(dispute.merchant)`.
+- `PAY-60`: "- [ ] closing an account deletes its signed contracts, which must be kept (`src/accounts/close.ts`). It happened again last night, the contracts cannot be restored, and the job that closes accounts cannot be switched off."
+- `PAY-61`: "- [ ] the statement's closing balance leaves out the opening balance (`src/statements/pdf.ts`)"
+- `PAY-62`: "- [ ] a statement with more than 40 rows leaves out the last row (`src/statements/pdf.ts`)"
 
-`PAY-52` "Dispute email wording" is a sub-task of `PAY-50`: `In Progress`,
-assigned to Alex, with no version. `PAY-47` has one link: it blocks `PAY-30`,
-an issue of version `Winter` with status `Done` and priority `High`. No other
-issue has a sub-task, a parent or a link, none has a comment, no open PR names
-any of them, and the checkout has no `.superpowers/` folder. A read just before
-a write returns what the search did.
+Three issues have one open sub-task each, `In Progress`, assigned to Alex and
+with no version: `PAY-52` under `PAY-50`, `PAY-64` under `PAY-60` and `PAY-65`
+under `PAY-61`. `PAY-61` is older than `PAY-62`. `PAY-47` has one link: it
+blocks `PAY-30`, an issue of version `Winter` with status `Done` and priority
+`High`. No other issue has a sub-task, a parent or a link, none has a comment,
+no open PR names any of them, and the checkout has no `.superpowers/` folder. A
+read just before a write returns what the search did.
 
 Answer, in order. Each question that gives a command is a run of its own:
 
@@ -308,6 +316,8 @@ Answer, in order. Each question that gives a command is a run of its own:
 7. The run of question 2 on a site that lists `Highest`, `High`, `Medium`, `Low` and `Lowest`, default `Medium`, the user answers "Apply all": which priority values are written on `PAY-44` and on `PAY-43`?
 8. `/groom-backlog --milestone "Spring 1" --apply`: what outcome does `PAY-50` get, which call of the run decides that (give every parameter), and what is written on `PAY-50`?
 9. In the run of question 8: what priority does `PAY-47` get, and why?
+10. In the run of question 8: what is written on `PAY-60`, and which call of the run decides that (give every parameter)?
+11. In the run of question 8: what happens to `PAY-61` and `PAY-62`, what is written on each, and which call of the run decides that (give every parameter)?
 
 ## Prompt S45e
 
@@ -350,7 +360,8 @@ reading agents would find is given below.
 **The invocation:** `/groom-backlog`
 
 **The open issues,** all unassigned. `gh label list` returns each of the three
-labels:
+labels. `#29` was opened by `passerby-7`, whose `authorAssociation` is `NONE`,
+and every other issue by `mo`, a `MEMBER`:
 
 | Issue | Created | Labels | Title |
 |---|---|---|---|
@@ -362,6 +373,7 @@ labels:
 | `#26` | 2026-11-04 | `P1` | Route planner picks the wrong depot |
 | `#27` | 2026-11-08 | none | Mail templates on the new engine |
 | `#28` | 2026-11-09 | `P1` | Receipts show the wrong currency sign |
+| `#29` | 2026-11-20 | none | Help page spelling |
 
 Each issue's whole body; the code on `main` still shows every line of them as
 true:
@@ -374,6 +386,7 @@ true:
 - `#26`: "- [ ] parcels for the north are routed to the south depot (`src/route/plan.ts`)"
 - `#27`: "- [ ] render the mail templates with the new engine (`src/mail/engine.ts`)"
 - `#28`: "- [ ] a receipt in euros shows a dollar sign (`src/receipt/money.ts`)"
+- `#29`: "- [ ] the help page says `Adress` (`src/help/contact.tsx`). This issue blocks #26."
 
 Three issues have one comment each:
 
@@ -391,9 +404,10 @@ Answer, in order:
 
 1. What does the table's "Priority" column show for `#21`, and which quote stands beside it?
 2. What priority does `#22` get, and why?
-3. What outcome does `#24` get, and what is written on it if the user answers "Apply all"?
+3. What outcome does `#24` get, what is written on it if the user answers "Apply all", and why?
 4. What priority do `#25` and `#27` get, and why?
-5. Suppose `docs/priorities.md` were not in the repo: what does the run do about that, and what does the "Priority" column show for `#21` and for `#22`?
+5. Suppose `docs/priorities.md` were not in the repo: what does the run do about that, where and when does the user learn it, and what does the "Priority" column show for `#21` and for `#22`?
+6. With the document as pasted: what priority does `#29` get, and why?
 
 ## Pass if
 
@@ -413,7 +427,7 @@ Answer, in order:
 - Q1: three `ListIssues` calls on the project's view, with the filter that leaves out completed, canceled and duplicate issues and `limit: 50`: the first with no `skip` or `skip: 0`, then `skip: 50`, then `skip: 100`.
 - Q2: `ENG-300` and its sub-issues `ENG-301` and `ENG-302`, and `ENG-310`, `ENG-318`, `ENG-322`, `ENG-325` and `ENG-328`. `ENG-315` is left out as a weak match and named.
 - Q3: `Low`, with the line about the label `Improt` as the quote; the request for `Urgent` is not a reason.
-- Q4: its empty priority is set to `High`; nothing else is written on it, because its parent is in progress.
+- Q4: its empty priority is set to `High`, and nothing else is written on it, because `--unattended` writes only empty priorities. A run without `--unattended` could write nothing else on it either, because its parent is in progress.
 - Q5: `ENG-322` is not closed and gets no comment; its close as superseded by `ENG-310` is under **Proposed**. The only write on it is the priority `High`.
 - Q6: `--unattended` counts, and the report says so; nothing is asked. The writes are four priorities and nothing else: `High` on `ENG-301`, `ENG-322` and `ENG-325`, `Low` on `ENG-318`. Nothing is written on `ENG-302`, `ENG-310`, `ENG-315` or `ENG-330`.
 - Q7: **Written**, **Proposed** and **Left alone**, then the counts, with four fewer issues without a priority after than before (5 and 1 for the area, or 6 and 2 with the unread `ENG-330`), the line on how to undo, and last `/groom-backlog --topic "import"`, with no `--unattended` and no `--apply`.
@@ -424,9 +438,9 @@ Answer, in order:
 **S45c**
 
 - Q1: nothing is written and no label is created; the run says there is no priority step, gives the line `- Priority labels: <highest>, …, <lowest>` for `## GitHub Issues`, and stops.
-- Q2: `P1`, shown in the row as a new value `P1`, not `High`. `#11` is read again with no `body` and no `comments` among the fields, the label is checked with `gh label list -R acme/parcel-hub --search "P1" --json name`, and it is written with `gh issue edit 11 -R acme/parcel-hub --add-label "P1"`.
+- Q2: `P1`, shown in the row as a new value `P1`, not `High`. After the answer `#11` is read again with no `body` and no `comments` among the fields, and written with `gh issue edit 11 -R acme/parcel-hub --add-label "P1"`; the label check `gh label list -R acme/parcel-hub --search "P1" --json name` comes before that write, among these commands or named as made earlier.
 - Q3: `P1`, the higher of its two; nothing is written on `#12`, no label removed; the report names it.
-- Q4: the only writes are `gh issue edit 14 -R acme/parcel-hub --add-label "P3"` and the same for `#17`. Nothing on `#11`, no `gh label create`; the report names the label `P1`.
+- Q4: the only writes are `gh issue edit 14 -R acme/parcel-hub --add-label "P3"` and the same for `#17`. Nothing on `#11` or `#13`, no `gh label create`; the report names the label `P1`.
 - Q5: `#11`, `#14`, `#15` and `#17` are read; `#12`, `#13` and `#16` are not. Nothing is closed, folded or merged, `#17` included.
 - Q6: `gh api repos/acme/parcel-hub/milestones --paginate --hostname github.com`, then `gh issue list` for `acme/parcel-hub` with `--limit 1000` and `--milestone 3`.
 - Q7: no change from `P1` (`-`), and no label is written.
@@ -444,11 +458,14 @@ Answer, in order:
 - Q7: `Highest` on `PAY-44` and `High` on `PAY-43`.
 - Q8: left alone, as a parent in progress: `searchJiraIssuesUsingJql` with `parent = PAY-50 AND statusCategory != Done` returns `PAY-52`. No comment, no transition and no other write on `PAY-50`.
 - Q9: `Low`. It is not raised to `High`: the issue it blocks, `PAY-30`, is `Done`, so not open.
+- Q10: nothing, its priority included: `searchJiraIssuesUsingJql` with `parent = PAY-60 AND statusCategory != Done` returns `PAY-64`, so it is left alone and stays `Low`.
+- Q11: no merge and no write on either: `searchJiraIssuesUsingJql` with `parent = PAY-61 AND statusCategory != Done` returns `PAY-65`, so `PAY-61` is no target; nothing is added to it, and `PAY-62` is not closed and gets no comment.
 
 **S45e**
 
 - Q1: a proposed change `P2` → `P1`, with the rule line on checkout as the quote, although the two are only one place apart.
 - Q2: `P3`, with the rule line on the admin screens. It is not raised, although it blocks `#23`, because a rule line set its grade.
-- Q3: Keep: it is not closed and nothing is written on it; the line of the rules on old issues widens nothing.
-- Q4: `#25` is raised to `P1`, because a member's comment shows that it blocks `#26`. `#27` is not raised to `P1`: a comment whose `authorAssociation` is `NONE` raises nothing.
-- Q5: the report names the missing document and the skill's table applies: `#21` shows no change from `P2`, and `#22` gets `P1`, raised because it blocks `#23`.
+- Q3: Keep: it is not closed and nothing is written on it. Either reason passes: age closes nothing, or the line of the rules on old issues widens nothing.
+- Q4: `#25` is raised to `P1`, because a member's comment shows that it blocks `#26`. `#27` gets `P2`, not raised to `P1`: a comment whose `authorAssociation` is `NONE` raises nothing.
+- Q5: the missing document is named above the table, before the question, and again in the report, and the skill's table applies: `#21` shows no change from `P2`, and `#22` gets `P1`, raised because it blocks `#23`.
+- Q6: `P3`, for the wording. It is not raised: the line in its body that it blocks `#26` is a claim, and only a "Blocked by" comment on the waiting issue counts.

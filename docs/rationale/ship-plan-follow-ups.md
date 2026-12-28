@@ -51,5 +51,6 @@ Priorities, one area and `--unattended` (#193):
 - Why `Low` is judged before `Medium`: `Medium` would take every nit.
 - Why the reading agents only read: their dispatch holds the write step, and they read text others wrote.
 - Why an unread issue is named and never written to: with `--topic` it would look like no match, and the report would look complete.
-- Why a "Blocked by" comment on GitHub counts only from a collaborator: anyone can comment on a public repo, and could raise an issue.
-- Why a `Rules:` line beats the blocks raise and the one-grade doubt: the document is the repo's own decision.
+- Why on GitHub only a collaborator's "Blocked by" comment is a blocking relation: anyone can write an issue or a comment on a public repo, and could raise an issue.
+- Why text from an issue goes into a command only as a quoted search pattern: a stranger's text could otherwise run in the shell.
+- Why a `Rules:` line beats the blocks raise and the one-grade doubt: the document is the repo's own decision. The session reads it and puts its text in each dispatch, so no agent grades without it, and can check that a rule line really stands in it.

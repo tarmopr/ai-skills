@@ -134,7 +134,7 @@ None: see *Integration*.
 
 **The whole list,** only for a caller that asks for it (everyone else keeps the 100): take every issue of each page and go on with the result's page token until there is none, and stop at 1000 issues. A list of 1000 may have been cut, and the report says so.
 
-**Before an issue is closed as superseded, merged or folded,** read its hierarchy, never from the list alone: `searchJiraIssuesUsingJql` with `parent = <key> AND statusCategory != Done` (any result: it is a parent in progress), and its parent's status from the `parent` field, else *Read an issue* on the parent. A read that is refused or fails leaves that issue alone: it is not closed, and the report names it with the error.
+**Before an issue is closed as superseded, merged or folded, and before `groom-backlog` writes anything on one but its empty priority,** read its hierarchy, never from the list alone: `searchJiraIssuesUsingJql` with `parent = <key> AND statusCategory != Done` (any result: it is a parent in progress), and its parent's status from the `parent` field, else *Read an issue* on the parent. A read that is refused or fails leaves that issue alone: no such write, and the report names it with the error.
 
 ## Add to an issue
 

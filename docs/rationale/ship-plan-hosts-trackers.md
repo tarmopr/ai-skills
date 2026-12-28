@@ -24,7 +24,7 @@ Why the same paragraph keeps the SHA of a branch commit out (#176): a commit can
 - *Set the priority* counts a site's default value as set (#193): in a read it cannot be told from a person's choice.
 - `High` counts from the site's `Medium`, not by place from the top: "the second highest" is `Medium` on a site with three levels. `Urgent` is the highest level.
 - The priority step, the versions list and the `fixVersion` filter were not tried on a live site; only paper scenarios cover them. The paging of the whole list was not tried either, and no Jira scenario runs it.
-- Before a close, the run searches a parent's open sub-tasks (#193): a list narrowed to one version hides a sub-task without that version.
+- `groom-backlog` searches a parent's open sub-tasks before every write on an issue but its empty priority, the target of a merge too (#193): a list narrowed to one version hides a sub-task without that version.
 
 ## Linear
 
