@@ -1144,9 +1144,8 @@ const SHIP_PLAN_ALLOWED_TOOLS = [
   'Bash(az pipelines runs list *)', 'Bash(az pipelines runs show *)',
   ...AZ_BUILD_READ, ...AZ_THREADS,
   'Bash(git merge-base *)',
-  ...linear('get_user', 'get_issue', 'list_issues', 'list_comments', 'list_issue_statuses', 'save_issue', 'save_comment'),
-  // Task 8 fix round 1: drafting a missing `## Linear` (linear.md *Where a new issue goes*).
-  ...linear('list_teams', 'list_projects'),
+  // Linear (#193). ListTeams and ListProjects also draft a missing `## Linear` (linear.md *Where a new issue goes*).
+  ...linear('GetCurrentUser', 'RetrieveEntities', 'ListIssues', 'SearchEntities', 'ListTeams', 'ListProjects', 'CreateIssue', 'UpdateIssue', 'PostComment'),
   'mcp__plugin_engineering_slack__slack_add_reaction',
   'mcp__plugin_engineering_slack__slack_search_users',
   ...GH_ISSUES,
@@ -1177,9 +1176,8 @@ const SHIP_ISSUE_ALLOWED_TOOLS = [
   'mcp__plugin_atlassian_atlassian__addOrEditJiraIssueComment',
   // Task 9 additions.
   'Bash(az account show)', 'Bash(az repos pr list *)', 'Bash(az pipelines runs list *)',
-  ...linear('get_user', 'get_issue', 'list_issues', 'list_comments', 'list_teams', 'list_projects', 'save_issue', 'save_comment'),
-  // Controller ruling, Task 9: drafting a missing `## Linear` (linear.md *Where a new issue goes*) reads the statuses.
-  ...linear('list_issue_statuses'),
+  // Linear (#193). ListTeams and ListProjects also draft a missing `## Linear` (linear.md *Where a new issue goes*).
+  ...linear('GetCurrentUser', 'RetrieveEntities', 'ListIssues', 'SearchEntities', 'ListTeams', 'ListProjects', 'CreateIssue', 'UpdateIssue', 'PostComment'),
   // Task 9 fix round 1 (read-only): a named PR's state, and the Azure DevOps *Auth check*.
   'Bash(gh pr view *)', 'Bash(az repos pr show *)', 'Bash(az devops configure --list)',
   ...GH_ISSUES, 'Bash(gh repo view *)',
@@ -1209,7 +1207,7 @@ const VERIFY_AND_FIX_ALLOWED_TOOLS = [
   ...AZ_BUILD_READ, ...AZ_THREADS,
   'Bash(az account show)',
   'Bash(az devops configure --list)', 'Bash(az repos policy list *)', 'Bash(gh pr list *)', 'Bash(gh pr diff *)',
-  ...linear('get_issue', 'save_comment'),
+  ...linear('RetrieveEntities', 'PostComment'),
   'Bash(gh issue view *)', 'Bash(gh issue comment *)',
 ];
 
@@ -1223,7 +1221,7 @@ const SHIP_QUEUE_ALLOWED_TOOLS = [
   'Bash(az account show)', 'Bash(az devops configure --list)', 'Bash(az repos pr list *)',
   // Token wave 1 (2026-11-02): each sub-issue runs in a headless child session.
   'Bash(SHIP_QUEUE_PARENT=* claude -p *)', 'Bash(jq * .superpowers/ship-queue/*)',
-  ...linear('get_user', 'get_issue', 'list_issues', 'list_comments', 'save_comment'),
+  ...linear('GetCurrentUser', 'RetrieveEntities', 'PostComment'),
   'mcp__plugin_atlassian_atlassian__getAccessibleAtlassianResources',
   'mcp__plugin_atlassian_atlassian__atlassianUserInfo',
   'mcp__plugin_atlassian_atlassian__getJiraIssue',
@@ -1247,7 +1245,7 @@ const ALLOWED_TOOLS = {
     'Bash(gh pr list *)', 'Bash(gh api repos/*/issues/*/sub_issues*)', 'Bash(gh api repos/*/issues/*/parent*)', 'Bash(az repos pr list *)',
     ...['getAccessibleAtlassianResources', 'atlassianUserInfo', 'getJiraIssue', 'searchJiraIssuesUsingJql', 'executeRead', 'executeWrite',
       'editJiraIssue', 'transitionJiraIssue', 'addOrEditJiraIssueComment'].map((o) => `mcp__plugin_atlassian_atlassian__${o}`),
-    ...linear('get_issue', 'list_issues', 'list_comments', 'list_issue_statuses', 'save_issue', 'save_comment'),
+    ...linear('RetrieveEntities', 'SearchEntities', 'ListIssues', 'ListTeams', 'UpdateIssue', 'PostComment'),
   ],
 };
 // Never pre-approved, on any host.
