@@ -4,6 +4,10 @@ Every version of the `ai-skills` plugin that reached `main`, newest first.
 The format, the tags and how to roll a change back are in
 [docs/releases.md](docs/releases.md).
 
+## 0.71.0 - 2026-12-28
+
+- groom-backlog: gives open issues without a priority one, with a quoted reason, and proposes a change where a priority is clearly wrong. `--milestone` and `--topic` narrow the backlog, `--priorities` does only the priorities, and `--unattended` asks nothing and writes only empty priorities. It now reads every open issue and not only the 100 changed last. New config: `## Backlog` `Rules:` and `## GitHub Issues` `Priority labels:` ([#197](https://github.com/tarmopr/ai-skills/pull/197), issue [#193](https://github.com/tarmopr/ai-skills/issues/193)).
+
 ## 0.70.0 - 2026-12-28
 
 - ship-issue, ship-plan, verify-and-fix, ship-queue, groom-backlog: the Linear steps use the tools the Linear connector has now, and the skills pre-approve those in place of the old ones. A run that meets a renamed Linear tool finds its successor by itself, never when a settings file denies one of the connector's tools, and it reads cut lists, saved results and `warnings` for what they are. The connector renamed its tools in December 2026, so every Linear call was outside `allowed-tools` and could prompt or stop an unattended run ([#195](https://github.com/tarmopr/ai-skills/pull/195), issue [#193](https://github.com/tarmopr/ai-skills/issues/193)).
