@@ -1,9 +1,11 @@
 // An issue's worktree and ledgers: making the one, reading the others, and removing both when all is done.
 import { copyFileSync, cpSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, realpathSync, rmSync, statSync } from 'node:fs';
+import { spawn } from 'node:child_process';
 import { basename, dirname, join, relative } from 'node:path';
-import { runGit } from '../../ship-plan/scripts/runner-lib.mjs';
+import { runGit, SAFE_GIT } from '../../ship-plan/scripts/runner-lib.mjs';
 import { isNetworkError } from '../../ship-plan/scripts/runner-child.mjs';
 import { firstLineFields, issueId, NET_RETRY_MINUTES, pendingQuestions, readLines } from '../../ship-plan/scripts/runner-phases.mjs';
+import { list } from '../../handoff/scripts/lib.mjs';
 import { folderName, gitWords, MINUTE, oneLine, until } from './backlog-lib.mjs';
 
 export const worktreePath = (main, key) => join(main, '.claude', 'worktrees', folderName(key));
@@ -25,10 +27,47 @@ export const checkouts = (main) => runGit(main, ['worktree', 'list', '--porcelai
 export const isWorktree = (main, path) => Boolean(lstatSync(path, { throwIfNoEntry: false })?.isDirectory())
   && checkouts(main).slice(1).some((c) => real(c) === real(path));
 
-const changes = (tree) => runGit(tree, ['status', '--porcelain', '--untracked-files=normal']).split('\n').filter(Boolean);
+// What `git status` lists: [{ code, path }], a folder with a `/` at its end. ignored: only what git ignores.
+const statusOf = (tree, ignored) => runGit(tree, ['status', '--porcelain', '-z', '--no-renames', '--untracked-files=normal', ...(ignored ? ['--ignored=traditional'] : [])])
+  .split('\0').filter(Boolean).map((l) => ({ code: l.slice(0, 2), path: l.slice(3) })).filter((c) => (c.code === '!!') === Boolean(ignored));
 
 // The host's name not found, a connection refused or cut: git's words for what may pass.
 const GIT_NET = /could not resolve host|timed out|connection (?:refused|reset|closed)|network is unreachable|early eof/i;
+
+// `git fetch origin <base>`: null, or { why, late } (late: no answer in time). A process of its own, so a
+// signal is acted on meanwhile; it goes with this one. SIGTERM first: git then removes its lock files.
+const FETCH_MS = Number(process.env.SHIP_BACKLOG_FETCH_MS) || 5 * 60000;
+const fetchBase = (main, base) => new Promise((done) => {
+  const env = { ...process.env, GIT_TERMINAL_PROMPT: '0' };
+  delete env.SHIP_RUNNER_ALLOW_BYPASS;
+  const git = spawn('git', [...SAFE_GIT, 'fetch', '--quiet', 'origin', base], { cwd: main, env, stdio: ['ignore', 'ignore', 'pipe'], detached: true });
+  const kill = (signal) => {
+    try {
+      process.kill(-git.pid, signal);
+    } catch {
+      // gone
+    }
+  };
+  const leave = () => kill('SIGTERM');
+  process.on('exit', leave);
+  let late = false;
+  let hard;
+  const timer = setTimeout(() => {
+    late = true;
+    leave();
+    hard = setTimeout(() => kill('SIGKILL'), 5000);
+  }, FETCH_MS);
+  let words = '';
+  git.stderr.on('data', (d) => { words = (words + d).slice(-2000); });
+  const end = (why) => {
+    clearTimeout(timer);
+    clearTimeout(hard);
+    process.off('exit', leave);
+    done(late ? { late, why: `no answer in ${Math.round(FETCH_MS / 60000)} minutes` } : why === null ? null : { why: oneLine(why || 'failed without a word') });
+  };
+  git.on('error', (e) => end(e.message));
+  git.on('close', (code) => end(code === 0 ? null : words.trim()));
+});
 
 // The issue's worktree: the one there is, else a new one, detached on origin/<base> as fetched now.
 // halfMade: an earlier run was cut off while it made it. onMake() runs right before `git worktree add`.
@@ -38,17 +77,13 @@ export async function ensureWorktree(main, key, base, { halfMade, onMake }) {
   const name = relative(main, path);
   if (lstatSync(path, { throwIfNoEntry: false })) {
     if (!isWorktree(main, path)) return { blocked: `${name} exists and is no worktree of this repo` };
-    if (halfMade && changes(path).some((l) => !ownCopy(main, path, l))) return { blocked: `${name} was left half made by a run that was cut off: remove it by hand` };
+    if (halfMade && statusOf(path).some((c) => !ownCopy(main, path, c))) return { blocked: `${name} was left half made by a run that was cut off: remove it by hand` };
   } else {
     for (let failed = 0; ; failed++) {
-      try {
-        runGit(main, ['fetch', '--quiet', 'origin', base]);
-        break;
-      } catch (e) {
-        const why = gitWords(e);
-        if (failed >= NET_RETRY_MINUTES.length || !(GIT_NET.test(why) || isNetworkError(why))) return { env: `git fetch origin ${base}: ${why}` };
-        await until(NET_RETRY_MINUTES[failed] * MINUTE);
-      }
+      const no = await fetchBase(main, base);
+      if (!no) break;
+      if (no.late || failed >= NET_RETRY_MINUTES.length || !(GIT_NET.test(no.why) || isNetworkError(no.why))) return { env: `git fetch origin ${base}: ${no.why}` };
+      await until(NET_RETRY_MINUTES[failed] * MINUTE);
     }
     onMake();
     try {
@@ -67,10 +102,10 @@ export async function ensureWorktree(main, key, base, { halfMade, onMake }) {
 
 // ---- ledgers
 
-const KINDS = { issue: 'ship-issue', plan: 'ship-plan', verify: 'verify-and-fix' };
+const KINDS = { issue: 'ship-issue', plan: 'ship-plan', verify: 'verify-and-fix', queue: 'ship-queue' };
 
 // Every ship ledger of a checkout: { tree, kind, run, file, lines, issue, stamp, mtimeMs }. One that
-// cannot be read has lines null. A verify-and-fix ledger belongs to the ship-plan run of its name.
+// cannot be read has lines null; a queue's names no issue. A verify-and-fix ledger belongs to the ship-plan run of its name.
 export function readTree(tree) {
   const all = [];
   for (const [kind, skill] of Object.entries(KINDS)) {
@@ -92,7 +127,7 @@ export function readTree(tree) {
         if (['ENOENT', 'ENOTDIR'].includes(e.code)) continue;
       }
       const issue = kind === 'verify' ? all.find((l) => l.kind === 'plan' && l.run === run)?.issue ?? null
-        : lines && issueId(firstLineFields(lines[0]).Issue);
+        : lines && kind !== 'queue' ? issueId(firstLineFields(lines[0]).Issue) : null;
       all.push({ tree, kind, run, file, lines, issue, stamp: `${st?.mtimeMs}:${st?.size}`, mtimeMs: st?.mtimeMs });
     }
   }
@@ -105,21 +140,32 @@ export const ledgersOf = (main, key) => ofIssue(readTree(worktreePath(main, key)
 // The ledgers as they are now, to tell later whether someone else wrote in one.
 export const snapshot = (main, key) => Object.fromEntries(ledgersOf(main, key).map((l) => [relative(l.tree, l.file), l.stamp]));
 
+// The same after a run that nobody saw end. Its child wrote no ledger after its last sign of life, the
+// last line of its transcript (a second is allowed for a write in the same moment): a ledger newer than
+// that was changed by hand, and is left out, so it counts as changed.
+export function snapshotAfterLoss(main, dir, key, was = {}) {
+  const mine = readdirSync(dir).filter((f) => f.startsWith(`${folderName(key)}-run-`) && f.endsWith('.jsonl'));
+  const last = Math.max(0, ...mine.map((f) => statSync(join(dir, f)).mtimeMs));
+  return Object.fromEntries(ledgersOf(main, key).map((l) => [relative(l.tree, l.file), l])
+    .filter(([name, l]) => l.mtimeMs <= last + 1000 || was[name] === l.stamp).map(([name, l]) => [name, l.stamp]));
+}
+
 // The first ledger that is new or not as in the snapshot.
 const changedSince = (ledgers, was) => ledgers.find((l) => was[relative(l.tree, l.file)] !== l.stamp) ?? null;
 
 const last = (lines, re) => lines.filter((l) => re.test(l)).at(-1) ?? '';
+const verified = (l) => /^(?:Done|Stopped):/.test(last(l.lines, /\S/));
 const isDone = (l) => /^Phase: done\b/.test(l.lines[0] ?? '');
 
-// ship-issue I0's live-run row, on the safe side: changed in the last 2 hours whatever its last line,
-// not finished and not paused for the user. Once ship-plan has a ledger, that one decides alone.
-const LIVE_MS = 2 * 3600e3;
+// ship-issue I0's live-run row: changed in the last 30 minutes, not finished and not paused for the
+// user. Once ship-plan has a ledger, that one decides alone.
+const LIVE_MS = 30 * 60000;
 function live(l, ledgers) {
   if (Date.now() - l.mtimeMs > LIVE_MS || isDone(l)) return false;
   if (/^Waiting: (?:handoff|seat)\b/.test(last(l.lines, /^(?:Waiting|Resumed):/))) return false;
   const plans = ledgers.filter((x) => x.kind === 'plan');
   if (l.kind === 'issue') return !plans.length;
-  if (l.kind === 'verify') return !/^(?:Done|Stopped):/.test(last(l.lines, /\S/)) && !plans.some((p) => p.run === l.run && isDone(p));
+  if (l.kind === 'verify') return !verified(l) && !plans.some((p) => p.run === l.run && isDone(p));
   return true;
 }
 
@@ -149,6 +195,29 @@ export function pending(ledgers) {
 
 const BUSY = ['rebase-merge', 'rebase-apply', 'MERGE_HEAD', 'CHERRY_PICK_HEAD', 'REVERT_HEAD', 'BISECT_LOG'];
 
+// Why a run in the worktree, this issue's or another one's, is not cleanly done, or null.
+function unfinished(l, all) {
+  if (!l.lines) return `a ledger cannot be read: ${l.file}`;
+  if (l.kind === 'queue') return /^(?:Done:|Summary: posted\b)/.test(last(l.lines, /\S/)) || isDone(l) ? null : `not finished: ${l.file}`;
+  if (l.kind === 'verify') {
+    const done = /^Done:/.test(last(l.lines, /\S/)) || all.some((p) => p.kind === 'plan' && p.run === l.run && isDone(p));
+    return done ? null : `not finished: ${l.file}`;
+  }
+  const asked = pendingQuestions(l.tree, l.run, { ledger: l.file });
+  if (l.kind === 'issue') {
+    const plans = all.filter((p) => p.kind === 'plan' && p.issue === l.issue);
+    if (!plans.length && !isDone(l)) return `no ship-plan ledger for the run of ${l.file}`;
+    // ship-plan's ledger must hold each question that ship-issue's still shows as pending
+    const lost = asked.some((q) => !plans.some((p) => p.lines.some((x) => x.startsWith(q.replace(/pending\s*$/, '')))));
+    return lost ? `ship-issue's ledger has a pending question that ship-plan's does not know: ${l.file}` : null;
+  }
+  if (!isDone(l)) return `${l.file} says ${oneLine(l.lines[0].split(' | ')[0])}`;
+  if (asked.length) return `a question is pending: ${l.file}`;
+  if (/withheld/.test(last(l.lines, /^Ruling: done status/))) return `the done status is withheld: ${l.file}`;
+  if (last(l.lines, /^Lessons: (?:held|resumed)/).startsWith('Lessons: held') || l.lines.some((x) => x.startsWith('Lessons: not written'))) return `a lesson is held or not written: ${l.file}`;
+  return null;
+}
+
 // Why the worktree must stay, or null. What cannot be read or told is a reason too.
 function reasonToKeep(main, key, issue) {
   const path = worktreePath(main, key);
@@ -156,73 +225,132 @@ function reasonToKeep(main, key, issue) {
   if (!lstatSync(path, { throwIfNoEntry: false })) return 'no worktree is there';
   if (!isWorktree(main, path)) return `${relative(main, path)} is no worktree of this repo`;
   const all = readTree(path);
-  const unread = all.find((l) => !l.lines);
-  if (unread) return `a ledger cannot be read: ${unread.file}`;
-  const ledgers = ofIssue(all, key);
-  const changed = changedSince(ledgers, issue.ledgers ?? {});
+  const mine = ofIssue(all, key);
+  const changed = changedSince(mine, issue.ledgers ?? {});
   if (changed) return `a ledger changed after the loop's child ended: ${changed.file}`;
-  const plans = ledgers.filter((l) => l.kind === 'plan');
-  if (!plans.length) return `no ledger of a ship-plan run for ${key} is there`;
-  for (const { lines, file } of plans) {
-    if (!isDone({ lines })) return `${file} says ${oneLine(lines[0].split(' | ')[0])}`;
-    if (/withheld/.test(last(lines, /^Ruling: done status/))) return `the done status is withheld: ${file}`;
-    const lessons = last(lines, /^Lessons: (?:held|resumed)/);
-    if (lessons.startsWith('Lessons: held') || lines.some((l) => l.startsWith('Lessons: not written'))) return `a lesson is held or not written: ${file}`;
+  if (!mine.some((l) => l.kind === 'plan')) return `no ledger of a ship-plan run for ${key} is there`;
+  for (const l of all) {
+    const why = unfinished(l, all);
+    if (why) return why;
   }
-  if (pending(ledgers).length) return 'a question is pending';
-  // ship-plan's ledger must hold each question that ship-issue's still shows as pending
-  for (const l of ledgers.filter((x) => x.kind === 'issue')) {
-    for (const q of pendingQuestions(l.tree, l.run, { ledger: l.file })) {
-      const asked = q.replace(/pending\s*$/, '');
-      if (!plans.some((p) => p.lines.some((x) => x.startsWith(asked)))) return `ship-issue's ledger has a pending question that ship-plan's does not know: ${l.file}`;
-    }
+  const runners = join(path, '.superpowers', 'ship-runner');
+  for (const run of existsSync(runners) ? readdirSync(runners) : []) {
+    const state = join(runners, run, 'state.json');
+    if (existsSync(state) && !JSON.parse(readFileSync(state, 'utf8')).stopped) return `a ship runner run is not finished: ${state}`;
   }
-  const dirty = changes(path).filter((l) => !ownCopy(main, path, l));
-  if (dirty.length) return `uncommitted or untracked: ${oneLine(dirty.slice(0, 5).map((l) => l.slice(3)).join(', '))}${dirty.length > 5 ? ` and ${dirty.length - 5} more` : ''}`;
+  const dirty = statusOf(path).filter((c) => !ownCopy(main, path, c)).map((c) => c.path);
+  if (dirty.length) return `uncommitted or untracked: ${oneLine(dirty.slice(0, 5).join(', '))}${dirty.length > 5 ? ` and ${dirty.length - 5} more` : ''}`;
+  const hidden = runGit(path, ['ls-files', '-v', '-z']).split('\0').find((l) => /^[a-zS] /.test(l) && existsSync(join(path, l.slice(2))));
+  if (hidden) return `git was told not to show changes of ${oneLine(hidden.slice(2))}`;
   const gitDir = runGit(path, ['rev-parse', '--absolute-git-dir']).trim();
   const busy = BUSY.find((f) => existsSync(join(gitDir, f)));
   if (busy) return `git is in the middle of something there (${busy})`;
-  if (!runGit(path, ['for-each-ref', '--count=1', '--contains', 'HEAD', 'refs/heads', 'refs/remotes']).trim()) return 'its HEAD has commits that are on no branch';
+  // commits only this worktree knows: at its HEAD, or left behind when a detached HEAD moved on
+  const heads = runGit(path, ['reflog', 'show', '--format=%gs', 'HEAD']).split('\n').map((l) => /^checkout: moving from ([0-9a-f]{40,64}) to /.exec(l)?.[1]).filter(Boolean);
+  for (const sha of new Set(['HEAD', ...heads])) {
+    if (!runGit(path, ['for-each-ref', '--count=1', '--contains', sha, 'refs/heads', 'refs/remotes', 'refs/tags']).trim()) return `${sha === 'HEAD' ? 'its HEAD' : sha.slice(0, 12)} has commits that are on no branch`;
+  }
+  const waiting = list(main).find((h) => h.meta.status === 'pending' && readFileSync(h.file, 'utf8').includes(path));
+  if (waiting) return `a pending handoff points there: ${waiting.file}`;
   return null;
 }
 
-// Whether a `git status` line is the untracked local config this script copied there, unchanged.
-function ownCopy(main, path, line) {
-  if (line !== `?? ${LOCAL_CONFIG}` && line !== `?? ${dirname(LOCAL_CONFIG)}/`) return false;
+// Whether a `git status` entry is the untracked local config this script copied there, unchanged.
+function ownCopy(main, path, { code, path: name }) {
+  if (code !== '??' || (name !== LOCAL_CONFIG && name !== `${dirname(LOCAL_CONFIG)}/`)) return false;
+  if (name.endsWith('/') && readdirSync(join(path, name)).length > 1) return false;
+  return sameFile(join(main, LOCAL_CONFIG), join(path, LOCAL_CONFIG));
+}
+function sameFile(a, b) {
   try {
-    if (line.endsWith('/') && readdirSync(join(path, dirname(LOCAL_CONFIG))).length > 1) return false;
-    return readFileSync(join(main, LOCAL_CONFIG)).equals(readFileSync(join(path, LOCAL_CONFIG)));
+    return readFileSync(a).equals(readFileSync(b));
   } catch {
     return false;
   }
 }
 
-// Copy the issue's ledger folders, and the spec and plan they name, to <dir>/done/<key>/, then remove
-// the worktree; never with --force, so git still refuses what it finds unsaved. Returns { ledgers } (the
-// copy) or { reason }.
+// ---- what git ignores there: `git worktree remove` deletes it without a word
+
+// Folders a tool makes again from what is committed: dependencies and caches, dropped whole, and build
+// output, dropped but for the documents in it. Under docs/ only node_modules is taken for one.
+const FETCHED = new Set(['node_modules', 'bower_components', 'Pods', '.venv', 'venv', '.tox', '.gradle', '.dart_tool', '.next', '.nuxt', '.svelte-kit', '.angular',
+  '.turbo', '.cache', '.parcel-cache', '.vite', '__pycache__', '.pytest_cache', '.mypy_cache', '.ruff_cache']);
+const BUILT = new Set(['dist', 'build', 'out', 'target', 'bin', 'obj', 'coverage', '.output', 'DerivedData']);
+const NO_LOSS = /^\.DS_Store$|\.tsbuildinfo$|\.pyc$/;
+const DOCUMENT = /\.(?:md|mdx|markdown|txt|rst|adoc)$/i;
+
+// { copy, drop } lists of paths, or { keep: path } for the first one that is none of: a document (or
+// anything under docs/), build output, a link, the same file as in the main checkout.
+function sortIgnored(main, path) {
+  const out = { copy: [], drop: [] };
+  // of build output: its documents to the copies; the path of a git repo in it, which is a reason to keep
+  const documents = (name) => {
+    for (const e of readdirSync(join(path, name), { withFileTypes: true })) {
+      const f = join(name, e.name);
+      if (e.name === '.git') return f;
+      if (e.isDirectory() && !FETCHED.has(e.name)) {
+        const keep = documents(f);
+        if (keep) return keep;
+      } else if (e.isFile() && DOCUMENT.test(e.name)) out.copy.push(f);
+    }
+    return null;
+  };
+  const sort = (name) => {
+    const file = join(path, name);
+    const base = basename(name);
+    const st = lstatSync(file);
+    const docs = /^docs\//i.test(name);
+    if (st.isDirectory()) {
+      if (base === 'node_modules' || (!docs && (FETCHED.has(base) || BUILT.has(base)))) {
+        const keep = BUILT.has(base) ? documents(name) : null;
+        if (keep) return keep;
+        out.drop.push(`${name.replace(/\/$/, '')}/`);
+        return null;
+      }
+      if (base === '.git') return file;
+      for (const f of readdirSync(file)) {
+        const keep = sort(join(name, f));
+        if (keep) return keep;
+      }
+    } else if (st.isSymbolicLink() || NO_LOSS.test(base) || (st.isFile() && sameFile(join(main, name), file))) out.drop.push(name);
+    else if (st.isFile() && (docs || DOCUMENT.test(base))) out.copy.push(name);
+    else return name;
+    return null;
+  };
+  for (const { path: name } of statusOf(path, true)) {
+    if (name === '.superpowers/') continue; // copied whole
+    const keep = sort(name);
+    if (keep) return { keep };
+  }
+  return { copy: out.copy.sort(), drop: out.drop.sort() };
+}
+
+// Copy .superpowers/ and every ignored document to <dir>/done/<key>/, then remove the worktree; never
+// with --force, so git still refuses what it finds unsaved. Returns { ledgers (the copy), copied,
+// dropped (ignored and not copied) } or { reason }.
 export function tidy(main, dir, key, issue) {
   const path = worktreePath(main, key);
   try {
     const reason = reasonToKeep(main, key, issue);
     if (reason) return { reason };
+    const ignored = sortIgnored(main, path);
+    if (ignored.keep) return { reason: `git ignores it, and it is neither a document nor known build output: ${oneLine(ignored.keep)}` };
     let to = join(dir, 'done', folderName(key));
     for (let n = 2; existsSync(to); n++) to = join(dir, 'done', `${folderName(key)}-${n}`);
-    const ledgers = ledgersOf(main, key);
-    for (const l of ledgers) cpSync(dirname(l.file), join(to, KINDS[l.kind], l.run), { recursive: true });
-    for (const name of new Set(ledgers.flatMap((l) => { const f = firstLineFields(l.lines[0]); return [f.Spec, f.Plan]; }))) {
-      const file = name && real(name.startsWith('/') ? name : join(path, name));
-      if (file?.startsWith(`${real(path)}/`) && statSync(file).isFile()) cpSync(file, join(to, basename(file)));
-    }
     const copy = join(path, LOCAL_CONFIG);
-    const mine = changes(path).some((l) => ownCopy(main, path, l));
-    if (mine) rmSync(copy);
+    const mine = statusOf(path).some((c) => ownCopy(main, path, c));
     try {
+      cpSync(join(path, '.superpowers'), to, { recursive: true, verbatimSymlinks: true });
+      for (const name of ignored.copy) cpSync(join(path, name), join(to, 'files', name));
+      if (mine) rmSync(copy);
       runGit(main, ['worktree', 'remove', path]);
     } catch (e) {
-      if (mine) copyFileSync(join(main, LOCAL_CONFIG), copy);
-      return { reason: `git worktree remove: ${gitWords(e)}` };
+      // the worktree stays: so nothing of the copy is needed
+      rmSync(to, { recursive: true, force: true });
+      if (mine && !existsSync(copy)) copyFileSync(join(main, LOCAL_CONFIG), copy);
+      return { reason: `the copy or git worktree remove failed: ${gitWords(e)}` };
     }
-    return { ledgers: to };
+    return { ledgers: to, copied: ['.superpowers/', ...ignored.copy.map(oneLine)], dropped: ignored.drop.map(oneLine) };
   } catch (e) {
     return { reason: `could not be read: ${gitWords(e)}` };
   }

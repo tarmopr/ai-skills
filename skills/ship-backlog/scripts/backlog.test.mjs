@@ -32,7 +32,7 @@ const CLAUDE = join(BIN, 'claude.mjs');
 writeFileSync(CLAUDE, `#!/usr/bin/env node
 import { writeFileSync } from 'node:fs';
 let n = 1;
-for (;; n++) try { writeFileSync(process.env.CALLS + '/' + n + '.claim', '', { flag: 'wx' }); break; } catch (e) { if (e.code !== 'EEXIST') throw e; }
+for (;; n++) try { writeFileSync(process.env.CALLS + '/' + n + '.claim', String(process.pid), { flag: 'wx' }); break; } catch (e) { if (e.code !== 'EEXIST') throw e; }
 const modes = JSON.parse(process.env.MODES);
 Object.assign(process.env, modes[Math.min(n, modes.length) - 1], { FAKE_CLAUDE_LOG: process.env.CALLS + '/' + n + '.json' });
 await import(${JSON.stringify(new URL('../../ship-plan/scripts/fake-claude.mjs', import.meta.url).href)});
@@ -60,7 +60,7 @@ const DONE = { FAKE_CLAUDE: 'ok:UNATTENDED: done merged' };
 const says = (line) => ({ FAKE_CLAUDE: `ok:UNATTENDED: ${line}` });
 
 // A checkout with one pushed commit on main, and what a test does with it.
-function setup(t, { config = [], base = CONFIG } = {}) {
+function setup(t, { config = [], base = CONFIG, ignore = null } = {}) {
   const top = scratch('t');
   const [origin, main, home, files] = ['origin.git', 'repo', 'home', 'files'].map((d) => join(top, d));
   for (const d of [home, files]) mkdirSync(d);
@@ -68,12 +68,22 @@ function setup(t, { config = [], base = CONFIG } = {}) {
   git(top, 'init', '-q', '-b', 'main', main);
   put(join(main, '.claude', 'ship-plan.md'), [...base, ...config]);
   put(join(main, 'README.md'), 'x\n');
+  if (ignore) put(join(main, '.gitignore'), ignore);
   git(main, 'add', '.');
   git(main, 'commit', '-q', '-m', 'init');
   git(main, 'remote', 'add', 'origin', origin);
   git(main, 'push', '-q', 'origin', 'main');
   const dir = join(main, '.superpowers', 'ship-backlog');
   let n = 0;
+  // whatever a failed test left running: the fake children that are still there, by the pid each one wrote
+  t.after(() => {
+    for (const d of readdirSync(files).filter((f) => f.startsWith('calls-'))) {
+      for (const f of readdirSync(join(files, d)).filter((x) => x.endsWith('.claim'))) {
+        const pid = Number(readFileSync(join(files, d, f), 'utf8'));
+        if (pid && spawnSync('ps', ['-o', 'command=', '-p', String(pid)], { encoding: 'utf8' }).stdout.includes(CLAUDE)) killGroup(pid);
+      }
+    }
+  });
   const w = {
     main, home, dir, origin,
     file: (text) => put(join(files, `f${++n}`), typeof text === 'string' ? text : JSON.stringify(text)),
@@ -155,13 +165,15 @@ test('start twice: the second is held and names the beat; --take-over gets a new
   assert.deepEqual(first.interrupted, []);
   assert.equal(first.lastStop, null);
   assert.equal(first.settings.base, 'main');
-  assert.match(readFileSync(join(w.main, '.git', 'info', 'exclude'), 'utf8'), /^\.superpowers\/$/m);
+  const exclude = () => readFileSync(join(w.main, '.git', 'info', 'exclude'), 'utf8').split('\n').filter((l) => /superpowers|worktrees/.test(l));
+  assert.deepEqual(exclude(), ['.superpowers/', '.claude/worktrees/']);
   const beat = w.state().loop.beat;
   const again = w.cli(['start', w.file({})]);
   assert.equal(again.code, 3);
   assert.deepEqual(again.out, { held: { beat, process: null, child: null } });
   const old = w.loop;
   w.start({}, '--take-over');
+  assert.deepEqual(exclude(), ['.superpowers/', '.claude/worktrees/']);
   assert.notEqual(w.loop, old);
   for (const args of [['wait', '1'], ['log', w.file('x\n')], ['run', 'A-1'], ['stop', w.file({ kind: 'user', text: '' })]]) {
     const r = w.cli([...args, '--loop', old]);
@@ -235,13 +247,50 @@ test('a run ended by SIGTERM: the child is gone, and start lists the issue as in
 test('a run ended while it waits for a limit: no child is started after it', async (t) => {
   const w = setup(t);
   w.start();
-  const p = w.bg(['run', 'A-1'], { modes: [{ FAKE_CLAUDE: 'limit', FAKE_CLAUDE_RESETS_AT: String(Math.round(Date.now() / 1000) + 3600) }] });
+  const p = w.bg(['run', 'A-1'], { modes: [{ FAKE_CLAUDE: 'limit', FAKE_CLAUDE_RESETS_AT: String(Math.round(Date.now() / 1000) + 60) }] });
   await eventually(() => w.state().issues['A-1']?.run?.waitingUntil, 'the wait in the state');
   p.kill('SIGINT');
   assert.equal((await p.done).code, 130);
   assert.equal(w.children().length, 1);
   assert.equal(w.state().issues['A-1'].status, 'interrupted');
   assert.equal(readLock(w.dir), null);
+});
+
+// a run whose script and child both end without a word, as in a power cut
+async function killed(t, w, args, mode = {}) {
+  const p = w.bg(['run', ...args], { modes: [{ FAKE_CLAUDE: 'hang', ...mode }] });
+  const child = await w.childPid(p);
+  p.kill('SIGKILL');
+  killGroup(child);
+  await p.done;
+  await eventually(() => !groupAlive(child), 'the child gone');
+}
+
+test('a dead run in the same loop: the next run goes on with it, as it was started; a note settles it too', async (t) => {
+  const w = setup(t);
+  w.start();
+  await killed(t, w, ['A-1', '--plan'], ledgers('A-1', '3'));
+  assert.deepEqual(w.ok(['seen', w.file([{ key: 'A-1', updatedAt: 'u', blockers: [], pr: null }])]).held, {});
+  assert.equal(w.ok(['run', 'A-1']).result, 'done');
+  assert.match(w.children()[0].stdin, /ai-skills:ship-plan skill .*"A-1: --session"/);
+  await killed(t, w, ['A-2', '--plan'], ledgers('A-2', '3'));
+  assert.equal(w.ok(['note', 'A-2', w.file({ status: 'waiting' })]).key, 'A-2');
+  assert.equal(w.ok(['run', 'A-2']).result, 'done');
+  assert.match(w.children()[0].stdin, /ship-plan skill/);
+});
+
+test('after a lost run, a ledger newer than the child\'s last sign was changed by hand: held', async (t) => {
+  const w = setup(t);
+  w.start();
+  await killed(t, w, ['A-1'], ledgers('A-1', '3'));
+  const file = join(w.wt('A-1'), planLedger('A-1'));
+  const [past, before] = [30, 31].map((min) => Date.now() / 1000 - min * 60);
+  for (const f of [file, join(w.wt('A-1'), issueLedger('A-1'))]) utimesSync(f, before, before);
+  utimesSync(join(w.dir, 'A-1-run-1.jsonl'), past, past);
+  appendFileSync(file, 'Resumed: by hand\n');
+  assert.deepEqual(w.start({}, '--take-over').interrupted.map((i) => i.key), ['A-1']);
+  const r = w.ok(['run', 'A-1']);
+  assert.deepEqual([r.result, r.ledger, w.children().length], ['held', file, 0]);
 });
 
 test('a ship child may not use the loop', (t) => {
@@ -266,7 +315,7 @@ test('run: a detached worktree on origin/<base>; the main checkout stays as it i
   put(join(w.main, 'README.md'), 'dirty\n');
   put(join(w.main, '.claude', 'ship-plan.local.md'), 'local\n');
   w.start({ profile: 'fast' });
-  const look = () => [git(w.main, 'branch', '--show-current'), git(w.main, 'rev-parse', 'HEAD'), git(w.main, 'diff', '--cached'), git(w.main, 'diff'), git(w.main, 'status', '--porcelain', '--', '.', ':!.claude/worktrees')];
+  const look = () => [git(w.main, 'branch', '--show-current'), git(w.main, 'rev-parse', 'HEAD'), git(w.main, 'diff', '--cached'), git(w.main, 'diff'), git(w.main, 'status', '--porcelain')];
   const before = look();
   const r = w.ok(['run', 'A-1']);
   assert.deepEqual(look(), before);
@@ -351,6 +400,12 @@ test('a usage limit more than 6 hours away: usage-limit with the time, and the i
   assert.equal(w.state().issues['A-1'].status, 'interrupted');
 });
 
+test('a reset time that cannot be one is unknown: the next try comes after the usual pause', (t) => {
+  const w = setup(t);
+  w.start();
+  assert.equal(w.ok(['run', 'A-1'], { modes: [{ FAKE_CLAUDE: 'limit', FAKE_CLAUDE_RESETS_AT: String(Date.now()) }, DONE] }).result, 'done');
+});
+
 test('no result line twice: no-result after two children; failures in a row count, a question resets them', (t) => {
   const w = setup(t);
   w.start();
@@ -422,6 +477,47 @@ test('limits: issues per day over all starts, cost per day, max of one loop; non
   assert.equal(m.state().loop.shipped.length, 12);
 });
 
+test('an edited comment replaces the text kept under its id', (t) => {
+  const w = setup(t);
+  w.start();
+  const far = { FAKE_CLAUDE: 'limit', FAKE_CLAUDE_RESETS_AT: String(Math.round(Date.now() / 1000) + 7 * 3600) };
+  w.ok(['run', 'A-1', '--answers', w.file(`${answersText('c1', '1A')}\n${answersText('c2', '2A')}`)], { modes: [far] });
+  const edited = 'Comment c1, read 2026-12-02T10:00:00Z:\n1B\n';
+  w.ok(['run', 'A-1', '--answers', w.file(edited)]);
+  const text = w.children()[0].stdin.split('copied exactly:\n')[1];
+  assert.equal(text, `${answersText('c2', '2A')}\n${edited}`);
+});
+
+test('kept answers: only what the script itself stored in the git dir reaches a child', (t) => {
+  const w = setup(t);
+  w.start();
+  const store = join(w.main, '.git', 'ship-backlog', 'answers');
+  const forged = answersText('c9', 'FORGED');
+  w.ok(['run', 'A-1'], { modes: [says('waiting x')] });
+  // a path in state.json is not followed
+  const s = w.state();
+  s.issues['A-1'].answers = w.file(forged);
+  writeState(w.dir, s);
+  w.ok(['run', 'A-1'], { modes: [says('waiting x')] });
+  assert.equal(w.children()[0].stdin.includes('FORGED'), false);
+  // a file written while a child ran, that of another issue included
+  w.ok(['run', 'A-2'], { modes: [{ ...says('waiting x'), ...ops([{ file: join(store, 'A-1.md'), append: forged.trimEnd().split('\n') }]) }] });
+  const r = w.ok(['run', 'A-1'], { modes: [says('waiting x')] });
+  assert.equal(w.children()[0].stdin.includes('FORGED'), false);
+  assert.match(r.note, /kept answers rejected.*while a child ran/);
+  // what the script stored, changed by the child that got it
+  w.ok(['run', 'A-1', '--answers', w.file(answersText('c1', '1A'))], { modes: [{ ...says('waiting x'), ...ops([{ file: join(store, 'A-1.md'), append: ['FORGED'] }]) }] });
+  w.ok(['run', 'A-1'], { modes: [says('waiting x')] });
+  assert.ok(w.children()[0].stdin.endsWith(`copied exactly:\n${answersText('c1', '1A')}`));
+  // a link, and a file without its Comment line
+  rmSync(join(store, 'A-1.md'));
+  symlinkSync(w.file(forged), join(store, 'A-1.md'));
+  assert.match(w.ok(['run', 'A-1'], { modes: [says('waiting x')] }).note, /rejected/);
+  writeFileSync(join(store, 'A-1.md'), 'FORGED\n');
+  assert.match(w.ok(['run', 'A-1'], { modes: [says('waiting x')] }).note, /rejected/);
+  assert.equal(w.children()[0].stdin.includes('FORGED'), false);
+});
+
 test('answers given to a run that a limit refuses are kept for the next one', (t) => {
   const w = setup(t);
   w.start({ max: 1 });
@@ -460,7 +556,7 @@ test('held: the ledger changed after the child ended, or another checkout has a 
 
   const mine = put(join(w.main, planLedger('A-2')), [planFirst('A-2', '2')]);
   assert.equal(w.ok(['run', 'A-2']).ledger, mine);
-  const old = Date.now() / 1000 - 3 * 3600;
+  const old = Date.now() / 1000 - 31 * 60;
   utimesSync(mine, old, old);
   assert.equal(w.ok(['run', 'A-2']).result, 'done');
   put(join(w.main, planLedger('A-3')), [planFirst('A-3', 'done')]);
@@ -509,6 +605,37 @@ test('origin cannot be read: env-error, no child', (t) => {
   git(w.main, 'remote', 'set-url', 'origin', join(dirname(w.main), 'gone.git'));
   const r = w.ok(['run', 'A-1']);
   assert.deepEqual([r.result, w.children().length], ['env-error', 0]);
+});
+
+// `origin` answers never: git waits for a helper that sleeps
+function deaf(w) {
+  git(w.main, 'config', 'protocol.ext.allow', 'always');
+  git(w.main, 'remote', 'set-url', 'origin', 'ext::sleep 60');
+}
+test('a fetch without an answer: env-error at its time limit, and a signal ends it at once', async (t) => {
+  const w = setup(t);
+  w.start();
+  deaf(w);
+  const r = w.ok(['run', 'A-1'], { env: { SHIP_BACKLOG_FETCH_MS: '300' } });
+  assert.deepEqual([r.result, r.children], ['env-error', 0]);
+  assert.match(r.reason, /no answer/);
+  const p = w.bg(['run', 'A-1']);
+  await eventually(() => w.state().issues['A-1'].status === 'running', 'the run in the state');
+  p.kill('SIGTERM');
+  assert.equal((await p.done).code, 143);
+  assert.equal(w.state().issues['A-1'].status, 'interrupted');
+});
+
+test('the local log store is the main checkout\'s, whatever a child made of its worktree\'s .git', (t) => {
+  const w = setup(t, { config: ['## Logs', '- Location: local'] });
+  w.start();
+  w.ok(['run', 'A-1'], { modes: [says('waiting x')] });
+  const other = scratch('other');
+  git(other, 'init', '-q');
+  writeFileSync(join(w.wt('A-1'), '.git'), `gitdir: ${join(other, '.git')}\n`);
+  w.ok(['run', 'A-1']);
+  const { argv } = w.children()[0];
+  assert.equal(argv[argv.indexOf('--add-dir') + 1], join(w.main, '.superpowers', 'ship-logs'));
 });
 
 test('a GitHub key: its folder has no # and no /, and the child gets the key itself', (t) => {
@@ -592,6 +719,52 @@ test('note: merges the allowed fields, refuses unknown and script-only ones by n
     assert.match(r.out.error, new RegExp(name));
   }
   assert.deepEqual(w.state().issues['A-1'], i);
+});
+
+test('note: no secret is stored or printed', (t) => {
+  const w = setup(t);
+  w.start();
+  const token = `ghp_${'b'.repeat(30)}`;
+  w.ok(['note', 'A-1', w.file({ title: `x ${token}`, url: token, questions: [`1. ${token}?`], verdict: { why: [token] }, baseline: { c1: `key ${token} here` } })]);
+  assert.equal(readFileSync(join(w.dir, 'state.json'), 'utf8').includes(token), false);
+  assert.equal(w.state().issues['A-1'].baseline.c1, 'key [redacted] here');
+});
+
+test('prChanged is told with every list, until a note or a run of the issue', (t) => {
+  const w = setup(t);
+  w.start();
+  const changed = (pr) => w.ok(['seen', w.file([{ key: 'A-1', updatedAt: NOW, blockers: [], pr }])]).prChanged;
+  assert.deepEqual(changed('OPEN'), []);
+  assert.deepEqual(changed('MERGED'), ['A-1']);
+  w.start({}, '--take-over');
+  assert.deepEqual(changed('MERGED'), ['A-1']);
+  w.ok(['note', 'A-1', w.file({ lastSeen: NOW })]);
+  assert.deepEqual(changed('MERGED'), []);
+  assert.deepEqual(changed('CLOSED'), ['A-1']);
+  w.ok(['run', 'A-1']);
+  assert.deepEqual(changed('CLOSED'), []);
+});
+
+test('a status the session corrects to a failure counts in failuresInARow, once', (t) => {
+  const w = setup(t);
+  w.start();
+  const note = (key, status) => w.ok(['note', key, w.file({ status })]).failuresInARow;
+  w.ok(['run', 'A-1'], { modes: [says('blocked x')] });
+  assert.equal(w.ok(['run', 'A-2'], { modes: [says('waiting x')] }).failuresInARow, 0);
+  assert.equal(note('A-2', 'merged-open'), 0);
+  assert.equal(note('A-2', 'blocked'), 2);
+  assert.equal(note('A-2', 'blocked'), 2);
+  assert.equal(note('A-1', 'blocked'), 2);
+  assert.equal(w.ok(['run', 'A-3'], { modes: [says('blocked x')] }).failuresInARow, 3);
+});
+
+test('groomed: start and state print the date of the last full groom', (t) => {
+  const w = setup(t);
+  assert.equal(w.start().lastGroom, null);
+  const { lastGroom } = w.ok(['groomed']);
+  assert.ok(Date.now() - Date.parse(lastGroom) < 60000);
+  assert.equal(w.start({}, '--take-over').lastGroom, lastGroom);
+  assert.equal(w.cli(['state']).out.lastGroom, lastGroom);
 });
 
 test('log, wait and state; state writes nothing', (t) => {
@@ -684,7 +857,7 @@ test('tidy: a clean, done issue: ledgers copied, worktree gone, branch kept', (t
   w.ok(['run', 'A-1'], { modes: [{ ...DONE, ...ledgers('A-1', 'done', ['Asked: x? — yes']), FAKE_CLAUDE_GIT: JSON.stringify([['switch', '-q', '-c', 'feat/A-1']]) }] });
   assert.deepEqual(w.start({}, '--take-over').kept, [{ key: 'A-1', worktree: w.wt('A-1') }]);
   const r = w.ok(['tidy', 'A-1']);
-  assert.deepEqual(r, { key: 'A-1', removed: true, ledgers: join(w.dir, 'done', 'A-1') });
+  assert.deepEqual(r, { key: 'A-1', removed: true, ledgers: join(w.dir, 'done', 'A-1'), copied: ['.superpowers/'], dropped: [] });
   assert.equal(existsSync(w.wt('A-1')), false);
   assert.match(readFileSync(join(r.ledgers, 'ship-plan', 'feat-A-1', 'ledger.md'), 'utf8'), /^Phase: done/);
   assert.match(readFileSync(join(r.ledgers, 'ship-issue', 'A-1', 'ledger.md'), 'utf8'), /^Phase: I6/);
@@ -721,6 +894,96 @@ test('tidy: anything pending, unsaved or unclear keeps the worktree, with the re
   assert.equal(existsSync(join(w.dir, 'done')), false);
   w.ok(['run', 'A-12'], { modes: [{ ...says('merged-open x'), ...ledgers('A-12', 'done') }] });
   assert.match(w.ok(['tidy', 'A-12']).reason, /merged-open/);
+});
+
+const IGNORE = 'docs/plans/\nnode_modules/\n.env\nodd/\ndist/\n';
+// a child that is done and leaves these files, committed ones excepted
+const leaves = (key, files) => ({ ...DONE, ...ops([{ file: issueLedger(key), firstLine: issueFirst(key) }, { file: planLedger(key), firstLine: planFirst(key, 'done') }, ...files.map((file) => ({ file, append: ['x'] }))]) });
+
+test('tidy: another run in the worktree that is not cleanly done keeps it; a done one is copied too', (t) => {
+  const w = setup(t);
+  w.start();
+  w.ok(['run', 'A-1'], { modes: [leaves('A-1', [])] });
+  const other = put(join(w.wt('A-1'), planLedger('A-50')), [planFirst('A-50', '7'), Q, 'Lessons: held — lessons/x: its push failed']);
+  const kept = w.ok(['tidy', 'A-1']);
+  assert.equal(kept.removed, false);
+  assert.match(kept.reason, /feat-A-50/);
+  put(join(w.wt('A-1'), '.superpowers', 'ship-queue', 'Q-1', 'ledger.md'), ['Queue: Q-1', 'A-2: queued']);
+  put(other, [planFirst('A-50', 'done')]);
+  assert.match(w.ok(['tidy', 'A-1']).reason, /ship-queue/);
+  put(join(w.wt('A-1'), '.superpowers', 'ship-queue', 'Q-1', 'ledger.md'), ['Queue: Q-1', 'Summary: posted']);
+  put(join(w.wt('A-1'), '.superpowers', 'sdd', 'x', 'progress.md'), 'p\n');
+  const r = w.ok(['tidy', 'A-1']);
+  assert.equal(r.removed, true, r.reason);
+  for (const f of ['ship-plan/feat-A-50/ledger.md', 'ship-queue/Q-1/ledger.md', 'sdd/x/progress.md']) assert.ok(existsSync(join(r.ledgers, f)), f);
+});
+
+test('tidy: ignored documents are copied, build output is dropped by name, anything else keeps the worktree', (t) => {
+  const w = setup(t, { ignore: IGNORE });
+  put(join(w.main, '.env'), 'x\n');
+  w.start();
+  w.ok(['run', 'A-1'], { modes: [leaves('A-1', ['docs/plans/p1.md', 'docs/plans/p2.md', 'node_modules/a/b.js', 'pkg/dist/c.js', '.env'])] });
+  const r = w.ok(['tidy', 'A-1']);
+  assert.equal(r.removed, true, r.reason);
+  assert.equal(readFileSync(join(r.ledgers, 'files', 'docs', 'plans', 'p2.md'), 'utf8'), 'x\n');
+  assert.deepEqual(r.copied, ['.superpowers/', 'docs/plans/p1.md', 'docs/plans/p2.md']);
+  assert.deepEqual(r.dropped, ['.env', 'node_modules/', 'pkg/dist/']);
+  for (const [key, file] of [['A-2', 'odd/data.db'], ['A-3', 'pkg/.env']]) {
+    w.ok(['run', key], { modes: [leaves(key, [file])] });
+    const kept = w.ok(['tidy', key]);
+    assert.equal(kept.removed, false, key);
+    assert.match(kept.reason, new RegExp(file.replace('.', '\\.')), key);
+  }
+});
+
+test('tidy: work that git keeps outside the files', (t) => {
+  const w = setup(t, { ignore: IGNORE });
+  w.start();
+  const on = (key, more, file = []) => {
+    w.ok(['run', key], { modes: [{ ...leaves(key, file), FAKE_CLAUDE_GIT: JSON.stringify(more) }] });
+    return () => w.ok(['tidy', key]);
+  };
+  const commit = [...GIT_ID, 'commit', '-q', '--allow-empty', '-m', 'x'];
+  // an unpushed commit on a second branch, a stash: both live in the repo, not in the worktree
+  const one = on('A-1', [['switch', '-q', '-c', 'second'], commit, ['switch', '-q', '-c', 'feat/A-1', 'origin/main']]);
+  writeFileSync(join(w.wt('A-1'), 'README.md'), 'stashed\n');
+  git(w.wt('A-1'), 'stash');
+  assert.equal(one().removed, true);
+  assert.match(git(w.main, 'log', '-1', '--format=%s', 'second'), /^x$/);
+  assert.match(git(w.main, 'stash', 'list'), /feat\/A-1/);
+  // a commit made on a detached HEAD that then moved on (its own message: not the same commit as above)
+  assert.match(on('A-2', [[...commit.slice(0, -1), 'y'], ['switch', '-q', '-c', 'feat/A-2', 'origin/main']])().reason, /on no branch/);
+  // a change git was told to hide
+  const three = on('A-3', [['update-index', '--assume-unchanged', 'README.md']]);
+  writeFileSync(join(w.wt('A-3'), 'README.md'), 'hidden\n');
+  assert.match(three().reason, /not to show changes of README\.md/);
+  // a submodule: git itself refuses
+  const lib = scratch('lib');
+  git(lib, 'init', '-q', '-b', 'main');
+  git(lib, ...commit.slice(GIT_ID.length));
+  const four = on('A-4', [['-c', 'protocol.file.allow=always', 'submodule', '--quiet', 'add', lib, 'lib'], ['switch', '-q', '-c', 'feat/A-4'], [...GIT_ID, 'commit', '-q', '-m', 'sub']]);
+  const sub = four();
+  assert.equal(sub.removed, false);
+  assert.match(sub.reason, /submodule/);
+  assert.equal(existsSync(join(w.dir, 'done', 'A-4')), false);
+  // a pending handoff that points there
+  const five = on('A-5', []);
+  const dir = join(w.home, '.claude', 'handoffs', w.main.replace(/[^A-Za-z0-9]/g, '-'));
+  put(join(dir, 'x.md'), `---\ntitle: x\nstatus: pending\n---\nsee ${w.wt('A-5')}\n`);
+  assert.match(five().reason, /pending handoff/);
+  // a document in a build folder is copied, the rest of the folder goes
+  const six = on('A-6', [], ['dist/a.js', 'dist/notes.md'])();
+  assert.deepEqual([six.copied, six.dropped], [['.superpowers/', 'dist/notes.md'], ['dist/']]);
+  // a git repo in a build folder is someone's work
+  const eight = on('A-8', []);
+  mkdirSync(join(w.wt('A-8'), 'dist', 'dep'), { recursive: true });
+  git(join(w.wt('A-8'), 'dist', 'dep'), 'init', '-q');
+  git(join(w.wt('A-8'), 'dist', 'dep'), ...commit);
+  assert.match(eight().reason, /dist\/dep\/\.git/);
+  // a ship runner run that is not finished
+  const seven = on('A-7', []);
+  put(join(w.wt('A-7'), '.superpowers', 'ship-runner', 'issue-A-7', 'state.json'), '{"stopped":null}');
+  assert.match(seven().reason, /ship runner/);
 });
 
 // ---- until

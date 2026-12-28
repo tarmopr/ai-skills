@@ -26,6 +26,9 @@ export class Refused extends Error {
 export const iso = (ms = Date.now()) => new Date(ms).toISOString();
 // Text a child, a tracker or git wrote, as one safe line.
 export const oneLine = (text) => redact(clean(text)).trim();
+// A JSON value with every secret in its texts as [redacted].
+export const redactAll = (v) => (typeof v === 'string' ? redact(v) : v && typeof v === 'object'
+  ? (Array.isArray(v) ? v.map(redactAll) : Object.fromEntries(Object.entries(v).map(([k, x]) => [k, redactAll(x)]))) : v);
 export const gitWords = (e) => oneLine(String(e.stderr ?? '').trim() || e.message);
 
 // ---- where
@@ -124,7 +127,7 @@ export function readSettings(main) {
 
 // ---- state
 
-const EMPTY = { loop: null, lastStop: null, listed: [], starts: [], costs: [], issues: {} };
+const EMPTY = { loop: null, lastStop: null, lastGroom: null, listed: [], starts: [], costs: [], issues: {} };
 export const loadState = (dir) => ({ ...structuredClone(EMPTY), ...readState(dir) });
 
 // Read, change and write the state while no other command does: a `run` and a `note` may write at the
@@ -173,7 +176,7 @@ export function refuseLive(dir, state, take) {
 }
 
 export const newLoop = (area, settings) => ({
-  id: randomBytes(6).toString('hex'), beat: iso(), startedAt: iso(), area, settings, shipped: [], failuresInARow: 0, costUsd: 0,
+  id: randomBytes(6).toString('hex'), beat: iso(), startedAt: iso(), area, settings, shipped: [], results: [], failuresInARow: 0, costUsd: 0,
 });
 
 export const lost = (id, now) => new Refused({ lost: { loop: id, takenOver: Boolean(now), beat: now?.beat ?? null } });

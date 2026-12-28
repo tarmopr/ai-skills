@@ -294,7 +294,7 @@ function syncAnswers(state, dir, store) {
 }
 
 // <prefix><n>.md with the first unused n, starting at 1.
-function unusedName(store, prefix) {
+export function unusedName(store, prefix) {
   let n = 1;
   const taken = (f) => {
     try {
@@ -317,8 +317,8 @@ function consumeAnswers(store, key) {
 }
 
 // `.superpowers/` (ledgers, run dirs and child transcripts) in the repo's info/exclude, so a
-// `git add -A` never commits them. True when it was added now.
-export function excludeRunFiles(root) {
+// `git add -A` never commits them (or another folder's line). True when it was added now.
+export function excludeRunFiles(root, folder = '.superpowers') {
   const file = join(gitCommonDir(root), 'info', 'exclude');
   let text = '';
   try {
@@ -326,9 +326,9 @@ export function excludeRunFiles(root) {
   } catch (e) {
     if (e.code !== 'ENOENT') throw e;
   }
-  if (text.split(/\r?\n/).some((l) => /^\/?\.superpowers\/?$/.test(l.trim()))) return false;
+  if (text.split(/\r?\n/).some((l) => l.trim().replace(/^\/|\/$/g, '') === folder)) return false;
   mkdirSync(join(file, '..'), { recursive: true });
-  appendFileSync(file, `${text && !text.endsWith('\n') ? '\n' : ''}.superpowers/\n`);
+  appendFileSync(file, `${text && !text.endsWith('\n') ? '\n' : ''}${folder}/\n`);
   return true;
 }
 

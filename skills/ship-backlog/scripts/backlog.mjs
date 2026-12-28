@@ -6,6 +6,7 @@
 // and, each with --loop <the id start printed>:
 //   seen <list.json>                   which issues to read again: [{ key, updatedAt, blockers: [{ key, done }], pr }]
 //   note <KEY> <fields.json>           merges NOTES' fields into the issue
+//   groomed                            stores that a full groom ended now
 //   log <file>                         one dated line per line, in log.md
 //   run <KEY> [--answers <file>] [--plan]   one child run, to its result
 //   wait <minutes>
@@ -17,10 +18,11 @@
 import { existsSync, readFileSync, realpathSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { excludeRunFiles } from '../../ship-plan/scripts/runner.mjs';
-import { checkKey, holding, inLoop, iso, living, loadState, log, lost, mainCheckout, MINUTE, newLoop, oneLine, readSettings, refuseLive, Refused, stateDir, until, update, Usage } from './backlog-lib.mjs';
+import { runGit } from '../../ship-plan/scripts/runner-lib.mjs';
+import { checkKey, holding, inLoop, iso, living, loadState, log, lost, mainCheckout, MINUTE, newLoop, oneLine, readSettings, redactAll, refuseLive, Refused, stateDir, until, update, Usage } from './backlog-lib.mjs';
 import { writeHandoff } from './backlog-handoff.mjs';
-import { CHILD_RESULTS, interrupt, readAnswersFile, run } from './backlog-run.mjs';
-import { heldBy, readTrees, tidy } from './backlog-work.mjs';
+import { CHILD_RESULTS, FAILURES, keptAnswers, readAnswersFile, run, settleDead, tally } from './backlog-run.mjs';
+import { heldBy, readTrees, tidy, worktreePath } from './backlog-work.mjs';
 
 export { until };
 
@@ -79,29 +81,44 @@ const STOP_KINDS = ['nothing', 'limit', 'fault', 'user'];
 
 // What the loop waits on, a person or a PR; `interrupted` issues are listed apart.
 const WAITING = NOTED_STATUS.filter((s) => !['done', 'skipped', 'open'].includes(s));
-const keptOf = (state) => Object.entries(state.issues).filter(([, i]) => i.status === 'done' && i.worktree && existsSync(i.worktree)).map(([key, i]) => ({ key, worktree: i.worktree }));
+const keptOf = (main, state) => Object.entries(state.issues).filter(([key, i]) => i.status === 'done' && existsSync(worktreePath(main, key))).map(([key]) => ({ key, worktree: worktreePath(main, key) }));
+
+// The worktrees the loop makes in the main checkout never show up there as untracked files.
+function excludeWorktrees(main) {
+  try {
+    runGit(main, ['check-ignore', '-q', '.claude/worktrees/x']);
+  } catch (e) {
+    if (e.status !== 1) throw e;
+    excludeRunFiles(main, '.claude/worktrees');
+  }
+}
 
 function start(main, dir, [areaFile], { takeOver }) {
   const area = { milestone: null, topic: null, max: null, profile: null, ...fieldsOf(readJson(areaFile), AREA, areaFile) };
   const settings = readSettings(main);
   refuseLive(dir, loadState(dir), takeOver);
   excludeRunFiles(main);
+  excludeWorktrees(main);
   const out = update(dir, (state) => {
     refuseLive(dir, state, takeOver);
-    // a run whose script and child are both gone: cut off
-    for (const [key, issue] of Object.entries(state.issues)) if (issue.status === 'running') interrupt(main, key, issue, 'the script ended without a word');
+    settleDead(main, dir, state);
     state.loop = newLoop(area, settings);
+    const answers = (key) => {
+      const { file, rejected } = keptAnswers(main, state, key);
+      return { answers: file ?? null, ...(rejected ? { answersRejected: rejected } : {}) };
+    };
     const pick = (status) => Object.entries(state.issues).filter(([, i]) => status.includes(i.status));
     return {
       loop: state.loop.id,
       settings,
       waiting: pick(WAITING).map(([key, i]) => ({
         key, status: i.status, reason: i.reason ?? null, title: i.title ?? null, url: i.url ?? null, pr: i.pr ?? null, questions: i.questions ?? null,
-        askedAt: i.askedAt ?? null, lastSeen: i.lastSeen ?? null, worktree: i.worktree ?? null, handoff: i.handoff ?? null, report: i.report ?? null, answers: i.answers ?? null,
+        askedAt: i.askedAt ?? null, lastSeen: i.lastSeen ?? null, worktree: i.worktree ?? null, handoff: i.handoff ?? null, report: i.report ?? null, ...answers(key),
       })),
-      interrupted: pick(['interrupted']).map(([key, i]) => ({ key, reason: i.reason, plan: Boolean(i.run?.plan), answers: i.answers ?? null, worktree: i.worktree ?? null })),
-      kept: keptOf(state),
+      interrupted: pick(['interrupted']).map(([key, i]) => ({ key, reason: i.reason, plan: Boolean(i.run?.plan), worktree: i.worktree ?? null, ...answers(key) })),
+      kept: keptOf(main, state),
       lastStop: state.lastStop && { kind: state.lastStop.kind, text: state.lastStop.text, at: state.lastStop.at },
+      lastGroom: state.lastGroom,
     };
   });
   log(dir, `loop ${out.loop} started${takeOver ? ' (taken over)' : ''}: ${JSON.stringify(area)}`);
@@ -130,6 +147,7 @@ function seen(main, dir, [listFile], { loop }) {
   });
   const trees = readTrees(main);
   return inLoop(dir, loop, (state) => {
+    settleDead(main, dir, state);
     const out = { read: [], verdicts: {}, statuses: {}, prChanged: [], held: {}, quiet: false };
     for (const [key, now] of list) {
       const issue = (state.issues[key] ??= {});
@@ -137,13 +155,15 @@ function seen(main, dir, [listFile], { loop }) {
       if (issue.verdict !== undefined && was && was.updatedAt === now.updatedAt && same(was.blockers, now.blockers)) out.verdicts[key] = issue.verdict;
       else out.read.push(key);
       if (issue.status) out.statuses[key] = issue.status;
-      if (issue.listed && !same(issue.listed.pr, now.pr)) out.prChanged.push(key);
+      // told again with every list until a note or a run of the issue shows that it was heard
+      if (issue.prKnown === undefined) issue.prKnown = now.pr;
+      else if (!same(issue.prKnown, now.pr)) out.prChanged.push(key);
       const ledger = heldBy(main, key, issue, trees);
       if (ledger) out.held[key] = ledger;
       issue.listed = now;
     }
     const then = state.lastStop?.kind === 'nothing' ? state.lastStop.list : null;
-    out.quiet = Boolean(then) && same(sorted(then), sorted(Object.fromEntries(list))) && !Object.values(state.issues).some((i) => i.status === 'interrupted');
+    out.quiet = Boolean(then) && !out.prChanged.length && same(sorted(then), sorted(Object.fromEntries(list))) && !Object.values(state.issues).some((i) => i.status === 'interrupted');
     state.listed = list.map(([key]) => key);
     return out;
   });
@@ -151,11 +171,12 @@ function seen(main, dir, [listFile], { loop }) {
 const sorted = (o) => Object.entries(o).sort(([a], [b]) => (a < b ? -1 : 1));
 
 function note(main, dir, [key, file], { loop }) {
-  const given = fieldsOf(readJson(file), NOTES, file);
+  const given = redactAll(fieldsOf(readJson(file), NOTES, file));
   if ('blockers' in given) given.blockers = blockersOf(given.blockers);
   return inLoop(dir, loop, (state) => {
     const issue = (state.issues[key] ??= {});
     const { updatedAt, blockers, status, ownComments, ...plain } = given;
+    settleDead(main, dir, state);
     if (status !== undefined && issue.status === 'running') throw new Error(`a run of ${key} is going: it sets the status`);
     for (const [name, v] of Object.entries(plain)) {
       if (v === null) delete issue[name];
@@ -164,15 +185,21 @@ function note(main, dir, [key, file], { loop }) {
     // what the issue looks like now: known to the next `seen` and to `stop`
     const now = Object.fromEntries(['updatedAt', 'blockers', 'pr'].filter((f) => f in given).map((f) => [f, given[f]]));
     issue.listed = { updatedAt: null, blockers: [], pr: null, ...issue.listed, ...now };
+    issue.prKnown = issue.listed.pr;
     if ('verdict' in given) issue.judged = structuredClone(issue.listed);
     else if (issue.judged) Object.assign(issue.judged, now);
     if (ownComments === null) delete issue.ownComments;
     else if (ownComments) issue.ownComments = [...new Set([...(issue.ownComments ?? []), ...ownComments])];
     if (status === 'open' || status === null) for (const f of ['status', 'reason', 'ledgers']) delete issue[f];
     else if (status) issue.status = status;
-    return { key, noted: Object.keys(given) };
+    // the session found that the issue's last run failed after all: it counts, once
+    const result = state.loop.results.find((r) => r.key === key && r.run === issue.runs);
+    if (result && FAILURES.includes(status)) result.failed = true;
+    return { key, noted: Object.keys(given), failuresInARow: tally(state.loop) };
   });
 }
+
+const groomed = (dir, { loop }) => inLoop(dir, loop, (state) => ({ lastGroom: (state.lastGroom = iso()) }));
 
 function addLog(dir, [file], { loop }) {
   let lines;
@@ -212,11 +239,11 @@ function tidyIssue(main, dir, [key], { loop }) {
   const made = tidy(main, dir, key, issue);
   if (made.reason) return { key, removed: false, reason: made.reason };
   inLoop(dir, loop, (state) => Object.assign(state.issues[key], { worktree: null, ledgers: null, ledgersAt: made.ledgers }));
-  log(dir, `${key}: worktree removed, its ledgers are in ${made.ledgers}`);
-  return { key, removed: true, ledgers: made.ledgers };
+  log(dir, `${key}: worktree removed, copies in ${made.ledgers}${made.dropped.length ? `, dropped: ${made.dropped.join(', ')}` : ''}`);
+  return { key, removed: true, ...made };
 }
 
-function stop(dir, [file], { loop }) {
+function stop(main, dir, [file], { loop }) {
   const { kind, text = '' } = fieldsOf(readJson(file), { kind: (v) => STOP_KINDS.includes(v), text: isText }, file);
   if (!kind) throw new Usage(`${file}: "kind" must be one of ${STOP_KINDS.join(', ')}`);
   const left = living(dir);
@@ -225,7 +252,7 @@ function stop(dir, [file], { loop }) {
     const { shipped, costUsd } = state.loop;
     state.lastStop = { kind, text: oneLine(text ?? ''), at: iso(), list: Object.fromEntries(state.listed.map((key) => [key, state.issues[key]?.listed ?? null])) };
     state.loop = null;
-    return { stopped: kind, shipped, costUsd: Number(costUsd.toFixed(4)), kept: keptOf(state) };
+    return { stopped: kind, shipped, costUsd: Number(costUsd.toFixed(4)), kept: keptOf(main, state) };
   });
   log(dir, `loop ${loop} stopped: ${kind}: ${text ?? ''}`);
   return out;
@@ -240,6 +267,7 @@ const COMMANDS = {
   state: { args: 0, free: true, call: (main, dir) => showState(main, dir) },
   seen: { args: 1, call: seen },
   note: { args: 2, key: true, call: note },
+  groomed: { args: 0, call: (main, dir, a, f) => groomed(dir, f) },
   log: { args: 1, call: (main, dir, a, f) => addLog(dir, a, f) },
   run: {
     args: 1, key: true, flags: ['--answers', '--plan'],
@@ -248,7 +276,7 @@ const COMMANDS = {
   wait: { args: 1, call: (main, dir, a, f) => wait(dir, a, f) },
   handoff: { args: 2, key: true, call: handoff },
   tidy: { args: 1, key: true, call: tidyIssue },
-  stop: { args: 1, call: (main, dir, a, f) => stop(dir, a, f) },
+  stop: { args: 1, call: stop },
 };
 const VALUES = ['--loop', '--answers'];
 

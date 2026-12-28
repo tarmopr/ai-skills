@@ -9,7 +9,8 @@
 //   crash             exit 1, no output
 //   crashafter        init and assistant lines (a session id), then exit 1 with no result line
 //   apierror          a result line with is_error: true and an API authentication error
-//   hang              an init line, then nothing, never exits by itself; ignores SIGTERM when
+//   hang              an init line, then nothing until FAKE_CLAUDE_HANG_MS (default 2 minutes, so a
+//                     killed test run leaves none behind), then exit 1; ignores SIGTERM when
 //                     FAKE_CLAUDE_IGNORE_TERM=1 (only SIGKILL ends it)
 //   badresult         a result line whose `result` and `errors` cannot be turned into text (an
 //                     object with no usable toString): the runner's reading of it throws
@@ -145,7 +146,7 @@ else if (mode === 'crashafter') {
 } else if (mode === 'hang') {
   if (process.env.FAKE_CLAUDE_IGNORE_TERM === '1') process.on('SIGTERM', () => {});
   out({ type: 'system', subtype: 'init', cwd: process.cwd(), tools: ['Skill'] });
-  setInterval(() => {}, 1 << 30);
+  setTimeout(() => process.exit(1), Number(process.env.FAKE_CLAUDE_HANG_MS) || 120000);
 } else if (mode === 'grandchild') {
   const ms = Number(process.env.FAKE_CLAUDE_HOLD_MS) || 3000;
   const ignore = process.env.FAKE_CLAUDE_IGNORE_TERM === '1' ? "process.on('SIGTERM', () => {}); " : '';
