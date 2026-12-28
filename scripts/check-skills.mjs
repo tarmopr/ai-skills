@@ -837,7 +837,7 @@ const PHRASES = {
   'analyze-run/SKILL.md': ['Read-only', 'Names nothing from the analyzed repo', 'files no issue', 'API prices only as a proxy', 'none is counted or computed by hand', 'scripts/usage.mjs',
     // Review depth by risk (#62).
     'Important after clean', "except the ledger counts of the Profile bullet and of the reviewers' yield"],
-  'ship-issue/phase-spec.md': ['a `try again` for a refused lessons push included', 'one about a moved PR branch not here', 'jira, linear, github or none', 'as file names write it',
+  'ship-issue/phase-spec.md': ['**In another issue\'s batch:**', 'a `try again` for a refused lessons push included', 'one about a moved PR branch not here', 'jira, linear, github or none', 'as file names write it',
     // Long waits (#63).
     'whose last line is `Waiting: handoff …` (its session stopped after a handoff)', 'line has no `Resumed:` line below it, whatever else follows', 'or when there is only a PR and no ledger in any checkout', '**With no answers, do not invoke it when that ledger is `Phase: done`', '`Waiting: seat` (its session paused', 'says is ignored counts as committed', 'once its `From ship-issue` block holds `Ruling:` lines',
     "and either the issue description already holds its `## Plan`, the run has no issue (`Tracker: none`) or this skill's ledger's first line says `Phase: I6` | I6", '**With a batch to send, read [long-waits.md](../ship-plan/long-waits.md)',
