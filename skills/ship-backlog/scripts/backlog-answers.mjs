@@ -16,10 +16,10 @@ import { makeDir, readAnswers } from '../../ship-plan/scripts/runner-lib.mjs';
 import { unusedName } from '../../ship-plan/scripts/runner.mjs';
 import { folderName } from './backlog-lib.mjs';
 
-// The line above each comment's text. Every line of the text itself begins with `>` (answersText), so
-// nothing that a comment says can pass for one.
+// The line above each comment's text. Every line of the text itself begins with `>`, and every line of a
+// question it answers with `?` (answersText), so nothing that either says can pass for one.
 const COMMENT_LINE = /^Comment ([^\s,]+), read (\S.*?):\s*$/;
-const LINE_ENDS = /\r\n|[\n\r\v\f\u0085\u2028\u2029]/;
+export const LINE_ENDS = /\r\n|[\n\r\v\f\u0085\u2028\u2029]/;
 const startsWithComment = (text) => COMMENT_LINE.test(text.split(/\r?\n/).find((l) => l.trim()) ?? '');
 
 const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
@@ -30,17 +30,24 @@ const isAnswer = (a) => isObject(a) && oneWord(a.id) && isTime(a.time) && typeof
 export const isQuestions = (v) => Array.isArray(v) && v.every((q) => isObject(q) && typeof q.text === 'string'
   && ['triage', 'child', 'session'].includes(q.for) && (q.answers === undefined || (Array.isArray(q.answers) && q.answers.every(isAnswer))));
 
-// The answers in an issue's questions as the text its child gets, or null: each comment once, with its
-// newest text, the oldest comment first.
+// The answers in an issue's questions as the text its child gets, or null: each comment once, with the
+// questions it answers and its newest text, the oldest comment first.
 export function answersText(questions) {
   if (!isQuestions(questions ?? [])) throw new Error('state.json: the questions of the issue do not have the right form');
   const byId = new Map();
-  for (const a of (questions ?? []).flatMap((q) => q.answers ?? [])) {
-    if (!byId.has(a.id) || Date.parse(a.time) > Date.parse(byId.get(a.id).time)) byId.set(a.id, a);
+  for (const q of questions ?? []) {
+    for (const a of q.answers ?? []) {
+      const had = byId.get(a.id);
+      const newest = !had || Date.parse(a.time) > Date.parse(had.time) ? a : had;
+      // a question that holds the id twice stands there once
+      byId.set(a.id, { ...newest, asked: had?.asked.includes(q) ? had.asked : [...(had?.asked ?? []), q] });
+    }
   }
-  const quoted = (text) => text.split(LINE_ENDS).map((l) => (l ? `> ${l}` : '>')).join('\n');
+  const marked = (mark, text) => text.split(LINE_ENDS).map((l) => (l ? `${mark} ${l}` : mark)).join('\n');
+  // what `1A` answers, from the guarded questions, so the child looks no comment up for it
+  const above = (q) => `Question${Number.isInteger(q.n) ? ` ${q.n}` : ''}${q.for === 'triage' ? ', asked before any run' : ''}:\n${marked('?', q.text)}\n`;
   return [...byId.values()].sort((a, b) => Date.parse(a.time) - Date.parse(b.time) || 0)
-    .map(({ id, time, text }) => `Comment ${id}, read ${time}:\n${quoted(text)}\n`).join('\n') || null;
+    .map(({ id, time, text, asked }) => `Comment ${id}, read ${time}:\n${asked.map(above).join('')}${marked('>', text)}\n`).join('\n') || null;
 }
 
 // Whether a ledger says of every comment in the text that it was used.

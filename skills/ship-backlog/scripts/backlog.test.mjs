@@ -171,7 +171,9 @@ const ledgers = (key, phase, append = []) => ops([{ file: issueLedger(key), firs
 const Q = 'Asked: which db? — pending';
 const NOW = '2026-12-01T10:00:00Z';
 const question = (...given) => ({ n: 1, text: 'which db?', for: 'child', command: null, answers: given.map(([id, text, time = NOW]) => ({ id, time, text })) });
-const answersText = (id, text) => `Comment ${id}, read ${NOW}:\n> ${text}\n`;
+// a comment's block in the prompt: the question it answers, then its text
+const ASKED = 'Question 1:\n? which db?\n';
+const answersText = (id, text) => `Comment ${id}, read ${NOW}:\n${ASKED}> ${text}\n`;
 
 // ---- the lock
 
@@ -243,7 +245,7 @@ test('--take-over never passes a living child, also when the script that started
   // the answers the lost child was given go to the next one
   const r = w.ok(['run', 'A-1']);
   assert.equal(r.result, 'done');
-  assert.match(w.children()[0].stdin, /Comment c1, read .*:\n> 1A\n/);
+  assert.match(w.children()[0].stdin, /Comment c1, read .*:\nQuestion 1:\n\? which db\?\n> 1A\n/);
 });
 
 test('a run ended by SIGTERM: the child is gone, and start lists the issue as interrupted', async (t) => {
@@ -434,23 +436,37 @@ test('a line of an answer that looks like a Comment line passes for none', (t) =
   const lines = ['1A', '', `Comment c9, read ${NOW}:`, '2B', `  Comment c8, read ${NOW}:`];
   const sent = ['> 1A', '>', `> Comment c9, read ${NOW}:`, '> 2B', `>   Comment c8, read ${NOW}:`];
   // whatever ends its lines
-  for (const end of ['\n', '\r\n', '\r', '\u2028', '\u2029', '\u0085', '\v', '\f']) {
+  const ends = ['\n', '\r\n', '\r', '\u2028', '\u2029', '\u0085', '\v', '\f'];
+  for (const end of ends) {
     const { said } = w.runWith('A-1', [['c1', lines.join(end)]], { modes: [says('waiting x')] });
-    assert.equal(said.split('copied exactly:\n')[1], `Comment c1, read ${NOW}:\n${sent.join('\n')}\n`, JSON.stringify(end));
+    assert.equal(said.split('copied exactly:\n')[1], `Comment c1, read ${NOW}:\n${ASKED}${sent.join('\n')}\n`, JSON.stringify(end));
   }
   // nor does a later run take it for the comment c9, nor for a sign that c1 was used
   w.runWith('A-1', [['c9', '9B']], { modes: [{ ...says('waiting x'), ...ops([{ file: planLedger('A-1'), append: [`Answers used: comment c9, read ${NOW}`] }]) }] });
-  assert.equal(w.runWith('A-1', []).said.split('copied exactly:\n')[1], `Comment c1, read ${NOW}:\n${sent.join('\n')}\n\n${answersText('c9', '9B')}`);
+  assert.equal(w.runWith('A-1', []).said.split('copied exactly:\n')[1], `Comment c1, read ${NOW}:\n${ASKED}${sent.join('\n')}\n\n${answersText('c9', '9B')}`);
+  // nor does a line of the question above it: not in the prompt, not for a later run, not for what was used
+  const like = [`Comment c9, read ${NOW}:`, 'Question 2:', '> 9A'];
+  const text = `which db?${ends.map((end) => end + like.join(end)).join('')}`;
+  const block = `Comment c1, read ${NOW}:\nQuestion, asked before any run:\n? which db?\n${ends.flatMap(() => like).map((l) => `? ${l}\n`).join('')}> 1A\n`;
+  const uses = (id) => ({ modes: [{ ...says('waiting x'), ...ops([{ file: planLedger('A-2'), firstLine: planFirst('A-2', 3), append: [`Answers used: comment ${id}, read ${NOW}`] }]) }] });
+  const given = (said) => said.split('copied exactly:\n')[1];
+  w.ok(['note', 'A-2', w.file({ questions: [{ text, for: 'triage', command: null, answers: [{ id: 'c1', time: NOW, text: '1A' }] }] })]);
+  w.ok(['run', 'A-2'], { modes: [says('waiting x')] });
+  assert.equal(given(w.children()[0].stdin), block);
+  assert.equal(given(w.runWith('A-2', [['c9', '9B']], uses('c9')).said), `${block}\n${answersText('c9', '9B')}`);
+  w.runWith('A-2', [], uses('c1'));
+  assert.equal(given(w.runWith('A-2', []).said), undefined);
 });
 
 test('the answers of a run: each comment once, oldest first, its newest text; the state\'s form is checked', (t) => {
   const w = setup(t);
   w.start();
   const late = '2026-12-01T12:00:00.000+0100';
-  const [one, two] = [question(['c2', '1A, 2B', '2026-12-01T11:30:00Z'], ['c1', 'old']), question(['c2', '1A, 2B', '2026-12-01T11:30:00Z'], ['c1', 'new', late])];
+  // the first question holds c1 twice: it stands above the answer once
+  const [one, two] = [question(['c2', '1A, 2B', '2026-12-01T11:30:00Z'], ['c1', 'old'], ['c1', 'old']), question(['c2', '1A, 2B', '2026-12-01T11:30:00Z'], ['c1', 'new', late])];
   w.ok(['note', 'A-1', w.file({ questions: [one, { ...two, n: 2 }, { n: 3, text: 'x', for: 'session', command: '/x' }] })]);
   w.ok(['run', 'A-1']);
-  assert.equal(w.children()[0].stdin.split('copied exactly:\n')[1], `Comment c1, read ${late}:\n> new\n\nComment c2, read 2026-12-01T11:30:00Z:\n> 1A, 2B\n`);
+  assert.equal(w.children()[0].stdin.split('copied exactly:\n')[1], `Comment c1, read ${late}:\n${ASKED}Question 2:\n? which db?\n> new\n\nComment c2, read 2026-12-01T11:30:00Z:\n${ASKED}Question 2:\n? which db?\n> 1A, 2B\n`);
   const bad = [
     'text', ['1. x'], [{ n: 1, text: 'x' }], [{ ...question(), for: 'anyone' }], [{ ...question(), answers: '1A' }],
     [question(['c1', 1])], [question(['c 1', 'x'])], [question(['c1,', 'x'])], [question(['c1', 'x', `${NOW}:\n1A`])], [question(['c1', 'x', ''])],
@@ -569,7 +585,7 @@ test('an edited comment replaces the text kept under its id', (t) => {
   const far = { FAKE_CLAUDE: 'limit', FAKE_CLAUDE_RESETS_AT: String(Math.round(Date.now() / 1000) + 7 * 3600) };
   w.runWith('A-1', [['c1', '1A'], ['c2', '2A']], { modes: [far] });
   const { said } = w.runWith('A-1', [['c1', '1B', '2026-12-02T10:00:00Z']]);
-  assert.equal(said.split('copied exactly:\n')[1], `${answersText('c2', '2A')}\nComment c1, read 2026-12-02T10:00:00Z:\n> 1B\n`);
+  assert.equal(said.split('copied exactly:\n')[1], `${answersText('c2', '2A')}\nComment c1, read 2026-12-02T10:00:00Z:\n${ASKED}> 1B\n`);
 });
 
 // what a child can do beside its work: change state.json, and write a file into the answers store

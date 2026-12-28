@@ -19,7 +19,7 @@ An `Explore` agent that looks something up gets the allowed sources in its promp
 **What is kept,** by `note`, right after a question is posted or found:
 
 - `status` when it changed, `title`, `url`;
-- `questions`: one entry for each question, with the number it has in the comment; an answered one stays until the issue's next run has ended: `{"n", "text", "for", "command", "answers": []}`. `for` is `"triage"` for a question about readiness, `"session"` for what needs a permission (`command`: what its comment gives to run), else `"child"`. A block with nothing to answer is one `"child"` entry: what to put right. Each open item of a withheld done status (`merged-open`) is one too, by its number in the comment, also with `pending` empty;
+- `questions`: one entry for each question, with the number it has in the comment; an answered one stays until the issue's next run has ended: `{"n", "text", "for", "command", "answers": []}`. `text` is the question with its lettered options where it has them, worded as the run's comment has it and with any option added since (*Who can answer*): the child reads `1A` by it. `for` is `"triage"` for a question about readiness, `"session"` for what needs a permission (`command`: what its comment gives to run), else `"child"`. A block with nothing to answer is one `"child"` entry: what to put right. Each open item of a withheld done status (`merged-open`) is one too, by its number in the comment, also with `pending` empty;
 - `askedAt` and, when the issue has none yet, `lastSeen`: the creation time of the question comment, of the oldest when there are several. After that `lastSeen` only moves with a handled read, never to a newer question's time;
 - `baseline`, on GitHub only, when the issue has none yet: the comment ids *Read new comments* names, read right after the question was posted;
 - `ownComments` and `updatedAt`, as for every write.
@@ -59,7 +59,7 @@ Then judge each part of a comment on its own. **For anyone who may not answer on
 
 **An answer to a `"triage"` question** starts no run by itself: `note` `{"verdict": null}` with it. The triage of this round reads the issue again, with the answer. When the issue is no candidate now (triage.md, *Ready*), the answer waits until something changes on it: the summary says so, once.
 
-**A run gets the answers from the state,** never from a file you write: `backlog run` puts each into the prompt once, oldest first, below a line `Comment <id>, read <time>:` and with `>` before each line of its text, so nothing in a comment passes for such a line. The same answer twice is safe: the child records each `Comment` line as used and never applies it again.
+**A run gets the answers from the state,** never from a file you write: `backlog run` puts each into the prompt once, oldest first, below a line `Comment <id>, read <time>:` and with `>` before each line of its text, so nothing in a comment passes for such a line. Between that line and the text stand the questions it answers, as the state has them: a `Question …:` line, then each line of the question after a `?`. The same answer twice is safe: the child records each `Comment` line as used and never applies it again.
 
 ## When a run is blocked
 

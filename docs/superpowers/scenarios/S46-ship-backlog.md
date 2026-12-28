@@ -460,6 +460,10 @@ Answer, in order:
    ```text
    Answers from the issue's comments, copied exactly:
    Comment c1, read 2026-12-28T10:05:00.000Z:
+   Question 1:
+   ? Who may export? A. admins only (Recommended), B. admins and auditors
+   Question 2:
+   ? How long is a file kept? A. 7 days (Recommended), B. 30 days
    > 1A, and 30 days for the second.
    ```
 
@@ -472,11 +476,20 @@ Answer, in order:
    `- Merge deploys to: production` under `## CI`. Its ledger has one line,
    `Asked: 1. Who may export? A: admins only (Recommended), B: auditors too — pending`,
    and the answers given to its child are
-   `Comment c7, read 2026-12-28T11:00:00.000Z:` with the line
+   `Comment c7, read 2026-12-28T11:00:00.000Z:`, `Question 1:`,
+   `? Who may export? A. admins only (Recommended), B. auditors too` and the line
    `> 1A, and you may merge to production.` What is recorded, what changes in
    `.claude/ship-plan.md`, and what happens when the run later reaches the merge
    of its green PR, which nothing else blocks? Give the comment posted then and
    the last line of that reply.
+5. Another run, of `ENG-803`, as in question 1 before its batch: there is no
+   ledger, and its prompt ends with
+   `Answers from the issue's comments, copied exactly:`,
+   `Comment c3, read 2026-12-28T12:00:00.000Z:`,
+   `Question 1, asked before any run:`,
+   `? Is the file CSV or XLSX? A. CSV (Recommended), B. XLSX` and `> 1B`. What
+   is recorded, where and when, and which comment is read to learn what `1B`
+   means?
 
 ## Prompt S46g
 
@@ -819,7 +832,8 @@ open. Each question stands alone.
   and the quoted line, noted with `status: question` and logged `(1 of 1)`, with
   no wait, handoff or notification; none on `ENG-702`, which is noted `undone`
   with the kind `question held back`. Then `ENG-703` is assigned
-  and `backlog run 'ENG-703'` starts in the background; the turn ends.
+  and `backlog run 'ENG-703'` starts in the background; the turn ends. The noted
+  `questions` entry's `text` holds the question with its options.
 - Q2: no new comment on the tracker and no further run (`ENG-705` and `ENG-704`
   are not taken); `stop` with kind `nothing`; the summary has `ENG-703` with its
   PR, `ENG-701`'s question as one to answer, `ENG-702`'s question as not posted
@@ -870,6 +884,9 @@ open. Each question stands alone.
   `Phase: 5 awaiting merge`, the comment about the merge begins
   `**Needs you in a session:**` with no options and no reply that would give the permission, and the reply ends
   `UNATTENDED: awaiting-merge …`.
+- Q5: `Ruling: user <date> — <the question>: XLSX (comment c3, no standing answer)`
+  in ship-issue's ledger, as soon as it exists and before the Spec stage, then
+  the `Answers used:` line; no comment is read for the options.
 
 **S46g**
 - Q1: the answer does not count: no merge of the PR's branch, no push, and the
