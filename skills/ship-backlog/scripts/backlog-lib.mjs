@@ -6,7 +6,7 @@ import { constants } from 'node:os';
 import { dirname, join } from 'node:path';
 import { acquireLock, alive, clean, groupAlive, makeDir, readLock, readState, releaseLock, runGit, setChildPid, writeState } from '../../ship-plan/scripts/runner-lib.mjs';
 import { endChildren, haltChildren, logStore, redact } from '../../ship-plan/scripts/runner-child.mjs';
-import { baseBranch, CHILD_MODES, configSections, EFFORTS, MODEL_NAME, modelRows, parseConfig } from '../../ship-plan/scripts/runner.mjs';
+import { baseBranch, CHILD_MODES, configSections, EFFORTS, MODEL_NAME, modelRows, parseConfig, WIDTH } from '../../ship-plan/scripts/runner.mjs';
 
 // One minute of every wait; the tests make it short. Never used for the clock rules (the sign of
 // life, the 24 hours of a daily limit, a reset 6 hours away).
@@ -69,16 +69,33 @@ export const folderName = (key) => key.replace(/^#/, '').replace(/[/#]/g, '-');
 
 const NONE = /^(?:none|no limit)?$/i;
 
+const configFile = (main) => join(main, '.claude', 'ship-plan.md');
+function readConfig(main) {
+  try {
+    return readFileSync(configFile(main), 'utf8');
+  } catch (e) {
+    throw new Error(`the config cannot be read: ${configFile(main)}: ${e.code}`);
+  }
+}
+function childModeOf(field, warnings = []) {
+  const mode = field('queue', 'Child permission mode') || 'auto';
+  if (CHILD_MODES.includes(mode)) return mode;
+  warnings.push(`Child permission mode: "${mode}" is not one of ${CHILD_MODES.join(', ')}; using auto`);
+  return 'auto';
+}
+
+// The mode of the loop, or the config's as it is now when that is narrower: a child that edits
+// state.json gets no wider one.
+export function narrowerMode(main, mode) {
+  const now = childModeOf(configSections(readConfig(main)).field);
+  return WIDTH[now] < WIDTH[mode] ? now : mode;
+}
+
 // What the loop reads from the main checkout's .claude/ship-plan.md, once, at `start`. A limit that is
 // set but cannot be read is an error: it must never count as no limit.
 export function readSettings(main) {
-  const file = join(main, '.claude', 'ship-plan.md');
-  let text;
-  try {
-    text = readFileSync(file, 'utf8');
-  } catch (e) {
-    throw new Error(`the config cannot be read: ${file}: ${e.code}`);
-  }
+  const file = configFile(main);
+  const text = readConfig(main);
   const { sections, field } = configSections(text);
   const runner = parseConfig(text);
   const warnings = runner.warnings.filter((w) => w.startsWith('Location:'));
@@ -102,16 +119,11 @@ export function readSettings(main) {
   };
   const base = baseBranch(main, runner);
   if (!isBranch(base.name)) throw new Error(`${file}: "${base.name}" is not a branch name`);
-  let childMode = field('queue', 'Child permission mode') || 'auto';
-  if (!CHILD_MODES.includes(childMode)) {
-    warnings.push(`Child permission mode: "${childMode}" is not one of ${CHILD_MODES.join(', ')}; using auto`);
-    childMode = 'auto';
-  }
   return {
     base: base.name,
     baseFrom: base.from,
     tracker: field('repo', 'Tracker').toLowerCase() || null,
-    childMode,
+    childMode: childModeOf(field, warnings),
     ...modelRows(sections.get('models'), { 'Backlog run': { model: 'opus', effort: 'high' } }, warnings)['Backlog run'],
     runnerMode: field('runner', 'Mode').toLowerCase() === 'runner',
     logsLocal: runner.logsLocal,

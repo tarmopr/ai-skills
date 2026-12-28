@@ -40,7 +40,7 @@ const strip = (v) => v.replace(/`/g, '').trim();
 
 export const CHILD_MODES = ['auto', 'acceptEdits', 'dontAsk', 'bypassPermissions'];
 // How much a child may do in each mode, narrowest first: a rerun never takes a wider one (X5).
-const WIDTH = { dontAsk: 0, acceptEdits: 1, auto: 2, bypassPermissions: 3 };
+export const WIDTH = { dontAsk: 0, acceptEdits: 1, auto: 2, bypassPermissions: 3 };
 
 export const EFFORTS = ['low', 'medium', 'high', 'xhigh', 'max'];
 export const MODEL_NAME = /^[A-Za-z0-9.[\]_-]+$/;

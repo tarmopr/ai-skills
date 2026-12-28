@@ -3,7 +3,7 @@ import { readdirSync, realpathSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { isEnvError, isLimitError, isNetworkError, redact, runChild } from '../../ship-plan/scripts/runner-child.mjs';
 import { NET_RETRY_MINUTES } from '../../ship-plan/scripts/runner-phases.mjs';
-import { checkedLoop, DAY_MS, folderName, holding, inLoop, iso, living, loadState, log, MINUTE, newLoop, oneLine, until, update, Usage } from './backlog-lib.mjs';
+import { checkedLoop, DAY_MS, folderName, holding, inLoop, iso, living, loadState, log, MINUTE, narrowerMode, newLoop, oneLine, until, update, Usage } from './backlog-lib.mjs';
 import { allUsed, joinAnswers, keep, kept, readStore, rejectedLines, restore } from './backlog-answers.mjs';
 import { consumeHandoffs } from './backlog-handoff.mjs';
 import { ensureWorktree, heldBy, ledgersOf, pending, readTrees, snapshot, snapshotAfterLoss, worktreeOf } from './backlog-work.mjs';
@@ -107,6 +107,7 @@ export function run({ main, dir, loop, key, given, plan }) {
     const trees = readTrees(main);
     const begin = inLoop(dir, loop, (state) => {
       checkedLoop(state.loop);
+      const childMode = narrowerMode(main, state.loop.settings.childMode);
       const twin = Object.keys(state.issues).find((k) => k !== key && folderName(k).toLowerCase() === name.toLowerCase());
       if (twin) throw new Usage(`${key} and ${twin} have the same folder name`);
       const issue = (state.issues[key] ??= {});
@@ -129,7 +130,7 @@ export function run({ main, dir, loop, key, given, plan }) {
       Object.assign(issue, { status: 'running', reason: null, runs: n, run: { n, startedAt: iso(), plan: asPlan } });
       if (issue.listed) issue.prKnown = issue.listed.pr;
       if (state.lastStop) state.lastStop.list = null; // from here on there is something new
-      return { n, asPlan, halfMade: issue.making, area: state.loop.area, settings: state.loop.settings };
+      return { n, asPlan, halfMade: issue.making, area: state.loop.area, settings: { ...state.loop.settings, childMode } };
     });
     if (begin.refused) {
       log(dir, `${key}: ${begin.refused.result}: ${begin.refused.reason}`);

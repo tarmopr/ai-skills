@@ -401,6 +401,6 @@ export function tidy(main, dir, key, issue, onCopied) {
     return all;
   } catch (e) {
     if (mine && isWorktree(main, path) && !existsSync(config)) copyFileSync(join(main, LOCAL_CONFIG), config);
-    return { reason: `git worktree remove failed, and may have deleted a part: ${gitWords(e)}; all that was there is in ${to}`, ...all };
+    return { reason: `git worktree remove failed, and may have deleted a part: ${gitWords(e)}; what was to be kept is in ${to}${all.dropped.length ? `, dropped: ${all.dropped.join(', ')}` : ''}`, ...all };
   }
 }

@@ -104,7 +104,7 @@ In the ledgers (their Ruling and Asked lines), nowhere else.
 ${safe(questions)}
 
 ## Pointers
-${[...ledgers.map((l) => l.file), issue.report && line(issue.report)].filter(Boolean).map((f) => `- ${tick(f)}\n`).join('') || '- No ledger yet.\n'}${fields.Spec ? `- Spec: ${line(fields.Spec)}\n` : ''}${fields.Plan ? `- Plan: ${line(fields.Plan)}\n` : ''}`;
+${[...ledgers.map((l) => l.file), issue.report].filter(Boolean).map((f) => `- ${tick(line(f))}\n`).join('') || '- No ledger yet.\n'}${fields.Spec ? `- Spec: ${line(fields.Spec)}\n` : ''}${fields.Plan ? `- Plan: ${line(fields.Plan)}\n` : ''}`;
 
   const dir = ensureDir(handoffDir(main));
   const stamp = now.slice(0, 16).replace(/[-:T]/g, '').replace(/^(\d{8})/, '$1-');

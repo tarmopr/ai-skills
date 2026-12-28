@@ -8,7 +8,7 @@
 //    written with it. A child that forges both a file and its hash, and whose script is killed before
 //    the child ends, is not found out.
 import { createHash } from 'node:crypto';
-import { lstatSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, lstatSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { makeDir, readAnswers } from '../../ship-plan/scripts/runner-lib.mjs';
 import { unusedName } from '../../ship-plan/scripts/runner.mjs';
@@ -68,16 +68,21 @@ function write(main, file, text) {
   renameSync(tmp, file);
 }
 
-// Both folders, as real ones: a link in their place is moved aside, not followed.
+// Both folders, as real ones that can be written: a link in their place is moved aside, not followed.
 function open(main) {
   for (const dir of [folder(main), store(main)]) {
     const st = lstatSync(dir, { throwIfNoEntry: false });
     if (st && !st.isDirectory()) renameSync(dir, `${dir}@${process.pid}-${Date.now()}`);
     makeDir(dir);
+    chmodSync(dir, 0o700);
   }
 }
 
-const recordAll = (main, texts) => write(main, record(main), `${JSON.stringify(Object.fromEntries([...texts].map(([name, text]) => [name, hash(text)])))}\n`);
+// The record: { <name>: [hashes, any of which the file may have; null: it may be missing] }. It is always
+// written before a file is, with the old and the new hash of that file, so a script killed in between
+// leaves nothing that looks forged, and one that cannot go on leaves nothing forged that looks its own.
+const hashesOf = (texts) => Object.fromEntries([...texts].map(([name, text]) => [name, [hash(text)]]));
+const writeRecord = (main, hashes) => write(main, record(main), `${JSON.stringify(hashes)}\n`);
 
 // Go through the store's files. good(name, text) says why one does not count, or null: that one is moved
 // aside as <KEY>@rejected-<n>.md. names: those that must be there. Returns { texts, rejected }: name ->
@@ -99,14 +104,17 @@ function sort(main, keys, names, good) {
     }
     if (why) {
       const key = byName.get(name) ?? null;
-      renameSync(join(dir, name), join(dir, unusedName(dir, `${key ? folderName(key) : 'unknown'}@rejected-`)));
+      try {
+        renameSync(join(dir, name), join(dir, unusedName(dir, `${key ? folderName(key) : 'unknown'}@rejected-`)));
+      } catch (e) {
+        why += `; not moved aside: ${e.code}`;
+      }
       rejected.push({ key, name, reason: why });
     } else texts.set(name, text);
   }
   for (const name of names) if (!texts.has(name) && !rejected.some((r) => r.name === name)) rejected.push({ key: byName.get(name) ?? null, name, reason: 'the file is gone' });
   return { texts, rejected: rejected.sort((a, b) => (a.key === null) - (b.key === null) || (a.name < b.name ? -1 : 1)) };
 }
-const told = (rejected, texts) => rejected.map(({ key, name, reason }) => ({ key, reason, restored: texts.has(name) }));
 
 // What is kept, as far as the record vouches for it: { texts, rejected: [{ key, reason, restored }] }.
 // Only for a command beside which no child lives.
@@ -117,19 +125,38 @@ export function readStore(main, keys) {
   } catch {
     // no record: nothing vouches for a file
   }
-  const { texts, rejected } = sort(main, keys, Object.keys(hashes), (name, text) => (
-    !Object.hasOwn(hashes, name) ? 'not written by this script' : hashes[name] !== hash(text) ? 'changed since this script wrote it'
+  const known = (name) => (Object.hasOwn(hashes, name) ? [hashes[name]].flat() : []);
+  const { texts, rejected } = sort(main, keys, Object.keys(hashes).filter((name) => !known(name).includes(null)), (name, text) => (
+    !known(name).length ? 'not written by this script' : !known(name).includes(hash(text)) ? 'changed since this script wrote it'
       : startsWithComment(text) ? null : 'no "Comment <id>, read <time>:" line'));
-  if (rejected.length) recordAll(main, texts);
-  return { texts, rejected: told(rejected, texts) };
+  if (JSON.stringify(hashes) !== JSON.stringify(hashesOf(texts))) writeRecord(main, hashesOf(texts));
+  return { texts, rejected: rejected.map(({ key, reason }) => ({ key, reason, restored: false })) };
 }
 
-// A child has ended: the store and the record as they are in memory (texts) again.
+// A child has ended: the record and the store as they are in memory (texts) again, the record first.
+// Never throws: what cannot be put right is told, and the record does not cover it.
 export function restore(main, keys, texts) {
-  const { texts: left, rejected } = sort(main, keys, texts.keys(), (name, text) => (texts.get(name) === text ? null : 'written while a child ran'));
-  for (const [name, text] of texts) if (!left.has(name)) write(main, join(store(main), name), text);
-  recordAll(main, texts);
-  return told(rejected, texts);
+  const failed = new Map();
+  const attempt = (what, fn) => {
+    try {
+      return fn();
+    } catch (e) {
+      failed.set(what, e.code ?? e.message);
+      return null;
+    }
+  };
+  attempt('the record', () => {
+    open(main);
+    writeRecord(main, hashesOf(texts));
+  });
+  const { texts: left, rejected } = attempt('the store', () => sort(main, keys, texts.keys(), (name, text) => (texts.get(name) === text ? null : 'written while a child ran')))
+    ?? { texts: new Map(), rejected: [] };
+  for (const [name, text] of texts) if (!left.has(name)) attempt(name, () => write(main, join(store(main), name), text));
+  if (failed.size) attempt('the record', () => writeRecord(main, hashesOf([...texts].filter(([name]) => !failed.has(name)))));
+  return [
+    ...rejected.map(({ key, name, reason }) => ({ key, reason: failed.has(name) ? `${reason}; not put back: ${failed.get(name)}` : reason, restored: texts.has(name) && !failed.has(name) })),
+    ...['the record', 'the store'].filter((what) => failed.has(what)).map((what) => ({ key: null, reason: `${what} cannot be put right: ${failed.get(what)}`, restored: false })),
+  ];
 }
 
 export const kept = (texts, key) => texts.get(fileName(key)) ?? null;
@@ -138,6 +165,8 @@ export const kept = (texts, key) => texts.get(fileName(key)) ?? null;
 export function keep(main, texts, key, text) {
   if (kept(texts, key) === text) return;
   open(main);
+  const both = [kept(texts, key), text].map((t) => (t === null ? null : hash(t)));
+  writeRecord(main, { ...hashesOf(texts), [fileName(key)]: both });
   if (text === null) {
     texts.delete(fileName(key));
     rmSync(answersFile(main, key), { force: true });
@@ -145,7 +174,7 @@ export function keep(main, texts, key, text) {
     texts.set(fileName(key), text);
     write(main, answersFile(main, key), text);
   }
-  recordAll(main, texts);
+  writeRecord(main, hashesOf(texts));
 }
 
 export const rejectedLines = (rejected) => rejected.map((r) => `${r.key ?? 'no known issue'}: kept answers rejected: ${r.reason}${r.restored ? '; the script\'s own text is back' : ''}`);
