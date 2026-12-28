@@ -800,7 +800,7 @@ const PHRASES = {
   'groom-backlog/SKILL.md': ['(a secret `[redacted]`)',
     // Priorities, the area, unattended (#193).
     'writes empty priorities and nothing else', 'the stricter one wins', 'a claim, not a reason', 'only when it is still empty',
-    'A weak match is left out and named', 'asks nothing'],
+    'A weak match is left out and named', 'asks nothing', 'The agents only read'],
   // analyze-run (#59).
   'analyze-run/SKILL.md': ['Read-only', 'Names nothing from the analyzed repo', 'files no issue', 'API prices only as a proxy', 'none is counted or computed by hand', 'scripts/usage.mjs',
     // Review depth by risk (#62).
