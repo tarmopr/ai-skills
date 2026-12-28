@@ -29,6 +29,8 @@ const TRACKER_OPS = [
   'Link the PR', 'Comment', 'Link two issues', 'Find an existing follow-up', 'List sub-issues',
   // Follow-up triage (#123).
   'List open issues', 'Add to an issue', 'Close a superseded issue',
+  // ship-backlog (#193): answers read from comments, and the mark on a blocked issue.
+  'Read new comments', 'Set the blocked label',
 ];
 const NOTIFIER_OPS = [
   'Choose the channel', 'People', 'Review request', 'Re-review request', 'Mark merged', 'Failures',
@@ -101,6 +103,8 @@ const FILES = {
     '## Issue question', '## New issue', '## Plan appended', '## Issue comment: merged',
     '## Issue comment: done', '## Issue comment: base branch red', '## Issue comment: not merged',
     '## Issue comment: review round', '## Issue comment: awaiting review',
+    // ship-backlog (#193).
+    '## Issue comment: question',
   ],
   // Moved verbatim from SKILL.md sections; no headings are pinned.
   'ship-plan/red-base.md': [],
@@ -1062,6 +1066,8 @@ const PHRASES = {
     // Priorities, one milestone, the whole list (#193).
     '**One milestone:**', '**The whole list,**', 'never a name the site does not list', 'fixVersion = "<name>"',
     'and before `groom-backlog` writes anything on one but its empty priority,**', '`parent = <key> AND statusCategory != Done`', "A site's default value counts as set",
+    // ship-backlog (#193): the marker tells a run's comment from the user's answer.
+    '— ship run', '**For ranking:**',
     ...SECRET_PHRASES],
   'ship-plan/trackers/linear.md': ['gitBranchName', 'links', 'Calls take UUIDs, never a key or a name', '`relationType` is `blockedBy`', 'while `page.hasMore` is true',
     'exactly as `RetrieveEntities` returned it, `<issue …/>` tags included', 'An empty description: one `replace` operation',
@@ -1076,6 +1082,8 @@ const PHRASES = {
     '"facet": "all"', '`skip: 50`',
     // Priorities, one milestone, the whole list (#193).
     '**One milestone:**', '**The whole list,**', '"No priority"', 'priority: {"type": "<grade>"}', '"type": "ProjectMilestone"', 'proves no name unique', 'or gets any other `groom-backlog` write but its empty priority',
+    // ship-backlog (#193): the marker tells a run's comment from the user's answer.
+    '— ship run', '**For ranking:**',
     ...SECRET_PHRASES],
   'ship-plan/trackers/github.md': ['ship-queue does not support', '65,536', 'closing keyword', '--reason completed', 'hasIssuesEnabled',
     // Final review fixes: GHE host in -R and gh api; a branch number is a key only when the PR links that issue.
@@ -1085,6 +1093,8 @@ const PHRASES = {
     // Priorities, one milestone, the whole list (#193).
     '**One milestone:**', '**The whole list,**', 'No `Priority labels:` in the config', 'never creates a priority label',
     'and before `groom-backlog` writes anything on one but its empty priority,**', '`--milestone <number>`', 'whose `authorAssociation` is `OWNER`, `MEMBER` or `COLLABORATOR`', 'not as a missing label',
+    // ship-backlog (#193): the marker tells a run's comment from the user's answer.
+    '— ship run', '**For ranking:**',
     ...SECRET_PHRASES],
   'ship-plan/templates.md': ['never a closing keyword',
     // No commit SHA of the branch in posted texts (#176).
