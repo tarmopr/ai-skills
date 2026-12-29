@@ -59,7 +59,8 @@ Why a gap is "left on purpose" in a brief only with its `Ruling:` and its cost: 
 
 ## 5. Triage and fix
 
-- The same code a third time: its design is producing the findings.
+- Two redesign rules (#202): the same code a third time means that its design produces the findings. At `balanced` that is the cap round, too late for a review of the new design to be followed by a fix. The same class in the same rule says it a round earlier. The per-file rule stays for code whose findings differ each time.
+- The sweep comes before the round's first edit, not before the next round (#202): after the cap round there is none. A place it finds is a finding of its own, so that a person's change in that file does not hold up the first fix.
 - **Blocks the loop** only decides which graded findings stop the loop; it never re-grades one. An Important finding that does not block is kept in the report with its grade, so nothing is lost, only deferred.
 - PR review comments are triaged by their own grade: a person's comment cannot carry `repro:`, so under **Blocks the loop** their Important comment could never block; an Important or Critical comment is always fixed. A nit costs a fix, a push and a re-review, so a Suggestion follows **Suggestions** like an agent's, and an unfixed one still gets a follow-up reply: every comment is answered at every level. A config `Profile: thorough` still downshifts a small diff, so its PR nits then follow the lower level; exactly the old behaviour needs `Downshift: off` or `--profile thorough`.
 - A round of only behaviour-keeping suggestions reruns the gates, not a review round, at every level: a rename or a comment does not change what the code does.

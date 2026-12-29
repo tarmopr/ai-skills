@@ -81,7 +81,7 @@ A fix goes back through the gates **and** the review **Re-review of fixes** call
 ## 1. Setup
 
 - **Host and tracker:** resolve `Host:` and `Tracker:` from the config's `## Repo` (absent `Host:`: `azure-devops` when `git remote get-url origin` has `dev.azure.com` or `.visualstudio.com`, else `github`; absent `Tracker:`: from `## Jira`, `## Linear` or `## GitHub Issues`). Read `../ship-plan/hosts/<host>.md` (`github.md` or `azure-devops.md`). A host operation below is the section of that name in that file; a tracker operation, the section of that name in `../ship-plan/trackers/<tracker>.md` (`jira.md`, `linear.md` or `github.md`), read where referenced.
-- **Ledger:** `mkdir -p .superpowers/verify-and-fix/<branch>` (here and below, each `/` in the branch name written as `-`), then `ledger.md` there. Append `.superpowers/` to `.git/info/exclude` if missing; never edit the repo's `.gitignore`. One line per round: gate results, graded findings, each with the agent that raised it, fixes with commits, every `Ruling:`; run on its own, also the `Used:`, `Lesson:`, `Removed:`, `Corrected:` and `Missed:` lines. After a compaction, trust the ledger and `git log` over memory.
+- **Ledger:** `mkdir -p .superpowers/verify-and-fix/<branch>` (here and below, each `/` in the branch name written as `-`), then `ledger.md` there. Append `.superpowers/` to `.git/info/exclude` if missing; never edit the repo's `.gitignore`. One line per round: gate results, graded findings, each with the agent that raised it, fixes with commits, every `Class:` and `Ruling:`; run on its own, also the `Used:`, `Lesson:`, `Removed:`, `Corrected:` and `Missed:` lines. After a compaction, trust the ledger and `git log` over memory.
 - **Base:** `<base>` is a branch name. The first word of `$ARGUMENTS` that does not start with `--` and is not the word after `--profile` (never `--comments`, `--session`, `--runner` or a `--profile` level) is the base **only when it names a branch**: it holds only letters, digits, `.`, `_`, `-` and `/`, does not start with `-`, and `git fetch origin +refs/heads/<word>:refs/remotes/origin/<word> --quiet` succeeds (it fetches that one branch head, so `HEAD`, a tag or the tail of a path fails, and a single-branch clone still gets the remote-tracking ref). No later word is tried. The other words that are not flags (and not a `--profile` level), whether the first word is the base or not, are the user's instructions for this run, never parsed again. A first word that is not the base leaves `<base>` as the config's `Base branch:`, else the host's *Default branch*. Run `git fetch origin <base> --quiet` first (for a word that is the base, the check above was that fetch); every diff below compares `origin/<base>...HEAD`. If `git rev-parse --verify --quiet origin/HEAD` prints nothing, run `git remote set-head origin --auto` (local metadata only): `security-review` diffs against `origin/HEAD`.
 - **Config:**
   - Read `.claude/ship-plan.md` by its reading rules: headings match case-insensitively; one matching no known section is **unknown**: its rows never run, and the report names it.
@@ -235,13 +235,17 @@ Grade each finding by what a user would get if it shipped, not by the reviewer's
 
 A round whose only fixes are behaviour-keeping suggestions (a rename, a comment, dead code), none a security finding, reruns the gates, not a review round, at every level, on a risk diff too. Every other fix gets the gates and the review **Re-review of fixes** calls for.
 
-**The same code a third time.** When a round from round 3 on has a Critical or
-Important finding in a file two earlier rounds' fix commits already changed
-(`git log --format=%s -- <file>` since the run's first `Reviewed:` sha), stop
-patching it. Make one fix that removes the class of finding (an existing
+**Name the class, then sweep for it.** Before the first edit of a round's fixes, the cap round's too, give each review finding and PR comment that you fix because it blocks a class: the kind of mistake, in words that fit another place ("a failed read taken as empty", never "a bug in orders.ts"). Read the ledger's earlier `Class:` lines first: the same kind keeps the same words. Then search the whole branch diff (`git diff origin/<base>...HEAD`, in `--comments` mode too) once for other places with any of these classes, by section 2's limit on code searches, and write for each finding, and for each place found, `Class: <the class> — <file>, <the rule or function> — round <n> — <also at <file:line>[, …] | nowhere else | not swept: <why> | found by the sweep>`. A search that failed or was cut off is never `nowhere else`: do it once more, and name what stays `not swept` in the report. Each place found is an agent's finding of its own, graded by the table above, with a `repro:` that you write where **Blocks the loop** needs one, its own `Fixing:` line and commit rules, unless a `Ruling:` settles it. After a cut-off, a finding still to fix that has no `Class:` line gets one first. (A finding's class is not a risk class, profiles.md *Risk*.)
+
+**Redesign instead of one more patch.** Stop patching in either case:
+
+- **The same class again,** from round 2 on: a finding that blocks has the class of a `Class:` line from an earlier round, or an earlier `--comments` call, for the same rule or function, also when that was renamed or moved since. An older ledger without such lines: compare with the lines of its earlier findings.
+- **The same code a third time,** whatever the class: a round from round 3 on has a Critical or Important finding in a file two earlier rounds' fix commits already changed (`git log --format=%s -- <file>` since the run's first `Reviewed:` sha).
+
+Make one fix that removes the class of finding (an existing
 library instead of hand-written parsing, a narrower input, a whitelist instead
 of a blacklist), and write `Ruling: redesign <file> — <the repeated class of
-finding> — <cost if wrong>`. When the code only tests or supports something the
+finding> — <cost if wrong>`. It undoes nothing that the spec or the user settled: a redesign that has to is a product decision (section 6). When the code only tests or supports something the
 spec could do more simply (a test helper that parses a deployment file), also
 write `Parked: drop or replace <file> — <the simpler way, recommended> — <what
 it blocks>` in the ledger, and put it at the top of the report: deleting a test the spec asked for is the
@@ -371,7 +375,7 @@ end of the arguments (`--profile` then its level); none, nor the level, is ever 
 | "The toast said saved" | Check the network response and reload. A toast over a 403 is a failure. |
 | "It's not security-sensitive" | Run the security review anyway. Tenancy leaks look like ordinary queries. |
 | "I'll keep looping until it's perfect" | Stop at clean gates with no finding that blocks (**Blocks the loop**), or at the **Review round cap**. |
-| "One more patch to the same parser" | Third round of findings in one file: redesign it once (section 5). |
+| "One more patch to the same parser" | The same class again in one rule, or a third round of findings in one file: redesign it (section 5). |
 | "The repo obviously uses this tool" | Only configured gates run. Propose it as a config change. |
 | "I'll keep the gate list in a scratch note" | Draft `.claude/ship-plan.md`, ask once, run no gate until confirmed. |
 | "I'll rerun the gate with a better flag" | Run it as configured; propose the better command. |

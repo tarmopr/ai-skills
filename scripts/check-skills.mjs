@@ -817,7 +817,11 @@ const PHRASES = {
     // A moved PR branch (#178).
     'or the PR branch moved on the host (review-comments.md): those write', "Before every push to an open PR's branch",
     // A question the config already answers (#201).
-    'an applied `## Allowed` entry already gives'],
+    'an applied `## Allowed` entry already gives',
+    // Failure cases, classes and new technology (#202).
+    '**Name the class, then sweep for it.**', 'is never `nowhere else`', '**The same class again,** from round 2 on',
+    '**The same code a third time,** whatever the class', 'in `--comments` mode too',
+    'a finding still to fix that has no `Class:` line gets one first', 'It undoes nothing that the spec or the user settled'],
   // A downshift never lowers what blocks (#67).
   'verify-and-fix/review-comments.md': ['name those commits (the SHAs, each with the read command of ship-plan\'s phase-merge.md section 4R, step 3; of a rewrite, also those taken off) in the report, in the chat only,', 'any of its triggers for the level in force',
     // A person's change in a file a fix edits (#143).

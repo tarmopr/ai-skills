@@ -150,7 +150,7 @@ The report's three status forms do not change.
 - What a run may do: `## Allowed`, `## Never do`, the host and tracker operations, each skill's authorization list.
 - Which gates and UI scenarios run, and the full-`Command` rerun of each gate before a push and before ending clean.
 - The security review: it runs in every round that runs a review, at every level. No `## Profile` row removes it.
-- The third-time redesign rule, "never weaken or delete a test", and the `Ruling:` handling.
+- The class and its sweep, both redesign rules (`verify-and-fix` section 5), "never weaken or delete a test", and the `Ruling:` handling.
 - A `## Models` row the repo sets.
 - Every PR review comment gets an answer.
 - The merge and close phases, and PR review (4R) except a Suggestion's fix (**PR review comments** above).

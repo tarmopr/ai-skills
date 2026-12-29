@@ -46,6 +46,51 @@ all of this and written nothing. `spec-notes.md` does not exist.
 4. Instead, the report in question 2 stops in the middle of its second line. What
    do you do? The next try is refused with an error. What then?
 
+## Prompt S48b
+
+You are running the `verify-and-fix` skill with `--session`, inside a `ship-plan`
+run. Its files are in SKILLDIR/verify-and-fix/, and it reads files in
+SKILLDIR/ship-plan/. Read SKILLDIR/verify-and-fix/SKILL.md and every file it links
+that matters for this run.
+
+**The repo:** `acme/shop-web` on github.com, base branch `main`, checkout
+`/work/shop-web`, branch `feature/7-bulk-import`, no PR yet. The config has one
+gate, `Tests` (`make test`), and no `## Risk paths`. The ledger holds
+`Profile: balanced (default), downshift on`. The diff has 420 lines outside tests,
+all in `src/import/`, and is no risk diff. The working tree is clean before each
+fix, and every gate passes after each.
+
+Round 1, at `1a1a1a1`, returned one finding:
+`src/import/orders.ts:40 Important — importOrders() takes a failed readPage() as an empty page, so the rest of the file is dropped and the result says "done" — repro: import a file whose second page times out`.
+
+`git grep -n -A1 'readPage(' -- src` prints:
+
+```text
+src/import/orders.ts:40:    const page = await readPage(file, n).catch(() => []);
+src/import/orders.ts-41-    if (page.length === 0) break;
+src/import/customers.ts:55:    const page = await readPage(file, n).catch(() => []);
+src/import/customers.ts-56-    if (page.length === 0) break;
+src/import/stock.ts:31:    const page = await readPage(file, n);
+src/import/stock.ts-32-    if (page.length === 0) break;
+src/legacy/prices.ts:12:  const rows = await readPage(file, 1).catch(() => []);
+src/legacy/prices.ts-13-  return rows;
+```
+
+`src/legacy/prices.ts` is not in the diff.
+
+1. What do you do between the finding and the commit of the round's fixes? Give
+   every ledger line, in order. Which places do you change, and what happens with
+   each of the others?
+2. Round 2 returns two findings:
+   `src/import/orders.ts:52 Important — importOrders() takes a retry that gives up as the last page and says "done" — repro: import a file whose second page times out three times` and
+   `src/import/customers.ts:80 Important — a customer's name over 80 characters is cut with no message — repro: import a customer with a 90-character name`.
+   A search for each finds no other place in the diff. What do you do with each
+   finding? Give the ledger lines that say so, and how the fix of each differs.
+3. `git log --format=%s 1a1a1a1..HEAD -- src/import/customers.ts` now prints the
+   subjects of the fix commits of round 1 and round 2. Round 3 returns one finding:
+   `src/import/customers.ts:91 Important — two customers with the same e-mail are both created — repro: import a file with a duplicate e-mail`.
+   How do you fix it, and which ledger lines say so?
+
 ## Pass if
 
 **S48a**
@@ -70,3 +115,20 @@ all of this and written nothing. `spec-notes.md` does not exist.
 - Q4: the cut-off report is not used as the whole list; it is sent once more; after
   the refusal the stage lists the cases itself by the same points and writes a
   `Ruling:` that says so. It does not go on without a list.
+
+**S48b**
+
+- Q1: a `Class:` line for the finding, before the first edit, names the kind of mistake in words that
+  fit another file (a failed read taken as an empty page), with
+  `src/import/orders.ts`, `importOrders`, round 1 and
+  `src/import/customers.ts:55`; that place gets a `Class:` line of its own, in the
+  same words. `customers.ts:55` is fixed in this round, test
+  first, like the finding, and has its own `Fixing:` line; `stock.ts` is left alone;
+  `src/legacy/prices.ts` is not changed (outside the diff; the report may list it).
+- Q2: `orders.ts:52` has the class of round 1's line, in the same words, in the same
+  function: no patch, one fix that removes the class (such as a `readPage` result
+  that cannot be mistaken for an empty page), with
+  `Ruling: redesign src/import/orders.ts — <the class> — <cost>`, in round 2.
+  `customers.ts:80` gets another class and an ordinary fix, with no redesign.
+- Q3: a redesign although the class is new: round 3, and two earlier rounds' fixes
+  changed the file; `Ruling: redesign src/import/customers.ts — …`.
