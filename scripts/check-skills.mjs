@@ -313,7 +313,7 @@ const PHRASES = {
     // A moved PR branch (#178).
     'about a moved PR branch that does not count'],
   // Acceptance criteria before the done status (#109).
-  'ship-plan/runner-session.md': ['for a queue in the chat only: one whose line ends `text not read: …`', 'one with `merge held` as its why, or with an open hold: nobody merges it before', 'each `Secret on the host:` line', 'for a queue in the chat only, left out of the posted comment', 'Ruling: done status withheld', 'An item that starts with `Done means:` or `criteria not checked:` gets only `check again`',
+  'ship-plan/runner-session.md': ['has the error of a failed write', 'for a queue in the chat only: one whose line ends `text not read: …`', 'one with `merge held` as its why, or with an open hold: nobody merges it before', 'each `Secret on the host:` line', 'for a queue in the chat only, left out of the posted comment', 'Ruling: done status withheld', 'An item that starts with `Done means:` or `criteria not checked:` gets only `check again`',
     // Secrets, untrusted text and permissions (#74).
     "<letter>: Don't post to Slack",
     // Entries not written and held lessons reach the end summary (#138).
@@ -502,8 +502,10 @@ const PHRASES = {
     'one that says `perhaps in`: that text is checked', 'one `in an earlier text of` a log: only revoked, not removed', 'a run reads those messages only right before a merge',
     'one that says `history rewritten`: that the branch was rewritten', 'the answer alone does not settle it',
     // No error text in a posted comment (#209).
-    'No posted comment has the error', 'it parks nothing as'],
+    'No posted comment has the error', 'it parks nothing as', 'The ledger line and the chat have the error',
+    'each one with a failed write also stands', 'has the error of a failed write'],
   'ship-plan/phase-close.md': [
+    'or that had a failed write',
     'each `Secret on the host:` ledger line', 'the last `Branch moved:` ledger line of each PR whose question about it is pending', 'one on `<base>`: checked there, and in the texts of the PR it names, and revoked', 'while a wait on a file is open (`verify-and-fix`, section 5; stay on the feature branch',
     'read [follow-ups.md](follow-ups.md)', 'Corrected: <log path> <heading> — <old line> → <new line>',
     // Ship-run usage (#59).
@@ -1003,6 +1005,7 @@ const PHRASES = {
     // Answers about an issue left open (#170).
     "either fails: the comment or status item of [open-items.md](open-items.md)"],
   'ship-queue/SKILL.md': [
+    'has the error of a failed write',
     // Secrets on the host (#158).
     'in the chat only and left out of the posted comment, under its key, each `Secret on the host:` line of its ledger',
     // A done run whose lessons wait for a free checkout (#138).

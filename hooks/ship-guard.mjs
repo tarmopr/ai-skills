@@ -126,11 +126,13 @@ export function decideBash(command, findLive) {
 }
 
 // The calls the skills' `allowed-tools` wildcards pre-approve, and what the skill texts give them. A `*` there matches
-// any text, so an entry takes more than its call. `call` matches what the entry does, the program first. `options` are the
-// ones that may follow the first `skip` arguments, with the values each may have (`null`: it takes none; `GLUED`: any, but
-// only after a `=`, so the word after it is judged by itself), and `free` is how many other words may, each matching
-// `word`. `stop` instead names the options that do more, where git has too many harmless ones to list. An entry with no
-// rule here only reads, can be undone or is a script of ours that checks its arguments: `ship-guard.test.mjs` says which.
+// any text, so an entry takes more than its call. `call` matches the calls of one or more entries, the program first.
+// `options` are the ones that may follow the first `skip` arguments, with the values each may have (`null`: a switch, at
+// most `=true` or `=false`; `GLUED`: any, but only after a `=`, so the word after it is judged by itself), and `free` is
+// how many other words may, each matching `word`. `stop` instead names the arguments that do more, where git has too many
+// harmless ones to list; the word after an option that `takes` matches is its value, and after `--` come only paths. An
+// entry with no rule here only reads, can be undone or is a script of ours that checks its arguments:
+// `ship-guard.test.mjs` says which.
 const ANY = /^/;
 const GLUED = 'glued';
 const REPO = { '-R': ANY, '--repo': ANY };
@@ -161,20 +163,25 @@ const GIVEN = [
       '-f': null, '--force': null, '--force-with-lease': GLUED, '--force-if-includes': null, '--no-verify': null } },
   { call: /^git reset --keep origin\//, skip: 3, options: { '-q': null, '--quiet': null } },
   { call: /^git add /, stop: /^(-[^-]*f|--f)/ },
-  { call: /^git (log|diff) /, stop: /^--output(=|$)/ },
-  { call: /^git grep /, stop: /^(-[^-efmABC]*O|--op)/ },
-  { call: /^git fetch origin /, stop: /^--upl/ },
-  { call: new RegExp(`^git switch ((-c )?${BRANCH}|--detach origin/)`), stop: /^(-[^-]*f|--force$|--di)/ },
+  { call: /^git (log|diff) /, stop: /^--output(?!-)/, takes: /^(-[SG]|--grep|--author)$/ },
+  { call: /^git grep /, stop: /^(-[^-efmABC]*O|--op)/, takes: /^-[^-efmABCO]*[ef]$/ },
+  { call: /^git fetch origin /, stop: /^--upl|:(refs\/)?heads\/\*/ },
+  { call: new RegExp(`^git switch ((-c )?${BRANCH}|--detach origin/)`), stop: /^(-[^-]*f|--force(?!-)|--di)/ },
   { call: /^SHIP_QUEUE_PARENT=.* claude -p /s, skip: 0, free: 1, word: /^claude$/, options: { '-p': null, '--output-format': ANY, '--model': ANY, '--effort': ANY, '--permission-mode': ANY, '--add-dir': ANY } },
 ];
 
-// Whether the arguments are only what the rule lets pass; a redirection counts as none.
-// With comments skipped, a word that begins with `#` was quoted and is judged like any other. Without,
+// Whether the arguments are only what the rule lets pass. With `options`, a redirection counts as none, and with
+// comments skipped, a word that begins with `#` was quoted and is judged like any other. Without,
 // it may start a comment: the rest counts as none, unless a word there begins with `-`.
-function onlyGiven(args, { skip = 0, options = {}, free = 0, word = /^[^-]/, stop }, skipComments) {
+function onlyGiven(args, { skip = 0, options = {}, free = 0, word = /^[^-]/, stop, takes }, skipComments) {
   for (let i = skip; i < args.length; i++) {
     const a = args[i];
-    if (stop) { if (stop.test(a)) return false; continue; }
+    if (stop) {
+      if (a === '--') return true;
+      if (stop.test(a)) return false;
+      if (takes?.test(a)) i++;
+      continue;
+    }
     if (!skipComments && a.startsWith('#')) return !args.slice(i).some((later) => later.startsWith('-'));
     if (/^(\d*|&)[<>]+&?[^<>&]+$|^\d*>&\d$/.test(a)) continue;
     // The next word is the file. With a `-` it may be an option instead: a quoted `>` redirects nothing.

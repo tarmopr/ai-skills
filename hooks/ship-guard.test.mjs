@@ -248,7 +248,7 @@ const NOTHING_MORE = [
 test('every wildcard entry of a skill is judged', () => {
   const skills = fileURLToPath(new URL('../skills/', import.meta.url));
   const entries = readdirSync(skills).map((d) => join(skills, d, 'SKILL.md')).filter((f) => existsSync(f))
-    .flatMap((f) => [...readFileSync(f, 'utf8').matchAll(/^ {2}- Bash\((.*\*.*)\)$/gm)].map((m) => m[1].replace(/\b(feature|fix|docs|chore|refactor)\//, '<type>/')));
+    .flatMap((f) => [...readFileSync(f, 'utf8').split(/^---$/m)[1].matchAll(/Bash\((.*?)\)(?=[\s,'"\]]|$)/gm)].map((m) => m[1]).filter((e) => e.includes('*')).map((e) => e.replace(/\b(feature|fix|docs|chore|refactor)\//, '<type>/')));
   assert.deepEqual([...new Set(entries)].sort(), [...Object.keys(DOES_MORE), ...NOTHING_MORE].sort());
   for (const entry of NOTHING_MORE) assert.equal(widerThanGiven(entry.replaceAll('*', 'x')), false, entry);
   for (const [given, more] of Object.values(DOES_MORE)) {
@@ -265,10 +265,18 @@ test('every wildcard entry of a skill is judged', () => {
     `${TIMELINE.replace('-o json', '-o table')} --org https://dev.azure.com/o`, `${TIMELINE} --http-method=GET`,
     'gh pr merge 5 --match-head-commit=abc --squash --delete-branch', 'gh issue comment 5 --repo=o/r --body-file=f',
     'gh pr comment 5 --body "$(cat <<\'EOF\'\ndon\'t\n- x\nEOF\n)"', 'git push -u origin fix/x 2>&1 | tail -3',
+    'gh pr comment 5 -b x', 'gh pr comment 5 -F f', 'gh label create x -c fff -d y', `${P} --method GET`, `${P} -XGET -q .x --slurp`, `${TIMELINE} --organization o`,
+    'git push origin fix/x -u -q -n -o ci.skip', 'git reset --keep origin/fix/x -q', 'git fetch origin +refs/heads/x:refs/remotes/origin/x',
+    // Search text and paths, whatever they look like.
+    "git grep -n -F -e '- Only the user' -- skills", "git grep -nFe '--open' origin/main", 'git grep -n a -- --open.md', "git log -S '--output' -- hooks", "git log --grep '--output'", 'git log -- --output', 'git add -- -f.md',
   ]) assert.equal(widerThanGiven(c), false, c);
   for (const c of [
     '/usr/bin/git add -f .env', 'GH_PAGER= gh pr comment 5 --delete-last', 'git add --f .env', "git grep -1O'sh x' -e a", "git grep -n2O'sh x' -e a",
     "gh pr comment 5 '>' --delete-last", 'gh pr comment 5 > --body --delete-last', 'git push origin feature/x > -o feature/x:main', 'git push origin feature/x --force-with-lease feature/x:main',
+    "git grep --open-files-in-pager='sh x' -e a", "git grep -ne a -O'sh x'", "git log -S a --output=x", RESOLVE.replace('resolveReviewThread', 'deleteRef'),
+    'git switch fix/x --force>/dev/null', 'git diff --output>log f', "git fetch origin -p '+refs/heads/*:refs/heads/*'",
+    ...['docs', 'chore', 'refactor'].map((type) => `git push origin ${type}/x:main`),
+    ...['-u', '-v', '-q', '-n', '-f', '--force', '--no-verify', '--porcelain', '--progress', '--follow-tags', '--force-if-includes'].map((o) => `git push origin feature/x ${o} feature/x:main`),
   ]) assert.equal(widerThanGiven(c), true, c);
   const host = readFileSync(join(skills, 'ship-plan/hosts/github.md'), 'utf8');
   for (const call of [THREADS, REPLY, RESOLVE]) assert.ok(host.includes(call.match(/'.*'/)[0]), call);
@@ -297,7 +305,7 @@ test('a graphql call may vary its fields, not its operation', () => {
 test('calls of an ordinary session do not ask', () => {
   for (const c of [
     'git add -A', 'git log --output-indicator-new=x', 'git worktree add -f ../x main', 'git commit --amend --no-edit', 'gh pr merge 5 --auto --squash --delete-branch', 'gh pr merge 5 --squash --delete-branch=false',
-    'gh pr edit 5 --title x', 'gh issue edit 5 --title x --milestone y', 'az repos pr update --id 5 --title x', "gh api graphql -f query='mutation Other{a}'", 'git push origin feature/x --force-with-lease', 'git push origin main', 'git fetch origin main:main',
+    'gh pr edit 5 --title x', 'gh issue edit 5 --title x --milestone y', 'az repos pr update --id 5 --title x', "gh api graphql -f query='mutation Other{a}'", 'git push origin feature/x --force-with-lease', 'git push origin feature/x --force', 'git push origin feature/x -f --no-verify', 'git push origin main', 'git fetch origin main:main',
     'az repos pr update --id 5 --status completed --squash false --delete-source-branch true --merge-commit-message "Merged PR 5: x" --query status -o tsv',
     `az repos pr update --id 5 ${MERGED} --output tsv`, 'git grep -eTODO', "git grep -e'FOO'", 'git push origin feature/x --force-with-lease=feature/x', 'git push origin feature/x --force-with-lease=feature/x:abc123',
     ...['--force-if-includes', '-v', '--verbose', '--porcelain', '--progress'].map((o) => `git push origin feature/x ${o}`), 'gh pr comment 5 --body x > out.txt',
