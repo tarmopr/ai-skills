@@ -3,8 +3,8 @@
 // authorizes but its `allowed-tools` patterns would let through: a force push, an admin merge and
 // `--no-verify`. It also asks for a prompt, live run or not, when a `gh api` call that
 // `allowed-tools` pre-approves as a read has any argument that a read does not need, a variable
-// included. It catches a run's slips, not evasion: a flag built from a variable or an escape
-// code gets through. Node only, no dependencies. Any internal error allows the call.
+// included. It catches a run's slips, not evasion: a denied flag built from a variable or an
+// escape code gets through. Node only, no dependencies. Any internal error allows the call.
 import { readFileSync } from 'node:fs';
 import { checkoutRoot, isEntry, liveShipRun } from './agent-dispatch.mjs';
 
@@ -130,8 +130,8 @@ const READ_FLAG = /^(--paginate|--slurp|--(hostname|jq)=.*|--method=GET|-XGET)$/
 const READ_OPTIONS = ['--hostname', '--jq', '-q'];
 
 // Whether the arguments after the path are only those of a read; a redirection counts as none.
-// A word that begins with `#` starts a comment, or was quoted when comments were skipped. When
-// they were not, a later word that begins with `-` still counts: the `#` may stand inside an argument.
+// With comments skipped, a word that begins with `#` was quoted and is judged like any other. Without,
+// it may start a comment: the rest counts as none, unless a word there begins with `-`.
 function onlyReads(args, skipComments) {
   for (let i = 2; i < args.length; i++) {
     const a = args[i];

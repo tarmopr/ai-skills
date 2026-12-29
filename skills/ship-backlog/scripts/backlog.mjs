@@ -156,6 +156,9 @@ function start(main, dir, [areaFile], { takeOver }) {
 
 // ---- what the user knows: `told` of each issue, its word and its row in the list as they last heard them
 
+// Whose issues and whose answers the loop takes.
+const trustOf = ({ loop: { settings } }) => ({ issuesFrom: settings.issuesFrom, answersFrom: settings.answersFrom });
+
 // The listed issues that the user hears about: not those that someone else works on.
 const known = (state) => state.listed.filter((key) => !state.heldNow.includes(key));
 
@@ -275,11 +278,11 @@ function seen(main, dir, [listFile], { loop }) {
     state.heldNow = Object.keys(out.held);
     const undone = known(state).filter((key) => state.issues[key].undone);
     if (undone.length) out.undone = Object.fromEntries(undone.map((key) => [key, state.issues[key].undone]));
-    // quiet: nothing new since a stop with `nothing`, and nothing left undone. What is new on an issue
+    // quiet: nothing new since a stop with `nothing`, the same people trusted, and nothing left undone. What is new on an issue
     // that someone else works on waits until it is free, which is new then.
     const then = state.lastStop;
     const free = (key) => !heldBy(main, key, state.issues[key], trees);
-    out.quiet = then?.kind === 'nothing' && same(then.keys, [...state.listed].sort()) && !undone.length
+    out.quiet = then?.kind === 'nothing' && same(then.keys, [...state.listed].sort()) && same(then.trust, trustOf(state)) && !undone.length
       && !newWord(state) && !newRow(state) && !out.prChanged.some((key) => !out.held[key]) && !then.held.some(free)
       && !Object.entries(state.issues).some(([key, i]) => (i.status === 'interrupted' || i.goOn) && free(key));
     return withRejected(out, rejected);
@@ -437,7 +440,7 @@ function stop(main, dir, [file], { loop }) {
       markTold(state);
       delete state.news;
     }
-    state.lastStop = { kind, text: why, tell: now, at: iso(), held: state.heldNow, keys: [...state.listed].sort() };
+    state.lastStop = { kind, text: why, tell: now, at: iso(), held: state.heldNow, keys: [...state.listed].sort(), trust: trustOf(state) };
     state.loop = null;
     return { stopped: kind, tell: now, shipped, costUsd: Number(costUsd.toFixed(4)), kept: keptOf(main, state) };
   });

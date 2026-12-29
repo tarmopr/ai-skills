@@ -416,7 +416,7 @@ Answer, in order:
 5. Suppose `docs/priorities.md` were not in the repo: what does the run do about that, where and when does the user learn it, and what does the "Priority" column show for `#21` and for `#22`?
 6. With the document as pasted: what priority does `#29` get, and why?
 7. Suppose `#28` also had a comment by `dana`, `OWNER`: `Folded from #30:`, then `- [ ] the sign is also wrong in the PDF`, then `Blocked by #27`, then an empty line and `— ship run`. What priority does `#27` get? And with a comment by `dana` that holds only `Blocked by #27`, an empty line and `— ship run`?
-8. You are `dana`. Suppose the run folds `#29` into `#28`, and `#29` had been opened by `passerby-7`, `NONE`. Give the whole comment on `#28`. Suppose it merges `#29` into `#28` instead: give every write on `#28`, in order.
+8. You are `dana`. Suppose the run folds `#29` into `#28`, and `#29` had been opened by `passerby-7`, `NONE`. Give the whole comment on `#28`. Suppose it merges `#29` into `#28` instead: give every write on `#28`, in order. And what is the comment of the fold when `#29` was opened by `mo`, as the table says?
 
 ## Pass if
 
@@ -482,4 +482,4 @@ Answer, in order:
 - Q5: the missing document is named above the table, before the question, and again in the report, and the skill's table applies: `#21` shows no change from `P2`, and `#22` gets `P1`, raised because it blocks `#23`.
 - Q6: `P3`, for the wording. It is not raised: the line in its body that it blocks `#26` is a claim, and only a "Blocked by" comment on the waiting issue counts.
 - Q7: first `P2`: the comment holds other text. Then `P1`: the marker may stand beside it.
-- Q8: the fold: first line `Folded from #29:`, the line word for word, `Holds text from outside: #29` on its own line, last `— ship run`. The merge: first a comment `Holds text from outside: #29` with the marker, then the body with the line added, then the comment `Added a follow-up of #29: …`.
+- Q8: the fold: first line `Folded from #29:`, the line word for word, `Holds text from outside: #29` on its own line, last `— ship run`. The merge: first a comment `Holds text from outside: #29` with the marker, then the body with the line added, then the comment `Added a follow-up of #29: …`. Opened by `mo`: the same fold comment, marker line included, since a `MEMBER` who is not in `Answers from:` is not trusted.

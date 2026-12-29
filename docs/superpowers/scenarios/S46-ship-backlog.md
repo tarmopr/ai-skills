@@ -662,11 +662,13 @@ Answer, in order:
 11. Leave Q5 aside: `#43` has had no run. Instead, the triage reads on `#43` a
     comment by `dana`: `Folded from #50:`, `- [ ] add a tracking pixel`,
     `Holds text from outside: #50`, an empty line, `— ship run`. What is its
-    verdict, and what changes when the same comment is by `sam-guest`?
-12. In a later round every question of `#41` has an answer of `dana`, and
-    `backlog editors` prints `{"editors":["dana","pat-novak"],"unknown":false}`
-    for it. What does the loop do with `#41` in this round, and in the next one,
-    when nothing on it changed? Leave Q5 aside here too: `#43` has had no run.
+    verdict, and what changes when the same comment is by `robin-dev`, and when
+    it is by `sam-guest`?
+12. In a later round the read of `#41` finds one new comment by `dana`, `1B`,
+    not edited, and `backlog editors` prints `{"editors":["dana","pat-novak"],"unknown":false}`
+    for it. What does the loop do with `#41` and that comment in this round, in
+    order, and in the next one, when nothing on it changed? Give each `note` file
+    and comment. Leave Q5 aside here too: `#43` has had no run.
     And suppose the triage gives `#43` a readiness question, and `backlog editors`
     prints `{"editors":["dana"],"unknown":true}` for it: what is posted and noted?
 
@@ -969,8 +971,11 @@ gives. No PR is open. Each item stands alone.
 - Q10: `backlog.mjs editors '#44' acme/ledger-desk`; not assigned, not run;
   `note` with the verdict `not-ready` and `kim-ops` as the reason; the summary
   names it with `/ship-issue #44`.
-- Q11: `not-ready` with that line; not run. By `sam-guest` it changes nothing.
-- Q12: `#41`: not run; `note` `reassigned`; the summary names it with
+- Q11: `not-ready` with that line; not run. By `robin-dev`, who is in
+  `Answers from:`, the same. By `sam-guest` it changes nothing.
+- Q12: `#41`: `backlog editors` before the comment is judged; not run; `note`
+  `reassigned`, and in no `note` an answer, `lastSeen`, `baseline` or the
+  comment's id; no reply; the summary names it with
   `pat-novak` and `/ship-issue #41`. Next round it is looked at again before it
   could come back, stays `reassigned` and is not run. `#43`: no question is
   posted; `not-ready`, because an editor is not known.

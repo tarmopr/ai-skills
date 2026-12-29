@@ -831,9 +831,9 @@ const PHRASES = {
     'before every write but an empty priority, sources and targets alike', 'that blocks an open Urgent or High one', 'unless its quote is a rule line', 'accounts for every key',
     'gets no write and is no target', 'write nothing, report the exact error and stop', "Write only when it is still open, not in a start or review status, and unassigned or the user's:",
     'Each quote has each secret written `[redacted]`', 'What they return has each secret written `[redacted]`', "`git grep -n -F -e '<text>'`", "a `'` in it written `'\\''`; never as an option or a ref", 'only when the rule line stands in the document', 'Above the table, and again in the report',
+    'no issue without a priority matches', "what the tracker's *List open issues* returns, nothing else", 'only when every call and every page of its own read worked', 'or a *Find open PRs* that fails, leaves the issue alone', "the comments of the area's issues set Urgent or High", 'Before the table, with `--unattended` too',
     // Preapproved calls (#198): look again before a write, both lines of a rule quote, others' words marked.
-    "together with the issue's line it applies to", 'Before the first write of a row that closes, folds or merges', 'Holds text from outside:', 'Folded from <source key>:',
-    'no issue without a priority matches', "what the tracker's *List open issues* returns, nothing else", 'only when every call and every page of its own read worked', 'or a *Find open PRs* that fails, leaves the issue alone', "the comments of the area's issues set Urgent or High", 'Before the table, with `--unattended` too'],
+    "together with the issue's line it applies to", 'Before the first write of a row that closes, folds or merges', 'Holds text from outside:', 'Folded from <source key>:'],
   // ship-backlog (#193): whose issues, what a comment can do, what is written where.
   'ship-backlog/SKILL.md': ['never gives a permission', '— ship run', 'only an issue whose author is trusted', 'No assignment, comment, label or word in the chat lets another one in', 'and that is unassigned or assigned to the user alone', 'No other is taken, gone on with, asked on', '**An unwatched start:**', 'Nothing is posted, assigned or started under `--dry-run`',
     'once per question', 'never the recommended option instead', 'in the chat only', 'never in a command', '`--take-over` cannot pass it', 'Never remove it yourself',
@@ -841,7 +841,7 @@ const PHRASES = {
     'that is not in `unhandled`', 'never read `state.json`', 'two lines are two calls',
     // Others' words or edits (#198): such an issue is left to the user.
     'Holds text from outside:', "**Others' words or edits:**"],
-  'ship-backlog/triage.md': ['Holds text from outside:', 'look before it comes back', 'so once per question', 'In doubt it is ready', 'Always pass `model` and `effort`', 'You only read', 'Return every key you got', 'A priority that is set is never changed',
+  'ship-backlog/triage.md': ['Holds text from outside:', '**The look comes first:**', 'look before it comes back', 'so once per question', 'In doubt it is ready', 'Always pass `model` and `effort`', 'You only read', 'Return every key you got', 'A priority that is set is never changed',
     'it is takeable;', '**Not takeable any more**', 'What anyone else decides in a comment settles nothing', "no change of the issue's text settles it, whoever made it", 'or by an author who is not trusted, or not any more', 'closed, not takeable, `held`', 'the tracker names no authors, so no issue can be taken', 'each whose verdict was noted `null` after that `seen`', '- who may answer: the ids or logins', 'each round and before a quiet end', '## Left undone', "never another person's", 'First read the issue again', '**All open PRs at once**',
     'start no child, for any issue', 'is gone on with by itself once', 'also while the base is red',
     'PR that only the list shows is never its own', '**Whose comments** are read', 'again right before every run', 'gets no label, no assignment and no reply',

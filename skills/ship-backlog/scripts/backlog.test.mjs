@@ -1304,6 +1304,26 @@ test('quiet: only after a stop with `nothing`, and only for the same list', (t) 
   assert.equal(quiet(after), false);
 });
 
+test('quiet: not on the first start after `Answers from:` or `Issues from:` changed', (t) => {
+  const w = setup(t);
+  const config = (...lines) => put(join(w.main, '.claude', 'ship-plan.md'), [...CONFIG, '## Backlog', ...lines]);
+  const start = () => {
+    w.start();
+    const { quiet } = w.ok(['seen', w.file([{ key: 'A-1', updatedAt: NOW, blockers: [], pr: null }])]);
+    w.ok(['stop', w.file({ kind: 'nothing', text: 'why' })]);
+    return quiet;
+  };
+  config('- Answers from: robin-dev');
+  start();
+  assert.equal(start(), true);
+  config('- Answers from: robin-dev, pat');
+  assert.equal(start(), false);
+  assert.equal(start(), true);
+  config('- Answers from: robin-dev, pat', '- Issues from: anyone');
+  assert.equal(start(), false);
+  assert.equal(start(), true);
+});
+
 test('quiet: never while something is left undone; seen names it', (t) => {
   const w = setup(t);
   const row = (key, updatedAt = NOW) => ({ key, updatedAt, blockers: [], pr: null });
