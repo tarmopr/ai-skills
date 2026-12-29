@@ -81,6 +81,7 @@ const GIT_OPTIONS_WITH_VALUE = ['-C', '-c', '--git-dir', '--work-tree', '--names
 // The program's name: alone, after a path or glued to a substitution.
 const GIT = /(^|[/)])git$/;
 const GH = /(^|[/)])gh$/;
+const PROGRAM = /(^|[/)])(gh|git|az)$/;
 // A subcommand or option without a substitution glued to its end.
 const bare = (word) => word?.endsWith(')') ? word.replace(/\$?\..*/s, '') : word;
 
@@ -135,7 +136,8 @@ const GLUED = 'glued';
 const REPO = { '-R': ANY, '--repo': ANY };
 const READ = { '--hostname': ANY, '--jq': ANY, '-q': ANY, '--paginate': null, '--slurp': null };
 const FIELD = /^(?!query=|operationName=)\w+=/;
-const INVOKE = { '--route-parameters': ANY, '--api-version': ANY, '--query': ANY, '-o': ANY, '--output': ANY, '--org': ANY, '--organization': ANY };
+const AZ = { '--query': ANY, '-o': ANY, '--output': ANY, '--org': ANY, '--organization': ANY };
+const INVOKE = { ...AZ, '--route-parameters': ANY, '--api-version': ANY };
 const PARAMETER = { free: Infinity, word: /^\w+=/ };
 const BRANCH = '(feature|fix|docs|chore|refactor)/';
 const GIVEN = [
@@ -153,7 +155,7 @@ const GIVEN = [
   { call: /^az devops invoke --area git --resource pullRequestThreads /, skip: 6, options: { ...INVOKE, '--in-file': ANY, '--http-method': /^(GET|POST|PATCH)$/ }, ...PARAMETER },
   { call: /^az devops invoke --area git --resource pullRequestThreadComments /, skip: 6, options: { ...INVOKE, '--in-file': ANY, '--http-method': /^(GET|POST)$/ }, ...PARAMETER },
   { call: /^az repos pr update --id .*--status completed --squash (true|false) --delete-source-branch true/s, skip: 3,
-    options: { '--id': ANY, '--status': /^completed$/, '--squash': ANY, '--delete-source-branch': /^true$/, '--query': ANY, '-o': ANY, '--output': ANY, '--org': ANY, '--organization': ANY, '--merge-commit-message': ANY } },
+    options: { ...AZ, '--id': ANY, '--status': /^completed$/, '--squash': ANY, '--delete-source-branch': /^true$/, '--merge-commit-message': ANY } },
   { call: new RegExp(`^git push (-u )?origin ${BRANCH}`), skip: 2, free: 2, word: new RegExp(`^(origin|${BRANCH}[^:]*)$`),
     options: { '-u': null, '--set-upstream': null, '-q': null, '--quiet': null, '-v': null, '--verbose': null, '--porcelain': null, '--progress': null, '-n': null, '--dry-run': null, '-o': ANY, '--follow-tags': null,
       '-f': null, '--force': null, '--force-with-lease': GLUED, '--force-if-includes': null, '--no-verify': null } },
@@ -180,14 +182,13 @@ function onlyGiven(args, { skip = 0, options = {}, free = 0, word = /^[^-]/, sto
     const [, name, glued] = /^(--[^=]+)=(.*)$/s.exec(a) ?? [a, a];
     if (Object.hasOwn(options, name)) {
       const values = options[name];
-      if (values === GLUED) continue;
-      if (values ? !values.test(glued ?? args[++i] ?? '') : !/^(true|false)$/.test(glued ?? 'true')) return false;
+      if (values === null) {
+        if (!/^(true|false)$/.test(glued ?? 'true')) return false;
+      } else if (values !== GLUED && !values.test(glued ?? args[++i] ?? '')) return false;
     } else if (a.startsWith('-') || !word.test(a) || --free < 0) return false;
   }
   return true;
 }
-
-const PROGRAM = /(^|[/)])(gh|git|az)$/;
 
 // Whether the line has a call that an entry pre-approves and that is more than the skills give. A word that
 // holds spaces is read again as a line, as in blockedIn.

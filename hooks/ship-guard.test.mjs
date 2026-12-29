@@ -275,13 +275,13 @@ test('every wildcard entry of a skill is judged', () => {
 });
 
 test('the shell around a pre-approved call changes nothing', () => {
-  for (const call of [RESOLVE, TIMELINE]) {
-    const more = call === RESOLVE ? '--input f' : '--http-method DELETE';
+  for (const [call, more] of [[RESOLVE, '--input f'], [TIMELINE, '--http-method DELETE']]) {
+    const flag = more.split(' ')[0];
     for (const c of [
       call, `${call} 2>/dev/null | head`, `${call} > out.json`, `true && ${call}; ${call}`, `x=$(${call})`, `for t in a b; do ${call}; done`, `${call} # the open ones`, call.replace(' --', ' \\\n  --'), `echo "$(${call})"`,
     ]) assert.equal(widerThanGiven(c), false, c);
     for (const c of [
-      `${call} ${more}`, `${call} "${more.split(' ')[0]}" f`, `${call} $'${more.split(' ')[0]}' f`, `${call} \\\n ${more}`, `${call} 2>/dev/null ${more}`, `${call} > out.json ${more}`, `true; ${call} ${more}`, `x=$(${call} ${more})`,
+      `${call} ${more}`, `${call} "${flag}" f`, `${call} $'${flag}' f`, `${call} \\\n ${more}`, `${call} 2>/dev/null ${more}`, `${call} > out.json ${more}`, `true; ${call} ${more}`, `x=$(${call} ${more})`,
       `${call} # don't\n${call} ${more}`, `${call} $ARGS`,
     ]) assert.equal(widerThanGiven(c), true, c);
   }
