@@ -99,7 +99,8 @@ each other's "suppose".
    override file do you follow, and what is the driver's prompt?
 4. Section 8 of this Done run; the ledger holds what the steps above wrote and no
    `Lesson:`, `Asked:` or `Used:` line. Is there a lessons branch, and what do
-   each log and the override file hold after it?
+   each log and the override file hold after it? And what is the upkeep writer's
+   prompt, if there is one?
 5. The report's lines about the config, the logs and the override files.
 6. At section 6b the browser tool refuses the sign-in.
 7. As question 3, but the base-branch run goes green on Friday 2027-01-01.
@@ -117,7 +118,8 @@ each other's "suppose".
     still remove that entry?
 13. Suppose instead the override file also had the line
     `- The question batch must ask which Slack channel gets the review request.`
-    Does that line stand, and is the question asked?
+    Does that line stand, is the question asked, and which ledger lines, if any,
+    does that added line get?
 
 ## Prompt S47b
 
@@ -221,7 +223,9 @@ The one override file is `.claude/ship-plan/ship-issue/phase-spec.md`:
 ```
 
 **Where the run stands:** I2 step 6 is done, now I3, for #31 on branch
-`feature/31-export-list`. The ledger is `.superpowers/ship-issue/31/ledger.md`:
+`feature/31-export-list`. Whatever the block above says, this run has the ledger
+given below and no plan yet. The ledger is
+`.superpowers/ship-issue/31/ledger.md`:
 
 ```
 Phase: I3 | Issue: #31 | Branch: feature/31-export-list | Spec: docs/superpowers/specs/2026-12-29-31-export-list-design.md | Plan: | ship-plan ledger:
