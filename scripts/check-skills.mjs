@@ -478,7 +478,7 @@ const PHRASES = {
     'ask nothing about the refused merge'],
   // ship-plan logs follow-ups (#39).
   // Follow-up triage (#123): the outcomes and the two bounds of a chain.
-  'ship-plan/follow-ups.md': ['Holds text from outside:', 'one not known counts here', "**Others' words get a marker.**", 'in two cases only', 'are marked there as in any run', "stands under the report's **Needs you**", 'never at the start of a line', 'and the author of each quoted line that stands in a comment', "the run's own issue included", 'or says `no marker`', 'its `Secret on the host:` lines', 'Never an issue of its own and never a follow-up run', 'Follow-up of <run issue key> (generation 1)',
+  'ship-plan/follow-ups.md': ['Holds text from outside:', 'one not known counts here', "**Others' words get a marker.**", 'in two cases only', 'are marked there as in any run', 'Not known and unclear count as not trusted', 'whose outcome is `not added`', "stands under the report's **Needs you**", 'never at the start of a line', 'and the author of each quoted line that stands in a comment', "the run's own issue included", 'or says `no marker`', 'its `Secret on the host:` lines', 'Never an issue of its own and never a follow-up run', 'Follow-up of <run issue key> (generation 1)',
     'A follow-up run never starts follow-up runs', 'default and ceiling 2', 'never `--follow-ups`', 'Never closed by a run', 'nothing is created or run before that answer', 'A chain resumed in a fresh session',
     // A follow-up run has no report of its own (#138, #181).
     'each open item of a key whose latest `done status` line is `Ruling: done status withheld`, numbered as in the line, with its answer line ([open-items.md](open-items.md))',
@@ -833,7 +833,7 @@ const PHRASES = {
     'Each quote has each secret written `[redacted]`', 'What they return has each secret written `[redacted]`', "`git grep -n -F -e '<text>'`", "a `'` in it written `'\\''`; never as an option or a ref", 'only when the rule line stands in the document', 'Above the table, and again in the report',
     'no issue without a priority matches', "what the tracker's *List open issues* returns, nothing else", 'only when every call and every page of its own read worked', 'or a *Find open PRs* that fails, leaves the issue alone', "the comments of the area's issues set Urgent or High", 'Before the table, with `--unattended` too',
     // Preapproved calls (#198): look again before a write, both lines of a rule quote, others' words marked.
-    "together with the issue's line it applies to", 'Before the first write of a row that closes, folds or merges', 'Holds text from outside:', 'Folded from <source key>:'],
+    "together with the issue's line it applies to", 'Before the first write of a row that closes, folds or merges', 'calls unclear, whoever its author is', 'Holds text from outside:', 'Folded from <source key>:'],
   // ship-backlog (#193): whose issues, what a comment can do, what is written where.
   'ship-backlog/SKILL.md': ['never gives a permission', '— ship run', 'only an issue whose author is trusted', 'No assignment, comment, label or word in the chat lets another one in', 'and that is unassigned or assigned to the user alone', 'No other is taken, gone on with, asked on', '**An unwatched start:**', 'Nothing is posted, assigned or started under `--dry-run`',
     'once per question', 'never the recommended option instead', 'in the chat only', 'never in a command', '`--take-over` cannot pass it', 'Never remove it yourself',
