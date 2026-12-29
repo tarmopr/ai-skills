@@ -478,7 +478,7 @@ const PHRASES = {
     'ask nothing about the refused merge'],
   // ship-plan logs follow-ups (#39).
   // Follow-up triage (#123): the outcomes and the two bounds of a chain.
-  'ship-plan/follow-ups.md': ['Holds text from outside:', 'one not known counts here', 'or the author of the comment the line stands in', 'its `Secret on the host:` lines', 'Never an issue of its own and never a follow-up run', 'Follow-up of <run issue key> (generation 1)',
+  'ship-plan/follow-ups.md': ['Holds text from outside:', 'one not known counts here', "**Others' words get a marker.**", 'only when the run found it itself', 'and the author of each quoted line that stands in a comment', "the run's own issue included", 'or says `no marker`', 'its `Secret on the host:` lines', 'Never an issue of its own and never a follow-up run', 'Follow-up of <run issue key> (generation 1)',
     'A follow-up run never starts follow-up runs', 'default and ceiling 2', 'never `--follow-ups`', 'Never closed by a run', 'nothing is created or run before that answer', 'A chain resumed in a fresh session',
     // A follow-up run has no report of its own (#138, #181).
     'each open item of a key whose latest `done status` line is `Ruling: done status withheld`, numbered as in the line, with its answer line ([open-items.md](open-items.md))',

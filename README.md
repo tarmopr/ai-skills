@@ -53,10 +53,10 @@ lasts in headless children over several days.
   edit by anyone but you and `Answers from:`, or one whose editor is not known, the issue is left to you. On Linear and
   Jira edits are not checked, so whoever your tracker lets edit your issues can change what gets built. Words of an
   author the loop does not trust are marked with `Holds text from outside: …` when `groom-backlog` merges or folds them
-  into another issue, or a run takes them into a new follow-up issue; so is a follow-up that only someone else's PR
-  comment asks for. A marked issue is left to you too: read it, then delete that line and comment on the issue, which
-  makes the loop look again, or ship it with `/ship-issue <KEY>`. Lines that someone else only edited are not marked
-  when they are copied. `Issues from: anyone` drops these checks.
+  into another issue, or a run takes them into a new follow-up issue; so is a follow-up that only someone else asks for,
+  in a PR comment or on the issue. A marked issue is left to you too: read it, then delete that line and comment on the
+  issue, which makes the loop look again, or ship it with `/ship-issue <KEY>`. Lines that someone else only edited are
+  not marked when they are copied. `Issues from: anyone` drops these checks.
 - **What it takes:** of these, open issues, not in progress or in review, with every blocker done, no open
   sub-issues and no open PR. One that itself names an open decision gets a question instead; one that needs no
   change in the repo is left. An issue it had already started is left too while a PR that is not its own run's is

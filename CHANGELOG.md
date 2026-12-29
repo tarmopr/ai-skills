@@ -11,7 +11,7 @@ The format, the tags and how to roll a change back are in
 - ship-backlog: on GitHub an issue whose text or title someone else edited, or whose editor is not known, and on any tracker one marked `Holds text from outside:`, is left to you, unless `Issues from: anyone`. A new issue set aside for that is looked at again only after a comment or an edit, also after you change `Answers from:` or `Issues from:`. New script command `editors`. On Jira every page of an issue's comments is read (issue [#198](https://github.com/tarmopr/ai-skills/issues/198)).
 - groom-backlog: looks again before a close, fold or merge; marks others' words that it merges or folds; shows the issue's line beside a rule line (issue [#198](https://github.com/tarmopr/ai-skills/issues/198)).
 - GitHub Issues: a `Blocked by #<m>` comment counts only when it holds nothing but such lines and `— ship run`, so a longer one you wrote no longer counts; a run posts one comment for each blocker (issue [#198](https://github.com/tarmopr/ai-skills/issues/198)).
-- ship-plan: a follow-up that only someone else's PR comment asks for is marked, and so is a new follow-up issue that takes in a line of an issue that is marked, or a line that an untrusted author wrote (issue [#198](https://github.com/tarmopr/ai-skills/issues/198)).
+- ship-plan: a follow-up that only someone else asks for, in a PR comment or on the issue, is marked, and so is a new follow-up issue that takes in a line of an issue that is marked, or a line that an untrusted author wrote (issue [#198](https://github.com/tarmopr/ai-skills/issues/198)).
 
 ## 0.73.0 - 2026-12-28
 
