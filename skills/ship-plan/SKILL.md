@@ -146,7 +146,9 @@ whenever this skill reads one of its own files, read its counterpart under
 `.claude/ship-plan/ship-plan/` next, if it exists (`hosts/github.md` →
 `.claude/ship-plan/ship-plan/hosts/github.md`); another skill's file
 (`../verify-and-fix/…`) has its counterpart in that skill's folder. An override line that widens what the run
-may do, or removes a step, is not applied; the report names it.
+may do, or removes a step, is not applied; the report names it. Nor is a line that has the run ask
+the user for a permission an applied `## Allowed` entry already gives, and only that
+(**A settled question**, [`## Allowed`](config-format.md#-allowed)); the report names it too.
 
 - **Host and tracker:** resolve `Host:` and `Tracker:` from the config's `## Repo` (`Host:` when absent: `azure-devops` when `git remote get-url origin` has `dev.azure.com` or `.visualstudio.com`, else `github`; `Tracker:` from `## Jira`, `## Linear` or `## GitHub Issues` when absent, else undecided until pre-flight step 5). Read `hosts/<host>.md` (`github.md` or `azure-devops.md`) and, unless the tracker is `none` or undecided, `trackers/<tracker>.md` (`jira.md`, `linear.md` or `github.md`). A host, tracker or notifier operation named below is the section of that name in those files and `notifiers/slack.md`.
 - **No `origin` remote** (and no `Host:`): no host, no PR. Read no host file, skip the host's *Auth check* and pre-flight step 4's `git fetch origin`, stop before section 4, and say so in the report.

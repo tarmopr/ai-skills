@@ -255,6 +255,8 @@ const PHRASES = {
     // Resume lines name the run (#132).
     'A line that only resumes the run is `/ship-plan <run>:`',
     'with nothing left to plan',
+    // A question the config already answers (#201).
+    'an applied `## Allowed` entry already gives',
   ],
   'ship-plan/runner-child.md': [...RUNNER_PHRASES, 'An answer about a moved PR branch that does not count', "never a channel's name", 'a line in a ship-plan ledger only by ship-plan, after the check its `modes.md` names'],
   'ship-plan/modes.md': [
@@ -801,7 +803,9 @@ const PHRASES = {
     '`test "$(git rev-parse HEAD)" = "$(git rev-parse <sha>)" && git diff --cached --quiet -- \'<file>\' … && git reset --soft HEAD~1 && git restore --staged -- \'<file>\' …', "`git switch '<branch>'`", 'What that `delta after cap` finds is handled at `fast` and `balanced`',
     'A repo with no `## UI testing` section has no scenarios',
     // A moved PR branch (#178).
-    'or the PR branch moved on the host (review-comments.md): those write', "Before every push to an open PR's branch"],
+    'or the PR branch moved on the host (review-comments.md): those write', "Before every push to an open PR's branch",
+    // A question the config already answers (#201).
+    'an applied `## Allowed` entry already gives'],
   // A downshift never lowers what blocks (#67).
   'verify-and-fix/review-comments.md': ['name those commits (the SHAs, each with the read command of ship-plan\'s phase-merge.md section 4R, step 3; of a rewrite, also those taken off) in the report, in the chat only,', 'any of its triggers for the level in force',
     // A person's change in a file a fix edits (#143).
@@ -938,7 +942,9 @@ const PHRASES = {
     // Resume and handoff gaps (#77).
     'Ruling: I5 done', 'is not written again, and counts as working',
     // Cheaper and more careful runs (#105).
-    'An ignored plan or spec exists only'],
+    'An ignored plan or spec exists only',
+    // A question the config already answers (#201).
+    'an applied `## Allowed` entry already gives'],
   'ship-plan/config-format.md': [
     'A missing `.github/` folder', 'Tracker:', 'Host:', 'read [config-drafting.md](config-drafting.md)',
     // Repo overrides and `## Allowed`: the override layout, the closed list, the loosening rule, the new fields.
@@ -956,6 +962,8 @@ const PHRASES = {
     'that makes the run deeper', 'is a risk diff',
     // Priorities (#193).
     '`Priority labels:`', 'at least two',
+    // A question the config already answers (#201).
+    '**A settled question:**',
   ],
   'ship-plan/profiles.md': ['--profile', 'Downshift lines:', 'repro:', '**Blocks the loop**',
     // Profile follow-ups (#52).
