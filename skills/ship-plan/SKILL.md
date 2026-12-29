@@ -302,6 +302,7 @@ read them by index:
    what you see now, not the entry, and record it `failed`. A question whose standing answer
    failed then goes through section 3 like any other question: ruled when the confidence test
    passes (what you see now is the quote), else parked for the batch; never settled by the failed entry.
+7. **An entry whose `Answer:` is to ask, or only points to an `## Allowed` line, is no standing answer** (`pending` is neither: it waits for the batch). It settles nothing and calls for no question. When the config answers its question, by an applied `## Allowed` entry or any other section, do not ask (when an override line asks it too, only such an entry counts): the log entry gets no `Used:` line but a `Stale:` line, if it has none ([phase-implement.md](phase-implement.md), section 0, step 7). Otherwise the question goes through section 3 like one with no entry, is asked once however many entries and override lines name it, and the entry gets `Used: … — ok`.
 
 ### The ledger
 
@@ -329,7 +330,7 @@ goes in the plan, a commit or the PR): phase changes, `Ruling:` lines, `Asked:`
 lines (every question put to the user, with its answer), questions parked, CI
 results, `Lesson:` lines (each names something a skill, prompt or repo file
 should change; a re-check that found nothing changed is not one), `Used:`,
-`Removed:`, `Corrected:`, `Missed:` and `Proposed move:` lines, and a `Branch: <name>`
+`Removed:`, `Corrected:`, `Missed:`, `Stale:` and `Proposed move:` lines, and a `Branch: <name>`
 line once the branch exists (section 1), which a resume switches to.
 **After a context compaction, resume from the ledger and `git log`, not from
 memory.** `questions.md` sits next to it (section 3). `verify-and-fix` keeps its

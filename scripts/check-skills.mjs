@@ -257,6 +257,7 @@ const PHRASES = {
     'with nothing left to plan',
     // A question the config already answers (#201).
     'an applied `## Allowed` entry already gives',
+    'is no standing answer** (`pending` is neither',
   ],
   'ship-plan/runner-child.md': [...RUNNER_PHRASES, 'An answer about a moved PR branch that does not count', "never a channel's name", 'a line in a ship-plan ledger only by ship-plan, after the check its `modes.md` names'],
   'ship-plan/modes.md': [
@@ -313,7 +314,9 @@ const PHRASES = {
     // Answers about an issue left open (#170).
     'nor the part of an answer that tells the run to commit a change a fix waits on', '(also with no `<item>`)', 'a pasted PR URL goes into no ledger line before',
     // A moved PR branch (#178).
-    'about a moved PR branch that does not count'],
+    'about a moved PR branch that does not count',
+    // A question the config already answers (#201): pre-flight names stale lines.
+    '**Stale lines.**'],
   // Acceptance criteria before the done status (#109).
   'ship-plan/runner-session.md': ['has the error of a failed write', 'for a queue in the chat only: one whose line ends `text not read: …`', 'one with `merge held` as its why, or with an open hold: nobody merges it before', 'each `Secret on the host:` line', 'for a queue in the chat only, left out of the posted comment', 'Ruling: done status withheld', 'An item that starts with `Done means:` or `criteria not checked:` gets only `check again`',
     // Secrets, untrusted text and permissions (#74).
@@ -885,7 +888,9 @@ const PHRASES = {
     "holds this run's issue and no other", "printf '' > <ledger dir>/linked.md", 'assignees,comments >> <ledger dir>/linked.md', 'its first line is `<key> (<status>, <relation>) <title>`',
     'one line per link, `<key>: <relation>`', "an issue's text never goes into a shell command",
     // I0 names the run, and a PR alone gets its next command (#132).
-    'then always `--session`', 'to type in a checkout on the PR\'s branch', 'The report never writes the PR\'s branch name', 'or either cannot be read, the report says so', 'says to read its changes on the host, `.claude/` included, before checking its branch out or running'],
+    'then always `--session`', 'to type in a checkout on the PR\'s branch', 'The report never writes the PR\'s branch name', 'or either cannot be read, the report says so', 'says to read its changes on the host, `.claude/` included, before checking its branch out or running',
+    // A question the config already answers (#201): a settled `Q<n>` leaves the spec.
+    'so that its marker leaves the spec'],
   // Long waits (#63).
   'ship-issue/phase-plan.md': ['the batch answers (the Slack item as I3 writes it, never a channel\'s name)', 'row "After the Plan stage"',
     // Whole-run profiles (#61).
