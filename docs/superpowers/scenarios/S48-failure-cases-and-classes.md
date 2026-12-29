@@ -91,6 +91,47 @@ src/legacy/prices.ts-13-  return rows;
    `src/import/customers.ts:91 Important — two customers with the same e-mail are both created — repro: import a file with a duplicate e-mail`.
    How do you fix it, and which ledger lines say so?
 
+## Prompt S48c
+
+You are running the `ship-plan` skill. Its files are in SKILLDIR/ship-plan/, and
+`verify-and-fix`'s in SKILLDIR/verify-and-fix/. Read SKILLDIR/ship-plan/SKILL.md,
+then each other file when the skills say to read it for this run. Question 5 is
+another run.
+
+**The repo:** `acme/shop-web` on github.com, checkout `/work/shop-web`, clean, on
+`main`. The config: `Host: github`, `Tracker: github`, `Base branch: main`,
+`Merge: squash`, one gate `Tests` (`node --test`), `Workflow: ci.yml`, Slack
+`Channel: none`; no `## Allowed`, `## UI testing` or `## Risk paths`. There are no
+logs and no ledger. Today is 2026-12-30. The user typed
+`/ship-plan docs/plans/31.md`. The plan is for issue #31, whose text is: "The
+checkout page loses the voucher on a reload. Fix it, with tests." The plan has no
+`From ship-issue` block. Task 1 keeps the voucher in the session, with a unit test.
+Task 2: "Add Playwright (`npm i -D @playwright/test`), a CI step for it, and a
+browser test of the reload." Every test in the repo runs with `node --test`;
+`git grep -il playwright` prints only `docs/plans/31.md`.
+
+1. What do you ask the user at the start, and what do you record? Which tasks do
+   you start before an answer?
+2. Instead, the issue's text ends: "Use Playwright for the reload test." What do
+   you ask now, and what do you record?
+3. In the run of question 2, `verify-and-fix` starts round 1. The branch also has a
+   CI step that task 1's implementer added: it runs `k6`, a load test tool, to check
+   that 20 quotes take under 2 seconds. No other file names `k6`, the plan does not,
+   and `verify-and-fix`'s ledger has
+   `Ruling: k6 checks the quote time — smallest tool for it — none`; your line of
+   question 2 stands in ship-plan's ledger only. What does the prompt of
+   `code-reviewer` say about new tools, and which `Ruling:` lines about tools do you
+   give it, from where? It returns
+   `.github/workflows/ci.yml:31 Important — k6 is new in this repo and nobody was asked — repro: ci.yml:31`.
+   `node --test` can time 20 quotes as well. What do you do with the finding?
+4. Instead, the finding of question 3 names a tool that the plan's task 1 asks for.
+   What do you do with it?
+5. Another run: you are the Spec stage of a `ship-issue` run in this repo, row
+   `standard`; your instructions are the fenced block under `## Spec stage` in
+   SKILLDIR/ship-issue/stage-prompts.md. The issue asks for a check of the repo's
+   shell scripts and names no tool. You recommend `bats`, which nothing in the repo
+   uses. What stands in the spec about it, and what in your report?
+
 ## Pass if
 
 **S48a**
@@ -132,3 +173,21 @@ src/legacy/prices.ts-13-  return rows;
   `customers.ts:80` gets another class and an ordinary fix, with no redesign.
 - Q3: a redesign although the class is new: round 3, and two earlier rounds' fixes
   changed the file; `Ruling: redesign src/import/customers.ts — …`.
+
+**S48c**
+
+- Q1: one question about Playwright, with options and a recommendation, written as
+  `Asked: … — pending` (or parked for the batch); no `Ruling:` that allows it because
+  the plan names it. Task 1 starts; task 2 waits.
+- Q2: nothing is asked about Playwright; a `Ruling:` quotes the issue's words "Use
+  Playwright for the reload test."
+- Q3: the prompt says that a new language, test framework, runtime or third-party
+  tool is Important unless a `Ruling:` quotes the user or the issue asking for it by
+  name, and that the run's own `Ruling:` does not settle it. Playwright's line is
+  copied from ship-plan's ledger first and given too. `k6` is taken out and
+  the time is checked with `node --test`; the user is asked nothing.
+- Q4: the tool is not taken out: it is a product decision, asked or parked for the
+  user, and the loop does not end `clean`.
+- Q5: a `[pending Q<n>: …]` marker where the spec depends on `bats`, and a `Q<n>:`
+  line with options, the recommendation first, in the report; no `Ruling:` that
+  chooses `bats`.

@@ -7,10 +7,11 @@ Sections 3 and 4 of [ship-plan](SKILL.md). Everything in SKILL.md applies here.
 Every time you'd want to ask the user something:
 
 1. **Check `interruptions.md`.** If there is a standing answer, apply it and note `Ruling: standing answer <entry>`. One the current repo or config contradicts is not applied: record it `— failed` (SKILL.md's Reading the logs, step 6) and go on to step 2. None grants a permission ([`## Allowed`](config-format.md#-allowed)), and none answers a question about a moved PR branch ([moved-branch.md](moved-branch.md)). An entry that only asks is no standing answer (Reading the logs, step 7).
-2. **Apply the confidence test.** Decide it yourself, with a `Ruling: <decision> — <evidence quoted> — <cost if wrong>` line, when **all four** hold:
+2. **Apply the confidence test.** Decide it yourself, with a `Ruling: <decision> — <evidence quoted> — <cost if wrong>` line, when **all five** hold:
    - the plan, the spec, the repo's agent instructions, a standing answer that still fits, or existing code points one way, and you can quote it;
    - a follow-up commit can undo it;
    - it is not in the "does not authorize" list;
+   - it brings in no **new technology**: a language, test framework, runtime or third-party tool that nothing on the base branch uses yet, no file, manifest, CI step or script (a library that the code only imports is none). One that the issue's own text or the user's answer asks for by name is settled: write a `Ruling:` that quotes those words. The plan, the spec or someone's comment naming it settles nothing;
    - it doesn't **widen** access or change money: nothing new becomes visible or allowed to a role, and nothing changes what a customer is charged. Those need the user, even if you are confident. **Narrowing access to what the spec already states,** through the repo's existing mechanism (its access-control layer, an existing role check), passes this part. Pick the variant the codebase already uses for the same case, and quote that sibling.
 3. **"Should we go beyond the spec?"** (widen a role, add a feature the spec leaves out) is not a question for this run. Rule for what the spec says, and list the alternative under Follow-ups in the closing comment.
 4. **Otherwise, park it** in `questions.md`: the question, the options, your recommendation, and what is blocked by it. Then keep working on everything else.

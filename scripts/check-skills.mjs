@@ -316,7 +316,9 @@ const PHRASES = {
     // A moved PR branch (#178).
     'about a moved PR branch that does not count',
     // A question the config already answers (#201): pre-flight names stale lines.
-    '**Stale lines.**'],
+    '**Stale lines.**',
+    // Failure cases, classes and new technology (#202).
+    'a new technology that the plan brings in'],
   // Acceptance criteria before the done status (#109).
   'ship-plan/runner-session.md': ['has the error of a failed write', 'for a queue in the chat only: one whose line ends `text not read: …`', 'one with `merge held` as its why, or with an open hold: nobody merges it before', 'each `Secret on the host:` line', 'for a queue in the chat only, left out of the posted comment', 'Ruling: done status withheld', 'An item that starts with `Done means:` or `criteria not checked:` gets only `check again`',
     // Secrets, untrusted text and permissions (#74).
@@ -352,7 +354,9 @@ const PHRASES = {
     "then the review verify-and-fix's section 4", 'fix it with a test first, commit, run the gates, then the review', '`not clean: git ls-files -v refused`, whose allow line it parks', 'If it ends `not clean: the checkout left <branch>`, do not wait for the checks or call it again', 'for that ending with a `fatal:` or `error:` line in its place', "a lessons branch: section 8's **Push first** reading first",
     "do not wait for the checks or call it again: go on as section 8's **Push first** says",
     // A moved PR branch (#178).
-    'first **Was the branch rewritten?** of [review-comments.md]', 'none answers a question about a moved PR branch ([moved-branch.md](moved-branch.md))'],
+    'first **Was the branch rewritten?** of [review-comments.md]', 'none answers a question about a moved PR branch ([moved-branch.md](moved-branch.md))',
+    // Failure cases, classes and new technology (#202).
+    'it brings in no **new technology**'],
   'ship-plan/phase-merge.md': ['read [red-base.md](red-base.md)', '## 6b. Validate the deploy',
     // Long waits (#63).
     'row "After merge"',
@@ -821,7 +825,8 @@ const PHRASES = {
     // Failure cases, classes and new technology (#202).
     '**Name the class, then sweep for it.**', 'is never `nowhere else`', '**The same class again,** from round 2 on',
     '**The same code a third time,** whatever the class', 'in `--comments` mode too',
-    'a finding still to fix that has no `Class:` line gets one first', 'It undoes nothing that the spec or the user settled'],
+    'a finding still to fix that has no `Class:` line gets one first', 'It undoes nothing that the spec or the user settled',
+    "A `Ruling:` of the run's own does not settle it", 'or this skill runs on its own, take nothing out'],
   // A downshift never lowers what blocks (#67).
   'verify-and-fix/review-comments.md': ['name those commits (the SHAs, each with the read command of ship-plan\'s phase-merge.md section 4R, step 3; of a rewrite, also those taken off) in the report, in the chat only,', 'any of its triggers for the level in force',
     // A person's change in a file a fix edits (#143).
@@ -944,7 +949,8 @@ const PHRASES = {
     // Failure cases, classes and new technology (#202).
     'section "Rule text" of <skill dir>/spec-probes.md before you word any of it',
     "each check that the spec's `## Failure cases` names is a step",
-    'do Research, step 5 first'],
+    'do Research, step 5 first',
+    'A new technology is a language, test framework, runtime or third-party tool', 'or it brings in a new technology, as the'],
   'ship-issue/spec-probes.md': [
     // Cheaper and more careful runs (#105).
     'One turn proves only one turn', 'Never start it with a wider',

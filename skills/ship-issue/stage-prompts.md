@@ -293,11 +293,18 @@ answer has no such number or one lower than the sentences the spec supplies,
 and in mode revise for the sentences you change.
 Draft 2–3 approaches with a recommendation, then apply this confidence test to
 each open choice: it FAILS when it widens access, changes money, nothing
-quotable points one way, a follow-up commit cannot undo it, or it is on
+quotable points one way, a follow-up commit cannot undo it, it brings in a new
+technology (below), or it is on
 ship-plan's "does not authorize" list. A choice that passes is a Ruling:. One
 that fails is a question: write the spec on your recommendation, mark each
 place that depends on it `[pending Q<n>: <question>]`, and return the
 question.
+
+A new technology is a language, test framework, runtime or third-party tool
+that nothing on the base branch uses yet: no file, manifest, CI step or script
+(a library that the code only imports is none). Only the issue's own text or the
+user's answer settles it, by asking for it by name, in a Ruling: that quotes
+those words. A design doc, a plan or someone's comment that names it does not.
 
 Recommend the approach with the least new code and mechanism, tests included,
 unless the issue or a quoted repo rule asks for more. Size tests to the
@@ -451,7 +458,8 @@ Next to the skill's required header, the plan needs:
 
 A gap in the spec that the confidence test lets you rule on is a Ruling:. One
 it does not (it widens access, changes money, nothing quotable points one way,
-a follow-up commit cannot undo it) goes in the plan as `[needs a decision]`
+a follow-up commit cannot undo it, or it brings in a new technology, as the
+Spec stage's "Design and spec" defines it) goes in the plan as `[needs a decision]`
 and in your report as a Parked: line.
 
 ## Report

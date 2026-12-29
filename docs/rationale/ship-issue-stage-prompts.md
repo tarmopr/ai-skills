@@ -68,6 +68,8 @@ Why each pass line needs a question, and each claim a run (#187): the spec's sce
 
 Why commit order is checked: A spec once put a new constant after the commit whose test reads it.
 
+Why a new technology always fails the confidence test (#202): a follow-up commit can undo it, so the test let it through, and the user would learn of a new language or framework only from the PR. A plan or a design doc that names it does not settle it: a stage may have written that line.
+
 ## Row small
 
 Why the plan's wording is checked (#105): both real mistakes of one run were sentences the small plan supplied, and the small route has no builder check, so the stage rereads each supplied sentence inside its paragraph. The design row takes the check too, since its plan is written as "Row small" says. The standard Plan stage gets no such check; on the standard route the spec's builder check reads the text the spec supplies (#155).

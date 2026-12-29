@@ -46,6 +46,7 @@ Incidents and reasons moved out of skills/verify-and-fix/SKILL.md to keep it sho
 - **Blocks the loop** keeps the ledger's level through a downshift: the downshift exists to save review effort, not to defer findings the starting level blocks on. A fix that adds or changes behaviour gets the same one delta review, also in `--comments` mode.
 - `repro:` whenever **Blocks the loop** takes its `fast` or `balanced` value (not by level: a `## Profile` row can set it under another level, and without `repro:` no Important could block): a reviewer's Important finding often describes a state no caller reaches. Asking for the input that reaches it lets the session apply **Blocks the loop** mechanically instead of re-grading.
 - A small diff's round 1 `code-reviewer` takes `Review round` at every level: the 200-line test is about the model, not the panel, so `fast`'s reduced panel on a large diff still gets the `Final review` model.
+- `code-reviewer` alone looks for a new technology, and the rule stands outside the **Every reviewer** paragraph (#202): ship-plan copies that paragraph to its task reviewers, who do not get the `Ruling:` lines and would flag a tool the user chose.
 
 Why a `general-purpose` stand-in for a review agent that is not installed: a second reader is worth more than the session reviewing its own work. The Simplify pass already does the same.
 

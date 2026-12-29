@@ -6,6 +6,8 @@ Reasons moved out of skills/ship-plan/phase-verify.md to keep it short. Read whe
 
 Why narrowing access to what the spec states passes the confidence test: it is a security fix, not a product decision.
 
+Why a new technology is a condition of its own (#202): it can be undone, and a plan can point to it, so the other four let it pass; but the user has to live with it.
+
 ## 4. Verify, push, PR
 
 Why CI None is not a question: the repo has no CI, so `verify-and-fix` clean is the gate.
