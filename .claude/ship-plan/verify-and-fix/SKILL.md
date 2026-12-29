@@ -40,3 +40,13 @@ delta review after the cap, whose fixes change no skill text any more: never bes
 before the loop ends, and the PR reports each graded run, failed ones too.
 
 Why: on #193 the runs were started beside two rounds, both rounds changed the text, and 8 runs were thrown away.
+
+## Before a commit that changes skill text
+
+Before each commit that changes a file in `skills/`, `docs/superpowers/scenarios/` or `docs/rationale/`, run
+the Skill shape gate's command alone (it takes 2 seconds) and commit only when it prints `ok:`. The gates
+still run on the commit afterwards. A sentence the checker pins stays whole: put the new words in a sentence
+of their own beside it, or change the pin in the same commit when the rule itself changed.
+
+Why: on #198 an edit split a pinned phrase of `ship-queue`. The full gate run, over 2 minutes, came back red
+with 7 failing tests, and the round needed a second commit and a second run.
