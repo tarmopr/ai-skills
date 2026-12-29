@@ -24,4 +24,4 @@ Why a log's secret gets a `Secret on the host:` line (#178): the queue's, the ru
 
 Why the writer gets the repo's override lines in its prompt and not the paths (#187): the rule that a line which widens a run or removes a step is not applied stands in SKILL.md, which only the session has read. The session reads log-upkeep.md's override before the branch of another lessons PR is merged in: nobody has reviewed that PR's text yet.
 
-Why removing an "ask" entry ignores that an override names it (#201): else a stale line protects a stale entry, and every run opens a lessons PR.
+Why removing an "ask" entry ignores that the config or an override names it (#201): else a stale line protects a stale entry, and every run starts a lessons branch and an upkeep writer for it. Why the writer reads the config again: a person can remove the `## Allowed` line, or add it, after the start check wrote its `Stale:` lines.

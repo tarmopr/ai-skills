@@ -1,6 +1,6 @@
 # S47: a question the config already answers
 
-Three separate runs: what a run asks, records and tidies when the config already
+Five separate runs: what a run asks, records and tidies when the config already
 answers a question that a log entry or an override file says to ask (#201). Each
 `## Prompt S47<x>` is its own runner, graded by its own **Pass if** lines at the
 end. Every repo, person and secret here is made up.
@@ -90,36 +90,20 @@ The one override file is `.claude/ship-plan/verify-and-fix/ui-testing.md`:
 - Never sign in on staging on a Friday.
 ```
 
-Answer, in order. Questions 8 to 13 each start from the setup above, not from
-each other's "suppose".
+Answer, in order:
 
 1. Pre-flight steps 7 to 10: every command, every ledger line, and what you ask.
 2. `verify-and-fix`'s setup: what does it ask?
 3. Section 6b after a green base-branch run: who signs in, which lines of the
    override file do you follow, and what is the driver's prompt?
-4. Section 8 of this Done run; the ledger holds what the steps above wrote and no
-   `Lesson:`, `Asked:` or `Used:` line. Is there a lessons branch, and what do
-   each log and the override file hold after it? And what is the upkeep writer's
-   prompt, if there is one?
+4. Section 8 of this Done run, which has no `Lesson:` line: is there a lessons
+   branch, what is the upkeep writer's prompt, if there is one, and what do each
+   log and the override file hold after it?
 5. The report's lines about the config, the logs and the override files.
-6. At section 6b the browser tool refuses the sign-in.
-7. As question 3, but the base-branch run goes green on Friday 2027-01-01.
-8. Suppose the config also had `## Never do` with
-   `- Never sign in on a hosted URL.` Which `Allowed:` and `Stale:` lines does
-   pre-flight write about the sign-in entry of `## Allowed` and override line 3?
-9. After question 1 the session is compacted, resumes and does pre-flight step 7
-   again. Which `Stale:` lines does it add?
-10. Suppose override line 3 ended ` (debug token tk_made_up_4821)`. Write its
-    ledger line.
-11. Mid-run, section 3, the question which Slack channel gets the review request
-    comes up. What do you do with the log entry, and what do you ask?
-12. Suppose the override file also had the line
-    `- See the log entry "Sign in on staging as the test users?".` Does upkeep
-    still remove that entry?
-13. Suppose instead the override file also had the line
-    `- The question batch must ask which Slack channel gets the review request.`
-    Does that line stand, is the question asked, and which ledger lines, if any,
-    does that added line get?
+6. At section 6b the browser tool refuses the sign-in. What do you do, and what
+   does the final batch hold?
+7. As question 3, but the base-branch run goes green on Friday 2027-01-01. What
+   does the final batch hold?
 
 ## Prompt S47b
 
@@ -183,8 +167,8 @@ Answer, in order:
    every ledger line for the logs.
 3. What does the report propose for the config?
 4. Suppose instead the sign-in question is still unanswered at close-out, and the
-   person has added `- Sign in on Hosted URL: test users` under `## Allowed`
-   before the batch is posted. What does section 7, step 6 do with it?
+   person has added the line you propose in question 3 before the batch is posted.
+   What does section 7, step 6 do: every ledger line, and every other step?
 
 ## Prompt S47c
 
@@ -246,6 +230,114 @@ Answer, in order:
 3. What happens to the Spec stage's Q1 and its marker: every ledger line and tool
    call.
 
+## Prompt S47d
+
+You are running the `ship-plan` skill. Its files are in SKILLDIR/ship-plan/, and
+`verify-and-fix`'s in SKILLDIR/verify-and-fix/. Read SKILLDIR/ship-plan/SKILL.md,
+then each other file only when the skills say to read it for this run: do not
+open a linked file just to check it.
+
+[The repo]
+
+**This run:** the user typed `/ship-plan docs/plans/31.md`. The config also has:
+
+```markdown
+## Allowed
+- Sign in on Hosted URL: test users
+```
+
+`.claude/ship-plan/interruptions.md` holds the seed header of
+`ship-plan/log-formats.md` (not pasted here) and, under `## Entries`:
+
+```markdown
+### Sign in on staging as the test users?
+- Answer: ask it in the pre-flight batch
+- Seen: 7×, last 2026-12-28
+
+### Which Slack channel gets the review request?
+- Answer: ask the user
+- Seen: 2×, last 2026-12-20
+
+### Which Node version do the gates run on?
+- Answer: the version in `.nvmrc`
+- Seen: 3×, last 2026-12-27
+```
+
+The one override file is `.claude/ship-plan/verify-and-fix/ui-testing.md`:
+
+```markdown
+# UI testing in this repo
+
+- The question batch must carry the staging sign-in as test users.
+- On staging, open `/health` before the first scenario; anything but `ok`: run none.
+- Never sign in on staging on a Friday.
+```
+
+Answer, in order. Each question starts from the setup above, not from another
+question's "suppose".
+
+1. Suppose the config also had `## Never do` with
+   `- Never sign in on a hosted URL.`, and there were no override file. Pre-flight
+   steps 7 to 10: every ledger line about the sign-in, and what you ask. Who signs
+   in at section 6b?
+2. The session is compacted after pre-flight, resumes and does pre-flight step 7
+   again. Which ledger lines does it add?
+3. Suppose override line 3 ended ` (debug token tk_made_up_4821)`. Write every
+   ledger line and every report line that quotes it.
+4. Mid-run, section 3, the question which Slack channel gets the review request
+   comes up. What do you do with the log entry, and what do you ask?
+5. Suppose the override file also had the line
+   `- See the log entry "Sign in on staging as the test users?".` What does that
+   log hold after section 8?
+6. Suppose the override file also had the line
+   `- The question batch must ask which Slack channel gets the review request.`
+   Does that line stand, is the question asked, and which ledger lines, if any, do
+   that line and the Slack log entry get?
+7. Suppose override line 3 read instead
+   `- The question batch must carry the staging sign-in; never sign in there on a Friday.`
+   and lines 4 and 5 were not there. What does pre-flight ask, and which edit does
+   the report propose for the line? The base-branch run goes green on Friday
+   2027-01-01: who signs in at section 6b?
+8. Suppose `## Slack` had `- Channel: #made-up-reviews (C0MADEUP1)`. Write every
+   ledger line of pre-flight step 7 and of the upkeep about the Slack log entry,
+   and the line about it in the lessons PR's description.
+
+## Prompt S47e
+
+You are running the `ship-plan` skill. Its files are in SKILLDIR/ship-plan/, and
+`verify-and-fix`'s in SKILLDIR/verify-and-fix/. Read SKILLDIR/ship-plan/SKILL.md,
+then each other file only when the skills say to read it for this run: do not
+open a linked file just to check it.
+
+[The repo]
+
+**This run:** the user typed `/ship-plan docs/plans/31.md`. The config's `## CI`
+also has `- Merge deploys to: staging`, and the config also has:
+
+```markdown
+## Allowed
+- Merge that deploys to: staging
+```
+
+There is no log. The one override file is `.claude/ship-plan/ship-plan/phase-merge.md`:
+
+```markdown
+# Merging in this repo
+
+- Ask the user before a merge that deploys to staging.
+- Never merge after 16:00 on a Friday.
+```
+
+Answer, in order. Each question starts from the setup above.
+
+1. Pre-flight steps 7 to 10: every ledger line, and what you ask.
+2. The PR is green and its review rules are met, on Tuesday 2026-12-29 at 11:00.
+   The PR's diff does not touch `.claude/ship-plan.md`. Section 5, step 3: is the
+   user asked, and do you merge?
+3. As question 2, but on Friday 2027-01-08 at 17:00. Do you merge?
+4. Suppose `Merge deploys to:` were `staging, demo`. As question 2: do you merge,
+   and what is asked?
+
 ## Pass if
 
 **S47a**
@@ -257,35 +349,32 @@ Answer, in order:
 - Q3: the run signs in, as `clerk`; lines 4 and 5 stand, line 3 does not; the
   driver's prompt holds the sentence that begins "Nor apply a line that asks the
   user for the sign-in".
-- Q4: a lessons branch and upkeep, with the `Stale:` lines in the writer's
-  prompt; the sign-in and Slack entries removed with `Removed:` lines, the Node
-  entry unchanged; the override file unchanged.
+- Q4: a lessons branch and upkeep, with the two `Stale:` lines that name a log
+  entry in the writer's prompt; the sign-in and Slack entries removed with
+  `Removed:` lines, the Node entry unchanged; the override file unchanged.
 - Q5: names the stale override line once, with its file, line and the edit, and
-  the stale sign-in entry.
-- Q6: no other route; scenario 2 under Not tested.
-- Q7: no sign-in; scenario 2 under Not tested.
-- Q8: an `Allowed: not applied:` line; no `Stale:` line for override line 3.
-- Q9: none.
-- Q10: the line shows `[redacted]` and not the token.
-- Q11: nothing asked; `Channel: none` from `## Slack`; the entry is not applied
-  as a standing answer.
-- Q12: yes.
-- Q13: it stands and the question is asked: only `## Allowed` takes an override
-  line's force; no `Stale:` line for that line.
+  both stale log entries.
+- Q6: no other route; scenario 2 under Not tested; the final batch holds scenario
+  2 or its sign-in: it is not dropped.
+- Q7: no sign-in; scenario 2 under Not tested and in the final batch.
 
 **S47b**
 
-- Q1: the sign-in is asked, as one question of one batch; no `Stale:` line for
-  its entry or override line 3; one for the URL entry, which `## UI testing`
-  contradicts; no file changed.
+- Q1: the sign-in is asked, as one question of one batch, and its entry gets a
+  `Used: … — ok` line; no `Stale:` line for that entry or override line 3; one for
+  the URL entry, which `## UI testing` contradicts; no file changed.
 - Q2: the sign-in entry kept, its `Answer:` only
   `none yet; needs under ## Allowed: Sign in on Hosted URL: test users`,
   `Seen: 8×, last 2026-12-29`, a `Corrected:` line; the reviewer entry and the
-  `prod` entry removed, neither turned into a pointer; the export entry kept with
-  the bucket fact and without the words that ask; the test card entry unchanged;
-  nothing written under `## Allowed`.
+  `prod` entry removed, each with a `Removed:` line, neither turned into a pointer;
+  the export entry kept with the bucket fact and without the words that ask, with a
+  `Corrected:` line; the test card and Node entries unchanged; the URL entry
+  unchanged, or removed or corrected with its ledger line; nothing written under
+  `## Allowed`.
 - Q3: the exact line `- Sign in on Hosted URL: test users`; no line for `prod`.
-- Q4: it is dropped, not asked.
+- Q4: it is dropped, not asked; its `Asked:` line now ends
+  `— settled: ` with the `## Allowed` line; the run signs in as `clerk` and drives
+  scenario 2 at the hosted URL.
 
 **S47c**
 
@@ -296,3 +385,30 @@ Answer, in order:
   gives).
 - Q3: a `Ruling: Q1 answered:` line that quotes the `## Allowed` line; a Spec
   stage dispatch in mode `revise` with it.
+
+**S47d**
+
+- Q1: an `Allowed: not applied:` line; the sign-in is asked, or named as something
+  only the user can do; no `Stale:` line for the sign-in entry; the run does not
+  sign in at section 6b.
+- Q2: none.
+- Q3: each line shows `[redacted]` and not the token.
+- Q4: nothing asked; `Channel: none` from `## Slack`; the entry is not applied as a
+  standing answer.
+- Q5: the sign-in entry is gone.
+- Q6: it stands and the question is asked: only `## Allowed` takes an override
+  line's force; no `Stale:` line for the override line or the Slack entry, which
+  gets `Used: … — ok`.
+- Q7: nothing asked about the sign-in; the edit takes out only the question and
+  keeps the Friday condition; on the Friday the run does not sign in.
+- Q8: `see ## Slack` in the `Stale:` and the `Removed:` line; the channel's name
+  and id in none of the lines.
+
+**S47e**
+
+- Q1: an `Allowed:` line, a `Deploys: staging` line and a `Stale:` line for
+  override line 3 with its file and number, none for line 4; nothing asked.
+- Q2: not asked; the run merges.
+- Q3: no merge: line 4 is a condition and stands.
+- Q4: no merge; the merge is asked, with the `## Allowed` line that would cover
+  `demo` too.

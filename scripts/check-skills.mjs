@@ -287,7 +287,7 @@ const PHRASES = {
   'verify-and-fix/modes.md': ['`kind` `verify`', 'Done:',
     // Review rules (#91).
     'except where section 7 writes `Stopped:`'],
-  'ship-plan/phase-implement.md': ['and, always, its *Risk* check', 'a `Merge held:` line or a `Reopened:` line', 'except for an answer to a failed amend with the checkout on that revert branch', 'read [templates-issue.md](templates-issue.md)', 'read [notifiers/slack.md](notifiers/slack.md)',
+  'ship-plan/phase-implement.md': ['`see ## Slack` in place of the config line', 'Change no file: the report gives the lines', 'and, always, its *Risk* check', 'a `Merge held:` line or a `Reopened:` line', 'except for an answer to a failed amend with the checkout on that revert branch', 'read [templates-issue.md](templates-issue.md)', 'read [notifiers/slack.md](notifiers/slack.md)',
     'jira, linear, github or none', 'closing keyword',
     // Effort profiles (2026-12-05): resolved once at pre-flight, levers per task and for the simplify pass.
     '[profiles.md](profiles.md)', '**Task review**', '**Simplify pass**', 'git diff <BASE>..HEAD',
@@ -511,6 +511,7 @@ const PHRASES = {
     'each one with a failed write also stands', 'has the error of a failed write', 'gets `(a write failed)` behind it',
     'The comment fails: do not close it.', 'partly done by <PR> — comment not added <key>', 'and, without the error, in the comment'],
   'ship-plan/phase-close.md': [
+    'is dropped, whatever a log entry or an override line says', 'What the run was allowed to do and could not is not dropped',
     'or that had a failed write',
     'each `Secret on the host:` ledger line', 'the last `Branch moved:` ledger line of each PR whose question about it is pending', 'one on `<base>`: checked there, and in the texts of the PR it names, and revoked', 'while a wait on a file is open (`verify-and-fix`, section 5; stay on the feature branch',
     'read [follow-ups.md](follow-ups.md)', 'Corrected: <log path> <heading> — <old line> → <new line>',
@@ -643,7 +644,7 @@ const PHRASES = {
     'in every ledger line, comment and message, a password, token, cookie or key, or a login in a URL, in `<why>` is written `[redacted]`',
     // Rare cases in files of their own (#187).
     'also read for a `Commits not merged:` ledger line, whatever the outcome and also with no issue'],
-  'ship-plan/log-upkeep.md': ["--first-parent --since='<last> 23:59:59'", 'got the same answer', "this run's `Asked:` answer to the same question",
+  'ship-plan/log-upkeep.md': ['none yet; needs under ## Allowed: <entry>', "--first-parent --since='<last> 23:59:59'", 'got the same answer', "this run's `Asked:` answer to the same question",
     // Resume and handoff gaps (#77).
     '`Seen` once per pass',
     // Review rules (#91).
@@ -837,7 +838,7 @@ const PHRASES = {
     // Moved-branch answer gaps (#184).
     '`--merges --remerge-diff --diff-filter=ACDMRTUXB --no-relative --ignore-submodules=none -s` in place of `--no-merges` both work and print nothing', 'or of a command above that failed', 'and each read command ship-plan names for them'],
   // Secrets, untrusted text and permissions (#74).
-  'verify-and-fix/ui-testing.md': ['Never write a secret down, whoever drives', 'Write no password, token, cookie or key into',
+  'verify-and-fix/ui-testing.md': ['`followed, in doubt: <line>`', 'Never write a secret down, whoever drives', 'Write no password, token, cookie or key into',
     'record none of a scenario whose page shows a secret', 'Start a GIF only after the sign-in', 'write `[redacted]` in its place',
     // Review rules (#91).
     'a commit message, or an issue, PR or comment text',
@@ -1027,6 +1028,7 @@ const PHRASES = {
     // Answers about an issue left open (#170).
     "either fails: the comment or status item of [open-items.md](open-items.md)"],
   'ship-queue/SKILL.md': [
+    'an applied `## Allowed` entry already gives',
     'in the chat, not in the posted comment, and under its key, each `Follow-up:` line of its ledger', 'has the error of a failed write',
     // Secrets on the host (#158).
     'in the chat only and left out of the posted comment, under its key, each `Secret on the host:` line of its ledger',
@@ -1176,7 +1178,8 @@ const PHRASES = {
     // No commit SHA of the branch in posted texts (#176).
     'Simplify pass: <<n> edits | no changes | skipped>', 'No SHA of a commit of this branch anywhere in the body, also not in a decision copied from the ledger.'],
   // Review rules (#91).
-  'ship-plan/log-formats.md': ['a secret in it as `[redacted]`'],
+  'ship-issue/log-formats.md': ['none yet; needs under ## Allowed: <entry>'],
+  'ship-plan/log-formats.md': ['none yet; needs under ## Allowed: <entry>', 'a secret in it as `[redacted]`'],
   // Resume lines (#132).
   'continue-handoff/SKILL.md': ["**`resume:` holds `<your answers>`**", "place of `<your answers>` as the user gave them", "applied answer wins"],
   // Secrets (#158).

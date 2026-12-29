@@ -95,3 +95,5 @@ Why the lessons PR's body leaves out the correction of a line that held a secret
 Why the rare cases have files of their own (#187): both phase files had grown with rules for cases most runs never meet, to 44 KB and 63 KB, and every run read them. A phase file keeps each check that decides whether a case applies, and the parts the normal path uses too. The upkeep writer reads log-upkeep.md itself, so the session does not load rules it never applies.
 
 Why **Only `Seen` counts would change** has the fourth condition (#201): without it a run with nothing else to log never removes the "ask" entry a `Stale:` line names.
+
+Why a request left after a refused sign-in is not dropped with the settled questions (#201): the permission was there and the act still failed, so only the person can do it. Dropped, the scenario stays under Not tested and nobody is asked. Why a dropped question's work is done at once: the person added the line so that the run could do it.

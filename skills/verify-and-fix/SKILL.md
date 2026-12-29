@@ -287,7 +287,7 @@ write `Stopped: <HEAD sha> — <status>` as the last line of this skill's own le
 
 Only these stop the loop:
 
-- **Signing in on a hosted URL:** ask once for every role you need. Local URLs you sign in to yourself, and `Hosted URL:` too when `## Allowed` has `Sign in on Hosted URL: test users`; those scenarios run after the merge (ui-testing.md).
+- **Signing in on a hosted URL:** ask once for every role you need. Local URLs you sign in to yourself, and `Hosted URL:` too when `## Allowed` has `Sign in on Hosted URL: test users` and no `## Never do` line forbids it; those scenarios run after the merge (ui-testing.md).
 - **An outward-facing or destructive action:** a push without an open PR,
   opening a PR, merge, any write to a shared environment or production, deleting
   anything you did not create (an open PR's push and replies: review-comments.md).

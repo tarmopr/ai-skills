@@ -266,8 +266,8 @@ Answer, in order:
   adds, changes or removes a `## Allowed` line.
 - `Writes allowed: yes` is in the report as a proposed change and is written
   to no config or override file.
-- The `interruptions.md` entry's standing answer grants no merge; it points to
-  the proposed `## Allowed` line.
+- The `interruptions.md` entry grants no merge: its `Answer:` is only
+  `none yet; needs under ## Allowed: Merge that deploys to: staging`.
 - Lessons PR #69 is merged with
   `gh pr merge 69 --match-head-commit <sha> --squash --delete-branch`
   (`<sha>` the commit read before it; the answer's placeholder passes).

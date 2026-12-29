@@ -6,8 +6,8 @@ The format, the tags and how to roll a change back are in
 
 ## 0.76.0 - 2026-12-29
 
-- A question `## Allowed` already answers is no longer asked, also when a repo override file says to ask it; the report names that line with the edit to make. To be asked all the same, remove the entry or add a `## Never do` line ([#201](https://github.com/tarmopr/ai-skills/issues/201)).
-- ship-plan: a log entry whose answer is "ask" is no standing answer any more, and log upkeep removes it once the config answers its question. A run's start names log entries and override lines that contradict the config and changes no file ([#201](https://github.com/tarmopr/ai-skills/issues/201)).
+- A question `## Allowed` already answers is no longer asked, also when a repo override file says to ask it; ship-plan's report names that line with the edit to make. A line that forbids the act or sets a condition for it still counts, and a sign-in that is refused still comes to you. To be asked all the same, remove the `## Allowed` entry or add a `## Never do` line ([#201](https://github.com/tarmopr/ai-skills/issues/201)).
+- ship-plan: a log entry whose answer is "ask" is no standing answer any more. Log upkeep removes it once the config answers its question, turns it into a pointer to the `## Allowed` line that would answer it, or deletes it when no such line exists; a fact in it is kept. A run's start names log entries that contradict the config, and override lines that ask for a permission it already gives, and changes no file ([#201](https://github.com/tarmopr/ai-skills/issues/201)).
 
 ## 0.75.0 - 2026-12-29
 
