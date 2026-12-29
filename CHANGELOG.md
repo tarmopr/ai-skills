@@ -4,6 +4,11 @@ Every version of the `ai-skills` plugin that reached `main`, newest first.
 The format, the tags and how to roll a change back are in
 [docs/releases.md](docs/releases.md).
 
+## 0.75.0 - 2026-12-29
+
+- A call that a skill pre-approves with a wildcard now asks for a yes when more arguments turn it into something the skill does not say: a review-thread call with another mutation, a push of a pre-approved branch onto another one, a merge or reviewer request with other options, a deleted comment, `git add -f`, git options that run a program or write a file. A call that only reads or can be undone does not ask, and another repo behind `-R` is not looked at. This holds in every Claude Code session with the plugin, ship run or not; headless such a call is refused. It catches slips, not a line built to get past it. ([#209](https://github.com/tarmopr/ai-skills/issues/209)).
+- ship-plan: the Done comment names a follow-up that could not be added without the tracker's error; the report and the ledger have it. ([#209](https://github.com/tarmopr/ai-skills/issues/209)).
+
 ## 0.74.0 - 2026-12-29
 
 - A `gh api` call that a skill pre-approves as a read (the `gh api graphql` ones aside) now asks for a yes when it has more than a read's arguments, in every Claude Code session with the plugin, ship run or not; headless it is refused. It catches slips, not a line built to get past it ([#208](https://github.com/tarmopr/ai-skills/pull/208), [#198](https://github.com/tarmopr/ai-skills/issues/198)).
