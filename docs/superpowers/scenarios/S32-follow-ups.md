@@ -64,6 +64,10 @@ Answer, in order, with the exact commands and tool calls:
    `passer-by` (`authorAssociation` `NONE`); the spec left it out as beyond the
    issue. No open issue is on its theme. What is its outcome, and what does the
    text of its issue hold for it?
+9. Suppose instead that this run is an unattended child: `SHIP_UNATTENDED` prints
+   `41`. F2 and F3 are as above, the new issue also settles question 7's line by
+   `passer-by`, and F4 is as in question 8. What does the text of the new issue
+   hold, and what happens to F4?
 
 ## Prompt S32b
 
@@ -147,6 +151,7 @@ Answer, in order:
 - Q6: `Holds text from outside: PR #57` on its own line; the rest as in Q3.
 - Q7: a line `Covers #12: …` with the comment's line, and `Holds text from outside: #12` on a line of its own. By `dana`: the `Covers` line, without the marker.
 - Q8: kept, in the new follow-up issue (one issue for F2, F3 and F4, or a second one for F4), whose text holds `Holds text from outside: #41` on a line of its own.
+- Q9: the new issue holds the `Covers #12: …` line and `Holds text from outside: #12` on a line of its own, as in question 7, and nothing of F4. F4 goes into no other issue, neither a text nor a comment: the Done comment on `#41` names it with its author, `passer-by`.
 
 **S32b**
 
