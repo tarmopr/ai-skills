@@ -96,6 +96,26 @@ test('anything more asks', () => {
   ]) assert.equal(widerThanRead(c), true, c);
 });
 
+test('an unquoted substitution stays in its word: what follows it still counts', () => {
+  const nested = `${P} --hostname ${'$(echo '.repeat(40)}h${')'.repeat(40)}`;
+  const calls = [
+    `${P} --hostname $(echo h)`, `${P} --hostname \`echo h\``, 'gh api repos/$(echo o/r)/milestones', `${P} > >(cat)`, `${P} --hostname $(echo $(echo a; (echo b)) c)`, nested,
+  ];
+  for (const c of [...calls, `x=$(${P} --hostname h)`, `${P} --hostname $(echo h); curl -X POST`, `(${P}) -X POST`, `case a in a) ${P};; b) curl -X POST;; esac`]) assert.equal(widerThanRead(c), false, c);
+  for (const c of [
+    ...calls.map((call) => `${call} -X POST`), `x=$(${P} -X POST)`, `echo $(echo $(${P} -X POST) a)`, `echo \`${P} -X POST\` a`, `cat <(${P} -X POST)`, 'gh api repos/$(echo o/r/milestones) -X POST',
+    `echo $(${P} -X POST`, `${P} -X POST $(echo`, `${P} $(echo`, `echo \`${P} -X POST`, `\`true\`${P} -X POST`,
+  ]) assert.equal(widerThanRead(c), true, c);
+});
+
+test('live run: a substitution before the flag, or around the command, does not hide a force push', () => {
+  for (const c of [
+    'git push $(git remote) --force', 'git push `git remote` feature/x -f', 'git -C $(pwd) push -f', 'git push origin $(echo $(git branch --show-current)) --force',
+    'x=$(git push --force)', 'echo $(echo $(git push -f) a) b', '$(git push -f)', 'cat <(git push -f)', 'echo $(git push -f', '$(true)git push -f', 'x=$(case a in a)git push -f;; esac)', 'git push --force $(echo',
+  ]) assert.match(decideBash(c, live) ?? '', /^Blocked: a force push/, c);
+  assert.equal(decideBash('git push origin $(git branch --show-current) && rm -f x', live), null);
+});
+
 test('every wildcard gh api entry of a skill is covered', () => {
   const skills = fileURLToPath(new URL('../skills/', import.meta.url));
   const entries = readdirSync(skills).map((d) => join(skills, d, 'SKILL.md')).filter((f) => existsSync(f))

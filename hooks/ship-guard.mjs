@@ -9,10 +9,16 @@ import { readFileSync } from 'node:fs';
 import { checkoutRoot, isEntry, liveShipRun } from './agent-dispatch.mjs';
 
 // The argument lists of a shell line's simple commands, quotes and backslashes removed as Bash does.
+// The commands inside an unquoted substitution are in the list too. Its text (at most 1000 characters,
+// so that deep nesting stays cheap) stays in the word it stands in, with `_` for what would make a
+// caller read it a second time or take it for a redirection.
 function simpleCommands(line) {
-  const commands = [[]];
+  let command = [];
   let word = null;
-  const endWord = () => { if (word !== null) commands.at(-1).push(word); word = null; };
+  const commands = [command];
+  const open = []; // every `(` and backtick not closed yet; a substitution holds the command and word around it
+  const endWord = () => { if (word !== null) command.push(word); word = null; };
+  const endCommand = () => { endWord(); commands.push(command = []); };
   for (let i = 0; i < line.length; i++) {
     const c = line[i];
     if (c === '\\') {
@@ -27,9 +33,21 @@ function simpleCommands(line) {
       }
     } else if (c === '&' && (line[i - 1] === '>' || line[i + 1] === '>')) {
       word = (word ?? '') + c;
-    } else if (/[\n;&|()`]/.test(c)) {
+    } else if (c === open.at(-1)?.close) {
       endWord();
-      commands.push([]);
+      const outer = open.pop();
+      if (outer.command) {
+        ({ command, word } = outer);
+        word = (word ?? '') + line.slice(outer.at, Math.min(i, outer.at + 1000)).replace(/[\s`(<>&]+/g, '_') + ')';
+      } else endCommand();
+    } else if (c === '`' || (/[$<>]/.test(c) && line[i + 1] === '(')) {
+      if (c !== '`') word = (word ?? '') + line[i++];
+      open.push({ close: c === '`' ? c : ')', command, word, at: i });
+      word = null;
+      endCommand();
+    } else if (/[\n;&|()]/.test(c)) {
+      if (c === '(') open.push({ close: ')' });
+      endCommand();
     } else if (/\s/.test(c)) {
       endWord();
     } else {
@@ -37,10 +55,15 @@ function simpleCommands(line) {
     }
   }
   endWord();
+  for (const outer of open) if (outer.word) outer.command.push(outer.word); // never closed: split there
   return commands;
 }
 
 const GIT_OPTIONS_WITH_VALUE = ['-C', '-c', '--git-dir', '--work-tree', '--namespace', '--config-env'];
+
+// The program's name: alone, after a path or glued to a substitution.
+const GIT = /(^|[/)])git$/;
+const GH = /(^|[/)])gh$/;
 
 function blockedGit(args) {
   let at = 0;
@@ -58,9 +81,9 @@ function blockedGit(args) {
 function blockedIn(line) {
   for (const words of simpleCommands(line)) {
     for (const [i, word] of words.entries()) {
-      const args = words.slice(i + 1);
-      const what = /(^|\/)git$/.test(word) ? blockedGit(args)
-        : /(^|\/)gh$/.test(word) && args.includes('pr') && args.includes('merge') && args.some((a) => /^--admin\b/.test(a)) ? '`gh pr merge --admin`'
+      const args = GIT.test(word) || GH.test(word) ? words.slice(i + 1) : [];
+      const what = GIT.test(word) ? blockedGit(args)
+        : GH.test(word) && args.includes('pr') && args.includes('merge') && args.some((a) => /^--admin\b/.test(a)) ? '`gh pr merge --admin`'
         : /[\s`(]/.test(word) && word !== line ? blockedIn(word)
         : null;
       if (what) return what;
@@ -101,8 +124,8 @@ function onlyReads(args) {
 export function widerThanRead(line) {
   for (const words of simpleCommands(line ?? '')) {
     for (const [i, word] of words.entries()) {
-      const args = words.slice(i + 1);
-      if (/(^|\/)gh$/.test(word) && PRE_APPROVED.test(args.join(' ')) && !onlyReads(args)) return true;
+      const args = GH.test(word) ? words.slice(i + 1) : [];
+      if (PRE_APPROVED.test(args.join(' ')) && !onlyReads(args)) return true;
       if (/[\s`(]/.test(word) && word !== line && widerThanRead(word)) return true;
     }
   }
