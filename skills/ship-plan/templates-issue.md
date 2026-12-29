@@ -109,7 +109,7 @@ Use the second headline whenever the issue stays open, the third when it was clo
 - After-merge checks: <results, or "None configured">.
 - Still open: <each open item (section 7, step 1), numbered, and where it gets done. Nothing open: leave this line out>.
 - Pending: <scenarios and what they need, or "None">.
-- Follow-ups: <each one with its outcome and issue key, as follow-ups.md names them: commented on, covered by, added to, not added (never its error: the report and the ledger have it), left to you (asked for by whom, and where), new, ships next as, closed as superseded, not closed; `(a write failed)` behind an outcome that stands after one; or "None">.
+- Follow-ups: <each one with its outcome and issue key, as follow-ups.md names them: commented on, covered by, added to, not added (never its error: the report and the ledger have it), left to you (asked for by whom, and where), new, ships next as, closed as superseded, not closed, comment not added; `(a write failed)` behind an outcome that stands after one; or "None">.
 ```
 
 ## Issue comment: base branch red
