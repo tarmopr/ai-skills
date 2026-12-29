@@ -95,14 +95,18 @@ function blockedGit(args) {
   return null;
 }
 
+function blockedGh(args) {
+  const merges = ['pr', 'merge'].every((name) => args.some((a) => bare(a) === name));
+  return merges && args.some((a) => /^--admin\b/.test(a)) ? '`gh pr merge --admin`' : null;
+}
+
 // What the line does that ship-plan never authorizes, or null. A word that holds spaces can be a
 // command itself (`bash -c "…"`), so it is read again as a line.
 function blockedIn(line) {
   for (const [words] of commandsOf(line)) {
     for (const [i, word] of words.entries()) {
-      const args = GIT.test(word) || GH.test(word) ? words.slice(i + 1) : [];
-      const what = (GIT.test(word) && blockedGit(args))
-        || (GH.test(word) && ['pr', 'merge'].every((name) => args.some((a) => bare(a) === name)) && args.some((a) => /^--admin\b/.test(a)) && '`gh pr merge --admin`')
+      const what = (GIT.test(word) && blockedGit(words.slice(i + 1)))
+        || (GH.test(word) && blockedGh(words.slice(i + 1)))
         || (/[\s`(]/.test(word) && word !== line && blockedIn(word));
       if (what) return what;
     }

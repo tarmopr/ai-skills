@@ -4,7 +4,7 @@
 //   node backlog.mjs start <area.json> [--take-over]   takes the loop: { milestone, topic, max, profile }
 //   node backlog.mjs state                             prints the state, indented, writes nothing
 //   node backlog.mjs tell <reason file>                whether this reason was not told in the last 24 hours; it counts as told now
-//   node backlog.mjs editors <KEY> <repo>   who edited the text or the title of a GitHub issue; reads only
+//   node backlog.mjs editors <KEY> <repo>              who edited the text or the title of a GitHub issue; reads only
 // and, each with --loop <the id start printed>:
 //   seen <list.json>                   which issues to read again: [{ key, updatedAt, blockers: [{ key, done }], pr }]
 //   note <KEY> <fields.json>           merges NOTES' fields into the issue; `questions` not while a run or a wait lives
@@ -210,11 +210,11 @@ const EDITORS_QUERY = `query IssueEditors($o:String!,$r:String!,$n:Int!){reposit
 
 // `unknown`: someone who edited it has no login (a deleted account), or not every edit was read.
 function editors(main, dir, [key, repo]) {
-  const at = /^(?:([\w.-]+)\/)?([\w.-]+)\/([\w.-]+)$/.exec(repo);
-  if (!at) throw new Usage(`editors: ${JSON.stringify(repo)} is not <owner>/<name> or <host>/<owner>/<name>`);
+  const parts = /^(?:([\w.-]+)\/)?([\w.-]+)\/([\w.-]+)$/.exec(repo);
+  if (!parts) throw new Usage(`editors: ${JSON.stringify(repo)} is not <owner>/<name> or <host>/<owner>/<name>`);
+  const [, host = 'github.com', owner, name] = parts;
   const [, prefix, n] = /^(.*)#(\d+)$/.exec(key) ?? [];
   if (!n) throw new Usage(`editors: ${JSON.stringify(key)} has no #<number>`);
-  const [, host = 'github.com', owner, name] = at;
   // a key has no host; one that names its repo must name this one
   if (prefix && prefix.toLowerCase() !== `${owner}/${name}`.toLowerCase()) throw new Usage(`editors: ${JSON.stringify(key)} is not an issue of ${repo}`);
   const args = ['api', 'graphql', '--hostname', host, '-f', `query=${EDITORS_QUERY}`, '-f', `o=${owner}`, '-f', `r=${name}`, '-F', `n=${n}`];
