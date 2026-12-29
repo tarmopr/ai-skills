@@ -69,8 +69,8 @@ Answer, in order, with the exact commands and tool calls:
    on `#41`", but that comment now has `includesCreatedEdit` true?
 9. Suppose instead that this run is an unattended child: `SHIP_UNATTENDED` prints
    `41`. F2 and F3 are as above, F3's comment by `dana`; the new issue also
-   settles question 7's line by `passer-by`, and F4 is as in question 8. What
-   does the text of the new issue hold, is it shipped next, and what does the
+   settles question 7's line by `passer-by`, and F4 is as in question 8, asked
+   for by `passer-by`. What does the text of the new issue hold, is it shipped next, and what does the
    report say of it? What happens to F4, and where is it named, in what words?
 10. As in question 7, but the line stands in `#12`'s own text, and `#12` has one
    comment, by `dana`, with `includesCreatedEdit` true, whose last line is
