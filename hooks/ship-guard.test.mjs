@@ -2,11 +2,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, mkdirSync, symlinkSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, mkdirSync, readdirSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { decideBash } from './ship-guard.mjs';
+import { decideBash, widerThanRead } from './ship-guard.mjs';
 
 const live = () => '/r/.superpowers/ship-plan/x/ledger.md';
 
@@ -72,4 +72,49 @@ test('both PreToolUse hooks run when the plugin path holds a symlink', { skip: p
     const r = spawnSync(process.execPath, [join(dir, 'hooks', hook)], { input: JSON.stringify({ cwd: dir, ...input }), encoding: 'utf8' });
     assert.match(r.stdout, /"permissionDecision":"deny"/, `${hook}: ${r.stderr}`);
   }
+});
+
+const P = 'gh api repos/o/r/milestones';
+
+test('a pre-approved read is no more than a read', () => {
+  for (const c of [
+    P, `${P} --hostname github.com`, `${P} --paginate`, `${P} --jq '.[] | .title' 2>/dev/null`, `${P} 2>&1 | head`, `${P} -X GET`, `${P} --hostname=h --jq=.[0]`,
+    'gh api "repos/o/r/milestones" --paginate --hostname github.com > out.json', `${P} >> out.json`, `${P} &>/dev/null`, `${P} 2> err.txt`, `echo "$(${P} --hostname h)"`,
+    'gh api repos/o/r/issues/5/sub_issues --paginate --hostname h', 'gh api repos/o/r/issues/5/parent --hostname h', 'gh api repos/o/r/rules/branches/main --hostname h',
+    'gh api repos/o/r/branches/main/protection/required_pull_request_reviews --hostname h', 'gh api user --jq .login --hostname h',
+    'for r in a b; do gh api repos/o/$r/milestones; done', `x=$(${P} --hostname h)`, 'gh api repos/o/r/labels -f name=x', undefined,
+  ]) assert.equal(widerThanRead(c), false, c);
+});
+
+test('anything more asks', () => {
+  for (const c of [
+    `${P} -X POST`, `${P} -XPOST`, `${P} --method=POST`, `${P} -f title=x`, `${P} -ftitle=x`, `${P} -F title=x`, `${P} --field title=x`, `${P} --raw-field title=x`,
+    `${P} --input f.json`, `${P} --input=-`, `${P} $'-X' POST`, `${P} \\\n -X POST`, `${P} $F`, `${P} -X $M`, `${P} 2>/dev/null -X POST`, `${P}/3 -X DELETE`,
+    'gh api repos/o/r/issues/5/comments -f body=/milestones', 'gh api repos/o/r/issues/5/sub_issues -F sub_issue_id=1', 'gh api repos/o/r/issues/5/parent -X DELETE',
+    'gh api repos/o/r/rules/branches/main -X POST', 'gh api repos/o/r/branches/main/protection/required_pull_request_reviews --hostname h -X DELETE',
+    'gh api user --jq .login --hostname h -X PATCH', `true && ${P} -X POST`, `echo "$(${P} -X POST)"`,
+  ]) assert.equal(widerThanRead(c), true, c);
+});
+
+test('every wildcard gh api entry of a skill is covered', () => {
+  const skills = fileURLToPath(new URL('../skills/', import.meta.url));
+  const entries = readdirSync(skills).map((d) => join(skills, d, 'SKILL.md')).filter((f) => existsSync(f))
+    .flatMap((f) => [...readFileSync(f, 'utf8').matchAll(/^ {2}- Bash\((gh api (?!graphql).*\*.*)\)$/gm)].map((m) => m[1]));
+  assert.notEqual(entries.length, 0);
+  for (const entry of entries) {
+    const call = entry.replaceAll('*', 'x');
+    assert.equal(widerThanRead(call), false, call);
+    assert.equal(widerThanRead(`${call} -X POST`), true, call);
+  }
+});
+
+test('the hook asks, with no live run; a live run\'s deny comes first', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'ship-guard-'));
+  const hook = fileURLToPath(new URL('ship-guard.mjs', import.meta.url));
+  const run = (command) => spawnSync(process.execPath, [hook], { input: JSON.stringify({ cwd: dir, tool_input: { command } }), encoding: 'utf8' }).stdout;
+  assert.match(run(`${P} -X POST`), /"permissionDecision":"ask"/);
+  assert.equal(run(P), '');
+  mkdirSync(join(dir, '.superpowers/ship-plan/x'), { recursive: true });
+  writeFileSync(join(dir, '.superpowers/ship-plan/x/ledger.md'), 'Phase: 2 | x\n');
+  assert.match(run(`git push --force; ${P} -X POST`), /"permissionDecision":"deny"/);
 });

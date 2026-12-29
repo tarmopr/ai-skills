@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 // PreToolUse hook for Bash: while a ship run is live in this checkout, deny what ship-plan never
 // authorizes but its `allowed-tools` patterns would let through: a force push, an admin merge and
-// `--no-verify`. It catches a run's slips, not evasion: a flag built from a variable or an escape
+// `--no-verify`. It also asks for a prompt, live run or not, when a `gh api` call that
+// `allowed-tools` pre-approves as a read has any argument that a read does not need, a variable
+// included. It catches a run's slips, not evasion: a flag built from a variable or an escape
 // code gets through. Node only, no dependencies. Any internal error allows the call.
 import { readFileSync } from 'node:fs';
 import { checkoutRoot, isEntry, liveShipRun } from './agent-dispatch.mjs';
@@ -76,12 +78,46 @@ export function decideBash(command, findLive) {
   return `Blocked: ${what}. A ship run is live in this checkout (${live}), and ship-plan never authorizes it. Put it in the run's question batch with the exact command, and go on with what it does not block.`;
 }
 
+// The `gh api` reads that the skills' `allowed-tools` pre-approve. A `*` there matches any text, so
+// the same entries would let a write through.
+const PRE_APPROVED = /^api (user --jq \.login --hostname |repos\/.*\/(milestones|issues\/.*\/(sub_issues|parent)|rules\/branches\/|branches\/.*\/protection\/required_pull_request_reviews))/s;
+const READ_FLAG = /^(--paginate|--slurp|--(hostname|jq)=.*|--method=GET|-XGET)$/s;
+const READ_OPTIONS = ['--hostname', '--jq', '-q'];
+
+// Whether the arguments after the path are only those of a read; a redirection counts as none.
+function onlyReads(args) {
+  for (let i = 2; i < args.length; i++) {
+    const a = args[i];
+    if (READ_FLAG.test(a) || /^(\d*|&)[<>]+&?[^<>&]+$|^\d*>&\d$/.test(a)) continue;
+    if (READ_OPTIONS.includes(a) || /^(\d*|&)[<>]+$/.test(a)) i++;
+    else if (/^(-X|--method)$/.test(a) && args[i + 1] === 'GET') i++;
+    else return false;
+  }
+  return true;
+}
+
+// Whether the line has such a call that is more than a read. A word that holds spaces is read again
+// as a line, as in blockedIn.
+export function widerThanRead(line) {
+  for (const words of simpleCommands(line ?? '')) {
+    for (const [i, word] of words.entries()) {
+      const args = words.slice(i + 1);
+      if (/(^|\/)gh$/.test(word) && PRE_APPROVED.test(args.join(' ')) && !onlyReads(args)) return true;
+      if (/[\s`(]/.test(word) && word !== line && widerThanRead(word)) return true;
+    }
+  }
+  return false;
+}
+
+const ASK_REASON = 'This `gh api` call is more than the read that the ship skills pre-approve on this path, so it needs a yes. Nobody there to give one: go on without it, and name it in the report.';
+
 function main() {
   try {
     const input = JSON.parse(readFileSync(0, 'utf8'));
-    const reason = decideBash(input.tool_input?.command, () => liveShipRun(checkoutRoot(input.cwd || process.cwd()), Date.now()));
-    if (reason) {
-      const out = { hookEventName: 'PreToolUse', permissionDecision: 'deny', permissionDecisionReason: reason };
+    const command = input.tool_input?.command;
+    const denied = decideBash(command, () => liveShipRun(checkoutRoot(input.cwd || process.cwd()), Date.now()));
+    if (denied || widerThanRead(command)) {
+      const out = { hookEventName: 'PreToolUse', permissionDecision: denied ? 'deny' : 'ask', permissionDecisionReason: denied ?? ASK_REASON };
       process.stdout.write(JSON.stringify({ hookSpecificOutput: out }));
     }
   } catch (e) {
