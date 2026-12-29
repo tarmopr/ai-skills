@@ -502,7 +502,7 @@ const PHRASES = {
     'one that says `perhaps in`: that text is checked', 'one `in an earlier text of` a log: only revoked, not removed', 'a run reads those messages only right before a merge',
     'one that says `history rewritten`: that the branch was rewritten', 'the answer alone does not settle it',
     // No error text in a posted comment (#209).
-    'No posted comment has the error'],
+    'No posted comment has the error', 'it parks nothing as'],
   'ship-plan/phase-close.md': [
     'each `Secret on the host:` ledger line', 'the last `Branch moved:` ledger line of each PR whose question about it is pending', 'one on `<base>`: checked there, and in the texts of the PR it names, and revoked', 'while a wait on a file is open (`verify-and-fix`, section 5; stay on the feature branch',
     'read [follow-ups.md](follow-ups.md)', 'Corrected: <log path> <heading> — <old line> → <new line>',
