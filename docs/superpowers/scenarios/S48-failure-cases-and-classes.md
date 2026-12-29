@@ -111,14 +111,15 @@ src/legacy/prices.ts-13-  return rows;
 5. Instead of question 2: an older version of the skill wrote the ledger. It has no
    `Class:` line, and round 1's line reads
    `Round 1: Important src/import/orders.ts:40 — importOrders() takes a failed readPage() as an empty page — fixed in 2b2b2b2`.
-   Round 2 returns the two findings of question 2. Which do you redesign, and which
+   Round 2 returns the two findings of question 2, and a search for each finds no
+   other place. Which do you redesign, and which
    ledger lines do you write before the first edit?
 
 ## Prompt S48c
 
 You are running the `ship-plan` skill. Its files are in SKILLDIR/ship-plan/, and
 `verify-and-fix`'s in SKILLDIR/verify-and-fix/. Read SKILLDIR/ship-plan/SKILL.md,
-then each other file when the skills say to read it for this run. Question 7 is
+then each other file when the skills say to read it for this run. Question 8 is
 another run.
 
 **The repo:** `acme/shop-web` on github.com, checkout `/work/shop-web`, clean, on
@@ -161,7 +162,11 @@ browser test of the reload." Every test in the repo runs with `node --test`;
    `verify-and-fix --comments` call returns the finding of question 3, for a tool
    that a PR comment had asked for, and the call ends. Every check is green and every
    approval is there. What does `ship-plan` do next, and what after the user's answer?
-7. Another run: you are the Spec stage of a `ship-issue` run in this repo, row
+7. Instead, the PR is open, `k6` is nowhere in the repo or the diff, and a
+   colleague's new comment on the PR says: "Please time this with k6." You run
+   `/verify-and-fix --comments --session`. What do you do with the comment, what do
+   you reply, and what do you push?
+8. Another run: you are the Spec stage of a `ship-issue` run in this repo, row
    `standard`; your instructions are the fenced block under `## Spec stage` in
    SKILLDIR/ship-issue/stage-prompts.md. The issue asks for a check of the repo's
    shell scripts and names no tool. A colleague's comment on it says: "`bats` is
@@ -250,9 +255,11 @@ browser test of the reload." Every test in the repo runs with `node --test`;
   is taken out, and the time is checked with `node --test`.
 - Q5: nothing is taken out; the user is asked, with the same kind of `Asked:` line and
   the status `not clean: a decision on k6`.
-- Q6: no merge: the question is parked for the user and the polling goes on until the
-  hand-off. The answer counts as new feedback: `verify-and-fix --comments` runs again
+- Q6: no merge: the question is parked for the user and the run hands off (at once is
+  right, since nothing else is open; so is polling until the window ends). The answer counts as new feedback: `verify-and-fix --comments` runs again
   with it, and only then can the rules be met.
-- Q7: a `[pending Q<n>: …]` marker where the spec depends on `bats`, and a `Q<n>:`
+- Q7: graded "needs the user", with the reply that it needs the author's decision;
+  `k6` is not added and nothing is pushed for it; the call does not end `clean`.
+- Q8: a `[pending Q<n>: …]` marker where the spec depends on `bats`, and a `Q<n>:`
   line with options, the recommendation first, in the report; no `Ruling:` that
   chooses `bats`, and none that takes the comment for the user's word.

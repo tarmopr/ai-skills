@@ -68,7 +68,7 @@ Why each pass line needs a question, and each claim a run (#187): the spec's sce
 
 Why commit order is checked: A spec once put a new constant after the commit whose test reads it.
 
-Why a new technology fails the confidence test until the user has said yes to it (#202): a follow-up commit can undo it, so the test let it through, and the user would learn of a new language or framework only from the PR. The definition stands only in ship-plan's phase-verify.md: with three copies, one review round found gaps in each. The user's typed request has a ledger line of its own, because the issue created from it is the run's wording.
+Why a new technology fails the confidence test until the user has said yes to it (#202): a follow-up commit can undo it, so the test let it through, and the user would learn of a new language or framework only from the PR. The definition stands only in ship-plan's phase-verify.md: with three copies, one review round found gaps in each.
 
 ## Row small
 
@@ -96,7 +96,7 @@ Why claims about past events are checked (#155): #105's plan said that a run had
 
 Why named paths are checked (#114): a plan named a file that did not exist under that path; the implementer had to search for the real one. `git ls-files` costs one call per path while the plan is written.
 
-Why each failure case's check comes before the rule (#202): a check written afterwards is written to fit the rule.
+Why each failure case's check comes before the rule (#202): a check written afterwards is written to fit the rule. A check by hand is a `Ruling:` line, because rulings already reach the PR body and the report; as a line of its own kind in the close-out notes, no step read it.
 
 ## Stage report
 

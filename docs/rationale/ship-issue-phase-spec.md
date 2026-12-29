@@ -40,6 +40,8 @@ Why `Phase: I6` on the ledger's first line also counts as I5 done: templates-iss
 
 ## I1. The issue
 
+Why a tool the user typed is ruled at I1, with only the words that name it (#202): the issue made from the request is the run's wording, so a later stage could not see the user's yes; and the ledger's lines go word for word into the plan and the issue, where the rest of a typed request (a customer's name) does not belong.
+
 Why the fail list is written out here rather than referenced to ship-plan's confidence test (phase-verify.md, section 3): it adds "needs a migration", which sizing and the `--small` resize rule in stage-prompts.md both use. It leaves out the test's new-technology condition on purpose (#202): a new tool is a question for the batch, and says nothing about the size.
 
 Why the route (`small`, design doc or `standard`) is chosen only here and never after a `Resize:`: a resized issue proved harder than its text said, so a raised size is plain `standard` ("A size may be raised, never lowered", I1). Why `standard (design doc)` keeps `standard` as its first word: the runner reads the size with `/^Size:\s*(small|standard)\b/` (`runner-phases.mjs:175`), so its verify child takes `Phase: verify` with no runner change; `runner-phases.test.mjs` guards it.
