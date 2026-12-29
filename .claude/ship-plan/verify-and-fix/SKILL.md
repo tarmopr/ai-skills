@@ -34,9 +34,18 @@ A rule that says where an error, a source or a secret goes names every place it 
 ledger, the report's **Needs you**, the posted comment, the posted question batch, and the queue's, runner's and
 chain's summaries. A new one is checked against that list before round 1.
 
+A rule that changes where a permission is read from, or when it counts, is checked against three cases before
+round 1, and each is written into the `Entry points:` line: the two copies of the config differ in what the
+permission is used with (URL, users), only one copy has the line that forbids the act, and a person takes the
+permission back before the act.
+
+A scenario question that changes a line of a file in its prompt quotes the whole new line, never "line 3": a
+runner reads that as the third bullet.
+
 Why: #134 changed when `ship-issue` reads the issue and left S24a's pass line as it was; a rerun for #105
 found the contradiction a day later. On #209 a rule that named only some of those places gave three findings and a
-failed scenario run.
+failed scenario run. On #201 two of the three permission cases came up in the first review after the cap, the third in the next,
+and one scenario run failed only because of a question's wording.
 
 ## Review round: a change to the Bash hook's rules
 
