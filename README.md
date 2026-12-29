@@ -54,7 +54,9 @@ lasts in headless children over several days.
   Jira edits are not checked, so whoever your tracker lets edit your issues can change what gets built. Words of an
   author the loop does not trust are marked with `Holds text from outside: …` when `groom-backlog` merges or folds them
   into another issue, or a run takes them into a new follow-up issue; so is a follow-up that only such a person asks
-  for, in a PR comment or on the issue; the loop's own runs leave that one out of every issue and the summary names it.
+  for, in a PR comment or on the issue; the loop's own runs put that one into no other issue and the summary names it.
+  An edited comment counts as such a person's when the tracker or host does not show that its author made the edit: on
+  GitHub that is every edited one, yours too.
   A marked issue is left to you too: read it, then delete that line and comment on the issue, which makes the loop look
   again, or ship it with `/ship-issue <KEY>`. A copied line of an issue's own text is not marked when someone else only
   edited it. `Issues from: anyone` drops these checks.

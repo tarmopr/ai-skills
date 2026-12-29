@@ -478,7 +478,7 @@ const PHRASES = {
     'ask nothing about the refused merge'],
   // ship-plan logs follow-ups (#39).
   // Follow-up triage (#123): the outcomes and the two bounds of a chain.
-  'ship-plan/follow-ups.md': ['Holds text from outside:', 'one not known counts here', "**Others' words get a marker.**", 'in two cases only', 'are marked there as in any run', 'Not known and unclear count as not trusted', 'whose outcome is `not added`', "stands under the report's **Needs you**", 'never at the start of a line', 'and the author of each quoted line that stands in a comment', "the run's own issue included", 'or says `no marker`', 'its `Secret on the host:` lines', 'Never an issue of its own and never a follow-up run', 'Follow-up of <run issue key> (generation 1)',
+  'ship-plan/follow-ups.md': ['Holds text from outside:', 'edited or not (one not known counts here)', "**An unclear comment is nobody's word,**", 'Judge each comment by a read made now', 'A comment that this read does not return is unclear too', "**Others' words get a marker.**", 'in two cases only', 'are marked there as in any run', 'Not known and unclear count as not trusted', 'whose outcome is `not added`', "stands under the report's **Needs you**", 'never at the start of a line', 'and the author of each quoted line that stands in a comment', "the run's own issue included", 'or says `no marker`', 'its `Secret on the host:` lines', 'Never an issue of its own and never a follow-up run', 'Follow-up of <run issue key> (generation 1)',
     'A follow-up run never starts follow-up runs', 'default and ceiling 2', 'never `--follow-ups`', 'Never closed by a run', 'nothing is created or run before that answer', 'A chain resumed in a fresh session',
     // A follow-up run has no report of its own (#138, #181).
     'each open item of a key whose latest `done status` line is `Ruling: done status withheld`, numbered as in the line, with its answer line ([open-items.md](open-items.md))',
@@ -1071,7 +1071,7 @@ const PHRASES = {
     'write the PR as `PR #<n>`', '`Secret on the host: ', 'never its value',
     // A moved PR branch (#178).
     'Secret on the host: perhaps in the issue: text not read:'],
-  'ship-plan/hosts/github.md': ['**Public or not,**', 'a failed call counts as not public', '`gh pr view <n> --json title,body`', '--hostname', '**A PR is an issue\'s**', 'only mentions the issue is not',
+  'ship-plan/hosts/github.md': ['body createdAt includesCreatedEdit}', 'A comment or review whose `includesCreatedEdit` is true, or not given, is **unclear**', '**Public or not,**', 'a failed call counts as not public', '`gh pr view <n> --json title,body`', '--hostname', '**A PR is an issue\'s**', 'only mentions the issue is not',
     // Secrets, untrusted text and permissions (#74).
     '+pull/<n>/head:refs/remotes/origin/pr/<n>', 'head not verified',
     // Resume and handoff gaps (#77).
@@ -1093,7 +1093,7 @@ const PHRASES = {
     "a URL that does not match and, once its login is cut, holds an `@`, plain or percent-encoded (`%40`, `%2540`), anywhere (query, fragment and later path included), another host's too", 'the call fails with `Could not resolve to a PullRequest`',
     "**not read,** with the reason: any other failed call, or another host's PR",
     ...SECRET_PHRASES],
-  'ship-plan/hosts/azure-devops.md': ['**Public or not,**', 'a failed call counts as not public', '{title:title,description:description}', 'git merge-base --is-ancestor', 'Full description in the first comment',
+  'ship-plan/hosts/azure-devops.md': ['edited:lastContentUpdatedDate', 'A comment whose `edited` is later than its `published`, or not given, is **unclear**', '**Public or not,**', 'a failed call counts as not public', '{title:title,description:description}', 'git merge-base --is-ancestor', 'Full description in the first comment',
     // Resume and handoff gaps (#77).
     'only the cut URL is matched', 'percent-decoded, case ignored', 'target:targetRefName', 'the number is its whole path segment', 'project:repository.project.name', 'and `project` with its project', 'any URL that does not match, unless it is another host\'s PR',
     'no match: no command', 'up to the last `@` before the first `/`', 'dev\\.azure\\.com/[A-Za-z0-9-]+/([\\p{L}\\p{M}\\p{N}._%()-]+/)?_git/[\\p{L}\\p{M}\\p{N}._%()-]+/pullrequest/',

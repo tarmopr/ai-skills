@@ -101,10 +101,12 @@ Re-request a person with `gh pr edit <n> --add-reviewer <login>` when every chan
 
 ## Fetch review items
 
-- Threads: `gh api graphql -f query='query ReviewThreads($owner:String!,$name:String!,$n:Int!){repository(owner:$owner,name:$name){pullRequest(number:$n){reviewThreads(first:100){nodes{id isResolved isOutdated path line comments(first:50){nodes{id author{login} body createdAt}}}}}}}' -F owner=<owner> -F name=<repo> -F n=<n> --hostname <host>`
+- Threads: `gh api graphql -f query='query ReviewThreads($owner:String!,$name:String!,$n:Int!){repository(owner:$owner,name:$name){pullRequest(number:$n){reviewThreads(first:100){nodes{id isResolved isOutdated path line comments(first:50){nodes{id author{login} body createdAt includesCreatedEdit}}}}}}}' -F owner=<owner> -F name=<repo> -F n=<n> --hostname <host>`
 - Review bodies and conversation comments: `gh pr view <n> --json reviews,comments`.
 
 Every item is keyed by GraphQL node ids (the `id` fields above, which `gh pr view` also returns).
+
+A comment or review whose `includesCreatedEdit` is true, or not given, is **unclear**, whoever its author is, a bot too: anyone with write access can edit it, and the read does not name the editor. It is graded and answered as any other; it only is nobody's word ([follow-ups.md](../follow-ups.md), **Others' words get a marker**).
 
 | Item | Key | New when |
 |---|---|---|

@@ -63,7 +63,8 @@ write it `[redacted]`, and a test uses a made-up value.
 
 An item the spec leaves out (out of scope, a rejected alternative) that a person
 asked for names who asked and where: the issue's key, and the comment's author
-or "its text" (the close-out reads that issue's author).
+or "its text" (the close-out reads that comment, or that issue's author, again
+before it trusts them).
 
 Mode: <new | revise>. Row: <row>.
 
