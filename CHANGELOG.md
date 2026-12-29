@@ -4,6 +4,10 @@ Every version of the `ai-skills` plugin that reached `main`, newest first.
 The format, the tags and how to roll a change back are in
 [docs/releases.md](docs/releases.md).
 
+## 0.76.1 - 2026-12-30
+
+- ship-backlog: its script's tests are in five files that run side by side, so this repo's unit tests take about 40 s in place of 130. Nothing changes for users of the skill ([#216](https://github.com/tarmopr/ai-skills/pull/216), [#215](https://github.com/tarmopr/ai-skills/issues/215)).
+
 ## 0.76.0 - 2026-12-29
 
 - A question `## Allowed` already answers is no longer asked, also when a repo override file says to ask it; ship-plan's report names that line with the edit to make. A line that forbids the act or sets a condition for it still counts, and a sign-in that is refused still comes to you. An `## Allowed` line you add on the base branch after the question was asked is taken as your answer. To be asked all the same, remove the `## Allowed` entry or add a `## Never do` line ([#213](https://github.com/tarmopr/ai-skills/pull/213), [#201](https://github.com/tarmopr/ai-skills/issues/201)).
