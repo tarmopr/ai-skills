@@ -830,7 +830,9 @@ const PHRASES = {
     'A weak match is left out and named', 'asks nothing', 'The agents only read',
     'before every write but an empty priority, sources and targets alike', 'that blocks an open Urgent or High one', 'unless its quote is a rule line', 'accounts for every key',
     'gets no write and is no target', 'write nothing, report the exact error and stop', "Write only when it is still open, not in a start or review status, and unassigned or the user's:",
-    'Each quote has each secret written `[redacted]`', 'What they return has each secret written `[redacted]`', "`git grep -n -F -e '<text>'`", "a `'` in it written `'\\''`; never as an option or a ref", 'only when that line stands in the document', 'Above the table, and again in the report',
+    'Each quote has each secret written `[redacted]`', 'What they return has each secret written `[redacted]`', "`git grep -n -F -e '<text>'`", "a `'` in it written `'\\''`; never as an option or a ref", 'only when the rule line stands in the document', 'Above the table, and again in the report',
+    // Preapproved calls (#198): look again before a write, both lines of a rule quote, others' words marked.
+    "together with the issue's line it applies to", 'Before the first write of a row that closes, folds or merges', 'Holds text from outside:', 'Folded from <source key>:',
     'no issue without a priority matches', "what the tracker's *List open issues* returns, nothing else", 'only when every call and every page of its own read worked', 'or a *Find open PRs* that fails, leaves the issue alone', "the comments of the area's issues set Urgent or High", 'Before the table, with `--unattended` too'],
   // ship-backlog (#193): whose issues, what a comment can do, what is written where.
   'ship-backlog/SKILL.md': ['never gives a permission', '— ship run', 'only an issue whose author is trusted', 'No assignment, comment, label or word in the chat lets another one in', 'and that is unassigned or assigned to the user alone', 'No other is taken, gone on with, asked on', '**An unwatched start:**', 'Nothing is posted, assigned or started under `--dry-run`',
@@ -1134,7 +1136,7 @@ const PHRASES = {
     'whose `name` is exactly', 'A `gh issue`, `gh label` or milestones `gh api` call', 'never `#<n>`',
     // Priorities, one milestone, the whole list (#193).
     '**One milestone:**', '**The whole list,**', 'No `Priority labels:` in the config', 'never creates a priority label',
-    'and before `groom-backlog` writes anything on one but its empty priority,**', '`--milestone <number>`', 'whose `authorAssociation` is `OWNER`, `MEMBER` or `COLLABORATOR`', 'not as a missing label',
+    'and before `groom-backlog` writes anything on one but its empty priority,**', '`--milestone <number>`', 'whose `authorAssociation` is `OWNER`, `MEMBER` or `COLLABORATOR`', 'that holds nothing but', 'not as a missing label',
     // ship-backlog (#193): the marker tells a run's comment from the user's answer; whose issue the loop may take.
     '— ship run', '**For ranking:**', RUNS_OWN_COMMENT, NO_COMMENT_HOLDS,
     '**Its author,** for a caller that takes only issues of trusted people', 'Only **The user** and **Others who may answer** there are trusted', '**On a public issue**', "has from the run's spec, plan and ledger only what its template asks for", 'and a reply nothing of them that the issue does not show already', 'prints neither `PRIVATE` nor `INTERNAL`, or fails)', 'unless the code repo is public too',
