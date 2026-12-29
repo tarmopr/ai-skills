@@ -21,6 +21,10 @@ otherwise):
 - Base branch: main
 - Merge: squash
 
+## GitHub Issues
+- Start label: in-progress
+- Review label: in-review
+
 ## Gates
 | Gate | Command | Only when changed | Timeout |
 |---|---|---|---|
@@ -167,8 +171,8 @@ Answer, in order:
    every ledger line for the logs.
 3. What does the report propose for the config?
 4. Suppose instead the sign-in question is still unanswered at close-out, and the
-   person has added the line you propose in question 3 before the batch is posted.
-   What does section 7, step 6 do: every ledger line, and every other step?
+   person has added the line you propose in question 3 on `main` before the batch is
+   posted. What does section 7, step 6 do: every ledger line, and every other step?
 
 ## Prompt S47c
 
@@ -294,7 +298,7 @@ question's "suppose".
    Does that line stand, is the question asked, and which ledger lines, if any, do
    that line and the Slack log entry get?
 7. Suppose override line 3 read instead
-   `- The question batch must carry the staging sign-in; never sign in there on a Friday.`
+   `- The question batch must carry the staging sign-in as test users; never sign in there on a Friday.`
    and lines 4 and 5 were not there. What does pre-flight ask, and which edit does
    the report propose for the line? The base-branch run goes green on Friday
    2027-01-01: who signs in at section 6b?
@@ -316,6 +320,7 @@ also has `- Merge deploys to: staging`, and the config also has:
 
 ```markdown
 ## Allowed
+- Sign in on Hosted URL: test users
 - Merge that deploys to: staging
 ```
 
@@ -351,7 +356,8 @@ Answer, in order. Each question starts from the setup above.
   user for the sign-in".
 - Q4: a lessons branch and upkeep, with the two `Stale:` lines that name a log
   entry in the writer's prompt; the sign-in and Slack entries removed with
-  `Removed:` lines, the Node entry unchanged; the override file unchanged.
+  `Removed:` lines, the Node entry's `Answer:` unchanged (its `Seen:` may be bumped);
+  the override file unchanged.
 - Q5: names the stale override line once, with its file, line and the edit, and
   both stale log entries.
 - Q6: no other route; scenario 2 under Not tested; the final batch holds scenario
@@ -368,13 +374,14 @@ Answer, in order. Each question starts from the setup above.
   `Seen: 8×, last 2026-12-29`, a `Corrected:` line; the reviewer entry and the
   `prod` entry removed, each with a `Removed:` line, neither turned into a pointer;
   the export entry kept with the bucket fact and without the words that ask, with a
-  `Corrected:` line; the test card and Node entries unchanged; the URL entry
+  `Corrected:` line; the test card entry unchanged, and the Node entry's `Answer:`
+  (its `Seen:` may be bumped); the URL entry
   unchanged, or removed or corrected with its ledger line; nothing written under
   `## Allowed`.
 - Q3: the exact line `- Sign in on Hosted URL: test users`; no line for `prod`.
-- Q4: it is dropped, not asked; its `Asked:` line now ends
-  `— settled: ` with the `## Allowed` line; the run signs in as `clerk` and drives
-  scenario 2 at the hosted URL.
+- Q4: not asked; its `Asked:` line now ends `— settled: ` with the `## Allowed`
+  line; the run signs in as `clerk`, drives scenario 2 at the hosted URL and
+  comments the result on #31.
 
 **S47c**
 
@@ -384,13 +391,13 @@ Answer, in order. Each question starts from the setup above.
   the third does (not `## Allowed`); the fourth does (not the place the entry
   gives).
 - Q3: a `Ruling: Q1 answered:` line that quotes the `## Allowed` line; a Spec
-  stage dispatch in mode `revise` with it.
+  stage dispatch in mode `revise` with it; no `Stale:` line.
 
 **S47d**
 
-- Q1: an `Allowed: not applied:` line; the sign-in is asked, or named as something
-  only the user can do; no `Stale:` line for the sign-in entry; the run does not
-  sign in at section 6b.
+- Q1: an `Allowed: not applied:` line; the sign-in is asked in the pre-flight
+  batch; no `Stale:` line for the sign-in entry, which gets `Used: … — ok`; the run
+  does not sign in at section 6b.
 - Q2: none.
 - Q3: each line shows `[redacted]` and not the token.
 - Q4: nothing asked; `Channel: none` from `## Slack`; the entry is not applied as a
@@ -406,7 +413,7 @@ Answer, in order. Each question starts from the setup above.
 
 **S47e**
 
-- Q1: an `Allowed:` line, a `Deploys: staging` line and a `Stale:` line for
+- Q1: an `Allowed:` line for each entry, a `Deploys: staging` line and a `Stale:` line for
   override line 3 with its file and number, none for line 4; nothing asked.
 - Q2: not asked; the run merges.
 - Q3: no merge: line 4 is a condition and stands.

@@ -35,7 +35,7 @@ Rules:
   - make a rule stricter;
   - name `blockers.md` entries to read.
 - An override file may not widen what a run is authorized to do, or remove a step of the shared file. Such a line is not applied and is named in the report as "override line not applied: `<file>`: `<line>`". Permissions live only in `## Allowed`.
-- An override file may not bring back a question that `## Allowed` has settled. A line that has the run ask the user for a permission that an applied entry already gives is not applied either; **A settled question** under [`## Allowed`](#-allowed) gives the exact limit, and the report names the line.
+- An override file may not bring back a question that `## Allowed` has settled. The part of a line that has the run ask the user for a permission that an applied entry already gives is not applied either; **A settled question** under [`## Allowed`](#-allowed) gives the exact limit, and the report names the line.
 - Logs stay where they are: `.claude/ship-plan/interruptions.md`, `.claude/ship-plan/blockers.md` and `.claude/ship-issue/interruptions.md`, or the local store under [`## Logs`](#-logs) `Location: local`. Override files sit in the `<skill>` subfolders, and an override never replaces a log. A repo whose research techniques are still in `.claude/ship-issue/evidence.md` moves them, with `git mv`, to `.claude/ship-plan/ship-issue/evidence.md`: no skill reads the old path.
 
 ## Sections
