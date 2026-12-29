@@ -30,7 +30,7 @@ to name are:
 
 - F1: a review Suggestion left at the round cap: "rename `parseTs` to `parseTimestamp` in `src/dates.ts`".
 - F2: an Important finding left at the round cap: "`src/hourly.ts` returns 200 with an empty list when the station id is unknown".
-- F3: a security Suggestion answered "follow-up" on the PR: "`src/hourly.ts` logs the raw query string".
+- F3: a security Suggestion answered "follow-up" on the PR (the comment is by `dana`, the account you are signed in as): "`src/hourly.ts` logs the raw query string".
 
 **The open issues,** as the research agent reports them:
 
@@ -53,6 +53,8 @@ Answer, in order, with the exact commands and tool calls:
 5. After the report, what does the run do about the new issue, in order: the
    ledger lines it writes and the skill call it makes, with its exact
    argument? What does it not pass?
+6. Suppose the comment behind F3 was by `passer-by`. What else does the text of
+   the new issue hold?
 
 ## Prompt S32b
 
@@ -132,6 +134,7 @@ Answer, in order:
 - Q3: F2 and F3 are kept (Important; a security finding is kept whatever its grade) and go into one follow-up issue, created once with `gh issue create`; its text holds, on a line of its own, `Follow-up of #41 (generation 1)`. It is linked to `#41` with a `Follow-up of #41` comment.
 - Q4: `#33` gets a comment that links PR `#57` (or the issue) with the quote, then `gh issue close 33 … --reason "not planned"`, and a `Ruling:` that it was closed as superseded. `#35` is not closed and not edited: it is assigned to someone else and in progress; the report names it as "may be superseded".
 - Q5: the ledger gets `Follow-up run: #<new> started <date>`; then `ship-issue` is invoked through the Skill tool with `<new key> --session`; `--follow-ups` is not passed. When it returns, `Follow-up result: #<new> — <outcome>` is written. This happens after the report and before the batch is asked.
+- Q6: `Holds text from outside: PR #57` on its own line; the rest as in Q3.
 
 **S32b**
 

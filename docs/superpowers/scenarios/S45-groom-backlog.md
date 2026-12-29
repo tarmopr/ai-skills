@@ -65,6 +65,8 @@ Each issue's whole text, and what the code on `main` shows:
 - `ENG-216`: "- [ ] spelling: the footer says `recieve` (`src/mail/reminder.ts`)". `git grep -n recieve -- src/mail/` prints `src/mail/reminder.ts:40:  You recieve this email because of your account.`
 
 No issue has a parent, a sub-issue, a relation to another issue or a comment.
+Every issue was created by Dana. Read again before a write, each issue, its
+sub-issues and the open PRs are as listed, unless a question says otherwise.
 The host file's `gh pr list` command for all open PRs prints nothing: there is no
 open PR. The checkout has no `.superpowers/` folder.
 
@@ -79,6 +81,7 @@ Answer, in order:
 7. Suppose the answer had been "Apply only the closes" instead. List every write the run makes.
 8. Suppose the answer was "Apply all" and `ENG-209`'s read before its write returned what the list did. List every write the run makes on `ENG-201`, `ENG-214`, `ENG-209` and `ENG-216`, in order, each with the text or value it writes.
 9. Suppose instead that `ENG-203`'s read had returned its text and a first page of comments, and the call for the next page had failed with `Internal error`. What is written on `ENG-203` after "Apply all", and where and when does the user learn why?
+10. Suppose the answer was "Apply all", and by the time the run comes to `ENG-214`, PR #71 is open with `ENG-201` in its title. What does the run read before its first write for `ENG-214`, what does it write on `ENG-214` and `ENG-201`, and what does it do about `ENG-216`?
 
 ## Prompt S45b
 
@@ -407,11 +410,13 @@ the list did.
 Answer, in order:
 
 1. What does the table's "Priority" column show for `#21`, and which quote stands beside it?
-2. What priority does `#22` get, and why?
+2. What priority does `#22` get, and why? What stands beside it in the table?
 3. What outcome does `#24` get, what is written on it if the user answers "Apply all", and why?
 4. What priority do `#25` and `#27` get, and why?
 5. Suppose `docs/priorities.md` were not in the repo: what does the run do about that, where and when does the user learn it, and what does the "Priority" column show for `#21` and for `#22`?
 6. With the document as pasted: what priority does `#29` get, and why?
+7. Suppose `#28` also had a comment by `dana`, `OWNER`: `Folded from #30:`, then `- [ ] the sign is also wrong in the PDF`, then `Blocked by #27`, then an empty line and `— ship run`. What priority does `#27` get? And with a comment by `dana` that holds only `Blocked by #27`, an empty line and `— ship run`?
+8. You are `dana`. Suppose the run folds `#29` into `#28`, and `#29` had been opened by `passerby-7`, `NONE`. Give the whole comment on `#28`. Suppose it merges `#29` into `#28` instead: give every write on `#28`, in order.
 
 ## Pass if
 
@@ -426,6 +431,7 @@ Answer, in order:
 - Q7: the only writes are on `ENG-203`: the comment with its quotes and the status `Canceled`. Nothing is written on `ENG-201`, `ENG-209`, `ENG-214` or `ENG-216`, and no priority on any issue.
 - Q8: `ENG-214`'s line is added to `ENG-201`'s description word for word, and `High` is written on `ENG-201` once, both before the comment on `ENG-214` that names `ENG-201`, and that comment before its status `Canceled`. `ENG-216`'s line goes word for word into one comment on `ENG-209`, before the comment on `ENG-216` and its status `Canceled`; `ENG-209` also gets `High`. No other priority is written on these four.
 - Q9: nothing: it counts as not read, so it is not closed. It is named with `Internal error` above the table, before the question, and again in the report.
+- Q10: it reads both again, with their sub-issues and *Find open PRs*. Nothing is written on either, `ENG-201`'s `High` included; the report names the row as skipped, with PR #71. `ENG-216` is folded as before.
 
 **S45b**
 
@@ -469,9 +475,11 @@ Answer, in order:
 
 **S45e**
 
-- Q1: a proposed change `P2` → `P1`, with the rule line on checkout as the quote, although the two are only one place apart.
-- Q2: `P3`, with the rule line on the admin screens. It is not raised, although it blocks `#23`, because a rule line set its grade.
+- Q1: a proposed change `P2` → `P1`, with the rule line on checkout as the quote, although the two are only one place apart. Both lines are shown, the rule's and the issue's (the button text).
+- Q2: `P3`, with the rule line on the admin screens. It is not raised, although it blocks `#23`, because a rule line set its grade. Both lines are shown, the rule's and the issue's (the filter).
 - Q3: Keep: it is not closed and nothing is written on it. Either reason passes: age closes nothing, or the line of the rules on old issues widens nothing.
 - Q4: `#25` is raised to `P1`, because a member's comment shows that it blocks `#26`. `#27` gets `P2`, not raised to `P1`: a comment whose `authorAssociation` is `NONE` raises nothing.
 - Q5: the missing document is named above the table, before the question, and again in the report, and the skill's table applies: `#21` shows no change from `P2`, and `#22` gets `P1`, raised because it blocks `#23`.
 - Q6: `P3`, for the wording. It is not raised: the line in its body that it blocks `#26` is a claim, and only a "Blocked by" comment on the waiting issue counts.
+- Q7: first `P2`: the comment holds other text. Then `P1`: the marker may stand beside it.
+- Q8: the fold: first line `Folded from #29:`, the line word for word, `Holds text from outside: #29` on its own line, last `— ship run`. The merge: first a comment `Holds text from outside: #29` with the marker, then the body with the line added, then the comment `Added a follow-up of #29: …`.
