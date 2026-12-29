@@ -30,8 +30,31 @@ When the diff changes or adds a rule in `skills/`, search `docs/superpowers/scen
 `Pass if` lines about the old rule (`git grep` for its key words). A line that now contradicts the rule is
 corrected in the same PR, and its scenario is run again.
 
+A rule that says where an error, a source or a secret goes names every place it can reach in one sentence: the
+ledger, the report's **Needs you**, the posted comment, the posted question batch, and the queue's, runner's and
+chain's summaries. A new one is checked against that list before round 1.
+
 Why: #134 changed when `ship-issue` reads the issue and left S24a's pass line as it was; a rerun for #105
-found the contradiction a day later.
+found the contradiction a day later. On #209 a rule that named only some of those places gave three findings and a
+failed scenario run.
+
+## Review round: a change to the Bash hook's rules
+
+When the diff changes what `hooks/ship-guard.mjs` refuses or asks about, do all three before round 1, and the
+first again after each fix there:
+
+- **Replay past commands, counts only.** From a scratch folder, run the hook of `origin/main` and of the working
+  tree (each beside a copy of `agent-dispatch.mjs`) on every distinct `Bash` command in `~/.claude/projects/**/*.jsonl`.
+  Print how many each one asks about and how many the new one no longer does. Every new question is a finding until
+  its kind is known (a quoted text, a real slip, a call the skills give), and so is every lost one. Print no command:
+  they hold other repos' names and maybe secrets.
+- **A test for each place where the rules skip words:** the value of an option, the text of a search option, the paths
+  after `--`, a redirection. For each, one harmless call that must pass and one wider call that must still ask.
+- **Test files that quote a refused command** are written with the Write or Edit tool, in the plan and the
+  implementer's prompt too: a heredoc that only quotes one is refused while a run is live.
+
+Why: on #209 the replay found a rule that asked for every real `ship-queue` child call before any test had that
+case, and three review rounds each found another spelling that a skipped word hid or that asked for nothing.
 
 ## Scenario runs wait for the review rounds
 
