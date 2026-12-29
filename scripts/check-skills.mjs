@@ -257,7 +257,7 @@ const PHRASES = {
     'with nothing left to plan',
     // A question the config already answers (#201).
     'an applied `## Allowed` entry already gives',
-    'is no standing answer** (`pending` is neither',
+    'is no standing answer** (`pending` is neither', '(never `## Never do`: it only says what the run leaves to the person, who is still asked)',
   ],
   'ship-plan/runner-child.md': [...RUNNER_PHRASES, 'An answer about a moved PR branch that does not count', "never a channel's name", 'a line in a ship-plan ledger only by ship-plan, after the check its `modes.md` names'],
   'ship-plan/modes.md': [
