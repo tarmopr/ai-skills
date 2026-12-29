@@ -68,7 +68,7 @@ Why each pass line needs a question, and each claim a run (#187): the spec's sce
 
 Why commit order is checked: A spec once put a new constant after the commit whose test reads it.
 
-Why a new technology always fails the confidence test (#202): a follow-up commit can undo it, so the test let it through, and the user would learn of a new language or framework only from the PR. A plan or a design doc that names it does not settle it: a stage may have written that line.
+Why a new technology fails the confidence test unless the user asked for it by name (#202): a follow-up commit can undo it, so the test let it through, and the user would learn of a new language or framework only from the PR. A plan or a design doc that names it does not settle it: a stage may have written that line. The definition stands only in ship-plan's phase-verify.md: with three copies, one review round found gaps in each.
 
 ## Row small
 

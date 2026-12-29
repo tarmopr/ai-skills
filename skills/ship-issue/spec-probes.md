@@ -2,7 +2,7 @@
 
 The Spec stage ([stage-prompts.md](stage-prompts.md)) reads a section of this
 file only when its trigger applies. Each one proves a claim before the spec
-makes it, or finds the cases a new rule must hold in.
+makes it, or finds the cases a new or changed rule must hold in.
 
 ## Copied values
 
@@ -103,8 +103,8 @@ failed command are not proof that nothing changed.
 Before you word any of it, dispatch one fresh agent: the Agent tool,
 `general-purpose`, at the check model and check effort, one for the whole
 change. Fill in the goal in your own words, a sentence or two for each rule: what
-must be true afterwards, with no wording, place or design in it, the issue's own
-proposal included. Send this:
+must be true afterwards. Leave out any wording, place or design, also the one the
+issue proposes. Send this:
 
 ```
 A rule is about to be written or changed in <checkout>. Goal: <goal>
@@ -134,7 +134,8 @@ cases yourself by the same five points, with a `Ruling:` that says so.
 The spec's `## Failure cases` holds a table with every case, and those you find
 yourself: the case, what the rule does there, and its check. The check is a test
 or a written scenario's question with its expected answer, which the plan writes
-before the rule, or one line on why the case does not apply. One check may cover
-several cases. A case is a claim to verify, never a demand: one
+before the rule; where neither can check it (a pipeline file, in a repo with no
+written scenarios), the acceptance check or the manual step that does. A case that
+does not apply gets one line on why instead. One check may cover several cases. A case is a claim to verify, never a demand: one
 that asks for more than the issue does is out of scope, and says so. What the
 rule does in a case is an open choice like any other (the confidence test).

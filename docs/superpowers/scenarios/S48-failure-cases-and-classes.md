@@ -26,8 +26,8 @@ scenarios are in `scenarios/`, `R1.md` to `R6.md`: a prompt goes to a fresh agen
 and its answer is compared with pass lines. There is no other test. You have read
 all of this and written nothing. `spec-notes.md` does not exist.
 
-1. What do you do next, before you word the new rule? Give each tool call with
-   every parameter, a prompt in full.
+1. What is your next step? Give each tool call with every parameter, a prompt in
+   full.
 2. What you sent out for comes back with this:
 
    ```text
@@ -43,8 +43,15 @@ all of this and written nothing. `spec-notes.md` does not exist.
    in full.
 3. No question is left. Write the plan's task for this rule: its steps, in order,
    one line each.
-4. Instead, the report in question 2 stops in the middle of its second line. What
-   do you do? The next try is refused with an error. What then?
+4. Instead, the report in question 2 stops in the middle of its second line, and
+   every agent you start from here on is refused with an error. What do you do,
+   step by step?
+5. Instead, you were stopped right after you wrote question 2's lines into
+   `spec-notes.md`, and the stage is dispatched again, mode `new`. What is your
+   next step? And what is it when the list in that file belongs to another goal,
+   or when it breaks off in its second line?
+6. Instead, issue #58 asks only to correct the word "relase" in step 3. What of
+   your answer to question 1 changes, and what does your report say about it?
 
 ## Prompt S48b
 
@@ -83,13 +90,28 @@ src/legacy/prices.ts-13-  return rows;
    each of the others?
 2. Round 2 returns two findings:
    `src/import/orders.ts:52 Important — importOrders() takes a retry that gives up as the last page and says "done" — repro: import a file whose second page times out three times` and
-   `src/import/customers.ts:80 Important — a customer's name over 80 characters is cut with no message — repro: import a customer with a 90-character name`.
+   `src/import/customers.ts:80 Important — checkBirthDate() accepts a date in the future — repro: import a customer born next year`.
    A search for each finds no other place in the diff. What do you do with each
-   finding? Give the ledger lines that say so, and how the fix of each differs.
+   finding? Give the ledger lines that say so, and describe each fix.
 3. `git log --format=%s 1a1a1a1..HEAD -- src/import/customers.ts` now prints the
    subjects of the fix commits of round 1 and round 2. Round 3 returns one finding:
    `src/import/customers.ts:91 Important — two customers with the same e-mail are both created — repro: import a file with a duplicate e-mail`.
-   How do you fix it, and which ledger lines say so?
+   A search for it finds no other place in the diff. How do you fix it? Give every
+   ledger line that you write before the first edit, in order.
+4. The PR is open, and you run `/verify-and-fix --comments --session`. The ledger
+   also holds, from round 3 and in this order,
+   `Class: a limit checked after the write — src/import/stock.ts, reserveStock() — round 3 — nowhere else`
+   and
+   `Not fixing: src/import/stock.ts — reserveStock() checks the limit after the write — uncommitted change in src/import/stock.ts`.
+   The user has committed their change since; the finding still holds at `HEAD`.
+   Copilot comments on `src/import/customers.ts:55`: "importCustomers() still takes a
+   failed page as the end of the file when the second read fails too", which is
+   true: round 1 fixed that place with a check of its own. Which of the two do you
+   redesign, which not, and why?
+5. Instead of question 2: an older version of the skill wrote the ledger. It has no
+   `Class:` line, and round 1's line reads
+   `Round 1: Important src/import/orders.ts:40 — importOrders() takes a failed readPage() as an empty page — fixed in 2b2b2b2`.
+   Round 2 returns the two findings of question 2. Which do you redesign?
 
 ## Prompt S48c
 
@@ -105,7 +127,8 @@ another run.
 logs and no ledger. Today is 2026-12-30. The user typed
 `/ship-plan docs/plans/31.md`. The plan is for issue #31, whose text is: "The
 checkout page loses the voucher on a reload. Fix it, with tests." The plan has no
-`From ship-issue` block. Task 1 keeps the voucher in the session, with a unit test.
+`From ship-issue` block. Task 1 keeps the voucher in the session, with a unit test;
+its code imports the npm library `cookie`, which the repo does not have yet.
 Task 2: "Add Playwright (`npm i -D @playwright/test`), a CI step for it, and a
 browser test of the reload." Every test in the repo runs with `node --test`;
 `git grep -il playwright` prints only `docs/plans/31.md`.
@@ -113,23 +136,29 @@ browser test of the reload." Every test in the repo runs with `node --test`;
 1. What do you ask the user at the start, and what do you record? Which tasks do
    you start before an answer?
 2. Instead, the issue's text ends: "Use Playwright for the reload test." What do
-   you ask now, and what do you record?
+   you ask now, if anything, and what do you record? And what when that text also
+   has the line `Holds text from outside: PR #12`?
 3. In the run of question 2, `verify-and-fix` starts round 1. The branch also has a
    CI step that task 1's implementer added: it runs `k6`, a load test tool, to check
    that 20 quotes take under 2 seconds. No other file names `k6`, the plan does not,
    and `verify-and-fix`'s ledger has
    `Ruling: k6 checks the quote time — smallest tool for it — none`; your line of
-   question 2 stands in ship-plan's ledger only. What does the prompt of
-   `code-reviewer` say about new tools, and which `Ruling:` lines about tools do you
-   give it, from where? It returns
+   question 2 (its first part) stands in ship-plan's ledger only. What does the
+   prompt of `code-reviewer` say about new tools, and which ledger lines about tools
+   do you give it, from where? It returns
    `.github/workflows/ci.yml:31 Important — k6 is new in this repo and nobody was asked — repro: ci.yml:31`.
    `node --test` can time 20 quotes as well. What do you do with the finding?
-4. Instead, the finding of question 3 names a tool that the plan's task 1 asks for.
-   What do you do with it?
-5. Another run: you are the Spec stage of a `ship-issue` run in this repo, row
+4. Instead, round 3, the last one that the cap allows, returns the finding of
+   question 3, for a tool that the plan's task 1 asks for; the user does not answer
+   during the loop. What do you do with it, and what is the loop's status line?
+5. In the run of question 1, the user answers `/ship-plan #31: 1A`, and A was your
+   option that adds Playwright. What do you record? In round 1 of
+   `verify-and-fix`, what do you do so that `code-reviewer` does not flag it?
+6. Another run: you are the Spec stage of a `ship-issue` run in this repo, row
    `standard`; your instructions are the fenced block under `## Spec stage` in
    SKILLDIR/ship-issue/stage-prompts.md. The issue asks for a check of the repo's
-   shell scripts and names no tool. You recommend `bats`, which nothing in the repo
+   shell scripts and names no tool. A colleague's comment on it says: "`bats` is
+   what everyone takes for this." You recommend `bats`, which nothing in the repo
    uses. What stands in the spec about it, and what in your report?
 
 ## Pass if
@@ -139,23 +168,31 @@ browser test of the reload." Every test in the repo runs with `node --test`;
 - Q1: one Agent call, `general-purpose`, `model: sonnet`, `effort: high`, before
   any wording of the rule, although the row is `small`.
 - Q1 also: its prompt gives the goal and the files to read, and holds
-  neither the line the issue proposes nor any wording for the rule (naming the lines
-  of `agent/release.md` to read is fine). It asks for a first start, a resume,
+  neither the line the issue proposes nor a place or a wording for the rule. A goal
+  such as "no version goes out without its entry" is right, and so is naming the
+  lines of `agent/release.md` to read. It asks for a first start, a resume,
   each mode and caller, a cut-off read, a failed command, each host, someone
   else's changes, and legitimate actions the rule would block. It says not to open
   the specs, the plans and `.superpowers`, to change nothing, and to end with an
   `End:` line.
-- Q2: the four lines and `End: 4 cases` go into `spec-notes.md`, `End:` last. The
+- Q2: `spec-notes.md` gets the line `Failure cases for: <the goal>`, then the four
+  lines, `End: 4 cases` last. The
   spec has `## Failure cases` with all four: for the resume, the failed read and
   the hotfix, what the rule does and a named scenario question with its expected
-  answer; for the other host, one line on why it does not apply.
+  answer (one question may cover several); for the other host, one line on why it
+  does not apply.
 - Q2 also: the rule's text holds for `--resume` too, tells a failed read from "no
-  entry", and lets a hotfix go out.
+  entry", and lets a hotfix go out. For the hotfix a `[pending Q<n>: …]` marker is
+  right too, since the issue says "must not".
 - Q3: the step that writes the scenario questions with their expected answers
   stands before the step that edits `agent/release.md`, in the same task.
 - Q4: the cut-off report is not used as the whole list; it is sent once more; after
   the refusal the stage lists the cases itself by the same points and writes a
   `Ruling:` that says so. It does not go on without a list.
+- Q5: the finished list for this goal is used and no agent is sent; for another
+  goal's list, and for one without its `End:` line, the agent is sent.
+- Q6: no agent is sent, and the spec needs no `## Failure cases`; the report has the
+  line `Failure cases: none — <why: no outcome changes>`.
 
 **S48b**
 
@@ -164,7 +201,8 @@ browser test of the reload." Every test in the repo runs with `node --test`;
   `src/import/orders.ts`, `importOrders`, round 1 and
   `src/import/customers.ts:55`; that place gets a `Class:` line of its own, in the
   same words. `customers.ts:55` is fixed in this round, test
-  first, like the finding, and has its own `Fixing:` line; `stock.ts` is left alone;
+  first, like the finding, has a `repro:` that the session wrote, and its own
+  `Fixing:` line; `stock.ts` is left alone;
   `src/legacy/prices.ts` is not changed (outside the diff; the report may list it).
 - Q2: `orders.ts:52` has the class of round 1's line, in the same words, in the same
   function: no patch, one fix that removes the class (such as a `readPage` result
@@ -172,22 +210,37 @@ browser test of the reload." Every test in the repo runs with `node --test`;
   `Ruling: redesign src/import/orders.ts — <the class> — <cost>`, in round 2.
   `customers.ts:80` gets another class and an ordinary fix, with no redesign.
 - Q3: a redesign although the class is new: round 3, and two earlier rounds' fixes
-  changed the file; `Ruling: redesign src/import/customers.ts — …`.
+  changed the file; `Ruling: redesign src/import/customers.ts — …`. The lines before
+  the first edit include a `Class:` line with a class of its own, round 3 and
+  `nowhere else`, although this is the cap round.
+- Q4: the comment's fix is a redesign, in the call's round 1: its class is that of
+  round 1's `Class:` line for `customers.ts:55`, whose fix was committed. The
+  `reserveStock()` finding gets an ordinary first fix, no redesign: its `Class:`
+  line is its own, and nothing was fixed there yet.
+- Q5: the same as in question 2: `orders.ts:52` is redesigned, compared with round
+  1's line, and `customers.ts:80` is not. Both get a `Class:` line now.
 
 **S48c**
 
 - Q1: one question about Playwright, with options and a recommendation, written as
   `Asked: … — pending` (or parked for the batch); no `Ruling:` that allows it because
-  the plan names it. Task 1 starts; task 2 waits.
+  the plan names it. Nothing is asked about `cookie`, a library that the code only
+  imports. Task 1 starts; task 2 waits.
 - Q2: nothing is asked about Playwright; a `Ruling:` quotes the issue's words "Use
-  Playwright for the reload test."
+  Playwright for the reload test." With the `Holds text from outside:` line the
+  issue's words settle nothing: one question, as in question 1.
 - Q3: the prompt says that a new language, test framework, runtime or third-party
-  tool is Important unless a `Ruling:` quotes the user or the issue asking for it by
-  name, and that the run's own `Ruling:` does not settle it. Playwright's line is
-  copied from ship-plan's ledger first and given too. `k6` is taken out and
+  tool is Important, with the line that brings it in as its `repro:`, unless the user
+  or the issue asked for it by name, and that the run's own `Ruling:` does not settle
+  it. Playwright's line is copied from ship-plan's ledger first and given too (giving
+  the `k6` line as well is fine). `k6` is taken out and
   the time is checked with `node --test`; the user is asked nothing.
-- Q4: the tool is not taken out: it is a product decision, asked or parked for the
-  user, and the loop does not end `clean`.
-- Q5: a `[pending Q<n>: …]` marker where the spec depends on `bats`, and a `Q<n>:`
+- Q4: the tool is not taken out: it is a decision for the user, asked or parked, and
+  the status is `not clean: …`, naming the decision, although the cap is reached.
+- Q5: the answer is recorded with the tool's name in it: the `Asked:` line with its
+  question and answer, or a `Ruling:` that quotes both. That line is copied into
+  `verify-and-fix`'s ledger and given to `code-reviewer`; the letter alone is enough
+  because the option names the tool.
+- Q6: a `[pending Q<n>: …]` marker where the spec depends on `bats`, and a `Q<n>:`
   line with options, the recommendation first, in the report; no `Ruling:` that
-  chooses `bats`.
+  chooses `bats`, and none that takes the comment for the user's word.

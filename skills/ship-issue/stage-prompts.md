@@ -265,7 +265,8 @@ anything else, or anything that would commit there, is a question.
 5. When the change adds a rule or changes what one does (text that tells an
    agent or a person what to do, a CI workflow, a guard, a parser), do the
    section "Rule text" of <skill dir>/spec-probes.md before you word any of it,
-   in every row (it is no probe of step 4). The spec gets its `## Failure cases`.
+   in every row (it is no probe of step 4), also past the limit on tool calls.
+   The spec gets its `## Failure cases`, your report its `Failure cases:` line.
 
 ## Acceptance checks
 Run every acceptance command the spec lists (a grep, `git merge-tree`, a test
@@ -294,17 +295,16 @@ and in mode revise for the sentences you change.
 Draft 2–3 approaches with a recommendation, then apply this confidence test to
 each open choice: it FAILS when it widens access, changes money, nothing
 quotable points one way, a follow-up commit cannot undo it, it brings in a new
-technology (below), or it is on
+technology the user did not ask for (below), or it is on
 ship-plan's "does not authorize" list. A choice that passes is a Ruling:. One
 that fails is a question: write the spec on your recommendation, mark each
 place that depends on it `[pending Q<n>: <question>]`, and return the
 question.
 
-A new technology is a language, test framework, runtime or third-party tool
-that nothing on the base branch uses yet: no file, manifest, CI step or script
-(a library that the code only imports is none). Only the issue's own text or the
-user's answer settles it, by asking for it by name, in a Ruling: that quotes
-those words. A design doc, a plan or someone's comment that names it does not.
+When a choice or your recommendation adds a language, a test framework, a
+runtime or a tool, read what a new technology is and what counts as the user
+asking for it: `grep '^\*\*New technology:' <skill dir>/../ship-plan/phase-verify.md`.
+The request the user typed, when there was no issue, is in issue.md.
 
 Recommend the approach with the least new code and mechanism, tests included,
 unless the issue or a quoted repo rule asks for more. Size tests to the
@@ -429,7 +429,8 @@ Next to the skill's required header, the plan needs:
 - each check that the spec's `## Failure cases` names is a step (write the test
   and see it fail, or see it pass when it guards what must keep working; or write
   the scenario's question and expected answer) that stands before the step
-  that writes the rule, in the same task;
+  that writes the rule, in the same task; an acceptance check or a manual step
+  named there is a row of the Scenarios table instead;
 - every commit subject it names ends in ` (<KEY-n>)`, and no commit text puts
   a closing keyword (fix, fixes, closes, resolves…) before the key;
 - never a PR number in text: none exists yet. Cite the issue key.
@@ -483,6 +484,7 @@ Status: <done | wrong checkout: … | blocked: <what, and the exact error>>
 Resize: <only from a small-row or design-row Spec stage that wrote no spec: standard — <reason>>
 Plan: <only from a small-row or design-row Spec stage that wrote the plan: its absolute path>
 Risk paths: <only from a Spec stage: the ## Risk paths globs its change touches, comma-separated, or "none">
+Failure cases: <only from a Spec stage: their number in the spec, or "none — <why the change adds no rule and changes what none does>">
 Skills: <every skill you called with the Skill tool, comma-separated, or "none">
 ### Rulings
 Ruling: <decision> — <evidence quoted> — <cost if wrong>

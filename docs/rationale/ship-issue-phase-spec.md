@@ -40,7 +40,7 @@ Why `Phase: I6` on the ledger's first line also counts as I5 done: templates-iss
 
 ## I1. The issue
 
-Why the fail list is written out here rather than referenced to ship-plan's confidence test (phase-verify.md, section 3): it adds "needs a migration", which sizing and the `--small` resize rule in stage-prompts.md both use.
+Why the fail list is written out here rather than referenced to ship-plan's confidence test (phase-verify.md, section 3): it adds "needs a migration", which sizing and the `--small` resize rule in stage-prompts.md both use. It leaves out the test's new-technology condition on purpose (#202): a new tool is a question for the batch, and says nothing about the size.
 
 Why the route (`small`, design doc or `standard`) is chosen only here and never after a `Resize:`: a resized issue proved harder than its text said, so a raised size is plain `standard` ("A size may be raised, never lowered", I1). Why `standard (design doc)` keeps `standard` as its first word: the runner reads the size with `/^Size:\s*(small|standard)\b/` (`runner-phases.mjs:175`), so its verify child takes `Phase: verify` with no runner change; `runner-phases.test.mjs` guards it.
 
@@ -71,6 +71,8 @@ Why a missing `Risk paths:` line is written `missing` and gets `thorough`'s seat
 Why evidence.md is the stage's to read: the stage prompt reads it, and #58's session read it too, 9.3k tokens for a file only the stage uses.
 
 Why a git-ignored spec stays uncommitted (#105): I4 already had that case for the plan and I2 had none for the spec. The `Tracker:` line then needs a commit of its own, since such a run may commit nothing else before ship-plan.
+
+Why a left-out failure-case list is a `Lesson:` and no second dispatch (#202): the review still reads the rule, and the user sees the line in the report; without the line a skipped step looked like a done one.
 
 ## I3. The one question batch
 

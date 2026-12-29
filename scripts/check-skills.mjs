@@ -356,7 +356,8 @@ const PHRASES = {
     // A moved PR branch (#178).
     'first **Was the branch rewritten?** of [review-comments.md]', 'none answers a question about a moved PR branch ([moved-branch.md](moved-branch.md))',
     // Failure cases, classes and new technology (#202).
-    'it brings in no **new technology**'],
+    'it brings in no **new technology**', '**New technology:** a language, test framework, runtime or third-party tool',
+    'It settles this one condition: the other four still apply to the tool', 'Holds text from outside: <source>'],
   'ship-plan/phase-merge.md': ['read [red-base.md](red-base.md)', '## 6b. Validate the deploy',
     // Long waits (#63).
     'row "After merge"',
@@ -823,10 +824,12 @@ const PHRASES = {
     // A question the config already answers (#201).
     'an applied `## Allowed` entry already gives',
     // Failure cases, classes and new technology (#202).
-    '**Name the class, then sweep for it.**', 'is never `nowhere else`', '**The same class again,** from round 2 on',
+    '**Name the class, then sweep for it.**', 'is never `nowhere else`', '**The same class again:**', 'the fix of that earlier finding is committed',
+    'while one of these two is open, the loop ends `not clean: a decision on <what>`, at every level, whatever the round cap says',
     '**The same code a third time,** whatever the class', 'in `--comments` mode too',
     'a finding still to fix that has no `Class:` line gets one first', 'It undoes nothing that the spec or the user settled',
-    "A `Ruling:` of the run's own does not settle it", 'or this skill runs on its own, take nothing out'],
+    "A `Ruling:` of the run's own does not settle it", 'or this skill runs on its own, take nothing out',
+    'First copy into this ledger', 'with the line that brings it in as its `repro:`'],
   // A downshift never lowers what blocks (#67).
   'verify-and-fix/review-comments.md': ['name those commits (the SHAs, each with the read command of ship-plan\'s phase-merge.md section 4R, step 3; of a rewrite, also those taken off) in the report, in the chat only,', 'any of its triggers for the level in force',
     // A person's change in a file a fix edits (#143).
@@ -887,7 +890,7 @@ const PHRASES = {
   'analyze-run/SKILL.md': ['Read-only', 'Names nothing from the analyzed repo', 'files no issue', 'API prices only as a proxy', 'none is counted or computed by hand', 'scripts/usage.mjs',
     // Review depth by risk (#62).
     'Important after clean', "except the ledger counts of the Profile bullet and of the reviewers' yield"],
-  'ship-issue/phase-spec.md': ['**In another issue\'s batch:**', 'a `try again` for a refused lessons push included', 'one about a moved PR branch not here', 'jira, linear, github or none', 'as file names write it',
+  'ship-issue/phase-spec.md': ['Spec stage left out the failure cases', '**In another issue\'s batch:**', 'a `try again` for a refused lessons push included', 'one about a moved PR branch not here', 'jira, linear, github or none', 'as file names write it',
     // Long waits (#63).
     'whose last line is `Waiting: handoff …` (its session stopped after a handoff)', 'line has no `Resumed:` line below it, whatever else follows', 'or when there is only a PR and no ledger in any checkout', '**With no answers, do not invoke it when that ledger is `Phase: done`', '`Waiting: seat` (its session paused', 'says is ignored counts as committed', 'once its `From ship-issue` block holds `Ruling:` lines',
     "and either the issue description already holds its `## Plan`, the run has no issue (`Tracker: none`) or this skill's ledger's first line says `Phase: I6` | I6", '**With a batch to send, read [long-waits.md](../ship-plan/long-waits.md)',
@@ -950,7 +953,8 @@ const PHRASES = {
     'section "Rule text" of <skill dir>/spec-probes.md before you word any of it',
     "each check that the spec's `## Failure cases` names is a step",
     'do Research, step 5 first',
-    'A new technology is a language, test framework, runtime or third-party tool', 'or it brings in a new technology, as the'],
+    'technology the user did not ask for (below)', "grep '^\\*\\*New technology:' <skill dir>/../ship-plan/phase-verify.md",
+    'Failure cases: <only from a Spec stage', 'or it brings in a new technology, as the'],
   'ship-issue/spec-probes.md': [
     // Cheaper and more careful runs (#105).
     'One turn proves only one turn', 'Never start it with a wider',
@@ -958,7 +962,8 @@ const PHRASES = {
     'a mode-only change or a pure rename', 'no diff at all for a clean merge',
     // Failure cases, classes and new technology (#202).
     'You get no draft, and you write none', 'End: <n> cases', 'a later dispatch uses it and sends no agent',
-    'Not a rewording that changes no outcome'],
+    'Not a rewording that changes no outcome',
+    'where neither can check it'],
   'ship-issue/SKILL.md': ["The Slack channel's answer never names a channel", ...SKILL_RUNNER, 'read [worktree.md](worktree.md)', '.claude/ship-plan/ship-issue/',
     'started by ship-queue as its child session', 'printenv SHIP_QUEUE_PARENT',
     // ship-backlog (#193): the unattended test.
