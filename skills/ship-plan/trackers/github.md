@@ -115,7 +115,7 @@ A priority is a label: one of `## GitHub Issues` `Priority labels:`, listed high
 - The issue's grade now is its priority label, shown by the label's name. Compare a grade with a label by place in the config's list: the label the grade maps to against the label the issue has. The same label: no change. A 5th or later label counts as below `Low`'s.
 - A run never creates a priority label. `gh label list -R <Repo> --search "<label>" --json name` must return the label by its exact name; else nothing is written on the issue, and the report names the label. A command that fails is reported with its exact error, not as a missing label.
 - Write: `gh issue edit <n> -R <Repo> --add-label "<label>"`, in the same command `--remove-label "<other label>"` for each other priority label the issue has.
-- A blocking relation, in either direction, is only a comment on the issue that waits (*Link two issues*) whose `authorAssociation` is `OWNER`, `MEMBER` or `COLLABORATOR` and that holds nothing but `Blocked by #<m>` lines, empty lines and, last, the marker (*Comment*). With anything else in it, the whole comment counts for nothing: a fold can copy a stranger's line into it. Any other text is a claim.
+- A blocking relation, in either direction, is only a comment on the issue that waits (*Link two issues*) whose `authorAssociation` is `OWNER`, `MEMBER` or `COLLABORATOR` and that holds nothing but `Blocked by #<m>` lines, empty lines and, last, the marker line `— ship run` (*Comment*). With anything else in it, the whole comment counts for nothing: a fold can copy a stranger's line into it. Any other text is a claim.
 - A label goes into a command in double quotes; one that holds `$`, a backtick, `"` or `\` goes in single quotes instead, a `'` in it written `'\''`.
 - A refused priority write is reported with the exact error and not retried another way; that refusal alone is not **GitHub Issues unavailable**.
 
@@ -159,7 +159,7 @@ For a caller that waits for an answer. In: an issue and a time, first the questi
 A comment on the issue being linked (GitHub mentions are the links; no sub-issues, no native dependencies):
 
 - Related issue: `Related to #<m>`.
-- An answer that makes this issue wait for another issue or PR: `Blocked by #<m>`, with nothing else in the comment but the marker. A PR without its own issue: the PR's URL.
+- An answer that makes this issue wait for another issue or PR: `Blocked by #<m>`, one comment for each issue or PR it waits for, and nothing else in that comment but the marker line `— ship run` (*Comment*). A PR without its own issue: the PR's URL.
 - A follow-up: `Follow-up of #<n>` on the follow-up.
 
 ## Find an existing follow-up

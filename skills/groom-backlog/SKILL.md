@@ -90,10 +90,11 @@ On one more line each agent returns the issue's priority now, the grade
 *Priorities* gives it with the quote (without the "blocks" part of **High**),
 and each blocking relation the read shows, in either direction (this issue
 blocks X, or waits for X; on GitHub only what *Set the priority* counts as one),
-with its quoted line and, when shown, X's status and priority. It also returns
-the issue's author, with what **Its author** needs to judge them, the author of
-each open line that stands in a comment, and any line that begins
-`Holds text from outside:`.
+with its quoted line and, when shown, X's status and priority. On further lines,
+which count toward no line cap, it also returns the issue's author, with what
+**Its author** needs to judge them, the author of each open line that stands in a
+comment, and any line that begins `Holds text from outside:`; such a marker line
+is never left out.
 
 `Rules:` in the config's `## Backlog`: the session reads that document once,
 before the dispatches. A line of it that settles a grade wins over the table of
@@ -184,7 +185,8 @@ retried another way; its source stays open.
 
 Before the first write of a row that closes, folds or merges, also with
 `--apply`, look again at its source, and at its target when the row writes
-there: state, status, assignee, hierarchy, *Find open PRs* and live ship runs.
+there: read each again, where you can only its state, status, assignee and
+hierarchy, and check *Find open PRs* and live ship runs.
 One of them is closed by now or may not be touched any more (*Rules*), or a read
 fails: write nothing of that row, its priority included, and report it as
 skipped, with what changed or the error. For **Close: superseded** the covering
