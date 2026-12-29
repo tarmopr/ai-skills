@@ -268,13 +268,14 @@ test('every wildcard entry of a skill is judged', () => {
     'gh pr comment 5 -b x', 'gh pr comment 5 -F f', 'gh label create x -c fff -d y', `${P} --method GET`, `${P} -XGET -q .x --slurp`, `${TIMELINE} --organization o`,
     'git push origin fix/x -u -q -n -o ci.skip', 'git reset --keep origin/fix/x -q', 'git fetch origin +refs/heads/x:refs/remotes/origin/x',
     // Search text and paths, whatever they look like.
-    "git grep -n -F -e '- Only the user' -- skills", "git grep -nFe '--open' origin/main", 'git grep -n a -- --open.md', "git log -S '--output' -- hooks", "git log --grep '--output'", 'git log -- --output', 'git add -- -f.md',
+    "git grep -n -F -e '- Only the user' -- skills", "git grep -nFe '--open' origin/main", 'git grep -n a -- --open.md', "git log -S '--output' -- hooks", "git log --grep '--output'", 'git log -- --output', 'git add -- -f.md', "git log -G '--output'", 'git fetch origin main:refs/heads/main', "git fetch origin '+refs/tags/*:refs/tags/*'",
   ]) assert.equal(widerThanGiven(c), false, c);
   for (const c of [
     '/usr/bin/git add -f .env', 'GH_PAGER= gh pr comment 5 --delete-last', 'git add --f .env', "git grep -1O'sh x' -e a", "git grep -n2O'sh x' -e a",
     "gh pr comment 5 '>' --delete-last", 'gh pr comment 5 > --body --delete-last', 'git push origin feature/x > -o feature/x:main', 'git push origin feature/x --force-with-lease feature/x:main',
     "git grep --open-files-in-pager='sh x' -e a", "git grep -ne a -O'sh x'", "git log -S a --output=x", RESOLVE.replace('resolveReviewThread', 'deleteRef'),
-    'git switch fix/x --force>/dev/null', 'git diff --output>log f', "git fetch origin -p '+refs/heads/*:refs/heads/*'",
+    'git switch fix/x --force>/dev/null', 'git diff --output>log f', "git fetch origin -p '+refs/heads/*:refs/heads/*'", "git fetch origin -- '+refs/heads/*:refs/heads/*'", "git fetch origin '+refs/*:refs/*'",
+    "git grep --op='sh x' -e a", "git grep -eTODO -O'sh x'", 'git log --grep=a --output=x',
     ...['docs', 'chore', 'refactor'].map((type) => `git push origin ${type}/x:main`),
     ...['-u', '-v', '-q', '-n', '-f', '--force', '--no-verify', '--porcelain', '--progress', '--follow-tags', '--force-if-includes'].map((o) => `git push origin feature/x ${o} feature/x:main`),
   ]) assert.equal(widerThanGiven(c), true, c);

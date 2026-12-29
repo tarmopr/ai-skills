@@ -503,7 +503,8 @@ const PHRASES = {
     'one that says `history rewritten`: that the branch was rewritten', 'the answer alone does not settle it',
     // No error text in a posted comment (#209).
     'No posted comment has the error', 'it parks nothing as', 'The ledger line and the chat have the error',
-    'each one with a failed write also stands', 'has the error of a failed write'],
+    'each one with a failed write also stands', 'has the error of a failed write', 'gets `(a write failed)` behind it',
+    'The comment fails: do not close it.'],
   'ship-plan/phase-close.md': [
     'or that had a failed write',
     'each `Secret on the host:` ledger line', 'the last `Branch moved:` ledger line of each PR whose question about it is pending', 'one on `<base>`: checked there, and in the texts of the PR it names, and revoked', 'while a wait on a file is open (`verify-and-fix`, section 5; stay on the feature branch',
@@ -997,7 +998,7 @@ const PHRASES = {
     'or its checks have not started', 'has checks that could not be read', 'A comment about a security hole that the PR still has is listed only as "a comment"',
     'this is not on it yet:', 'A fix for a security finding is listed only as "a fix"',
     // No error text in a posted comment (#209).
-    'not added (never its error'],
+    'not added (never its error', '`(a write failed)` behind an outcome'],
   // Acceptance criteria before the done status (#109).
   'ship-plan/tickets.md': ['none of its own acceptance criteria is open', "that file's withheld line, with its key", "A condition holds once the user's answers closed every item it has",
     // Resume and handoff gaps (#77).
@@ -1005,7 +1006,7 @@ const PHRASES = {
     // Answers about an issue left open (#170).
     "either fails: the comment or status item of [open-items.md](open-items.md)"],
   'ship-queue/SKILL.md': [
-    'has the error of a failed write',
+    'in the chat, not in the posted comment, and under its key, each `Follow-up:` line of its ledger', 'has the error of a failed write',
     // Secrets on the host (#158).
     'in the chat only and left out of the posted comment, under its key, each `Secret on the host:` line of its ledger',
     // A done run whose lessons wait for a free checkout (#138).
@@ -1113,7 +1114,7 @@ const PHRASES = {
     "a URL that does not match and, once its login is cut, holds an `@`, plain or percent-encoded (`%40`, `%2540`), anywhere (query, fragment and later path included), another host's too", 'the call fails because there is no such pull request', 'only its organization and number go into the command',
     "**not read,** with the reason: any other failed call, or another host's PR",
     ...SECRET_PHRASES],
-  'ship-plan/trackers/jira.md': ['createJiraIssueLink', '32,767', 'parent = <key>', 'is blocked by', 'as `linked-<key>.md` files',
+  'ship-plan/trackers/jira.md': ["a follow-up's write aside", 'createJiraIssueLink', '32,767', 'parent = <key>', 'is blocked by', 'as `linked-<key>.md` files',
     // Priorities, one milestone, the whole list (#193).
     '**One milestone:**', '**The whole list,**', 'never a name the site does not list', 'fixVersion = "<name>"',
     'and before `groom-backlog` writes anything on one but its empty priority,**', '`parent = <key> AND statusCategory != Done`', "A site's default value counts as set",
@@ -1121,7 +1122,7 @@ const PHRASES = {
     '— ship run', '**For ranking:**', RUNS_OWN_COMMENT, NO_COMMENT_HOLDS,
     '**Its author,** for a caller that takes only issues of trusted people', 'a `creator` whose `accountType` is `atlassian`, when a `reporter` who is given is `atlassian` too', 'an account type that the result does not give: not trusted',
     ...SECRET_PHRASES],
-  'ship-plan/trackers/linear.md': ['gitBranchName', 'links', 'Calls take UUIDs, never a key or a name', '`relationType` is `blockedBy`', 'while `page.hasMore` is true',
+  'ship-plan/trackers/linear.md': ["a follow-up's write aside", 'gitBranchName', 'links', 'Calls take UUIDs, never a key or a name', '`relationType` is `blockedBy`', 'while `page.hasMore` is true',
     'exactly as `RetrieveEntities` returned it, `<issue …/>` tags included', 'An empty description: one `replace` operation',
     '{"statusType": {"$not": ["completed", "canceled", "duplicate"]}}', 'the server renamed it',
     // A missing tool, a missing issue, team or project, a cut or saved result, a write's warnings (#193).
@@ -1138,7 +1139,7 @@ const PHRASES = {
     '— ship run', '**For ranking:**', RUNS_OWN_COMMENT, NO_COMMENT_HOLDS,
     '**Its author,** for a caller that takes only issues of trusted people', 'a creator with `guest` and `app` both false and no bot or outside person named', 'is not known, and the author then not trusted',
     ...SECRET_PHRASES],
-  'ship-plan/trackers/github.md': ['**Who edited it,**', 'is unclear, whatever its text', 'ship-queue does not support', '65,536', 'closing keyword', '--reason completed', 'hasIssuesEnabled',
+  'ship-plan/trackers/github.md': ["a follow-up's write aside", '**Who edited it,**', 'is unclear, whatever its text', 'ship-queue does not support', '65,536', 'closing keyword', '--reason completed', 'hasIssuesEnabled',
     // Final review fixes: GHE host in -R and gh api; a branch number is a key only when the PR links that issue.
     '`<host>/<owner>/<name>` on GitHub Enterprise', 'milestones --hostname <host>', 'links that issue',
     // Deferred minors, 2026-11-01: exact type-label name; failure rule covers labels and milestones; an issue's PR by its URL.

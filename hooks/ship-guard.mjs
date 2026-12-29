@@ -130,7 +130,7 @@ export function decideBash(command, findLive) {
 // `options` are the ones that may follow the first `skip` arguments, with the values each may have (`null`: a switch, at
 // most `=true` or `=false`; `GLUED`: any, but only after a `=`, so the word after it is judged by itself), and `free` is
 // how many other words may, each matching `word`. `stop` instead names the arguments that do more, where git has too many
-// harmless ones to list; the word after an option that `takes` matches is its value, and after `--` come only paths. An
+// harmless ones to list. With `takes`, the word after an option it matches is a value, and after `--` come only paths. An
 // entry with no rule here only reads, can be undone or is a script of ours that checks its arguments:
 // `ship-guard.test.mjs` says which.
 const ANY = /^/;
@@ -162,10 +162,10 @@ const GIVEN = [
     options: { '-u': null, '--set-upstream': null, '-q': null, '--quiet': null, '-v': null, '--verbose': null, '--porcelain': null, '--progress': null, '-n': null, '--dry-run': null, '-o': ANY, '--follow-tags': null,
       '-f': null, '--force': null, '--force-with-lease': GLUED, '--force-if-includes': null, '--no-verify': null } },
   { call: /^git reset --keep origin\//, skip: 3, options: { '-q': null, '--quiet': null } },
-  { call: /^git add /, stop: /^(-[^-]*f|--f)/ },
-  { call: /^git (log|diff) /, stop: /^--output(?!-)/, takes: /^(-[SG]|--grep|--author)$/ },
+  { call: /^git add /, stop: /^(-[^-]*f|--f)/, takes: /^--(chmod|pathspec-from-file)$/ },
+  { call: /^git (log|diff) /, stop: /^--output(?!-)/, takes: /^(-[a-z]*[SG]|--grep|--author|--committer)$/ },
   { call: /^git grep /, stop: /^(-[^-efmABC]*O|--op)/, takes: /^-[^-efmABCO]*[ef]$/ },
-  { call: /^git fetch origin /, stop: /^--upl|:(refs\/)?heads\/\*/ },
+  { call: /^git fetch origin /, stop: /^--upl|:(?!refs\/(remotes|tags)\/).*\*/ },
   { call: new RegExp(`^git switch ((-c )?${BRANCH}|--detach origin/)`), stop: /^(-[^-]*f|--force(?!-)|--di)/ },
   { call: /^SHIP_QUEUE_PARENT=.* claude -p /s, skip: 0, free: 1, word: /^claude$/, options: { '-p': null, '--output-format': ANY, '--model': ANY, '--effort': ANY, '--permission-mode': ANY, '--add-dir': ANY } },
 ];
@@ -177,7 +177,7 @@ function onlyGiven(args, { skip = 0, options = {}, free = 0, word = /^[^-]/, sto
   for (let i = skip; i < args.length; i++) {
     const a = args[i];
     if (stop) {
-      if (a === '--') return true;
+      if (takes && a === '--') return true;
       if (stop.test(a)) return false;
       if (takes?.test(a)) i++;
       continue;
