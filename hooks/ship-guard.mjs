@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 // PreToolUse hook for Bash: while a ship run is live in this checkout, deny what ship-plan never
 // authorizes but its `allowed-tools` patterns would let through: a force push, an admin merge and
-// `--no-verify`. It also asks for a prompt, live run or not, when a `gh api` call that
-// `allowed-tools` pre-approves as a read has any argument that a read does not need, a variable
-// included; it does not judge a `gh api graphql` call. It catches a run's slips, not evasion: a
-// denied flag built from a variable or an escape code gets through. Node only, no dependencies.
+// `--no-verify`. It also asks for a prompt, live run or not, when a call that an `allowed-tools` wildcard
+// pre-approves has arguments that `GIVEN` does not let pass, since they could make it another act than the
+// skill texts give. It catches a run's slips, not evasion: a denied flag built from a variable or an escape code
+// gets through. Node only, no dependencies.
 // Any internal error allows the call.
 import { readFileSync } from 'node:fs';
 import { checkoutRoot, isEntry, liveShipRun } from './agent-dispatch.mjs';
@@ -124,48 +124,92 @@ export function decideBash(command, findLive) {
   return `Blocked: ${what}. A ship run is live in this checkout (${live}), and ship-plan never authorizes it. Put it in the run's question batch with the exact command, and go on with what it does not block.`;
 }
 
-// The `gh api` reads that the skills' `allowed-tools` pre-approve, the `graphql` ones aside. A `*` there matches any text, so
-// the same entries would let a write through.
-const PRE_APPROVED = /^api (user --jq \.login --hostname |repos\/.*\/(milestones|issues\/.*\/(sub_issues|parent)|rules\/branches\/|branches\/.*\/protection\/required_pull_request_reviews))/s;
-const READ_FLAG = /^(--paginate|--slurp|--(hostname|jq)=.*|--method=GET|-XGET)$/s;
-const READ_OPTIONS = ['--hostname', '--jq', '-q'];
+// The calls the skills' `allowed-tools` wildcards pre-approve, and what the skill texts give them. A `*` there matches
+// any text, so an entry takes more than its call. `call` matches what the entry does, the program first. `options` are the
+// ones that may follow the first `skip` arguments, with the values each may have (`null`: it takes none), and `free` is how
+// many other words may, each matching `word`. `stop` instead names the options that do more, where git has too many
+// harmless ones to list. An entry with no rule here only reads, can be undone or is a script of ours that checks its
+// arguments: `ship-guard.test.mjs` says which.
+const ANY = /^/;
+const REPO = { '-R': ANY, '--repo': ANY };
+const READ = { '--hostname': ANY, '--jq': ANY, '-q': ANY, '--paginate': null, '--slurp': null };
+const FIELD = /^(?!query=|operationName=)\w+=/;
+const INVOKE = { '--route-parameters': ANY, '--api-version': ANY, '--query': ANY, '-o': ANY, '--output': ANY, '--org': ANY, '--organization': ANY };
+const PARAMETER = { free: Infinity, word: /^\w+=/ };
+const BRANCH = '(feature|fix|docs|chore|refactor)/';
+const GIVEN = [
+  { call: /^gh api (user --jq \.login --hostname |repos\/.*\/(milestones|issues\/.*\/(sub_issues|parent)|rules\/branches\/|branches\/.*\/protection\/required_pull_request_reviews))/s,
+    skip: 2, options: { ...READ, '-X': /^GET$/, '--method': /^GET$/, '-XGET': null } },
+  { call: /^gh api graphql -f query=query ReviewThreads/, skip: 4, options: { ...READ, '-f': FIELD, '-F': FIELD } },
+  { call: /^gh api graphql -f query=mutation (ReplyToThread|ResolveThread)/, skip: 3, options: { ...READ, '-f': FIELD, '-F': FIELD }, free: 1,
+    word: /^query=mutation (ReplyToThread(\([^(){}]*\))?\s*\{\s*addPullRequestReviewThreadReply|ResolveThread(\([^(){}]*\))?\s*\{\s*resolveReviewThread)\(input:\s*\{[^(){}]*\}\)[\w\s{}]*$/ },
+  { call: /^gh pr merge .*--(squash|merge) --delete-branch/s, skip: 2, options: { ...REPO, '--match-head-commit': ANY, '--squash': null, '--merge': null, '--delete-branch': null, '--auto': null }, free: 1 },
+  { call: /^gh pr edit .*--add-reviewer /s, skip: 2, options: { ...REPO, '--add-reviewer': ANY }, free: 1 },
+  { call: /^gh (pr|issue) comment /, skip: 2, options: { ...REPO, '--body': ANY, '-b': ANY, '--body-file': ANY, '-F': ANY }, free: 1 },
+  { call: /^gh label create /, skip: 2, options: { ...REPO, '--color': ANY, '-c': ANY, '--description': ANY, '-d': ANY }, free: 1 },
+  { call: /^az devops invoke --area git --resource pullRequests --http-method POST /, skip: 8, options: { ...INVOKE, '--in-file': ANY }, ...PARAMETER },
+  { call: /^az devops invoke --area build --resource (timeline|logs) /, skip: 6, options: { ...INVOKE, '--http-method': /^GET$/ }, ...PARAMETER },
+  { call: /^az devops invoke --area git --resource pullRequestThreads /, skip: 6, options: { ...INVOKE, '--in-file': ANY, '--http-method': /^(GET|POST|PATCH)$/ }, ...PARAMETER },
+  { call: /^az devops invoke --area git --resource pullRequestThreadComments /, skip: 6, options: { ...INVOKE, '--in-file': ANY, '--http-method': /^(GET|POST)$/ }, ...PARAMETER },
+  { call: /^az repos pr update --id .*--status completed --squash (true|false) --delete-source-branch true/s, skip: 3,
+    options: { '--id': ANY, '--status': /^completed$/, '--squash': ANY, '--delete-source-branch': /^true$/, '--query': ANY, '-o': ANY, '--org': ANY, '--organization': ANY, '--merge-commit-message': ANY } },
+  { call: new RegExp(`^git push (-u )?origin ${BRANCH}`), skip: 2, free: 2, word: new RegExp(`^(origin|${BRANCH}[^:]*)$`),
+    options: { '-u': null, '--set-upstream': null, '-q': null, '--quiet': null, '-n': null, '--dry-run': null, '-o': ANY, '--follow-tags': null, '-f': null, '--force': null, '--force-with-lease': null, '--no-verify': null } },
+  { call: /^git reset --keep origin\//, skip: 3, options: { '-q': null, '--quiet': null } },
+  { call: /^git add /, stop: /^(-[^-]*f|--fo)/ },
+  { call: /^git (log|diff) /, stop: /^--output(=|$)/ },
+  { call: /^git grep /, stop: /^(-[a-zA-NP-Z]*O|--op)/ },
+  { call: /^git fetch origin /, stop: /^--upl/ },
+  { call: new RegExp(`^git switch ((-c )?${BRANCH}|--detach origin/)`), stop: /^(-[^-]*f|--force$|--di)/ },
+  { call: /^SHIP_QUEUE_PARENT=.* claude -p /s, skip: 0, free: 1, word: /^claude$/, options: { '-p': null, '--output-format': ANY, '--model': ANY, '--effort': ANY, '--permission-mode': ANY, '--add-dir': ANY } },
+];
 
-// Whether the arguments after the path are only those of a read; a redirection counts as none.
+// Whether the arguments are only what the rule lets pass; a redirection counts as none.
 // With comments skipped, a word that begins with `#` was quoted and is judged like any other. Without,
 // it may start a comment: the rest counts as none, unless a word there begins with `-`.
-function onlyReads(args, skipComments) {
-  for (let i = 2; i < args.length; i++) {
+function onlyGiven(args, { skip = 0, options = {}, free = 0, word = /^[^-]/, stop }, skipComments) {
+  for (let i = skip; i < args.length; i++) {
     const a = args[i];
+    if (stop) { if (stop.test(a)) return false; continue; }
     if (!skipComments && a.startsWith('#')) return !args.slice(i).some((later) => later.startsWith('-'));
-    if (READ_FLAG.test(a) || /^(\d*|&)[<>]+&?[^<>&]+$|^\d*>&\d$/.test(a)) continue;
-    if (READ_OPTIONS.includes(a) || /^(\d*|&)[<>]+$/.test(a)) i++;
-    else if (/^(-X|--method)$/.test(a) && args[i + 1] === 'GET') i++;
-    else return false;
+    if (/^(\d*|&)[<>]+&?[^<>&]+$|^\d*>&\d$/.test(a)) continue;
+    if (/^(\d*|&)[<>]+$/.test(a)) { i++; continue; }
+    const [, name, glued] = /^(--[^=]+)=(.*)$/s.exec(a) ?? [a, a];
+    if (Object.hasOwn(options, name)) {
+      const values = options[name];
+      if (values ? !values.test(glued ?? args[++i] ?? '') : !/^(true|false)$/.test(glued ?? 'true')) return false;
+    } else if (a.startsWith('-') || !word.test(a) || --free < 0) return false;
   }
   return true;
 }
 
-// Whether the line has such a call that is more than a read. A word that holds spaces is read again
-// as a line, as in blockedIn.
-export function widerThanRead(line) {
+const PROGRAM = /(^|[/)])(gh|git|az)$/;
+
+// Whether the line has a call that an entry pre-approves and that is more than the skills give. A word that
+// holds spaces is read again as a line, as in blockedIn.
+export function widerThanGiven(line) {
   for (const [words, skipComments] of commandsOf(line ?? '')) {
     for (const [i, word] of words.entries()) {
-      const args = GH.test(word) ? words.slice(i + 1) : [];
-      if (PRE_APPROVED.test(args.join(' ')) && !onlyReads(args, skipComments)) return true;
-      if (/[\s`(]/.test(word) && word !== line && widerThanRead(word)) return true;
+      const program = PROGRAM.exec(word)?.[2] ?? (word.startsWith('SHIP_QUEUE_PARENT=') ? word : null);
+      if (program) {
+        const args = words.slice(i + 1);
+        const call = [program, ...args].join(' ');
+        if (GIVEN.some((rule) => rule.call.test(call) && !onlyGiven(args, rule, skipComments))) return true;
+      }
+      if (/[\s`(]/.test(word) && word !== line && widerThanGiven(word)) return true;
     }
   }
   return false;
 }
 
-const ASK_REASON = 'This `gh api` call is more than the read that the ship skills pre-approve on this path, so it needs a yes. Nobody there to give one: go on without it, and name it in the report.';
+const ASK_REASON = 'This call does more than the one the ship skills pre-approve with this command, so it needs a yes. Nobody there to give one: go on without it, and name it in the report.';
 
 function main() {
   try {
     const input = JSON.parse(readFileSync(0, 'utf8'));
     const command = input.tool_input?.command;
     const denied = decideBash(command, () => liveShipRun(checkoutRoot(input.cwd || process.cwd()), Date.now()));
-    if (denied || widerThanRead(command)) {
+    if (denied || widerThanGiven(command)) {
       const out = { hookEventName: 'PreToolUse', permissionDecision: denied ? 'deny' : 'ask', permissionDecisionReason: denied ?? ASK_REASON };
       process.stdout.write(JSON.stringify({ hookSpecificOutput: out }));
     }
