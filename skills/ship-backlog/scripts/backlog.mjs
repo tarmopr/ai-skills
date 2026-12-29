@@ -212,9 +212,11 @@ const EDITORS_QUERY = `query IssueEditors($o:String!,$r:String!,$n:Int!){reposit
 function editors(main, dir, [key, repo]) {
   const at = /^(?:([\w.-]+)\/)?([\w.-]+)\/([\w.-]+)$/.exec(repo);
   if (!at) throw new Usage(`editors: ${JSON.stringify(repo)} is not <owner>/<name> or <host>/<owner>/<name>`);
-  const n = /#(\d+)$/.exec(key)?.[1];
+  const [, prefix, n] = /^(.*)#(\d+)$/.exec(key) ?? [];
   if (!n) throw new Usage(`editors: ${JSON.stringify(key)} has no #<number>`);
   const [, host = 'github.com', owner, name] = at;
+  // a key has no host; one that names its repo must name this one
+  if (prefix && prefix.toLowerCase() !== `${owner}/${name}`.toLowerCase()) throw new Usage(`editors: ${JSON.stringify(key)} is not an issue of ${repo}`);
   const args = ['api', 'graphql', '--hostname', host, '-f', `query=${EDITORS_QUERY}`, '-f', `o=${owner}`, '-f', `r=${name}`, '-F', `n=${n}`];
   const r = spawnSync('gh', args, { cwd: main, encoding: 'utf8', timeout: 60000 });
   if (r.error || r.status !== 0) throw new Error(`gh: ${r.error?.message || r.stderr.trim().replace(/^gh: /, '') || `ended with ${r.status ?? r.signal}`}`);
@@ -227,7 +229,7 @@ function editors(main, dir, [key, repo]) {
   const lists = [[issue?.userContentEdits, 'editor'], [issue?.timelineItems, 'actor']];
   if (!lists.every(([list]) => Array.isArray(list?.nodes))) throw new Error('gh: no issue in its answer');
   const logins = lists.flatMap(([list, who]) => list.nodes.map((node) => node?.[who]?.login));
-  const unknown = !logins.every(Boolean) || !lists.every(([list]) => list.totalCount <= list.nodes.length);
+  const unknown = !logins.every(Boolean) || !lists.every(([list]) => Number.isInteger(list.totalCount) && list.totalCount <= list.nodes.length);
   return { editors: [...new Set(logins.filter(Boolean))].sort(), unknown };
 }
 

@@ -345,9 +345,9 @@ function fakeGh(answer) {
   chmodSync(join(bin, 'gh'), 0o755);
   return { env: { PATH: `${bin}:${ENV.PATH}` }, args: () => readFileSync(seen, 'utf8').split('\n') };
 }
-const history = (edits, renames = [], more = 0) => JSON.stringify({ data: { repository: { issue: {
+const history = (edits, renames = [], more = 0, moreRenames = 0) => JSON.stringify({ data: { repository: { issue: {
   userContentEdits: { totalCount: edits.length + more, nodes: edits.map((login) => ({ editor: login && { login } })) },
-  timelineItems: { totalCount: renames.length, nodes: renames.map((login) => ({ actor: login && { login } })) },
+  timelineItems: { totalCount: renames.length + moreRenames, nodes: renames.map((login) => ({ actor: login && { login } })) },
 } } } });
 
 test('editors: each login once, and unknown', (t) => {
@@ -367,6 +367,16 @@ test('editors: each login once, and unknown', (t) => {
   assert.deepEqual(ask(history([null])).out, { editors: [], unknown: true });
   assert.deepEqual(ask(history([], [null])).out, { editors: [], unknown: true });
   assert.deepEqual(ask(history(['kim'], [], 1)).out, { editors: ['kim'], unknown: true });
+  assert.deepEqual(ask(history([], ['ann'], 0, 1)).out, { editors: ['ann'], unknown: true });
+  for (const list of ['userContentEdits', 'timelineItems']) {
+    for (const totalCount of [null, undefined, '0']) {
+      const answer = JSON.parse(history([]));
+      answer.data.repository.issue[list].totalCount = totalCount;
+      assert.deepEqual(ask(JSON.stringify(answer)).out, { editors: [], unknown: true }, `${list} ${totalCount}`);
+    }
+  }
+  assert.ok(ask(history([]), 'o/r', 'O/R#12').args.includes('n=12'));
+  assert.ok(ask(history([]), 'ghe.example.com/o/r', 'o/r#12').args.includes('n=12'));
   assert.equal(existsSync(w.dir), false);
 });
 
@@ -377,7 +387,8 @@ test('editors: a failed call and a wrong repo', (t) => {
     assert.equal(r.code, 1, JSON.stringify(r.out));
     assert.match(r.out.error, /^gh: /);
   }
-  for (const [key, repo] of [['#43', 'a'], ['#43', 'a/b/c/d'], ['ENG-1', 'o/r']]) assert.equal(w.cli(['editors', key, repo]).code, 2, `${key} ${repo}`);
+  const wrong = [['#43', 'a'], ['#43', 'a/b/c/d'], ['ENG-1', 'o/r'], ['x/y#12', 'o/r'], ['x/r#12', 'o/r'], ['o/y#12', 'ghe.example.com/o/r'], ['ghe.example.com/o/r#12', 'o/r']];
+  for (const [key, repo] of wrong) assert.equal(w.cli(['editors', key, repo]).code, 2, `${key} ${repo}`);
 });
 
 // ---- run
