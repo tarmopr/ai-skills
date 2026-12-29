@@ -131,18 +131,36 @@ test('a comment after a pre-approved read does not ask; a write before or below 
   for (const c of [
     `${P} -X POST # list`, `${P} # list\n${P} -X POST`, `${P} # don't\n${P} -X POST`, `${P} # list \\\n${P} -X POST`, `${P} a#b -X POST`, `${P} --jq '#a' -X POST`, `# list\n${P} -X POST`,
   ]) assert.equal(widerThanRead(c), true, c);
-  assert.equal(decideBash('git push origin x # --force', live), null);
+  assert.match(decideBash('git push origin x # --force', live) ?? '', /^Blocked: a force push/);
 });
 
-test('a comment is skipped as Bash skips it: nothing in it counts, everything after it does', () => {
+test('a comment hides nothing after it; a whole command in it counts too', () => {
   for (const c of [
     `${P} # don't\n${P} --jq '.a b' -X POST`, `# the repo's list\n${P}/3 --jq '.[] | .title' -X DELETE`, `${P} # list\\\n${P} -X POST`, `${P} --hostname $(echo h # )\n) -X POST`,
     `${P} --hostname \`echo h # c\` -X POST`, `${P} --hostname \`echo h # \\\` c\` -X POST`, `${P} --hostname \`(echo h) # c\` -X POST`, `\`<(# c\`${P} -X POST`, `${P} '#' -X POST`, `${P} \\# -X POST`, `${P} ""#x -X POST`, `${P} $(x)#y -X POST`,
     'gh api repos/o/r#12/milestones -X POST', `${P} o/r#12 -X POST`, `# (\n${P} -X POST`, `# $(\n${P} --hostname $(echo h) -X POST`, `# "\n${P} --jq "a b" -X POST`,
+    `${P} --hostname \`echo h # don't\` -X POST`, `# ${P} -X POST`, `${P} # ${P} -X POST; ${P} -X POST`, `${P};# $(${P} -X POST)`,
   ]) assert.equal(widerThanRead(c), true, c);
-  for (const c of [`# ${P} -X POST`, `${P} # ${P} -X POST; ${P} -X POST`, `${P};# $(${P} -X POST)`, `${P} --hostname $(echo h # -X POST\n)`]) assert.equal(widerThanRead(c), false, c);
-  for (const c of ["echo # don't\ngit commit -m 'a b' --no-verify", '# git push --force\ngit push --force', 'echo a # b\\\ngit push -f', 'git push origin a#b -f', "git push '#' -f"]) assert.match(decideBash(c, live) ?? '', /^Blocked: /, c);
-  for (const c of ['# git push --force', 'git push origin x # not --force', 'git push origin x # `git push -f`\ngit fetch']) assert.equal(decideBash(c, live), null, c);
+  assert.equal(widerThanRead(`${P} --hostname $(echo h # -X POST\n)`), false);
+  for (const c of ["echo # don't\ngit commit -m 'a b' --no-verify", '# git push --force\ngit push --force', 'echo a # b\\\ngit push -f', 'git push origin a#b -f', "git push '#' -f",
+    '# git push --force', 'git push origin x # not --force', 'git push origin x # `git push -f`\ngit fetch']) assert.match(decideBash(c, live) ?? '', /^Blocked: /, c);
+});
+
+test('a # that only looks like a comment hides nothing after it', () => {
+  const before = [
+    'echo "$(echo "PR #5")"; ', 'x="$(printf \'%s\' "a # b")"; ', 'echo "`echo "PR #5"`"; ', "echo $'it\\'s a # thing'; ", "echo $'it\\'s PR #5' && ",
+    '[[ x =~ (#[0-9]+) ]]; ', '[[ x =~ (#[0-9]+) ]] || ', 'echo x\r#; ', 'echo x\u00a0#; ',
+  ];
+  for (const b of before) {
+    assert.match(decideBash(`${b}git push -f`, live) ?? '', /^Blocked: a force push/, b);
+    assert.equal(widerThanRead(`${b}${P} -X POST`), true, b);
+    assert.equal(decideBash(`${b}git push origin x`, live), null, b);
+    assert.equal(widerThanRead(`${b}${P} --hostname h`), false, b);
+  }
+  for (const m of ['"$(echo "a # b")"', '"`echo "a # b"`"']) {
+    assert.match(decideBash(`git commit -m ${m} --no-verify`, live) ?? '', /^Blocked: `--no-verify`/, m);
+    assert.equal(decideBash(`git commit -m ${m}`, live), null, m);
+  }
 });
 
 test('live run: a # in a string, a heredoc or an expansion opens no comment', () => {

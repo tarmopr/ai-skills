@@ -12,8 +12,8 @@ import { checkoutRoot, isEntry, liveShipRun } from './agent-dispatch.mjs';
 // The commands inside an unquoted substitution are in the list too. Its text (at most 1000 characters,
 // so that deep nesting stays cheap) stays in the word it stands in, with `.` for what would make a
 // caller read it a second time, take it for a redirection or miss the end of the flag before it.
-// A comment is skipped, at most up to the backtick that closes a substitution around it; not with `comments` false.
-function simpleCommands(line, comments = true) {
+// With `skipComments`, a comment ends at the newline or at the backtick that closes a substitution around it.
+function simpleCommands(line, skipComments) {
   let command = [];
   let word = null;
   const commands = [command];
@@ -34,7 +34,7 @@ function simpleCommands(line, comments = true) {
         if (c === '"' && line[i] === '\\' && ++i < line.length && line[i] === '\n') continue;
         word += line[i] ?? '';
       }
-    } else if (c === '#' && word === null && comments) {
+    } else if (c === '#' && word === null && skipComments) {
       const comment = open.at(-1)?.ticks ? /(?:\\[\\`]|[^\n`])*/y : /[^\n]*/y;
       comment.lastIndex = i;
       i += comment.exec(line)[0].length - 1;
@@ -66,11 +66,12 @@ function simpleCommands(line, comments = true) {
   return commands;
 }
 
-// The commands to judge. In a heredoc, in an expansion (`${x/ #/y}`) and in a string, which a caller
-// reads again as a line, a `#` can stand before what Bash still runs: read with comments and without.
-function commandsOf(line, isString) {
-  const commands = simpleCommands(line);
-  return line.includes('#') && (isString || /<<|\$\{/.test(line)) ? commands.concat(simpleCommands(line, false)) : commands;
+// The commands to judge, each with whether comments were skipped. A line with a `#` is read both ways:
+// a comment's quote can hide the next line, and not every `#` that looks like a comment is one.
+function* commandsOf(line) {
+  for (const skipComments of line.includes('#') ? [true, false] : [true]) {
+    for (const words of simpleCommands(line, skipComments)) yield [words, skipComments];
+  }
 }
 
 const GIT_OPTIONS_WITH_VALUE = ['-C', '-c', '--git-dir', '--work-tree', '--namespace', '--config-env'];
@@ -95,13 +96,13 @@ function blockedGit(args) {
 
 // What the line does that ship-plan never authorizes, or null. A word that holds spaces can be a
 // command itself (`bash -c "…"`), so it is read again as a line.
-function blockedIn(line, isString) {
-  for (const words of commandsOf(line, isString)) {
+function blockedIn(line) {
+  for (const [words] of commandsOf(line)) {
     for (const [i, word] of words.entries()) {
       const args = GIT.test(word) || GH.test(word) ? words.slice(i + 1) : [];
       const what = (GIT.test(word) && blockedGit(args))
         || (GH.test(word) && ['pr', 'merge'].every((name) => args.some((a) => bare(a) === name)) && args.some((a) => /^--admin\b/.test(a)) && '`gh pr merge --admin`')
-        || (/[\s`(]/.test(word) && word !== line && blockedIn(word, true));
+        || (/[\s`(]/.test(word) && word !== line && blockedIn(word));
       if (what) return what;
     }
   }
@@ -124,9 +125,11 @@ const READ_FLAG = /^(--paginate|--slurp|--(hostname|jq)=.*|--method=GET|-XGET)$/
 const READ_OPTIONS = ['--hostname', '--jq', '-q'];
 
 // Whether the arguments after the path are only those of a read; a redirection counts as none.
-function onlyReads(args) {
+// A word that begins with `#` starts a comment, or was quoted when comments were skipped.
+function onlyReads(args, skipComments) {
   for (let i = 2; i < args.length; i++) {
     const a = args[i];
+    if (!skipComments && a.startsWith('#')) return true;
     if (READ_FLAG.test(a) || /^(\d*|&)[<>]+&?[^<>&]+$|^\d*>&\d$/.test(a)) continue;
     if (READ_OPTIONS.includes(a) || /^(\d*|&)[<>]+$/.test(a)) i++;
     else if (/^(-X|--method)$/.test(a) && args[i + 1] === 'GET') i++;
@@ -137,12 +140,12 @@ function onlyReads(args) {
 
 // Whether the line has such a call that is more than a read. A word that holds spaces is read again
 // as a line, as in blockedIn.
-export function widerThanRead(line, isString) {
-  for (const words of commandsOf(line ?? '', isString)) {
+export function widerThanRead(line) {
+  for (const [words, skipComments] of commandsOf(line ?? '')) {
     for (const [i, word] of words.entries()) {
       const args = GH.test(word) ? words.slice(i + 1) : [];
-      if (PRE_APPROVED.test(args.join(' ')) && !onlyReads(args)) return true;
-      if (/[\s`(]/.test(word) && word !== line && widerThanRead(word, true)) return true;
+      if (PRE_APPROVED.test(args.join(' ')) && !onlyReads(args, skipComments)) return true;
+      if (/[\s`(]/.test(word) && word !== line && widerThanRead(word)) return true;
     }
   }
   return false;
