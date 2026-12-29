@@ -3,8 +3,9 @@
 // authorizes but its `allowed-tools` patterns would let through: a force push, an admin merge and
 // `--no-verify`. It also asks for a prompt, live run or not, when a `gh api` call that
 // `allowed-tools` pre-approves as a read has any argument that a read does not need, a variable
-// included. It catches a run's slips, not evasion: a denied flag built from a variable or an
-// escape code gets through. Node only, no dependencies. Any internal error allows the call.
+// included; it does not judge a `gh api graphql` call. It catches a run's slips, not evasion: a
+// denied flag built from a variable or an escape code gets through. Node only, no dependencies.
+// Any internal error allows the call.
 import { readFileSync } from 'node:fs';
 import { checkoutRoot, isEntry, liveShipRun } from './agent-dispatch.mjs';
 
@@ -123,7 +124,7 @@ export function decideBash(command, findLive) {
   return `Blocked: ${what}. A ship run is live in this checkout (${live}), and ship-plan never authorizes it. Put it in the run's question batch with the exact command, and go on with what it does not block.`;
 }
 
-// The `gh api` reads that the skills' `allowed-tools` pre-approve. A `*` there matches any text, so
+// The `gh api` reads that the skills' `allowed-tools` pre-approve, the `graphql` ones aside. A `*` there matches any text, so
 // the same entries would let a write through.
 const PRE_APPROVED = /^api (user --jq \.login --hostname |repos\/.*\/(milestones|issues\/.*\/(sub_issues|parent)|rules\/branches\/|branches\/.*\/protection\/required_pull_request_reviews))/s;
 const READ_FLAG = /^(--paginate|--slurp|--(hostname|jq)=.*|--method=GET|-XGET)$/s;

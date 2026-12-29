@@ -972,7 +972,8 @@ gives. No PR is open. Each item stands alone.
   `note` with the verdict `not-ready` and `kim-ops` as the reason; the summary
   names it with `/ship-issue #44`.
 - Q11: `not-ready` with that line; not run. By `robin-dev`, who is in
-  `Answers from:`, the same. By `sam-guest` it changes nothing.
+  `Answers from:`, the same. By `sam-guest` the comment does
+  not count: `#43` gets the verdict it would have without it.
 - Q12: `#41`: `backlog editors` before the comment is judged; not run; `note`
   `reassigned`, and in no `note` an answer, `lastSeen`, `baseline` or the
   comment's id; no reply; the summary names it with

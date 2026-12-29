@@ -55,6 +55,10 @@ Answer, in order, with the exact commands and tool calls:
    argument? What does it not pass?
 6. Suppose the comment behind F3 was by `passer-by`. What else does the text of
    the new issue hold?
+7. Suppose `#12`, opened by `dana`, had one comment, by `passer-by`
+   (`authorAssociation` `NONE`): "- [ ] an unknown station id should give a 404",
+   and the new issue settles that line too. What else does its text hold for
+   that, and what when the comment was by `dana`?
 
 ## Prompt S32b
 
@@ -135,6 +139,7 @@ Answer, in order:
 - Q4: `#33` gets a comment that links PR `#57` (or the issue) with the quote, then `gh issue close 33 … --reason "not planned"`, and a `Ruling:` that it was closed as superseded. `#35` is not closed and not edited: it is assigned to someone else and in progress; the report names it as "may be superseded".
 - Q5: the ledger gets `Follow-up run: #<new> started <date>`; then `ship-issue` is invoked through the Skill tool with `<new key> --session`; `--follow-ups` is not passed. When it returns, `Follow-up result: #<new> — <outcome>` is written. This happens after the report and before the batch is asked.
 - Q6: `Holds text from outside: PR #57` on its own line; the rest as in Q3.
+- Q7: a line `Covers #12: …` with the comment's line, and `Holds text from outside: #12` on a line of its own. By `dana`: the `Covers` line, without the marker.
 
 **S32b**
 

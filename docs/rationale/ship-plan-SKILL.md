@@ -11,7 +11,7 @@ A `*` in a Bash rule matches any text, spaces included, so no pattern keeps a `g
 - Why the hook keeps an unquoted substitution inside its word and lists its commands too: split at `$(`, a backtick or `<(`, the arguments after it fell off the call. A force push with `$(…)` before its flag was not refused.
 - Why a line with a `#` is judged both with comments skipped and without: skipped, a `#` wrongly taken for a comment drops the rest of the line; not skipped, a comment's apostrophe can hide the next line.
 - Known misses, left because the hook catches a run's slips, not evasion: quotes nested in `"$(…)"` are not parsed, so a `|` or `(` there can cut a later flag off the call; `>|` splits at its `|`.
-- Known over-asking: a comment after a read asks when a word in it begins with `-`, since it cannot be told from a real flag. A call on another path asks too when an argument names a covered one, as in `contents/src/milestones.ts`: the `*` of the entries matches it as well.
+- Known over-asking: a comment after a read asks when a word in it begins with `-`, since it cannot be told from a real flag. A call on another path with more than a read's arguments asks too when an argument names a covered one, as in `contents/src/milestones.ts`: the `*` of the entries matches it as well.
 
 ## The run
 
