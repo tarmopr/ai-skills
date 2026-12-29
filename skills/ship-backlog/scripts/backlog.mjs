@@ -4,6 +4,7 @@
 //   node backlog.mjs start <area.json> [--take-over]   takes the loop: { milestone, topic, max, profile }
 //   node backlog.mjs state                             prints the state, indented, writes nothing
 //   node backlog.mjs tell <reason file>                whether this reason was not told in the last 24 hours; it counts as told now
+//   node backlog.mjs editors <KEY> <repo>   who edited the text or the title of a GitHub issue; reads only
 // and, each with --loop <the id start printed>:
 //   seen <list.json>                   which issues to read again: [{ key, updatedAt, blockers: [{ key, done }], pr }]
 //   note <KEY> <fields.json>           merges NOTES' fields into the issue; `questions` not while a run or a wait lives
@@ -16,6 +17,7 @@
 //   stop <reason.json>                 { kind, text }; releases the loop, and says whether the user is told
 // Free text comes only from files. Each call prints one JSON object. Exit: 0 done, 1 error, 2 usage,
 // 3 the loop is held or lost; 128+n when signal n ended a run or a wait.
+import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -199,6 +201,34 @@ function tell(main, dir, [file]) {
   makeDir(dir);
   excludeRunFiles(main);
   return { tell: newToday(dir, reason) };
+}
+
+// Anyone with write access can change an issue's text and title, and no `gh issue` call says who did.
+const EDITORS_QUERY = `query IssueEditors($o:String!,$r:String!,$n:Int!){repository(owner:$o,name:$r){issue(number:$n){
+  userContentEdits(first:100){totalCount nodes{editor{login}}}
+  timelineItems(first:100,itemTypes:[RENAMED_TITLE_EVENT]){totalCount nodes{... on RenamedTitleEvent{actor{login}}}}}}}`;
+
+// `unknown`: someone who edited it has no login (a deleted account), or not every edit was read.
+function editors(main, dir, [key, repo]) {
+  const at = /^(?:([\w.-]+)\/)?([\w.-]+)\/([\w.-]+)$/.exec(repo);
+  if (!at) throw new Usage(`editors: ${JSON.stringify(repo)} is not <owner>/<name> or <host>/<owner>/<name>`);
+  const n = /#(\d+)$/.exec(key)?.[1];
+  if (!n) throw new Usage(`editors: ${JSON.stringify(key)} has no #<number>`);
+  const [, host = 'github.com', owner, name] = at;
+  const args = ['api', 'graphql', '--hostname', host, '-f', `query=${EDITORS_QUERY}`, '-f', `o=${owner}`, '-f', `r=${name}`, '-F', `n=${n}`];
+  const r = spawnSync('gh', args, { cwd: main, encoding: 'utf8', timeout: 60000 });
+  if (r.error || r.status !== 0) throw new Error(`gh: ${r.error?.message || r.stderr.trim().replace(/^gh: /, '') || `ended with ${r.status ?? r.signal}`}`);
+  let issue;
+  try {
+    issue = JSON.parse(r.stdout).data.repository.issue;
+  } catch {
+    // not the answer to this query: no issue in it
+  }
+  const lists = [[issue?.userContentEdits, 'editor'], [issue?.timelineItems, 'actor']];
+  if (!lists.every(([list]) => Array.isArray(list?.nodes))) throw new Error('gh: no issue in its answer');
+  const logins = lists.flatMap(([list, who]) => list.nodes.map((node) => node?.[who]?.login));
+  const unknown = !logins.every(Boolean) || !lists.every(([list]) => list.totalCount <= list.nodes.length);
+  return { editors: [...new Set(logins.filter(Boolean))].sort(), unknown };
 }
 
 function showState(main, dir) {
@@ -421,6 +451,7 @@ const COMMANDS = {
   start: { args: 1, flags: ['--take-over'], free: true, call: start },
   state: { args: 0, free: true, call: showState },
   tell: { args: 1, free: true, call: tell },
+  editors: { args: 2, key: true, free: true, call: editors },
   seen: { args: 1, call: seen },
   note: { args: 2, key: true, call: note },
   groomed: { args: 0, call: (main, dir, a, f) => groomed(dir, f) },

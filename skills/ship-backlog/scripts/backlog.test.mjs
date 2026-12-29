@@ -337,6 +337,49 @@ test('a ship child may not use the loop', (t) => {
   assert.equal(existsSync(w.dir), false);
 });
 
+// A `gh` that keeps its arguments and prints the given answer.
+function fakeGh(answer) {
+  const bin = scratch('gh');
+  const [seen, said] = [join(bin, 'args'), put(join(bin, 'answer'), answer)];
+  writeFileSync(join(bin, 'gh'), `#!/bin/sh\nprintf '%s\\n' "$@" > '${seen}'\ncat '${said}'\n`);
+  chmodSync(join(bin, 'gh'), 0o755);
+  return { env: { PATH: `${bin}:${ENV.PATH}` }, args: () => readFileSync(seen, 'utf8').split('\n') };
+}
+const history = (edits, renames = [], more = 0) => JSON.stringify({ data: { repository: { issue: {
+  userContentEdits: { totalCount: edits.length + more, nodes: edits.map((login) => ({ editor: login && { login } })) },
+  timelineItems: { totalCount: renames.length, nodes: renames.map((login) => ({ actor: login && { login } })) },
+} } } });
+
+test('editors: each login once, and unknown', (t) => {
+  const w = setup(t);
+  const ask = (answer, repo = 'o/r', key = '#43') => {
+    const gh = fakeGh(answer);
+    const r = w.cli(['editors', key, repo], { env: gh.env });
+    assert.equal(r.code, 0, JSON.stringify(r.out));
+    return { out: r.out, args: gh.args() };
+  };
+  const ghe = ask(history(['kim', 'kim'], ['ann']), 'ghe.example.com/o/r');
+  assert.deepEqual(ghe.out, { editors: ['ann', 'kim'], unknown: false });
+  for (const a of ['api', 'graphql', '--hostname', 'ghe.example.com', 'o=o', 'r=r', 'n=43']) assert.ok(ghe.args.includes(a), a);
+  const two = ask(history([]), 'o/r', 'o/r#12');
+  assert.deepEqual(two.out, { editors: [], unknown: false });
+  assert.ok(two.args.includes('github.com') && two.args.includes('n=12'));
+  assert.deepEqual(ask(history([null])).out, { editors: [], unknown: true });
+  assert.deepEqual(ask(history([], [null])).out, { editors: [], unknown: true });
+  assert.deepEqual(ask(history(['kim'], [], 1)).out, { editors: ['kim'], unknown: true });
+  assert.equal(existsSync(w.dir), false);
+});
+
+test('editors: a failed call and a wrong repo', (t) => {
+  const w = setup(t);
+  for (const env of [undefined, fakeGh('<html>proxy</html>').env, fakeGh('{"data":{"repository":null}}').env, fakeGh('{"data":{"repository":{"issue":null}}}').env]) {
+    const r = w.cli(['editors', '#43', 'o/r'], { env });
+    assert.equal(r.code, 1, JSON.stringify(r.out));
+    assert.match(r.out.error, /^gh: /);
+  }
+  for (const [key, repo] of [['#43', 'a'], ['#43', 'a/b/c/d'], ['ENG-1', 'o/r']]) assert.equal(w.cli(['editors', key, repo]).code, 2, `${key} ${repo}`);
+});
+
 // ---- run
 
 test('run: a detached worktree on origin/<base>; the main checkout stays as it is', (t) => {
