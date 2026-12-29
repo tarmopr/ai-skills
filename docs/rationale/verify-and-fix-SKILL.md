@@ -46,6 +46,7 @@ Incidents and reasons moved out of skills/verify-and-fix/SKILL.md to keep it sho
 - **Blocks the loop** keeps the ledger's level through a downshift: the downshift exists to save review effort, not to defer findings the starting level blocks on. A fix that adds or changes behaviour gets the same one delta review, also in `--comments` mode.
 - `repro:` whenever **Blocks the loop** takes its `fast` or `balanced` value (not by level: a `## Profile` row can set it under another level, and without `repro:` no Important could block): a reviewer's Important finding often describes a state no caller reaches. Asking for the input that reaches it lets the session apply **Blocks the loop** mechanically instead of re-grading.
 - A small diff's round 1 `code-reviewer` takes `Review round` at every level: the 200-line test is about the model, not the panel, so `fast`'s reduced panel on a large diff still gets the `Final review` model.
+- `code-reviewer` alone looks for a new technology, and the rule stands outside the **Every reviewer** paragraph (#202): ship-plan copies that paragraph to its task reviewers, who do not get the `Ruling:` lines and would flag a tool the user chose.
 
 Why a `general-purpose` stand-in for a review agent that is not installed: a second reader is worth more than the session reviewing its own work. The Simplify pass already does the same.
 
@@ -59,7 +60,9 @@ Why a gap is "left on purpose" in a brief only with its `Ruling:` and its cost: 
 
 ## 5. Triage and fix
 
-- The same code a third time: its design is producing the findings.
+- Two redesign rules (#202): the same code a third time means that its design produces the findings. At `balanced` that is the cap round, too late for a review of the new design to be followed by a fix. The same class in the same rule says it a round earlier. The per-file rule stays for code whose findings differ each time. The class rule has no round number, because a `--comments` call starts again at round 1, and counts only a finding whose fix is committed: a fix that waited on a person's file would else be its own repeat.
+- The sweep comes before the round's first edit, not before the next round (#202): after the cap round there is none. A place it finds is a finding of its own, so that a person's change in that file does not hold up the first fix.
+- An open decision is a ledger line, not only a status (#202): the status ended one call, and the next `--comments` call, which looks only at new comments, would have come out clean and let the PR merge with the question open.
 - **Blocks the loop** only decides which graded findings stop the loop; it never re-grades one. An Important finding that does not block is kept in the report with its grade, so nothing is lost, only deferred.
 - PR review comments are triaged by their own grade: a person's comment cannot carry `repro:`, so under **Blocks the loop** their Important comment could never block; an Important or Critical comment is always fixed. A nit costs a fix, a push and a re-review, so a Suggestion follows **Suggestions** like an agent's, and an unfixed one still gets a follow-up reply: every comment is answered at every level. A config `Profile: thorough` still downshifts a small diff, so its PR nits then follow the lower level; exactly the old behaviour needs `Downshift: off` or `--profile thorough`.
 - A round of only behaviour-keeping suggestions reruns the gates, not a review round, at every level: a rename or a comment does not change what the code does.

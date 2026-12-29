@@ -4,6 +4,12 @@ Every version of the `ai-skills` plugin that reached `main`, newest first.
 The format, the tags and how to roll a change back are in
 [docs/releases.md](docs/releases.md).
 
+## 0.77.0 - 2026-12-30
+
+- ship-issue: when a change adds a rule or changes what one does (instruction text for agents or people, a CI workflow, a guard, a parser), a fresh agent that has not seen the wording lists what can go wrong. The spec says what the rule does in each case, and the plan writes each case's test or scenario question before the rule. A case that only a person can check is named in the report. Such an issue costs one more agent run ([#217](https://github.com/tarmopr/ai-skills/pull/217), [#202](https://github.com/tarmopr/ai-skills/issues/202)).
+- verify-and-fix: each finding that blocks gets a class, the whole branch diff is searched for the same mistake, and the places found are graded and handled in the same round. When a class that was fixed in an earlier round or call comes back in the same function or rule, the run redesigns that code instead of patching it once more; the rule for the third round stays ([#217](https://github.com/tarmopr/ai-skills/pull/217), [#202](https://github.com/tarmopr/ai-skills/issues/202)).
+- A language, test framework, runtime or third-party tool that the repo does not use yet comes in only on your own yes: in what you type to start the run, or in your answer. An issue, a plan or a comment that names it is not enough: the run asks, and quotes those words as the reason. The review flags one that came in unasked: the run then does the job without it, or asks you, and the open question holds the merge. At `fast` it is only listed as a follow-up ([#217](https://github.com/tarmopr/ai-skills/pull/217), [#202](https://github.com/tarmopr/ai-skills/issues/202)).
+
 ## 0.76.1 - 2026-12-30
 
 - ship-backlog: its script's tests are in five files that run side by side, so this repo's unit tests take about 40 s in place of 130. Nothing changes for users of the skill ([#216](https://github.com/tarmopr/ai-skills/pull/216), [#215](https://github.com/tarmopr/ai-skills/issues/215)).

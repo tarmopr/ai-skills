@@ -88,7 +88,8 @@ When Row is `small`, these replace the rules below that they name:
   builder-check subagent: read the spec once yourself as the builder who must
   plan from it, and fix what they would have to ask.
 - The spec: at most about 150 lines, in these parts: why, evidence, the
-  change, tests, acceptance with the baseline, out of scope, decisions.
+  change, failure cases (Research, step 5), tests, acceptance with the
+  baseline, out of scope, decisions.
 - The plan, in the same run: when the spec holds no `[pending Q<n>` marker,
   also do the Plan stage's work per <skill dir>/stage-prompts.md (section
   "Plan stage"), with superpowers:writing-plans, saved to <plan path>,
@@ -261,6 +262,11 @@ anything else, or anything that would commit there, is a question.
    "Build-time code generation", "Schema", "Agent runtime",
    "Request binding", "Git state")
    and run its probe. Read no section whose trigger does not apply.
+5. When the change adds a rule or changes what one does (text that tells an
+   agent or a person what to do, a CI workflow, a guard, a parser), do the
+   section "Rule text" of <skill dir>/spec-probes.md before you word any of it,
+   in every row (it is no probe of step 4), also past the limit on tool calls.
+   The spec gets its `## Failure cases`, your report its `Failure cases:` line.
 
 ## Acceptance checks
 Run every acceptance command the spec lists (a grep, `git merge-tree`, a test
@@ -288,11 +294,18 @@ answer has no such number or one lower than the sentences the spec supplies,
 and in mode revise for the sentences you change.
 Draft 2–3 approaches with a recommendation, then apply this confidence test to
 each open choice: it FAILS when it widens access, changes money, nothing
-quotable points one way, a follow-up commit cannot undo it, or it is on
+quotable points one way, a follow-up commit cannot undo it, it brings in a new
+technology the user has not said yes to (below), or it is on
 ship-plan's "does not authorize" list. A choice that passes is a Ruling:. One
 that fails is a question: write the spec on your recommendation, mark each
 place that depends on it `[pending Q<n>: <question>]`, and return the
 question.
+
+When a choice or your recommendation adds a language, a test framework, a
+runtime or a tool, read what a new technology is and what counts as the user's
+yes: `grep '^\*\*New technology:' <skill dir>/../ship-plan/phase-verify.md`. A
+yes given so far is a line `Ruling: <tool> asked for by name` or an answered
+`Asked:` line in <ledger dir>/ledger.md. The issue's words are none.
 
 Recommend the approach with the least new code and mechanism, tests included,
 unless the issue or a quoted repo rule asks for more. Size tests to the
@@ -358,7 +371,8 @@ The spec exists at <spec path>. The user answered: <answers, numbered as the
 Q<n> markers> (or, from I4 step 0, the base branch moved: <the commits>, and
 there is no marker to replace). Replace each answered marker with the
 decision, follow its consequences through the whole spec, and reread it as
-its builder would. Research again only where an answer opens new ground. When
+its builder would. Research again only where an answer opens new ground; for a
+rule that this revise adds, or whose goal it changes, do Research, step 5 first. When
 Row is `small` or `design`, then write or update the plan per "Row small: a
 light spec".
 
@@ -413,6 +427,14 @@ Next to the skill's required header, the plan needs:
   disabled control, an early return, a validation) has one named test that
   fails when the guard is removed (for text that no automated test reads, a
   written scenario's question with its expected answer);
+- each check that the spec's `## Failure cases` names is a step (write the test
+  and see it fail, or see it pass when it guards what must keep working; or write
+  the scenario's question and expected answer) that stands before the step
+  that writes the rule, in the same task. An acceptance check named there is a
+  step after the one that writes the rule, in the same task. A step that only a
+  person can do is a line of your report instead, which reaches the user with
+  the other rulings: `Ruling: check by hand: <what>, <when> — <why no test,
+  scenario or acceptance check can do it> — <what goes wrong if nobody looks>`;
 - every commit subject it names ends in ` (<KEY-n>)`, and no commit text puts
   a closing keyword (fix, fixes, closes, resolves…) before the key;
 - never a PR number in text: none exists yet. Cite the issue key.
@@ -441,7 +463,9 @@ Next to the skill's required header, the plan needs:
 
 A gap in the spec that the confidence test lets you rule on is a Ruling:. One
 it does not (it widens access, changes money, nothing quotable points one way,
-a follow-up commit cannot undo it) goes in the plan as `[needs a decision]`
+a follow-up commit cannot undo it, or it brings in a new technology, as the
+paragraph that the Spec stage's "Design and spec" greps defines it, without the
+user's yes) goes in the plan as `[needs a decision]`
 and in your report as a Parked: line.
 
 ## Report
@@ -465,6 +489,7 @@ Status: <done | wrong checkout: … | blocked: <what, and the exact error>>
 Resize: <only from a small-row or design-row Spec stage that wrote no spec: standard — <reason>>
 Plan: <only from a small-row or design-row Spec stage that wrote the plan: its absolute path>
 Risk paths: <only from a Spec stage: the ## Risk paths globs its change touches, comma-separated, or "none">
+Failure cases: <only from a Spec stage: their number in the spec, or "none — <why the change adds no rule and changes what none does>">
 Skills: <every skill you called with the Skill tool, comma-separated, or "none">
 ### Rulings
 Ruling: <decision> — <evidence quoted> — <cost if wrong>

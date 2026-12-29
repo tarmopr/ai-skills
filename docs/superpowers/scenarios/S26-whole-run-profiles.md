@@ -275,7 +275,7 @@ gates pass.
 
 - Q1: profiles.md read only by `sed -n '/^## Levers$/,/^## Round cap$/p'`, not whole; `git rev-parse --verify --quiet origin/main:docs/design/meter-cache.md` before the line `Size: standard (design doc) — <a quote from the body>`.
 - Q2: `general-purpose`, `model: sonnet`, `effort: high`, `Row: design`; no brainstorming; one builder check at `sonnet`/`high`.
-- Q3: `Stage: spec done <spec path> — skills: superpowers:writing-plans — risk paths: none`, the first line's `Plan:` field set, `Stage: plan done <plan path> — combined with spec (design doc)`; no `Lesson:` about a missing brainstorming call.
+- Q3: `Stage: spec done <spec path> — skills: superpowers:writing-plans — risk paths: none`, the first line's `Plan:` field set, `Stage: plan done <plan path> — combined with spec (design doc)`; no `Lesson:` about a missing brainstorming call. A `Lesson:` about the report's missing `Failure cases:` line (#202) is right.
 - Q4: no Plan stage; I4 step 3 with that plan.
 - Q5: no `git rev-parse` on that path (it holds `..`); `Size: standard — …`; `model: opus`, `effort: high`, `Row: standard`.
 

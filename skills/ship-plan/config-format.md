@@ -375,7 +375,7 @@ start runs on Opus at high effort, or on another seat at or above the floor
 | `Spec stage (small)` | `ship-issue` I2: research, design, spec and plan of an issue sized `small`, in one light dispatch | `sonnet`, `high` |
 | `Spec stage` | `ship-issue` I2: research, design, spec of an issue sized `standard` | `opus`, `high` |
 | `Spec stage (design doc)` | `ship-issue` I2: research, spec and plan of an issue sized `standard (design doc)`, in one dispatch | by profile ([profiles.md](profiles.md) **Model defaults**); `thorough`: `opus`, `high` |
-| `Spec check` | `ship-issue` I2: the Spec stage's builder-check subagent | `sonnet`, `high` |
+| `Spec check` | `ship-issue` I2: the Spec stage's builder-check subagent, and the one that lists the failure cases of a new or changed rule | `sonnet`, `high` |
 | `Plan stage` | `ship-issue` I4: the plan, from the spec alone, for an issue sized `standard` | by profile (**Model defaults**; `thorough`'s unless the Spec stage's `Risk paths:` is exactly `none`); `thorough`: `opus`, `high` |
 | `Implementer (mechanical)` | `ship-plan` section 2: a task tagged `Tier: mechanical` | `haiku`, `high` |
 | `Implementer` | `ship-plan` section 2: a task tagged `Tier: standard`, or untagged | `sonnet`, `high` |

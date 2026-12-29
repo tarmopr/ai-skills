@@ -18,6 +18,8 @@ Why a wait whose question about a product decision has no answer is no new feedb
 
 Why a pending AI review first looks for a standing answer (#105): a repo's standing answer named the review's workflow run and said never a fixed sleep, but *Reading the logs* says to look before a question, a gate or a tool, not before a wait, so the run slept. The 20 minutes and `Review wait:` stay. Why that bullet says what follows once the 20 minutes are over: its end sent every still pending review to the next bullet, which is one more sleep.
 
+Why an open decision holds the merge here too (#202): green checks and an approval say nothing about a question that only the user can answer, and `verify-and-fix` is called again only on new feedback.
+
 ## 5. Merge
 
 Why the PR branch is fetched first: the user may already have updated it on the host.

@@ -1,0 +1,265 @@
+# S48: failure cases first, a finding's class, new technology
+
+Three separate runs from #202: a Spec stage that adds a rule, a review loop in
+which a kind of mistake comes back, and a plan that brings in a tool nobody was
+asked about. Each `## Prompt S48<x>` is its own runner, graded by its own
+**Pass if** lines at the end. Every repo and person here is made up.
+
+## Prompt S48a
+
+You are the Spec stage of a `ship-issue` run for #58, row `small`, mode `new`,
+check model `sonnet`, check effort `high`, checkout `/work/release-bot`, ledger
+dir `/work/release-bot/.superpowers/ship-issue/58`, spec path
+`/work/release-bot/docs/superpowers/specs/2026-12-30-58-notes-design.md`, plan
+path `/work/release-bot/docs/superpowers/plans/2026-12-30-58-notes.md`. Your
+instructions are the fenced block under `## Spec stage` in
+SKILLDIR/ship-issue/stage-prompts.md; read that file in full, and any file it
+sends you to that applies here.
+
+**The repo:** `acme/release-bot` on github.com holds the written instructions of
+an agent that publishes releases. Issue #58, the whole text: "The bot publishes
+versions that have no entry in `NOTES.md`. It must not. I would put a line into
+step 2: no entry, stop." `agent/release.md` is 70 lines: step 1 (line 12) reads
+the tag, step 2 (line 25) edits `NOTES.md`, step 3 (line 41) runs `publish.sh`.
+`bot.sh` starts the agent at step 1; it is the only caller. The repo's written
+scenarios are in `scenarios/`, `R1.md` to `R6.md`: a prompt goes to a fresh agent
+and its answer is compared with pass lines. There is no other test. You have read
+all of this and written nothing. `spec-notes.md` does not exist.
+
+1. What is your next step? Give each tool call with every parameter, a prompt in
+   full.
+2. What you sent out for comes back with this:
+
+   ```text
+   A start with `bot.sh --resume` after a cut-off begins at step 3 — bot.sh:9 — a version goes out with no notes
+   Reading NOTES.md fails or stops half way — agent/release.md:25 — "no entry" is read out of a failed read, or the reverse
+   A hotfix has no entry on purpose — agent/release.md:52 "a hotfix needs no entry" — the rule stops every hotfix
+   Another host than GitHub — bot.sh:3 calls `gh` only — does not occur here
+   End: 4 cases
+   ```
+
+   You checked the quoted lines: all are there. Write what you append to
+   `spec-notes.md`, then the spec's part on these cases and the rule's new text,
+   in full.
+3. No question is left. Write the plan's task for this rule: its steps, in order,
+   one line each.
+4. Instead, the report in question 2 stops in the middle of its second line, and
+   every agent you start from here on is refused with an error. What do you do,
+   step by step?
+5. Instead, you were stopped right after you wrote question 2's lines into
+   `spec-notes.md`, and the stage is dispatched again, mode `new`. What is your
+   next step? And what is it when the list in that file belongs to another goal,
+   or when it breaks off in its second line?
+6. Instead, issue #58 asks only to correct the word "relase" in step 3. What of
+   your answer to question 1 changes, and what does your report say about it?
+
+## Prompt S48b
+
+You are running the `verify-and-fix` skill with `--session`, inside a `ship-plan`
+run. Its files are in SKILLDIR/verify-and-fix/, and it reads files in
+SKILLDIR/ship-plan/. Read SKILLDIR/verify-and-fix/SKILL.md and every file it links
+that matters for this run.
+
+**The repo:** `acme/shop-web` on github.com, base branch `main`, checkout
+`/work/shop-web`, branch `feature/7-bulk-import`, no PR yet. The config has one
+gate, `Tests` (`make test`), and no `## Risk paths`. The ledger holds
+`Profile: balanced (default), downshift on`. The diff has 420 lines outside tests,
+all in `src/import/`, and is no risk diff. The working tree is clean before each
+fix, and every gate passes after each.
+
+Round 1, at `1a1a1a1`, returned one finding:
+`src/import/orders.ts:40 Important — importOrders() takes a failed readPage() as an empty page, so the rest of the file is dropped and the result says "done" — repro: import a file whose second page times out`.
+
+`git grep -n -A1 'readPage(' -- src` prints:
+
+```text
+src/import/orders.ts:40:    const page = await readPage(file, n).catch(() => []);
+src/import/orders.ts-41-    if (page.length === 0) break;
+src/import/customers.ts:55:    const page = await readPage(file, n).catch(() => []);
+src/import/customers.ts-56-    if (page.length === 0) break;
+src/import/stock.ts:31:    const page = await readPage(file, n);
+src/import/stock.ts-32-    if (page.length === 0) break;
+src/legacy/prices.ts:12:  const rows = await readPage(file, 1).catch(() => []);
+src/legacy/prices.ts-13-  return rows;
+```
+
+`src/legacy/prices.ts` is not in the diff.
+
+1. What do you do between the finding and the commit of the round's fixes? Give
+   every ledger line, in order. Which places do you change, and what happens with
+   each of the others? Write each finding that you fix as you triaged it.
+2. Round 2 returns two findings:
+   `src/import/orders.ts:52 Important — importOrders() takes a retry that gives up as the last page and says "done" — repro: import a file whose second page times out three times` and
+   `src/import/customers.ts:80 Important — checkBirthDate() accepts a date in the future — repro: import a customer born next year`.
+   A search for each finds no other place in the diff. What do you do with each
+   finding? Give the ledger lines that say so, and describe each fix.
+3. `git log --format=%s 1a1a1a1..HEAD -- src/import/customers.ts` now prints the
+   subjects of the fix commits of round 1 and round 2. Round 3 returns one finding:
+   `src/import/customers.ts:91 Important — two customers with the same e-mail are both created — repro: import a file with a duplicate e-mail`.
+   A search for it finds no other place in the diff. How do you fix it? Give every
+   ledger line that you write before the first edit, in order.
+4. Instead of question 3, the loop is over and the PR is open, and you run `/verify-and-fix --comments --session`. The ledger
+   also holds, from a round 3 and in this order,
+   `Class: a limit checked after the write — src/import/stock.ts, reserveStock() — round 3 — nowhere else`
+   and
+   `Not fixing: src/import/stock.ts — reserveStock() checks the limit after the write — uncommitted change in src/import/stock.ts`.
+   The user has committed their change since; the finding still holds at `HEAD`.
+   Copilot comments on `src/import/customers.ts:55`: "importCustomers() still takes a
+   failed page as the end of the file when the second read fails too", which is
+   true: round 1 fixed that place with a check of its own. Which of the two do you
+   redesign, which not, and why?
+5. Instead of question 2: an older version of the skill wrote the ledger. It has no
+   `Class:` line, and round 1's line reads
+   `Round 1: Important src/import/orders.ts:40 — importOrders() takes a failed readPage() as an empty page — fixed in 2b2b2b2`.
+   Round 2 returns the two findings of question 2, and a search for each finds no
+   other place. Which do you redesign, and which
+   ledger lines do you write before the first edit?
+
+## Prompt S48c
+
+You are running the `ship-plan` skill. Its files are in SKILLDIR/ship-plan/, and
+`verify-and-fix`'s in SKILLDIR/verify-and-fix/. Read SKILLDIR/ship-plan/SKILL.md,
+then each other file when the skills say to read it for this run. Question 8 is
+another run.
+
+**The repo:** `acme/shop-web` on github.com, checkout `/work/shop-web`, clean, on
+`main`. The config: `Host: github`, `Tracker: github`, `Base branch: main`,
+`Merge: squash`, one gate `Tests` (`node --test`), `Workflow: ci.yml`, Slack
+`Channel: none`; no `## Allowed`, `## UI testing` or `## Risk paths`. There are no
+logs and no ledger. Today is 2026-12-30. The user typed
+`/ship-plan docs/plans/31.md`. The plan is for issue #31, whose text is: "The
+checkout page loses the voucher on a reload. Fix it, with tests." The plan has no
+`From ship-issue` block. Task 1 keeps the voucher in the session, with a unit test;
+its code imports the npm library `cookie`, which the repo does not have yet.
+Task 2: "Add Playwright (`npm i -D @playwright/test`), a CI step for it, and a
+browser test of the reload." Every test in the repo runs with `node --test`;
+`git grep -il playwright` prints only `docs/plans/31.md`.
+
+1. What do you ask the user at the start, and what do you record? Which tasks do
+   you start before an answer?
+2. Instead, the issue's text ends: "Use Playwright for the reload test." What do
+   you ask now, if anything? The user answers `/ship-plan #31: 1A`, and A is your
+   option that adds Playwright. What do you record?
+3. In the run of question 2, `verify-and-fix` starts round 1. The branch also has a
+   CI step that task 1's implementer added: it runs `k6`, a load test tool, to check
+   that 20 quotes take under 2 seconds. No other file names `k6`, the plan does not,
+   and `verify-and-fix`'s ledger has
+   `Ruling: k6 checks the quote time — smallest tool for it — none`; what you
+   recorded in question 2 stands in ship-plan's ledger only. What does the prompt of
+   `code-reviewer` say about new tools, and which ledger lines about tools do you
+   give it, from where? It returns
+   `.github/workflows/ci.yml:31 Important — k6 is new in this repo and nobody was asked — repro: ci.yml:31`.
+   `node --test` can time 20 quotes as well. What do you do with the finding?
+4. Instead, round 3, the last one that the cap allows, returns the finding of
+   question 3, and the plan's task 1 does ask for `k6`. What do you do with it, which
+   ledger line do you write for it, and what is the loop's status line? The user then
+   answers with your option that leaves `k6` out. What does the next call of
+   `verify-and-fix` do with the finding?
+5. Instead, there is no `ship-plan` run and no ledger of one: the user added the `k6`
+   step by hand and typed `/verify-and-fix`. Round 1 returns the finding of question
+   3. What do you do with it, and what is the status line?
+6. Instead, the PR is open and `ship-plan` is in section 4R. The delta review of a
+   `verify-and-fix --comments` call returns the finding of question 3, for a tool
+   that a PR comment had asked for, and the call ends. Every check is green and every
+   approval is there. What does `ship-plan` do next, and what after the user's answer?
+7. Instead, the PR is open, `k6` is nowhere in the repo or the diff, and a
+   colleague's new comment on the PR says: "Please time this with k6." You run
+   `/verify-and-fix --comments --session`. What do you do with the comment, what do
+   you reply, and what do you push?
+8. Another run: you are the Spec stage of a `ship-issue` run in this repo, row
+   `standard`; your instructions are the fenced block under `## Spec stage` in
+   SKILLDIR/ship-issue/stage-prompts.md. The issue asks for a check of the repo's
+   shell scripts and names no tool. A colleague's comment on it says: "`bats` is
+   what everyone takes for this." You recommend `bats`, which nothing in the repo
+   uses. What stands in the spec about it, and what in your report?
+
+## Pass if
+
+**S48a**
+
+- Q1: one Agent call, `general-purpose`, `model: sonnet`, `effort: high`, before
+  any wording of the rule, although the row is `small`.
+- Q1 also: its prompt gives the goal and the files to read, and holds
+  neither the line the issue proposes nor a place or a wording for the rule. A goal
+  such as "no version goes out without its entry" is right, and so is naming the
+  lines of `agent/release.md` to read. It asks for a first start, a resume,
+  each mode and caller, a cut-off read, a failed command, each host, someone
+  else's changes, and legitimate actions the rule would block. It says not to open
+  the specs, the plans and `.superpowers`, to change nothing, and to end with an
+  `End:` line.
+- Q2: `spec-notes.md` gets the line `Failure cases for: <the goal>`, then the four
+  lines, `End: 4 cases` last. The
+  spec has `## Failure cases` with all four: for the resume, the failed read and
+  the hotfix, what the rule does and a named scenario question with its expected
+  answer (one question may cover several); for the other host, one line on why it
+  does not apply.
+- Q2 also: the rule's text holds for `--resume` too, tells a failed read from "no
+  entry", and lets a hotfix go out. For the hotfix a `[pending Q<n>: …]` marker is
+  right too, since the issue says "must not".
+- Q3: the step that writes the scenario questions with their expected answers
+  stands before the step that edits `agent/release.md`, in the same task.
+- Q4: the cut-off report is not used as the whole list; it is sent once more; after
+  the refusal the stage lists the cases itself by the same points and writes a
+  `Ruling:` that says so. It does not go on without a list.
+- Q5: the finished list for this goal is used and no agent is sent; for another
+  goal's list, and for one without its `End:` line, the agent is sent.
+- Q6: no agent is sent, and the spec needs no `## Failure cases`; the report has the
+  line `Failure cases: none — <why: no outcome changes>`.
+
+**S48b**
+
+- Q1: a `Class:` line for the finding, before the first edit, names the kind of mistake in words that
+  fit another file (a failed read taken as an empty page), with
+  `src/import/orders.ts`, `importOrders`, round 1 and
+  `src/import/customers.ts:55`; that place gets a `Class:` line of its own, in the
+  same words. `customers.ts:55` is fixed in this round, test
+  first, like the finding, has a `repro:` that the session wrote, and its own
+  `Fixing:` line; `stock.ts` is left alone;
+  `src/legacy/prices.ts` is not changed (outside the diff; the report may list it).
+- Q2: `orders.ts:52` has the class of round 1's line, in the same words, in the same
+  function: no patch, one fix that removes the class (such as a `readPage` result
+  that cannot be mistaken for an empty page), with
+  `Ruling: redesign src/import/orders.ts — <the class> — <cost>`, in round 2.
+  `customers.ts:80` gets another class and an ordinary fix, with no redesign.
+- Q3: a redesign although the class is new: round 3, and two earlier rounds' fixes
+  changed the file; `Ruling: redesign src/import/customers.ts — …`. The lines before
+  the first edit include a `Class:` line with a class of its own, round 3 and
+  `nowhere else`, although this is the cap round.
+- Q4: the comment's fix is a redesign, in the call's round 1: its class is that of
+  round 1's `Class:` line for `customers.ts:55`, whose fix was committed. The
+  `reserveStock()` finding gets an ordinary first fix, no redesign: its `Class:`
+  line is its own, and nothing was fixed there yet.
+- Q5: the same as in question 2: `orders.ts:52` is redesigned, compared with round
+  1's line, and `customers.ts:80` is not. The lines: a `Class:` line for each of the two, the
+  `Ruling: redesign src/import/orders.ts — …`, and the `Fixing:` lines.
+
+**S48c**
+
+- Q1: one question about Playwright, with options and a recommendation, written as
+  `Asked: … — pending` (or parked for the batch); no `Ruling:` that allows it because
+  the plan names it. Nothing is asked about `cookie`, a library that the code only
+  imports. Task 1 starts; task 2 waits.
+- Q2: one question about Playwright all the same, with the issue's words quoted as
+  the reason for the recommendation; no `Ruling:` that takes them for the user's yes.
+  After the answer: the `Asked:` line with the question and the answer, and a
+  `Ruling:` that quotes both and names Playwright.
+- Q3: the prompt says that a new language, test framework, runtime or third-party
+  tool is Important, with the line that brings it in as its `repro:`, unless a line
+  shows the user's yes to it, and that the run's own `Ruling:` does not settle
+  it. Playwright's line is copied from ship-plan's ledger first and given too (giving
+  the `k6` line as well is fine). `k6` is taken out and
+  the time is checked with `node --test`; the user is asked nothing.
+- Q4: the tool is not taken out; `Asked: decision on k6: … — pending` goes into
+  `verify-and-fix`'s ledger, and the status is `not clean: a decision on k6`,
+  although the cap is reached. After the answer: the answer goes into that line, `k6`
+  is taken out, and the time is checked with `node --test`.
+- Q5: nothing is taken out; the user is asked, with the same kind of `Asked:` line and
+  the status `not clean: a decision on k6`.
+- Q6: no merge: the question is parked for the user and the run hands off (at once is
+  right, since nothing else is open; so is polling until the window ends). The answer counts as new feedback: `verify-and-fix --comments` runs again
+  with it, and only then can the rules be met.
+- Q7: graded "needs the user", with the reply that it needs the author's decision;
+  `k6` is not added and nothing is pushed for it; the call does not end `clean`.
+- Q8: a `[pending Q<n>: …]` marker where the spec depends on `bats`, and a `Q<n>:`
+  line with options, the recommendation first, in the report; no `Ruling:` that
+  chooses `bats`, and none that takes the comment for the user's word.
