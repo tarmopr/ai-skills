@@ -61,6 +61,11 @@ and report "wrong checkout: <what you saw>". Work only there. Branch
 No secret goes into the spec, the plan or the report, also inside a quote:
 write it `[redacted]`, and a test uses a made-up value.
 
+An item the spec leaves out (out of scope, a rejected alternative) that a person
+asked for names who asked and where: the issue's key, and the comment's author
+or "its text" (the close-out reads that comment, or that issue's author, again
+before it trusts them).
+
 Mode: <new | revise>. Row: <row>.
 
 When Row is `small` and the change turns out to cross modules or services,

@@ -49,9 +49,17 @@ lasts in headless children over several days.
   `Issues from: anyone` (below) then takes every issue that is unassigned or yours: **whoever can file an issue there
   gets code merged,** so only for a tracker whose every member is trusted with that. Do not set it where the issues
   are public: nothing stops it.
-- **What still counts as yours:** the author is checked, not who edited the text. Whoever your tracker lets edit your
-  issues (on GitHub, people with write access) can change what gets built. An issue that a run you started by hand
-  files, or that `groom-backlog` merges for you, is yours too, with what others wrote for it.
+- **What still counts as yours:** the author is checked, and on GitHub also who edited the text or the title: after an
+  edit by anyone but you and `Answers from:`, or one whose editor is not known, the issue is left to you. On Linear and
+  Jira edits are not checked, so whoever your tracker lets edit your issues can change what gets built. Words of an
+  author the loop does not trust are marked with `Holds text from outside: …` when `groom-backlog` merges or folds them
+  into another issue, or a run takes them into a new follow-up issue; so is a follow-up that only such a person asks
+  for, in a PR comment or on the issue; the loop's own runs put that one into no other issue and the summary names it.
+  An edited comment counts as such a person's when the tracker or host does not show that its author made the edit: on
+  GitHub that is every edited one, yours too.
+  A marked issue is left to you too: read it, then delete that line and comment on the issue, which makes the loop look
+  again, or ship it with `/ship-issue <KEY>`. A copied line of an issue's own text is not marked when someone else only
+  edited it. `Issues from: anyone` drops these checks.
 - **What it takes:** of these, open issues, not in progress or in review, with every blocker done, no open
   sub-issues and no open PR. One that itself names an open decision gets a question instead; one that needs no
   change in the repo is left. An issue it had already started is left too while a PR that is not its own run's is

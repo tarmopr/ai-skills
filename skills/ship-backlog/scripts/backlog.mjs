@@ -4,6 +4,7 @@
 //   node backlog.mjs start <area.json> [--take-over]   takes the loop: { milestone, topic, max, profile }
 //   node backlog.mjs state                             prints the state, indented, writes nothing
 //   node backlog.mjs tell <reason file>                whether this reason was not told in the last 24 hours; it counts as told now
+//   node backlog.mjs editors <KEY> <repo>              who edited the text or the title of a GitHub issue; reads only
 // and, each with --loop <the id start printed>:
 //   seen <list.json>                   which issues to read again: [{ key, updatedAt, blockers: [{ key, done }], pr }]
 //   note <KEY> <fields.json>           merges NOTES' fields into the issue; `questions` not while a run or a wait lives
@@ -16,6 +17,7 @@
 //   stop <reason.json>                 { kind, text }; releases the loop, and says whether the user is told
 // Free text comes only from files. Each call prints one JSON object. Exit: 0 done, 1 error, 2 usage,
 // 3 the loop is held or lost; 128+n when signal n ended a run or a wait.
+import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -74,8 +76,8 @@ const blockersOf = (v) => (v ?? []).map(({ key, done }) => ({ key, done })).sort
 // `back` (the status it had before that), and `open` (the user's word to go on with it).
 const ASIDE = ['skipped', 'reassigned'];
 const NOTED_STATUS = [...CHILD_RESULTS, 'no-result', 'question', ...ASIDE, 'back', 'open'];
-// What the loop can owe an issue: a read or a post that failed, a question held back.
-const UNDONE = ['not read', 'question held back', 'PR not read', 'comments not read', 'not posted'];
+// What the loop can owe an issue: a read, a look for others' words or edits, or a post that failed; a question held back.
+const UNDONE = ['not read', 'question held back', 'edits not read', 'PR not read', 'comments not read', 'not posted'];
 const NOTES = {
   verdict: (v) => isText(v) || isObject(v),
   updatedAt: isText,
@@ -154,6 +156,9 @@ function start(main, dir, [areaFile], { takeOver }) {
 
 // ---- what the user knows: `told` of each issue, its word and its row in the list as they last heard them
 
+// Whose issues and whose answers the loop takes.
+const trustOf = ({ loop: { settings } }) => ({ issuesFrom: settings.issuesFrom, answersFrom: settings.answersFrom });
+
 // The listed issues that the user hears about: not those that someone else works on.
 const known = (state) => state.listed.filter((key) => !state.heldNow.includes(key));
 
@@ -201,6 +206,36 @@ function tell(main, dir, [file]) {
   return { tell: newToday(dir, reason) };
 }
 
+// Anyone with write access can change an issue's text and title, and no `gh issue` call says who did.
+const EDITORS_QUERY = `query IssueEditors($o:String!,$r:String!,$n:Int!){repository(owner:$o,name:$r){issue(number:$n){
+  userContentEdits(first:100){totalCount nodes{editor{login}}}
+  timelineItems(first:100,itemTypes:[RENAMED_TITLE_EVENT]){totalCount nodes{... on RenamedTitleEvent{actor{login}}}}}}}`;
+
+// `unknown`: someone who edited it has no login (a deleted account), or not every edit was read.
+function editors(main, dir, [key, repo]) {
+  const parts = /^(?:([\w.-]+)\/)?([\w.-]+)\/([\w.-]+)$/.exec(repo);
+  if (!parts) throw new Usage(`editors: ${JSON.stringify(repo)} is not <owner>/<name> or <host>/<owner>/<name>`);
+  const [, host = 'github.com', owner, name] = parts;
+  const [, prefix, n] = /^(.*)#(\d+)$/.exec(key) ?? [];
+  if (!n) throw new Usage(`editors: ${JSON.stringify(key)} has no #<number>`);
+  // a key has no host; one that names its repo must name this one
+  if (prefix && prefix.toLowerCase() !== `${owner}/${name}`.toLowerCase()) throw new Usage(`editors: ${JSON.stringify(key)} is not an issue of ${repo}`);
+  const args = ['api', 'graphql', '--hostname', host, '-f', `query=${EDITORS_QUERY}`, '-f', `o=${owner}`, '-f', `r=${name}`, '-F', `n=${n}`];
+  const r = spawnSync('gh', args, { cwd: main, encoding: 'utf8', timeout: 60000 });
+  if (r.error || r.status !== 0) throw new Error(`gh: ${r.error?.message || r.stderr.trim().replace(/^gh: /, '') || `ended with ${r.status ?? r.signal}`}`);
+  let issue;
+  try {
+    issue = JSON.parse(r.stdout).data.repository.issue;
+  } catch {
+    // not the answer to this query: no issue in it
+  }
+  const lists = [[issue?.userContentEdits, 'editor'], [issue?.timelineItems, 'actor']];
+  if (!lists.every(([list]) => Array.isArray(list?.nodes))) throw new Error('gh: no issue in its answer');
+  const logins = lists.flatMap(([list, who]) => list.nodes.map((node) => node?.[who]?.login));
+  const unknown = !logins.every(Boolean) || !lists.every(([list]) => Number.isInteger(list.totalCount) && list.totalCount <= list.nodes.length);
+  return { editors: [...new Set(logins.filter(Boolean))].sort(), unknown };
+}
+
 function showState(main, dir) {
   const state = loadState(dir);
   const { texts, rejected } = peekQuestions(main, Object.keys(state.issues));
@@ -243,11 +278,11 @@ function seen(main, dir, [listFile], { loop }) {
     state.heldNow = Object.keys(out.held);
     const undone = known(state).filter((key) => state.issues[key].undone);
     if (undone.length) out.undone = Object.fromEntries(undone.map((key) => [key, state.issues[key].undone]));
-    // quiet: nothing new since a stop with `nothing`, and nothing left undone. What is new on an issue
+    // quiet: nothing new since a stop with `nothing`, the same people trusted, and nothing left undone. What is new on an issue
     // that someone else works on waits until it is free, which is new then.
     const then = state.lastStop;
     const free = (key) => !heldBy(main, key, state.issues[key], trees);
-    out.quiet = then?.kind === 'nothing' && same(then.keys, [...state.listed].sort()) && !undone.length
+    out.quiet = then?.kind === 'nothing' && same(then.keys, [...state.listed].sort()) && same(then.trust, trustOf(state)) && !undone.length
       && !newWord(state) && !newRow(state) && !out.prChanged.some((key) => !out.held[key]) && !then.held.some(free)
       && !Object.entries(state.issues).some(([key, i]) => (i.status === 'interrupted' || i.goOn) && free(key));
     return withRejected(out, rejected);
@@ -405,7 +440,7 @@ function stop(main, dir, [file], { loop }) {
       markTold(state);
       delete state.news;
     }
-    state.lastStop = { kind, text: why, tell: now, at: iso(), held: state.heldNow, keys: [...state.listed].sort() };
+    state.lastStop = { kind, text: why, tell: now, at: iso(), held: state.heldNow, keys: [...state.listed].sort(), trust: trustOf(state) };
     state.loop = null;
     return { stopped: kind, tell: now, shipped, costUsd: Number(costUsd.toFixed(4)), kept: keptOf(main, state) };
   });
@@ -421,6 +456,7 @@ const COMMANDS = {
   start: { args: 1, flags: ['--take-over'], free: true, call: start },
   state: { args: 0, free: true, call: showState },
   tell: { args: 1, free: true, call: tell },
+  editors: { args: 2, key: true, free: true, call: editors },
   seen: { args: 1, call: seen },
   note: { args: 2, key: true, call: note },
   groomed: { args: 0, call: (main, dir, a, f) => groomed(dir, f) },

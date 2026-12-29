@@ -182,10 +182,12 @@ None on this host. Skip. The reply notifies the reviewer, and a push resets vote
 The PR's threads:
 
 ```bash
-az devops invoke --area git --resource pullRequestThreads --route-parameters project=<project> repositoryId=<repo> pullRequestId=<n> --api-version 7.1 --query "value[?!isDeleted].{id:id,status:status,file:threadContext.filePath,line:threadContext.rightFileStart.line,comments:comments[?commentType!='system' && !isDeleted].{id:id,author:author.uniqueName,content:content,published:publishedDate}}" -o json
+az devops invoke --area git --resource pullRequestThreads --route-parameters project=<project> repositoryId=<repo> pullRequestId=<n> --api-version 7.1 --query "value[?!isDeleted].{id:id,status:status,file:threadContext.filePath,line:threadContext.rightFileStart.line,comments:comments[?commentType!='system' && !isDeleted].{id:id,author:author.uniqueName,content:content,published:publishedDate,edited:lastContentUpdatedDate}}" -o json
 ```
 
 A thread with no comments left after the filter is a system message ("updated the pull request status"): skip it. A thread with a `file` is an inline thread; one without is a conversation comment. Azure DevOps has no review bodies: approvals are votes (*Review state*).
+
+A comment whose `edited` is later than its `published`, or not given, is **unclear**, whoever its author is: the response does not name the editor. It is graded and answered as any other; it only is nobody's word ([follow-ups.md](../follow-ups.md), **Others' words get a marker**).
 
 | Item | Key | New when |
 |---|---|---|

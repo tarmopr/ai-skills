@@ -115,7 +115,7 @@ its report in as I2 step 6 says.
 (skipped with no issue); I5 adds only the plan:
 
 - the tracker's *Comment*: the questions and the answers, one line each; the Slack item as "Slack channel for review requests: answered", never a channel's name.
-- **An answer that makes this issue wait for another issue or PR** ("wait for #<n>", "after ENG-123 merges"): link the two at once, as the tracker's *Link two issues* says for an issue that waits. A PR without its own issue: link the issue its branch or title names. Say in the comment what this issue waits for.
+- **An answer that makes this issue wait for another issue or PR** ("wait for #<n>", "after ENG-123 merges"): link the two at once, as the tracker's *Link two issues* says for an issue that waits. A PR without its own issue: link the issue its branch or title names. Say in the comment with the answers what this issue waits for.
 
 **A question found after the batch** is itself a lesson. Rule on it if the
 confidence test passes. Otherwise, if it blocks the spec or plan, ask it

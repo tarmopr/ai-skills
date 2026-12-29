@@ -337,6 +337,60 @@ test('a ship child may not use the loop', (t) => {
   assert.equal(existsSync(w.dir), false);
 });
 
+// A `gh` that keeps its arguments and prints the given answer.
+function fakeGh(answer) {
+  const bin = scratch('gh');
+  const [seen, said] = [join(bin, 'args'), put(join(bin, 'answer'), answer)];
+  writeFileSync(join(bin, 'gh'), `#!/bin/sh\nprintf '%s\\n' "$@" > '${seen}'\ncat '${said}'\n`);
+  chmodSync(join(bin, 'gh'), 0o755);
+  return { env: { PATH: `${bin}:${ENV.PATH}` }, args: () => readFileSync(seen, 'utf8').split('\n') };
+}
+const history = (edits, renames = [], more = 0, moreRenames = 0) => JSON.stringify({ data: { repository: { issue: {
+  userContentEdits: { totalCount: edits.length + more, nodes: edits.map((login) => ({ editor: login && { login } })) },
+  timelineItems: { totalCount: renames.length + moreRenames, nodes: renames.map((login) => ({ actor: login && { login } })) },
+} } } });
+
+test('editors: each login once, and unknown', (t) => {
+  const w = setup(t);
+  const ask = (answer, repo = 'o/r', key = '#43') => {
+    const gh = fakeGh(answer);
+    const r = w.cli(['editors', key, repo], { env: gh.env });
+    assert.equal(r.code, 0, JSON.stringify(r.out));
+    return { out: r.out, args: gh.args() };
+  };
+  const ghe = ask(history(['kim', 'kim'], ['ann']), 'ghe.example.com/o/r');
+  assert.deepEqual(ghe.out, { editors: ['ann', 'kim'], unknown: false });
+  for (const a of ['api', 'graphql', '--hostname', 'ghe.example.com', 'o=o', 'r=r', 'n=43']) assert.ok(ghe.args.includes(a), a);
+  const two = ask(history([]), 'o/r', 'o/r#12');
+  assert.deepEqual(two.out, { editors: [], unknown: false });
+  assert.ok(two.args.includes('github.com') && two.args.includes('n=12'));
+  assert.deepEqual(ask(history([null])).out, { editors: [], unknown: true });
+  assert.deepEqual(ask(history([], [null])).out, { editors: [], unknown: true });
+  assert.deepEqual(ask(history(['kim'], [], 1)).out, { editors: ['kim'], unknown: true });
+  assert.deepEqual(ask(history([], ['ann'], 0, 1)).out, { editors: ['ann'], unknown: true });
+  for (const list of ['userContentEdits', 'timelineItems']) {
+    for (const totalCount of [null, undefined, '0']) {
+      const answer = JSON.parse(history([]));
+      answer.data.repository.issue[list].totalCount = totalCount;
+      assert.deepEqual(ask(JSON.stringify(answer)).out, { editors: [], unknown: true }, `${list} ${totalCount}`);
+    }
+  }
+  assert.ok(ask(history([]), 'o/r', 'O/R#12').args.includes('n=12'));
+  assert.ok(ask(history([]), 'ghe.example.com/o/r', 'o/r#12').args.includes('n=12'));
+  assert.equal(existsSync(w.dir), false);
+});
+
+test('editors: a failed call and a wrong repo', (t) => {
+  const w = setup(t);
+  for (const env of [undefined, fakeGh('<html>proxy</html>').env, fakeGh('{"data":{"repository":null}}').env, fakeGh('{"data":{"repository":{"issue":null}}}').env]) {
+    const r = w.cli(['editors', '#43', 'o/r'], { env });
+    assert.equal(r.code, 1, JSON.stringify(r.out));
+    assert.match(r.out.error, /^gh: /);
+  }
+  const wrong = [['#43', 'a'], ['#43', 'a/b/c/d'], ['ENG-1', 'o/r'], ['x/y#12', 'o/r'], ['x/r#12', 'o/r'], ['o/y#12', 'ghe.example.com/o/r'], ['ghe.example.com/o/r#12', 'o/r']];
+  for (const [key, repo] of wrong) assert.equal(w.cli(['editors', key, repo]).code, 2, `${key} ${repo}`);
+});
+
 // ---- run
 
 test('run: a detached worktree on origin/<base>; the main checkout stays as it is', (t) => {
@@ -1250,6 +1304,26 @@ test('quiet: only after a stop with `nothing`, and only for the same list', (t) 
   assert.equal(quiet(after), false);
 });
 
+test('quiet: not on the first start after `Answers from:` or `Issues from:` changed', (t) => {
+  const w = setup(t);
+  const config = (...lines) => put(join(w.main, '.claude', 'ship-plan.md'), [...CONFIG, '## Backlog', ...lines]);
+  const start = () => {
+    w.start();
+    const { quiet } = w.ok(['seen', w.file([{ key: 'A-1', updatedAt: NOW, blockers: [], pr: null }])]);
+    w.ok(['stop', w.file({ kind: 'nothing', text: 'why' })]);
+    return quiet;
+  };
+  config('- Answers from: robin-dev');
+  start();
+  assert.equal(start(), true);
+  config('- Answers from: robin-dev, pat');
+  assert.equal(start(), false);
+  assert.equal(start(), true);
+  config('- Answers from: robin-dev, pat', '- Issues from: anyone');
+  assert.equal(start(), false);
+  assert.equal(start(), true);
+});
+
 test('quiet: never while something is left undone; seen names it', (t) => {
   const w = setup(t);
   const row = (key, updatedAt = NOW) => ({ key, updatedAt, blockers: [], pr: null });
@@ -1299,6 +1373,10 @@ test('undone: one kind neither overwrites nor clears another', (t) => {
   note({ 'not posted': null, 'not read': null });
   assert.equal(left(), undefined);
   note({ 'question held back': 'x', 'PR not read': 'y' });
+  assert.equal(note({ 'edits not read': 'gh: HTTP 502' }).code, 0);
+  assert.deepEqual(left(), { 'question held back': 'x', 'PR not read': 'y', 'edits not read': 'gh: HTTP 502' });
+  note({ 'edits not read': null });
+  assert.deepEqual(left(), { 'question held back': 'x', 'PR not read': 'y' });
   note(null);
   assert.equal(left(), undefined);
   for (const bad of ['not posted: q.md', { other: 'x' }, { 'not read': 1 }, []]) assert.equal(note(bad).code, 2, JSON.stringify(bad));
