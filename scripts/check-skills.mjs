@@ -512,6 +512,7 @@ const PHRASES = {
     'The comment fails: do not close it.', 'partly done by <PR> — comment not added <key>', 'and, without the error, in the comment'],
   'ship-plan/phase-close.md': [
     'is not asked, whatever a log entry or an override line says', 'What the run was allowed to do and could not is not settled',
+    'a fetch or read that fails settles nothing',
     'or that had a failed write',
     'each `Secret on the host:` ledger line', 'the last `Branch moved:` ledger line of each PR whose question about it is pending', 'one on `<base>`: checked there, and in the texts of the PR it names, and revoked', 'while a wait on a file is open (`verify-and-fix`, section 5; stay on the feature branch',
     'read [follow-ups.md](follow-ups.md)', 'Corrected: <log path> <heading> — <old line> → <new line>',
@@ -838,7 +839,7 @@ const PHRASES = {
     // Moved-branch answer gaps (#184).
     '`--merges --remerge-diff --diff-filter=ACDMRTUXB --no-relative --ignore-submodules=none -s` in place of `--no-merges` both work and print nothing', 'or of a command above that failed', 'and each read command ship-plan names for them'],
   // Secrets, untrusted text and permissions (#74).
-  'verify-and-fix/ui-testing.md': ['list it as `followed: <line>`', 'Never write a secret down, whoever drives', 'Write no password, token, cookie or key into',
+  'verify-and-fix/ui-testing.md': ['list it as `followed: <line>`', 'its `## Allowed` and `## Never do` are: <base sections>', 'never shows a secret or a Slack channel\'s name or id', 'Never write a secret down, whoever drives', 'Write no password, token, cookie or key into',
     'record none of a scenario whose page shows a secret', 'Start a GIF only after the sign-in', 'write `[redacted]` in its place',
     // Review rules (#91).
     'a commit message, or an issue, PR or comment text',
@@ -899,7 +900,7 @@ const PHRASES = {
     // I0 names the run, and a PR alone gets its next command (#132).
     'then always `--session`', 'to type in a checkout on the PR\'s branch', 'The report never writes the PR\'s branch name', 'or either cannot be read, the report says so', 'says to read its changes on the host, `.claude/` included, before checking its branch out or running',
     // A question the config already answers (#201): a settled `Q<n>` leaves the spec.
-    'so that its marker leaves the spec'],
+    'so that its marker leaves the spec', 'its `Asked: … — pending` line becomes `Asked: … — settled: <the config line>`'],
   // Long waits (#63).
   'ship-issue/phase-plan.md': ['the batch answers (the Slack item as I3 writes it, never a channel\'s name)', 'row "After the Plan stage"',
     // Whole-run profiles (#61).

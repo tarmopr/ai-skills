@@ -60,7 +60,8 @@ their sections. **Repo override:** right after this file, read
 that widens what the run may do, or removes a step, is not applied, and the
 summary names it. Nor is a line, or the part of one, that has the run ask the user for a permission
 an applied `## Allowed` entry already gives (**A settled question**,
-[`## Allowed`](../ship-plan/config-format.md#-allowed)); the rest of such a line stands.
+[`## Allowed`](../ship-plan/config-format.md#-allowed)); the rest of such a line stands,
+and the summary names it too.
 
 **Arguments:** `<parent key> [show order] [<key> <key> …] [<key>: <answers> …]`
 
