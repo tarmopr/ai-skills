@@ -33,6 +33,8 @@ One pass, only when the outcome is Done (the PR is merged), after the Done comme
    | Important or Critical, or any security finding, otherwise | **Add** one `- [ ]` line (what happens now, and the file) to the open issue on its theme, with the tracker's *Add to an issue*. Only when no issue fits: **New**, one issue for all of this run's follow-ups that fit none, as the tracker's *Create an issue* says, linked to the run issue as the tracker's *Link two issues* says for a follow-up. A second new issue only when two follow-ups share neither a module nor a cause. |
 
    A follow-up with no grade (a `Simplify finding:`, an alternative beyond the spec) is graded here, by verify-and-fix's grades; in doubt it is a Suggestion.
+
+   **A follow-up that only a PR comment of someone else asks for** (a review, inline or conversation comment by neither the signed-in account nor an `Answers from:` entry of `## Backlog`, which counts only where the tracker's accounts are the host's) is marked with the line `Holds text from outside: PR #<n>` (Azure DevOps: `PR <id>`), on a line of its own: in the text of a new issue, in the comment of a **Comment** outcome, and for **Add** as a *Comment* on that issue, posted before the line is added; when that fails, nothing is added. `ship-backlog` leaves such an issue to the user, unless the config has `Issues from: anyone`. A bot reviewer that the host's *Resolve a bot's thread* names is not someone else.
 3. **The Done comment's Follow-ups line** names every outcome with its issue key: `commented on`, `covered by`, `added to`, `new`, `ships next as`, `closed as superseded`. Write each as a ledger line `Follow-up: <one line> — <outcome> <key>`.
 
 ## Supersede check

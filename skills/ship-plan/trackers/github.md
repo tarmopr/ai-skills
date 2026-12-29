@@ -174,6 +174,8 @@ A comment on the issue being linked (GitHub mentions are the links; no sub-issue
 
 **Its author,** for a caller that takes only issues of trusted people: `author` is added to the `--json` fields of the list call, or of *Read an issue* for one read alone. Compare `author.login` as *Read new comments* compares a comment's. Only **The user** and **Others who may answer** there are trusted: neither call tells whether anyone else may write to the repo.
 
+**Who edited it,** for such a caller, right before it takes an issue: anyone with write access can change the text and the title, and no `gh issue` call names them. `ship-backlog`'s script reads it: `backlog editors '<KEY>' <Repo>`. Each login in `editors` must be trusted as **Its author** says, and `unknown` must be false; else someone else edited it, or may have. One edit by someone else is enough, also when the user edited it later: a run's own edits come from the user's account.
+
 **One milestone:** for a caller that names one. `gh api repos/<owner>/<name>/milestones --paginate --hostname <host>` (the API returns open milestones only; never add a `?` query, which the shell expands). The name must match exactly one title, ignoring case; none or several: the caller lists the titles and stops. Then add `--milestone <number>` to the list command above: the `number` the API gives for that title, never the title itself.
 
 **The whole list,** only for a caller that asks for it (everyone else keeps the 100): `--limit 1000` in place of `--limit 101`, and every result goes to the file. 1000 results: the list may have been cut, and the report says so.
