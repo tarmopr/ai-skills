@@ -35,3 +35,7 @@ A spec once bound a redirect target as a single string. The framework joined a r
 A spec once took an empty `git status` for "this file holds no one's change" and had tried only changed, staged and new files (#143). `git status` and `git diff HEAD` both print nothing for a changed file marked `assume-unchanged`, and `git commit -- <file>` still commits the change. That case, ignored files, hidden deletions and mode-only changes came up one at a time in review, each with its own fix (#146).
 
 A design once read a blob id from the `index` line of `git diff` after probing changed and new files only; a mode-only change prints no such line (#91, #162).
+
+## Rule text
+
+Changes to rule text found their missing cases in review, one round at a time: of 44 review loops in this repo's local ledgers on 2026-12-30, 31 reached round 3 and 20 had a redesign (#202). The reader gets no draft, because one who has read the wording checks that wording. The list ends with a count line, because a stopped stage or a cut-off report would otherwise pass for a whole list. The first trial, on #202 itself, took 66 seconds and about 131,000 tokens and changed the design in several places.

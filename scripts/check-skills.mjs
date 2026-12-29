@@ -165,7 +165,7 @@ const FILES = {
     '## Personal and sensitive data', '## When a source is refused',
   ],
   'ship-issue/spec-probes.md': ['## Copied values', '## Personal data', '## Concurrency',
-    '## Build-time code generation', '## Schema', '## Agent runtime', '## Request binding', '## Git state'],
+    '## Build-time code generation', '## Schema', '## Agent runtime', '## Request binding', '## Git state', '## Rule text'],
   'ship-issue/log-formats.md': ['## interruptions.md seed'],
   'ship-issue/worktree.md': [],
   'ship-queue/SKILL.md': [
@@ -936,12 +936,19 @@ const PHRASES = {
     // Review rules (#91): one phrase for each stage's block.
     'No secret goes into the spec, the plan or the report', 'No secret goes into the plan or the report',
     // Spec stage checks (#162).
-    'lists every channel the text can take', 'weigh stopping and asking the user instead', 'asks for the undo itself and you recommend asking instead', 'every fact the new rule reads', "a part read out of any git command's output"],
+    'lists every channel the text can take', 'weigh stopping and asking the user instead', 'asks for the undo itself and you recommend asking instead', 'every fact the new rule reads', "a part read out of any git command's output",
+    // Failure cases, classes and new technology (#202).
+    'section "Rule text" of <skill dir>/spec-probes.md before you word any of it',
+    "each check that the spec's `## Failure cases` names is a step",
+    'do Research, step 5 first'],
   'ship-issue/spec-probes.md': [
     // Cheaper and more careful runs (#105).
     'One turn proves only one turn', 'Never start it with a wider',
     // Spec stage checks (#162).
-    'a mode-only change or a pure rename', 'no diff at all for a clean merge'],
+    'a mode-only change or a pure rename', 'no diff at all for a clean merge',
+    // Failure cases, classes and new technology (#202).
+    'You get no draft, and you write none', 'End: <n> cases', 'a later dispatch uses it and sends no agent',
+    'Not a rewording that changes no outcome'],
   'ship-issue/SKILL.md': ["The Slack channel's answer never names a channel", ...SKILL_RUNNER, 'read [worktree.md](worktree.md)', '.claude/ship-plan/ship-issue/',
     'started by ship-queue as its child session', 'printenv SHIP_QUEUE_PARENT',
     // ship-backlog (#193): the unattended test.
