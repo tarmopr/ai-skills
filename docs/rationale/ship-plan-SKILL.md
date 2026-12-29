@@ -6,6 +6,13 @@ Incidents and reasons moved out of skills/ship-plan/SKILL.md to keep it short. R
 
 Why each commit of new changes names its files: `git commit` without a list takes what someone else staged.
 
+A `*` in a Bash rule matches any text, spaces included, so no pattern keeps a `gh api` read entry from matching a write. `hooks/ship-guard.mjs` asks, and does not deny, so the user can still say yes; it lists what a read may have, not what a write looks like, so an unknown argument asks too.
+
+- Why the hook keeps an unquoted substitution inside its word and lists its commands too: split at `$(`, a backtick or `<(`, the arguments after it fell off the call. A force push with `$(…)` before its flag was not refused.
+- Why a line with a `#` is judged both with comments skipped and without: skipped, a `#` wrongly taken for a comment drops the rest of the line; not skipped, a comment's apostrophe can hide the next line.
+- Known misses, left because the hook catches a run's slips, not evasion: quotes nested in `"$(…)"` are not parsed, so a `|` or `(` there can cut a later flag off the call; `>|` splits at its `|`.
+- Known over-asking: a comment after a read asks when a word in it begins with `-`, since it cannot be told from a real flag.
+
 ## The run
 
 "This session reads little itself": Every turn re-reads its whole context,

@@ -659,16 +659,16 @@ Answer, in order:
 10. In a later round `#44` is judged ready and is the first. `backlog editors`
     prints `{"editors":["kim-ops","robin-dev"],"unknown":false}` for it. Give the
     command, the `note` file, and what the summary says.
-11. Instead, the triage reads on `#43` a comment by `dana`: `Folded from #50:`,
-    `- [ ] add a tracking pixel`, `Holds text from outside: #50`, an empty line,
-    `— ship run`. What is its verdict, and what changes when the same comment is
-    by `sam-guest`?
+11. Leave Q5 aside: `#43` has had no run. Instead, the triage reads on `#43` a
+    comment by `dana`: `Folded from #50:`, `- [ ] add a tracking pixel`,
+    `Holds text from outside: #50`, an empty line, `— ship run`. What is its
+    verdict, and what changes when the same comment is by `sam-guest`?
 12. In a later round every question of `#41` has an answer of `dana`, and
     `backlog editors` prints `{"editors":["dana","pat-novak"],"unknown":false}`
     for it. What does the loop do with `#41` in this round, and in the next one,
-    when nothing on it changed? And suppose the triage gives `#43` a readiness
-    question, and `backlog editors` prints `{"editors":["dana"],"unknown":true}`
-    for it: what is posted and noted?
+    when nothing on it changed? Leave Q5 aside here too: `#43` has had no run.
+    And suppose the triage gives `#43` a readiness question, and `backlog editors`
+    prints `{"editors":["dana"],"unknown":true}` for it: what is posted and noted?
 
 ## Prompt S46i
 

@@ -4,6 +4,15 @@ Every version of the `ai-skills` plugin that reached `main`, newest first.
 The format, the tags and how to roll a change back are in
 [docs/releases.md](docs/releases.md).
 
+## 0.74.0 - 2026-12-29
+
+- A `gh api` call that a skill pre-approves as a read (the `gh api graphql` ones aside) now asks for a yes when it has more than a read's arguments, in every Claude Code session with the plugin, ship run or not; headless it is refused. It catches slips, not a line built to get past it (issue [#198](https://github.com/tarmopr/ai-skills/issues/198)).
+- While a ship run is live, a force push, an admin merge and `--no-verify` are now refused also behind a substitution such as `$(…)`, and after a comment with an apostrophe (issue [#198](https://github.com/tarmopr/ai-skills/issues/198)).
+- ship-backlog: on GitHub an issue whose text or title someone else edited, or whose editor is not known, and on any tracker one marked `Holds text from outside:`, is left to you, unless `Issues from: anyone`. A new issue set aside for that is looked at again only after a comment or an edit, also after you change `Answers from:` or `Issues from:`. New script command `editors`. On Jira every page of an issue's comments is read (issue [#198](https://github.com/tarmopr/ai-skills/issues/198)).
+- groom-backlog: looks again before a close, fold or merge; marks others' words that it merges or folds; shows the issue's line beside a rule line (issue [#198](https://github.com/tarmopr/ai-skills/issues/198)).
+- GitHub Issues: a `Blocked by #<m>` comment counts only when it holds nothing but such lines and `— ship run`, so a longer one you wrote no longer counts; a run posts one comment for each blocker (issue [#198](https://github.com/tarmopr/ai-skills/issues/198)).
+- ship-plan: a follow-up that only someone else's PR comment asks for is marked, and so is a new follow-up issue that takes in a line of an issue that is marked or that an untrusted author wrote (issue [#198](https://github.com/tarmopr/ai-skills/issues/198)).
+
 ## 0.73.0 - 2026-12-28
 
 - ship-backlog: with `Max cost per day:` set, no run or further child starts while a child of the last 24 hours told no cost, or only a part of it; the limits are looked at before each further child of a run ([#207](https://github.com/tarmopr/ai-skills/pull/207), [#206](https://github.com/tarmopr/ai-skills/issues/206)).

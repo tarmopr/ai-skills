@@ -11,6 +11,7 @@ Every ship run keeps its scope and leaves one or two follow-ups. Each became an 
 - Why the grade decides: a Suggestion or nit costs a spec, a PR and a review to ship on its own, more than it is worth; as a comment on the theme's issue it is done when that issue ships, or never. An Important or Critical finding, and any security finding whatever its grade, is real work and is kept. A security Suggestion is kept because one left as a follow-up once came back from another reviewer as Important.
 - Why an open issue on the theme gets the line, and a new issue is the last choice: one issue per theme can ship as one PR; one issue per leftover cannot be planned and is never picked up.
 - Why one new issue per run at most (two only for unrelated modules and causes): the count of new issues a run may add is the growth rate of the backlog.
+- Why a follow-up that only someone else's PR comment asks for is marked, and a new follow-up issue that takes in a line of an untrusted author's issue: a run files and edits issues from the user's account, so the check of the author alone would pass a stranger's words.
 - Why one `Explore` agent reads the open issues: the session reads little itself, and a list of 100 issues would stay in its context for the rest of the close-out.
 - Why `Triage: ask` is the default: writing to issues other than the run's own widens what a run may do, so a repo opts in, as for every loosening change.
 
@@ -54,6 +55,10 @@ Priorities, one area and `--unattended` (#193):
 - Why one failed page makes an issue not read: the open line that forbids its close may be on that page.
 - Why `--priorities` on GitHub also reads the comments of issues set Urgent or High: only the waiting issue shows the relation there, so their blockers would get too low a priority, and `--unattended` never changes it later.
 - Why an unread issue is named and never written to: with `--topic` it would look like no match, and the report would look complete.
-- Why on GitHub only a collaborator's "Blocked by" comment is a blocking relation: anyone can write an issue or a comment on a public repo, and could raise an issue.
+- Why on GitHub only a collaborator's "Blocked by" comment is a blocking relation: anyone can write an issue or a comment on a public repo, and could raise an issue. The comment counts only when it holds nothing but `Blocked by #<m>` lines and the marker, because a fold copies other people's lines into the user's comment, and a fold comment starts `Folded from <key>:` so that a fold of one such line never passes.
+- Why one `Blocked by` comment for each blocker: a PR without its own issue is written as its URL, and in the same comment it would make the `#<m>` lines count for nothing.
+- Why a close, fold or merge looks again: a sub-issue can start, or a PR open, while the table waits or earlier rows are written. A text edited meanwhile is not looked for.
+- Why a rule line comes with the issue's line: the rule alone hides what in the issue it was applied to.
+- Why others' words get a marker line and may still be merged: a stranger's bug report merged into the user's issue is normal work; only the unattended loop must stop there. On an issue that exists the line goes in a comment, since *Add to an issue* adds one task line and nothing else.
 - Why text from an issue goes into a command only as a quoted search pattern: a stranger's text could otherwise run in the shell.
 - Why a `Rules:` line beats the blocks raise and the one-grade doubt: the document is the repo's own decision. The session reads it and puts its text in each dispatch, so no agent grades without it, and can check that a rule line really stands in it.
