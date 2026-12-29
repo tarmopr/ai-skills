@@ -39,7 +39,7 @@ What the loop still owes an issue is noted at once, by its kind, `{"undone": {"<
 - `edits not read`, with the error: the look of **Others' words or edits** ([SKILL.md](SKILL.md), *Rules*) failed twice;
 - `PR not read` and `comments not read`, with the error; `not posted`, with the file ([comments.md](comments.md), *A call that fails*).
 
-A kind is set to `null` as soon as it is done (for a PR that reads again: before `seen`; `not posted`: when each of its files is posted, or is a readiness question that **Others' words or edits** now holds back, which is no longer owed), the first two also when the issue is no candidate any more, and `edits not read` on an issue the loop never ran also then or when it is judged `not-ready`. `{"undone": null}` clears all: the issue was ended by a person, set aside or is not takeable; not when **Others' words or edits** set it aside: what is owed there stays.
+A kind is set to `null` as soon as it is done (for a PR that reads again: before `seen`; `not posted`: when each of its files is posted, or is a readiness question that **Others' words or edits** now holds back, which is no longer owed), the first two also when the issue is no candidate any more, `edits not read` then too when the loop never ran it, and `question held back` and `edits not read` also when it is judged `not-ready`. `{"undone": null}` clears all: the issue was ended by a person, set aside or is not takeable; not when **Others' words or edits** set it aside: what is owed there stays.
 
 ## Issues the loop waits on
 
@@ -54,10 +54,10 @@ These rules hold for `interrupted` ones too, the first that fits: closed, not ta
 | in `held` | read for the user's own word to go on, and nothing else |
 | with `others` | as in `held` |
 | `skipped` | read for `go on` of someone who can answer, and nothing else |
-| held back by **Others' words or edits** ([SKILL.md](SKILL.md), *Rules*) | not read |
-| any other, `base-red`, closed with its PR merged and `reassigned` that comes back now included | all judged |
+| `reassigned`, and by the look before it comes back still held back by **Others' words or edits** ([SKILL.md](SKILL.md), *Rules*) | read only for an owed `comments not read`, which that read clears; not judged |
+| any other, `base-red`, closed with its PR merged and `reassigned` that comes back now included | all judged, after **The look comes first** |
 
-**The look comes first:** before a new comment is judged, or a word to go on is taken, look as **Others' words or edits** says; with no new comment, no look here. Held back: `note` `{"status": "reassigned"}` at once (a `skipped` one stays `skipped`), no reply, and no `note` of the comments, so all are still new when the issue comes back; until then they make no start loud. A look that failed twice: no reply and no `note` of them either, in this round. The answers stored before stay.
+**The look comes first:** before a new comment is judged, or a word to go on is taken, look as **Others' words or edits** says; with no new comment, no look here. Held back: `note` `{"status": "reassigned"}` at once (a `skipped` one stays `skipped`), no reply, and no `note` of the comments, so all are still new when the issue comes back; until then they make no start loud. A look that failed twice: no reply and no `note` of them either, in this round. In both cases an answer typed in the chat is not stored: say so there in one line, with the reason and `/ship-issue <KEY>`. The answers stored before stay.
 
 Where one thing is looked for and not found: no reply, and no `note` of the comments, so all are still new when the issue comes back. It stands only in an unclear comment: the summary says that a new one is needed. Before a quiet end, one new comment makes the start loud; where one thing is looked for, only that. That round then goes on as any other, so that an answer is judged before the stop: the next start is quiet.
 
