@@ -18,8 +18,9 @@ and `Used: ship-plan/interruptions.md <heading> — ok` (`— failed` when it no
 repo and config win over an entry, and the question is then ruled or asked like any other). Blockers go in [blockers.md](blockers.md); one-offs and
 "ask each time" answers in no log. Budget: 8 KB. One entry per question: update it, never add a second.
 Entry: `### <the question, as a run would phrase it>`, then at most 3 lines:
-`- Answer: <the rule the next run applies without asking>` (never a permission: point to the
-proposed `## Allowed` line), `- Seen: <n>×, last <yyyy-mm-dd>` (plus `, failed <yyyy-mm-dd>` after a failed use).
+`- Answer: <the rule the next run applies without asking>` (never a permission, and never "ask":
+for a missing one only `none yet; needs under ## Allowed: <entry>`), `- Seen: <n>×, last <yyyy-mm-dd>`
+(plus `, failed <yyyy-mm-dd>` after a failed use).
 
 ## Entries
 ````

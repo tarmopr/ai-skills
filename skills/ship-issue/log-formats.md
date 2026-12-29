@@ -20,6 +20,7 @@ here, or in ship-plan's `interruptions.md`, is not asked again: apply the answer
 `ship-plan/interruptions.md`; `— failed` when it no longer fits: the current repo and config win, and the question is then ruled or asked like any other). One-offs and "ask each time" answers go in no log. Budget: 8 KB.
 One entry per question: update it, never add a second.
 Entry: `### <the question, as a run would phrase it>`, then at most 3 lines:
-`- Answer: <the rule the next run applies without asking>` (never a permission: point to the
-proposed `## Allowed` line), `- Seen: <n>×, last <yyyy-mm-dd>` (plus `, failed <yyyy-mm-dd>` after a failed use).
+`- Answer: <the rule the next run applies without asking>` (never a permission, and never "ask":
+for a missing one only `none yet; needs under ## Allowed: <entry>`), `- Seen: <n>×, last <yyyy-mm-dd>`
+(plus `, failed <yyyy-mm-dd>` after a failed use).
 ````
