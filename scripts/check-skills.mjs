@@ -512,7 +512,7 @@ const PHRASES = {
     'The comment fails: do not close it.', 'partly done by <PR> — comment not added <key>', 'and, without the error, in the comment'],
   'ship-plan/phase-close.md': [
     'is not asked, whatever a log entry or an override line says', 'What the run was allowed to do and could not is not settled',
-    'a fetch or read that fails settles nothing',
+    'one already asked only by **Asked before the entry was there** below it',
     'or that had a failed write',
     'each `Secret on the host:` ledger line', 'the last `Branch moved:` ledger line of each PR whose question about it is pending', 'one on `<base>`: checked there, and in the texts of the PR it names, and revoked', 'while a wait on a file is open (`verify-and-fix`, section 5; stay on the feature branch',
     'read [follow-ups.md](follow-ups.md)', 'Corrected: <log path> <heading> — <old line> → <new line>',
@@ -839,7 +839,7 @@ const PHRASES = {
     // Moved-branch answer gaps (#184).
     '`--merges --remerge-diff --diff-filter=ACDMRTUXB --no-relative --ignore-submodules=none -s` in place of `--no-merges` both work and print nothing', 'or of a command above that failed', 'and each read command ship-plan names for them'],
   // Secrets, untrusted text and permissions (#74).
-  'verify-and-fix/ui-testing.md': ['list it as `followed: <line>`', 'its `## Allowed` and `## Never do` are: <base sections>', 'never shows a secret or a Slack channel\'s name or id', 'Never write a secret down, whoever drives', 'Write no password, token, cookie or key into',
+  'verify-and-fix/ui-testing.md': ['list it as `followed: <line>`', '`## Never do` holds as it reads', 'never shows a secret or a Slack channel\'s name or id', 'Never write a secret down, whoever drives', 'Write no password, token, cookie or key into',
     'record none of a scenario whose page shows a secret', 'Start a GIF only after the sign-in', 'write `[redacted]` in its place',
     // Review rules (#91).
     'a commit message, or an issue, PR or comment text',
@@ -978,7 +978,7 @@ const PHRASES = {
     // Priorities (#193).
     '`Priority labels:`', 'at least two',
     // A question the config already answers (#201).
-    '**A settled question:**',
+    '**A settled question:**', '**Asked before the entry was there:**', 'No `## Never do` line of either copy may forbid the act and, for a sign-in, `## UI testing` must read the same in both',
   ],
   'ship-plan/profiles.md': ['--profile', 'Downshift lines:', 'repro:', '**Blocks the loop**',
     // Profile follow-ups (#52).
