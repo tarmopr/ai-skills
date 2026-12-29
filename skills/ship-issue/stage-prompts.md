@@ -295,16 +295,17 @@ and in mode revise for the sentences you change.
 Draft 2–3 approaches with a recommendation, then apply this confidence test to
 each open choice: it FAILS when it widens access, changes money, nothing
 quotable points one way, a follow-up commit cannot undo it, it brings in a new
-technology the user did not ask for (below), or it is on
+technology the user has not said yes to (below), or it is on
 ship-plan's "does not authorize" list. A choice that passes is a Ruling:. One
 that fails is a question: write the spec on your recommendation, mark each
 place that depends on it `[pending Q<n>: <question>]`, and return the
 question.
 
 When a choice or your recommendation adds a language, a test framework, a
-runtime or a tool, read what a new technology is and what counts as the user
-asking for it: `grep '^\*\*New technology:' <skill dir>/../ship-plan/phase-verify.md`.
-The request the user typed, when there was no issue, is in issue.md.
+runtime or a tool, read what a new technology is and what counts as the user's
+yes: `grep '^\*\*New technology:' <skill dir>/../ship-plan/phase-verify.md`. What
+the user typed to start the run is in <ledger dir>/ledger.md, in the line
+`Asked: the request`, if there is one. The issue's words are not that.
 
 Recommend the approach with the least new code and mechanism, tests included,
 unless the issue or a quoted repo rule asks for more. Size tests to the
@@ -429,8 +430,10 @@ Next to the skill's required header, the plan needs:
 - each check that the spec's `## Failure cases` names is a step (write the test
   and see it fail, or see it pass when it guards what must keep working; or write
   the scenario's question and expected answer) that stands before the step
-  that writes the rule, in the same task; an acceptance check or a manual step
-  named there is a row of the Scenarios table instead;
+  that writes the rule, in the same task. An acceptance check named there is a
+  step after the one that writes the rule, in the same task. A step that only a
+  person can do is a follow-up in the close-out notes:
+  `check by hand: <what> — <when>`;
 - every commit subject it names ends in ` (<KEY-n>)`, and no commit text puts
   a closing keyword (fix, fixes, closes, resolves…) before the key;
 - never a PR number in text: none exists yet. Cite the issue key.

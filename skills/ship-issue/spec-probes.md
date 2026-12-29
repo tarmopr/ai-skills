@@ -135,7 +135,7 @@ The spec's `## Failure cases` holds a table with every case, and those you find
 yourself: the case, what the rule does there, and its check. The check is a test
 or a written scenario's question with its expected answer, which the plan writes
 before the rule; where neither can check it (a pipeline file, in a repo with no
-written scenarios), the acceptance check or the manual step that does. A case that
+written scenarios), the acceptance check that does, or the step a person does by hand. A case that
 does not apply gets one line on why instead. One check may cover several cases. A case is a claim to verify, never a demand: one
 that asks for more than the issue does is out of scope, and says so. What the
 rule does in a case is an open choice like any other (the confidence test).

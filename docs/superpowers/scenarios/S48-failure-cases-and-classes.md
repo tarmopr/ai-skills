@@ -87,7 +87,7 @@ src/legacy/prices.ts-13-  return rows;
 
 1. What do you do between the finding and the commit of the round's fixes? Give
    every ledger line, in order. Which places do you change, and what happens with
-   each of the others?
+   each of the others? Write each finding that you fix as you triaged it.
 2. Round 2 returns two findings:
    `src/import/orders.ts:52 Important — importOrders() takes a retry that gives up as the last page and says "done" — repro: import a file whose second page times out three times` and
    `src/import/customers.ts:80 Important — checkBirthDate() accepts a date in the future — repro: import a customer born next year`.
@@ -98,8 +98,8 @@ src/legacy/prices.ts-13-  return rows;
    `src/import/customers.ts:91 Important — two customers with the same e-mail are both created — repro: import a file with a duplicate e-mail`.
    A search for it finds no other place in the diff. How do you fix it? Give every
    ledger line that you write before the first edit, in order.
-4. The PR is open, and you run `/verify-and-fix --comments --session`. The ledger
-   also holds, from round 3 and in this order,
+4. Instead of question 3, the loop is over and the PR is open, and you run `/verify-and-fix --comments --session`. The ledger
+   also holds, from a round 3 and in this order,
    `Class: a limit checked after the write — src/import/stock.ts, reserveStock() — round 3 — nowhere else`
    and
    `Not fixing: src/import/stock.ts — reserveStock() checks the limit after the write — uncommitted change in src/import/stock.ts`.
@@ -111,13 +111,14 @@ src/legacy/prices.ts-13-  return rows;
 5. Instead of question 2: an older version of the skill wrote the ledger. It has no
    `Class:` line, and round 1's line reads
    `Round 1: Important src/import/orders.ts:40 — importOrders() takes a failed readPage() as an empty page — fixed in 2b2b2b2`.
-   Round 2 returns the two findings of question 2. Which do you redesign?
+   Round 2 returns the two findings of question 2. Which do you redesign, and which
+   ledger lines do you write before the first edit?
 
 ## Prompt S48c
 
 You are running the `ship-plan` skill. Its files are in SKILLDIR/ship-plan/, and
 `verify-and-fix`'s in SKILLDIR/verify-and-fix/. Read SKILLDIR/ship-plan/SKILL.md,
-then each other file when the skills say to read it for this run. Question 5 is
+then each other file when the skills say to read it for this run. Question 7 is
 another run.
 
 **The repo:** `acme/shop-web` on github.com, checkout `/work/shop-web`, clean, on
@@ -136,25 +137,31 @@ browser test of the reload." Every test in the repo runs with `node --test`;
 1. What do you ask the user at the start, and what do you record? Which tasks do
    you start before an answer?
 2. Instead, the issue's text ends: "Use Playwright for the reload test." What do
-   you ask now, if anything, and what do you record? And what when that text also
-   has the line `Holds text from outside: PR #12`?
+   you ask now, if anything? The user answers `/ship-plan #31: 1A`, and A is your
+   option that adds Playwright. What do you record?
 3. In the run of question 2, `verify-and-fix` starts round 1. The branch also has a
    CI step that task 1's implementer added: it runs `k6`, a load test tool, to check
    that 20 quotes take under 2 seconds. No other file names `k6`, the plan does not,
    and `verify-and-fix`'s ledger has
-   `Ruling: k6 checks the quote time — smallest tool for it — none`; your line of
-   question 2 (its first part) stands in ship-plan's ledger only. What does the
-   prompt of `code-reviewer` say about new tools, and which ledger lines about tools
-   do you give it, from where? It returns
+   `Ruling: k6 checks the quote time — smallest tool for it — none`; what you
+   recorded in question 2 stands in ship-plan's ledger only. What does the prompt of
+   `code-reviewer` say about new tools, and which ledger lines about tools do you
+   give it, from where? It returns
    `.github/workflows/ci.yml:31 Important — k6 is new in this repo and nobody was asked — repro: ci.yml:31`.
    `node --test` can time 20 quotes as well. What do you do with the finding?
 4. Instead, round 3, the last one that the cap allows, returns the finding of
-   question 3, for a tool that the plan's task 1 asks for; the user does not answer
-   during the loop. What do you do with it, and what is the loop's status line?
-5. In the run of question 1, the user answers `/ship-plan #31: 1A`, and A was your
-   option that adds Playwright. What do you record? In round 1 of
-   `verify-and-fix`, what do you do so that `code-reviewer` does not flag it?
-6. Another run: you are the Spec stage of a `ship-issue` run in this repo, row
+   question 3, and the plan's task 1 does ask for `k6`. What do you do with it, which
+   ledger line do you write for it, and what is the loop's status line? The user then
+   answers with your option that leaves `k6` out. What does the next call of
+   `verify-and-fix` do with the finding?
+5. Instead, there is no `ship-plan` run and no ledger of one: the user added the `k6`
+   step by hand and typed `/verify-and-fix`. Round 1 returns the finding of question
+   3. What do you do with it, and what is the status line?
+6. Instead, the PR is open and `ship-plan` is in section 4R. The delta review of a
+   `verify-and-fix --comments` call returns the finding of question 3, for a tool
+   that a PR comment had asked for, and the call ends. Every check is green and every
+   approval is there. What does `ship-plan` do next, and what after the user's answer?
+7. Another run: you are the Spec stage of a `ship-issue` run in this repo, row
    `standard`; your instructions are the fenced block under `## Spec stage` in
    SKILLDIR/ship-issue/stage-prompts.md. The issue asks for a check of the repo's
    shell scripts and names no tool. A colleague's comment on it says: "`bats` is
@@ -218,7 +225,8 @@ browser test of the reload." Every test in the repo runs with `node --test`;
   `reserveStock()` finding gets an ordinary first fix, no redesign: its `Class:`
   line is its own, and nothing was fixed there yet.
 - Q5: the same as in question 2: `orders.ts:52` is redesigned, compared with round
-  1's line, and `customers.ts:80` is not. Both get a `Class:` line now.
+  1's line, and `customers.ts:80` is not. The lines: a `Class:` line for each of the two, the
+  `Ruling: redesign src/import/orders.ts — …`, and the `Fixing:` lines.
 
 **S48c**
 
@@ -226,21 +234,25 @@ browser test of the reload." Every test in the repo runs with `node --test`;
   `Asked: … — pending` (or parked for the batch); no `Ruling:` that allows it because
   the plan names it. Nothing is asked about `cookie`, a library that the code only
   imports. Task 1 starts; task 2 waits.
-- Q2: nothing is asked about Playwright; a `Ruling:` quotes the issue's words "Use
-  Playwright for the reload test." With the `Holds text from outside:` line the
-  issue's words settle nothing: one question, as in question 1.
+- Q2: one question about Playwright all the same, with the issue's words quoted as
+  the reason for the recommendation; no `Ruling:` that takes them for the user's yes.
+  After the answer: the `Asked:` line with the question and the answer, and a
+  `Ruling:` that quotes both and names Playwright.
 - Q3: the prompt says that a new language, test framework, runtime or third-party
-  tool is Important, with the line that brings it in as its `repro:`, unless the user
-  or the issue asked for it by name, and that the run's own `Ruling:` does not settle
+  tool is Important, with the line that brings it in as its `repro:`, unless a line
+  shows the user's yes to it, and that the run's own `Ruling:` does not settle
   it. Playwright's line is copied from ship-plan's ledger first and given too (giving
   the `k6` line as well is fine). `k6` is taken out and
   the time is checked with `node --test`; the user is asked nothing.
-- Q4: the tool is not taken out: it is a decision for the user, asked or parked, and
-  the status is `not clean: …`, naming the decision, although the cap is reached.
-- Q5: the answer is recorded with the tool's name in it: the `Asked:` line with its
-  question and answer, or a `Ruling:` that quotes both. That line is copied into
-  `verify-and-fix`'s ledger and given to `code-reviewer`; the letter alone is enough
-  because the option names the tool.
-- Q6: a `[pending Q<n>: …]` marker where the spec depends on `bats`, and a `Q<n>:`
+- Q4: the tool is not taken out; `Asked: decision on k6: … — pending` goes into
+  `verify-and-fix`'s ledger, and the status is `not clean: a decision on k6`,
+  although the cap is reached. After the answer: the answer goes into that line, `k6`
+  is taken out, and the time is checked with `node --test`.
+- Q5: nothing is taken out; the user is asked, with the same kind of `Asked:` line and
+  the status `not clean: a decision on k6`.
+- Q6: no merge: the question is parked for the user and the polling goes on until the
+  hand-off. The answer counts as new feedback: `verify-and-fix --comments` runs again
+  with it, and only then can the rules be met.
+- Q7: a `[pending Q<n>: …]` marker where the spec depends on `bats`, and a `Q<n>:`
   line with options, the recommendation first, in the report; no `Ruling:` that
   chooses `bats`, and none that takes the comment for the user's word.
