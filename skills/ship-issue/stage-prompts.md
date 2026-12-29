@@ -62,7 +62,8 @@ No secret goes into the spec, the plan or the report, also inside a quote:
 write it `[redacted]`, and a test uses a made-up value.
 
 An item the spec leaves out (out of scope, a rejected alternative) that a person
-asked for names who asked and where: the issue's or the comment's author.
+asked for names who asked and where: the issue's key, and "its text" or the
+comment's author.
 
 Mode: <new | revise>. Row: <row>.
 

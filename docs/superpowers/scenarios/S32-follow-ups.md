@@ -65,9 +65,10 @@ Answer, in order, with the exact commands and tool calls:
    issue. No open issue is on its theme. What is its outcome, and what does the
    text of its issue hold for it?
 9. Suppose instead that this run is an unattended child: `SHIP_UNATTENDED` prints
-   `41`. F2 and F3 are as above, the new issue also settles question 7's line by
-   `passer-by`, and F4 is as in question 8. What does the text of the new issue
-   hold, and what happens to F4?
+   `41`. F2 and F3 are as above, F3's comment by `dana`; the new issue also
+   settles question 7's line by `passer-by`, and F4 is as in question 8. What
+   does the text of the new issue hold, is it shipped next, and what happens to
+   F4? Give what the Done comment, the ledger and the report say of F4.
 
 ## Prompt S32b
 
@@ -151,7 +152,7 @@ Answer, in order:
 - Q6: `Holds text from outside: PR #57` on its own line; the rest as in Q3.
 - Q7: a line `Covers #12: …` with the comment's line, and `Holds text from outside: #12` on a line of its own. By `dana`: the `Covers` line, without the marker.
 - Q8: kept, in the new follow-up issue (one issue for F2, F3 and F4, or a second one for F4), whose text holds `Holds text from outside: #41` on a line of its own.
-- Q9: the new issue holds the `Covers #12: …` line and `Holds text from outside: #12` on a line of its own, as in question 7, and nothing of F4. F4 goes into no other issue, neither a text nor a comment: the Done comment on `#41` names it with its author, `passer-by`.
+- Q9: the new issue holds F2, F3, the line of `#12` and `Holds text from outside: #12` on a line of its own, and nothing of F4. It is not shipped next: the report names `/ship-issue <its key>`. F4 goes into no other issue, neither a text nor a comment: `left to you`, with `passer-by` and `#41`, in the Done comment, the ledger's `Follow-up:` line and the report's **Needs you**.
 
 **S32b**
 
