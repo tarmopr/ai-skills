@@ -4,6 +4,12 @@ Every version of the `ai-skills` plugin that reached `main`, newest first.
 The format, the tags and how to roll a change back are in
 [docs/releases.md](docs/releases.md).
 
+## 0.77.0 - 2026-12-30
+
+- ship-issue: when a change adds a rule or changes what one does, a fresh agent that has not seen the wording lists what can go wrong. The spec says what the rule does in each case, and the plan writes each case's test or scenario question before the rule. Such an issue costs one more agent run ([#202](https://github.com/tarmopr/ai-skills/issues/202)).
+- verify-and-fix: each finding that blocks gets a class, and the whole branch diff is searched for the same mistake before the fix. The same class again in the same rule in round 2 leads to a redesign instead of one more patch; the rule for the third round stays ([#202](https://github.com/tarmopr/ai-skills/issues/202)).
+- A language, test framework, runtime or third-party tool that the repo does not use yet is always a question, unless the issue's text or you ask for it by name; a plan that names it is not enough. The review flags one that nobody was asked about ([#202](https://github.com/tarmopr/ai-skills/issues/202)).
+
 ## 0.76.1 - 2026-12-30
 
 - ship-backlog: its script's tests are in five files that run side by side, so this repo's unit tests take about 40 s in place of 130. Nothing changes for users of the skill ([#216](https://github.com/tarmopr/ai-skills/pull/216), [#215](https://github.com/tarmopr/ai-skills/issues/215)).
