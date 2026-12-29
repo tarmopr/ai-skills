@@ -126,10 +126,10 @@ test('live run: a substitution glued to a word of the command does not hide it',
   for (const c of [`${P} --paginate\`true\` -X POST`, `${P}\`true\` -X POST`, `${P} -X GET\`true\``, `${P} > a\`true\` -X POST`, `${P} --hostname=h\`true\` -X POST`]) assert.equal(widerThanRead(c), true, c);
 });
 
-test('a comment after a pre-approved read does not ask; a write before or below it does', () => {
-  for (const c of [`${P} --paginate # list`, `${P} # list -X POST`, `${P} --hostname h #`, `${P} # don't\n${P}`, `${P} --jq '#a' # b`]) assert.equal(widerThanRead(c), false, c);
+test('a comment after a pre-approved read does not ask; a flag in it, or a write before or below it, does', () => {
+  for (const c of [`${P} --paginate # list`, `${P} --hostname h #`, `${P} # don't\n${P}`, `${P} --jq '#a' # b`]) assert.equal(widerThanRead(c), false, c);
   for (const c of [
-    `${P} -X POST # list`, `${P} # list\n${P} -X POST`, `${P} # don't\n${P} -X POST`, `${P} # list \\\n${P} -X POST`, `${P} a#b -X POST`, `${P} --jq '#a' -X POST`, `# list\n${P} -X POST`,
+    `${P} -X POST # list`, `${P} # list -X POST`, `${P} # list\n${P} -X POST`, `${P} # don't\n${P} -X POST`, `${P} # list \\\n${P} -X POST`, `${P} a#b -X POST`, `${P} --jq '#a' -X POST`, `# list\n${P} -X POST`,
   ]) assert.equal(widerThanRead(c), true, c);
   assert.match(decideBash('git push origin x # --force', live) ?? '', /^Blocked: a force push/);
 });
@@ -161,6 +161,23 @@ test('a # that only looks like a comment hides nothing after it', () => {
     assert.match(decideBash(`git commit -m ${m} --no-verify`, live) ?? '', /^Blocked: `--no-verify`/, m);
     assert.equal(decideBash(`git commit -m ${m}`, live), null, m);
   }
+});
+
+test('a # inside an argument of a pre-approved read does not hide a write after it', () => {
+  for (const c of [`${P} --jq "$(echo ". # b")" -X POST`, `${P} --jq "$(echo "x #a")" -X POST`, `${P} --jq .\r# -X POST`]) assert.equal(widerThanRead(c), true, c);
+  assert.equal(widerThanRead(`${P} # the open ones, sorted`), false);
+});
+
+test("a backslash escapes a quote in $'…', not in '…' or after the pid $$", () => {
+  for (const b of ["echo $'it\\'s a thing'; ", "echo $$$'it\\'s a thing'; ", "echo $$'it\\'; ", "echo '\\'; "]) {
+    assert.match(decideBash(`${b}git commit -m 'a b' --no-verify`, live) ?? '', /^Blocked: `--no-verify`/, b);
+    assert.match(decideBash(`${b}git push --force`, live) ?? '', /^Blocked: a force push/, b);
+    assert.equal(widerThanRead(`${b}${P} --jq '.a b' -X POST`), true, b);
+    assert.equal(decideBash(`${b}git commit -m 'a b'`, live), null, b);
+    assert.equal(widerThanRead(`${b}${P} --jq '.a b'`), false, b);
+  }
+  assert.match(decideBash("git commit -m 'a b'$$' a\\' --no-verify", live) ?? '', /^Blocked: `--no-verify`/);
+  assert.equal(widerThanRead(`${P} --jq '.a b'$$' a\\' -X POST`), true);
 });
 
 test('live run: a # in a string, a heredoc or an expansion opens no comment', () => {

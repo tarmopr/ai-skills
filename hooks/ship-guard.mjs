@@ -26,12 +26,13 @@ function simpleCommands(line, skipComments) {
     const c = line[i];
     if (c === '\\') {
       if (line[++i] !== '\n') word = (word ?? '') + (line[i] ?? '');
-    } else if (c === '$' && /["']/.test(line[i + 1] ?? '')) {
-      continue;
-    } else if (c === '"' || c === "'") {
+    } else if (c === '$' && line[i + 1] === '$') {
+      word = (word ?? '') + c + line[i++]; // the shell's pid: a quote after it is a plain one
+    } else if (c === '"' || c === "'" || (c === '$' && /["']/.test(line[i + 1] ?? ''))) {
+      const quote = c === '$' ? line[++i] : c; // a backslash escapes in all but a plain '…'
       word ??= '';
-      while (++i < line.length && line[i] !== c) {
-        if (c === '"' && line[i] === '\\' && ++i < line.length && line[i] === '\n') continue;
+      while (++i < line.length && line[i] !== quote) {
+        if (c !== "'" && line[i] === '\\' && ++i < line.length && line[i] === '\n') continue;
         word += line[i] ?? '';
       }
     } else if (c === '#' && word === null && skipComments) {
@@ -125,11 +126,12 @@ const READ_FLAG = /^(--paginate|--slurp|--(hostname|jq)=.*|--method=GET|-XGET)$/
 const READ_OPTIONS = ['--hostname', '--jq', '-q'];
 
 // Whether the arguments after the path are only those of a read; a redirection counts as none.
-// A word that begins with `#` starts a comment, or was quoted when comments were skipped.
+// A word that begins with `#` starts a comment, or was quoted when comments were skipped. When
+// they were not, a later word that begins with `-` still counts: the `#` may stand inside an argument.
 function onlyReads(args, skipComments) {
   for (let i = 2; i < args.length; i++) {
     const a = args[i];
-    if (!skipComments && a.startsWith('#')) return true;
+    if (!skipComments && a.startsWith('#')) return !args.slice(i).some((later) => later.startsWith('-'));
     if (READ_FLAG.test(a) || /^(\d*|&)[<>]+&?[^<>&]+$|^\d*>&\d$/.test(a)) continue;
     if (READ_OPTIONS.includes(a) || /^(\d*|&)[<>]+$/.test(a)) i++;
     else if (/^(-X|--method)$/.test(a) && args[i + 1] === 'GET') i++;
