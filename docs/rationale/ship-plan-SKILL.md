@@ -131,6 +131,8 @@ be matched to a row, and refusing it would stop every run behind that gateway.
 Why still no per-run opt-out: runner mode already takes each phase's seat from `## Models`, and a
 session run's seat is now a config choice.
 
+Why an "ask" entry is no answer: it brings the question back, and each use bumps its `Seen`. Why the override limit is `## Allowed` alone: only a person writes there; any other section can be a default or a run's own draft. #201 reports that in one repo 10 runs in 6 days asked for the staging test-user sign-in, 7 of them nothing else, with the line already under `## Allowed`; that repo was not read. Why a `Stale:` line says `see ## Slack`: a channel's name goes only where notifiers/slack.md says, and a `Removed:` line built from it reaches the lessons PR.
+
 ### The ledger
 
 Why one fixed command for the `Phase:` field (#84): the usage report reads the phase from the run's

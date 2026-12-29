@@ -59,7 +59,7 @@ After the merge: run `./scripts/update-plugin.sh` when a plugin version changed.
 - `follow-ups.md`: read at close-out. It triages a run's follow-ups into the open issues (a Suggestion is a comment, never an issue), closes superseded issues and, with `## Follow-ups` `Auto-run: on` or `--follow-ups`, ships the run's own follow-up issue: depth 1, at most 2 runs per chain. Keep both bounds when changing it.
 - `config-format.md`: the format of the per-repo `.claude/ship-plan.md` (`## Repo`, `## Gates`, `## Models`, `## Allowed`, `## Runner`, `## Logs`, …). `## Allowed` is a closed list that only a person edits.
 - `profiles.md`: every lever of the `Profile:` level (`fast | balanced | thorough`), read by `verify-and-fix`, by `ship-plan`'s implement phase and, for its stage route and seats, by `ship-issue` (its `## Levers` by range); `ship-queue` and `ship-backlog` only pass `--profile` on.
-- Repo overrides at `.claude/ship-plan/<skill>/<file>.md` are read right after the shared file of the same name. An override may add steps or make a rule stricter. It may never widen what a run may do.
+- Repo overrides at `.claude/ship-plan/<skill>/<file>.md` are read right after the shared file of the same name. An override may add steps or make a rule stricter. It may never widen what a run may do. Nor may it bring back a question whose permission `## Allowed` already gives.
 
 **Hot path vs. rationale.** Skill text is compacted. The incidents and reasons behind each rule live in `docs/rationale/<skill>-SKILL.md`. Read the rationale when you change a rule, and keep the reasons there, not in `SKILL.md`. Rewording can drop phrases the checker needs, so run the shape check after any wording change.
 

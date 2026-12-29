@@ -146,7 +146,9 @@ whenever this skill reads one of its own files, read its counterpart under
 `.claude/ship-plan/ship-plan/` next, if it exists (`hosts/github.md` →
 `.claude/ship-plan/ship-plan/hosts/github.md`); another skill's file
 (`../verify-and-fix/…`) has its counterpart in that skill's folder. An override line that widens what the run
-may do, or removes a step, is not applied; the report names it.
+may do, or removes a step, is not applied; the report names it. Nor is a line, or the part of one, that has the run ask the user for a permission
+an applied `## Allowed` entry already gives (**A settled question**,
+[`## Allowed`](config-format.md#-allowed)); the rest of such a line stands, and the report names it too.
 
 - **Host and tracker:** resolve `Host:` and `Tracker:` from the config's `## Repo` (`Host:` when absent: `azure-devops` when `git remote get-url origin` has `dev.azure.com` or `.visualstudio.com`, else `github`; `Tracker:` from `## Jira`, `## Linear` or `## GitHub Issues` when absent, else undecided until pre-flight step 5). Read `hosts/<host>.md` (`github.md` or `azure-devops.md`) and, unless the tracker is `none` or undecided, `trackers/<tracker>.md` (`jira.md`, `linear.md` or `github.md`). A host, tracker or notifier operation named below is the section of that name in those files and `notifiers/slack.md`.
 - **No `origin` remote** (and no `Host:`): no host, no PR. Read no host file, skip the host's *Auth check* and pre-flight step 4's `git fetch origin`, stop before section 4, and say so in the report.
@@ -300,6 +302,7 @@ read them by index:
    what you see now, not the entry, and record it `failed`. A question whose standing answer
    failed then goes through section 3 like any other question: ruled when the confidence test
    passes (what you see now is the quote), else parked for the batch; never settled by the failed entry.
+7. **An entry whose `Answer:` is to ask, or only points to an `## Allowed` line, is no standing answer** (`pending` is neither: it waits for the batch). It settles nothing and calls for no question. When the config answers its question, by an applied `## Allowed` entry or any other section (never `## Never do`: it only says what the run leaves to the person, who is still asked), do not ask (when an override line asks it too, only such an entry counts): the log entry gets no `Used:` line but, in ship-plan's ledger only, a `Stale:` line, if it has none ([phase-implement.md](phase-implement.md), section 0, step 7). Otherwise the question goes through section 3 like one with no entry, is asked once however many entries and override lines name it, and the entry gets `Used: … — ok`.
 
 ### The ledger
 
@@ -327,7 +330,7 @@ goes in the plan, a commit or the PR): phase changes, `Ruling:` lines, `Asked:`
 lines (every question put to the user, with its answer), questions parked, CI
 results, `Lesson:` lines (each names something a skill, prompt or repo file
 should change; a re-check that found nothing changed is not one), `Used:`,
-`Removed:`, `Corrected:`, `Missed:` and `Proposed move:` lines, and a `Branch: <name>`
+`Removed:`, `Corrected:`, `Missed:`, `Stale:` and `Proposed move:` lines, and a `Branch: <name>`
 line once the branch exists (section 1), which a resume switches to.
 **After a context compaction, resume from the ledger and `git log`, not from
 memory.** `questions.md` sits next to it (section 3). `verify-and-fix` keeps its
