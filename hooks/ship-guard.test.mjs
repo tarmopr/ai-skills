@@ -116,6 +116,24 @@ test('live run: a substitution before the flag, or around the command, does not 
   assert.equal(decideBash('git push origin $(git branch --show-current) && rm -f x', live), null);
 });
 
+test('live run: a substitution glued to a word of the command does not hide it', () => {
+  for (const c of [
+    'gh pr merge 5 --admin`true`', 'gh pr merge 5 --admin``', 'gh pr merge 5 --admin$(true)', 'gh pr merge 5 --admin$()', 'gh pr --admin merge`true` 5', 'gh --admin pr`true` merge 5',
+    'gh pr merge$(true) 5 --admin', 'git push -f`true`', 'git push --force``', 'git push`true` -f', 'git push$() -f', 'git -C`true` /r push -f', 'git push +`git branch`', 'git commit --no-verify`true`', 'git commit -n``',
+    'git -C.git push --force', 'bash -c "git push -f; $(true)git"',
+  ]) assert.match(decideBash(c, live) ?? '', /^Blocked: /, c);
+  for (const c of ['gh pr merge`true` 5 --squash', 'gh pr merge 5 --administer', 'git push`true` origin x', 'git push origin fix.f`true`']) assert.equal(decideBash(c, live), null, c);
+  for (const c of [`${P} --paginate\`true\` -X POST`, `${P}\`true\` -X POST`, `${P} -X GET\`true\``, `${P} > a\`true\` -X POST`, `${P} --hostname=h\`true\` -X POST`]) assert.equal(widerThanRead(c), true, c);
+});
+
+test('a comment after a pre-approved read does not ask; a write before or below it does', () => {
+  for (const c of [`${P} --paginate # list`, `${P} # list -X POST`, `${P} --hostname h #`, `${P} # don't\n${P}`, `${P} --jq '#a' # b`]) assert.equal(widerThanRead(c), false, c);
+  for (const c of [
+    `${P} -X POST # list`, `${P} # list\n${P} -X POST`, `${P} # don't\n${P} -X POST`, `${P} # list \\\n${P} -X POST`, `${P} a#b -X POST`, `${P} --jq '#a' -X POST`, `# list\n${P} -X POST`,
+  ]) assert.equal(widerThanRead(c), true, c);
+  assert.match(decideBash('git push origin x # --force', live) ?? '', /^Blocked: a force push/);
+});
+
 test('every wildcard gh api entry of a skill is covered', () => {
   const skills = fileURLToPath(new URL('../skills/', import.meta.url));
   const entries = readdirSync(skills).map((d) => join(skills, d, 'SKILL.md')).filter((f) => existsSync(f))

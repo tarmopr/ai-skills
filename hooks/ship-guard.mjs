@@ -10,8 +10,8 @@ import { checkoutRoot, isEntry, liveShipRun } from './agent-dispatch.mjs';
 
 // The argument lists of a shell line's simple commands, quotes and backslashes removed as Bash does.
 // The commands inside an unquoted substitution are in the list too. Its text (at most 1000 characters,
-// so that deep nesting stays cheap) stays in the word it stands in, with `_` for what would make a
-// caller read it a second time or take it for a redirection.
+// so that deep nesting stays cheap) stays in the word it stands in, with `.` for what would make a
+// caller read it a second time, take it for a redirection or miss the end of the flag before it.
 function simpleCommands(line) {
   let command = [];
   let word = null;
@@ -38,7 +38,7 @@ function simpleCommands(line) {
       const outer = open.pop();
       if (outer.command) {
         ({ command, word } = outer);
-        word = (word ?? '') + line.slice(outer.at, Math.min(i, outer.at + 1000)).replace(/[\s`(<>&]+/g, '_') + ')';
+        word = (word ?? '') + line.slice(outer.at, Math.min(i, outer.at + 1000)).replace(/[\s`(<>&]+/g, '.') + ')';
       } else endCommand();
     } else if (c === '`' || (/[$<>]/.test(c) && line[i + 1] === '(')) {
       if (c !== '`') word = (word ?? '') + line[i++];
@@ -64,11 +64,14 @@ const GIT_OPTIONS_WITH_VALUE = ['-C', '-c', '--git-dir', '--work-tree', '--names
 // The program's name: alone, after a path or glued to a substitution.
 const GIT = /(^|[/)])git$/;
 const GH = /(^|[/)])gh$/;
+// A subcommand or option without a substitution glued to its end.
+const bare = (word) => word?.replace(/\$?\..*\)$/s, '');
 
 function blockedGit(args) {
   let at = 0;
-  while (args[at]?.startsWith('-')) at += GIT_OPTIONS_WITH_VALUE.includes(args[at]) ? 2 : 1;
-  const [subcommand, ...rest] = args.slice(at);
+  while (args[at]?.startsWith('-')) at += GIT_OPTIONS_WITH_VALUE.includes(bare(args[at])) ? 2 : 1;
+  const subcommand = bare(args[at]);
+  const rest = args.slice(at + 1);
   // A letter that takes a value ends a cluster: `-mn` is the message "n".
   if (subcommand === 'push' && rest.some((a) => /^(--for|-[^-o]*f|\+.)/.test(a))) return 'a force push';
   if (['commit', 'merge', 'push'].includes(subcommand) && rest.some((a) => /^--no-veri/.test(a))) return '`--no-verify`';
@@ -82,10 +85,9 @@ function blockedIn(line) {
   for (const words of simpleCommands(line)) {
     for (const [i, word] of words.entries()) {
       const args = GIT.test(word) || GH.test(word) ? words.slice(i + 1) : [];
-      const what = GIT.test(word) ? blockedGit(args)
-        : GH.test(word) && args.includes('pr') && args.includes('merge') && args.some((a) => /^--admin\b/.test(a)) ? '`gh pr merge --admin`'
-        : /[\s`(]/.test(word) && word !== line ? blockedIn(word)
-        : null;
+      const what = (GIT.test(word) && blockedGit(args))
+        || (GH.test(word) && ['pr', 'merge'].every((name) => args.some((a) => bare(a) === name)) && args.some((a) => /^--admin\b/.test(a)) && '`gh pr merge --admin`')
+        || (/[\s`(]/.test(word) && word !== line && blockedIn(word));
       if (what) return what;
     }
   }
@@ -107,10 +109,12 @@ const PRE_APPROVED = /^api (user --jq \.login --hostname |repos\/.*\/(milestones
 const READ_FLAG = /^(--paginate|--slurp|--(hostname|jq)=.*|--method=GET|-XGET)$/s;
 const READ_OPTIONS = ['--hostname', '--jq', '-q'];
 
-// Whether the arguments after the path are only those of a read; a redirection counts as none.
+// Whether the arguments after the path are only those of a read; a redirection counts as none, and
+// a comment ends them.
 function onlyReads(args) {
   for (let i = 2; i < args.length; i++) {
     const a = args[i];
+    if (a.startsWith('#')) return true;
     if (READ_FLAG.test(a) || /^(\d*|&)[<>]+&?[^<>&]+$|^\d*>&\d$/.test(a)) continue;
     if (READ_OPTIONS.includes(a) || /^(\d*|&)[<>]+$/.test(a)) i++;
     else if (/^(-X|--method)$/.test(a) && args[i + 1] === 'GET') i++;
