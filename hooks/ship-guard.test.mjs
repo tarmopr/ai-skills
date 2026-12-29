@@ -266,7 +266,10 @@ test('every wildcard entry of a skill is judged', () => {
     'gh pr merge 5 --match-head-commit=abc --squash --delete-branch', 'gh issue comment 5 --repo=o/r --body-file=f',
     'gh pr comment 5 --body "$(cat <<\'EOF\'\ndon\'t\n- x\nEOF\n)"', 'git push -u origin fix/x 2>&1 | tail -3',
   ]) assert.equal(widerThanGiven(c), false, c);
-  for (const c of ['/usr/bin/git add -f .env', 'GH_PAGER= gh pr comment 5 --delete-last']) assert.equal(widerThanGiven(c), true, c);
+  for (const c of [
+    '/usr/bin/git add -f .env', 'GH_PAGER= gh pr comment 5 --delete-last', 'git add --f .env', "git grep -1O'sh x' -e a", "git grep -n2O'sh x' -e a",
+    "gh pr comment 5 '>' --delete-last", 'gh pr comment 5 > --body --delete-last', 'git push origin feature/x > -o feature/x:main', 'git push origin feature/x --force-with-lease feature/x:main',
+  ]) assert.equal(widerThanGiven(c), true, c);
   const host = readFileSync(join(skills, 'ship-plan/hosts/github.md'), 'utf8');
   for (const call of [THREADS, REPLY, RESOLVE]) assert.ok(host.includes(call.match(/'.*'/)[0]), call);
 });
@@ -296,6 +299,8 @@ test('calls of an ordinary session do not ask', () => {
     'git add -A', 'git log --output-indicator-new=x', 'git worktree add -f ../x main', 'git commit --amend --no-edit', 'gh pr merge 5 --auto --squash --delete-branch', 'gh pr merge 5 --squash --delete-branch=false',
     'gh pr edit 5 --title x', 'gh issue edit 5 --title x --milestone y', 'az repos pr update --id 5 --title x', "gh api graphql -f query='mutation Other{a}'", 'git push origin feature/x --force-with-lease', 'git push origin main', 'git fetch origin main:main',
     'az repos pr update --id 5 --status completed --squash false --delete-source-branch true --merge-commit-message "Merged PR 5: x" --query status -o tsv',
+    `az repos pr update --id 5 ${MERGED} --output tsv`, 'git grep -eTODO', "git grep -e'FOO'", 'git push origin feature/x --force-with-lease=feature/x', 'git push origin feature/x --force-with-lease=feature/x:abc123',
+    ...['--force-if-includes', '-v', '--verbose', '--porcelain', '--progress'].map((o) => `git push origin feature/x ${o}`), 'gh pr comment 5 --body x > out.txt',
   ]) assert.equal(widerThanGiven(c), false, c);
 });
 

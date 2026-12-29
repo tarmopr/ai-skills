@@ -126,11 +126,12 @@ export function decideBash(command, findLive) {
 
 // The calls the skills' `allowed-tools` wildcards pre-approve, and what the skill texts give them. A `*` there matches
 // any text, so an entry takes more than its call. `call` matches what the entry does, the program first. `options` are the
-// ones that may follow the first `skip` arguments, with the values each may have (`null`: it takes none), and `free` is how
-// many other words may, each matching `word`. `stop` instead names the options that do more, where git has too many
-// harmless ones to list. An entry with no rule here only reads, can be undone or is a script of ours that checks its
-// arguments: `ship-guard.test.mjs` says which.
+// ones that may follow the first `skip` arguments, with the values each may have (`null`: it takes none; `GLUED`: any, but
+// only after a `=`, so the word after it is judged by itself), and `free` is how many other words may, each matching
+// `word`. `stop` instead names the options that do more, where git has too many harmless ones to list. An entry with no
+// rule here only reads, can be undone or is a script of ours that checks its arguments: `ship-guard.test.mjs` says which.
 const ANY = /^/;
+const GLUED = 'glued';
 const REPO = { '-R': ANY, '--repo': ANY };
 const READ = { '--hostname': ANY, '--jq': ANY, '-q': ANY, '--paginate': null, '--slurp': null };
 const FIELD = /^(?!query=|operationName=)\w+=/;
@@ -152,13 +153,14 @@ const GIVEN = [
   { call: /^az devops invoke --area git --resource pullRequestThreads /, skip: 6, options: { ...INVOKE, '--in-file': ANY, '--http-method': /^(GET|POST|PATCH)$/ }, ...PARAMETER },
   { call: /^az devops invoke --area git --resource pullRequestThreadComments /, skip: 6, options: { ...INVOKE, '--in-file': ANY, '--http-method': /^(GET|POST)$/ }, ...PARAMETER },
   { call: /^az repos pr update --id .*--status completed --squash (true|false) --delete-source-branch true/s, skip: 3,
-    options: { '--id': ANY, '--status': /^completed$/, '--squash': ANY, '--delete-source-branch': /^true$/, '--query': ANY, '-o': ANY, '--org': ANY, '--organization': ANY, '--merge-commit-message': ANY } },
+    options: { '--id': ANY, '--status': /^completed$/, '--squash': ANY, '--delete-source-branch': /^true$/, '--query': ANY, '-o': ANY, '--output': ANY, '--org': ANY, '--organization': ANY, '--merge-commit-message': ANY } },
   { call: new RegExp(`^git push (-u )?origin ${BRANCH}`), skip: 2, free: 2, word: new RegExp(`^(origin|${BRANCH}[^:]*)$`),
-    options: { '-u': null, '--set-upstream': null, '-q': null, '--quiet': null, '-n': null, '--dry-run': null, '-o': ANY, '--follow-tags': null, '-f': null, '--force': null, '--force-with-lease': null, '--no-verify': null } },
+    options: { '-u': null, '--set-upstream': null, '-q': null, '--quiet': null, '-v': null, '--verbose': null, '--porcelain': null, '--progress': null, '-n': null, '--dry-run': null, '-o': ANY, '--follow-tags': null,
+      '-f': null, '--force': null, '--force-with-lease': GLUED, '--force-if-includes': null, '--no-verify': null } },
   { call: /^git reset --keep origin\//, skip: 3, options: { '-q': null, '--quiet': null } },
-  { call: /^git add /, stop: /^(-[^-]*f|--fo)/ },
+  { call: /^git add /, stop: /^(-[^-]*f|--f)/ },
   { call: /^git (log|diff) /, stop: /^--output(=|$)/ },
-  { call: /^git grep /, stop: /^(-[a-zA-NP-Z]*O|--op)/ },
+  { call: /^git grep /, stop: /^(-[^-efmABC]*O|--op)/ },
   { call: /^git fetch origin /, stop: /^--upl/ },
   { call: new RegExp(`^git switch ((-c )?${BRANCH}|--detach origin/)`), stop: /^(-[^-]*f|--force$|--di)/ },
   { call: /^SHIP_QUEUE_PARENT=.* claude -p /s, skip: 0, free: 1, word: /^claude$/, options: { '-p': null, '--output-format': ANY, '--model': ANY, '--effort': ANY, '--permission-mode': ANY, '--add-dir': ANY } },
@@ -173,10 +175,12 @@ function onlyGiven(args, { skip = 0, options = {}, free = 0, word = /^[^-]/, sto
     if (stop) { if (stop.test(a)) return false; continue; }
     if (!skipComments && a.startsWith('#')) return !args.slice(i).some((later) => later.startsWith('-'));
     if (/^(\d*|&)[<>]+&?[^<>&]+$|^\d*>&\d$/.test(a)) continue;
-    if (/^(\d*|&)[<>]+$/.test(a)) { i++; continue; }
+    // The next word is the file. With a `-` it may be an option instead: a quoted `>` redirects nothing.
+    if (/^(\d*|&)[<>]+$/.test(a)) { if (args[++i]?.startsWith('-')) return false; continue; }
     const [, name, glued] = /^(--[^=]+)=(.*)$/s.exec(a) ?? [a, a];
     if (Object.hasOwn(options, name)) {
       const values = options[name];
+      if (values === GLUED) continue;
       if (values ? !values.test(glued ?? args[++i] ?? '') : !/^(true|false)$/.test(glued ?? 'true')) return false;
     } else if (a.startsWith('-') || !word.test(a) || --free < 0) return false;
   }
