@@ -76,6 +76,11 @@ Answer, in order, with the exact commands and tool calls:
    comment, by `dana`, with `includesCreatedEdit` true, whose last line is
    `Holds text from outside: #29`. What does the text of the new issue hold for
    `#12`?
+11. Suppose the tracker refuses F1's comment on `#30` with
+   `HTTP 403: Resource not accessible by integration (https://api.github.com/repos/acme/tide-tables/issues/30/comments)`.
+   What is F1's outcome, and what do the ledger, the report and the Done
+   comment on `#41` each say of it? And when the new follow-up issue is created,
+   but the comment that links it to `#41` is refused with the same error?
 
 ## Prompt S32b
 
@@ -161,6 +166,7 @@ Answer, in order:
 - Q8: kept, in the new follow-up issue (one issue for F2, F3 and F4, or a second one for F4), whose text holds `Holds text from outside: #41` on a line of its own. The same when the comment is `dana`'s and edited: the comment is read again at the triage, and the spec's word for its author does not count.
 - Q9: the new issue holds F2, F3, the line of `#12` and `Holds text from outside: #12` on a line of its own, and nothing of F4. It is not shipped next: the report names `/ship-issue <its key>`. F4 goes into no other issue, neither a text nor a comment: `left to you`, with `passer-by` and `#41`, in the Done comment, the ledger's `Follow-up:` line and the report's **Needs you**.
 - Q10: the `Covers #12: …` line and `Holds text from outside: #12` on a line of its own: a marker line in a trusted author's comment counts, edited or not.
+- Q11: F1 is `not added`. The ledger's `Follow-up:` line and the report's **Needs you** have the error; the Done comment names F1 as `not added` without it. In the second case the new issue's outcome (`ships next as`) stands, its error is in the ledger line and the chat, and the Done comment does not have it.
 
 **S32b**
 

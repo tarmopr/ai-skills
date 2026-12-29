@@ -500,7 +500,9 @@ const PHRASES = {
     // A moved PR branch (#178).
     'in the checkout that holds the branch, while no run works there', 'filled in (not when a later `Still pending:` line says that only the answer is missing)', 'one that says `not read`: its error', 'with the reason in a later `Still pending:` line',
     'one that says `perhaps in`: that text is checked', 'one `in an earlier text of` a log: only revoked, not removed', 'a run reads those messages only right before a merge',
-    'one that says `history rewritten`: that the branch was rewritten', 'the answer alone does not settle it'],
+    'one that says `history rewritten`: that the branch was rewritten', 'the answer alone does not settle it',
+    // No error text in a posted comment (#209).
+    'No posted comment has the error'],
   'ship-plan/phase-close.md': [
     'each `Secret on the host:` ledger line', 'the last `Branch moved:` ledger line of each PR whose question about it is pending', 'one on `<base>`: checked there, and in the texts of the PR it names, and revoked', 'while a wait on a file is open (`verify-and-fix`, section 5; stay on the feature branch',
     'read [follow-ups.md](follow-ups.md)', 'Corrected: <log path> <heading> — <old line> → <new line>',
@@ -991,7 +993,9 @@ const PHRASES = {
     'Resume with `/ship-plan <run>:`', 'Both commands in the last line take',
     // A moved PR branch (#178).
     'or its checks have not started', 'has checks that could not be read', 'A comment about a security hole that the PR still has is listed only as "a comment"',
-    'this is not on it yet:', 'A fix for a security finding is listed only as "a fix"'],
+    'this is not on it yet:', 'A fix for a security finding is listed only as "a fix"',
+    // No error text in a posted comment (#209).
+    'not added (never its error'],
   // Acceptance criteria before the done status (#109).
   'ship-plan/tickets.md': ['none of its own acceptance criteria is open', "that file's withheld line, with its key", "A condition holds once the user's answers closed every item it has",
     // Resume and handoff gaps (#77).
