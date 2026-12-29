@@ -428,6 +428,7 @@ const PHRASES = {
     // Rare cases kept within reach (#187).
     "one of **What moved**'s commands failed on a second try too: `PR #<n> — not read:"],
   'ship-plan/awaiting-merge.md': [
+    'the line does so only while it holds: right before the merge read it again',
     // Resume and handoff gaps (#77).
     'closes out again instead (section 7, "Not merged")',
     'a queued run or a runner child always ends with that line',
@@ -978,7 +979,7 @@ const PHRASES = {
     // Priorities (#193).
     '`Priority labels:`', 'at least two',
     // A question the config already answers (#201).
-    '**A settled question:**', '**Asked before the entry was there:**', 'No `## Never do` line of either copy may forbid the act and, for a sign-in, `## UI testing` must read the same in both', 'right before the act (the sign-in, the merge) read the base branch\'s file again in the same way',
+    '**A settled question:**', '**Asked before the entry was there:**', 'No `## Never do` line of either copy may forbid the act and, for a sign-in, `## UI testing` must read the same in both', 'right before the act (the sign-in, the merge) read the base branch\'s file again in the same way', 'line becomes `— pending` again',
   ],
   'ship-plan/profiles.md': ['--profile', 'Downshift lines:', 'repro:', '**Blocks the loop**',
     // Profile follow-ups (#52).
