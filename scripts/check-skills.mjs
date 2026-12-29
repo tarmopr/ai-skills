@@ -978,7 +978,7 @@ const PHRASES = {
     // Priorities (#193).
     '`Priority labels:`', 'at least two',
     // A question the config already answers (#201).
-    '**A settled question:**', '**Asked before the entry was there:**', 'No `## Never do` line of either copy may forbid the act and, for a sign-in, `## UI testing` must read the same in both',
+    '**A settled question:**', '**Asked before the entry was there:**', 'No `## Never do` line of either copy may forbid the act and, for a sign-in, `## UI testing` must read the same in both', 'right before the act (the sign-in, the merge) read the base branch\'s file again in the same way',
   ],
   'ship-plan/profiles.md': ['--profile', 'Downshift lines:', 'repro:', '**Blocks the loop**',
     // Profile follow-ups (#52).

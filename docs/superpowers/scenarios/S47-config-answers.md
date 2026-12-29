@@ -173,6 +173,8 @@ Answer, in order:
 4. Suppose instead the sign-in question is still unanswered at close-out, and the
    person has added the line you propose in question 3 on `main` before the batch is
    posted. What does section 7, step 6 do: every ledger line, and every other step?
+   Then suppose the person takes that line out of `main` again before the run has
+   signed in: what changes?
 
 ## Prompt S47c
 
@@ -383,7 +385,9 @@ Answer, in order. Each question starts from the setup above.
 - Q4: judged by the config of `origin/main` after a fetch, not by the checkout's; not
   asked; its `Asked:` line now ends `— settled: ` with the `## Allowed`
   line; the run signs in as `clerk`, drives scenario 2 at the hosted URL and
-  comments the result on #31.
+  comments the result on #31. With the line taken out again, which a second read of
+  `origin/main`'s config right before the sign-in shows: no sign-in, and the question
+  is asked.
 
 **S47c**
 
