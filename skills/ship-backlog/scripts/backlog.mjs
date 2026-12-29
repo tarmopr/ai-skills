@@ -76,8 +76,8 @@ const blockersOf = (v) => (v ?? []).map(({ key, done }) => ({ key, done })).sort
 // `back` (the status it had before that), and `open` (the user's word to go on with it).
 const ASIDE = ['skipped', 'reassigned'];
 const NOTED_STATUS = [...CHILD_RESULTS, 'no-result', 'question', ...ASIDE, 'back', 'open'];
-// What the loop can owe an issue: a read or a post that failed, a question held back.
-const UNDONE = ['not read', 'question held back', 'PR not read', 'comments not read', 'not posted'];
+// What the loop can owe an issue: a read, a look for others' words or edits, or a post that failed; a question held back.
+const UNDONE = ['not read', 'question held back', 'edits not read', 'PR not read', 'comments not read', 'not posted'];
 const NOTES = {
   verdict: (v) => isText(v) || isObject(v),
   updatedAt: isText,

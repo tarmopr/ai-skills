@@ -36,6 +36,7 @@ What the loop still owes an issue is noted at once, by its kind, `{"undone": {"<
 
 - `not read`, with the error: the triage did not read it, or did not return it;
 - `question held back`, with the question: by `Max new questions:`;
+- `edits not read`, with the error: the look of **Others' words or edits** ([SKILL.md](SKILL.md), *Rules*) failed twice;
 - `PR not read` and `comments not read`, with the error; `not posted`, with the file ([comments.md](comments.md), *A call that fails*).
 
 A kind is set to `null` as soon as it is done (for a PR that reads again: before `seen`; `not posted`: when each of its files is posted), the first two also when the issue is no candidate any more. `{"undone": null}` clears all: the issue was ended by a person, set aside or is not takeable.

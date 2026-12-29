@@ -1353,6 +1353,10 @@ test('undone: one kind neither overwrites nor clears another', (t) => {
   note({ 'not posted': null, 'not read': null });
   assert.equal(left(), undefined);
   note({ 'question held back': 'x', 'PR not read': 'y' });
+  assert.equal(note({ 'edits not read': 'gh: HTTP 502' }).code, 0);
+  assert.deepEqual(left(), { 'question held back': 'x', 'PR not read': 'y', 'edits not read': 'gh: HTTP 502' });
+  note({ 'edits not read': null });
+  assert.deepEqual(left(), { 'question held back': 'x', 'PR not read': 'y' });
   note(null);
   assert.equal(left(), undefined);
   for (const bad of ['not posted: q.md', { other: 'x' }, { 'not read': 1 }, []]) assert.equal(note(bad).code, 2, JSON.stringify(bad));
