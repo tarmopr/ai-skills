@@ -93,3 +93,5 @@ Why every report of a secret says that revoking cannot wait (#176): a person who
 Why the lessons PR's body leaves out the correction of a line that held a secret (#178): it told every reader where in git history to look. Why the session looks for a missing `Secret on the host:` line after upkeep, and after an upkeep that was cut off (#184): the writer appends the lines, and one it left out was in no summary.
 
 Why the rare cases have files of their own (#187): both phase files had grown with rules for cases most runs never meet, to 44 KB and 63 KB, and every run read them. A phase file keeps each check that decides whether a case applies, and the parts the normal path uses too. The upkeep writer reads log-upkeep.md itself, so the session does not load rules it never applies.
+
+Why **Only `Seen` counts would change** has the fourth condition (#201): without it a run with nothing else to log never removes the entry.

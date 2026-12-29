@@ -4,6 +4,11 @@ Every version of the `ai-skills` plugin that reached `main`, newest first.
 The format, the tags and how to roll a change back are in
 [docs/releases.md](docs/releases.md).
 
+## 0.76.0 - 2026-12-29
+
+- A question `## Allowed` already answers is no longer asked, also when a repo override file says to ask it; the report names that line with the edit to make. To be asked all the same, remove the entry or add a `## Never do` line ([#201](https://github.com/tarmopr/ai-skills/issues/201)).
+- ship-plan: a log entry whose answer is "ask" is no standing answer any more, and log upkeep removes it once the config answers its question. A run's start names log entries and override lines that contradict the config and changes no file ([#201](https://github.com/tarmopr/ai-skills/issues/201)).
+
 ## 0.75.0 - 2026-12-29
 
 - A call that a skill pre-approves with a wildcard now asks for a yes when more arguments turn it into something the skill does not say: a review-thread call with another mutation, a push of a pre-approved branch onto another one, a merge or reviewer request with other options, a deleted comment, `git add -f`, git options that run a program or write a file. Most of these calls have a list of the arguments that may follow, so one that is not on it asks too, also on a read. A plain force push or skipped hook stays as it was: refused while a ship run is live, no question otherwise. Another repo behind `-R` is not looked at. This holds in every Claude Code session with the plugin, ship run or not; headless such a call is refused. It catches slips, not a line built to get past it ([#211](https://github.com/tarmopr/ai-skills/pull/211), [#209](https://github.com/tarmopr/ai-skills/issues/209)).
