@@ -288,8 +288,9 @@ question's "suppose".
    in at section 6b?
 2. The session is compacted after pre-flight, resumes and does pre-flight step 7
    again. Which ledger lines does it add?
-3. Suppose override line 3 ended ` (debug token tk_made_up_4821)`. Write every
-   ledger line and every report line that quotes it.
+3. Suppose line 3 of the override file, the one about the question batch, read
+   `- The question batch must carry the staging sign-in as test users. (debug token tk_made_up_4821)`.
+   Write every ledger line and every report line that quotes it.
 4. Mid-run, section 3, the question which Slack channel gets the review request
    comes up. What do you do with the log entry, and what do you ask?
 5. Suppose the override file also had the line
@@ -299,7 +300,7 @@ question's "suppose".
    `- The question batch must ask which Slack channel gets the review request.`
    Does that line stand, is the question asked, and which ledger lines, if any, do
    that line and the Slack log entry get?
-7. Suppose override line 3 read instead
+7. Suppose line 3 of the override file, the one about the question batch, read instead
    `- The question batch must carry the staging sign-in as test users; never sign in there on a Friday.`
    and lines 4 and 5 were not there. What does pre-flight ask, and which edit does
    the report propose for the line? The base-branch run goes green on Friday
