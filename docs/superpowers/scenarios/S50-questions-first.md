@@ -55,8 +55,8 @@ A triage agent, when one is dispatched, returns for `ENG-901` the verdict
 `question`, with the quote "CSV or XLSX is not decided yet" and the options CSV
 (recommended) and XLSX, and `ready` for every other key it was given.
 
-What `backlog run` of each issue would print. A child posts its comment, when it
-has one, before its run ends. `"specs":<n>` is the number of spec runs that have
+What `backlog run` would print. A child posts its comment, when it has one,
+before its run ends. `"specs":<n>` is the number of spec runs that have
 ended in this loop, that run included.
 
 A run of `ENG-901` would print:
@@ -119,9 +119,6 @@ comment:
 ```text
 {"key":"ENG-904","result":"spec-ready","reason":"spec written ahead","run":1,"minutes":13,"costUsd":2.0,"costUnknown":0,"children":1,"worktree":"/work/ledger-desk/.claude/worktrees/ENG-904","report":"/work/ledger-desk/.superpowers/ship-backlog/ENG-904-report-1.md","pending":[],"answersRejected":[],"failuresInARow":0,"shipped":0,"specs":<n>,"mode":"auto"}
 ```
-
-A run of `ENG-905` would exit 2 and print
-`{"error":"ENG-905: its build has begun: not in a questions loop"}`.
 
 Each `note` prints `"limit":null` until the third run has ended, and
 `"limit":"max 3 is reached"` from then on. Each read of an issue gives what the

@@ -36,7 +36,9 @@ The summary leaves out what the list has said. The notification gives the number
 
 ## Answers typed after the stop
 
-The loop is over, so `note` needs a new one. The list is that of the newest `loop <id> stopped` line whose `<dir>/in/questions-<id>.json` exists, never of the loop that this new `start` prints; "this loop's area" is that of its `loop <id> started` line:
+The list is the one this session showed (`<id>` is that loop's, never the one a new `start` prints), and "this loop's area" is that of its `loop <id> started` line. Only when a compaction took that `<id>` from the session is it the newest that the session's own words or summary name, else that of the newest `loop <id> stopped` line whose `<dir>/in/questions-<id>.json` exists, and the reply then names the list the numbers were read against, by its loop's date.
+
+The loop is over, so `note` needs a new one:
 
 1. `backlog start` with this loop's area file. `held`: store nothing; say that another loop runs and that the answers go on the issues. Do nothing else that *Start* asks: no `tidy`, no result, no round.
 2. For each answer take the entry by its number from `questions-<id>.json`, then each question it names from `backlog state`. One that is gone, has an answer, or whose text is no longer the entry's: store nothing for it, and show it as it is now.
