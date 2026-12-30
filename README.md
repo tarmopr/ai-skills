@@ -16,7 +16,7 @@ and `symbol-rename` (TypeScript and C# renames).
 | `handoff` | Writes session state to a handoff file so work can continue in a fresh context |
 | `continue-handoff` | Picks up the newest pending handoff in a new session |
 | `retro` | Turns the current session's learnings into proposed changes to skills, CLAUDE.md/AGENTS.md, hooks, run logs and memory, and applies the ones you pick |
-| `analyze-run` | Reports on a finished ship run from its Claude Code transcripts: wall time, tokens by phase and agent, cache rewrites and ideas, every number from ship-plan's usage script; ends with a draft issue body and changes nothing |
+| `analyze-run` | Reports on a finished ship run from its Claude Code transcripts: wall time, tokens by phase and agent, cache rewrites and ideas, every number from ship-plan's usage script; ends with a draft issue body and changes nothing. Asked about many runs, it counts review rounds, redesigns and questions over the ship ledgers in your home folder, per repo and month or before and after a date |
 | `risk-check` | Before a change to running infrastructure, or a delete or close that is hard to undo: shows the measured peak against the new limit, what depends on the thing, the way back, and which claims are only assumed. Never makes the change |
 
 ### `ship-backlog`
