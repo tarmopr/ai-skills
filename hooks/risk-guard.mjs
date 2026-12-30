@@ -2,9 +2,10 @@
 // PreToolUse hook for Bash: ask before a command that scales, resizes or deletes something that is running, and point
 // to the risk-check skill. A reminder, not a security boundary. What gets through: a script, an alias, a function that
 // holds the program itself, a variable, a heredoc fed to a shell, a substitution in a heredoc's body or in a quoted
-// text that does not start with `$(`, the rest of a command after a `#` or an odd quote in nested quotes, a
-// command after a heredoc whose body has an odd quote and whose line has a `((` that is two subshells or a `#` in
-// `[[ … ]]`, `az rest`, `az … update --set`, another tool or another CLI.
+// text that does not start with `$(`, the rest of a command after a `#` in nested quotes, the commands after an
+// odd quote in nested quotes (`"${v//'"'/}"`) or after a heredoc with an odd quote in its body on a line that
+// `withoutHeredocs` misreads (a `((` that is two subshells, a `#` in `[[ … ]]`, a comment glued to a `)`), `az rest`,
+// `az … update --set`, another tool or another CLI.
 // The list is `BUILT_IN`, each `az … update` with an option that sets a size, and the config's `## Risky commands`.
 // Node only, no dependencies. Any internal error allows the call.
 import { readFileSync } from 'node:fs';
@@ -38,7 +39,7 @@ const WRAPPER = /^(sudo|env|g?timeout|nohup|nice|xargs|exec|command|caffeinate|s
 const FUNCTION = /(?:^|[\s;&|{(])(?:function[ \t]+([\w-]+)|([\w-]+)[ \t]*\(\))/g;
 const SHELL = /^((ba|z|da|s)?sh|eval)$/;
 const HEREDOC = /<<-?[ \t]*\\?(['"]?)([\w.-]+)\1(?=[\s;&|()<>`]|$)/y;
-// What stands before a `#` that starts a comment.
+// What stands before a `#` that starts a comment. Without `)`: in `$(pwd)#gen` the `#` is part of the word.
 const BEFORE_COMMENT = /^$|(?<!\\)[\s;&|(<>]$|\\\n$/;
 const name = (word) => word.split('/').at(-1);
 
@@ -83,7 +84,7 @@ function withoutHeredocs(line) {
       else if (c === '$' && line[i + 1] === '{') open.push('}');
     } else if (c === '"') open.push('"');
     else if (c === "'") {
-      if (top === '}' && open.at(-2) === '"' && !/^'[^'}]*'/.test(line.slice(i, i + 100))) continue; // `"${v:-it's}"`
+      if (top === '}' && open.at(-2) === '"' && !/^'[^'}]*'/.test(line.slice(i, i + 100))) continue; // text in `"${v:-it's}"`; the bound keeps it fast
       const escapes = /(?<![$\\])\$$/.test(line.slice(Math.max(0, i - 2), i));
       while (++i < line.length && line[i] !== "'") if (escapes && line[i] === '\\') i++;
     } else if (c === '$' && line[i + 1] === '{') open.push('}');
