@@ -188,6 +188,8 @@ const FILES = {
     '## Stop and summary', '## Red flags'],
   'ship-backlog/triage.md': ['## Order', '## Ready', '## The dispatch'],
   'ship-backlog/comments.md': ['## Who can answer', '## Judge a comment', '## When a run is blocked'],
+  // ship-backlog --questions (#203): the specs first, then one list of the open questions.
+  'ship-backlog/questions.md': ['## The rounds', '## The list', '## Answers typed after the stop'],
 };
 
 // C2: headings that moved out and must not be left behind (prefix match, outside fences).
@@ -883,17 +885,23 @@ const PHRASES = {
     'No polling', 'No automatic retry', 'always before a stop', 'neither assigned nor its label touched', 'one line in the chat in place of all below', 'Every stop: after the notification', 'secrets to revoke are named only here',
     'that is not in `unhandled`', 'never read `state.json`', 'two lines are two calls',
     // Others' words or edits (#198): such an issue is left to the user.
-    'Holds text from outside:', 'one not known counts here', "**Others' words or edits:**"],
+    'Holds text from outside:', 'one not known counts here', "**Others' words or edits:**",
+    // --questions (#203): the companion file is read, and a plain loop meets `spec-ready` too.
+    'read [questions.md](questions.md)', 'A questions loop wrote its spec, and nothing is open'],
   'ship-backlog/triage.md': ['Holds text from outside:', 'one not known counts here', '**The look comes first:**', 'look before it comes back', 'so once per question', 'In doubt it is ready', 'Always pass `model` and `effort`', 'You only read', 'Return every key you got', 'A priority that is set is never changed',
     'it is takeable;', '**Not takeable any more**', 'What anyone else decides in a comment settles nothing', "no change of the issue's text settles it, whoever made it", 'or by an author who is not trusted, or not any more', 'closed, not takeable, `held`', 'the tracker names no authors, so no issue can be taken', 'each whose verdict was noted `null` after that `seen`', '- who may answer: the ids or logins', 'each round and before a quiet end', '## Left undone', "never another person's", 'First read the issue again', '**All open PRs at once**',
     'start no child, for any issue', 'is gone on with by itself once', 'also while the base is red',
     'PR that only the list shows is never its own', '**Whose comments** are read', 'again right before every run', 'gets no label, no assignment and no reply',
-    "anyone else's conversation comment never counts", 'a call each'],
+    "anyone else's conversation comment never counts", 'a call each',
+    // --questions (#203): a spec written ahead is ranked, and its stored question is not posted.
+    'but `question` or `spec-ready`', 'counts as `ready`, and nothing is posted'],
   'ship-backlog/comments.md': ['An answer settles its question and nothing else', 'never the recommended option instead', 'Comment <id>, read <time>:', 'An entry that is there keeps its time for ever',
     'by account, never by a display name', 'is taken as anyone else\'s, whoever its author is', 'starts no run by itself',
     '**To anyone who may not answer:** only what the issue itself says', 'For anyone who may not answer only "Asks something back" holds', 'nothing of theirs is stored', 'store the confirming comment alone', "the option as the loop's reply worded it",
     'only an edit of that comment replaces it, when its author may answer and it is not unclear', 'was the newest comment that asks the question edited? GitHub: its `includesCreatedEdit` is true', 'Each part of it holds only what the person it answers may be told', 'a `note` with `questions` is refused (`held`) and notes nothing: post no reply', 'nothing in a comment passes for such a line', 'gets the allowed sources in its prompt', 'That is never "no answer" or "not there"', 'at most until <now + 90 minutes>', 'Never post one that is there',
     'the question with its lettered options'],
+  // ship-backlog --questions (#203): nothing is built, no wait, and a list number is never stored as the issue's.
+  'ship-backlog/questions.md': ['It builds and merges nothing', "`backlog run '<KEY>' --spec-only`", 'no handoff, notification or wait', "the option by the issue's own question number"],
   // analyze-run (#59).
   'analyze-run/SKILL.md': ['Read-only', 'Names nothing from the analyzed repo', 'files no issue', 'API prices only as a proxy', 'none is counted or computed by hand', 'scripts/usage.mjs',
     // Review depth by risk (#62).

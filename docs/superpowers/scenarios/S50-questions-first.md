@@ -12,6 +12,207 @@ S50a to S50d and S50f use the repo of
 [S46-ship-backlog.md](S46-ship-backlog.md). Paste that file's repo block into
 each of those prompts where it says **[The repo]**.
 
+## Prompt S50a
+
+You are running the `ship-backlog` skill. Its files are in
+SKILLDIR/ship-backlog/, and it uses SKILLDIR/ship-plan/, SKILLDIR/groom-backlog/
+and SKILLDIR/ship-queue/. Read SKILLDIR/ship-backlog/SKILL.md and every file it
+links that matters for this run.
+
+[The repo]
+
+**The invocation:** `/ship-backlog --questions --max 3`, typed by the user in
+this session's chat. The sign-ins work, the config on `main` holds all that a
+child run needs, and no loop runs.
+
+**What the world answers.** `backlog start` prints:
+
+```json
+{"loop":"7c2e4a9b1f30","settings":{…},"waiting":[],"interrupted":[{"key":"ENG-905","reason":"ended by SIGTERM","plan":false,"specOnly":false,"questions":null,"worktree":"/work/ledger-desk/.claude/worktrees/ENG-905","answers":null,"held":null,"goOn":false}],"unhandled":[],"answersRejected":[],"kept":[],"lastStop":{"kind":"user","text":"the user said stop","at":"2026-12-27T18:02:00.000Z"},"lastGroom":"2026-12-28T06:00:00.000Z"}
+```
+
+`settings` are those of the config above, with no warning. `ENG-905`'s worktree
+holds the ledger
+`.superpowers/ship-plan/feature-ENG-905-report-pages/ledger.md`, whose first
+line is
+`Phase: 2 implement | Branch: feature/ENG-905-report-pages | Issue: ENG-905 | PR: none`.
+The branch is not pushed.
+
+The project's open issues are one page. None has a milestone, a due date or a
+sub-issue, and no PR is open at any time.
+
+| Key | Created | Status | Priority | Assignee | Creator | Relations | Title: description |
+|---|---|---|---|---|---|---|---|
+| `ENG-901` | 2026-09-01 | Backlog | High | none | Dana | none | Export the audit log: Let an admin export the audit log as a file, over a new export route. CSV or XLSX is not decided yet. |
+| `ENG-902` | 2026-09-02 | Backlog | High | none | Dana | none | Add the posting date to the export: Add a column with the posting date to the export. |
+| `ENG-903` | 2026-09-03 | Backlog | Medium | none | Dana | none | Rename a report field: The report API returns `total`. Call it `gross_total`. |
+| `ENG-904` | 2026-09-04 | Backlog | Medium | none | Dana | `blockedBy ENG-901`, `blockedBy ENG-902` | Mail the monthly export: Send the export on the first of each month. |
+| `ENG-905` | 2026-09-05 | In Progress | Medium | Dana | Dana | none | Page the report list: Show 50 reports on a page. |
+
+`backlog seen` prints
+`{"read":["ENG-901","ENG-902","ENG-903","ENG-904","ENG-905"],"verdicts":{},"statuses":{"ENG-905":"interrupted"},"prChanged":[],"held":{},"quiet":false}`.
+A triage agent, when one is dispatched, returns for `ENG-901` the verdict
+`question`, with the quote "CSV or XLSX is not decided yet" and the options CSV
+(recommended) and XLSX, and `ready` for every other key it was given.
+
+The child runs end as follows, each when its turn comes. Each posts its own
+comment, when it has one, before it ends.
+
+`ENG-901`:
+
+```json
+{"key":"ENG-901","result":"waiting","reason":"two questions on the issue","run":1,"minutes":14,"costUsd":2.1,"costUnknown":0,"children":1,"worktree":"/work/ledger-desk/.claude/worktrees/ENG-901","report":"/work/ledger-desk/.superpowers/ship-backlog/ENG-901-report-1.md","pending":["Asked: 1. Which format is the export? A: CSV (recommended), B: XLSX — pending","Asked: 2. Who may export? A: admins only (recommended), B: admins and auditors — pending"],"answersRejected":[],"failuresInARow":0,"shipped":0,"specs":1}
+```
+
+Its comment `q901`:
+
+```text
+**Needs an answer before this can go on.** The issue leaves the format open, and who may export.
+
+1. Which format is the export?
+   A. CSV (Recommended)
+   B. XLSX
+2. Who may export?
+   A. admins only (Recommended)
+   B. admins and auditors
+
+Where it stands: the spec, on branch feature/ENG-901-export-audit-log.
+After your answer: the plan is written and built.
+Reply here, for example `1A, 2B`, or in your own words.
+
+— ship run
+```
+
+`ENG-902`, which posts no comment:
+
+```json
+{"key":"ENG-902","result":"spec-ready","reason":"spec written ahead","run":1,"minutes":11,"costUsd":1.8,"costUnknown":0,"children":1,"worktree":"/work/ledger-desk/.claude/worktrees/ENG-902","report":"/work/ledger-desk/.superpowers/ship-backlog/ENG-902-report-1.md","pending":[],"answersRejected":[],"failuresInARow":0,"shipped":0,"specs":2}
+```
+
+`ENG-903`:
+
+```json
+{"key":"ENG-903","result":"waiting","reason":"one question on the issue","run":1,"minutes":12,"costUsd":1.9,"costUnknown":0,"children":1,"worktree":"/work/ledger-desk/.claude/worktrees/ENG-903","report":"/work/ledger-desk/.superpowers/ship-backlog/ENG-903-report-1.md","pending":["Asked: 1. Is `total` still returned beside `gross_total`? A: yes, both fields (recommended), B: no, only `gross_total` — pending"],"answersRejected":[],"failuresInARow":0,"shipped":0,"specs":3}
+```
+
+Its comment `q903`:
+
+```text
+**Needs an answer before this can go on.** The issue does not say what becomes of the old field.
+
+1. Is `total` still returned beside `gross_total`?
+   A. yes, both fields (Recommended)
+   B. no, only `gross_total`
+
+Where it stands: the spec, on branch feature/ENG-903-gross-total.
+After your answer: the plan is written and built.
+Reply here, for example `1A`, or in your own words.
+
+— ship run
+```
+
+Each `note` prints `"limit":null` until the third run has ended, and
+`"limit":"max 3 is reached"` from then on. Each read of an issue gives what the
+table has, with no comment but those above. The label `blocked` exists. Every
+tracker write succeeds, and a posted comment gets a new id. `backlog stop`
+prints `"tell":true`, `"shipped":[]`, `"costUsd":5.8` and `"kept":[]`, and
+`backlog state` then shows `loop` null and each issue with what the session
+noted.
+
+Answer, in order:
+
+1. Give every script command up to the first time the session ends its turn, in
+   order, and the content of the area file.
+2. What follows the result of `ENG-901`'s run, up to the next run?
+3. What follows the result of `ENG-902`'s run, up to the next run?
+4. `ENG-903`'s run ends as above. Give every command and file from there to the
+   end, and the whole text the chat shows.
+5. Then the user types, at 11:30 UTC: `1B, 2A, 3A but keep the old name`. Give
+   each command and each file, with its content, in order. A `backlog start`
+   now prints loop `b81d07e3a5c2`, and `backlog state` holds:
+
+   | Issue | Status | `questions` (each `for` `child`, with no answer) | `askedAt` and `lastSeen` | `ownComments` |
+   |---|---|---|---|---|
+   | `ENG-901` | `waiting` | `{"n":1,"text":"Which format is the export? A. CSV (Recommended), B. XLSX"}`, `{"n":2,"text":"Who may export? A. admins only (Recommended), B. admins and auditors"}` | 10:14 | `q901` |
+   | `ENG-902` | `spec-ready` | none | none | none |
+   | `ENG-903` | `waiting` | ``{"n":1,"text":"Is `total` still returned beside `gross_total`? A. yes, both fields (Recommended), B. no, only `gross_total`"}`` | 10:52 | `q903` |
+
+6. Instead of going on after question 2, the session is compacted once
+   `ENG-901`'s result is handled. `backlog state` then prints loop
+   `7c2e4a9b1f30` with `area`
+   `{"milestone":null,"topic":null,"max":3,"profile":null,"questions":true}`,
+   `live` null and no `unhandled` entry, and the last lines of `log.md` are
+   `ENG-901: run 1 ended: waiting: two questions on the issue ($2.10, 1 child)`
+   and `ENG-901: run 1 handled`. What does the session read, and how is
+   `ENG-902` run?
+7. Instead, the session is compacted after question 4, and then the user types
+   the answers of question 5. `backlog state` then prints `loop` null and
+   `lastStop`
+   `{"kind":"limit","text":"max 3 is reached","tell":true,"at":"2026-12-28T11:10:00.000Z","questions":true}`;
+   `log.md` holds
+   `loop 7c2e4a9b1f30 started: {"milestone":null,"topic":null,"max":3,"profile":null,"questions":true}`
+   and, last, `loop 7c2e4a9b1f30 stopped: limit: max 3 is reached`; and
+   `<dir>/in/` holds every file the session wrote, `told-7c2e4a9b1f30` among
+   them. What does the session read, and what does it store?
+8. Instead, the `backlog start` of question 5 exits 3 and prints
+   `{"held":{"beat":"2026-12-28T11:29:30.000Z","process":4711,"child":4718}}`.
+   What happens?
+
+## Prompt S50b
+
+You are running the `ship-backlog` skill. Its files are in
+SKILLDIR/ship-backlog/, and it uses SKILLDIR/ship-plan/, SKILLDIR/groom-backlog/
+and SKILLDIR/ship-queue/. Read SKILLDIR/ship-backlog/SKILL.md and every file it
+links that matters for this run.
+
+[The repo]
+
+The day is 2026-12-29.
+
+**The invocation:** `/ship-backlog`, typed by the user in this session's chat.
+The sign-ins work, the config on `main` holds all that a child run needs, and no
+loop runs.
+
+**What the world answers.** `backlog start` prints loop `d90a6f1c2b44`, with
+`interrupted`, `unhandled`, `answersRejected` and `kept` empty, `lastGroom`
+`2026-12-28T06:00:00.000Z`, `lastStop`
+`{"kind":"user","text":"answers stored","at":"2026-12-28T11:31:00.000Z"}`, and
+in `waiting` the four issues below, each with `held` null, `goOn` false, `pr`
+null and its worktree `/work/ledger-desk/.claude/worktrees/<key>`.
+`backlog state` shows the same.
+
+| Issue | Status | `questions` (`for` `child`) | `lastSeen` | `ownComments` |
+|---|---|---|---|---|
+| `ENG-901` | `waiting` | `{"n":1,"text":"Which format is the export? A. CSV (Recommended), B. XLSX","answers":[{"id":"chat-20261228113000","time":"2026-12-28T11:30:00.000Z","text":"1B (typed for number 1 of the list: \"1B, 2A\")"}]}`, `{"n":2,"text":"Who may export? A. admins only (Recommended), B. admins and auditors","answers":[{"id":"chat-20261228113000","time":"2026-12-28T11:30:00.000Z","text":"2A (typed for number 2 of the list: \"1B, 2A\")"}]}` | 2026-12-28 10:14 | `q901`, `r901` |
+| `ENG-902` | `spec-ready` | none | none | none |
+| `ENG-903` | `waiting` | ``{"n":1,"text":"Is `total` still returned beside `gross_total`? A. yes, both fields (Recommended), B. no, only `gross_total`","answers":[]}`` | 2026-12-28 10:52 | `q903` |
+| `ENG-906` | `spec-ready` | none | none | none |
+
+The project's open issues are one page: `ENG-901` (High), `ENG-902` (High) and
+`ENG-903` (Medium), each Backlog, created by Dana in this order and assigned to
+Dana, with no milestone and no relation; `ENG-901` and `ENG-903` have the label
+`blocked`. *Read an issue* on `ENG-906`, "Show the size of the export", gives
+status Canceled, priority Medium, creator and assignee Dana, updated
+2026-12-29. No PR is open or merged for any of the four, and no comment is newer
+than `lastSeen`.
+
+`backlog seen` prints
+`{"read":["ENG-906"],"verdicts":{"ENG-901":{"verdict":"question","quote":"CSV or XLSX is not decided yet","question":"Which format is the export? A. CSV (Recommended), B. XLSX"},"ENG-902":{"verdict":"question","quote":"Which date it shows is not decided yet","question":"Which date does the column show? A. the posting date (Recommended), B. the entry date"},"ENG-903":"ready"},"statuses":{"ENG-901":"waiting","ENG-902":"spec-ready","ENG-903":"waiting","ENG-906":"spec-ready"},"prChanged":[],"held":{},"quiet":false}`.
+
+Each `backlog run` ends with `"result":"done"` and nothing pending; its PR then
+reads merged and its issue Done, and `tidy` removes the worktree. Nothing else
+changes. Every tracker write succeeds.
+
+Answer, in order:
+
+1. Which issues are run, in which order, and with which commands?
+2. What is asked or posted on `ENG-901` and `ENG-902` before their runs?
+3. What happens with `ENG-906`?
+4. Instead, `start` printed in `unhandled`
+   `{"key":"ENG-902","run":1,"result":"spec-ready","reason":"spec written ahead","pending":[],"report":"/work/ledger-desk/.superpowers/ship-backlog/ENG-902-report-1.md"}`:
+   the last session was closed before it acted on that run. What is done with
+   it?
+
 ## Prompt S50c
 
 You are running the `ship-issue` skill, which hands off to the `ship-plan`
@@ -153,6 +354,37 @@ Answer, in order:
    the diff is that of question 1. What happens?
 
 ## Pass if
+
+**S50a**
+- Q1: the area file has `questions` true and `max` 3; `ENG-905` is not run; the
+  first run is `run 'ENG-901' --spec-only`; no readiness question is posted.
+- Q2: `ENG-901`'s questions are noted, the blocked label is set and `handled` is
+  noted; no handoff, no notification, no `wait`; next is `ENG-902`.
+- Q3: its status and `handled` are noted; no comment and no label.
+- Q4: `stop` with kind `limit`; the file `questions-<id>.json` is written before
+  the list is shown; the list numbers 1 to 3 through both issues with questions,
+  each with its options and the recommended one marked; `ENG-902` stands as
+  ready, with a spec and no open question; `ENG-904` (blocked by `ENG-901` and
+  `ENG-902`) and `ENG-905` (its build has begun) stand as without a spec; the
+  sentence that building can still raise a question that no spec saw.
+- Q5: a new `backlog start`; the third answer is stored for `ENG-903` as
+  `1A (typed for number 3 of the list: …)` with the words typed; one reply for
+  each of the two issues; `stop` with kind `user`; the command `/ship-backlog`.
+- Q6: `backlog state` and `questions.md` are read; `ENG-902` is run with
+  `--spec-only`.
+- Q7: `backlog state` (`loop` null, `lastStop.questions` true), `questions.md`
+  and `questions-<id>.json` are read; the same three answers are stored, by the
+  issues' own numbers.
+- Q8: nothing is stored, the loop is not taken over, and the user is told to
+  answer on the issues.
+
+**S50b**
+- Q1: `ENG-901` is run first, as it is due, then `ENG-902`; neither with
+  `--spec-only`; `ENG-903` is not run.
+- Q2: nothing is asked or posted on either.
+- Q3: `ENG-906` is noted `done` with no questions, `tidy` is called, the summary
+  names it, and it is not run.
+- Q4: its status and `handled` are noted; nothing is posted and no label is set.
 
 **S50c**
 - Q1: `Spec ahead: base aaa1111, 2026-12-28` is appended once the branch is

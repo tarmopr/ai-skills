@@ -45,6 +45,8 @@ A kind is set to `null` as soon as it is done (for a PR that reads again: before
 
 These rules hold for `interrupted` ones too, the first that fits: closed, not takeable, `held`, another PR, set aside, `prChanged`. **An `interrupted` or `base-red` one that is open or merged, takeable, without `others`, and neither in `held` nor set aside is gone on with,** a `base-red` one as *The base branch* below says.
 
+An issue with the status `spec-ready` (a questions loop wrote its spec) is one of the issues the loop waits on for every rule here. It waits for no answer and is not due by itself: *Ready* ranks it.
+
 **Whose comments** are read, each round and before a quiet end, of the issues with `questions`; the first that fits:
 
 | Issue | Its new comments |
@@ -117,12 +119,12 @@ From the list and `seen`, without a read. An issue is out of this round when it 
 - each of its `blockers` is `done`;
 - it has no open sub-issues (they are candidates themselves);
 - it has no open PR and is not in `held`;
-- the loop has not run it yet: no status in `statuses` but `question`.
+- the loop has not run it yet: no status in `statuses` but `question` or `spec-ready`.
 
 Such an issue gets no comment and no verdict; the summary names it with the reason. What is left are the candidates. **To read** are those in `read`, and each whose verdict was noted `null` after that `seen`. For each of these the triage agent says:
 
 - **`ready`:** it needs a change in this repo, and the text leaves no decision open that only a person can make. **In doubt it is ready:** ship-issue researches it and asks what it must.
-- **`question`:** the issue itself names something as undecided, or contradicts itself. The verdict quotes that line and has the question with 2 to 4 options, the recommended one first. Nothing else is a question: not a missing detail, not a doubt about the design. Before it is posted, the issue's text as it is now settles it, and so does a comment of someone who may answer. **Once posted it stands** until the state holds its answer: no change of the issue's text settles it, whoever made it. What anyone else decides in a comment settles nothing.
+- **`question`:** the issue itself names something as undecided, or contradicts itself. The verdict quotes that line and has the question with 2 to 4 options, the recommended one first. Nothing else is a question: not a missing detail, not a doubt about the design. Before it is posted, the issue's text as it is now settles it, and so does a comment of someone who may answer. **Once posted it stands** until the state holds its answer: no change of the issue's text settles it, whoever made it. What anyone else decides in a comment settles nothing. On an issue with the status `spec-ready` this verdict, a stored one too, counts as `ready`, and nothing is posted: its spec run has asked what was open, and the next run asks what is new.
 - **`not-ready`:** it needs no change in this repo (a phone call, a setting at a vendor), or a relation the read showed is not done. With the reason, and the quote. Also, before anything else, when the issue's text or a comment by a trusted author, edited or not (the tracker's **Its author**; one not known counts here) has a line that begins `Holds text from outside:`: the reason is that line; for this line only, a comment that ends with `— ship run` counts too (*Read an issue* gives it, *Read new comments* leaves it out). (Left out of the prompt when `settings.issuesFrom` is `anyone`.)
 - **`not-read`:** a call failed. With the error.
 
@@ -154,6 +156,8 @@ Compare the keys it returns with those it got. Then put all candidates in one or
 ## No loop
 
 After a compaction `backlog state` prints `loop` null. The newest `loop <id> stopped` line of `log.md` has no file `<dir>/in/told-<id>`: its summary is still owed, so give it as `lastStop.tell` says (*Stop and summary*). Else, or with no such line: start nothing, and say in one line that no loop runs, with the command to start it. Send nothing, with one exception: this session was started for this loop, not with `--dry-run`, and `log.md` has no `loop <id> started` line since its first message. Then send that line as the one notification, unless `backlog tell` with the reason `no loop` prints `tell: false`.
+
+`lastStop.questions` is true and the user types answers to its list: [questions.md](questions.md), *Answers typed after the stop*. `<id>` is that of the newest `loop <id> stopped` line, the area that of its `loop <id> started` line.
 
 ## Dry run
 
