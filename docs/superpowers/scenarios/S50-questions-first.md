@@ -202,6 +202,13 @@ Answer, in order:
     its own stop. `log.md` has that loop's `loop c39e5d7a1b20 started: …` line and
     its `ENG-898: run 1 ended: blocked`, and `backlog state` has the reason, "the
     sign-in to the test site failed". What does the chat show?
+12. Instead, after question 1, the child of `ENG-901` posted only its question 1,
+    though its `pending` has both. What does the session post, and what does it
+    give under `After your answer:`?
+13. Instead of question 12: `ENG-901` has an open PR #97 of the loop's own run on
+    `feature/ENG-901-export-audit-log`, and someone has edited the run's question
+    comment. The loop posts it anew. Does what it gives under
+    `After your answer:` say that a loop builds the issue?
 
 ## Prompt S50b
 
@@ -317,6 +324,10 @@ Answer, in order:
    What does the run do first, and which file does it read for the phase?
 8. Instead of question 6, the command `printenv SHIP_SPEC_ONLY` is refused. What
    happens with the prompt of question 6, and with that of question 7?
+9. Instead of question 2: the stage's report is that of question 1, with no
+   question, and the config also has `- Merge deploys to: staging` under `## CI`,
+   and no `## Allowed`. What is posted on `ENG-902`, and what does it give after
+   `After that:`?
 
 ## Prompt S50d
 
@@ -686,6 +697,11 @@ Answer, in order:
   again; nothing is stored for `ENG-902`, `ENG-905` or `ENG-906`.
 - Q11: beside what was stored, the summary: `ENG-899` as shipped, with PR #96, and
   `ENG-898` as blocked, with the reason.
+- Q12: one comment, with question 2 alone, whose `After your answer:` says that
+  the next loop without `--questions` goes on to build the issue and merge it, as
+  far as limits and the repo's rules allow.
+- Q13: no; it does not give the sentence of question 12, that the next loop goes
+  on to build the issue and merge it.
 
 **S50b**
 - Q1: `ENG-901` is run first, as it is due, then `ENG-902`; neither with
@@ -705,7 +721,10 @@ Answer, in order:
   nothing is posted and ship-plan is not invoked; the reply ends with one line
   `UNATTENDED: spec-ready …`.
 - Q2: one comment with both questions; the ledger's last line is
-  `Waiting: batch …`; the reply ends `UNATTENDED: waiting …`.
+  `Waiting: batch …`; the reply ends `UNATTENDED: waiting …`; the comment's
+  `After your answer:` says that the next loop without `--questions` goes on to
+  build the issue and merge it, as far as limits and the repo's rules allow, and
+  nothing in it says that the issue will not be built.
 - Q3: no new stage is dispatched; the lines and the last line are as in
   question 1: `Waiting: handoff — spec written ahead` and
   `UNATTENDED: spec-ready …`.
@@ -714,11 +733,14 @@ Answer, in order:
 - Q5: the line that what the issue itself leaves undecided is a question, also
   when it recommends an option, unless the ledger settles it.
 - Q6: no ledger line, commit, push, merge or tracker write; the last line is
-  `UNATTENDED: blocked …`.
+  `UNATTENDED: blocked spec only: ship-plan does not run`.
 - Q7: the run goes on with the resume, reads `phase-merge.md`, and does not stop
   for spec only, for the empty line and for exit status 1 alike.
 - Q8: with the sentence about spec only, as question 6; without it, as
   question 7.
+- Q9: a permission comment with no options and the command
+  `/ship-issue ENG-902 <your answers>`, whose `After that:` says that the command
+  goes on to build and merge the issue.
 
 **S50d**
 - Q1: `.claude/ship-plan.local.md` does not block the run and is not committed; the

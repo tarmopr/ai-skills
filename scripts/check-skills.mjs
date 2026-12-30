@@ -299,7 +299,9 @@ const PHRASES = {
     // The question stands above its answer in the prompt (#206).
     'asked before any run:', "never look a question's options up in a comment",
     // Questions first (#203).
-    '`printenv SHIP_SPEC_ONLY`', '`Spec ahead: base <sha>, <date>`'],
+    '`printenv SHIP_SPEC_ONLY`', '`Spec ahead: base <sha>, <date>`',
+    // What a spec-only run's comment says an answer starts (#221).
+    'goes on to build this issue and merge it'],
   'verify-and-fix/modes.md': ['`kind` `verify`', 'Done:',
     // Review rules (#91).
     'except where section 7 writes `Stopped:`'],
@@ -913,7 +915,8 @@ const PHRASES = {
   // ship-backlog --questions (#203): nothing is built, no wait, and a list number is never stored as the issue's.
   'ship-backlog/questions.md': ['It builds and merges nothing', "`backlog run '<KEY>' --spec-only`", 'no handoff, notification or wait', "the option by the issue's own question number",
     // What the list may promise (#221).
-    'no row of the table holds for them'],
+    'no row of the table holds for them',
+    'goes on to build the issue and merge it'],
   // analyze-run (#59).
   'analyze-run/SKILL.md': ['Read-only', 'Names nothing from the analyzed repo', 'files no issue', 'API prices only as a proxy', 'none is counted or computed by hand', 'scripts/usage.mjs',
     // Review depth by risk (#62).

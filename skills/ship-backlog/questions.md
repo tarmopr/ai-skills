@@ -19,6 +19,8 @@ The loop writes the specs of the most important issues, one after another, and e
 
 Any other result: SKILL.md's table.
 
+A comment this loop posts itself for a run's question or block, on an issue whose build has not begun (no PR, no ship-plan ledger), says what comes next. Under `After your answer:`: the next loop without `--questions` goes on to build the issue and merge it, as far as the limits and the repo's review and deploy rules allow. Under `After that:` (a permission): the command the comment gives does the same.
+
 ## The list
 
 After `backlog stop`, read `backlog state` and give the list in the chat, before the summary; also with `tell: false`, unless the start was unwatched. It holds each question without an answer, `for` `"child"` or `"triage"`, of every takeable issue of the area that is not set aside, whichever loop asked it.
