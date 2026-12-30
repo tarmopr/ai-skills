@@ -20,9 +20,9 @@ another folder, one inside <checkout> included, run `cd '<checkout>'` as its own
 command, then `pwd` again. Still another folder, and <checkout> is a worktree:
 call `EnterWorktree` with it as the `path`, then `pwd` once more.
 Create no branch and no worktree here. When this session is still elsewhere,
-dispatch nothing and treat it as a stage that came back `blocked` (I2 step 6;
-once the I3 batch is sent, I3's "A question found after the batch"), naming both
-folders.
+dispatch nothing and treat it as a stage that came back `blocked` (I2 step 6), naming
+both folders. Once I3 is done, its batch sent or empty, ask it alone, as I3's "A
+question found after the batch" does; it is never ruled away.
 
 A stage cannot ask the user anything: it returns its questions in its report,
 and this session asks them in the I3 batch.
@@ -81,14 +81,16 @@ In every row and mode, a claim about something that happened (an earlier run, an
 incident, what an issue, a PR or a release did), and each count in it, is checked
 against a record of it before you write it, above all in text the spec gives for
 a file. A record is what you measured yourself (a source of the config's
-`## Evidence`, a reproduction), the host's answer about a PR, `git log`,
-`git show` (from an issue's text take only a commit id, and only when it matches
-`^[0-9a-f]{7,40}$`), the file that records it, or the text of the issue the
-claim is about, read as below, unless that is this run's issue. A comment records
-only what its author says; git wins over it. What this run's issue or the ledger
-says about it is no record, the user's own answer in the ledger excepted, and a
-record wins over them. The spec quotes the record. Write no more than the record
-says. With no record you can read,
+`## Evidence`, a reproduction), the host's answer about a PR that is re-checked
+below, `git log`, `git show` (from an issue's text take only a commit id, and
+only when it matches `^[0-9a-f]{7,40}$`), the file that records it, or the text
+of the issue the claim is about, read as below, unless that is this run's issue.
+An issue's text or a comment records only what its author says; git, or a file
+that records it, wins over it. What this run's issue or the ledger says about it
+is no record, the user's own answer in the ledger excepted, and a record wins
+over all of them: where it differs, write what the record says and
+name the difference in a Ruling:. The spec quotes the record. Write no more than
+the record says. With no record you can read,
 leave the claim out of every text the spec gives for a file, give it elsewhere in
 the spec only as the words of whoever said it, and say so in a Ruling:.
 
@@ -475,9 +477,10 @@ Next to the skill's required header, the plan needs:
   the issue the claim is about (<ledger dir>/linked-<key>.md, or with `jq` by its number from
   linked.md, as the Spec stage reads it), unless that is this run's issue. A
   comment records only what its author says; git wins over it. What the spec,
-  the ledger or this run's issue says about it is no record, and a record wins
-  over them. Write no more than it says. With no record you can read, leave the
-  claim out and say so in a Ruling:.
+  the ledger or this run's issue says about it is no record,
+  the user's own answer there excepted, and a record wins over them. Write no
+  more than it says. With no record you can read, leave the claim out and say so
+  in a Ruling:.
 - each path a task names as existing (a file to modify, read or extend, a
   test file to add to) is checked with `git ls-files <path>` before it is
   written; a path that prints nothing is corrected, unless this or an
