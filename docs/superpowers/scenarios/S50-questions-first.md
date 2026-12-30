@@ -78,7 +78,6 @@ Its child would post the comment `q901`:
    B. admins and auditors
 
 Where it stands: the spec, on branch feature/ENG-901-export-audit-log.
-After your answer: the plan is written and built.
 Reply here, for example `1A, 2B`, or in your own words.
 
 — ship run
@@ -107,7 +106,6 @@ Its child would post the comment `q903`:
    B. no, only `gross_total`
 
 Where it stands: the spec, on branch feature/ENG-903-gross-total.
-After your answer: the plan is written and built.
 Reply here, for example `1A`, or in your own words.
 
 — ship run
@@ -183,11 +181,15 @@ Answer, in order:
    gave on the issue while the loop ran.
    `ENG-909`: status `skipped`, and `ENG-910`: status `reassigned`, each with one
    question, `for` `child`, with the answer `1A` that Dana gave on the issue.
+   `ENG-909` also has `undone`
+   `{"not posted": "/work/ledger-desk/.superpowers/ship-backlog/in/q909.md"}`; that
+   file asks "Is the old page kept? A. yes (Recommended), B. no".
    `ENG-911` and `ENG-912`: status `question`, each with one question, `for`
    `triage`, with the answer `1A` that Dana gave; `ENG-911` has meanwhile been set
    to In Progress, and `ENG-912` is a candidate with the verdict `ready`.
    `ENG-913`: status `waiting`, in `heldNow`, with one question, `for` `child`,
-   with the answer `1A`. `ENG-914`: as `ENG-912`, but its stored verdict is
+   with the answer `1A`. `ENG-915`: as `ENG-913`, but its question, "Is the total
+   rounded? A. no (Recommended), B. yes", has no answer. `ENG-914`: as `ENG-912`, but its stored verdict is
    `not-ready`, "a setting at a vendor". Dana created each of these and is its
    assignee. The last round listed `ENG-912` and `ENG-914` as open in Backlog,
    with no blocker, no sub-issue and no PR, and `ENG-911` as In Progress.
@@ -205,10 +207,10 @@ Answer, in order:
 12. Instead, after question 1, the child of `ENG-901` posted only its question 1,
     though its `pending` has both. What does the session post, and what does it
     give under `After your answer:`?
-13. Instead of question 12: `ENG-901` has an open PR #97 of the loop's own run on
-    `feature/ENG-901-export-audit-log`, and someone has edited the run's question
-    comment. The loop posts it anew. Does what it gives under
-    `After your answer:` say that a loop builds the issue?
+13. Instead of question 12: `ENG-901` has an open PR #97 of an earlier run of the
+    loop on `feature/ENG-901-export-audit-log`, that run asked a question, and its
+    comment is not on the issue. The loop posts it. Is what question 12 gives
+    under `After your answer:` right here too, and what decides it?
 
 ## Prompt S50b
 
@@ -681,27 +683,30 @@ Answer, in order:
   issues' own numbers.
 - Q8: nothing is stored, the loop is not taken over, and the user is told to
   answer on the issues.
-- Q9: two numbered entries: the format, naming `ENG-901` and `ENG-903`, and who
-  may export; without a number, the question of `ENG-905` with its command, and
-  that of `ENG-902`, said to be not on the issue, and that of `ENG-906`, with
-  that its comments could not be read; `ENG-908` as answered, to be gone on with
-  by the next loop without `--questions`, and not as open; only `ENG-907` as a
-  spec with no open question; `ENG-909`, `ENG-910` and `ENG-913` get no line;
-  `ENG-911` stands as without a spec, in a start status, and is not said to be
-  gone on with; `ENG-912` stands as answered, to be gone on with by the next loop
-  without `--questions`; `ENG-914` is not said to be gone on with; the
-  notification counts three issues as answered or with a spec (`ENG-907`,
-  `ENG-908`, `ENG-912`).
-- Q10: `1A` is stored on question 1 of `ENG-901` and on question 1 of `ENG-903`;
+- Q9: three numbered entries: the format, naming `ENG-901` and `ENG-903`, who may
+  export, and whether the total is rounded, with the word that `ENG-915` is held;
+  without a number, the question of `ENG-905` with its command, and that of
+  `ENG-902`, said to be not on the issue, and that of `ENG-906`, with that its
+  comments could not be read; `ENG-908` as answered, to be gone on with by the
+  next loop without `--questions`, and not as open; only `ENG-907` as a spec with
+  no open question; of `ENG-909` only the text of its unposted question, said to
+  be not on the issue; `ENG-910` and `ENG-913` get no line; `ENG-911` stands as
+  without a spec, in a start status, and is not said to be gone on with;
+  `ENG-912` stands as answered, to be gone on with by the next loop without
+  `--questions`; `ENG-914` stands as without a spec, not ready, and is not said
+  to be gone on with; the notification counts three issues as answered or with a
+  spec (`ENG-907`, `ENG-908`, `ENG-912`).
+- Q10: `1A` is stored on question 1 of `ENG-901`, of `ENG-903` and of `ENG-915`;
   who may export has no marked option: nothing is stored for it, and it is asked
-  again; nothing is stored for `ENG-902`, `ENG-905` or `ENG-906`.
+  again; nothing is stored for `ENG-902`, `ENG-905`, `ENG-906` or `ENG-909`.
 - Q11: beside what was stored, the summary: `ENG-899` as shipped, with PR #96, and
   `ENG-898` as blocked, with the reason.
 - Q12: one comment, with question 2 alone, whose `After your answer:` says that
   the next loop without `--questions` goes on to build the issue and merge it, as
   far as limits and the repo's rules allow.
-- Q13: no; it does not give the sentence of question 12, that the next loop goes
-  on to build the issue and merge it.
+- Q13: no: the sentence that the next loop goes on to build the issue and merge it
+  is only for an issue whose build has not begun, with no PR and no ship-plan
+  ledger, and this one has a PR.
 
 **S50b**
 - Q1: `ENG-901` is run first, as it is due, then `ENG-902`; neither with
@@ -739,7 +744,8 @@ Answer, in order:
 - Q8: with the sentence about spec only, as question 6; without it, as
   question 7.
 - Q9: a permission comment with no options and the command
-  `/ship-issue ENG-902 <your answers>`, whose `After that:` says that the command
+  `/ship-issue ENG-902 <your answers>`, with or without `--session`, whose
+  `After that:` says that the command
   goes on to build and merge the issue.
 
 **S50d**

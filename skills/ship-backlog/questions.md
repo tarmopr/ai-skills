@@ -19,11 +19,11 @@ The loop writes the specs of the most important issues, one after another, and e
 
 Any other result: SKILL.md's table.
 
-A comment this loop posts itself for a run's question or block, on an issue whose build has not begun (no PR, no ship-plan ledger), says what comes next. Under `After your answer:`: the next loop without `--questions` goes on to build the issue and merge it, as far as the limits and the repo's review and deploy rules allow. Under `After that:` (a permission): the command the comment gives does the same.
+A comment this loop posts itself for a run's question or block, on an issue whose build has not begun (no PR, no ship-plan ledger), says what comes next. Under `After your answer:`: the next loop without `--questions` that covers the issue goes on to build the issue and merge it, as far as the limits and the repo's review and deploy rules allow. Under `After that:` (a permission): the command the comment gives does the same.
 
 ## The list
 
-After `backlog stop`, read `backlog state` and give the list in the chat, before the summary; also with `tell: false`, unless the start was unwatched. It holds each question without an answer, `for` `"child"` or `"triage"`, of every takeable issue of the area that is not set aside, whichever loop asked it.
+After `backlog stop`, read `backlog state` and give the list in the chat, before the summary; also with `tell: false`, unless the start was unwatched. It holds each question without an answer, `for` `"child"` or `"triage"`, of every takeable issue of the area that is not set aside, whichever loop asked it. A held issue's question is among them, with the word that it is held and that no loop takes it until that ends.
 
 1. Order the issues by *Order*, an issue's questions by their number `n`. Number all of them from 1, through the whole list.
 2. Two issues ask the same with the same options in the same order: one entry that names both keys.
@@ -41,7 +41,7 @@ Below it, without numbers, the area's other takeable issues and open items, by t
 | The status `blocked` or `no-result`, and nothing open | The reason |
 | No spec | Why: blocked by what, open sub-issues, a start or review status, not ready, not read, `max`, a build that has begun |
 
-An issue with a PR or a done status, one set aside (`skipped`, `reassigned`) and one held (in the state's `heldNow`, or whose `run` answered `held`) are left to the summary: no row of the table holds for them, its first two rows included.
+An issue with a PR or a done status, one set aside (`skipped`, `reassigned`) and one held (in the state's `heldNow`, or whose `run` answered `held` after the last `seen`) are left to the summary: only the table's first two rows hold for them.
 
 Then: "Answer here by these numbers, for example `1A, 2B` or `all as recommended`, or on an issue by the numbers in its comment. `/ship-backlog <the same area flags>` then ships the answered issues it can take. Building can still raise a question that no spec saw."
 

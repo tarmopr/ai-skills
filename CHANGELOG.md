@@ -6,7 +6,7 @@ The format, the tags and how to roll a change back are in
 
 ## 0.80.0 - 2026-12-30
 
-- ship-backlog: the list of a `--questions` loop says that the next loop goes on with an answered issue only where that loop does. An issue set aside or held is left to the summary, an answered readiness question counts only on an issue that is ready to be run, and a comment the loop posts for a question says that the next loop without `--questions` goes on to build and merge, as far as the limits and the repo's rules allow ([#221](https://github.com/tarmopr/ai-skills/issues/221)).
+- ship-backlog: the list of a `--questions` loop promises a build only for an answered issue that the next loop can take. An issue set aside or held is left to the summary, but for what is not posted or waits for a command, and an answered readiness question counts only on an issue that is ready to be run. On an issue whose build has not begun, a comment the loop posts for a question says that the next loop without `--questions` goes on to build and merge, as far as the limits and the repo's rules allow ([#221](https://github.com/tarmopr/ai-skills/issues/221)).
 - ship-issue: the comment of a spec-only run says what an answer starts: the next `/ship-backlog` loop without `--questions` goes on to build the issue and merge it, as far as the limits and the repo's rules allow ([#221](https://github.com/tarmopr/ai-skills/issues/221)).
 - ship-plan: reached in a spec-only run, it changes nothing and ends `blocked` ([#221](https://github.com/tarmopr/ai-skills/issues/221)).
 
