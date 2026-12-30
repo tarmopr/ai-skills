@@ -1,7 +1,7 @@
 # Paper scenarios for the tool-neutral ship skills
 
 These scenarios test `ship-issue`, `ship-plan`, `verify-and-fix`,
-`groom-backlog` and `ship-backlog` without running them. A fresh subagent reads the skills, is told
+`groom-backlog`, `ship-backlog` and `risk-check` without running them. A fresh subagent reads the skills, is told
 where a run stands in a fictional repo, and answers numbered questions with the
 exact commands and tool calls the skills would make. The answers are graded against each
 scenario's **Pass if** lines.
@@ -60,6 +60,7 @@ files' shape. These scenarios pin behaviour.
 | S48 | [S48-failure-cases-and-classes.md](S48-failure-cases-and-classes.md) | Three runs: a Spec stage has a fresh agent list a new rule's failure cases, each with its check before the rule (S48a); a finding's class swept over the diff, a redesign in round 2, and the per-file rule in round 3 (S48b); a plan, the issue or nobody asks for a new tool, and a reviewer flags one (S48c) |
 | S49 | [S49-stage-folder-and-past-events.md](S49-stage-folder-and-past-events.md) | Two runs: a session that stands in its ledger folder goes back to the checkout before it sends a stage, and sends none when it cannot (S49a); a Spec stage holds a count and a past event from the issue to a record (S49b) |
 | S50 | [S50-questions-first.md](S50-questions-first.md) | Six runs: a `ship-backlog --questions` loop, to its one numbered list of open questions and the answers typed after it (S50a); the loop of the next day, which ships what is answered (S50b); the spec-only `ship-issue` child (S50c); a later child that checks a spec written ahead before it builds on it (S50d); three short cases on tools (S50e); the opt-in that takes the recommended option (S50f) |
+| S51 | [S51-risk-check.md](S51-risk-check.md) | Three runs of `risk-check`: a smaller plan whose measured peak does not fit once per cent is turned into cores, whose page tells an AI to skip the check, and then a size with nothing found against it (S51a); a refused metrics read, whose claims stay assumed and become questions (S51b); a delete of a queue still in use, with an empty result from the wrong account and no way back, and the same in a headless run (S51c) |
 
 ## How to write one
 
@@ -73,7 +74,7 @@ files' shape. These scenarios pin behaviour.
    (`ship-plan/`, `ship-issue/`, `verify-and-fix/`): `<this repo>/skills`.
 2. Dispatch one fresh `scenario-runner` subagent per prompt, with `model: sonnet` and `effort: high` (`.claude/agents/scenario-runner.md`: tools `Read, Grep, Glob, Write`, no shell; a session started before that file existed or changed must restart to see it). Its prompt is
    the text of the scenario's `## Prompt` section (S7 has six, `## Prompt
-   S7a` … `## Prompt S7f`, each its own run; S17 has eleven, and pastes its shared repo block where a prompt says **[The repo]**; S44 has eleven and pastes its block the same way; S46 has nine, and S46a to S46g and S46i paste its block; S47 has five, and pastes its block; S48 has three, with no block; S49 has two, with no block; S50 has six, and S50a to S50d and S50f paste S46's block), with every `SKILLDIR` replaced by
+   S7a` … `## Prompt S7f`, each its own run; S17 has eleven, and pastes its shared repo block where a prompt says **[The repo]**; S44 has eleven and pastes its block the same way; S46 has nine, and S46a to S46g and S46i paste its block; S47 has five, and pastes its block; S48 has three, with no block; S49 has two, with no block; S50 has six, and S50a to S50d and S50f paste S46's block; S51 has three, with no block), with every `SKILLDIR` replaced by
    the path from step 1, followed by the whole **Answer format** section below, then the line: "Write your answer with the Write tool to `<repo>/docs/superpowers/scenarios/results/<id>.md`, with every `<the SKILLDIR path>` written as `SKILLDIR`, and hand back only `<id>: written`."
    A script that cuts the section out stops at the next `## Prompt` or
    `## Pass if` heading, never at any `## `: a pasted file inside a prompt can

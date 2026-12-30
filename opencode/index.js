@@ -1,4 +1,4 @@
-// ai-skills for OpenCode V2: registers the skills and ports the plugin's three Claude Code hooks.
+// ai-skills for OpenCode V2: registers the skills and ports three of the plugin's five Claude Code hooks.
 // No dependencies: it runs from a git install with no `npm install`.
 //   - skills/*/SKILL.md           -> ctx.skill.transform, with OpenCode notes and ${CLAUDE_SKILL_DIR} filled in
 //   - SessionStart (handoffs)     -> a system part on a fresh session's model requests

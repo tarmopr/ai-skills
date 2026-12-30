@@ -1,0 +1,108 @@
+#!/usr/bin/env node
+// PreToolUse hook for Bash: ask before a command that scales, resizes or deletes something that is running, and point
+// to the risk-check skill. A reminder, not a security boundary. What gets through: a script, an alias, a function that
+// holds the program itself, a variable, a heredoc fed to a shell, a substitution in a quoted text that does not start
+// with `$(`, a command between a `<<X` in quotes or a comment and a line `X`, the rest of a command after a `#` in
+// nested quotes, `az rest`, `az … update --set`, another tool or another CLI.
+// The list is `BUILT_IN`, each `az … update` with an option that sets a size, and the config's `## Risky commands`.
+// Node only, no dependencies. Any internal error allows the call.
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { checkoutRoot, isEntry } from './agent-dispatch.mjs';
+import { commandsOf } from './ship-guard.mjs';
+
+// An entry is a program, then words of its subcommand that stand side by side in the call, then flags that stand
+// anywhere in it.
+const VERBS = ['delete', 'delete-batch', 'delete-instances', 'delete-machines', 'purge', 'scale', 'resize'];
+// The short forms of an option that sets a size, by service: the same letter means something else on another one.
+const SHORT = ['sql db update -c', 'sql db update -e', 'sql elastic-pool update -c', 'sql elastic-pool update -e', 'sql instance-pool update -c',
+  'sql instance-pool update -e', 'sql mi update -c', 'sql mi update -e', 'appservice plan update -m', 'aks nodepool update -s',
+  'aks nodepool manual-scale update -c', 'aks bastion update -s', 'acr agentpool update -c', 'cosmosdb service update -c',
+  'cosmosdb mongocluster update -d', 'disk update -z', 'disk config update -z', 'managed-cassandra datacenter update -n', 'maps account update -s',
+  'storage share-rm update -q', 'webapp update -i', 'webapp update -w'];
+const BUILT_IN = [...VERBS, ...SHORT].map((words) => `az ${words}`);
+// An option sets a size when its name ends in a word for a size, then at most bounds or units. A rule, since a list of
+// names was always short of some: the update commands of az 2.90.0 have 144 such options.
+const SIZE = /^--([a-z0-9-]+-)?(sku(-name|-tier)?|tier|sizes?|capacity|count|replicas|cpu|memory|iops|mbps|mibps|throughput|storage|quota|dtu|v-?cores|instances|executors|workers|nodes|units?|objective|edition|burst|partitions|bandwidth|(performance|service)-level)(-(max|min|limit|request|bytes|gb|mb|read-only|read-write|gbps|mibps|in-[a-z]+))*$/;
+// Names that end like a size and set none.
+const NO_SIZE = /^--(enable|disable)-|-(alerts-storage|approver-count|batch-size|blob-size|blocked-nodes|completion-count|delivery-count|message-size(-in-[a-z]+)?|rsa-size|seed-nodes)$|^--(os-sku|sample-size|window-size|use-uncompressed-size|prioritize-unhealthy-instances|organizational-unit)$/;
+const setsSize = (arg) => { const [option] = arg.split('=', 1); return SIZE.test(option) && !NO_SIZE.test(option); };
+
+const NOTHING_HAPPENS = /^(--help|--what-if|--dryrun|--dry-run(=(client|server))?)$/;
+// What may stand before a command. After a wrapper, a shell or a function of the line, any later word may be the program.
+const BEFORE = /^(do|then|else|if|elif|while|until|time|!|\{|\w+=.*)$/s;
+const WRAPPER = /^(sudo|env|g?timeout|nohup|nice|xargs|exec|command|caffeinate|stdbuf|watch)$/;
+const FUNCTION = /(?:^|[\s;&|{(])(?:function[ \t]+([\w-]+)|([\w-]+)[ \t]*\(\))/g;
+const SHELL = /^((ba|z|da|s)?sh|eval)$/;
+const HEREDOC = /(?<!<)<<-?[ \t]*\\?(['"]?)([\w.-]+)\1([^\n]*)(?:\n(?![ \t]*\2[ \t]*(?:\n|$))[^\n]*)*\n[ \t]*\2[ \t]*(?=\n|$)/g;
+const name = (word) => word.split('/').at(-1);
+
+function matches(entry, program, args) {
+  const [first, ...rest] = entry.split(/\s+/);
+  if (name(first) !== program) return false;
+  const words = rest.filter((w) => !w.startsWith('-'));
+  const flags = rest.filter((w) => w.startsWith('-'));
+  // One word right after an option is that option's value: `group show -n delete`.
+  const isOptionValue = (i) => words.length === 1 && /^-[^=]*$/.test(args[i - 1] ?? '');
+  return flags.every((f) => args.some((a) => a === f || a.startsWith(`${f}=`)))
+    && (!words.length || args.some((_, i) => !isOptionValue(i) && words.every((w, j) => args[i + j] === w)));
+}
+
+const listed = (entries, program, args) => entries.some((e) => matches(e, program, args))
+  || (entries === BUILT_IN && args.some(setsSize) && matches('az update', program, args));
+
+// Whether the line runs a listed command. Text that only quotes one does not count: a heredoc's body, an argument.
+// `outer`: the functions of the line around this one.
+export function risky(line, entries = BUILT_IN, outer = []) {
+  const text = String(line ?? '').replace(HEREDOC, '$3');
+  const functions = [...outer, ...[...text.matchAll(FUNCTION)].map((m) => m[1] ?? m[2])];
+  for (const [all, skipsComments] of commandsOf(text)) {
+    // The second reading is for a `#` that is no comment. It takes a real comment's words for arguments, so they are cut,
+    // up to the next separator. A `;` or an apostrophe in a comment can so cost one prompt too many.
+    const comment = skipsComments ? -1 : all.findIndex((w) => w.startsWith('#'));
+    const words = comment < 0 ? all : all.slice(0, comment);
+    const start = words.findIndex((w) => !BEFORE.test(w));
+    const first = name(words[start] ?? '');
+    const wraps = WRAPPER.test(first) || SHELL.test(first) || functions.includes(first);
+    for (const [i, word] of words.entries()) {
+      if (/^(\w+=)?\$\(/.test(word) && word !== line && risky(word, entries, functions)) return true;
+      const isProgram = i === start || (wraps && i > start);
+      if (!isProgram) continue;
+      const args = words.slice(i + 1);
+      if (SHELL.test(name(word)) && args.some((a) => /\s/.test(a) && risky(a, entries, functions))) return true;
+      if (!args.some((a) => NOTHING_HAPPENS.test(a)) && listed(entries, name(word), args)) return true;
+    }
+  }
+  return false;
+}
+
+// The bullets of the config's `## Risky commands`. One in an HTML comment or a fenced block is an example.
+export function repoEntries(configText) {
+  const text = configText.replace(/<!--[\s\S]*?-->/g, '').replace(/^\s*(```|~~~)[\s\S]*?^\s*\1.*$/gm, '');
+  const section = text.split(/^##\s+/m).find((s) => /^risky commands\s*$/im.test(s.split('\n', 1)[0])) ?? '';
+  return [...section.matchAll(/^[ \t]*[-*][ \t]+(?:`([^`\n]+)`|([^`\n]+))/gm)].map((m) => (m[1] ?? m[2]).trim()).filter(Boolean);
+}
+
+function readConfig(cwd) {
+  try {
+    return readFileSync(join(checkoutRoot(cwd), '.claude', 'ship-plan.md'), 'utf8');
+  } catch {
+    return '';
+  }
+}
+
+const REASON = 'This can change or delete something that is running or hard to get back. Not checked yet? Say no and ask for the risk-check skill: what was measured, what depends on it, how to undo it. Nobody there to say yes: it did not run. Do not run it another way; name it in the report.';
+
+function main() {
+  try {
+    const input = JSON.parse(readFileSync(0, 'utf8'));
+    const command = input.tool_input?.command;
+    if (risky(command) || risky(command, repoEntries(readConfig(input.cwd || process.cwd())))) {
+      const out = { hookEventName: 'PreToolUse', permissionDecision: 'ask', permissionDecisionReason: REASON };
+      process.stdout.write(JSON.stringify({ hookSpecificOutput: out }));
+    }
+  } catch (e) {
+    process.stderr.write(`risk-guard: ${e?.message ?? e}\n`); // allow, and say why
+  }
+}
+if (isEntry(import.meta.url)) main();
