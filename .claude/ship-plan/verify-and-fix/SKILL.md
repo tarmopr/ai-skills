@@ -42,28 +42,37 @@ permission back before the act.
 A scenario question that changes a line of a file in its prompt quotes the whole new line, never "line 3": a
 runner reads that as the third bullet.
 
+A scenario that expects a clean result (nothing found, no question) settles in its prompt each thing the skill has the
+run look at or ask about: read the skill's text against the prompt, rule by rule, before the run.
+
 Why: #134 changed when `ship-issue` reads the issue and left S24a's pass line as it was; a rerun for #105
 found the contradiction a day later. On #209 a rule that named only some of those places gave three findings and a
 failed scenario run. On #201 two of the three permission cases came up in the first review after the cap, the third in the next,
-and one scenario run failed only because of a question's wording.
+and one scenario run failed only because of a question's wording. On #199 a run that should have ended clean rightly
+asked about three things its prompt had left open.
 
 ## Review round: a change to the Bash hook's rules
 
-When the diff changes what `hooks/ship-guard.mjs` refuses or asks about, do all three before round 1, and the
-first again after each fix there:
+When the diff changes what `hooks/ship-guard.mjs` refuses or asks about, or what `hooks/risk-guard.mjs` asks about,
+do all four before round 1, and the first again after each fix there:
 
 - **Replay past commands, counts only.** From a scratch folder, run the hook of `origin/main` and of the working
   tree (each beside a copy of `agent-dispatch.mjs`) on every distinct `Bash` command in `~/.claude/projects/**/*.jsonl`.
   Print how many each one asks about and how many the new one no longer does. Every new question is a finding until
   its kind is known (a quoted text, a real slip, a call the skills give), and so is every lost one. Print no command:
-  they hold other repos' names and maybe secrets.
+  they hold other repos' names and maybe secrets. For `risk-guard.mjs`, also count the past commands that hold a listed
+  verb outside quotes and are not asked about, and find the kind of each.
+- **Options of another tool come from its own help.** A list or pattern of `az` options is compared with the `--help` of
+  every command it is about (`xargs -P 8`: 266 pages in 14 seconds), short forms included, never written from memory.
 - **A test for each place where the rules skip words:** the value of an option, the text of a search option, the paths
   after `--`, a redirection. For each, one harmless call that must pass and one wider call that must still ask.
 - **Test files that quote a refused command** are written with the Write or Edit tool, in the plan and the
   implementer's prompt too: a heredoc that only quotes one is refused while a run is live.
 
 Why: on #209 the replay found a rule that asked for every real `ship-queue` child call before any test had that
-case, and three review rounds each found another spelling that a skipped word hid or that asked for nothing.
+case, and three review rounds each found another spelling that a skipped word hid or that asked for nothing. On #199
+the replay found 7 real deletes that went through a shell function without a prompt, and two rounds in a row found
+usual size options that a list written by hand left out.
 
 ## Scenario runs wait for the review rounds
 
