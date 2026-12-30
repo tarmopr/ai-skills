@@ -4,6 +4,11 @@ Every version of the `ai-skills` plugin that reached `main`, newest first.
 The format, the tags and how to roll a change back are in
 [docs/releases.md](docs/releases.md).
 
+## 0.81.0 - 2026-12-30
+
+- risk-check: a new skill for a change to running infrastructure, and for a delete or close that is hard to undo. Before the change it shows the measured peak against the new limit, what depends on the thing and is still open in it, the way back with the sign to use it, and for each claim whether it is measured, documented or assumed. It never makes the change ([#199](https://github.com/tarmopr/ai-skills/issues/199)).
+- A new hook asks before the usual Azure `az` commands that delete, purge, scale or resize something or update its size, and points to that skill. With nobody there to answer, the command is refused. A repo lists more commands under `## Risky commands` in `.claude/ship-plan.md`. It is a reminder, not a security boundary ([#199](https://github.com/tarmopr/ai-skills/issues/199)).
+
 ## 0.80.1 - 2026-12-30
 
 - ship-issue: the Spec stage ends its turn when only the report of an agent it started is missing, and that report wakes it. It no longer sleeps or reads the agent's transcript to wait. An agent that fails or sends no report is started once more; after that the stage does its work itself and says so in a `Ruling:` ([#225](https://github.com/tarmopr/ai-skills/pull/225), [#224](https://github.com/tarmopr/ai-skills/issues/224)).

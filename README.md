@@ -17,6 +17,7 @@ and `symbol-rename` (TypeScript and C# renames).
 | `continue-handoff` | Picks up the newest pending handoff in a new session |
 | `retro` | Turns the current session's learnings into proposed changes to skills, CLAUDE.md/AGENTS.md, hooks, run logs and memory, and applies the ones you pick |
 | `analyze-run` | Reports on a finished ship run from its Claude Code transcripts: wall time, tokens by phase and agent, cache rewrites and ideas, every number from ship-plan's usage script; ends with a draft issue body and changes nothing |
+| `risk-check` | Before a change to running infrastructure, or a delete or close that is hard to undo: shows the measured peak against the new limit, what depends on the thing, the way back, and which claims are only assumed. Never makes the change |
 
 ### `ship-backlog`
 
@@ -162,7 +163,7 @@ Skills are then available as `/ai-skills:ship-plan`, `/ai-skills:verify-and-fix`
 ## OpenCode
 
 OpenCode V2 (2.0.4 or later) loads this repo as one plugin. It registers the `ai-skills` skills (not `symbol-rename`)
-and ports three of the four Claude Code hooks (not the `Bash` guard). Add it to `~/.config/opencode/opencode.jsonc`:
+and ports three of the five Claude Code hooks (not the two on `Bash`, so there is no reminder before a risky command). Add it to `~/.config/opencode/opencode.jsonc`:
 
 ```jsonc
 { "plugins": ["ai-skills@git+https://github.com/tarmopr/ai-skills.git#main"] }
@@ -248,6 +249,18 @@ no risk: `## Risk paths`, fan-out or a built-in risk class) to one code reviewer
 fixes. `ship-queue` runs each sub-issue in a fresh `claude -p` child session (`## Queue`, `Queue run` row) and
 logs each one's cost. While a ship run is live in the session's own checkout, the plugin's `PreToolUse` hook
 refuses any Agent dispatch that passes no `model` or no `effort`. It also refuses every dispatch from the run's main session while its seat is below a floor (Opus or Sonnet at `high`, Fable at `medium`; never Haiku; a higher effort passes): switch with `/model` and `/effort`, then type the run's command again. `Session` rows in the config's `## Models` replace that floor, one row per allowed model with its lowest effort. Subagents, and runner, queue and backlog children, keep their own rows' seats. A run in another worktree does not count.
+
+## The reminder before a risky command
+
+In every Claude Code session a `PreToolUse` hook asks before the usual Azure `az` commands that delete, purge, scale or
+resize something, or update its size (`--sku`, `--tier`, `--max-replicas` and the like), and names the `risk-check`
+skill. Say no and ask for the check, or say yes and the command runs. In a headless run, where nobody can answer, the
+command is refused. A read, a call with `--help`, `--what-if` or `--dry-run`, and a commit message that only quotes a
+command pass. Not tried: a session with `bypassPermissions`, which skips most prompts. List other commands (`kubectl delete`, `terraform destroy`) under `## Risky commands` in
+`.claude/ship-plan.md`.
+
+It is a reminder, not a security boundary: the same change can go through a script, a shell variable, `--set`, PowerShell, a
+connector or the cloud's own page, and the hook does not see it.
 
 ## Ship runner (opt-in)
 
