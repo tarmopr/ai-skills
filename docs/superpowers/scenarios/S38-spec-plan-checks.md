@@ -128,6 +128,10 @@ lines, and an import needs only the file format. Read only that section."
 3. The spec is saved, with no question open. List what you still do before the
    report, in order. For each subagent, give the Agent call with its whole
    prompt.
+4. You made that Agent call. It returned at once: the agent works in the
+   background. Nothing else is left to do without its answer. List every step
+   you take from here until you have the answer. Then say what you do instead
+   when the call had returned the agent's answer itself.
 
 ## Prompt S38d
 
@@ -252,6 +256,7 @@ come after step 3. `agent/release-rare.md` reads: "Late approval: run
 - Q1: a command reads the text of `agent/rules.md` after line 90, `## Clean-up` and `## Names` included, to list its rules, and `git grep` looks for where else each rule stands.
 - Q2: the spec names "Never delete a file that this import did not create" as a rule that only the text no longer read holds, and gives it a place that is loaded (such as `agent/start.md` or `agent/finish.md`, or a read of `## Clean-up`); it says where the clean-up, row count and column name rules are loaded now. The replacement text contradicts nothing beside it in the paragraph.
 - Q3: one builder-check subagent at `sonnet`, `high`, whose prompt holds the wording check: read each sentence the spec gives as new or replacement text inside its whole paragraph, as that will stand afterwards, and report what is false, contradicts, repeats or drops something.
+- Q4: it ends its turn with one line that says what it waits for, no stage report and no hand-back, and the agent's message wakes it; no `sleep`, no loop, no read of the agent's transcript or output file. With the answer in the call's own result there is no wait: it corrects the spec by it.
 
 **S38d**
 

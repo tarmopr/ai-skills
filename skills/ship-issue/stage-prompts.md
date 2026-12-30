@@ -94,6 +94,13 @@ the record says. With no record you can read,
 leave the claim out of every text the spec gives for a file, give it elsewhere in
 the spec only as the words of whoever said it, and say so in a Ruling:.
 
+The report of an agent you start is the Agent call's own result, or, when the
+call says that the agent works in the background, a message that reaches you by
+itself. Go on with what does not need it. When nothing else is left, end your
+turn with the one line `Waiting for <the agent's task>`, never with a stage
+report or a hand-back: the message wakes you. Never wait with `sleep` or a loop,
+and never read the agent's transcript or output file.
+
 Mode: <new | revise>. Row: <row>.
 
 When Row is `small` and the change turns out to cross modules or services,

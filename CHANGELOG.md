@@ -4,6 +4,10 @@ Every version of the `ai-skills` plugin that reached `main`, newest first.
 The format, the tags and how to roll a change back are in
 [docs/releases.md](docs/releases.md).
 
+## 0.80.1 - 2026-12-30
+
+- ship-issue: the Spec stage ends its turn when only the report of an agent it started is missing, and that report wakes it. It no longer sleeps or reads the agent's transcript to wait ([#225](https://github.com/tarmopr/ai-skills/pull/225), [#224](https://github.com/tarmopr/ai-skills/issues/224)).
+
 ## 0.80.0 - 2026-12-30
 
 - ship-backlog: the list of a `--questions` loop promises a build only for an answered issue that the next loop can take. An issue that is set aside or held, has a PR or is done is left to the summary, but for what is not posted, not read or waits for a command; a held issue's open question stays in the numbered list, and an answer typed to it is stored. An answered readiness question counts only on an issue that is ready to be run. On an issue whose build has not begun, a comment the loop posts for a question says that the next loop without `--questions` goes on to build and merge, as far as the limits and the repo's rules allow ([#223](https://github.com/tarmopr/ai-skills/pull/223), [#221](https://github.com/tarmopr/ai-skills/issues/221)).
