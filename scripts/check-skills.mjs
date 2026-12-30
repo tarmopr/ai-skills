@@ -998,7 +998,8 @@ const PHRASES = {
     'Create no branch and no worktree here.', 'A record is what you measured yourself', 'or when a claim you check is about what happened there',
     'In every row and mode, a claim about something that happened', 'leave the claim out of every text the spec gives for a file',
     // Waiting for the stage's own agents (#224).
-    'the message wakes you. Never wait with `sleep` or a loop', "read the agent's transcript or output file"],
+    'message wakes you. Woken by anything else', 'Never wait with `sleep` or a loop', "never read the agent's transcript or output file",
+    'sent none: start it once more, then do its work'],
   'ship-issue/spec-probes.md': [
     // Cheaper and more careful runs (#105).
     'One turn proves only one turn', 'Never start it with a wider',

@@ -95,11 +95,15 @@ leave the claim out of every text the spec gives for a file, give it elsewhere i
 the spec only as the words of whoever said it, and say so in a Ruling:.
 
 The report of an agent you start is the Agent call's own result, or, when the
-call says that the agent works in the background, a message that reaches you by
-itself. Go on with what does not need it. When nothing else is left, end your
-turn with the one line `Waiting for <the agent's task>`, never with a stage
-report or a hand-back: the message wakes you. Never wait with `sleep` or a loop,
-and never read the agent's transcript or output file.
+call says that the agent works in the background or that its report was delivered
+as a message, a message that reaches you by itself. Go on with what does not need
+it. When nothing else is left, end your turn with the one line
+`Waiting for <the agent's task>`, never with a stage report or a hand-back: the
+message wakes you. Woken by anything else while the report is missing, end your
+turn the same way. Never wait with `sleep` or a loop, and
+never read the agent's transcript or output file. An agent that failed, was
+stopped or sent an empty report sent none: start it once more, then do its work
+yourself, with a Ruling: that says so.
 
 Mode: <new | revise>. Row: <row>.
 

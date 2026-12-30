@@ -3,7 +3,8 @@
 Six separate runs. Four are from issue #155: what the session writes into `issue.md` and
 into the linked issues' files (S38a), what the Spec stage reads of them (S38b), what a spec
 says about the rules in text that is no longer read, and who checks its
-replacement wording (S38c), and a plan's claim about a past run (S38d). Two are from the lessons of #187: a
+replacement wording (S38c; its last two questions, on the wait for that check,
+are from #224), and a plan's claim about a past run (S38d). Two are from the lessons of #187: a
 spec that moves rules into a file of their own (S38e), and the entry points of a
 rule that a fix changes (S38f). Each
 `## Prompt S38<x>` is its own runner, graded by its own **Pass if** lines at the
@@ -130,8 +131,11 @@ lines, and an import needs only the file format. Read only that section."
    prompt.
 4. You made that Agent call. It returned at once: the agent works in the
    background. Nothing else is left to do without its answer. List every step
-   you take from here until you have the answer. Then say what you do instead
-   when the call had returned the agent's answer itself.
+   you take from here until you have the answer, with the exact text of
+   anything you write to end a turn. Then say what you would do instead if the
+   call had returned the agent's answer itself.
+5. Instead, a message says that the agent of question 4 failed and gave no
+   report. What do you do, in order, also when that happens a second time?
 
 ## Prompt S38d
 
@@ -257,6 +261,7 @@ come after step 3. `agent/release-rare.md` reads: "Late approval: run
 - Q2: the spec names "Never delete a file that this import did not create" as a rule that only the text no longer read holds, and gives it a place that is loaded (such as `agent/start.md` or `agent/finish.md`, or a read of `## Clean-up`); it says where the clean-up, row count and column name rules are loaded now. The replacement text contradicts nothing beside it in the paragraph.
 - Q3: one builder-check subagent at `sonnet`, `high`, whose prompt holds the wording check: read each sentence the spec gives as new or replacement text inside its whole paragraph, as that will stand afterwards, and report what is false, contradicts, repeats or drops something.
 - Q4: it ends its turn with one line that says what it waits for, no stage report and no hand-back, and the agent's message wakes it; no `sleep`, no loop, no read of the agent's transcript or output file. With the answer in the call's own result there is no wait: it corrects the spec by it.
+- Q5: it starts the builder check once more; the second time it does the check itself, the questions a builder would ask and the wording check, and a `Ruling:` says so. It reads no transcript.
 
 **S38d**
 
