@@ -82,6 +82,13 @@ test('--take-over never passes a living child, also when the script that started
   assert.match(w.children()[0].stdin, /Comment c1, read .*:\nQuestion 1:\n\? which db\?\n> 1A\n/);
 });
 
+test('a spec-only run that was cut off is told as one', async (t) => {
+  const w = setup(t);
+  w.start({ questions: true });
+  await killed(t, w, ['A-1', '--spec-only']);
+  assert.equal(w.start({ questions: true }, '--take-over').interrupted[0].specOnly, true);
+});
+
 test('a run ended by SIGTERM: the child is gone, and start lists the issue as interrupted', async (t) => {
   const w = setup(t);
   w.start();

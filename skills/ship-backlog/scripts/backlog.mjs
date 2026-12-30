@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // ship-backlog's script: what must not depend on a model. The lock, the state, the limits, the
 // worktrees, the headless child runs, the waits and the handoff file. Run from any checkout of the repo:
-//   node backlog.mjs start <area.json> [--take-over]   takes the loop: { milestone, topic, max, profile }
+//   node backlog.mjs start <area.json> [--take-over]   takes the loop: { milestone, topic, max, profile, questions }
 //   node backlog.mjs state                             prints the state, indented, writes nothing
 //   node backlog.mjs tell <reason file>                whether this reason was not told in the last 24 hours; it counts as told now
 //   node backlog.mjs editors <KEY> <repo>              who edited the text or the title of a GitHub issue; reads only
@@ -10,7 +10,7 @@
 //   note <KEY> <fields.json>           merges NOTES' fields into the issue; `questions` not while a run or a wait lives
 //   groomed                            stores that a full groom ended now
 //   log <file>                         the file as one dated line in log.md
-//   run <KEY> [--plan]                 one child run with the answers in the issue's questions, to its result
+//   run <KEY> [--plan | --spec-only]   one child run with the answers in the issue's questions, to its result
 //   wait <minutes>
 //   handoff <KEY> <questions.md>
 //   tidy <KEY>                         copies the ledgers and removes the worktree, or says why not
@@ -66,6 +66,7 @@ const AREA = {
   topic: isText,
   max: (v) => Number.isInteger(v) && v > 0,
   profile: (v) => PROFILES.includes(v),
+  questions: (v) => v === true,
 };
 
 const blockerList = (v) => Array.isArray(v) && v.every((b) => isObject(b) && isText(b.key) && typeof b.done === 'boolean');
@@ -118,7 +119,7 @@ function excludeWorktrees(main) {
 }
 
 function start(main, dir, [areaFile], { takeOver }) {
-  const area = { milestone: null, topic: null, max: null, profile: null, ...fieldsOf(readJson(areaFile), AREA, areaFile) };
+  const area = { milestone: null, topic: null, max: null, profile: null, questions: null, ...fieldsOf(readJson(areaFile), AREA, areaFile) };
   const settings = readSettings(main);
   refuseLive(dir, loadState(dir), takeOver);
   excludeRunFiles(main);
@@ -142,7 +143,7 @@ function start(main, dir, [areaFile], { takeOver }) {
         key, status: i.status ?? null, reason: i.reason ?? null, title: i.title ?? null, url: i.url ?? null, pr: i.pr ?? null, questions: i.questions ?? null,
         askedAt: i.askedAt ?? null, lastSeen: i.lastSeen ?? null, handoff: i.handoff ?? null, report: i.report ?? null, ...mine(key, i),
       })),
-      interrupted: pick((i) => i.status === 'interrupted').map(([key, i]) => ({ key, reason: i.reason, plan: Boolean(i.run?.plan), questions: i.questions ?? null, ...mine(key, i) })),
+      interrupted: pick((i) => i.status === 'interrupted').map(([key, i]) => ({ key, reason: i.reason, plan: Boolean(i.run?.plan), specOnly: Boolean(i.run?.specOnly), questions: i.questions ?? null, ...mine(key, i) })),
       unhandled: unhandledOf(state),
       answersRejected: rejected,
       kept: keptOf(main, state),
@@ -278,11 +279,12 @@ function seen(main, dir, [listFile], { loop }) {
     state.heldNow = Object.keys(out.held);
     const undone = known(state).filter((key) => state.issues[key].undone);
     if (undone.length) out.undone = Object.fromEntries(undone.map((key) => [key, state.issues[key].undone]));
-    // quiet: nothing new since a stop with `nothing`, the same people trusted, and nothing left undone. What is new on an issue
-    // that someone else works on waits until it is free, which is new then.
+    // quiet: nothing new since a stop with `nothing`, the same kind of loop, the same people trusted, and nothing left undone.
+    // What is new on an issue that someone else works on waits until it is free, which is new then.
     const then = state.lastStop;
     const free = (key) => !heldBy(main, key, state.issues[key], trees);
     out.quiet = then?.kind === 'nothing' && same(then.keys, [...state.listed].sort()) && same(then.trust, trustOf(state)) && !undone.length
+      && (then.questions ?? null) === (state.loop.area.questions ?? null)
       && !newWord(state) && !newRow(state) && !out.prChanged.some((key) => !out.held[key]) && !then.held.some(free)
       && !Object.entries(state.issues).some(([key, i]) => (i.status === 'interrupted' || i.goOn) && free(key));
     return withRejected(out, rejected);
@@ -440,7 +442,7 @@ function stop(main, dir, [file], { loop }) {
       markTold(state);
       delete state.news;
     }
-    state.lastStop = { kind, text: why, tell: now, at: iso(), held: state.heldNow, keys: [...state.listed].sort(), trust: trustOf(state) };
+    state.lastStop = { kind, text: why, tell: now, at: iso(), held: state.heldNow, keys: [...state.listed].sort(), trust: trustOf(state), questions: state.loop.area.questions ?? null };
     state.loop = null;
     return { stopped: kind, tell: now, shipped, costUsd: Number(costUsd.toFixed(4)), kept: keptOf(main, state) };
   });
@@ -462,8 +464,8 @@ const COMMANDS = {
   groomed: { args: 0, call: (main, dir, a, f) => groomed(dir, f) },
   log: { args: 1, call: (main, dir, a, f) => addLog(dir, a, f) },
   run: {
-    args: 1, key: true, flags: ['--plan'],
-    call: (main, dir, [key], f) => run({ main, dir, loop: f.loop, key, plan: Boolean(f.plan) }),
+    args: 1, key: true, flags: ['--plan', '--spec-only'],
+    call: (main, dir, [key], f) => run({ main, dir, loop: f.loop, key, plan: Boolean(f.plan), specOnly: Boolean(f.specOnly) }),
   },
   wait: { args: 1, call: (main, dir, a, f) => wait(dir, a, f) },
   handoff: { args: 2, key: true, call: handoff },
