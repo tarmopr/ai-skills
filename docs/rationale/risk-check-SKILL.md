@@ -34,9 +34,13 @@ The hook cannot know that a check was made, or for which command. A stored mark 
 
 `ship-guard.mjs` reads each word with spaces again as a line, since a missed force push costs more than a refused commit message. Here a prompt for each commit message or issue text that names a command would teach people to click it away. So quoted text counts only where it starts with `$(` or goes to a shell (`bash -c`, `eval`, `ssh`), and a heredoc's body never does. The cost: `bash <<EOF` hides a command, and so does a substitution in a quoted text that does not start with `$(`.
 
+## Why the heredocs have a pass of their own
+
+A heredoc's body must go before the line is split into words, or a quote in it pairs with one outside. One regex did that at first. It also took a `<<X` in quotes, a comment, `((…))` or `${…}` for a heredoc, and needed close to five seconds, the hook's time limit, for 20,000 lines of `<<a` (#227). A `<<X` the pass does not take for one, or one with no end line, keeps the text, and its lines are judged as commands. A limit on the line's length was rejected: it would ask about every long file written with a heredoc, and a headless child would be refused. The pass is not in `ship-guard.mjs`, since there it would change what that hook refuses.
+
 ## Why a rule finds the size options
 
-Two reviews in a row found usual options that a hand-made list left out. az 2.90.0 has 743 `update` commands. In the help of the 266 with a size-like option, the rule on the end of an option's name finds 144 options. `NO_SIZE` leaves out the names that end like a size and set none, such as `--window-size`. One that it misses costs one more prompt; an option that the rule misses costs the reminder.
+Two reviews in a row found usual options that a hand-made list left out. az 2.90.0 has 743 `update` commands. In the help of the 266 with a size-like option, the rule on the end of an option's name finds 144 options. `NO_SIZE` leaves out the names that end like a size and set none, such as `--window-size`. One that it misses costs one more prompt; an option that the rule misses costs the reminder. A name over 100 characters is not tested: `SIZE` takes a time that grows with the square of a name's length (about 0.7 s for one of 64,000 characters, #227), and the longest option found in az 2.90.0 has 67.
 
 ## Why only Azure is built in
 

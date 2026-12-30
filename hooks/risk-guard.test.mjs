@@ -64,6 +64,42 @@ test('a command reached through another one is caught', () => all([
   `${DELETE} && az group list --help`, `${DELETE} # --help`, `(cd infra; ${DELETE})`, `${DELETE} 2>&1 | tee log`, `case $x in a) ${DELETE};; esac`,
 ], true));
 
+test('a `<<X` that opens no heredoc hides nothing', () => all([
+  `git commit -m "use <<EOF here"\n${DELETE}\nEOF`, `echo 'a <<EOF here'\n${DELETE}\nEOF`, `ls # <<EOF\n${DELETE}\nEOF`, `echo $'a\\' <<EOF x'\n${DELETE}\nEOF`, `echo \\<<EOF\n${DELETE}\nEOF`,
+  `echo $((1<<a))\n${DELETE}\na`, `((x = 1<<a))\n${DELETE}\na`, `echo "$((1<<a))"\n${DELETE}\na`, `echo \${v//<<X/}\n${DELETE}\nX`, `cat <<EOF!\nt\nEOF!\n${DELETE}\nEOF`,
+  `cat <<EOF\n${DELETE}`, `echo "$(cat <<a\nt\na\n${DELETE}\na\n)"`, `echo "\`ls # c\`" 'x\n <<Z y'\\'\n${DELETE}\nZ`, `xargs az group list --help az group delete -n x`,
+  `cat <<A\nt\nA\n${DELETE}`, `ls;# <<EOF\n${DELETE}\nEOF`, `cat <<A\n<<B\nA\n${DELETE}\nB`, `x="\`echo "a <<Z b"\`"\n${DELETE}\nZ`,
+  // The line of a heredoc is read as Bash reads it: if not, the apostrophe in the body would hide what follows.
+  `echo "\${v:-it's}"; cat <<EOF\nit's\nEOF\n${DELETE}`, `echo "\${v//'\`'/}"; cat <<EOF\nit's\nEOF\n${DELETE}`, `echo \${v%'}'}; cat <<EOF\nit's\nEOF\n${DELETE}`,
+  `echo \${v%% #*}; cat <<EOF\nit's\nEOF\n${DELETE}`, `echo "\${v%%" #"*}"; cat <<EOF\nit's\nEOF\n${DELETE}`, `echo $((2 #a)); cat <<EOF\nit's\nEOF\n${DELETE}`, `nix run $(pwd)#gen; cat <<EOF\nit's\nEOF\n${DELETE}`,
+  `cat a\\ #b <<EOF\nit's\nEOF\n${DELETE}`, `echo $(( $(cat <<EOF\nit's\nEOF\n) + 1 ))\n${DELETE}`,
+  `echo \\$'a\\'; cat <<EOF\nit's\nEOF\n${DELETE}`, `echo \${v//<<X }\n${DELETE}\nX`, `ls # \`a\` <<EOF\n${DELETE}\nEOF`, `ls \\\n# <<EOF\n${DELETE}\nEOF`,
+], true));
+
+test('a real heredoc still hides its body', () => all([
+  `cat <<A <<B\n${DELETE}\nA\n${DELETE}\nB`, `echo "it's" <<EOF\n${DELETE}\nEOF`, `ls # don't\ncat <<EOF\n${DELETE}\nEOF`, `cat <<EOF \\\n> f\n${DELETE}\nEOF`,
+  `cat <<EOF "a\nb"\n${DELETE}\nEOF`, `echo "$((1+2))" $# <<EOF\n${DELETE}\nEOF`, `echo $$'a\\' <<EOF\n${DELETE}\nEOF`, `echo $'\\'' <<EOF\n${DELETE}\nEOF`,
+  `git commit -m "$(cat <<'EOF'\n5" wide\n${DELETE}\nEOF\n)"`,
+  `cat <<A\nt\nA\ncat <<A\n${DELETE}\nA`, `x=$(cat <<a\n${DELETE}\na\n)`, `grep "<<X y" f; cat <<EOF\n${DELETE}\nEOF`,
+  `cat << EOF > f\n${DELETE}\nEOF`, `cat <<\\EOF>f\n${DELETE}\nEOF`, `cat <<A <<B\n${DELETE}\nB`, `cat <<A\nit's\nA\ncat <<B\n${DELETE}\nB`,
+  `echo \${v%% #*}; cat <<EOF\n${DELETE}\nEOF`, `echo "\${v}" \${v}; cat <<EOF # don't\n${DELETE}\nEOF`, `n=\${x%%(*}; case a in a) cat <<EOF\n${DELETE}\nEOF\nesac`, `echo \${v:-$(cat <<EOF\n${DELETE}\nEOF\n)}`,
+  `echo \${v%%) #*}; cat <<EOF\n${DELETE}\nEOF`, `echo "\${v%%" #"*}"; cat <<EOF\n${DELETE}\nEOF`, `# it's\nls; cat <<EOF\n${DELETE}\nEOF`, `(# it's\nls); cat <<EOF\n${DELETE}\nEOF`, `cat <<EOF| tee f\n${DELETE}\nEOF`, `(cat <<EOF)\n${DELETE}\nEOF`,
+], false));
+
+test('a very long line gets its answer well within the time limit of the hook', () => {
+  const lines = [
+    [false, '<<a\n'.repeat(20000)], [false, `cat <<${'a'.repeat(64000)}`], [false, `sudo ${'az update --x '.repeat(1500)}`],
+    [false, `sudo ${Array.from({ length: 20000 }, (_, i) => `w${i}`).join(' ')}`], [true, `${'<<a\n'.repeat(20000)}${DELETE}`],
+    [false, `sudo ${'sh '.repeat(4000)}"${'a '.repeat(4000)}"`], [false, `az x update --size-${'in-size-'.repeat(20000)}!`],
+    [true, `az x update --size=${'a'.repeat(200)}`], [true, `az x update --${'a'.repeat(92)}-count 2`], // a name of 100
+  ];
+  for (const [n, [want, line]] of lines.entries()) {
+    const from = performance.now();
+    assert.equal(risky(line), want, `line ${n}`);
+    assert.ok(performance.now() - from < 1000, `line ${n}`);
+  }
+});
+
 const CONFIG = `## Gates
 - kubectl get
 

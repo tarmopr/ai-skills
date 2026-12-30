@@ -4,6 +4,10 @@ Every version of the `ai-skills` plugin that reached `main`, newest first.
 The format, the tags and how to roll a change back are in
 [docs/releases.md](docs/releases.md).
 
+## 0.81.1 - 2026-12-31
+
+- risk-check's hook: a `<<X` in quotes, a comment, `((…))` or `${…}` no longer hides the commands after it, and the long lines that took seconds are answered in well under a second ([#229](https://github.com/tarmopr/ai-skills/pull/229), [#227](https://github.com/tarmopr/ai-skills/issues/227)).
+
 ## 0.81.0 - 2026-12-30
 
 - risk-check: a new skill for a change to running infrastructure, and for a delete or close that is hard to undo. Before the change it shows the measured peak against the new limit, what depends on the thing and is still open in it, the way back with the sign to use it, and for each claim whether it is measured, documented or assumed. It never makes the change ([#226](https://github.com/tarmopr/ai-skills/pull/226), [#199](https://github.com/tarmopr/ai-skills/issues/199)).
