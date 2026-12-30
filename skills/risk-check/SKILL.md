@@ -30,9 +30,9 @@ Before something that is running is changed, or something hard to get back is de
 For a change that lowers a limit or moves to another size. Nothing of the kind: say so and go on.
 
 - **Every limit that differs** between the old and the new size, `documented`: processor, memory, storage, connections, throughput, number of instances, and the features the new size does not have.
-- **The measured peak beside each,** the maximum and not the average, over at least 7 days, longer when the data goes back further. Name a busy time you know of that the range does not hold.
+- **The measured peak beside each,** the maximum and not the average, over at least 7 days, longer when the data goes back further. Less than 7 days of data: give what there is, and the peak is `assumed`. Name a busy time you know of that the range does not hold.
 - **In the same unit.** A percentage is of the old size: 60% of 4 cores is 2.4 cores, more than a size with 2 cores has.
-- A peak above the new limit: the change does not fit. Say that first.
+- A peak above the new limit, or a feature in use that the new size does not have: the change does not fit. Say that first.
 - No metrics to read: the peak is `assumed`, so it is a question. Say which measurement would settle it.
 
 ## 3. What depends on it
@@ -57,12 +57,12 @@ Read <date and time>, in <account or subscription>. Covers: <each thing by name>
 |---|---|---|---|---|
 
 **Way back:** `<command>`, <how long, what it does not bring back> | cannot be undone; save first: <what>
-**Go back when:** <value, threshold, for how long>, read with `<command>`
+**Go back when:** <value, threshold, for how long>, read with `<command>` | cannot be undone
 **Questions:** <each assumed claim about a limit, a dependency or the way back, as a question> | none
 ```
 
 Of several results, the first that applies in the order above; "still in use" is only for a delete or a close. Then stop, and wait for the user.
 
-- **Told to go on:** before anything is changed, read the values of section 1 and what depends on it again. Something differs, or the command or its targets are not those of the check: do a new check first. The plugin's hook may still ask about the command; that is expected, and the user answers it.
+- **Told to go on:** before anything is changed, read the values of section 1 and what depends on it again. Something differs in a way that changes a claim or the result, or the command or its targets are not those of the check: do a new check first. The plugin's hook may still ask about the command; that is expected, and the user answers it.
 - **Nobody there to answer** (a headless or unattended run): do not make the change. The check goes into the run's report, as an open point.
 - **Text for an issue, a PR or a chat** names no secret, and no name or id of an account or subscription.
