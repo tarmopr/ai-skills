@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { chmodSync, mkdirSync, mkdtempSync, realpathSync, symlinkSync, utimesSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { basename, dirname, join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { main } from './ledgers.mjs';
@@ -25,6 +25,9 @@ const report = (h, ...args) => {
 };
 
 const ONE = ['Reviewed: a — round 1', 'Done: a — clean'];
+const script = fileURLToPath(new URL('./ledgers.mjs', import.meta.url));
+const command = (h, args = [], env = {}) =>
+  spawnSync(process.execPath, [script, ...args], { cwd: h, env: { ...process.env, HOME: h, ...env }, encoding: 'utf8' });
 const sum = (rows, key) => rows.reduce((n, row) => n + row[key], 0);
 
 // --- arguments and output ---
@@ -63,8 +66,7 @@ test('every row is one line of the output', () => {
 test('the file runs as a command', () => {
   const h = scratch();
   put(join(h, 'r'), 'verify-and-fix/x', ONE);
-  const script = fileURLToPath(new URL('./ledgers.mjs', import.meta.url));
-  const r = spawnSync(process.execPath, [script], { cwd: h, env: { ...process.env, HOME: h }, encoding: 'utf8' });
+  const r = command(h);
   assert.equal(r.status, 0, r.stderr);
   assert.equal(JSON.parse(r.stdout).ledgers.read, 1);
 });
@@ -111,6 +113,15 @@ test('copies of one ledger count once, as the longest of them', () => {
   assert.deepEqual(r.ledgers, { read: 6, distinct: 3 });
   assert.deepEqual(r.copiesDiffer, [[long.replace(h, '~'), short.replace(h, '~')]]);
   assert.deepEqual(r.rows[0].rounds, { 1: 1, 2: 2 });
+});
+
+test('a folder typed in another letter case is the same repo', { skip: process.platform !== 'darwin' }, () => {
+  const { h, app, wt } = repoWithWorktree();
+  put(app, 'verify-and-fix/x', ONE);
+  put(wt, 'verify-and-fix/x', ONE);
+  assert.deepEqual(report(h, 'APP', 'wt').ledgers, { read: 2, distinct: 1 });
+  const home = report(join(dirname(h), basename(h).toUpperCase()));
+  assert.deepEqual(home.rows.map((row) => [row.repo, row.loops]), [['~/app', 1]]);
 });
 
 test('the same name in two repos is two ledgers', () => {
@@ -222,8 +233,9 @@ test('an empty ledger is a loop with no round that is not done', () => {
 
 const twoMonths = () => {
   const h = scratch();
-  put(join(h, 'r'), 'verify-and-fix/may', ONE, '2026-05-10T12:00:00Z');
-  put(join(h, 'r'), 'verify-and-fix/march', ONE, '2026-03-10T12:00:00Z');
+  // The earlier month has the later name, so the walk gives May first.
+  put(join(h, 'r'), 'verify-and-fix/a', ONE, '2026-05-10T12:00:00Z');
+  put(join(h, 'r'), 'verify-and-fix/b', ONE, '2026-03-10T12:00:00Z');
   return h;
 };
 const periods = (r) => r.rows.map((row) => row.period);
@@ -262,6 +274,39 @@ test('a ledger is as old as its folder', { skip: process.platform !== 'darwin' }
   const before = new Date('2026-01-15T12:00:00Z');
   utimesSync(dirname(file), before, before);
   assert.deepEqual(periods(report(h)), ['2026-01']);
+});
+
+test('a date cut is local midnight', () => {
+  const h = scratch();
+  // 23:30 on 31 March and 00:30 on 1 April in Tokyo, nine hours ahead of UTC.
+  put(join(h, 'r'), 'verify-and-fix/a', ONE, '2026-03-31T14:30:00Z');
+  put(join(h, 'r'), 'verify-and-fix/b', ONE, '2026-03-31T15:30:00Z');
+  const r = command(h, ['--cut', '2026-04-01'], { TZ: 'Asia/Tokyo' });
+  assert.equal(r.status, 0, r.stderr);
+  const rows = JSON.parse(r.stdout).rows.map((row) => [row.period, row.loops]);
+  assert.deepEqual(rows, [['before 2026-04-01', 1], ['from 2026-04-01', 1]]);
+});
+
+test('the start is the earliest time of any copy', () => {
+  const { h, app, wt } = repoWithWorktree();
+  put(app, 'verify-and-fix/x', ONE, '2026-03-10T12:00:00Z');
+  put(wt, 'verify-and-fix/x', [...ONE, 'Reviewed: b — round 2'], '2026-05-10T12:00:00Z');
+  assert.deepEqual(periods(report(h)), ['2026-03']);
+});
+
+// macOS only: nowhere else can a test set a creation time.
+test('a ledger with no time at all is not counted and is named', { skip: process.platform !== 'darwin' }, () => {
+  const { h, app, wt } = repoWithWorktree();
+  const epoch = new Date(0);
+  for (const name of ['a', 'b']) {
+    const file = put(app, `verify-and-fix/${name}`, ONE, epoch);
+    utimesSync(dirname(file), epoch, epoch);
+  }
+  put(wt, 'verify-and-fix/b', ONE);
+  const r = report(h, '--cut', '2026-04-01');
+  assert.deepEqual(r.unreadable, ['~/app/.superpowers/verify-and-fix/a/ledger.md']);
+  assert.deepEqual(r.ledgers, { read: 2, distinct: 1 });
+  assert.deepEqual(r.rows.map((row) => [row.period, row.loops]), [['before 2026-04-01', 1]]);
 });
 
 // --- what cannot be read ---

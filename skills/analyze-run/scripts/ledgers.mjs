@@ -22,7 +22,8 @@ const LISTS = ['rows', 'recurring', 'unreadable', 'copiesDiffer', 'unread'];
 export function main(argv, { cwd, home }) {
   const args = readArgs(argv, cwd);
   if (args.error) return { code: 2, out: '', err: `${USAGE} — ${args.error}\n` };
-  const root = realpathSync(home);
+  // .native gives the case on disk, as the path in a worktree's .git has it.
+  const root = realpathSync.native(home);
   const tilde = (p) => (p === root || p.startsWith(root + sep) ? `~${p.slice(root.length)}` : p);
   const folders = args.folders.length ? args.folders : [root];
   const { ledgers, read, older, unreadable, copiesDiffer } = readLedgers(folders, tilde);
@@ -105,7 +106,7 @@ function timeOf(text) {
 
 function folderAt(path) {
   try {
-    const real = realpathSync(path);
+    const real = realpathSync.native(path);
     return statSync(real).isDirectory() ? real : null;
   } catch {
     return null;
@@ -161,7 +162,6 @@ function readLedgers(folders, tilde) {
 
   const copies = new Map();
   const older = new Map();
-  let read = 0;
   for (const path of found) {
     const parts = path.split(sep);
     const at = parts.indexOf('.superpowers');
@@ -177,6 +177,7 @@ function readLedgers(folders, tilde) {
     try {
       const own = statSync(path);
       copy = {
+        path,
         file: tilde(path),
         text: readFileSync(path, 'utf8').replaceAll('\r\n', '\n'),
         times: [own.birthtimeMs, statSync(dirname(path)).birthtimeMs, own.mtimeMs],
@@ -185,7 +186,6 @@ function readLedgers(folders, tilde) {
       unreadable.add(path);
       continue;
     }
-    read++;
     const repo = tilde(repoOf(parts.slice(0, at).join(sep) || sep));
     const key = [repo, below[k], name].join('\0');
     if (!copies.has(key)) copies.set(key, { repo, kind: below[k], name, all: [] });
@@ -193,14 +193,22 @@ function readLedgers(folders, tilde) {
   }
 
   const copiesDiffer = [];
-  const ledgers = [...copies.values()].map(({ repo, kind, name, all }) => {
+  const ledgers = [];
+  let read = 0;
+  for (const { repo, kind, name, all } of copies.values()) {
+    const start = Math.min(...all.flatMap((c) => c.times).filter((t) => t > 0));
+    // Every time is 0: no period can be given.
+    if (start === Infinity) {
+      for (const copy of all) unreadable.add(copy.path);
+      continue;
+    }
+    read += all.length;
     const [longest, ...rest] = all.sort((a, b) => b.text.length - a.text.length);
     for (const other of rest) {
       if (!longest.text.startsWith(other.text)) copiesDiffer.push([longest.file, other.file]);
     }
-    const start = Math.min(...all.flatMap((c) => c.times).filter((t) => t > 0));
-    return { file: longest.file, repo, kind, name, text: longest.text, start };
-  });
+    ledgers.push({ file: longest.file, repo, kind, name, text: longest.text, start });
+  }
   return { ledgers, read, older, unreadable: [...unreadable].map(tilde).sort(), copiesDiffer };
 }
 
