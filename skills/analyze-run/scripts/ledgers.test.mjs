@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { basename, dirname, join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { main } from './ledgers.mjs';
+import { judge, main } from './ledgers.mjs';
 
 const scratch = () => realpathSync(mkdtempSync(join(tmpdir(), 'ledgers-')));
 
@@ -344,4 +344,215 @@ test('no symlink is followed', () => {
   const got = report(h, 'in');
   assert.equal(got.ledgers.read, 1);
   assert.deepEqual(got.unreadable, []);
+});
+
+// --- answers ---
+
+const JUDGED = [
+  ['Q1: go? A yes (recommended); B no — A', 'took'],
+  ['Is the recommended flag on? A yes (recommended); B no — B, yes: keep it', 'other'],
+  ['Ship it? (A yes, recommended; B no) — 2A', 'took'],
+  ['Which? (a, recommended) x; (b) y — Q1A: x', 'took'],
+  ['Merge now? — Merge when green (Recommended)', 'took'],
+  ['Where? A here (recommended); B there — A separate issue', 'cannotTell'],
+  ['May I? A go ahead, assigned (recommended); B wait — A go ahead, assigned', 'took'],
+  ['Go? A yes; B no — A', 'cannotTell'],
+  ['Go? A yes (recommended); B no (recommended) — A', 'cannotTell'],
+  ['Go? A yes (recommended); B no — pending', 'pending'],
+  ['Go? — settled: merged by hand', 'settled'],
+  ['Is the build green?', 'cannotTell'],
+  ['q? — A yes (Recommended); B no', 'cannotTell'],
+  ['q? — A yes (Recommended) / B no', 'cannotTell'],
+  // Options with no words between them, a bracket after the letter, a comma after the first word.
+  ['Which of A, B (recommended) or C? — B', 'took'],
+  ['Go? A yes (recommended); B no — B (after the release)', 'other'],
+  ['Go? A yes, then merge (recommended); B no — A yes', 'took'],
+  // A sentence that starts with "A" is not option A.
+  ['A separate flag? A here (recommended); B there — A separate issue', 'cannotTell'],
+];
+
+test('an answer is judged only where the line shows the recommended option and the chosen one', () => {
+  for (const [text, result] of JUDGED) assert.equal(judge(text), result, text);
+});
+
+const asked = (...texts) => texts.map((text) => `Asked: ${text}`);
+
+test('a ledger with CRLF line ends is judged the same', () => {
+  const h = scratch();
+  put(join(h, 'r'), 'ship-issue/1', [`${asked('Go? A yes (recommended); B no — A').join()}\r\n`]);
+  assert.equal(report(h).rows[0].took, 1);
+});
+
+test('lines whose answer cannot be judged are named', () => {
+  const h = scratch();
+  put(join(h, 'r'), 'ship-issue/1', ['Phase: I3', ...asked('Is the build green?', 'Merge now? — Merge it (Recommended)', 'Keep the old name? — maybe later')]);
+  const r = report(h);
+  assert.deepEqual(r.unread, [{ file: '~/r/.superpowers/ship-issue/1/ledger.md', why: 'answer', lines: [2, 4] }]);
+  assert.deepEqual([r.rows[0].questions, r.rows[0].cannotTell, r.rows[0].took], [3, 2, 1]);
+});
+
+// --- questions ---
+
+// One run: a ship-issue ledger and the ship-plan ledger of the same issue.
+const oneRun = (issue, plan) => {
+  const h = scratch();
+  put(join(h, 'r'), 'ship-issue/1', issue);
+  put(join(h, 'r'), 'ship-plan/b', ['Phase: 3 | Issue: 1', ...plan]);
+  const { rows } = report(h);
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].runs, 1);
+  return rows[0];
+};
+
+test('a question copied into a second ledger of the run is one question', () => {
+  const same = asked('Keep the old name? A yes (recommended); B no — A');
+  assert.equal(oneRun(same, same).questions, 1);
+  const long = asked('1. Q1: Where should the new flag live, in the config or on the command line? — pending');
+  assert.equal(oneRun(long, asked('Q1: Where should the flag live? — A')).questions, 1);
+  assert.equal(oneRun(asked('1. (Q2) Which name for the new flag? — pending'), asked('Q2: The name? — A')).questions, 1);
+});
+
+test('the copy with an answer that can be judged counts, else the first answered one', () => {
+  const q = (answer) => asked(`Keep the old name? A yes (recommended); B no — ${answer}`);
+  const counts = (row) => [row.questions, row.took, row.other, row.cannotTell, row.pending];
+  assert.deepEqual(counts(oneRun(q('pending'), q('A'))), [1, 1, 0, 0, 0]);
+  assert.deepEqual(counts(oneRun(q('yes, keep it'), q('A'))), [1, 1, 0, 0, 0]);
+  assert.deepEqual(counts(oneRun(q('pending'), q('yes, keep it'))), [1, 0, 0, 1, 0]);
+  assert.deepEqual(counts(oneRun(q('B'), q('A'))), [1, 0, 1, 0, 0]);
+});
+
+test('a line that says there was no question is none', () => {
+  const none = [...asked('none', '(I3 batch) — none (empty batch)', 'I3 batch — empty: no questions', 'batch empty — no marker'),
+    'Ruling: recommended option taken: x'];
+  const row = oneRun(none, []);
+  assert.deepEqual([row.questions, row.runsAsked], [0, 0]);
+});
+
+test('different questions stay apart', () => {
+  assert.equal(oneRun(asked('Keep the old name? — pending'), asked('Ship the docs too? — pending')).questions, 2);
+  assert.equal(oneRun(asked('Go? — pending', 'OK? — pending'), []).questions, 2);
+});
+
+test('questions per run and the share that took the recommendation', () => {
+  const h = scratch();
+  put(join(h, 'r'), 'ship-issue/1', asked('Keep the old name? A yes (recommended); B no — A', 'Ship the docs too? A yes (recommended); B no — B'));
+  put(join(h, 'r'), 'ship-issue/2', asked('Which colour for the button? — pending'));
+  put(join(h, 's'), 'ship-issue/1', asked('Which colour for the button? — settled: read from the file'));
+  const [r, s] = report(h).rows;
+  assert.deepEqual([r.questions, r.questionsPerRun, r.took, r.other, r.tookPercent, r.pending], [3, 1.5, 1, 1, 50, 1]);
+  assert.deepEqual([s.settled, s.tookPercent], [1, null]);
+});
+
+// --- runs and stops ---
+
+const QUESTION = 'Keep the old name? A yes (recommended); B no';
+
+test('a run stopped when it sent a batch or a question is pending', () => {
+  const h = scratch();
+  const r = join(h, 'r');
+  put(r, 'ship-issue/1', [...asked(`${QUESTION} — A`), 'Waiting: batch of 1, sent 2026-03-10; heads: none']);
+  put(r, 'ship-issue/2', asked(`${QUESTION} — pending`));
+  put(r, 'ship-issue/3', asked(`${QUESTION} — A`));
+  put(r, 'ship-issue/4', ['Waiting: handoff — the context is large']);
+  const [row] = report(h).rows;
+  assert.deepEqual([row.runs, row.runsAsked, row.runsStopped, row.stopNotKnown], [4, 3, 2, 1]);
+  assert.equal(row.questionsPerRun, 0.8);
+});
+
+test('the ledgers of one issue or branch are one run', () => {
+  const h = scratch();
+  const r = join(h, 'r');
+  const runs = () => sum(report(h).rows, 'runs');
+  put(r, 'ship-issue/42', ['Phase: I4']);
+  put(r, 'ship-plan/feat-x', ['Phase: done | Issue: #42']);
+  put(r, 'verify-and-fix/feat-x', ONE);
+  assert.equal(runs(), 1);
+  put(r, 'ship-plan/fix-y', ['Phase: done | Issue: none']);
+  put(r, 'verify-and-fix/fix-y', ONE);
+  assert.equal(runs(), 2);
+  put(r, 'ship-plan/z', ['Phase: 3']);
+  put(r, 'verify-and-fix/z', ONE);
+  assert.equal(runs(), 3);
+  put(r, 'ship-queue/42', ['Phase: 1']);
+  assert.equal(runs(), 4);
+  put(r, 'ship-issue/PROJ-7', ['Phase: I4']);
+  put(r, 'ship-plan/w', ['Phase: 3 | Issue: https://tracker.example/browse/proj-7 | PR: #1']);
+  assert.equal(runs(), 5);
+  put(join(h, 's'), 'ship-issue/42', ['Phase: I4']);
+  assert.equal(runs(), 6);
+});
+
+test('a run is in the period of its first ledger, a loop in its own', () => {
+  for (const [issueAt, loopAt] of [['03', '05'], ['05', '03']]) {
+    const h = scratch();
+    put(join(h, 'r'), 'ship-issue/k', ['Phase: I4'], `2026-${issueAt}-10T12:00:00Z`);
+    put(join(h, 'r'), 'verify-and-fix/k', ONE, `2026-${loopAt}-10T12:00:00Z`);
+    assert.deepEqual(report(h).rows.map((row) => [row.period, row.runs, row.loops]), [
+      ['2026-03', 1, loopAt === '03' ? 1 : 0],
+      ['2026-05', 0, loopAt === '05' ? 1 : 0],
+    ].filter(([, runs, loops]) => runs || loops));
+  }
+});
+
+// --- recurring ---
+
+const SIGN_IN = [
+  'Sign in on the test site with the test user after the merge? A yes (recommended); B no — A',
+  'Sign in on the test site as the test user? — pending',
+  'May I sign in on the test site with the test user? — pending',
+];
+
+// Each entry is one run: [repo, issue, the lines, the ledger's day in March].
+const many = (...runs) => {
+  const h = scratch();
+  for (const [repo, issue, lines, day = 10] of runs) put(join(h, repo), `ship-issue/${issue}`, lines, `2026-03-${day}T12:00:00Z`);
+  const { out } = main([], { cwd: h, home: h });
+  return { out, recurring: JSON.parse(out).recurring };
+};
+const at = (repo, issue, line) => `~/${repo}/.superpowers/ship-issue/${issue}/ledger.md:${line}`;
+
+test('one question worded three ways is one recurring entry, with its newest wording', () => {
+  const runs = (days) => many(
+    ['x', 1, ['Phase: I3', ...asked(SIGN_IN[0])], days[0]],
+    ['x', 2, asked(SIGN_IN[1]), days[1]],
+    ['y', 3, ['Phase: I3', 'Ruling: x', ...asked(SIGN_IN[2])], days[2]],
+  ).recurring;
+  const entry = { runs: 3, repos: 2, example: SIGN_IN[2], at: [at('x', 1, 2), at('x', 2, 1), at('y', 3, 3)] };
+  assert.deepEqual(runs([10, 11, 12]), [entry]);
+  assert.deepEqual(runs([12, 11, 10]), [{ ...entry, example: SIGN_IN[0] }]);
+});
+
+test('two wordings in one run only do not recur', () => {
+  assert.deepEqual(many(['x', 1, asked(SIGN_IN[0], SIGN_IN[1])]).recurring, []);
+});
+
+test('only a question of two runs or more is listed', () => {
+  const branch = asked('Delete the old branch now? — pending');
+  assert.equal(many(['x', 1, branch], ['x', 2, branch]).recurring.length, 1);
+  const once = many(['x', 1, branch], ['x', 2, asked('Which colour should the button be? — pending')]);
+  assert.deepEqual(once.recurring, []);
+  assert.ok(!once.out.includes('branch'), once.out);
+});
+
+test('a question of fewer than three words is not compared', () => {
+  assert.deepEqual(many(['x', 1, asked('Merge now? — pending')], ['x', 2, asked('Merge now? — pending')]).recurring, []);
+});
+
+test('alike questions chain into one group, and the group of most runs is first', () => {
+  const q = (words) => asked(`${words}? — pending`);
+  const { recurring } = many(
+    ['x', '0a', q('Restart the worker')],
+    ['x', '0b', q('Restart the worker')],
+    // The first and the second share one word of five; the third shares half with each.
+    ['x', 1, q('Alpha bravo charlie')],
+    ['x', 2, q('Charlie delta echo')],
+    ['x', 3, q('Bravo charlie delta')],
+  );
+  assert.deepEqual(recurring.map((e) => [e.runs, e.at[0]]), [[3, at('x', 1, 1)], [2, at('x', '0a', 1)]]);
+});
+
+test('an example is cut at 200 characters', () => {
+  const long = asked(`Keep the ${'very '.repeat(50)}old name? — pending`.padEnd(300, '.'));
+  assert.equal(long[0].length, 'Asked: '.length + 300);
+  assert.equal(many(['x', 1, long], ['x', 2, long]).recurring[0].example.length, 200);
 });

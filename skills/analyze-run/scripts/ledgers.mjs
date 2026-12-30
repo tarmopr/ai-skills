@@ -16,6 +16,14 @@ const KINDS = ['ship-issue', 'ship-plan', 'verify-and-fix', 'ship-queue'];
 const TIME = /^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2}))?$/;
 const ROUND = /^Reviewed: .*?\bround (\d+)/gm;
 const LEVEL = /^(?:Profile: |Ruling: profile (?:fast|balanced|thorough) → )(fast|balanced|thorough)\b/gm;
+// An answer. A mark stands by the recommended option; an option letter is A–E as a word, or (a)–(e).
+const MARK = /[(\[,]\s*recommended\b/gi;
+// [3] is the option's first word; it is only looked at, so that `A, B` gives both letters.
+const OPTION = /(?:^|[\s(])(?:([A-E])(?=[.:),]|\s)|(?<=\()([a-e])(?=[,)]))(?=[.:),]*\s*(\S*))/g;
+const ANSWER = /^["“]?(Q?\d+\s*)?([A-E])(?=$|[,:;.)"”]|\s(\S+))/;
+const SECOND = /[;/]\s*(?:\(?[A-E]|\([a-e](?=[,)]))(?![\p{L}\p{N}])/u;
+const NOT_A_QUESTION = /^(?:none\b|\(?I3 batch\)? — (?:none|empty)\b|batch empty\b)/i;
+const NUMBER = /^(?:\d+\.\s*)?[(\[]?Q(\d+)\b/;
 // The lists with one entry to a line, so that output cut off still shows whole rows.
 const LISTS = ['rows', 'recurring', 'unreadable', 'copiesDiffer', 'unread'];
 
@@ -44,6 +52,21 @@ export function main(argv, { cwd, home }) {
     countLoop(rowOf(repo, start), loop);
     if (loop.rounds === null) unread.push({ file, why: 'no round' });
   }
+
+  const asked = [];
+  const unjudged = new Map();
+  for (const [key, run] of runsOf(ledgers)) {
+    const questions = questionsOf(run.ledgers);
+    countRun(rowOf(run.repo, run.start), run.ledgers, questions);
+    for (const question of questions) {
+      asked.push({ ...question, run: key, repo: run.repo });
+      if (question.result !== 'cannotTell') continue;
+      if (!unjudged.has(question.file)) unjudged.set(question.file, []);
+      unjudged.get(question.file).push(question.line);
+    }
+  }
+  for (const [file, lines] of unjudged) unread.push({ file, why: 'answer', lines: lines.sort((a, b) => a - b) });
+
   // Periods do not overlap, so any start of a row places it in time.
   const sorted = [...rows.values()]
     .sort((a, b) => (a.row.repo === b.row.repo ? a.start - b.start : a.row.repo < b.row.repo ? -1 : 1))
@@ -52,6 +75,8 @@ export function main(argv, { cwd, home }) {
     for (const counts of [row, ...Object.values(row.levels)]) {
       counts.round3Percent = percent(counts.round3, counts.loops - counts.noRound);
     }
+    row.questionsPerRun = row.runs ? Math.round((10 * row.questions) / row.runs) / 10 : null;
+    row.tookPercent = percent(row.took, row.took + row.other);
   }
 
   const report = {
@@ -60,7 +85,7 @@ export function main(argv, { cwd, home }) {
     cuts: args.cuts.map((c) => c.text),
     ledgers: { read, distinct: ledgers.length },
     rows: sorted,
-    recurring: [],
+    recurring: recurringOf(asked),
     olderFolders: Object.fromEntries([...older].sort()),
     unreadable,
     copiesDiffer,
@@ -254,6 +279,128 @@ function countLoop(row, { rounds, redesign, notDone, level }) {
 }
 
 const percent = (n, of) => (of ? Math.round((100 * n) / of) : null);
+
+// --- Runs and questions ---
+
+// The issue of a ship-plan ledger's first line, else its name.
+function issueOf({ name, text }) {
+  const field = /(?:^|\|)\s*Issue:([^|]*)/.exec(text.split('\n', 1)[0])?.[1];
+  const issue = field?.trim().split(/[/#]/).at(-1);
+  return issue && issue !== 'none' ? issue : name;
+}
+
+// A run is an issue, without one a branch; a queue is a run of its own.
+// Its ledgers come in the order their questions are read: by kind, then by name.
+function runsOf(ledgers) {
+  const issues = new Map(ledgers.filter((l) => l.kind === 'ship-plan').map((l) => [`${l.repo}\0${l.name}`, issueOf(l)]));
+  const runs = new Map();
+  const ordered = [...ledgers].sort((a, b) => KINDS.indexOf(a.kind) - KINDS.indexOf(b.kind) || (a.name < b.name ? -1 : 1));
+  for (const ledger of ordered) {
+    const { repo, kind, name, start } = ledger;
+    const id = kind === 'ship-plan' || kind === 'verify-and-fix' ? issues.get(`${repo}\0${name}`) ?? name : name;
+    const runKey = [repo, kind === 'ship-queue' ? 'queue' : 'issue', id.toLowerCase()].join('\0');
+    if (!runs.has(runKey)) runs.set(runKey, { repo, start, ledgers: [] });
+    const run = runs.get(runKey);
+    run.start = Math.min(run.start, start);
+    run.ledgers.push(ledger);
+  }
+  return runs;
+}
+
+// What `text`, the rest of an `Asked: ` line, says about the answer. Nothing is guessed.
+export function judge(text) {
+  if (text.includes(' — pending')) return 'pending';
+  if (text.includes(' — settled')) return 'settled';
+  const at = text.lastIndexOf(' — ');
+  if (at < 0) return 'cannotTell';
+  const tail = text.slice(at + 3);
+  // The answer quotes the marked option, and is no list of options.
+  if (tail.match(MARK)?.length === 1 && !SECOND.test(tail)) return 'took';
+  const question = text.slice(0, at);
+  const marks = [...question.matchAll(MARK)];
+  const answer = ANSWER.exec(tail);
+  if (marks.length !== 1 || !answer) return 'cannotTell';
+  const [, number, letter, next] = answer;
+  const options = [...question.matchAll(OPTION)]
+    .map((m) => ({ at: m.index, letter: (m[1] ?? m[2]).toUpperCase(), word: bare(m[3]) }));
+  // `A separate issue` is not option A: with no number, the next word must be the option's.
+  // The last such letter, since the question's prose may start with an `A`.
+  if (!number && next && !next.startsWith('(') && options.findLast((o) => o.letter === letter)?.word !== bare(next)) {
+    return 'cannotTell';
+  }
+  const recommended = options.findLast((o) => o.at < marks[0].index);
+  if (!recommended) return 'cannotTell';
+  return recommended.letter === letter ? 'took' : 'other';
+}
+
+const bare = (word) => word.replace(/[.,:;!?)"”]+$/, '');
+
+// One question per line, or per set of lines that are copies of it.
+function questionsOf(ledgers) {
+  const lines = ledgers.flatMap(({ file, text, start }) => text.split('\n').flatMap((line, i) => {
+    if (!line.startsWith('Asked: ')) return [];
+    const asked = line.slice('Asked: '.length);
+    if (NOT_A_QUESTION.test(asked)) return [];
+    const words = new Set(asked.split(/\?| — /, 1)[0].toLowerCase().match(/\p{L}{3,}/gu));
+    return [{ file, line: i + 1, start, text: asked, words, number: NUMBER.exec(asked)?.[1], result: judge(asked) }];
+  }));
+  return chain(lines, sameQuestion).map((copies) => copies.find((q) => q.result === 'took' || q.result === 'other')
+    ?? copies.find((q) => q.text.includes(' — ') && q.result !== 'pending')
+    ?? copies[0]);
+}
+
+const shared = (a, b) => [...a.words].filter((w) => b.words.has(w)).length;
+
+const sameQuestion = (a, b) => (a.number !== undefined && a.number === b.number)
+  || (a.words.size > 0 && a.words.size === b.words.size && shared(a, b) === a.words.size);
+
+// At least half of all the words of both are in both.
+const alike = (a, b) => 2 * shared(a, b) >= a.words.size + b.words.size - shared(a, b);
+
+// Items that are alike, straight or through others, are one group, in the items' order.
+function chain(items, isAlike) {
+  const label = items.map((_, i) => i);
+  for (let i = 1; i < items.length; i++) {
+    for (let j = 0; j < i; j++) {
+      if (label[i] === label[j] || !isAlike(items[j], items[i])) continue;
+      const from = label[i];
+      label.forEach((l, k) => {
+        if (l === from) label[k] = label[j];
+      });
+    }
+  }
+  const groups = new Map();
+  items.forEach((item, i) => {
+    if (!groups.has(label[i])) groups.set(label[i], []);
+    groups.get(label[i]).push(item);
+  });
+  return [...groups.values()];
+}
+
+function countRun(row, ledgers, questions) {
+  const stopped = ledgers.some((l) => /^Waiting: batch/m.test(l.text)) || questions.some((q) => q.result === 'pending');
+  row.runs++;
+  if (questions.length) row.runsAsked++;
+  if (stopped) row.runsStopped++;
+  else if (questions.length) row.stopNotKnown++;
+  row.questions += questions.length;
+  for (const { result } of questions) row[result]++;
+}
+
+// The questions that two runs or more asked, in any words alike.
+function recurringOf(questions) {
+  const compared = questions.filter((q) => q.words.size >= 3)
+    .sort((a, b) => (a.file === b.file ? a.line - b.line : a.file < b.file ? -1 : 1));
+  return chain(compared, alike)
+    .map((group) => ({
+      runs: new Set(group.map((q) => q.run)).size,
+      repos: new Set(group.map((q) => q.repo)).size,
+      example: group.reduce((newest, q) => (q.start > newest.start ? q : newest)).text.slice(0, 200),
+      at: group.map((q) => `${q.file}:${q.line}`),
+    }))
+    .filter((entry) => entry.runs >= 2)
+    .sort((a, b) => b.runs - a.runs || (a.at[0] < b.at[0] ? -1 : 1));
+}
 
 function format(report) {
   const lines = Object.entries(report).map(([key, value]) => {
