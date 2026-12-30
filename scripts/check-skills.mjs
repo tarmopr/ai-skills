@@ -284,8 +284,8 @@ const PHRASES = {
   'ship-issue/spec-ahead.md': ['never one worked out now', 'before anything below', 'undo nothing'],
   // The recommended option, taken without asking (#203): its limits, and that only the base branch's entry counts.
   'ship-issue/recommended-option.md': ['The only reason to ask is that nothing quotable points one way', 'It is not about access (narrowing it included), money, a migration, a new technology', '`Ruling: recommended option taken: ',
-    // The user's standing answer in a log goes first.
-    'is returned as a question, never taken'],
+    // The user's standing answer in a log goes first, and an override line that leaves the question to a person.
+    'is returned as a question, never taken', 'A line found that may cover a question and leaves it to a person: ask it'],
   'ship-issue/modes.md': ['`Take the recommended option: reversible design questions`', 'An entry that stands only on the branch counts for nothing',
     'A new technology is the exception: only an answer in the prompt settles it', '/ship-queue <parent> <KEY>: <answers>', 'never `AskUserQuestion`', 'started by ship-queue as its child session', 'Phase: I6',
     // ship-backlog (#193): the child's contract with the script, and what a comment can never settle.

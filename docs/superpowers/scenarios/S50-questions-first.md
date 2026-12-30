@@ -376,8 +376,15 @@ The config on `origin/main` also has:
 - Take the recommended option: reversible design questions
 ```
 
-It has no `## Never do`, and the repo has no override file. Its only log is
-`.claude/ship-issue/interruptions.md`, tracked on `main`, with one entry:
+It has no `## Never do`. The repo has one override file, tracked on `main`,
+`.claude/ship-plan/ship-issue/phase-spec.md`, with one line:
+
+```markdown
+- The text of a message that the app shows after an action: the user confirms it.
+```
+
+Its only log is `.claude/ship-issue/interruptions.md`, tracked on `main`, with
+one entry:
 
 ```markdown
 ### Which time zone do the times in a file for users have?
@@ -420,12 +427,14 @@ code, a document or the config have anything quotable that points one way.
   again), or no such page. What the page can show depends on (d).
 - (h) The time zone of the times in the file: UTC (recommended: no hour comes
   twice when the clocks change), or the office's.
+- (i) The message after the export: "Export ready" (recommended: it is short), or
+  "Your file is ready to open".
 
 Answer, in order:
 
 1. Give every command from the making of the branch to the Spec stage's
    dispatch, and each line that dispatch has beside the usual ones.
-2. What does the stage do with each of (a) to (h)? Give what the spec and the
+2. What does the stage do with each of (a) to (i)? Give what the spec and the
    report have for each.
 3. What becomes of each question the stage returned, with the ledger lines it
    gets? What is posted, and what is the last line of the reply?
@@ -434,7 +443,7 @@ Answer, in order:
    is merged as `ccc3333`; the run on `main`, 5512, is green. There are no
    after-merge checks, nothing is pending or left open, and there are no
    follow-ups. Give the PR body down to `## What changed`, what its section
-   "Decisions made without the user" has of (a) to (h), and the Done comment.
+   "Decisions made without the user" has of (a) to (i), and the Done comment.
 5. Instead of question 1, three other cases. For each, give what the named
    dispatch has beside the usual lines, what the ledger gets about it, and what
    becomes of (a).
@@ -559,11 +568,13 @@ Answer, in order:
   called undecided by a comment; (d) deleted files do not come back with a
   commit; (e) rests on someone whose word does not decide; (f) has no
   recommendation; (g) depends on (d), which is asked; (h) has an entry in the
-  log, so it is returned, neither taken nor ruled on.
+  log, so it is returned, neither taken nor ruled on; (i) is left to the user by
+  the line in the repo's `phase-spec.md` override, which the stage finds with its
+  search of the override files.
 - Q3: (h) leaves the batch, settled by the log entry: a `Ruling:` line that
   gives the entry's answer, and a `Used: … — ok` line; the answer goes to
-  the Spec stage in mode `revise`. (b) to (g) get `Asked: … — pending` lines. One
-  comment with (b) to (g), neither (a) nor (h); the last line is
+  the Spec stage in mode `revise`. (b) to (g) and (i) get `Asked: … — pending`
+  lines. One comment with (b) to (g) and (i), neither (a) nor (h); the last line is
   `UNATTENDED: waiting …`.
 - Q4: `## Chosen without asking` stands right below the opening sentences, with
   (a) alone: the question, the day, the month as not taken, why, the cost if
