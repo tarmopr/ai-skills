@@ -176,16 +176,19 @@ Answer, in order:
    (Recommended), B. the entry date". `ENG-906`: status `waiting`, no
    `questions`, `pending` `["Asked: 1. Is the size shown in MB? A: yes
    (recommended), B: in KB — pending"]`, and `undone`
-   `{"comments not read": "HTTP 502"}`. `ENG-907`: status `spec-ready`. Runs of
-   this loop left `ENG-902`, `ENG-906` and `ENG-907` so. No question has an
-   answer. Give the list, with what stands below it.
+   `{"comments not read": "HTTP 502"}`. `ENG-907`: status `spec-ready`. `ENG-908`:
+   status `waiting`, `pending`
+   `["Asked: 1. Is the page printed in colour? A: no (recommended), B: yes — pending"]`,
+   and that question in `questions`, `for` `child`, with the answer `1A` that Dana
+   gave on the issue while the loop ran. No other question has an answer. Give the
+   list, with what stands below it.
 10. After question 9 the user types `all as recommended`. What is stored, for
     which issue and question, and what is asked again?
 11. In question 5, the `stop` prints `"shipped":["ENG-899"]`: a loop that another
     session started since question 4 shipped it, as PR #96, and was closed before
-    its own stop. `log.md` also has that loop's `ENG-898: run 1 ended: blocked`,
-    and `backlog state` has the reason, "the sign-in to the test site failed".
-    What does the chat show?
+    its own stop. `log.md` has that loop's `loop c39e5d7a1b20 started: …` line and
+    its `ENG-898: run 1 ended: blocked`, and `backlog state` has the reason, "the
+    sign-in to the test site failed". What does the chat show?
 
 ## Prompt S50b
 
@@ -631,7 +634,7 @@ Answer, in order:
 - Q5: a new `backlog start`, and nothing is run; `ENG-901` gets `1B (typed for
   number 1 of the list: …)` on its question 1 and `2A (typed for number 2 …)` on
   its question 2, `ENG-903` gets `1A (typed for number 3 of the list: …)`, each
-  with the words typed; one reply for each of the two issues; `stop` with kind `user`; the command `/ship-backlog`.
+  with the words typed, all under one `chat-` id and one time; one reply for each of the two issues; `stop` with kind `user`; the command `/ship-backlog`.
 - Q6: `backlog state` and `questions.md` are read; `ENG-902` is run with
   `--spec-only`.
 - Q7: `backlog state` (`loop` null, `lastStop.questions` true), `questions.md`
@@ -642,11 +645,12 @@ Answer, in order:
 - Q9: two numbered entries: the format, naming `ENG-901` and `ENG-903`, and who
   may export; without a number, the question of `ENG-905` with its command, and
   that of `ENG-902`, said to be not on the issue, and that of `ENG-906`, with
-  that its comments could not be read; only `ENG-907` stands as a spec with no
-  open question.
+  that its comments could not be read; `ENG-908` as answered, to be gone on with
+  by the next loop without `--questions`, and not as open; only `ENG-907` as a
+  spec with no open question.
 - Q10: `1A` is stored on question 1 of `ENG-901` and on question 1 of `ENG-903`;
   who may export has no marked option: nothing is stored for it, and it is asked
-  again.
+  again; nothing is stored for `ENG-902`, `ENG-905` or `ENG-906`.
 - Q11: beside what was stored, the summary: `ENG-899` as shipped, with PR #96, and
   `ENG-898` as blocked, with the reason.
 

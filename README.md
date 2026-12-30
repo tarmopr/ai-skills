@@ -73,13 +73,14 @@ lasts in headless children over several days.
 - **What it writes,** besides what `ship-issue` does: assigns the issue to you, comments, fills empty priorities, adds
   and removes the blocked label, and makes and removes its own worktrees under `.claude/worktrees/`. It never touches
   production or another person's issue, and creates no label or milestone.
-- **Questions first:** `--questions` writes the specs of the top issues, one after another, waiting for no answer on the
-  way, and ends with one numbered list of the open questions. An issue that itself names an open decision gets its spec
-  too, not a question first. Answer in the chat or on the issues, then start `/ship-backlog`: it ships what is answered.
-  Before it builds on such a spec, the run checks whether the issue, or a file the spec names on the base branch,
-  changed, and redoes the spec where it did. With `--max <n>` it stops after `n` spec runs, a blocked one counted;
-  without, it goes through every ready issue. An issue that ships more than 24 hours after its spec takes a place
-  in `Max issues per day:` again on that day. Building can still raise a question that no spec saw.
+- **Questions first:** `--questions` writes the specs of the top issues, one after another, waiting for no answer on
+  the way, and ends with one numbered list of the open questions. An issue that itself names an open decision gets its
+  spec too, not a question first. Answer in the chat or on the issues, then start `/ship-backlog`: it ships what is
+  answered. Before it builds on such a spec, the run checks whether the issue, or a file the spec names on the base
+  branch, changed, and redoes the spec where it did. With `--max <n>` it stops after `n` spec runs, a blocked one
+  counted; without, it goes on until no issue is ready or another limit or a fault stops it. An issue that ships more
+  than 24 hours after its spec takes a place in `Max issues per day:` again on that day. Building can still raise a
+  question that no spec saw.
 - **How to answer:** reply on the issue, for example `1A, 2B`, or in your own words; `retry` after you have put a block
   right; `skip it`, and later `go on`. Yours and the `Answers from:` people's answers count. Changing the issue's text
   answers no question that was asked: say it in a comment. A decision by anyone else becomes an option that you confirm.
