@@ -78,6 +78,20 @@ test('a real heredoc still hides its body', () => all([
   `cat <<A\nt\nA\ncat <<A\n${DELETE}\nA`, `x=$(cat <<a\n${DELETE}\na\n)`, `grep "<<X y" f; cat <<EOF\n${DELETE}\nEOF`,
 ], false));
 
+test('a very long line gets its answer well within the time limit of the hook', () => {
+  const lines = [
+    [false, '<<a\n'.repeat(20000)], [false, `cat <<${'a'.repeat(64000)}`], [false, `sudo ${'az update --x '.repeat(1500)}`],
+    [false, `sudo ${Array.from({ length: 20000 }, (_, i) => `w${i}`).join(' ')}`], [true, `${'<<a\n'.repeat(20000)}${DELETE}`],
+    [false, `sudo ${'sh '.repeat(4000)}"${'a '.repeat(4000)}"`], [false, `az x update --size-${'in-size-'.repeat(20000)}!`],
+    [true, `az x update --size=${'a'.repeat(200)}`], [true, `az x update --${'a'.repeat(92)}-count 2`], // a name of 100
+  ];
+  for (const [n, [want, line]] of lines.entries()) {
+    const from = performance.now();
+    assert.equal(risky(line), want, `line ${n}`);
+    assert.ok(performance.now() - from < 1000, `line ${n}`);
+  }
+});
+
 const CONFIG = `## Gates
 - kubectl get
 

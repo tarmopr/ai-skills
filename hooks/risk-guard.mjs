@@ -26,7 +26,9 @@ const BUILT_IN = [...VERBS, ...SHORT].map((words) => `az ${words}`);
 const SIZE = /^--([a-z0-9-]+-)?(sku(-name|-tier)?|tier|sizes?|capacity|count|replicas|cpu|memory|iops|mbps|mibps|throughput|storage|quota|dtu|v-?cores|instances|executors|workers|nodes|units?|objective|edition|burst|partitions|bandwidth|(performance|service)-level)(-(max|min|limit|request|bytes|gb|mb|read-only|read-write|gbps|mibps|in-[a-z]+))*$/;
 // Names that end like a size and set none.
 const NO_SIZE = /^--(enable|disable)-|-(alerts-storage|approver-count|batch-size|blob-size|blocked-nodes|completion-count|delivery-count|message-size(-in-[a-z]+)?|rsa-size|seed-nodes)$|^--(os-sku|sample-size|window-size|use-uncompressed-size|prioritize-unhealthy-instances|organizational-unit)$/;
-const setsSize = (arg) => { const [option] = arg.split('=', 1); return SIZE.test(option) && !NO_SIZE.test(option); };
+// `SIZE` takes a time that grows with the square of a name's length, so a name over 100 characters is not
+// tested. The longest option found in az 2.90.0 has 67.
+const setsSize = (arg) => { const [option] = arg.split('=', 1); return option.length <= 100 && SIZE.test(option) && !NO_SIZE.test(option); };
 
 const NOTHING_HAPPENS = /^(--help|--what-if|--dryrun|--dry-run(=(client|server))?)$/;
 // What may stand before a command. After a wrapper, a shell or a function of the line, any later word may be the program.
@@ -116,6 +118,9 @@ function withoutHeredocs(line) {
 export function risky(line, entries = BUILT_IN, outer = []) {
   const text = withoutHeredocs(String(line ?? ''));
   const functions = [...outer, ...[...text.matchAll(FUNCTION)].map((m) => m[1] ?? m[2])];
+  // The programs the entries name. In one command only the first word of each, and the first shell, is judged: what
+  // follows a later one follows it too, and a long command would be read once for every word.
+  const programs = new Set(entries.map((e) => name(e.split(/\s+/, 1)[0])));
   for (const [all, skipsComments] of commandsOf(text)) {
     // The second reading is for a `#` that is no comment. It takes a real comment's words for arguments, so they are cut,
     // up to the next separator. A `;` or an apostrophe in a comment can so cost one prompt too many.
@@ -124,13 +129,19 @@ export function risky(line, entries = BUILT_IN, outer = []) {
     const start = words.findIndex((w) => !BEFORE.test(w));
     const first = name(words[start] ?? '');
     const wraps = WRAPPER.test(first) || SHELL.test(first) || functions.includes(first);
+    const unjudged = new Set(programs);
+    let shell = false;
+    const quiet = words.findLastIndex((w) => NOTHING_HAPPENS.test(w)); // no word before it runs anything
     for (const [i, word] of words.entries()) {
       if (/^(\w+=)?\$\(/.test(word) && word !== line && risky(word, entries, functions)) return true;
       const isProgram = i === start || (wraps && i > start);
       if (!isProgram) continue;
-      const args = words.slice(i + 1);
-      if (SHELL.test(name(word)) && args.some((a) => /\s/.test(a) && risky(a, entries, functions))) return true;
-      if (!args.some((a) => NOTHING_HAPPENS.test(a)) && listed(entries, name(word), args)) return true;
+      const program = name(word);
+      if (!shell && SHELL.test(program)) {
+        shell = true;
+        if (words.slice(i + 1).some((a) => /\s/.test(a) && risky(a, entries, functions))) return true;
+      }
+      if (i >= quiet && unjudged.delete(program) && listed(entries, program, words.slice(i + 1))) return true;
     }
   }
   return false;
