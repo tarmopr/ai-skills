@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 // PreToolUse hook for Bash: ask before a command that scales, resizes or deletes something that is running, and point
 // to the risk-check skill. A reminder, not a security boundary. What gets through: a script, an alias, a function that
-// holds the program itself, a variable, a heredoc fed to a shell, a substitution in the middle of a quoted text, a
-// command between a `<<X` in quotes or a comment and a line `X`, another tool or another CLI.
-// The list is `BUILT_IN` plus the config's `## Risky commands`.
+// holds the program itself, a variable, a heredoc fed to a shell, a substitution in a quoted text that does not start
+// with `$(`, a command between a `<<X` in quotes or a comment and a line `X`, the rest of a command after a `#` in
+// nested quotes, `az rest`, `az … update --set`, another tool or another CLI.
+// The list is `BUILT_IN`, each `az … update` with an option that sets a size, and the config's `## Risky commands`.
 // Node only, no dependencies. Any internal error allows the call.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -20,9 +21,10 @@ const SHORT = ['sql db update -c', 'sql db update -e', 'sql elastic-pool update 
   'cosmosdb mongocluster update -d', 'disk update -z', 'disk config update -z', 'managed-cassandra datacenter update -n', 'maps account update -s',
   'storage share-rm update -q', 'webapp update -i', 'webapp update -w'];
 const BUILT_IN = [...VERBS, ...SHORT].map((words) => `az ${words}`);
-// An `az … update` with an option that sets a size is listed too. Its name ends in a word for a size, then at most a
-// bound or a unit. A list of names was always short of some: 266 update commands of az 2.90.0 have 144 of them.
+// An option sets a size when its name ends in a word for a size, then at most bounds or units. A rule, since a list of
+// names was always short of some: the update commands of az 2.90.0 have 144 such options.
 const SIZE = /^--([a-z0-9-]+-)?(sku(-name|-tier)?|tier|sizes?|capacity|count|replicas|cpu|memory|iops|mbps|mibps|throughput|storage|quota|dtu|v-?cores|instances|executors|workers|nodes|units?|objective|edition|burst|partitions|bandwidth|(performance|service)-level)(-(max|min|limit|request|bytes|gb|mb|read-only|read-write|gbps|mibps|in-[a-z]+))*$/;
+// Names that end like a size and set none.
 const NO_SIZE = /^--(enable|disable)-|-(alerts-storage|approver-count|batch-size|blob-size|blocked-nodes|completion-count|delivery-count|message-size(-in-[a-z]+)?|rsa-size|seed-nodes)$|^--(os-sku|sample-size|window-size|use-uncompressed-size|prioritize-unhealthy-instances|organizational-unit)$/;
 const setsSize = (arg) => { const [option] = arg.split('=', 1); return SIZE.test(option) && !NO_SIZE.test(option); };
 
@@ -55,7 +57,8 @@ export function risky(line, entries = BUILT_IN, outer = []) {
   const text = String(line ?? '').replace(HEREDOC, '$3');
   const functions = [...outer, ...[...text.matchAll(FUNCTION)].map((m) => m[1] ?? m[2])];
   for (const [all, skipsComments] of commandsOf(text)) {
-    // The second reading is for a `#` that is no comment. It takes a real comment's words for arguments, so they are cut.
+    // The second reading is for a `#` that is no comment. It takes a real comment's words for arguments, so they are cut,
+    // up to the next separator. A `;` or an apostrophe in a comment can so cost one prompt too many.
     const comment = skipsComments ? -1 : all.findIndex((w) => w.startsWith('#'));
     const words = comment < 0 ? all : all.slice(0, comment);
     const start = words.findIndex((w) => !BEFORE.test(w));

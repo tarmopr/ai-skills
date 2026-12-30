@@ -19,7 +19,7 @@ test('each listed command is caught, with its flags in any order', () => all([
   'az aks nodepool delete-machines -n p --machine-names m',
 ], true));
 
-// The options of `az … update` that set a size, by the help of az 2.90.0, written out: the hook has a rule for them, not a list.
+// Options of `az … update` that set a size, from the help of az 2.90.0. Most of them, written out: the hook has a rule, not a list.
 test('each option that sets a size is caught on an update, and one that only sounds like it is not', () => {
   const sizes = `access-tier auto-scale-iops auxiliary-sku bandwidth bandwidth-gbps bandwidth-in-gbps bastion-scale-units bastion-sku bursting-max-mibps capacity continuous-tier
     control-plane-scaling-size coordinator-server-edition coordinator-storage-quota-in-mb coordinator-v-cores count cpu cpu-limit cpu-request current-node-vm-size custom-throughput-mibps
@@ -119,7 +119,7 @@ test('the hook asks and never allows; it adds the repo list to the built-in one,
   for (const c of ['kubectl delete pod x', DELETE]) assert.deepEqual(call(c, join(dir, 'sub')), builtIn, c);
   assert.equal(call('kubectl get pods'), '');
   // The call that config-format.md gives to try an entry: no `cwd` in the input.
-  assert.deepEqual(run('{"tool_input":{"command":"terraform destroy"}}', dir), builtIn);
+  assert.deepEqual(run('{"tool_input":{"command":"terraform destroy -target=module.queue"}}', dir), builtIn);
   assert.equal(run('not json'), '');
 });
 
