@@ -141,6 +141,29 @@ full review panel (`verify-and-fix` section 4; in its `--comments` mode, on the 
 it keeps `thorough`'s seats (**Model defaults**). Default: none: the diff's
 size, fan-out and the built-in risk classes decide.
 
+### `## Risky commands`
+
+```markdown
+- `kubectl delete`
+- terraform destroy
+- ./ops/scale-down.sh
+```
+
+Commands that should bring up the `risk-check` skill before they run, one per
+bullet, with or without backticks: the program, then words of its subcommand
+that stand side by side in the call, then options that may stand anywhere in it.
+A note may follow a command only in backticks: without them the whole bullet is the command.
+No skill acts on this section. The plugin's hook `hooks/risk-guard.mjs` does, in
+every Claude Code session in this checkout, with or without a ship run: a call
+that matches needs a yes at the permission prompt, and is refused where nobody
+can answer, as in a headless child. So list no command that a ship
+run needs: one that a gate, `## Prerequisites` or `## After merge` runs. The bullets add to the built-in list (Azure's `az`: a
+delete, purge, scale or resize, and an update with an option that sets a size)
+and take nothing away from it. A call with `--help`, `--what-if`, `--dry-run` or
+`--dryrun` passes. It is a reminder: a script, another tool or a shell variable can hold
+the same command unseen. Default: none beyond the built-in list. Never written
+into a drafted config.
+
 ### `## Security extras`
 
 Bullets appended to the generic security checklist: this repo's tenancy or
@@ -519,6 +542,7 @@ A config change that loosens what a run checks or may do. These are:
 - a removed `Merge deploys to:`, or an environment removed from it;
 - a changed `Green:` or `Workflow:`;
 - a removed `## Risk paths` glob;
+- a removed `## Risky commands` bullet;
 - `Child permission mode: bypassPermissions`;
 - a gate `Notes` entry that changes how the gate is judged;
 - `## Follow-ups` `Triage: auto`, `Auto-run: on` or a larger `Max runs:`;

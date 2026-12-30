@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Structural checks for the tool-neutral ship-queue, ship-issue, ship-plan, verify-and-fix, analyze-run,
-// continue-handoff, groom-backlog, ship-backlog and retro skills, and, in a full run, a private-data scan of the published .md files (C13).
+// continue-handoff, groom-backlog, ship-backlog, retro and risk-check skills, and, in a full run, a private-data scan of the published .md files (C13).
 // Behaviour is tested by the paper scenarios in docs/superpowers/scenarios/; this pins shape only.
 import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { basename, join, dirname, resolve, relative } from 'node:path';
@@ -83,6 +83,8 @@ const FILES = {
     '### `## Backlog`',
     // Effort profiles (2026-12-05).
     '### `## Profile`',
+    // risk-check (#199).
+    '### `## Risky commands`',
   ],
   // Effort profiles (2026-12-05): every lever and its value per level, in one file.
   'ship-plan/profiles.md': ['## Resolving the level', '## Downshift', '## Levers', '## Round cap',
@@ -191,6 +193,8 @@ const FILES = {
   'ship-backlog/comments.md': ['## Who can answer', '## Judge a comment', '## When a run is blocked'],
   // ship-backlog --questions (#203): the specs first, then one list of the open questions.
   'ship-backlog/questions.md': ['## The rounds', '## The list', '## Answers typed after the stop'],
+  // risk-check (#199): the check before a risky change.
+  'risk-check/SKILL.md': ['## Rules', '## 1. The change', '## 2. The limit', '## 3. What depends on it', '## 4. The way back', '## 5. Show it, then stop'],
 };
 
 // C2: headings that moved out and must not be left behind (prefix match, outside fences).
@@ -919,6 +923,10 @@ const PHRASES = {
     'that covers the issue goes on to build the issue and merge it',
     // An answer typed for a held issue is not lost (#221).
     "An answer to a held issue's question is stored as any other's"],
+  // risk-check (#199): it only reads and reports, and an assumed claim is a question.
+  'risk-check/SKILL.md': ['**Never make the change,**', '**This is no permission.**', 'is a question to the user,** never a reason to go on',
+    'the maximum and not the average', '**In the same unit.**', 'write "cannot be undone" in place of the command',
+    "do not make the change. The check goes into the run's report"],
   // analyze-run (#59).
   'analyze-run/SKILL.md': ['Read-only', 'Names nothing from the analyzed repo', 'files no issue', 'API prices only as a proxy', 'none is counted or computed by hand', 'scripts/usage.mjs',
     // Review depth by risk (#62).
@@ -1459,6 +1467,7 @@ const ALLOWED_TOOLS = {
   'analyze-run': ['Bash(node ${CLAUDE_SKILL_DIR}/../ship-plan/scripts/usage.mjs *)'],
   'continue-handoff': ['gather', 'list', 'mark'].map((s) => `Bash(node \${CLAUDE_SKILL_DIR}/../handoff/scripts/${s}.mjs*)`),
   retro: [],
+  'risk-check': [],
   'groom-backlog': [
     'Bash(git remote get-url origin)', 'Bash(git log *)', 'Bash(git grep *)', 'Bash(gh auth status)', 'Bash(gh repo view *)',
     'Bash(gh issue list *)', 'Bash(gh issue view *)', 'Bash(gh issue edit *)', 'Bash(gh issue comment *)', 'Bash(gh issue close *)',
