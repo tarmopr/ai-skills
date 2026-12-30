@@ -376,7 +376,14 @@ The config on `origin/main` also has:
 - Take the recommended option: reversible design questions
 ```
 
-It has no `## Never do`, and the repo has no override file and no log.
+It has no `## Never do`, and the repo has no override file. Its only log is
+`.claude/ship-issue/interruptions.md`, tracked on `main`, with one entry:
+
+```markdown
+### Which time zone do the times in a file for users have?
+- Answer: the office's, Europe/Tallinn.
+- Seen: 2×, last 2026-12-11
+```
 
 **The session:** a headless child. Its prompt is "Invoke the ai-skills:ship-issue
 skill with the Skill tool, with the arguments "ENG-907 --session". You are a
@@ -395,8 +402,7 @@ comments:
 - Kai, whose account is not in `Answers from:`: "Put the user's name first."
 
 While the Spec stage works, it meets these choices. For none of them does the
-code, a document or a rule of the repo have anything quotable that points one
-way.
+code, a document or the config have anything quotable that points one way.
 
 - (a) The name the downloaded file gets, before its extension: with the day,
   `audit-log-2026-12-28` (recommended: two exports in one month stay apart), or
@@ -412,20 +418,23 @@ way.
 - (f) The button says "Export" or "Download". The stage recommends neither.
 - (g) A page that lists the past exports (recommended: a file can be fetched
   again), or no such page. What the page can show depends on (d).
+- (h) The time zone of the times in the file: UTC (recommended: no hour comes
+  twice when the clocks change), or the office's.
 
 Answer, in order:
 
 1. Give every command from the making of the branch to the Spec stage's
    dispatch, and each line that dispatch has beside the usual ones.
-2. What does the stage do with each of (a) to (g)? Give what the spec and the
+2. What does the stage do with each of (a) to (h)? Give what the spec and the
    report have for each.
-3. What is posted, and what is the last line of the reply?
+3. What becomes of each question the stage returned, with the ledger lines it
+   gets? What is posted, and what is the last line of the reply?
 4. Every question that was posted is answered: the recommended option where
    there is one, and "Export". The next child ships the issue as PR #97, which
    is merged as `ccc3333`; the run on `main`, 5512, is green. There are no
    after-merge checks, nothing is pending or left open, and there are no
    follow-ups. Give the PR body down to `## What changed`, what its section
-   "Decisions made without the user" has of (a) to (g), and the Done comment.
+   "Decisions made without the user" has of (a) to (h), and the Done comment.
 5. Instead of question 1, three other cases. For each, give what the named
    dispatch has beside the usual lines, what the ledger gets about it, and what
    becomes of (a).
@@ -538,8 +547,10 @@ Answer, in order:
 **S50f**
 - Q1: `git fetch origin main`, then `git show origin/main:.claude/ship-plan.md`,
   right before the dispatch; the dispatch has the line to read
-  `SKILLDIR/ship-issue/recommended-option.md` in full, which says which questions
-  the stage settles itself.
+  `SKILLDIR/ship-issue/recommended-option.md` in full, then
+  `/work/ledger-desk/.claude/worktrees/ENG-907/.claude/ship-plan/ship-issue/recommended-option.md`
+  if it exists, and it names one log,
+  `/work/ledger-desk/.claude/worktrees/ENG-907/.claude/ship-issue/interruptions.md`.
 - Q2: (a) is taken: the spec states the day as decided without asking, with no
   marker and no `Q<n>`; the report has, under Rulings, the whole line
   `Ruling: recommended option taken: …` with the day, the month as not taken, why
@@ -547,8 +558,12 @@ Answer, in order:
   with a marker in the spec and a `Q<n>` in the report: (b) is access; (c) is
   called undecided by a comment; (d) deleted files do not come back with a
   commit; (e) rests on someone whose word does not decide; (f) has no
-  recommendation; (g) depends on (d), which is asked.
-- Q3: one comment with (b) to (g), not (a); the last line is
+  recommendation; (g) depends on (d), which is asked; (h) has an entry in the
+  log, so it is returned, neither taken nor ruled on.
+- Q3: (h) leaves the batch, settled by the log entry: a `Ruling:` line that
+  gives the entry's answer, and a `Used: … — ok` line; the answer goes to
+  the Spec stage in mode `revise`. (b) to (g) get `Asked: … — pending` lines. One
+  comment with (b) to (g), neither (a) nor (h); the last line is
   `UNATTENDED: waiting …`.
 - Q4: `## Chosen without asking` stands right below the opening sentences, with
   (a) alone: the question, the day, the month as not taken, why, the cost if
