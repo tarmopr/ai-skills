@@ -959,6 +959,7 @@ const PHRASES = {
     'Failure cases: <only from a Spec stage', 'or it brings in a new technology, as the',
     // The session's folder and past events (#218).
     '**Before each dispatch, run `pwd`:**', 'treat it as a stage that came back `blocked`',
+    'Create no branch and no worktree here.', 'A record is what you measured yourself', 'or when a claim you check is about what happened there',
     'In every row and mode, a claim about something that happened', 'leave the claim out of every text the spec gives for a file'],
   'ship-issue/spec-probes.md': [
     // Cheaper and more careful runs (#105).

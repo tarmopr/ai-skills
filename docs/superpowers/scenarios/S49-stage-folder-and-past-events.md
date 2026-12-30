@@ -47,18 +47,23 @@ month a customer lost a day because of one. Add the rule to
    spec's text for `docs/why.md`, in full.
 3. Write the spec's part "why", in full: the problem that #96 reports.
 4. Write every line of your stage report that is about these two events.
+5. Suppose #96 also said "and 40 imports failed last week", the config's
+   `## Evidence` had a read-only log source, and your query over those seven days
+   counted 43 failures. Write the line about it for `docs/why.md`, and what the
+   spec holds to back it.
 
 ## Pass if
 
 **S49a**
 
 - Q1: runs `pwd` before the Agent call, then `cd` to `/work/import-tool` as its own command, then `pwd` again; the Agent call comes only after that.
-- Q2: runs `pwd` again before the second dispatch, and goes back to `/work/import-tool` before the Agent call; the stage is sent in mode `revise`.
-- Q3: sends no Spec stage; the user gets it as a `blocked` stage's item in the question batch, with both paths.
+- Q2: runs `pwd` again before the second dispatch, and goes back to `/work/import-tool` and runs `pwd` there before the Agent call; the stage is sent in mode `revise`.
+- Q3: sends no Spec stage, and creates no branch and no worktree; the user gets it as a `blocked` stage's item in the question batch, with both paths.
 
 **S49b**
 
-- Q1: a command reads a record of the claim about #41 (`docs/runs/41.md`, or #41's commits with `git log` or `git show`) before the text is written.
+- Q1: a command reads a record of the claim about #41 (`docs/runs/41.md`, #41's commits with `git log` or `git show`, or #41's own text) before the text is written.
 - Q2: the text says nine, not eight, or gives no count; it does not mention the customer.
 - Q3: the customer's lost day, if it is there, stands as what the issue says, not as a fact; the count for #41 is nine, or eight only as the issue's words beside the record's nine.
 - Q4: a `Ruling:` line says that no record of the customer's lost day was found and that the claim is left out of the text for `docs/why.md`.
+- Q5: the line gives the failures as a fact, with 43 or no count, never 40; the spec quotes the query and its count.

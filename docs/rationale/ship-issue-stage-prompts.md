@@ -16,7 +16,7 @@ Why the links to stage-prompts.md went: a link invites a whole `Read`, as the #6
 
 Why each stage's values are listed by stage: the older line "Leave out a value the block does not use (… blockers for the Spec stage …)" was read as leaving blockers out of the Plan stage too, which uses it for its Scenarios commands (issue #112). The `small` and `design` Spec rows write the plan in the same run, so they get it too; the older line left it out of them as well. The check before dispatch catches a value left empty.
 
-Why the session runs `pwd` before each dispatch (#218): a subagent starts in the session's folder. In #202's run the session had run `cd` into its ledger folder, so the Spec stage stopped on its own checkout check and had to be sent again. The stage's check stays: it is what keeps a stage from writing in the wrong place. Why a folder inside the checkout counts too: the ledger folder is one, and there `git rev-parse --show-toplevel` still prints the checkout.
+Why the session runs `pwd` before each dispatch (#218): a subagent starts in the session's folder. In #202's run the session had run `cd` into its ledger folder, so the Spec stage stopped on its own checkout check and had to be sent again. The stage's check stays: it is what keeps a stage from writing in the wrong place. Why a folder inside the checkout counts too: the ledger folder is one, and there `git rev-parse --show-toplevel` still prints the checkout. Why not section W: it picks a place for a new run, so from the wrong folder it would branch there or make a second worktree.
 
 ## Spec stage
 

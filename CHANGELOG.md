@@ -7,7 +7,7 @@ The format, the tags and how to roll a change back are in
 ## 0.78.0 - 2026-12-30
 
 - ship-issue: before it sends the Spec or the Plan stage, the session checks that it stands in the run's checkout and goes back there when it does not. Before, such a stage stopped at once and had to be sent again ([#219](https://github.com/tarmopr/ai-skills/pull/219), [#218](https://github.com/tarmopr/ai-skills/issues/218)).
-- ship-issue: a spec holds a past event, and each count in it, to a record (git, a file, the issue it is about) before writing it, as the plan already did. What only the run's own issue says stays out of the text for files, and the spec gives it as the issue's words ([#219](https://github.com/tarmopr/ai-skills/pull/219), [#218](https://github.com/tarmopr/ai-skills/issues/218)).
+- ship-issue: a spec holds a past event to a record (a measurement, git, a file, the issue it is about) before writing it, as the plan already did, and each count in it too. What only the run's own issue says stays out of the text for files, and the spec gives it as the issue's words ([#219](https://github.com/tarmopr/ai-skills/pull/219), [#218](https://github.com/tarmopr/ai-skills/issues/218)).
 
 ## 0.77.0 - 2026-12-30
 
