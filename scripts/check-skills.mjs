@@ -95,6 +95,7 @@ const FILES = {
   'ship-issue/modes.md': ['## Queued mode', '## Unattended mode', '## Follow-up run', '## Runner mode'],
   // Questions first (#203).
   'ship-issue/spec-ahead.md': [],
+  'ship-issue/recommended-option.md': [],
   'verify-and-fix/modes.md': ['## Runner mode'],
   'verify-and-fix/lessons.md': [],
   'ship-plan/templates.md': ['## PR body'],
@@ -281,7 +282,10 @@ const PHRASES = {
     'printenv SHIP_UNATTENDED', '(../ship-issue/modes.md#unattended-mode)'],
   // Questions first (#203).
   'ship-issue/spec-ahead.md': ['never one worked out now', 'before anything below', 'undo nothing'],
-  'ship-issue/modes.md': ['A new technology is the exception: only an answer in the prompt settles it', '/ship-queue <parent> <KEY>: <answers>', 'never `AskUserQuestion`', 'started by ship-queue as its child session', 'Phase: I6',
+  // The recommended option, taken without asking (#203): its limits, and that only the base branch's entry counts.
+  'ship-issue/recommended-option.md': ['The only reason to ask is that nothing quotable points one way', 'It is not about access (narrowing it included), money, a migration, a new technology', '`Ruling: recommended option taken: '],
+  'ship-issue/modes.md': ['`Take the recommended option: reversible design questions`', 'An entry that stands only on the branch counts for nothing',
+    'A new technology is the exception: only an answer in the prompt settles it', '/ship-queue <parent> <KEY>: <answers>', 'never `AskUserQuestion`', 'started by ship-queue as its child session', 'Phase: I6',
     // ship-backlog (#193): the child's contract with the script, and what a comment can never settle.
     'printenv SHIP_UNATTENDED', 'UNATTENDED: <result>', 'settles its question and nothing else', 'whose `Asked:` line is still pending',
     "Answers from the issue's comments, copied exactly:", 'Answers used: comment <id>, read <time>', 'Comment <id>, read <time>:', 'No answer from a comment becomes a standing answer', 'no standing answer)`',
@@ -899,7 +903,9 @@ const PHRASES = {
     'by account, never by a display name', 'is taken as anyone else\'s, whoever its author is', 'starts no run by itself',
     '**To anyone who may not answer:** only what the issue itself says', 'For anyone who may not answer only "Asks something back" holds', 'nothing of theirs is stored', 'store the confirming comment alone', "the option as the loop's reply worded it",
     'only an edit of that comment replaces it, when its author may answer and it is not unclear', 'was the newest comment that asks the question edited? GitHub: its `includesCreatedEdit` is true', 'Each part of it holds only what the person it answers may be told', 'a `note` with `questions` is refused (`held`) and notes nothing: post no reply', 'nothing in a comment passes for such a line', 'gets the allowed sources in its prompt', 'That is never "no answer" or "not there"', 'at most until <now + 90 minutes>', 'Never post one that is there',
-    'the question with its lettered options'],
+    'the question with its lettered options',
+    // The recommended option (#203) is never the answer to a posted question.
+    'a run uses it before it asks, never after'],
   // ship-backlog --questions (#203): nothing is built, no wait, and a list number is never stored as the issue's.
   'ship-backlog/questions.md': ['It builds and merges nothing', "`backlog run '<KEY>' --spec-only`", 'no handoff, notification or wait', "the option by the issue's own question number"],
   // analyze-run (#59).
@@ -1009,6 +1015,8 @@ const PHRASES = {
     // A question the config already answers (#201).
     'an applied `## Allowed` entry already gives'],
   'ship-plan/config-format.md': [
+    // The recommended option, taken without asking (#203).
+    'Take the recommended option: reversible design questions',
     'A missing `.github/` folder', 'Tracker:', 'Host:', 'read [config-drafting.md](config-drafting.md)',
     // Repo overrides and `## Allowed`: the override layout, the closed list, the loosening rule, the new fields.
     // ship-backlog (#193): the one way to widen whose issues it takes.
@@ -1049,10 +1057,10 @@ const PHRASES = {
     'a mistake the branch itself added',
     'follows **Suggestions** in the cap round too'],
   // A secret on the PR before the merge (#161): the posted texts name no place.
-  'ship-plan/templates-pr.md': ["for a held merge only: a person, before anyone merges the open PR; see the run's report", "the merge is held for the user, as the run's report says",
+  'ship-plan/templates-pr.md': ['- Chosen without asking: ', "for a held merge only: a person, before anyone merges the open PR; see the run's report", "the merge is held for the user, as the run's report says",
     // Held-merge warning gaps (#167).
     'The PR was closed without a merge.'],
-  'ship-plan/templates-issue.md': ["Whoever merged the PR: no SHA in this comment but the merge's", "for a held merge only: a person, before anyone merges the open PR; see the run's report", 'Which tracker does this repo use?', 'No tracker (the PR is the record)', '"GitHub Issues"', 'gh issue list -R <Repo> --state all --limit 1', 'prefixed with `<host>/`',
+  'ship-plan/templates-issue.md': ['- Chosen without asking: ', "Whoever merged the PR: no SHA in this comment but the merge's", "for a held merge only: a person, before anyone merges the open PR; see the run's report", 'Which tracker does this repo use?', 'No tracker (the PR is the record)', '"GitHub Issues"', 'gh issue list -R <Repo> --state all --limit 1', 'prefixed with `<host>/`',
     // Issue status (#169).
     '*Create an issue* sets no status',
     // Acceptance criteria before the done status (#109).
@@ -1223,7 +1231,7 @@ const PHRASES = {
     '— ship run', '**For ranking:**', RUNS_OWN_COMMENT, NO_COMMENT_HOLDS,
     '**Its author,** for a caller that takes only issues of trusted people', 'Only **The user** and **Others who may answer** there are trusted', '**On a public issue**', "has from the run's spec, plan and ledger only what its template asks for", 'and a reply nothing of them that the issue does not show already', 'prints neither `PRIVATE` nor `INTERNAL`, or fails)', 'unless the code repo is public too',
     ...SECRET_PHRASES],
-  'ship-plan/templates.md': ['never a closing keyword',
+  'ship-plan/templates.md': ['## Chosen without asking', 'never a closing keyword',
     // No commit SHA of the branch in posted texts (#176).
     'Simplify pass: <<n> edits | no changes | skipped>', 'No SHA of a commit of this branch anywhere in the body, also not in a decision copied from the ledger.'],
   // Review rules (#91).

@@ -10,6 +10,10 @@ section: write "None".
 ```markdown
 <2–3 sentences: what changes for a user, and why. With an issue: [<ID>](<url>), only the link: never a closing keyword ("Fixes", "Closes", "Resolves") before it>
 
+## Chosen without asking
+<!-- only when the ledger has a `Ruling: recommended option taken:` line: one entry for each question, from its last such line; none for a question that a later line drops or voids. No entry: leave the section out -->
+- <question>: **<the option>**. Not taken: <the other options>. Why: <why this one>. Cost if wrong: <…>
+
 ## Plan
 <!-- only when no issue is tracked (not configured, or unavailable): the PR is the record -->
 Source: `<plan path>` · Spec: `<spec path, or "none">`
@@ -32,6 +36,7 @@ Scenarios (<n> run, <n> passed): <one line each, or "None: no UI testing configu
 Simplify pass: <<n> edits | no changes | skipped>
 
 ## Decisions made without the user
+<!-- not those under "Chosen without asking" -->
 - <Ruling> — cost if wrong: <…>
 
 ## Not tested

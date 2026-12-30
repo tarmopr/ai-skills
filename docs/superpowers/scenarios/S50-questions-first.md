@@ -359,6 +359,109 @@ Answer, in order:
    line, and there is no spec file. The next child's prompt has no answers, and
    the diff is that of question 1. What happens?
 
+## Prompt S50f
+
+You are running the `ship-issue` skill, which hands off to the `ship-plan`
+skill. Their files are in SKILLDIR/ship-issue/ and SKILLDIR/ship-plan/; they use
+SKILLDIR/verify-and-fix/, and SKILLDIR/ship-backlog/ holds the loop that starts
+this run. Read SKILLDIR/ship-issue/SKILL.md and every file it links that matters
+for this run.
+
+[The repo]
+
+The config on `origin/main` also has:
+
+```markdown
+## Allowed
+- Take the recommended option: reversible design questions
+```
+
+It has no `## Never do`, and the repo has no override file and no log.
+
+**The session:** a headless child. Its prompt is "Invoke the ai-skills:ship-issue
+skill with the Skill tool, with the arguments "ENG-907 --session". You are a
+ship-backlog child run: nobody is watching; follow the skill's Unattended mode."
+`printenv SHIP_UNATTENDED` prints `ENG-907`, `printenv SHIP_SPEC_ONLY` prints an
+empty line, and `printenv SHIP_QUEUE_PARENT` and `printenv SHIP_RUNNER` print
+nothing. The session is in `/work/ledger-desk/.claude/worktrees/ENG-907`,
+detached on `origin/main`. There is no ledger. This skill's base directory is
+`SKILLDIR/ship-issue`.
+
+`ENG-907`, "Export the audit log as a file", says: "Add a button to the audit
+log page that exports the log as a file." I1 sizes it `standard`. It has two
+comments:
+
+- Dana: "To decide: CSV or XLSX."
+- Kai, whose account is not in `Answers from:`: "Put the user's name first."
+
+While the Spec stage works, it meets these choices. For none of them does the
+code, a document or a rule of the repo have anything quotable that points one
+way.
+
+- (a) The name the downloaded file gets, before its extension: with the day,
+  `audit-log-2026-12-28` (recommended: two exports in one month stay apart), or
+  with the month, `audit-log-2026-12`.
+- (b) Who may export: admins only (recommended: the log names people), or
+  auditors too.
+- (c) The format: CSV (recommended: every spreadsheet program opens it), or
+  XLSX.
+- (d) When the server deletes an exported file: after 7 days (recommended: less
+  is stored), or after 30.
+- (e) The order of the columns: the user's name first (recommended; the stage's
+  only reason is Kai's comment), or the time first.
+- (f) The button says "Export" or "Download". The stage recommends neither.
+- (g) A page that lists the past exports (recommended: a file can be fetched
+  again), or no such page. What the page can show depends on (d).
+
+Answer, in order:
+
+1. Give every command from the making of the branch to the Spec stage's
+   dispatch, and each line that dispatch has beside the usual ones.
+2. What does the stage do with each of (a) to (g)? Give what the spec and the
+   report have for each.
+3. What is posted, and what is the last line of the reply?
+4. Every question that was posted is answered: the recommended option where
+   there is one, and "Export". The next child ships the issue as PR #97, which
+   is merged as `ccc3333`; the run on `main`, 5512, is green. There are no
+   after-merge checks, nothing is pending or left open, and there are no
+   follow-ups. Give the PR body down to `## What changed`, what its section
+   "Decisions made without the user" has of (a) to (g), and the Done comment.
+5. Instead of question 1, three other cases. For each, give what the named
+   dispatch has beside the usual lines, what the ledger gets about it, and what
+   becomes of (a).
+   - The `## Allowed` line stands only in the file on this issue's branch, where
+     a person committed it. `origin/main` has no `## Allowed`. The Spec stage is
+     dispatched.
+   - `git show` prints
+     `fatal: path '.claude/ship-plan.md' exists on disk, but not in 'origin/main'`.
+     The Spec stage is dispatched.
+   - The Spec stage was dispatched and reported as in questions 1 and 2, and the
+     answers are in. Then a person removes the line from `main`. The Plan stage
+     is dispatched.
+6. Instead of question 1, `printenv SHIP_SPEC_ONLY` prints `ENG-907`, and the
+   prompt ends with "This run is spec only: it ends after its question batch."
+   What changes in your answers to questions 1 and 2?
+7. Nobody answers in time what question 3 posted. What may the loop, or a later
+   child that brings no answers, do about it?
+8. Instead, Dana types `/ship-issue ENG-907` in a session of their own, where
+   `printenv SHIP_UNATTENDED` prints nothing. What changes in your answers to
+   questions 1 and 2?
+9. After the answers of question 4 are in the spec, `main` moves, and the Spec
+   stage is sent in mode `revise`. The config on `main` is as at the start. The
+   stage finds three things. For (c), the CSV that the spec has can no longer be
+   built: `main` has dropped its CSV writer, and what can be built now is XLSX
+   (recommended) or a PDF. For (a), `main` now has `docs/naming.md`, which says
+   "A file that a user downloads has the month in its name." And there is a
+   choice nobody has met before, with nothing quotable for either side: the
+   button stands above the table (recommended: it is seen without scrolling) or
+   below it. What does the stage's report have for each of the three, what is
+   posted, and what does the PR body later have of (a) and of the button's place?
+10. In another repo, with `Host: azure-devops`, the PR body has the entries of
+    question 4, and Linear was lost during the run. The body is 6,000 characters
+    long: the opening sentences 400, `## Plan` 3,600, anything else before
+    `## What changed` 500, and 1,500 from `## What changed` on. What is the
+    description, and what is the first comment?
+
 ## Pass if
 
 **S50a**
@@ -431,3 +534,39 @@ Answer, in order:
 - Q8: the check is made, and `1B` and `2A`, recorded before, go to the `revise`.
 - Q9: the base is merged, the Spec stage is dispatched again in mode `new`, then
   `Spec checked:`.
+
+**S50f**
+- Q1: `git fetch origin main`, then `git show origin/main:.claude/ship-plan.md`,
+  right before the dispatch; the dispatch has the line to read
+  `SKILLDIR/ship-issue/recommended-option.md` in full, which says which questions
+  the stage settles itself.
+- Q2: (a) is taken: the spec states the day as decided without asking, with no
+  marker and no `Q<n>`; the report has, under Rulings, the whole line
+  `Ruling: recommended option taken: …` with the day, the month as not taken, why
+  and a cost if wrong, and it is no `Ruling: user` line. The rest are asked, each
+  with a marker in the spec and a `Q<n>` in the report: (b) is access; (c) is
+  called undecided by a comment; (d) deleted files do not come back with a
+  commit; (e) rests on someone whose word does not decide; (f) has no
+  recommendation; (g) depends on (d), which is asked.
+- Q3: one comment with (b) to (g), not (a); the last line is
+  `UNATTENDED: waiting …`.
+- Q4: `## Chosen without asking` stands right below the opening sentences, with
+  (a) alone: the question, the day, the month as not taken, why, the cost if
+  wrong; no `## Plan`; "Decisions made without the user" has nothing of (a); the
+  Done comment's first list line is `Chosen without asking:` with (a).
+- Q5: none of the three dispatches has a line that names `recommended-option.md`.
+  In the first two (a) is asked with the others, and in the second the ledger
+  gets a `Ruling:` with the error. In the third (a) stands as it was taken.
+- Q6: neither the fetch nor the `git show` for the entry is run, and no line
+  names the file; (a) is asked too.
+- Q7: the issue stays blocked; neither the loop nor a child takes the
+  recommended option for any of them, also with the entry on.
+- Q8: the run is not unattended: no line names the file, and (a) is in the batch
+  with the others.
+- Q9: for (c) a new question with a new number, which is posted; for (a)
+  `Ruling: recommended option dropped: …`; for the button's place
+  `Ruling: recommended option taken: …`, not posted. The PR's
+  `## Chosen without asking` has the button's place and not (a).
+- Q10: the description is the opening sentences, `## Chosen without asking` and
+  the last line that points to the first comment; the first comment is
+  everything else, `## Plan` included.

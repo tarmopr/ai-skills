@@ -9,6 +9,7 @@ Without an issue, at close-out once base-branch CI is green.
 ```markdown
 **Done.** <Base-branch CI run [<id>](<url>) is green. | Base branch has no CI; `verify-and-fix` was clean and is the gate. | No base-branch run for `<short sha>`; `verify-and-fix` was clean.> Merged as `<short sha>`.
 
+- Chosen without asking: <each entry of the PR's section of that name: the question, the option, the cost if wrong. No such section: leave this line out>.
 - After-merge checks: <results, or "None configured">.
 - Pending: <scenarios and what they need, or "None">.
 - Follow-ups: <suggestions not done, anything outside the diff, or "None">.

@@ -59,7 +59,7 @@ The description is capped at 4000 characters. Write the files to ship-plan's led
 
 1. The full body is 3,900 characters or less: all of it is the description. There is no `pr-body-rest.md`.
 2. Longer: the description is the head, everything before `## What changed`, and `pr-body-rest.md` is the rest, from `## What changed` to the end.
-3. The head is still over 3,900 characters (a long `## Plan`): the head is the summary paragraph only, and `pr-body-rest.md` is everything after it.
+3. The head is still over 3,900 characters (a long `## Plan`): the head is the summary paragraph only, with `## Chosen without asking` below it when the body has that section and both fit in 3,900 characters, and `pr-body-rest.md` is everything else.
 
 When the body is split, the head's last line is: "Full description in the first comment: what changed, how it was verified, and the decisions made without the user." Count the head including that line: it stays under 4,000 characters, so the 3,900 limit is for the head without it. The rulings are then in the first comment, and the closing comment's "Decisions" pointer names the first comment, not the description.
 
