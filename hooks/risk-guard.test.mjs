@@ -70,7 +70,9 @@ test('a `<<X` that opens no heredoc hides nothing', () => all([
   `cat <<EOF\n${DELETE}`, `echo "$(cat <<a\nt\na\n${DELETE}\na\n)"`, `echo "\`ls # c\`" 'x\n <<Z y'\\'\n${DELETE}\nZ`, `xargs az group list --help az group delete -n x`,
   `cat <<A\nt\nA\n${DELETE}`, `ls;# <<EOF\n${DELETE}\nEOF`, `cat <<A\n<<B\nA\n${DELETE}\nB`, `x="\`echo "a <<Z b"\`"\n${DELETE}\nZ`,
   // A `#` that is no comment, on the line of a heredoc whose body has an apostrophe.
-  `echo \${v%% #*}; cat <<EOF\nit's\nEOF\n${DELETE}`, `echo \${v:-$(ls)} $((2 #a\n)); cat <<EOF\nit's\nEOF\n${DELETE}`,
+  `echo \${v%% #*}; cat <<EOF\nit's\nEOF\n${DELETE}`, `echo "\${v%%" #"*}"; cat <<EOF\nit's\nEOF\n${DELETE}`, `echo $((2 #a)); cat <<EOF\nit's\nEOF\n${DELETE}`, `nix run $(pwd)#gen; cat <<EOF\nit's\nEOF\n${DELETE}`,
+  `cat a\\ #b <<EOF\nit's\nEOF\n${DELETE}`, `echo $(( $(cat <<EOF\nit's\nEOF\n) + 1 ))\n${DELETE}`,
+  `echo \\$'a\\'; cat <<EOF\nit's\nEOF\n${DELETE}`, `echo \${v//<<X }\n${DELETE}\nX`, `ls # \`a\` <<EOF\n${DELETE}\nEOF`, `ls \\\n# <<EOF\n${DELETE}\nEOF`,
 ], true));
 
 test('a real heredoc still hides its body', () => all([
@@ -79,7 +81,8 @@ test('a real heredoc still hides its body', () => all([
   `git commit -m "$(cat <<'EOF'\n5" wide\n${DELETE}\nEOF\n)"`,
   `cat <<A\nt\nA\ncat <<A\n${DELETE}\nA`, `x=$(cat <<a\n${DELETE}\na\n)`, `grep "<<X y" f; cat <<EOF\n${DELETE}\nEOF`,
   `cat << EOF > f\n${DELETE}\nEOF`, `cat <<\\EOF>f\n${DELETE}\nEOF`, `cat <<A <<B\n${DELETE}\nB`, `cat <<A\nit's\nA\ncat <<B\n${DELETE}\nB`,
-  `echo \${v%% #*}; cat <<EOF\n${DELETE}\nEOF`, `echo "\${v}" \${v}; cat <<EOF # don't\n${DELETE}\nEOF`, `n=\${x%%(*}; case a in a) cat <<EOF\n${DELETE}\nEOF\nesac`,
+  `echo \${v%% #*}; cat <<EOF\n${DELETE}\nEOF`, `echo "\${v}" \${v}; cat <<EOF # don't\n${DELETE}\nEOF`, `n=\${x%%(*}; case a in a) cat <<EOF\n${DELETE}\nEOF\nesac`, `echo \${v:-$(cat <<EOF\n${DELETE}\nEOF\n)}`,
+  `echo \${v%%) #*}; cat <<EOF\n${DELETE}\nEOF`, `echo "\${v%%" #"*}"; cat <<EOF\n${DELETE}\nEOF`, `echo "\${v//'"'/} \${v:-it's}"; cat <<EOF\n${DELETE}\nEOF`, `cat <<EOF| tee f\n${DELETE}\nEOF`, `(cat <<EOF)\n${DELETE}\nEOF`,
 ], false));
 
 test('a very long line gets its answer well within the time limit of the hook', () => {

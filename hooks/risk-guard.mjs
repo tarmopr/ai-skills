@@ -2,9 +2,9 @@
 // PreToolUse hook for Bash: ask before a command that scales, resizes or deletes something that is running, and point
 // to the risk-check skill. A reminder, not a security boundary. What gets through: a script, an alias, a function that
 // holds the program itself, a variable, a heredoc fed to a shell, a substitution in a heredoc's body or in a quoted
-// text that does not start with `$(`, the rest of a command after a `#` in nested quotes, a command after a
-// heredoc whose body has an odd quote and whose line has a `((` that is two subshells or a `#` in `[[ … ]]` or after `\ `,
-// `az rest`, `az … update --set`, another tool or another CLI.
+// text that does not start with `$(`, the rest of a command after a `#` or an odd quote in nested quotes, a
+// command after a heredoc whose body has an odd quote and whose line has a `((` that is two subshells or a `#` in
+// `[[ … ]]`, `az rest`, `az … update --set`, another tool or another CLI.
 // The list is `BUILT_IN`, each `az … update` with an option that sets a size, and the config's `## Risky commands`.
 // Node only, no dependencies. Any internal error allows the call.
 import { readFileSync } from 'node:fs';
@@ -38,6 +38,8 @@ const WRAPPER = /^(sudo|env|g?timeout|nohup|nice|xargs|exec|command|caffeinate|s
 const FUNCTION = /(?:^|[\s;&|{(])(?:function[ \t]+([\w-]+)|([\w-]+)[ \t]*\(\))/g;
 const SHELL = /^((ba|z|da|s)?sh|eval)$/;
 const HEREDOC = /<<-?[ \t]*\\?(['"]?)([\w.-]+)\1(?=[\s;&|()<>`]|$)/y;
+// What stands before a `#` that starts a comment.
+const BEFORE_COMMENT = /^$|(?<!\\)[\s;&|(<>]$|\\\n$/;
 const name = (word) => word.split('/').at(-1);
 
 function matches(entry, program, args) {
@@ -55,7 +57,7 @@ const listed = (entries, program, args) => entries.some((e) => matches(e, progra
   || (entries === BUILT_IN && args.some(setsSize) && matches('az update', program, args));
 
 // The line without its heredocs. `<<X` starts one only where Bash reads code: not in quotes, in a comment, in `((…))` or
-// in `${…}`. A body goes only when its end line follows.
+// in `${…}`, where a `(` is text unless a `$` stands before it. A body goes only when its end line follows.
 function withoutHeredocs(line) {
   if (!line.includes('<<')) return line;
   const ends = new Map(); // a delimiter → where the lines that hold only it begin
@@ -78,15 +80,17 @@ function withoutHeredocs(line) {
     else if (top === '"') {
       if (c === '"') open.pop();
       else if (c === '$' && line[i + 1] === '(') open.push(line[++i + 1] === '(' ? '))' : ')');
+      else if (c === '$' && line[i + 1] === '{') open.push('}');
     } else if (c === '"') open.push('"');
     else if (c === "'") {
-      const escapes = line[i - 1] === '$' && line[i - 2] !== '$';
+      if (top === '}' && open.at(-2) === '"' && !/^'[^'}]*'/.test(line.slice(i, i + 100))) continue; // `"${v:-it's}"`
+      const escapes = /(?<![$\\])\$$/.test(line.slice(Math.max(0, i - 2), i));
       while (++i < line.length && line[i] !== "'") if (escapes && line[i] === '\\') i++;
     } else if (c === '$' && line[i + 1] === '{') open.push('}');
     else if (c === '}' && top === '}') open.pop();
-    else if (c === '(') { if (top !== '}' || line[i - 1] === '$') open.push(top === '))' || line[i + 1] === '(' ? '))' : ')'); }
+    else if (c === '(') { if (top !== '}' || line[i - 1] === '$') open.push((top === '))' && line[i - 1] !== '$') || line[i + 1] === '(' ? '))' : ')'); }
     else if (c === ')' && top?.startsWith(')')) open.pop();
-    else if (c === '#' && code && /^[\s;&|()<>]?$/.test(line[i - 1] ?? '')) {
+    else if (c === '#' && code && BEFORE_COMMENT.test(line.slice(Math.max(0, i - 2), i))) {
       while (i + 1 < line.length && line[i + 1] !== '\n' && !(top === '`' && line[i + 1] === '`')) i++;
     } else if (c === '<' && line[i - 1] !== '<' && code) {
       HEREDOC.lastIndex = i;

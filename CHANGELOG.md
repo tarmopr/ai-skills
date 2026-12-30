@@ -6,7 +6,7 @@ The format, the tags and how to roll a change back are in
 
 ## 0.81.1 - 2026-12-31
 
-- risk-check's hook: a `<<X` in quotes, a comment or `((…))` no longer hides the commands after it, and the long lines that took seconds are answered in well under a second ([#227](https://github.com/tarmopr/ai-skills/issues/227)).
+- risk-check's hook: a `<<X` in quotes, a comment, `((…))` or `${…}` no longer hides the commands after it, and the long lines that took seconds are answered in well under a second ([#227](https://github.com/tarmopr/ai-skills/issues/227)).
 
 ## 0.81.0 - 2026-12-30
 
