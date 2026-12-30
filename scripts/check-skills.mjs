@@ -179,7 +179,7 @@ const FILES = {
     '## Resume and session end', '## Red flags',
   ],
   // analyze-run (#59): a read-only report on a ship run's usage.
-  'analyze-run/SKILL.md': ['## Rules', '## 1. The numbers', '## 2. Samples', '## 3. Report', '## 4. Draft issue'],
+  'analyze-run/SKILL.md': ['## Rules', '## 1. The numbers', '## 2. Samples', '## 3. Report', '## 4. Draft issue', '## Many runs'],
   // Resume lines (#132): a handoff's `resume:` is run as it stands, so its handling is pinned.
   'continue-handoff/SKILL.md': ['## 1. Find it', '## 2. Read it, then its pointers', '## 3. Check it against reality', '## 4. Mark it consumed', '## 5. Carry on', '## Red flags'],
   // Secrets (#158): retro commits, so its no-secrets rule is pinned.
@@ -932,7 +932,9 @@ const PHRASES = {
   // analyze-run (#59).
   'analyze-run/SKILL.md': ['Read-only', 'Names nothing from the analyzed repo', 'files no issue', 'API prices only as a proxy', 'none is counted or computed by hand', 'scripts/usage.mjs',
     // Review depth by risk (#62).
-    'Important after clean', "except the ledger counts of the Profile bullet and of the reviewers' yield"],
+    'Important after clean', "except the ledger counts of the Profile bullet and of the reviewers' yield",
+    // Many runs.
+    'scripts/ledgers.mjs', 'An unread one is never counted as a zero', 'Compare periods only at like', 'and for the text of a question', 'before you report'],
   'ship-issue/phase-spec.md': ['Spec stage left out the failure cases', 'quoting only the words that name the tool', '**In another issue\'s batch:**', 'a `try again` for a refused lessons push included', 'one about a moved PR branch not here', 'jira, linear, github or none', 'as file names write it',
     // Long waits (#63).
     'whose last line is `Waiting: handoff …` (its session stopped after a handoff)', 'line has no `Resumed:` line below it, whatever else follows', 'or when there is only a PR and no ledger in any checkout', '**With no answers, do not invoke it when that ledger is `Phase: done`', '`Waiting: seat` (its session paused', 'says is ignored counts as committed', 'once its `From ship-issue` block holds `Ruling:` lines',
