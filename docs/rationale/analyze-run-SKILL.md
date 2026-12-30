@@ -38,7 +38,7 @@ The skill's `allowed-tools` holds only `Bash(node ${CLAUDE_SKILL_DIR}/../ship-pl
 
 ## Why many runs have a script of their own
 
-Whether a rule change helped can only be told by counting many ledgers; issue #202 did such a count for this repo. `scripts/ledgers.mjs` counts the ledgers, and names what it cannot read, because older ledgers lack lines: a loop without a numbered `Reviewed:` line is not a loop with no rounds. `Ruling: redesign not owed` is no redesign. An answer is judged only where the line shows the recommended option and the chosen one; the rest is `cannotTell`.
+Whether a rule change helped can only be told by counting many ledgers; issue #202 did such a count for this repo. `scripts/ledgers.mjs` counts the ledgers, and names what it cannot read, because older ledgers lack lines: a loop without a numbered `Reviewed:` line is not a loop with no rounds, and a review with no number beside numbered ones is counted in `unnumbered`. `Ruling: redesign not owed` is no redesign. An answer is judged only where the line shows the recommended option and the chosen one; the rest is `cannotTell`.
 
 A loop's period is when its folder or file was made, not its last change: a loop that started before a release and ends after it ran under the older rules. An in-place edit makes a new file, so the folder's time is read too.
 

@@ -14,13 +14,17 @@ import { pathToFileURL } from 'node:url';
 const USAGE = 'Usage: node ledgers.mjs [--cut <time>]… [<folder>…]';
 const KINDS = ['ship-issue', 'ship-plan', 'verify-and-fix', 'ship-queue'];
 const TIME = /^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2}))?$/;
-const ROUND = /^Reviewed: .*?\bround (\d+)/gm;
-const LEVEL = /^(?:Profile: |Ruling: profile (?:fast|balanced|thorough) → )(fast|balanced|thorough)\b/gm;
+const ROUND = /\bround (\d+)/;
+// A review with no number on purpose.
+const AFTER_CAP = /\bafter (?:the )?cap\b/;
+// A level, in a review line only as a field of its own: `Reviewed: a — round 1, full, balanced (risk diff), …`.
+const LEVEL = /^(?:Profile: |Ruling: profile (?:fast|balanced|thorough) (?:→|->) |Reviewed: (?:[^,\n]*, ){1,3}?(?=\w+ *(?:$|[,:;(—])))(fast|balanced|thorough)\b/gm;
 // An answer. A mark stands by the recommended option; an option letter is A–E as a word, or (a)–(e).
 const MARK = /[(\[,]\s*recommended\b/gi;
-// [3] is the option's first word; it is only looked at, so that `A, B` gives both letters.
-const OPTION = /(?:^|[\s(])(?:([A-E])(?=[.:),]|\s)|(?<=\()([a-e])(?=[,)]))(?=[.:),]*\s*(\S*))/g;
-const ANSWER = /^["“]?(Q?\d+\s*)?([A-E])(?=$|[,:;.)"”]|\s(\S+))/;
+// [3] is the option's first word; it is only looked at, so that `A, B` gives both letters. It is cut
+// at 40 characters: a very long one would take seconds.
+const OPTION = /(?:^|[\s(])(?:([A-E])(?=[.:),]|\s)|(?<=\()([a-e])(?=[,)]))(?=[.:),]*\s*(\S{0,40}))/g;
+const ANSWER = /^["“]?(Q?\d+\s*)?([A-E])(?=$|[,:;.)"”]|\s(\S{1,40}))/;
 // A letter after a separator: a second option of a list, or a second choice.
 const NEXT_LETTER = String.raw`(?:[,;/+&]|\b(?:and|or)\b)\s*(?:(?:Q?\d+\s*)?\(?[A-E]|\([a-e](?=[,)]))(?![\p{L}\p{N}])`;
 const SECOND_OPTION = new RegExp(NEXT_LETTER, 'u');
@@ -63,6 +67,7 @@ export function main(argv, { cwd, home }) {
     const loop = loopOf(text);
     countLoop(rowOf(repo, start), loop);
     if (loop.rounds === null) unread.push({ file, why: 'no round' });
+    if (loop.unnumbered.length) unread.push({ file, why: 'review without a round number', lines: loop.unnumbered });
   }
 
   const asked = [];
@@ -153,7 +158,7 @@ function folderAt(path) {
 // --- Ledgers ---
 
 const skipped = (name) => name === 'node_modules' || name === 'Library'
-  || (name.startsWith('.') && name !== '.claude' && name !== '.superpowers');
+  || (name.startsWith('.') && !['.claude', '.superpowers', '.worktrees'].includes(name));
 
 // No symlink is followed: a Dirent of one is neither a directory nor a file.
 function walk(dir, found, unreadable) {
@@ -174,6 +179,9 @@ function walk(dir, found, unreadable) {
   }
 }
 
+// The folders that worktrees are made in.
+const WORKTREES = [`${sep}.claude${sep}worktrees${sep}`, `${sep}.worktrees${sep}`];
+
 // The repo of a checkout: a worktree's is its main checkout.
 function repoOf(checkout) {
   let git = '';
@@ -187,8 +195,8 @@ function repoOf(checkout) {
     const parts = resolve(checkout, gitdir).split(sep);
     if (parts.at(-3) === '.git' && parts.at(-2) === 'worktrees') return parts.slice(0, -3).join(sep);
   }
-  const at = checkout.indexOf(`${sep}.claude${sep}worktrees${sep}`);
-  return at < 0 ? checkout : checkout.slice(0, at);
+  const folder = WORKTREES.find((w) => checkout.includes(w));
+  return folder ? checkout.slice(0, checkout.indexOf(folder)) : checkout;
 }
 
 // One ledger per repo, kind and name, with the text of its longest copy and the earliest time of any.
@@ -217,6 +225,7 @@ function readLedgers(folders, tilde) {
         path,
         file: tilde(path),
         text: readFileSync(path, 'utf8').replaceAll('\r\n', '\n'),
+        // An in-place edit makes a new file, so the folder may be older than its ledger.
         times: [own.birthtimeMs, statSync(dirname(path)).birthtimeMs, own.mtimeMs],
       };
     } catch {
@@ -262,23 +271,29 @@ function periodOf(start, cuts) {
 
 const emptyRow = (repo, period) => ({
   repo, period,
-  loops: 0, noRound: 0, rounds: {}, round3: 0, round3Percent: null, redesign: 0, notDone: 0, levels: {},
+  loops: 0, noRound: 0, unnumbered: 0, rounds: {}, round3: 0, round3Percent: null, redesign: 0, notDone: 0, levels: {},
   runs: 0, runsAsked: 0, runsStopped: 0, stopNotKnown: 0,
   questions: 0, questionsPerRun: null, took: 0, other: 0, tookPercent: null, cannotTell: 0, settled: 0, pending: 0,
 });
 
 // A verify-and-fix ledger is one loop. Its level is the one it ended at.
 function loopOf(text) {
-  const rounds = [...text.matchAll(ROUND)].map((m) => Number(m[1]));
+  const reviews = text.split('\n').flatMap((line, i) => (line.startsWith('Reviewed: ')
+    ? [{ line: i + 1, round: ROUND.exec(line)?.[1], afterCap: AFTER_CAP.test(line) }] : []));
+  const rounds = reviews.filter((r) => r.round).map((r) => Number(r.round));
   return {
+    // The highest, not the last: a later call on the branch starts at round 1 again.
     rounds: rounds.length ? Math.max(...rounds) : null,
+    // With no number at all, the whole loop is `no round`.
+    unnumbered: rounds.length ? reviews.filter((r) => !r.round && !r.afterCap).map((r) => r.line) : [],
+    // `Ruling: redesign not owed` is none.
     redesign: /^Ruling: redesign(?! not )/m.test(text),
     notDone: !/^(?:Done|Stopped): /m.test(text),
     level: [...text.matchAll(LEVEL)].at(-1)?.[1] ?? 'not given',
   };
 }
 
-function countLoop(row, { rounds, redesign, notDone, level }) {
+function countLoop(row, { rounds, unnumbered, redesign, notDone, level }) {
   row.levels[level] ??= { loops: 0, noRound: 0, round3: 0, round3Percent: null };
   for (const counts of [row, row.levels[level]]) {
     counts.loops++;
@@ -286,6 +301,7 @@ function countLoop(row, { rounds, redesign, notDone, level }) {
     else if (rounds >= 3) counts.round3++;
   }
   if (rounds !== null) row.rounds[rounds] = (row.rounds[rounds] ?? 0) + 1;
+  if (unnumbered.length) row.unnumbered++;
   if (redesign) row.redesign++;
   if (notDone) row.notDone++;
 }
@@ -294,11 +310,20 @@ const percent = (n, of) => (of ? Math.round((100 * n) / of) : null);
 
 // --- Runs and questions ---
 
+// A field of a ledger's first line.
+const headOf = (text, field) => new RegExp(`(?:^|\\|)\\s*${field}:([^|]*)`).exec(text.split('\n', 1)[0])?.[1].trim();
+
 // The issue of a ship-plan ledger's first line, else its name.
 function issueOf({ name, text }) {
-  const field = /(?:^|\|)\s*Issue:([^|]*)/.exec(text.split('\n', 1)[0])?.[1];
-  const issue = field?.trim().split(/[/#]/).at(-1);
+  const issue = headOf(text, 'Issue')?.split(/[/#]/).at(-1);
   return issue && issue !== 'none' ? issue : name;
+}
+
+// The name of a ship-issue ledger is its issue. With no issue it is a slug, and the other ledgers of
+// the run are named after the branch.
+function runNameOf({ name, text }) {
+  const branch = headOf(text, 'Issue') === 'none' && headOf(text, 'Branch');
+  return branch ? branch.replaceAll('/', '-') : name;
 }
 
 // A run is an issue, without one a branch; a queue is a run of its own.
@@ -309,7 +334,7 @@ function runsOf(ledgers) {
   const ordered = [...ledgers].sort((a, b) => KINDS.indexOf(a.kind) - KINDS.indexOf(b.kind) || textOrder(a.name, b.name));
   for (const ledger of ordered) {
     const { repo, kind, name, start } = ledger;
-    const id = kind === 'ship-plan' || kind === 'verify-and-fix' ? issues.get(`${repo}\0${name}`) ?? name : name;
+    const id = kind === 'ship-issue' ? runNameOf(ledger) : (kind !== 'ship-queue' && issues.get(`${repo}\0${name}`)) || name;
     const runKey = [repo, kind === 'ship-queue' ? 'queue' : 'issue', id.toLowerCase()].join('\0');
     if (!runs.has(runKey)) runs.set(runKey, { repo, start, ledgers: [] });
     const run = runs.get(runKey);
@@ -427,6 +452,7 @@ function chain(items, isAlike) {
 }
 
 function countRun(row, ledgers, questions) {
+  // Not `Waiting: handoff`: that is also written with no question.
   const stopped = ledgers.some((l) => /^Waiting: batch/m.test(l.text)) || questions.some((q) => q.result === 'pending');
   row.runs++;
   if (questions.length) row.runsAsked++;
@@ -451,6 +477,10 @@ function recurringOf(questions) {
     .sort((a, b) => b.runs - a.runs || textOrder(a.at[0], b.at[0]));
 }
 
+// Ledger text may hold characters that move the terminal's cursor or turn the text around.
+const escaped = (json) => json.replace(/[\u007f-\u009f\u202a-\u202e\u2066-\u2069]/g,
+  (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, '0')}`);
+
 function format(report) {
   const lines = Object.entries(report).map(([key, value]) => {
     const json = LISTS.includes(key) && value.length
@@ -458,7 +488,7 @@ function format(report) {
       : JSON.stringify(value);
     return `"${key}":${json}`;
   });
-  return `{\n${lines.join(',\n')}\n}\n`;
+  return escaped(`{\n${lines.join(',\n')}\n}\n`);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) {

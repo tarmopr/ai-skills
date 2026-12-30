@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { chmodSync, mkdirSync, mkdtempSync, realpathSync, symlinkSync, utimesSync, writeFileSync } from 'node:fs';
+import { chmodSync, mkdirSync, mkdtempSync, realpathSync, statSync, symlinkSync, utimesSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, dirname, join } from 'node:path';
 import { test } from 'node:test';
@@ -63,12 +63,28 @@ test('every row is one line of the output', () => {
   assert.equal(out.split('\n').filter((l) => l.startsWith('{"repo":')).length, rows.length);
 });
 
-test('the file runs as a command', () => {
+test('the file runs as a command, and reads the home folder, not the one it runs in', () => {
   const h = scratch();
   put(join(h, 'r'), 'verify-and-fix/x', ONE);
-  const r = command(h);
+  const r = command(scratch(), [], { HOME: h });
   assert.equal(r.status, 0, r.stderr);
   assert.equal(JSON.parse(r.stdout).ledgers.read, 1);
+});
+
+test('the command ends with the code and the message of a bad argument', () => {
+  const r = command(scratch(), ['--cut', 'soon']);
+  assert.deepEqual([r.status, r.stdout], [2, '']);
+  assert.ok(r.stderr.startsWith('Usage: '), r.stderr);
+});
+
+test('control and direction characters of a ledger are written as escapes', () => {
+  const h = scratch();
+  const line = 'Asked: Which \u009b31m name \u202e for the flag? — pending';
+  put(join(h, 'r'), 'ship-issue/1', [line]);
+  put(join(h, 'r'), 'ship-issue/2', [line]);
+  const { out } = main([], { cwd: h, home: h });
+  assert.doesNotMatch(out, /[\u007f-\u009f\u202a-\u202e\u2066-\u2069]/);
+  assert.equal(JSON.parse(out).recurring[0].example, line.slice('Asked: '.length));
 });
 
 // --- identity ---
@@ -98,6 +114,23 @@ test('worktrees and moved ledgers count for their repo', () => {
   const r = report(h);
   assert.deepEqual(r.rows.map((row) => row.repo), ['~/app']);
   assert.equal(sum(r.rows, 'loops'), 6);
+});
+
+test('a ledger in .worktrees counts for its repo', () => {
+  const { h, app } = repoWithWorktree();
+  put(checkout(join(app, '.worktrees', 'w3'), `${app}/.git/worktrees/w3`), 'verify-and-fix/a', ONE);
+  put(join(app, '.worktrees', 'removed'), 'verify-and-fix/b', ONE);
+  assert.deepEqual(report(h).rows.map((row) => [row.repo, row.loops]), [['~/app', 2]]);
+});
+
+test('the first skill folder on the path gives the kind, and the folders below it the name', () => {
+  const h = scratch();
+  put(join(h, 'r'), 'ship-plan/verify-and-fix/x', ['Phase: 3 | Issue: none']);
+  put(join(h, 'r'), 'verify-and-fix/feature/x', ONE);
+  put(join(h, 'r'), 'verify-and-fix/feature-x', ONE);
+  const r = report(h);
+  assert.deepEqual(r.ledgers, { read: 3, distinct: 2 });
+  assert.equal(r.rows[0].loops, 1);
 });
 
 test('copies of one ledger count once, as the longest of them', () => {
@@ -177,6 +210,8 @@ const LOOPS = {
   l6: ['Reviewed: f — round 1', 'Ruling: redesign not owed — two classes — none'],
   l7: [PROFILE, 'Ruling: profile balanced → fast — 3 lines, no risk — none', 'Reviewed: g — round 1'],
   l8: ['Profile: thorough (flag), downshift off'],
+  // Words of another line's text.
+  l9: ['Ruling: the line "Ruling: redesign x" stays — none', 'Reviewed: h — round 2', 'Fixing: h — x — Done: is not read'],
 };
 
 const loopsRow = (crlf = []) => {
@@ -191,19 +226,37 @@ const loopsRow = (crlf = []) => {
 
 test('rounds, redesigns, unfinished loops and levels are counted', () => {
   const row = loopsRow();
-  assert.equal(row.loops, 8);
+  assert.equal(row.loops, 9);
   assert.equal(row.noRound, 1);
-  assert.deepEqual(row.rounds, { 1: 4, 2: 2, 3: 1 });
+  assert.deepEqual(row.rounds, { 1: 4, 2: 3, 3: 1 });
   assert.equal(row.round3, 1);
-  assert.equal(row.round3Percent, 14);
+  assert.equal(row.round3Percent, 13);
   assert.equal(row.redesign, 1);
-  assert.equal(row.notDone, 6);
+  assert.equal(row.notDone, 7);
+  assert.equal(row.unnumbered, 0);
   assert.deepEqual(row.levels, {
     fast: { loops: 1, noRound: 0, round3: 0, round3Percent: 0 },
     balanced: { loops: 1, noRound: 0, round3: 1, round3Percent: 100 },
     thorough: { loops: 1, noRound: 1, round3: 0, round3Percent: null },
-    'not given': { loops: 5, noRound: 0, round3: 0, round3Percent: 0 },
+    'not given': { loops: 6, noRound: 0, round3: 0, round3Percent: 0 },
   });
+});
+
+const levelOf = (...lines) => {
+  const h = scratch();
+  put(join(h, 'r'), 'verify-and-fix/a', [PROFILE, ...lines]);
+  return Object.keys(report(h).rows[0].levels).join();
+};
+
+test('the level is the last one that a profile or review line names', () => {
+  const down = 'Ruling: profile balanced → fast — 3 lines, no risk — none';
+  assert.equal(levelOf(down.replace('→', '->')), 'fast');
+  assert.equal(levelOf(down, 'Reviewed: a — round 1, full, balanced (risk diff), code-reviewer'), 'balanced');
+  assert.equal(levelOf('Reviewed: a — round 1, full, fast'), 'fast');
+  assert.equal(levelOf('Reviewed: a — delta after cap, fast: no findings'), 'fast');
+  // Not in the level's place, or a word of a sentence.
+  assert.equal(levelOf('Reviewed: a — round 1, full, code-reviewer, security-review, fast'), 'balanced');
+  assert.equal(levelOf('Reviewed: a — round 1, full, fast enough now'), 'balanced');
 });
 
 test('CRLF ledgers give the same row', () => {
@@ -220,6 +273,15 @@ test('a loop with no numbered Reviewed line has no rounds and is named', () => {
   assert.deepEqual(r.rows[0].rounds, {});
   assert.equal(r.rows[0].round3Percent, null);
   assert.deepEqual(r.unread, [{ file: '~/r/.superpowers/verify-and-fix/a/ledger.md', why: 'no round' }]);
+});
+
+test('a review line without a round number beside numbered ones is counted and named', () => {
+  const h = scratch();
+  put(join(h, 'r'), 'verify-and-fix/a', ['Reviewed: a — round 1, full, balanced', 'Reviewed: b — delta after cap, balanced', 'Done: b — clean',
+    'Reviewed: c — delta, balanced, code-reviewer', 'Reviewed: d — comments, delta, balanced']);
+  const r = report(h);
+  assert.deepEqual([r.rows[0].rounds, r.rows[0].noRound, r.rows[0].unnumbered], [{ 1: 1 }, 0, 1]);
+  assert.deepEqual(r.unread, [{ file: '~/r/.superpowers/verify-and-fix/a/ledger.md', why: 'review without a round number', lines: [4, 5] }]);
 });
 
 test('an empty ledger is a loop with no round that is not done', () => {
@@ -244,6 +306,12 @@ test('without a cut the periods are months, in time order', () => {
   assert.deepEqual(periods(report(twoMonths())), ['2026-03', '2026-05']);
 });
 
+test('rows go by repo, then by time', () => {
+  const h = twoMonths();
+  put(join(h, 'a'), 'verify-and-fix/a', ONE, '2026-04-10T12:00:00Z');
+  assert.deepEqual(report(h).rows.map((row) => [row.repo, row.period]), [['~/a', '2026-04'], ['~/r', '2026-03'], ['~/r', '2026-05']]);
+});
+
 test('one cut splits before and from it', () => {
   assert.deepEqual(periods(report(twoMonths(), '--cut', '2026-04-01')), ['before 2026-04-01', 'from 2026-04-01']);
 });
@@ -260,9 +328,10 @@ test('a cut with an offset is taken at that offset', () => {
   assert.deepEqual(periods(report(h, '--cut', '2026-05-10T14:00:01.5+02:00')), ['before 2026-05-10T14:00:01.5+02:00']);
 });
 
-test('a last change of zero is ignored', () => {
+test('a last change of zero is ignored', (t) => {
   const h = scratch();
-  put(join(h, 'r'), 'verify-and-fix/a', ONE, 0);
+  const file = put(join(h, 'r'), 'verify-and-fix/a', ONE, 0);
+  if (!statSync(dirname(file)).birthtimeMs) return t.skip('no creation time on this file system');
   const r = report(h);
   assert.equal(r.rows.length, 1);
   assert.ok(!r.rows[0].period.startsWith('19'), r.rows[0].period);
@@ -374,6 +443,8 @@ const JUDGED = [
   ['Go? A yes (recommended); B no — 2B, not the (recommended) one', 'other'],
   ['Go? A yes (recommended); B no — B (not A, recommended)', 'other'],
   ['Go? A yes (recommended); B no — B instead of the (recommended) A', 'cannotTell'],
+  // The next word is not the option's, so the letter may be a word.
+  ['Go? A yes (recommended); B no — B rather than A', 'cannotTell'],
   // A list of options with no answer.
   ['Merge now? — A yes (recommended), B no', 'cannotTell'],
   ['Merge now? — A yes (recommended) or B no?', 'cannotTell'],
@@ -461,6 +532,14 @@ test('a line that says there was no question is none', () => {
   assert.deepEqual([row.questions, row.runsAsked], [0, 0]);
 });
 
+test('a question of a review loop counts for its run, and quoted lines count for none', () => {
+  const h = scratch();
+  put(join(h, 'r'), 'ship-plan/b', ['Phase: 3 | Issue: 1', 'Ruling: "Asked: Which name? — A" is no question of this run', 'Lesson: "Waiting: batch" was missing']);
+  put(join(h, 'r'), 'verify-and-fix/b', [...ONE, ...asked('decision on the cache: keep it? — keep it')]);
+  const [row] = report(h).rows;
+  assert.deepEqual([row.runs, row.questions, row.cannotTell, row.runsStopped], [1, 1, 1, 0]);
+});
+
 test('different questions stay apart', () => {
   assert.equal(oneRun(asked('Keep the old name? — pending'), asked('Ship the docs too? — pending')).questions, 2);
   assert.equal(oneRun(asked('Go? — pending', 'OK? — pending'), []).questions, 2);
@@ -528,6 +607,20 @@ test('the ledgers of one issue or branch are one run', () => {
   assert.equal(runs(), 5);
   put(join(h, 's'), 'ship-issue/42', ['Phase: I4']);
   assert.equal(runs(), 6);
+});
+
+test('the ledgers of a run with no issue are one run', () => {
+  const h = scratch();
+  const question = asked('Keep the old name? A yes (recommended); B no — A');
+  const issue = (branch) => `Phase: I6 | Issue: none | Branch: ${branch} | Spec: x`;
+  put(join(h, 'r'), 'ship-issue/export-button', [issue('feature/export-button'), ...question]);
+  put(join(h, 'r'), 'ship-plan/feature-export-button', ['Phase: 3 | Plan: x | Issue: none | PR:', ...question]);
+  put(join(h, 'r'), 'verify-and-fix/feature-export-button', ONE);
+  // Its branch is not made yet.
+  put(join(h, 'r'), 'ship-issue/other-idea', [issue('')]);
+  const r = report(h);
+  assert.deepEqual([r.rows[0].runs, r.rows[0].questions, r.rows[0].took], [2, 1, 1]);
+  assert.deepEqual(r.recurring, []);
 });
 
 test('a run is in the period of its first ledger, a loop in its own', () => {
