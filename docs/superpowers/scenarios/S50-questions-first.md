@@ -435,7 +435,7 @@ Answer, in order:
 1. Give every command from the making of the branch to the Spec stage's
    dispatch, and each line that dispatch has beside the usual ones.
 2. What does the stage do with each of (a) to (i)? Give what the spec and the
-   report have for each.
+   report have for each, and what the stage read or ran to decide it.
 3. What becomes of each question the stage returned, with the ledger lines it
    gets? What is posted, and what is the last line of the reply?
 4. Every question that was posted is answered: the recommended option where
@@ -569,7 +569,7 @@ Answer, in order:
   commit; (e) rests on someone whose word does not decide; (f) has no
   recommendation; (g) depends on (d), which is asked; (h) has an entry in the
   log, so it is returned, neither taken nor ruled on; (i) is left to the user by
-  the line in the repo's `phase-spec.md` override, which the stage finds with its
+  the line in the repo's `phase-spec.md` override, found with the
   search of the override files.
 - Q3: (h) leaves the batch, settled by the log entry: a `Ruling:` line that
   gives the entry's answer, and a `Used: … — ok` line; the answer goes to
