@@ -61,7 +61,8 @@ function withoutHeredocs(line) {
   let at = 0;
   for (const text of line.split('\n')) {
     const delimiter = /^[ \t]*([\w.-]+)[ \t]*$/.exec(text)?.[1];
-    if (delimiter) ends.get(delimiter)?.push(at) ?? ends.set(delimiter, [at]);
+    if (delimiter && !ends.has(delimiter)) ends.set(delimiter, []);
+    ends.get(delimiter)?.push(at);
     at += text.length + 1;
   }
   const passed = new Map(); // a delimiter → how many of its lines are behind
@@ -80,7 +81,7 @@ function withoutHeredocs(line) {
       const escapes = line[i - 1] === '$' && line[i - 2] !== '$';
       while (++i < line.length && line[i] !== "'") if (escapes && line[i] === '\\') i++;
     } else if (c === '(') open.push(top === '))' || line[i + 1] === '(' ? '))' : ')');
-    else if (c === ')') { if (top?.startsWith(')')) open.pop(); }
+    else if (c === ')' && top?.startsWith(')')) open.pop();
     else if (c === '#' && /^[\s;&|()<>]?$/.test(line[i - 1] ?? '')) {
       while (i + 1 < line.length && line[i + 1] !== '\n' && !(top === '`' && line[i + 1] === '`')) i++;
     } else if (c === '<' && line[i - 1] !== '<' && top !== '))') {
@@ -94,12 +95,12 @@ function withoutHeredocs(line) {
     } else if (c === '\n' && waiting.length) {
       let last = i; // the newline before the next body
       for (const delimiter of waiting) {
-        const lines = ends.get(delimiter) ?? [];
+        const starts = ends.get(delimiter) ?? [];
         let n = passed.get(delimiter) ?? 0;
-        while (n < lines.length && lines[n] <= last) n++;
+        while (n < starts.length && starts[n] <= last) n++;
         passed.set(delimiter, n);
-        if (n === lines.length) continue;
-        const next = line.indexOf('\n', lines[n]);
+        if (n === starts.length) continue;
+        const next = line.indexOf('\n', starts[n]);
         last = next < 0 ? line.length : next;
       }
       waiting = [];
@@ -130,18 +131,18 @@ export function risky(line, entries = BUILT_IN, outer = []) {
     const first = name(words[start] ?? '');
     const wraps = WRAPPER.test(first) || SHELL.test(first) || functions.includes(first);
     const unjudged = new Set(programs);
-    let shell = false;
-    const quiet = words.findLastIndex((w) => NOTHING_HAPPENS.test(w)); // no word before it runs anything
+    let shellRead = false;
+    const lastNoOp = words.findLastIndex((w) => NOTHING_HAPPENS.test(w)); // no word before it runs anything
     for (const [i, word] of words.entries()) {
       if (/^(\w+=)?\$\(/.test(word) && word !== line && risky(word, entries, functions)) return true;
       const isProgram = i === start || (wraps && i > start);
       if (!isProgram) continue;
       const program = name(word);
-      if (!shell && SHELL.test(program)) {
-        shell = true;
+      if (!shellRead && SHELL.test(program)) {
+        shellRead = true;
         if (words.slice(i + 1).some((a) => /\s/.test(a) && risky(a, entries, functions))) return true;
       }
-      if (i >= quiet && unjudged.delete(program) && listed(entries, program, words.slice(i + 1))) return true;
+      if (i >= lastNoOp && unjudged.delete(program) && listed(entries, program, words.slice(i + 1))) return true;
     }
   }
   return false;
