@@ -29,13 +29,15 @@ starts again. It asks nothing in the session after it has started: what needs yo
 ```
 /ai-skills:ship-backlog --dry-run    # the ranking, each verdict and what it would ask; writes nothing
 /ai-skills:ship-backlog --max 1      # stop after the first merged issue
-/ai-skills:ship-backlog [--milestone "<name>"] [--topic "<words>"] [--max <n>] [--profile <level>]
+/ai-skills:ship-backlog --questions --max 5   # writes the specs of up to 5 issues, then one list of the open questions; ships nothing
+/ai-skills:ship-backlog [--milestone "<name>"] [--topic "<words>"] [--questions] [--max <n>] [--profile <level>]
 ```
 
-**`--max` counts merged issues only,** so `--max 1` does not mean one issue tried. A run that ends awaiting review,
-awaiting a merge or waiting for an answer does not count and is no failure. Where a merge needs an approval, or
-deploys somewhere `## Allowed` does not cover, `--max 1` can go through every ready issue and open a PR for each. To
-bound the issues it tries, set `Max issues per day: 1` under `## Backlog` (below): one issue in 24 hours, over all starts.
+**`--max` counts merged issues only** (with `--questions`: issues whose spec run ended), so `--max 1` does not mean one
+issue tried. A run that ends awaiting review, awaiting a merge or waiting for an answer does not count and is no
+failure. Where a merge needs an approval, or deploys somewhere `## Allowed` does not cover, `--max 1` can go through
+every ready issue and open a PR for each. To bound the issues it tries, set `Max issues per day: 1` under `## Backlog`
+(below): one issue in 24 hours, over all starts.
 
 No real loop has been run yet, on any tracker: the script has unit tests and the skill text has paper scenarios. Not
 tried live: Jira and GitHub comments, the blocked label, the Azure DevOps commands, and whether the Linear sign-in
@@ -71,6 +73,13 @@ lasts in headless children over several days.
 - **What it writes,** besides what `ship-issue` does: assigns the issue to you, comments, fills empty priorities, adds
   and removes the blocked label, and makes and removes its own worktrees under `.claude/worktrees/`. It never touches
   production or another person's issue, and creates no label or milestone.
+- **Questions first:** `--questions` writes the specs of the top issues, one after another, waiting for no answer on the
+  way, and ends with one numbered list of the open questions. An issue that itself names an open decision gets its spec
+  too, not a question first. Answer in the chat or on the issues, then start `/ship-backlog`: it ships what is answered.
+  Before it builds on such a spec, the run checks whether the issue, or a file the spec names on the base branch,
+  changed, and redoes the spec where it did. With `--max <n>` it stops after `n` spec runs, a blocked one counted;
+  without, it goes through every ready issue. An issue that ships more than 24 hours after its spec counts twice for
+  `Max issues per day:`. Building can still raise a question that no spec saw.
 - **How to answer:** reply on the issue, for example `1A, 2B`, or in your own words; `retry` after you have put a
   block right; `skip it`, and later `go on`. Yours and the `Answers from:` people's answers count. Changing the
   issue's text answers no question that was asked: say it in a comment. A decision by anyone else becomes an option
@@ -78,6 +87,12 @@ lasts in headless children over several days.
   on a question, it notifies you and reads every 5 minutes for `Answer wait:` minutes (at most 90 in all), then goes
   on with the next issue and takes up your answer after the issue it then works on, or at its next start. A question
   asked before any run starts no wait.
+- **Fewer stops, if you want them:** with the line `- Take the recommended option: reversible design questions` under
+  `## Allowed` on the base branch, a run of the loop settles a design question of its spec or plan with the option it
+  recommends when nothing else speaks against it and a follow-up commit can undo it. Never one about access, money, a
+  migration, a new technology or anything a run is not authorized to do, and never one that was already asked. The PR
+  lists each at its top, and so does the Done comment; to change one, file an issue. Off by default, and only a person
+  can add the line. A `--questions` loop asks them all the same.
 - **A comment can answer a question but never gives a permission.** A merge `## Allowed` does not cover, keeping
   someone else's commits or loosening the config needs you in a session: the comment gives the command.
 - **What it gives away:** someone who may not answer is told only what the issue itself says, and that a decision needs

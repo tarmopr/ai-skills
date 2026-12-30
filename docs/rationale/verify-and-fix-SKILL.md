@@ -96,6 +96,7 @@ Why every fix waits while a commit is held: nothing can be pushed, and a comment
 
 ## 6. When to stop and ask
 
+- `settled`, with no answer, needs a branch that held what the line is about: a tool that a comment asks for and that was never added is absent from the start, and "the branch no longer holds it" would close a question that nobody answered.
 - The stash and commit commands name only files that exist, each in a block of its own (#143): git refuses the whole list for one missing path, and one block pasted whole would run both. They also name a file that holds only the run's leftover edits: after `Not fixing:` it counts as a person's, so with only the others freed the fix would wait again. A hidden change is unhidden first, because `git stash push` does not see it, and in two calls: git keeps skip-worktree when one call has both flags.
 - A waiting fix ends `not clean` whatever the round cap says (#143): at `fast` and `balanced` the cap would turn it into a follow-up, and the PR could merge without it.
 - Round 5 still has Critical or Important findings: the design is likely wrong, and more patching will not help. That is still the rule at `thorough`.

@@ -4,6 +4,15 @@ Every version of the `ai-skills` plugin that reached `main`, newest first.
 The format, the tags and how to roll a change back are in
 [docs/releases.md](docs/releases.md).
 
+## 0.79.0 - 2026-12-30
+
+- ship-backlog: `--questions` writes the specs of the most important issues, one after another, builds and merges nothing, and ends with one numbered list of the open questions, each with its recommended option. Answers typed there or on the issues are kept, and a later `/ship-backlog` ships those issues without asking them again. `--max <n>` then counts spec runs ([#203](https://github.com/tarmopr/ai-skills/issues/203)).
+- ship-issue: a spec written ahead is checked before it is built on. The base branch is merged in when it moved, and the spec is redone where a file it names or the issue changed; a change of a person's in the worktree, or a merge conflict, stops the run ([#203](https://github.com/tarmopr/ai-skills/issues/203)).
+- ship-issue: a new `## Allowed` line, `Take the recommended option: reversible design questions`, off by default, lets a run nobody watches (a `ship-backlog` child) settle a design question of its spec or plan with the option it recommends, when the only reason to ask is that nothing quotable points one way and a follow-up commit can undo it. Never for access, money, a migration, a new technology or anything not authorized. Each one stands at the top of the PR and in the Done comment. A `--questions` loop asks them all the same ([#203](https://github.com/tarmopr/ai-skills/issues/203)).
+- ship-issue: the Spec stage also takes a recorded answer of yours, or a standing answer, as your yes to a new language or tool, so it does not ask for it again. An answer counts only when it takes that tool ([#203](https://github.com/tarmopr/ai-skills/issues/203)).
+- ship-issue: with the ship runner on, a first run with words beside the key, such as a tool you ask for by name, stays in session mode and says so, since the runner does not carry that text ([#203](https://github.com/tarmopr/ai-skills/issues/203)).
+- verify-and-fix: an open question about a decision is settled without your answer only when the branch held what it is about and no longer does, so a tool that a comment asks for and that was never added stays a question ([#203](https://github.com/tarmopr/ai-skills/issues/203)).
+
 ## 0.78.0 - 2026-12-30
 
 - ship-issue: before it sends the Spec or the Plan stage, the session checks that it stands in the run's checkout and goes back there when it does not. Before, such a stage stopped at once and had to be sent again ([#219](https://github.com/tarmopr/ai-skills/pull/219), [#218](https://github.com/tarmopr/ai-skills/issues/218)).

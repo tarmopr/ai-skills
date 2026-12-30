@@ -9,7 +9,7 @@ Reasons behind skills/ship-backlog/ (SKILL.md, triage.md, comments.md, scripts/)
 - Why one child per issue: the coordinator's context stays small, and the state is on disk, so any new session goes on.
 - Why a script: a lock, limits, a wait and a handoff must not depend on a model remembering them.
 - Why one worktree per issue: a blocked issue keeps its ledgers and uncommitted work, the next one starts clean, and the user's checkout stays free.
-- Why there is no default limit on issues or cost: the user's decision (2026-12-28). The loop runs until nothing can be executed; `--max` (merged issues only), `Max issues per day:` (issues started) and `Max cost per day:` stop it earlier.
+- Why there is no default limit on issues or cost: the user's decision (2026-12-28). The loop runs until nothing can be executed; `--max` (merged issues only; spec runs with `--questions`), `Max issues per day:` (issues started) and `Max cost per day:` stop it earlier.
 - Why it does not stand still at a question: in one repo 17 of 74 ship-issue runs had waited on a batch of questions.
 
 ## Comments and permissions
@@ -110,3 +110,14 @@ Reasons behind skills/ship-backlog/ (SKILL.md, triage.md, comments.md, scripts/)
 - Why `ship-backlog/` is not among the ledgers by which the dispatch hook sees a live run: every other session in the main checkout would get the model and effort rule.
 - Why a comment's answers are marked used (`Answers used:`): a cut-off child is started again with the same prompt.
 - Why a child never ends its turn while its subagent works: that ends the run. It was seen: a run stopped with its Spec stage still going.
+
+## Questions first
+
+- Why a mode of the loop and not a skill of its own: a separate skill would repeat the list, the order, trust, comments and the lock. Why not ship-queue's runner with its specs first: it goes on to build in the same run, knows only the sub-issues of one parent and takes no answers from comments.
+- Why the flag of each `run` must agree with the loop's area: a child can write `state.json`, and a session can forget which kind of loop it runs. With two sources that must agree, neither alone turns a questions loop into one that builds.
+- Why no handoff, notification or wait for each issue: the list at the end is what the user reads.
+- Why an issue that names an open decision gets its spec run and no readiness question: the readiness question would be answered, and the spec's own questions would only then come.
+- Why the list's numbers are translated before an answer is stored: the child knows only the issue's own numbers.
+- Why typed numbers are read against the list this session showed, not the newest one on disk: each list is numbered anew, so against another loop's list an answer lands on another question. Only when a compaction took that loop's id is it looked up, and the reply then names the list, so that a wrong one shows.
+- Why a summary still owed after a questions loop gives the list first: the summary leaves out what the list says, so a compaction between the stop and the list would end the loop without its questions.
+- Why there is no default `--max`: as for the loop, the user's decision of 2026-12-28 (*The shape*).

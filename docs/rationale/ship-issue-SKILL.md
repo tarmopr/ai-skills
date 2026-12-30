@@ -30,6 +30,8 @@ Why I0's live-run row skips this issue's ledgers in the queue ledger's `Checkout
 
 ## Runner mode (ship-runner)
 
+Why a first run with words beside the key and the flags stays in session mode, also with `Mode: runner`: `start issue` carries no text, so a tool asked for by name there would be lost, and asked for again.
+
 Why `Asked:` lines carry the question, options and recommendation: "The runner's `status` prints them as they are, and the watching session asks from them."
 
 Where answers come from: "answers come only from the user, through the watching session".

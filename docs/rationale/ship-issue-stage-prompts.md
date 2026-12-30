@@ -74,6 +74,8 @@ Why commit order is checked: A spec once put a new constant after the commit who
 
 Why a new technology fails the confidence test until the user has said yes to it (#202): a follow-up commit can undo it, so the test let it through, and the user would learn of a new language or framework only from the PR. The definition stands only in ship-plan's phase-verify.md: with three copies, one review round found gaps in each.
 
+Why the stage's list of what counts as a yes names answered lines beside the `Ruling:` for a tool asked for by name: a yes in a form that the list leaves out is asked for again. Why such a line counts only when its answer takes that tool: an answer that chose against a tool names it too.
+
 ## Row small
 
 Why the plan's wording is checked (#105): both real mistakes of one run were sentences the small plan supplied, and the small route has no builder check, so the stage rereads each supplied sentence inside its paragraph. The design row takes the check too, since its plan is written as "Row small" says. The standard Plan stage gets no such check; on the standard route the spec's builder check reads the text the spec supplies (#155).
