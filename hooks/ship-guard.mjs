@@ -70,7 +70,7 @@ function simpleCommands(line, skipComments) {
 
 // The commands to judge, each with whether comments were skipped. A line with a `#` is read both ways:
 // a comment's quote can hide the next line, and not every `#` that looks like a comment is one.
-function* commandsOf(line) {
+export function* commandsOf(line) {
   for (const skipComments of line.includes('#') ? [true, false] : [true]) {
     for (const words of simpleCommands(line, skipComments)) yield [words, skipComments];
   }
