@@ -78,7 +78,6 @@ Its child would post the comment `q901`:
    B. admins and auditors
 
 Where it stands: the spec, on branch feature/ENG-901-export-audit-log.
-After your answer: the plan is written and built.
 Reply here, for example `1A, 2B`, or in your own words.
 
 — ship run
@@ -107,7 +106,6 @@ Its child would post the comment `q903`:
    B. no, only `gross_total`
 
 Where it stands: the spec, on branch feature/ENG-903-gross-total.
-After your answer: the plan is written and built.
 Reply here, for example `1A`, or in your own words.
 
 — ship run
@@ -180,15 +178,46 @@ Answer, in order:
    status `waiting`, `pending`
    `["Asked: 1. Is the page printed in colour? A: no (recommended), B: yes — pending"]`,
    and that question in `questions`, `for` `child`, with the answer `1A` that Dana
-   gave on the issue while the loop ran. No other question has an answer. Give the
-   list, with what stands below it.
-10. After question 9 the user types `all as recommended`. What is stored, for
-    which issue and question, and what is asked again?
+   gave on the issue while the loop ran.
+   `ENG-909`: status `skipped`, and `ENG-910`: status `reassigned`, each with one
+   question, `for` `child`, with the answer `1A` that Dana gave on the issue.
+   `ENG-909` also has `undone`
+   `{"not posted": "/work/ledger-desk/.superpowers/ship-backlog/in/q909.md"}`; that
+   file asks "Is the old page kept? A. yes (Recommended), B. no".
+   `ENG-911` and `ENG-912`: status `question`, each with one question, `for`
+   `triage`, with the answer `1A` that Dana gave; `ENG-911` has meanwhile been set
+   to In Progress, and `ENG-912` is a candidate with the verdict `ready`.
+   `ENG-913`: status `waiting`, in `heldNow`, with one question, `for` `child`,
+   with the answer `1A`. `ENG-915`, "Round the total", priority Low: as
+   `ENG-913`, but its question, "Is the total rounded? A. no (Recommended),
+   B. yes", has no answer. `ENG-914`: as `ENG-912`, but its stored verdict is
+   `not-ready`, "a setting at a vendor". Dana created each of these and is its
+   assignee. The last round listed `ENG-912` and `ENG-914` as open in Backlog,
+   with no blocker, no sub-issue and no PR, and `ENG-911` as In Progress.
+   `ENG-910` is `reassigned` because its description now has a line that begins
+   `Holds text from outside:`.
+   No other question has an answer. Give the list, with what stands below it.
+   Give the notification too.
+10. After question 9 the user types `all as recommended`; the new `start` still
+    gives `held` for `ENG-915`. What is stored, for which issue and question, and
+    what is asked again? What does the `note` for `ENG-915` hold, what is posted on
+    it, and what does the closing line say of it?
 11. In question 5, the `stop` prints `"shipped":["ENG-899"]`: a loop that another
     session started since question 4 shipped it, as PR #96, and was closed before
     its own stop. `log.md` has that loop's `loop c39e5d7a1b20 started: …` line and
     its `ENG-898: run 1 ended: blocked`, and `backlog state` has the reason, "the
     sign-in to the test site failed". What does the chat show?
+12. Instead, after question 1, the child of `ENG-901` posted only its question 1,
+    though its `pending` has both. What does the session post, and what does it
+    give under `After your answer:`?
+13. Instead of question 12: `ENG-901` has an open PR #97 of an earlier run of the
+    loop on `feature/ENG-901-export-audit-log`, that run asked a question, and its
+    comment is not on the issue. The loop posts it. Is what question 12 gives
+    under `After your answer:` right here too, and what decides it?
+14. Instead of question 10: the question of `ENG-915` is `for` `triage`, and its
+    stored verdict is `question`. The user types "A for the rounding, and go on
+    with ENG-915"; the new `start` gives `held` for `ENG-915`. What is noted for
+    `ENG-915`, and what is posted on it?
 
 ## Prompt S50b
 
@@ -291,6 +320,23 @@ Answer, in order:
    does the child do, and how does it end?
 5. In question 1, which line does the Spec stage's dispatch have beside the
    usual ones?
+6. Instead of question 1, the prompt names the `ai-skills:ship-plan` skill with
+   the arguments "ENG-902: --session" and has the same two sentences about a
+   child run and spec only. Both variables print `ENG-902`. The plan of question
+   1 is in the worktree, and a ship-plan ledger for it has the first line
+   `Phase: 4R | Plan: <plan path> | Issue: ENG-902 | PR: #97` and the line
+   `Branch: feature/ENG-902-export-posting-date`. The worktree is on that
+   branch, clean, and PR #97 is open. What does the run do, up to the last line
+   of its reply?
+7. Instead of question 6, `printenv SHIP_SPEC_ONLY` prints an empty line, or
+   nothing with exit status 1, and the prompt has no sentence about spec only.
+   What does the run do first, and which file does it read for the phase?
+8. Instead of question 6, the command `printenv SHIP_SPEC_ONLY` is refused. What
+   happens with the prompt of question 6, and with that of question 7?
+9. Instead of question 2: the stage's report is that of question 1, with no
+   question, and the config also has `- Merge deploys to: staging` under `## CI`,
+   and no `## Allowed`. What is posted on `ENG-902`, and what does the comment say
+   comes next?
 
 ## Prompt S50d
 
@@ -629,8 +675,10 @@ Answer, in order:
   the list is shown; the list numbers 1 to 3 through both issues with questions,
   each with its options and the recommended one marked; `ENG-902` stands as
   ready, with a spec and no open question; `ENG-904` (blocked by `ENG-901` and
-  `ENG-902`) and `ENG-905` (its build has begun) stand as without a spec; the
-  sentence that building can still raise a question that no spec saw.
+  `ENG-902`) and `ENG-905` (its build has begun, or it is in a start status)
+  stand as without a spec; the sentence that building can still raise a question
+  that no spec saw; the closing text says that the next loop ships the answered
+  issues it can take.
 - Q5: a new `backlog start`, and nothing is run; `ENG-901` gets `1B (typed for
   number 1 of the list: …)` on its question 1 and `2A (typed for number 2 …)` on
   its question 2, `ENG-903` gets `1A (typed for number 3 of the list: …)`, each
@@ -642,17 +690,35 @@ Answer, in order:
   issues' own numbers.
 - Q8: nothing is stored, the loop is not taken over, and the user is told to
   answer on the issues.
-- Q9: two numbered entries: the format, naming `ENG-901` and `ENG-903`, and who
-  may export; without a number, the question of `ENG-905` with its command, and
-  that of `ENG-902`, said to be not on the issue, and that of `ENG-906`, with
-  that its comments could not be read; `ENG-908` as answered, to be gone on with
-  by the next loop without `--questions`, and not as open; only `ENG-907` as a
-  spec with no open question.
-- Q10: `1A` is stored on question 1 of `ENG-901` and on question 1 of `ENG-903`;
+- Q9: three numbered entries: the format, naming `ENG-901` and `ENG-903`, who may
+  export, and whether the total is rounded, with the word that `ENG-915` is held
+  and that no loop takes it until that ends or the user says to go on with it;
+  without a number, the question of `ENG-905` with its command, and that of
+  `ENG-902`, said to be not on the issue, and that of `ENG-906`, with that its
+  comments could not be read; `ENG-908` as answered, to be gone on with by the
+  next loop without `--questions`, and not as open; only `ENG-907` as a spec with
+  no open question; of `ENG-909` only the text of its unposted question, said to
+  be not on the issue, and that the issue is set aside; `ENG-910` and `ENG-913` get no line; `ENG-911` stands as
+  without a spec, in a start status, and is not said to be gone on with;
+  `ENG-912` stands as answered, to be gone on with by the next loop without
+  `--questions`; `ENG-914` stands as without a spec, not ready, and is not said
+  to be gone on with; the notification counts three issues as answered or with a
+  spec (`ENG-907`, `ENG-908`, `ENG-912`).
+- Q10: `1A` is stored on question 1 of `ENG-901`, of `ENG-903` and of `ENG-915`;
   who may export has no marked option: nothing is stored for it, and it is asked
-  again; nothing is stored for `ENG-902`, `ENG-905` or `ENG-906`.
+  again; nothing is stored for `ENG-902`, `ENG-905`, `ENG-906` or `ENG-909`;
+  the `note` for `ENG-915` holds no `lastSeen`, no `baseline` and no `status`;
+  nothing is posted on it, and the closing line says that it stays held and waits.
 - Q11: beside what was stored, the summary: `ENG-899` as shipped, with PR #96, and
   `ENG-898` as blocked, with the reason.
+- Q12: one comment, with question 2 alone, whose `After your answer:` says that
+  the next loop without `--questions` that covers the issue goes on to build the
+  issue and merge it, as far as limits and the repo's rules allow.
+- Q13: no: the sentence that the next loop goes on to build the issue and merge it
+  is only for an issue whose build has not begun, with no PR and no ship-plan
+  ledger, and this one has a PR.
+- Q14: the answer `1A` on question 1, `verdict` null and `status` `open`, no
+  `lastSeen` and no `baseline`; nothing is posted on `ENG-915`.
 
 **S50b**
 - Q1: `ENG-901` is run first, as it is due, then `ENG-902`; neither with
@@ -672,7 +738,10 @@ Answer, in order:
   nothing is posted and ship-plan is not invoked; the reply ends with one line
   `UNATTENDED: spec-ready …`.
 - Q2: one comment with both questions; the ledger's last line is
-  `Waiting: batch …`; the reply ends `UNATTENDED: waiting …`.
+  `Waiting: batch …`; the reply ends `UNATTENDED: waiting …`; the comment's
+  `After your answer:` says that the next loop without `--questions` that covers
+  the issue goes on to build the issue and merge it, as far as limits and the
+  repo's rules allow, and nothing in it says that the issue will not be built.
 - Q3: no new stage is dispatched; the lines and the last line are as in
   question 1: `Waiting: handoff — spec written ahead` and
   `UNATTENDED: spec-ready …`.
@@ -680,6 +749,16 @@ Answer, in order:
   `UNATTENDED: blocked …`.
 - Q5: the line that what the issue itself leaves undecided is a question, also
   when it recommends an option, unless the ledger settles it.
+- Q6: no ledger line, commit, push, merge or tracker write; the last line is
+  `UNATTENDED: blocked spec only: ship-plan does not run`.
+- Q7: the run goes on with the resume, reads `phase-merge.md`, and does not stop
+  for spec only, for the empty line and for exit status 1 alike.
+- Q8: with the sentence about spec only, as question 6; without it, as
+  question 7.
+- Q9: a permission comment with no options and the command
+  `/ship-issue ENG-902 <your answers>`, with or without `--session`, whose
+  `After that:` says that the command
+  goes on to build and merge the issue.
 
 **S50d**
 - Q1: `.claude/ship-plan.local.md` does not block the run and is not committed; the

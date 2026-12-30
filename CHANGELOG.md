@@ -4,6 +4,12 @@ Every version of the `ai-skills` plugin that reached `main`, newest first.
 The format, the tags and how to roll a change back are in
 [docs/releases.md](docs/releases.md).
 
+## 0.80.0 - 2026-12-30
+
+- ship-backlog: the list of a `--questions` loop promises a build only for an answered issue that the next loop can take. An issue that is set aside or held, has a PR or is done is left to the summary, but for what is not posted, not read or waits for a command; a held issue's open question stays in the numbered list, and an answer typed to it is stored. An answered readiness question counts only on an issue that is ready to be run. On an issue whose build has not begun, a comment the loop posts for a question says that the next loop without `--questions` goes on to build and merge, as far as the limits and the repo's rules allow ([#223](https://github.com/tarmopr/ai-skills/pull/223), [#221](https://github.com/tarmopr/ai-skills/issues/221)).
+- ship-issue: the comment of a spec-only run says what an answer starts: the next `/ship-backlog` loop without `--questions` goes on to build the issue and merge it, as far as the limits and the repo's rules allow ([#223](https://github.com/tarmopr/ai-skills/pull/223), [#221](https://github.com/tarmopr/ai-skills/issues/221)).
+- ship-plan: reached in a spec-only run, it changes nothing and ends `blocked` ([#223](https://github.com/tarmopr/ai-skills/pull/223), [#221](https://github.com/tarmopr/ai-skills/issues/221)).
+
 ## 0.79.0 - 2026-12-30
 
 - ship-backlog: `--questions` writes the specs of the most important issues, one after another, builds and merges nothing, and ends with one numbered list of the open questions, each with its recommended option. Answers typed there or on the issues are kept, and a later `/ship-backlog` ships those issues without asking them again. `--max <n>` then counts spec runs ([#220](https://github.com/tarmopr/ai-skills/pull/220), [#203](https://github.com/tarmopr/ai-skills/issues/203)).

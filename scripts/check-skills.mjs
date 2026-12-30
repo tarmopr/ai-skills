@@ -279,7 +279,9 @@ const PHRASES = {
     // Rare cases in files of their own (#187).
     "each on its condition, the files that one, or a file so read, names",
     // ship-backlog (#193).
-    'printenv SHIP_UNATTENDED', '(../ship-issue/modes.md#unattended-mode)'],
+    'printenv SHIP_UNATTENDED', '(../ship-issue/modes.md#unattended-mode)',
+    // A spec-only run never builds (#221).
+    '`printenv SHIP_SPEC_ONLY`', 'UNATTENDED: blocked spec only: ship-plan does not run'],
   // Questions first (#203).
   'ship-issue/spec-ahead.md': ['never one worked out now', 'before anything below', 'undo nothing'],
   // The recommended option, taken without asking (#203): its limits, and that only the base branch's entry counts.
@@ -297,7 +299,9 @@ const PHRASES = {
     // The question stands above its answer in the prompt (#206).
     'asked before any run:', "never look a question's options up in a comment",
     // Questions first (#203).
-    '`printenv SHIP_SPEC_ONLY`', '`Spec ahead: base <sha>, <date>`'],
+    '`printenv SHIP_SPEC_ONLY`', '`Spec ahead: base <sha>, <date>`',
+    // What a spec-only run's comment says an answer starts (#221).
+    'that covers this issue goes on to build this issue and merge it'],
   'verify-and-fix/modes.md': ['`kind` `verify`', 'Done:',
     // Review rules (#91).
     'except where section 7 writes `Stopped:`'],
@@ -909,7 +913,12 @@ const PHRASES = {
     // The recommended option (#203) is never the answer to a posted question.
     'a run uses it before it asks, never after'],
   // ship-backlog --questions (#203): nothing is built, no wait, and a list number is never stored as the issue's.
-  'ship-backlog/questions.md': ['It builds and merges nothing', "`backlog run '<KEY>' --spec-only`", 'no handoff, notification or wait', "the option by the issue's own question number"],
+  'ship-backlog/questions.md': ['It builds and merges nothing', "`backlog run '<KEY>' --spec-only`", 'no handoff, notification or wait', "the option by the issue's own question number",
+    // What the list and the loop's own comment may promise (#221).
+    "only the table's first two rows hold for them",
+    'that covers the issue goes on to build the issue and merge it',
+    // An answer typed for a held issue is not lost (#221).
+    "An answer to a held issue's question is stored as any other's"],
   // analyze-run (#59).
   'analyze-run/SKILL.md': ['Read-only', 'Names nothing from the analyzed repo', 'files no issue', 'API prices only as a proxy', 'none is counted or computed by hand', 'scripts/usage.mjs',
     // Review depth by risk (#62).

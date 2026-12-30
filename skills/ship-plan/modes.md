@@ -31,6 +31,7 @@ as ship-issue's *Unattended mode* says. **Read
 still in this conversation: its rules for questions, answers, permissions, the
 checkout, the end of the turn and the final line hold here as they stand. And:
 
+- **Spec only** (`ship-backlog --questions`). Before section 0 and any other step, on a resume too: `printenv SHIP_SPEC_ONLY`. When it prints this run's issue key too, the run is spec only: it builds nothing, so change nothing (no ledger line, branch, commit, push, PR, merge, comment or other tracker write) and end the run. The report says that ship-plan was reached in a spec-only run, and the last line is `UNATTENDED: blocked spec only: ship-plan does not run`, whatever a ledger says. An empty line, or nothing printed: go on. The command is refused: the prompt's first paragraph decides, and `This run is spec only` there counts as the key.
 - **Which run** (section 0, step 2): the one whose `Issue:` is that key, open or `Phase: done`. No `Current:` line is needed, and it never asks which. The answers in the prompt are for that ledger, also when nothing stands after the argument's `<run>:`.
 - **As queued:** the `Outcome:` line, the review wait, no follow-up runs, and the lessons branch name.
 - **A next part** (section 7, step 2): no handoff; the report names it with its start line.
