@@ -79,11 +79,11 @@ test('the command ends with the code and the message of a bad argument', () => {
 
 test('control and direction characters of a ledger are written as escapes', () => {
   const h = scratch();
-  const line = 'Asked: Which \u009b31m name \u202e for the flag? — pending';
+  const line = 'Asked: Which \u009b31m name \u202e for \u200e the \u{e0041} flag? — pending';
   put(join(h, 'r'), 'ship-issue/1', [line]);
   put(join(h, 'r'), 'ship-issue/2', [line]);
   const { out } = main([], { cwd: h, home: h });
-  assert.doesNotMatch(out, /[\u007f-\u009f\u202a-\u202e\u2066-\u2069]/);
+  assert.doesNotMatch(out, /[\u007f-\u009f\p{Cf}]/u);
   assert.equal(JSON.parse(out).recurring[0].example, line.slice('Asked: '.length));
 });
 
@@ -267,9 +267,9 @@ test('CRLF ledgers give the same row', () => {
 
 test('a loop with no numbered Reviewed line has no rounds and is named', () => {
   const h = scratch();
-  put(join(h, 'r'), 'verify-and-fix/a', ['Round 3 findings: two, both fixed', 'Done: a — clean']);
+  put(join(h, 'r'), 'verify-and-fix/a', ['Round 3 findings: two, both fixed', 'Reviewed: a — the whole branch', 'Done: a — clean']);
   const r = report(h);
-  assert.equal(r.rows[0].noRound, 1);
+  assert.deepEqual([r.rows[0].noRound, r.rows[0].unnumbered], [1, 0]);
   assert.deepEqual(r.rows[0].rounds, {});
   assert.equal(r.rows[0].round3Percent, null);
   assert.deepEqual(r.unread, [{ file: '~/r/.superpowers/verify-and-fix/a/ledger.md', why: 'no round' }]);
@@ -278,7 +278,7 @@ test('a loop with no numbered Reviewed line has no rounds and is named', () => {
 test('a review line without a round number beside numbered ones is counted and named', () => {
   const h = scratch();
   put(join(h, 'r'), 'verify-and-fix/a', ['Reviewed: a — round 1, full, balanced', 'Reviewed: b — delta after cap, balanced', 'Done: b — clean',
-    'Reviewed: c — delta, balanced, code-reviewer', 'Reviewed: d — comments, delta, balanced']);
+    'Reviewed: c — delta, balanced, code-reviewer: 1 finding, left after the cap', 'Reviewed: d — comments, delta, balanced']);
   const r = report(h);
   assert.deepEqual([r.rows[0].rounds, r.rows[0].noRound, r.rows[0].unnumbered], [{ 1: 1 }, 0, 1]);
   assert.deepEqual(r.unread, [{ file: '~/r/.superpowers/verify-and-fix/a/ledger.md', why: 'review without a round number', lines: [4, 5] }]);
@@ -442,8 +442,8 @@ const JUDGED = [
   ['Go? A yes (recommended); B no — B, recommended was not taken', 'other'],
   ['Go? A yes (recommended); B no — 2B, not the (recommended) one', 'other'],
   ['Go? A yes (recommended); B no — B (not A, recommended)', 'other'],
-  ['Go? A yes (recommended); B no — B instead of the (recommended) A', 'cannotTell'],
   // The next word is not the option's, so the letter may be a word.
+  ['Go? A yes (recommended); B no — B instead of the (recommended) A', 'cannotTell'],
   ['Go? A yes (recommended); B no — B rather than A', 'cannotTell'],
   // A list of options with no answer.
   ['Merge now? — A yes (recommended), B no', 'cannotTell'],
@@ -475,6 +475,14 @@ const JUDGED = [
 
 test('an answer is judged only where the line shows the recommended option and the chosen one', () => {
   for (const [text, result] of JUDGED) assert.equal(judge(text), result, text);
+});
+
+test('a line too long to be a question is not judged, however it is made', () => {
+  for (const part of ['A ', '(A,', ' A.', 'A ,,,,']) {
+    const start = Date.now();
+    assert.equal(judge(`${part.repeat(40_000)}(recommended)? — A`), 'cannotTell');
+    assert.ok(Date.now() - start < 1000, part);
+  }
 });
 
 const asked = (...texts) => texts.map((text) => `Asked: ${text}`);
@@ -616,11 +624,44 @@ test('the ledgers of a run with no issue are one run', () => {
   put(join(h, 'r'), 'ship-issue/export-button', [issue('feature/export-button'), ...question]);
   put(join(h, 'r'), 'ship-plan/feature-export-button', ['Phase: 3 | Plan: x | Issue: none | PR:', ...question]);
   put(join(h, 'r'), 'verify-and-fix/feature-export-button', ONE);
-  // Its branch is not made yet.
+  // Their branches are not made yet.
   put(join(h, 'r'), 'ship-issue/other-idea', [issue('')]);
+  put(join(h, 'r'), 'ship-issue/third-idea', [issue('none')]);
+  put(join(h, 'r'), 'ship-issue/fourth-idea', [issue('none')]);
   const r = report(h);
-  assert.deepEqual([r.rows[0].runs, r.rows[0].questions, r.rows[0].took], [2, 1, 1]);
+  assert.deepEqual([r.rows[0].runs, r.rows[0].questions, r.rows[0].took], [4, 1, 1]);
   assert.deepEqual(r.recurring, []);
+});
+
+// How many runs a ship-issue ledger, a ship-plan and a verify-and-fix ledger in the folder `feature-x-1` make.
+const joined = (name, head, planIssue, ...more) => {
+  const h = scratch();
+  put(join(h, 'r'), `ship-issue/${name}`, [`Phase: I6 | ${head}`]);
+  put(join(h, 'r'), 'ship-plan/feature-x-1', [`Phase: 3 | Plan: x | Issue: ${planIssue} | PR:`]);
+  put(join(h, 'r'), 'verify-and-fix/feature-x-1', ONE);
+  for (const [rel, lines] of more) put(join(h, 'r'), rel, lines);
+  return report(h).rows[0].runs;
+};
+
+test('a run is one, whichever of its ledgers names the issue', () => {
+  assert.equal(joined('K-1', 'Issue: K-1 | Branch: feature/x/1 | Spec: s', 'K-1'), 1);
+  // The tracker could not be reached when ship-plan started.
+  assert.equal(joined('K-1', 'Issue: K-1 | Branch: feature/x/1 | Spec: s', 'none'), 1);
+  // The issue was made after the spec.
+  assert.equal(joined('slug', 'Issue: none | Branch: feature/x/1 | Spec: s', 'K-1'), 1);
+  // ship-plan named its folder otherwise, and ship-issue wrote it down.
+  assert.equal(joined('K-1', 'Issue: K-1 | Branch: fix/y | ship-plan ledger: /r/.superpowers/ship-plan/feature-x-1/ledger.md', 'none'), 1);
+  // The review loop ran before ship-plan had a ledger: no ship-plan ledger of the folder.
+  const h = scratch();
+  put(join(h, 'r'), 'ship-issue/K-1', ['Phase: I6 | Issue: K-1 | Branch: fix/y']);
+  put(join(h, 'r'), 'verify-and-fix/fix-y', ONE);
+  assert.equal(report(h).rows[0].runs, 1);
+});
+
+test('two issues on one branch are two runs, each with its own ledgers', () => {
+  const other = ['ship-issue/K-2', ['Phase: I6 | Issue: K-2 | Branch: feature/x/1']];
+  assert.equal(joined('K-1', 'Issue: K-1 | Branch: feature/x/1', 'K-1', other), 2);
+  assert.equal(joined('K-1', 'Issue: K-1 | Branch: feature/x/1', 'none', other), 2);
 });
 
 test('a run is in the period of its first ledger, a loop in its own', () => {

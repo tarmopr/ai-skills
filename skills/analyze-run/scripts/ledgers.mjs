@@ -21,16 +21,17 @@ const AFTER_CAP = /\bafter (?:the )?cap\b/;
 const LEVEL = /^(?:Profile: |Ruling: profile (?:fast|balanced|thorough) (?:→|->) |Reviewed: (?:[^,\n]*, ){1,3}?(?=\w+ *(?:$|[,:;(—])))(fast|balanced|thorough)\b/gm;
 // An answer. A mark stands by the recommended option; an option letter is A–E as a word, or (a)–(e).
 const MARK = /[(\[,]\s*recommended\b/gi;
-// [3] is the option's first word; it is only looked at, so that `A, B` gives both letters. It is cut
-// at 40 characters: a very long one would take seconds.
-const OPTION = /(?:^|[\s(])(?:([A-E])(?=[.:),]|\s)|(?<=\()([a-e])(?=[,)]))(?=[.:),]*\s*(\S{0,40}))/g;
-const ANSWER = /^["“]?(Q?\d+\s*)?([A-E])(?=$|[,:;.)"”]|\s(\S{1,40}))/;
+// [3] is the option's first word; it is only looked at, so that `A, B` gives both letters.
+const OPTION = /(?:^|[\s(])(?:([A-E])(?=[.:),]|\s)|(?<=\()([a-e])(?=[,)]))(?=[.:),]*\s*(\S*))/g;
+const ANSWER = /^["“]?(Q?\d+\s*)?([A-E])(?=$|[,:;.)"”]|\s(\S+))/;
 // A letter after a separator: a second option of a list, or a second choice.
 const NEXT_LETTER = String.raw`(?:[,;/+&]|\b(?:and|or)\b)\s*(?:(?:Q?\d+\s*)?\(?[A-E]|\([a-e](?=[,)]))(?![\p{L}\p{N}])`;
 const SECOND_OPTION = new RegExp(NEXT_LETTER, 'u');
 const SECOND_CHOICE = new RegExp(`^\\s*${NEXT_LETTER}`, 'u');
 // What follows a mark that names its option: `recommended A`, `recommended: (b)`.
 const NAMED = /^\s*[:=]?\s*(?:option\s+)?(?:\(?[A-E]|\([a-e]\))(?![\p{L}\p{N}])/u;
+// Longer than any question; the patterns here take seconds on 100 KB.
+const LONGEST = 10_000;
 const NOT_A_QUESTION = /^(?:none\b(?![^?]*\?)|\(?I3 batch\)? — (?:none|empty)\b|batch empty\b)/i;
 // An answer with one of these may turn down what it quotes.
 const TURNS_DOWN = /\b(?:not|instead|rather)\b/i;
@@ -225,7 +226,8 @@ function readLedgers(folders, tilde) {
         path,
         file: tilde(path),
         text: readFileSync(path, 'utf8').replaceAll('\r\n', '\n'),
-        // An in-place edit makes a new file, so the folder may be older than its ledger.
+        // An in-place edit makes a new file, so the folder may be older than its ledger. A copy is a
+        // new file in a new folder, and may keep the time of the last change.
         times: [own.birthtimeMs, statSync(dirname(path)).birthtimeMs, own.mtimeMs],
       };
     } catch {
@@ -278,8 +280,12 @@ const emptyRow = (repo, period) => ({
 
 // A verify-and-fix ledger is one loop. Its level is the one it ended at.
 function loopOf(text) {
-  const reviews = text.split('\n').flatMap((line, i) => (line.startsWith('Reviewed: ')
-    ? [{ line: i + 1, round: ROUND.exec(line)?.[1], afterCap: AFTER_CAP.test(line) }] : []));
+  const reviews = text.split('\n').flatMap((line, i) => {
+    if (!line.startsWith('Reviewed: ')) return [];
+    // After the next colon come findings, which may speak of the cap too.
+    const head = line.slice('Reviewed: '.length).split(': ', 1)[0];
+    return [{ line: i + 1, round: ROUND.exec(line)?.[1], afterCap: AFTER_CAP.test(head) }];
+  });
   const rounds = reviews.filter((r) => r.round).map((r) => Number(r.round));
   return {
     // The highest, not the last: a later call on the branch starts at round 1 again.
@@ -313,29 +319,48 @@ const percent = (n, of) => (of ? Math.round((100 * n) / of) : null);
 // A field of a ledger's first line.
 const headOf = (text, field) => new RegExp(`(?:^|\\|)\\s*${field}:([^|]*)`).exec(text.split('\n', 1)[0])?.[1].trim();
 
-// The issue of a ship-plan ledger's first line, else its name.
-function issueOf({ name, text }) {
+// The issue of a ship-plan ledger's first line, if it has one.
+function issueOf({ text }) {
   const issue = headOf(text, 'Issue')?.split(/[/#]/).at(-1);
-  return issue && issue !== 'none' ? issue : name;
+  return issue === 'none' ? undefined : issue || undefined;
 }
 
-// The name of a ship-issue ledger is its issue. With no issue it is a slug, and the other ledgers of
-// the run are named after the branch.
-function runNameOf({ name, text }) {
-  const branch = headOf(text, 'Issue') === 'none' && headOf(text, 'Branch');
-  return branch ? branch.replaceAll('/', '-') : name;
+// Gives the run of a ledger. A ship-issue ledger is named after its issue, or with no issue a slug; the
+// ship-plan and verify-and-fix ledgers of its run after the branch. Either side may be the only one
+// that names the issue, so they are joined by the folder that the ship-issue ledger names.
+function runNames(ledgers) {
+  const at = (repo, name) => `${repo}\0${name.toLowerCase()}`;
+  const issues = new Set();
+  const named = new Map();
+  for (const { kind, repo, name, text } of ledgers) {
+    if (kind !== 'ship-issue') continue;
+    issues.add(at(repo, name));
+    const branch = headOf(text, 'Branch')?.replaceAll('/', '-');
+    const folder = /ship-plan\/([^/|]+)\/ledger\.md/.exec(headOf(text, 'ship-plan ledger'))?.[1];
+    for (const n of [branch, folder]) if (n) named.set(at(repo, n), name);
+  }
+  const plans = new Map();
+  for (const ledger of ledgers) {
+    if (ledger.kind !== 'ship-plan') continue;
+    const here = at(ledger.repo, ledger.name);
+    const issue = issueOf(ledger);
+    plans.set(here, issue && issues.has(at(ledger.repo, issue)) ? issue : named.get(here) ?? issue ?? ledger.name);
+  }
+  return ({ kind, repo, name }) => {
+    const byBranch = kind === 'ship-plan' || kind === 'verify-and-fix';
+    return (byBranch && (plans.get(at(repo, name)) ?? named.get(at(repo, name)))) || name;
+  };
 }
 
 // A run is an issue, without one a branch; a queue is a run of its own.
 // Its ledgers come in the order their questions are read: by kind, then by name.
 function runsOf(ledgers) {
-  const issues = new Map(ledgers.filter((l) => l.kind === 'ship-plan').map((l) => [`${l.repo}\0${l.name}`, issueOf(l)]));
+  const runNameOf = runNames(ledgers);
   const runs = new Map();
   const ordered = [...ledgers].sort((a, b) => KINDS.indexOf(a.kind) - KINDS.indexOf(b.kind) || textOrder(a.name, b.name));
   for (const ledger of ordered) {
-    const { repo, kind, name, start } = ledger;
-    const id = kind === 'ship-issue' ? runNameOf(ledger) : (kind !== 'ship-queue' && issues.get(`${repo}\0${name}`)) || name;
-    const runKey = [repo, kind === 'ship-queue' ? 'queue' : 'issue', id.toLowerCase()].join('\0');
+    const { repo, kind, start } = ledger;
+    const runKey = [repo, kind === 'ship-queue' ? 'queue' : 'issue', runNameOf(ledger).toLowerCase()].join('\0');
     if (!runs.has(runKey)) runs.set(runKey, { repo, start, ledgers: [] });
     const run = runs.get(runKey);
     run.start = Math.min(run.start, start);
@@ -349,7 +374,7 @@ export function judge(text) {
   if (text.includes(' — pending')) return 'pending';
   if (text.includes(' — settled')) return 'settled';
   const at = text.lastIndexOf(' — ');
-  if (at < 0) return 'cannotTell';
+  if (at < 0 || text.length > LONGEST) return 'cannotTell';
   const question = text.slice(0, at);
   const tail = text.slice(at + 3);
   const answer = ANSWER.exec(tail);
@@ -462,7 +487,7 @@ function countRun(row, ledgers, questions) {
   for (const { result } of questions) row[result]++;
 }
 
-// The questions that two runs or more asked, in any words alike.
+// The questions that two runs or more asked, in any words alike. Fewer than three words say too little.
 function recurringOf(questions) {
   const compared = questions.filter((q) => q.words.size >= 3)
     .sort((a, b) => (a.file === b.file ? a.line - b.line : textOrder(a.file, b.file)));
@@ -477,9 +502,9 @@ function recurringOf(questions) {
     .sort((a, b) => b.runs - a.runs || textOrder(a.at[0], b.at[0]));
 }
 
-// Ledger text may hold characters that move the terminal's cursor or turn the text around.
-const escaped = (json) => json.replace(/[\u007f-\u009f\u202a-\u202e\u2066-\u2069]/g,
-  (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, '0')}`);
+// Ledger text may hold characters that move the terminal's cursor, turn the text around or are not seen.
+const escaped = (json) => json.replace(/[\u007f-\u009f\p{Cf}]/gu,
+  (c) => c.split('').map((unit) => `\\u${unit.charCodeAt(0).toString(16).padStart(4, '0')}`).join(''));
 
 function format(report) {
   const lines = Object.entries(report).map(([key, value]) => {
