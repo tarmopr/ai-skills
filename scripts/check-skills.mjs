@@ -996,7 +996,10 @@ const PHRASES = {
     '**Before each dispatch, run `pwd`:**', 'treat it as a stage that came back `blocked`',
     "is no record, the user's own answer in the ledger excepted", 'answer in the ledger excepted, and a record wins over them', 'name the difference in a Ruling:',
     'Create no branch and no worktree here.', 'A record is what you measured yourself', 'or when a claim you check is about what happened there',
-    'In every row and mode, a claim about something that happened', 'leave the claim out of every text the spec gives for a file'],
+    'In every row and mode, a claim about something that happened', 'leave the claim out of every text the spec gives for a file',
+    // Waiting for the stage's own agents (#224).
+    'message wakes you. Woken by anything else', 'Never wait with `sleep` or a loop', "never read the agent's transcript or output file",
+    'sent none: start it once more, then do its work'],
   'ship-issue/spec-probes.md': [
     // Cheaper and more careful runs (#105).
     'One turn proves only one turn', 'Never start it with a wider',
@@ -1005,7 +1008,9 @@ const PHRASES = {
     // Failure cases, classes and new technology (#202).
     'You get no draft, and you write none', 'End: <n> cases', 'a later dispatch uses it and sends no agent',
     'Not a rewording that changes no outcome',
-    'where neither can check it', 'the step a person does by hand'],
+    'where neither can check it', 'the step a person does by hand',
+    // Waiting for the stage's own agents (#224).
+    'as the stage prompt says of an agent you start'],
   'ship-issue/SKILL.md': ["The Slack channel's answer never names a channel", ...SKILL_RUNNER, 'read [worktree.md](worktree.md)', '.claude/ship-plan/ship-issue/',
     'started by ship-queue as its child session', 'printenv SHIP_QUEUE_PARENT',
     // ship-backlog (#193): the unattended test.

@@ -30,6 +30,8 @@ Why the linked issues are listed and not read whole (#155): in #105's run they m
 
 Why a claim about the past needs a record here too (#218): only the Plan stage had the rule. In #202's run the spec supplied text for a file with a count of eight where its source had nine items, and with an event that no record showed. Why the claim may stand in the spec as somebody's words: an issue often is the only source for the problem it reports, and the spec must be able to state that problem. Why it stands before `Mode:`: a `small` or design row and mode `revise` skip or shorten the research section, and they supply text for files as well. Why the user's own answer counts as a record: the ledger's `Asked:` lines are settled, and without it a fact the user had confirmed would be left out of the file they asked for.
 
+Why the stage ends its turn to wait (#224): nothing said how a report arrives. Of the 34 agents that Spec stages started in this repo's transcripts (2026-12-05 to 2026-12-30), 22 reports arrived after the stage had ended its turn and woke it, 11 while it still worked, and 1 with the call; none was lost, so a "done" file would add a second channel for nothing. Counted apart from that, the stage slept or read the agent's transcript in 12 of the 34. In a headless probe (`claude -p`, 2.1.358) the call returned the report itself. Why the `Waiting for` line is no stage report: the session takes that for the stage's result. Why a failed agent is sent once more: spec-probes.md said so for the failure-case reader only, and nothing said what to do without a builder check.
+
 ## Research (mode new)
 
 Why the ~80 tool-call budget: A spec stage once ran 240 turns and filled its context.

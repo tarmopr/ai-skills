@@ -125,6 +125,9 @@ file:line> — <what the user gets when the rule forgets it>`. Quote no secret.
 End with the line `End: <n> cases`.
 ```
 
+Its report reaches you as the stage prompt says of an agent you start: never
+poll for it.
+
 Append to `<ledger dir>/spec-notes.md` the line `Failure cases for: <goal>`, then
 its lines, the `End:` line last. A list there that ends with it is whole: for the
 same goal, a later dispatch uses it and sends no agent.
