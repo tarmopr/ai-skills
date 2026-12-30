@@ -16,6 +16,8 @@ Why the links to stage-prompts.md went: a link invites a whole `Read`, as the #6
 
 Why each stage's values are listed by stage: the older line "Leave out a value the block does not use (… blockers for the Spec stage …)" was read as leaving blockers out of the Plan stage too, which uses it for its Scenarios commands (issue #112). The `small` and `design` Spec rows write the plan in the same run, so they get it too; the older line left it out of them as well. The check before dispatch catches a value left empty.
 
+Why the session runs `pwd` before each dispatch (#218): a subagent starts in the session's folder. In #202's run the session had run `cd` into its ledger folder, so the Spec stage stopped on its own checkout check and had to be sent again. The stage's check stays: it is what keeps a stage from writing in the wrong place. Why a folder inside the checkout counts too: the ledger folder is one, and there `git rev-parse --show-toplevel` still prints the checkout. Why not section W: it picks a place for a new run, so from the wrong folder it would branch there or make a second worktree. Why the block is never ruled away: no ruling puts the session in the right folder, and a stage sent all the same stops at once.
+
 ## Spec stage
 
 Why every PR the run depends on is re-checked: A PR can merge or move while the run waits on the batch.
@@ -25,6 +27,8 @@ Why a PR number from the ledger gets the digit check and the origin repository t
 Why a linked issue or PR that was not read is said (#105, #155): a failed read left its `unreadable` line in links.md and no step said what to do with it, so the spec could be written as if nothing were linked; work that builds on it or waits for it cannot be designed without knowing what it holds.
 
 Why the linked issues are listed and not read whole (#155): in #105's run they made up most of a 93,696-byte issue.md, mostly closed issues' plans that the work did not need. The list shows each number, state and title, so an issue that the text barely mentions but that covers part of the work is still opened. `jq` and not `grep` for GitHub Issues: `gh` prints each issue as one line of JSON, which a line range cannot cut. Why the read says where it cut a plan and lists the headings after it: ship-issue appends `## Done when` after `## Plan`, and a cut that says nothing would hide it. Why the issue's text is marked with `| ` and comments print as JSON: in plain text, either can hold a line that looks like another person's comment. Why the unopened issues are named in a Ruling: a wrong skip then shows in the report.
+
+Why a claim about the past needs a record here too (#218): only the Plan stage had the rule. In #202's run the spec supplied text for a file with a count of eight where its source had nine items, and with an event that no record showed. Why the claim may stand in the spec as somebody's words: an issue often is the only source for the problem it reports, and the spec must be able to state that problem. Why it stands before `Mode:`: a `small` or design row and mode `revise` skip or shorten the research section, and they supply text for files as well. Why the user's own answer counts as a record: the ledger's `Asked:` lines are settled, and without it a fact the user had confirmed would be left out of the file they asked for.
 
 ## Research (mode new)
 
