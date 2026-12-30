@@ -17,7 +17,7 @@ A line found that may cover a question and leaves it to a person: ask it (read t
 - The question is how to build what the issue asks for, and you recommend one option, for a reason you can give.
 - The only reason to ask is that nothing quotable points one way: every other part of the confidence test passes.
 - A follow-up commit undoes all of it: nothing that was stored, deleted, sent or published by then would have to be put right too.
-- It is not about access (narrowing it included), money, a migration, a new technology, or anything on ship-plan's "Not authorized" list or under the config's `## Never do`.
+- It is not about access (narrowing it included), money, a migration, a new technology, how strong a security check is, or anything on ship-plan's "Not authorized" list or under the config's `## Never do`.
 
 **Any other reason to ask: ask,** as your instructions say. Above all when:
 

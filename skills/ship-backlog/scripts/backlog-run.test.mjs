@@ -108,6 +108,16 @@ test('spec only: the child is told so, and the result makes no shipped issue', (
   assert.equal(w.children()[0].shipSpecOnly, '');
 });
 
+test('an issue with a spec written ahead waits in the next loop, which ships it', (t) => {
+  const w = setup(t);
+  w.start({ questions: true });
+  w.ok(['run', 'A-1', '--spec-only'], { modes: [says('spec-ready x')] });
+  w.ok(['stop', w.file({ kind: 'nothing', text: 'no issue is left' })]);
+  assert.deepEqual(w.start().waiting.map(({ key, status }) => [key, status]), [['A-1', 'spec-ready']]);
+  const r = w.ok(['run', 'A-1']);
+  assert.deepEqual([r.result, r.shipped, w.children()[0].shipSpecOnly], ['done', 1, '']);
+});
+
 test('spec only: the flag and the loop must agree', (t) => {
   const w = setup(t);
   assert.equal(w.cli(['start', w.file({ questions: false })]).code, 2);

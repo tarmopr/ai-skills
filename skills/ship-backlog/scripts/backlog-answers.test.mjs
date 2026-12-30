@@ -125,6 +125,15 @@ test('the answers of a run: each comment once, oldest first, its newest text; th
   }
 });
 
+test('one message that answers two questions: each question\'s text is kept, under one line', (t) => {
+  const w = setup(t);
+  w.start();
+  const two = { ...question(['c1', '2A (typed)'], ['c1', '1B (typed)']), n: 2 };
+  w.ok(['note', 'A-1', w.file({ questions: [question(['c1', '1B (typed)']), two] })]);
+  w.ok(['run', 'A-1']);
+  assert.equal(w.children()[0].stdin.split('copied exactly:\n')[1], `Comment c1, read ${NOW}:\n${ASKED}Question 2:\n? which db?\n> 1B (typed)\n> 2A (typed)\n`);
+});
+
 test('an edited comment replaces the text kept under its id', (t) => {
   const w = setup(t);
   w.start();

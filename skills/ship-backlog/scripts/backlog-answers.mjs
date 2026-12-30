@@ -38,7 +38,10 @@ export function answersText(questions) {
   for (const q of questions ?? []) {
     for (const a of q.answers ?? []) {
       const had = byId.get(a.id);
-      const newest = !had || Date.parse(a.time) > Date.parse(had.time) ? a : had;
+      const later = had ? Date.parse(a.time) - Date.parse(had.time) : 1;
+      const newest = later > 0 ? { ...a, texts: new Set([a.text]) } : had;
+      // one message typed in the chat has a text for each question it answers
+      if (later === 0) newest.texts.add(a.text);
       // a Set: a question that holds the id twice stands there once
       byId.set(a.id, { ...newest, asked: (had?.asked ?? new Set()).add(q) });
     }
@@ -47,7 +50,7 @@ export function answersText(questions) {
   // what `1A` answers, from the guarded questions, so the child looks no comment up for it
   const above = (q) => `Question${Number.isInteger(q.n) ? ` ${q.n}` : ''}${q.for === 'triage' ? ', asked before any run' : ''}:\n${marked('?', q.text)}\n`;
   return [...byId.values()].sort((a, b) => Date.parse(a.time) - Date.parse(b.time) || 0)
-    .map(({ id, time, text, asked }) => `Comment ${id}, read ${time}:\n${[...asked].map(above).join('')}${marked('>', text)}\n`).join('\n') || null;
+    .map(({ id, time, texts, asked }) => `Comment ${id}, read ${time}:\n${[...asked].map(above).join('')}${marked('>', [...texts].join('\n'))}\n`).join('\n') || null;
 }
 
 // Whether a ledger says of every comment in the text that it was used.

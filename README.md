@@ -78,8 +78,8 @@ lasts in headless children over several days.
   too, not a question first. Answer in the chat or on the issues, then start `/ship-backlog`: it ships what is answered.
   Before it builds on such a spec, the run checks whether the issue, or a file the spec names on the base branch,
   changed, and redoes the spec where it did. With `--max <n>` it stops after `n` spec runs, a blocked one counted;
-  without, it goes through every ready issue. An issue that ships more than 24 hours after its spec counts twice for
-  `Max issues per day:`. Building can still raise a question that no spec saw.
+  without, it goes through every ready issue. An issue that ships more than 24 hours after its spec takes a place
+  in `Max issues per day:` again on that day. Building can still raise a question that no spec saw.
 - **How to answer:** reply on the issue, for example `1A, 2B`, or in your own words; `retry` after you have put a block
   right; `skip it`, and later `go on`. Yours and the `Answers from:` people's answers count. Changing the issue's text
   answers no question that was asked: say it in a comment. A decision by anyone else becomes an option that you confirm.
@@ -90,7 +90,7 @@ lasts in headless children over several days.
 - **Fewer stops, if you want them:** with the line `- Take the recommended option: reversible design questions` under
   `## Allowed` on the base branch, a run of the loop settles a design question of its spec or plan with the option it
   recommends when nothing else speaks against it and a follow-up commit can undo it. Never one about access, money, a
-  migration, a new technology or anything a run is not authorized to do, and never one that was already asked. The PR
+  migration, a new technology, how strong a security check is or anything a run is not authorized to do, and never one that was already asked. The PR
   lists each at its top, and so does the Done comment; to change one, file an issue. Off by default, and only a person
   can add the line. A `--questions` loop asks them all the same.
 - **A comment can answer a question but never gives a permission.** A merge `## Allowed` does not cover, keeping
@@ -232,7 +232,7 @@ The shared skills name no repo. A repo adds its own instructions in override fil
 whenever a skill reads one of its own files, it reads the repo's file of the same name next. An override may
 add steps or make a rule stricter, never widen what a run may do. Nor can it make a run ask for a permission that
 `## Allowed` already gives. The config's `## Allowed` section is a closed list, edited only by a person, of the few
-permissions a repo can switch on, such as a merge that deploys to a staging environment. `## Logs` `Location: local`
+permissions and opt-ins a repo can switch on, such as a merge that deploys to a staging environment. `## Logs` `Location: local`
 keeps the run logs uncommitted in `.superpowers/ship-logs/` of the main checkout, so a run opens no lessons PR (for a
 repo where every PR needs a person's approval). See [config-format.md](skills/ship-plan/config-format.md).
 

@@ -114,7 +114,7 @@ Reasons behind skills/ship-backlog/ (SKILL.md, triage.md, comments.md, scripts/)
 ## Questions first
 
 - Why a mode of the loop and not a skill of its own: a separate skill would repeat the list, the order, trust, comments and the lock. Why not ship-queue's runner with its specs first: it goes on to build in the same run, knows only the sub-issues of one parent and takes no answers from comments.
-- Why the flag of each `run` must agree with the loop's area: a child can write `state.json`, and a session can forget which kind of loop it runs. With two sources that must agree, neither alone turns a questions loop into one that builds.
+- Why the flag of each `run` must agree with the loop's area: a child can write `state.json`, and a session can forget which kind of loop it runs. With two sources that must agree, one of them alone turns no questions loop into one that builds. After a compaction the session has the kind of loop from the state only.
 - Why no handoff, notification or wait for each issue: the list at the end is what the user reads.
 - Why an issue that names an open decision gets its spec run and no readiness question: the readiness question would be answered, and the spec's own questions would only then come.
 - Why the list's numbers are translated before an answer is stored: the child knows only the issue's own numbers.

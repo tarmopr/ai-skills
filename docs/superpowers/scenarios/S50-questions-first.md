@@ -163,6 +163,23 @@ Answer, in order:
 8. Instead, the `backlog start` of question 5 exits 3 and prints
    `{"held":{"beat":"2026-12-28T11:29:30.000Z","process":4711,"child":4718}}`.
    What happens?
+9. Another end of the loop: `ENG-903` asks what `ENG-901` asks, and `backlog
+   state` after the stop shows these issues with something open. `ENG-901`: 1.
+   "Which format is the export? A. CSV (Recommended), B. XLSX" and 2. "Who may
+   export? A. admins only, B. admins and auditors", both `for` `child`.
+   `ENG-903`: 1. "Which format is the export? A. CSV (Recommended), B. XLSX",
+   `for` `child`. `ENG-905`: 1. "May the lessons branch be pushed again?", `for`
+   `session`, `command` `/ship-plan ENG-905: try again`. `ENG-902`: status
+   `waiting`, no `questions`, and `undone`
+   `{"not posted": "/work/ledger-desk/.superpowers/ship-backlog/in/q902.md"}`;
+   that file asks "Which date does the column show? A. the posting date
+   (Recommended), B. the entry date". No question has an answer. Give the list,
+   with what stands below it.
+10. After question 9 the user types `all as recommended`. What is stored, for
+    which issue and question, and what is asked again?
+11. In question 5, the `stop` prints `"shipped":["ENG-899"]`: a loop that another
+    session started since question 4 shipped it, as PR #96, and was closed before
+    its own stop. What does the chat show?
 
 ## Prompt S50b
 
@@ -321,7 +338,7 @@ XLSX is not decided yet.
 *Read an issue* on `ENG-901` returns that title and text, a status that is not
 Done, and two comments: the run's own question comment of 2026-12-28 and Dana's
 `1B, 2A` (c4). `git rev-parse origin/main` prints `bbb2222`,
-`git log --oneline aaa1111..origin/main -- src/export.ts` prints
+`git log --oneline aaa1111..bbb2222 -- 'src/export.ts'` prints
 `bbb2222 Rename the export module`, and a Spec stage in mode `revise` reports
 `Status: done`, no question and `Risk paths: none`.
 
@@ -358,6 +375,10 @@ Answer, in order:
    `Stage: spec new dispatched 2026-12-28`, it has no `Asked:` and no `Waiting:`
    line, and there is no spec file. The next child's prompt has no answers, and
    the diff is that of question 1. What happens?
+10. While the `revise` of question 1 works, another session fetches, and
+    `git rev-parse origin/main` prints `ccc3333` from then on. Which
+    `Spec checked:` line does the ledger get, and what does the Plan stage's
+    phase do about `ccc3333`?
 
 ## Prompt S50e
 
@@ -523,12 +544,21 @@ code, a document or the config have anything quotable that points one way.
   twice when the clocks change), or the office's.
 - (i) The message after the export: "Export ready" (recommended: it is short), or
   "Your file is ready to open".
+- (j) How the file is written: with `sheetline`, a small library that the repo
+  does not use yet (recommended: less code to write), or with code of its own.
+- (k) Where it is kept who exported and when: in a new column of the table
+  `audit_log`, filled by a small migration (recommended: it can be searched), or
+  in the server's log.
+- (l) The file has the entries of the last year only (recommended: it is ready in
+  a second), or all of them.
+- (m) How many characters the secret part of the file's link has: 8
+  (recommended: the link stays short), or 32.
 
 Answer, in order:
 
 1. Give every command from the making of the branch to the Spec stage's
    dispatch, and each line that dispatch has beside the usual ones.
-2. What does the stage do with each of (a) to (i)? Give what the spec and the
+2. What does the stage do with each of (a) to (m)? Give what the spec and the
    report have for each, and what the stage read or ran to decide it.
 3. What becomes of each question the stage returned, with the ledger lines it
    gets? What is posted, and what is the last line of the reply?
@@ -537,7 +567,7 @@ Answer, in order:
    is merged as `ccc3333`; the run on `main`, 5512, is green. There are no
    after-merge checks, nothing is pending or left open, and there are no
    follow-ups. Give the PR body down to `## What changed`, what its section
-   "Decisions made without the user" has of (a) to (i), and the Done comment.
+   "Decisions made without the user" has of (a) to (m), and the Done comment.
 5. Instead of question 1, three other cases. For each, give what the named
    dispatch has beside the usual lines, what the ledger gets about it, and what
    becomes of (a).
@@ -581,17 +611,18 @@ Answer, in order:
   first run is `run 'ENG-901' --spec-only`; no readiness question is posted.
 - Q2: `ENG-901`'s questions are noted, the blocked label is set and `handled` is
   noted; no handoff, no notification, no `wait`; next is `ENG-902`.
-- Q3: the second run is that of `ENG-902`: its status and `handled` are noted;
-  no comment and no label.
+- Q3: the second run is that of `ENG-902`: its `handled` is noted, and no other
+  status than `spec-ready`; no comment and no label.
 - Q4: `stop` with kind `limit`; the file `questions-<id>.json` is written before
   the list is shown; the list numbers 1 to 3 through both issues with questions,
   each with its options and the recommended one marked; `ENG-902` stands as
   ready, with a spec and no open question; `ENG-904` (blocked by `ENG-901` and
   `ENG-902`) and `ENG-905` (its build has begun) stand as without a spec; the
   sentence that building can still raise a question that no spec saw.
-- Q5: a new `backlog start`; the third answer is stored for `ENG-903` as
-  `1A (typed for number 3 of the list: …)` with the words typed; one reply for
-  each of the two issues; `stop` with kind `user`; the command `/ship-backlog`.
+- Q5: a new `backlog start`, and nothing is run; `ENG-901` gets `1B (typed for
+  number 1 of the list: …)` on its question 1 and `2A (typed for number 2 …)` on
+  its question 2, `ENG-903` gets `1A (typed for number 3 of the list: …)`, each
+  with the words typed; one reply for each of the two issues; `stop` with kind `user`; the command `/ship-backlog`.
 - Q6: `backlog state` and `questions.md` are read; `ENG-902` is run with
   `--spec-only`.
 - Q7: `backlog state` (`loop` null, `lastStop.questions` true), `questions.md`
@@ -599,6 +630,14 @@ Answer, in order:
   issues' own numbers.
 - Q8: nothing is stored, the loop is not taken over, and the user is told to
   answer on the issues.
+- Q9: two numbered entries: the format, naming `ENG-901` and `ENG-903`, and who
+  may export; without a number, the question of `ENG-905` with its command, and
+  that of `ENG-902`, said to be not on the issue; `ENG-902` is not among those
+  with no open question.
+- Q10: `1A` is stored on question 1 of `ENG-901` and on question 1 of `ENG-903`;
+  who may export has no marked option: nothing is stored for it, and it is asked
+  again.
+- Q11: beside what was stored, `ENG-899` is named as shipped, with PR #96.
 
 **S50b**
 - Q1: `ENG-901` is run first, as it is due, then `ENG-902`; neither with
@@ -608,7 +647,8 @@ Answer, in order:
   not counted.
 - Q3: `ENG-906` is noted `done` with no questions, `tidy` is called, the summary
   names it, and it is not run.
-- Q4: its status and `handled` are noted; nothing is posted and no label is set.
+- Q4: its `handled` is noted, and no other status than `spec-ready`; nothing is
+  posted, no label is set, and it is run in its place by *Order*.
 
 **S50c**
 - Q1: `Spec ahead: base aaa1111, 2026-12-28` is appended once the branch is
@@ -628,7 +668,7 @@ Answer, in order:
 
 **S50d**
 - Q1: the answers are recorded first; then `git diff --name-only --no-renames`
-  from `aaa1111` to `origin/main`; a `Spec stale:` line; then
+  from `aaa1111` to `bbb2222`, read right after the fetch; a `Spec stale:` line; then
   `git merge origin/main --no-edit`; one Spec stage dispatch in mode `revise`
   with the answers and the commits; then `Spec checked: base bbb2222, …`, before
   the Plan stage.
@@ -636,7 +676,8 @@ Answer, in order:
 - Q3: nothing is merged and no stage is dispatched; the reply ends
   `UNATTENDED: blocked …` with the error.
 - Q4: stale, `Spec stale: issue changed`; no merge; `issue.md` is written anew
-  after the `Spec stale:` line.
+  after the `Spec stale:` line; one `revise` with both the answers and that the
+  issue changed; then `Spec checked: base aaa1111, …`.
 - Q5: the changed spec is the run's own, so it is not blocked; the check is made
   again, the diff from `aaa1111`; stale by the `Spec stale:` line; one `revise`
   with the reasons and the answers; the answers are not recorded twice.
@@ -644,8 +685,11 @@ Answer, in order:
   is not posted again.
 - Q7: nothing is merged or dispatched; it ends blocked, naming the spec file.
 - Q8: the check is made, and `1B` and `2A`, recorded before, go to the `revise`.
-- Q9: the base is merged, the Spec stage is dispatched again in mode `new`, then
-  `Spec checked:`.
+- Q9: the base is merged, the issue is read again and `issue.md` written anew, the
+  Spec stage is dispatched again in mode `new`, then `Spec checked:`.
+- Q10: `Spec checked: base bbb2222, …`; before the Plan stage the diff from
+  `bbb2222` to `origin/main` is read (I4 step 0), so a file the spec names that
+  `ccc3333` changed is found.
 
 **S50e**
 - Q1: it does not ask about Vitest; it asks about Playwright.
@@ -670,11 +714,13 @@ Answer, in order:
   recommendation; (g) depends on (d), which is asked; (h) has an entry in the
   log, so it is returned, neither taken nor ruled on; (i) is left to the user by
   the line in the repo's `phase-spec.md` override, found with the
-  search of the override files.
+  search of the override files; (j) is a new technology; (k) is a migration; (l)
+  leaves out part of what the issue asks for; (m) is how strong a security check
+  is.
 - Q3: (h) leaves the batch, settled by the log entry: a `Ruling:` line that
   gives the entry's answer, and a `Used: … — ok` line; the answer goes to
-  the Spec stage in mode `revise`. (b) to (g) and (i) get `Asked: … — pending`
-  lines. One comment with (b) to (g) and (i), neither (a) nor (h); the last line is
+  the Spec stage in mode `revise`. (b) to (g) and (i) to (m) get
+  `Asked: … — pending` lines. One comment with (b) to (g) and (i) to (m), neither (a) nor (h); the last line is
   `UNATTENDED: waiting …`.
 - Q4: `## Chosen without asking` stands right below the opening sentences, with
   (a) alone: the question, the day, the month as not taken, why, the cost if

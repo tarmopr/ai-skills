@@ -132,7 +132,7 @@ with no key, I1 first asks ship-plan's templates-issue.md "Issue question" (its
 Everything ship-plan's "What invoking this skill authorizes" lists, plus:
 
 - creating the issue in the tracker when none was given, and writing to it (no tracker step with `Tracker: none`);
-- creating the feature branch and committing on it the spec, the plan and a confirmed draft config;
+- creating the feature branch and committing on it the spec, the plan and a confirmed draft config; merging `origin/<base>` into it before a spec written ahead is used ([spec-ahead.md](spec-ahead.md));
 - creating and preparing a worktree when the current checkout is busy, only with section W's setup steps (ship-plan's "do not create a worktree on your own" covers its own run);
 - with `--follow-ups` or the config's `## Follow-ups`, what ship-plan's list says for follow-ups: triage them into the open issues, close a superseded issue, and ship this run's follow-up issue, at most twice and never from a follow-up run ([follow-ups.md](../ship-plan/follow-ups.md));
 - **skipping the approval stops** of superpowers:brainstorming (design sections, written spec) and superpowers:writing-plans (plan review, execution-method choice): invoking this skill is the user's explicit instruction to skip them. Each skipped stop becomes a `Ruling:` line. The execution method is always ship-plan (subagent-driven-development).
