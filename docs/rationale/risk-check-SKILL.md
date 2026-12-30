@@ -8,7 +8,13 @@ The issue rules it out, with any permission. The skill has no `allowed-tools`, s
 
 ## Why each claim has a basis
 
-A limit from memory, or an average in place of a peak, looks like a fact in a table. The basis makes the difference visible, and an assumed claim becomes a question. An empty result is the worst case: a query in the wrong subscription also finds nothing that depends on the thing. So it counts as measured only when the read is known to have worked and to be complete.
+A limit from memory, or an average in place of a peak, looks like a fact in a table. The basis makes the difference visible, and an assumed claim becomes a question. An empty result is the worst case: a query in the wrong subscription also finds nothing that depends on the thing. So it counts as measured only when the read is known to have worked and to be complete. A cloud list can be complete and still leave out, without a word, what the account has no role on: that is named, not taken as nothing.
+
+A peak over less than 7 days misses the weekly one, so it stays assumed. A second read before the change that fails is no proof that nothing changed. One that differs only in numbers that always move (requests, connections) starts no new check, or no check on a live thing would ever end.
+
+## Why the first line says more than the result
+
+People read the first line. A smaller size that lacks a feature in use breaks the thing as surely as a peak above its limit, so it "does not fit". A purge of something that nothing uses is still final, so "cannot be undone" stands there too, as does what the change interrupts.
 
 ## Why percentages are converted
 
@@ -30,4 +36,4 @@ The hook cannot know that a check was made, or for which command. A stored mark 
 
 ## Why only Azure is built in
 
-The issue starts with `az`. A repo adds other tools under `## Risky commands`. The words are compared as they stand, with no patterns, so an entry cannot be a broken or slow one.
+The issue starts with `az`. A repo adds other tools under `## Risky commands`. The words are compared as they stand, with no patterns, so no entry can be slow. One in a form the hook does not know matches nothing, silently: `config-format.md` gives a call that tries an entry.

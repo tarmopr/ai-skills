@@ -150,10 +150,14 @@ size, fan-out and the built-in risk classes decide.
 ```
 
 Commands that should bring up the `risk-check` skill before they run, one per
-bullet, with or without backticks: the program, then words of its subcommand
-that stand side by side in the call, then options that may stand anywhere in it,
-each without a separate value (`--replicas`, not `--replicas 0`).
+bullet, with or without backticks: the program (matched by its file name, in any
+folder), then words of its subcommand that stand side by side in the call, then
+options that may stand anywhere in it, each without a separate value (`--replicas`, not `--replicas 0`).
 A note may follow a command only in backticks: without them the whole bullet is the command.
+Any other form matches nothing, or only its first command, and nothing says so: `cd infra && terraform destroy`,
+`ENV=prod terraform destroy`, a `<placeholder>`, a numbered list, two commands in one bullet.
+Try an entry from the repo's root, which runs nothing and prints `"ask"` when it matches:
+`echo '{"tool_input":{"command":"terraform destroy"}}' | node <the plugin's folder>/hooks/risk-guard.mjs`.
 No skill acts on this section. The plugin's hook `hooks/risk-guard.mjs` does, in
 every Claude Code session in this checkout, with or without a ship run: a call
 that matches needs a yes at the permission prompt, and is refused where nobody
@@ -544,7 +548,7 @@ A config change that loosens what a run checks or may do. These are:
 - a removed `Merge deploys to:`, or an environment removed from it;
 - a changed `Green:` or `Workflow:`;
 - a removed `## Risk paths` glob;
-- a removed `## Risky commands` bullet;
+- a removed or narrowed `## Risky commands` bullet;
 - `Child permission mode: bypassPermissions`;
 - a gate `Notes` entry that changes how the gate is judged;
 - `## Follow-ups` `Triage: auto`, `Auto-run: on` or a larger `Max runs:`;
