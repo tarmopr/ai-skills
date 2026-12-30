@@ -34,16 +34,16 @@ Below it, without numbers, the area's other takeable issues and open items, by t
 |---|---|
 | A `"session"` question without an answer | The question and its command |
 | `undone` with `not posted` or `comments not read` | The text of the file, and that it is not on the issue yet; or the `pending` lines, and that the comments could not be read, so an answer may stand there |
-| `questions`, each with an answer | Answered: the next loop without `--questions` goes on with it |
+| `questions`, each with an answer. All of them `"triage"`: only when the last round had the issue as a candidate ([triage.md](triage.md), *Ready*) and its stored verdict is `ready` | Answered: the next loop without `--questions` goes on with it |
 | The status `spec-ready` | It has a spec and no open question |
 | The status `blocked` or `no-result`, and nothing open | The reason |
-| No spec | Why: blocked by what, open sub-issues, not ready, not read, `max`, a build that has begun |
+| No spec | Why: blocked by what, open sub-issues, a start or review status, not ready, not read, `max`, a build that has begun |
 
-An issue with a PR or a done status is left to the summary.
+An issue with a PR or a done status, one set aside (`skipped`, `reassigned`) and one held (in the state's `heldNow`, or whose `run` answered `held`) are left to the summary: no row of the table holds for them, its first two rows included.
 
-Then: "Answer here by these numbers, for example `1A, 2B` or `all as recommended`, or on an issue by the numbers in its comment. `/ship-backlog <the same area flags>` then ships what is answered. Building can still raise a question that no spec saw."
+Then: "Answer here by these numbers, for example `1A, 2B` or `all as recommended`, or on an issue by the numbers in its comment. `/ship-backlog <the same area flags>` then ships the answered issues it can take. Building can still raise a question that no spec saw."
 
-The summary leaves out what the list has said. The notification gives the number of open questions, of issues with something `undone`, and of issues that are answered or have a spec without a question.
+The summary leaves out what the list has said. The notification gives the number of open questions, of issues with something `undone`, and of issues that the list gives as answered or as having a spec and no open question.
 
 ## Answers typed after the stop
 

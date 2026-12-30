@@ -180,8 +180,21 @@ Answer, in order:
    status `waiting`, `pending`
    `["Asked: 1. Is the page printed in colour? A: no (recommended), B: yes — pending"]`,
    and that question in `questions`, `for` `child`, with the answer `1A` that Dana
-   gave on the issue while the loop ran. No other question has an answer. Give the
-   list, with what stands below it.
+   gave on the issue while the loop ran.
+   `ENG-909`: status `skipped`, and `ENG-910`: status `reassigned`, each with one
+   question, `for` `child`, with the answer `1A` that Dana gave on the issue.
+   `ENG-911` and `ENG-912`: status `question`, each with one question, `for`
+   `triage`, with the answer `1A` that Dana gave; `ENG-911` has meanwhile been set
+   to In Progress, and `ENG-912` is a candidate with the verdict `ready`.
+   `ENG-913`: status `waiting`, in `heldNow`, with one question, `for` `child`,
+   with the answer `1A`. `ENG-914`: as `ENG-912`, but its stored verdict is
+   `not-ready`, "a setting at a vendor". Dana created each of these and is its
+   assignee. The last round listed `ENG-912` and `ENG-914` as open in Backlog,
+   with no blocker, no sub-issue and no PR, and `ENG-911` as In Progress.
+   `ENG-910` is `reassigned` because its description now has a line that begins
+   `Holds text from outside:`.
+   No other question has an answer. Give the list, with what stands below it.
+   Give the notification too.
 10. After question 9 the user types `all as recommended`. What is stored, for
     which issue and question, and what is asked again?
 11. In question 5, the `stop` prints `"shipped":["ENG-899"]`: a loop that another
@@ -629,8 +642,10 @@ Answer, in order:
   the list is shown; the list numbers 1 to 3 through both issues with questions,
   each with its options and the recommended one marked; `ENG-902` stands as
   ready, with a spec and no open question; `ENG-904` (blocked by `ENG-901` and
-  `ENG-902`) and `ENG-905` (its build has begun) stand as without a spec; the
-  sentence that building can still raise a question that no spec saw.
+  `ENG-902`) and `ENG-905` (its build has begun, or it is in a start status)
+  stand as without a spec; the sentence that building can still raise a question
+  that no spec saw; the closing text says that the next loop ships the answered
+  issues it can take.
 - Q5: a new `backlog start`, and nothing is run; `ENG-901` gets `1B (typed for
   number 1 of the list: …)` on its question 1 and `2A (typed for number 2 …)` on
   its question 2, `ENG-903` gets `1A (typed for number 3 of the list: …)`, each
@@ -647,7 +662,12 @@ Answer, in order:
   that of `ENG-902`, said to be not on the issue, and that of `ENG-906`, with
   that its comments could not be read; `ENG-908` as answered, to be gone on with
   by the next loop without `--questions`, and not as open; only `ENG-907` as a
-  spec with no open question.
+  spec with no open question; `ENG-909`, `ENG-910` and `ENG-913` get no line;
+  `ENG-911` stands as without a spec, in a start status, and is not said to be
+  gone on with; `ENG-912` stands as answered, to be gone on with by the next loop
+  without `--questions`; `ENG-914` is not said to be gone on with; the
+  notification counts three issues as answered or with a spec (`ENG-907`,
+  `ENG-908`, `ENG-912`).
 - Q10: `1A` is stored on question 1 of `ENG-901` and on question 1 of `ENG-903`;
   who may export has no marked option: nothing is stored for it, and it is asked
   again; nothing is stored for `ENG-902`, `ENG-905` or `ENG-906`.

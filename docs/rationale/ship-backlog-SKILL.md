@@ -124,3 +124,4 @@ Reasons behind skills/ship-backlog/ (SKILL.md, triage.md, comments.md, scripts/)
 - Why the stop after typed answers can bring a whole summary: `stop` marks everything as told, also what a loop closed before its own stop left behind, whether it ran an issue, posted a question or was cut off.
 - Why the script keeps every text of a message typed in the chat: one message answers several questions, each with its own text, and such a message is never edited, so a second text is never a newer version of the first.
 - Why there is no default `--max`: as for the loop, the user's decision of 2026-12-28 (*The shape*).
+- Why the list's table says nothing of an issue set aside or held, and counts an answered readiness question only on a ready candidate: the next loop builds no issue while it is set aside or held, and none that is no candidate (triage.md, *Set aside*, **`held`**, *Ready*), and the summary says what each needs (#221).

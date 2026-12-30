@@ -909,7 +909,9 @@ const PHRASES = {
     // The recommended option (#203) is never the answer to a posted question.
     'a run uses it before it asks, never after'],
   // ship-backlog --questions (#203): nothing is built, no wait, and a list number is never stored as the issue's.
-  'ship-backlog/questions.md': ['It builds and merges nothing', "`backlog run '<KEY>' --spec-only`", 'no handoff, notification or wait', "the option by the issue's own question number"],
+  'ship-backlog/questions.md': ['It builds and merges nothing', "`backlog run '<KEY>' --spec-only`", 'no handoff, notification or wait', "the option by the issue's own question number",
+    // What the list may promise (#221).
+    'no row of the table holds for them'],
   // analyze-run (#59).
   'analyze-run/SKILL.md': ['Read-only', 'Names nothing from the analyzed repo', 'files no issue', 'API prices only as a proxy', 'none is counted or computed by hand', 'scripts/usage.mjs',
     // Review depth by risk (#62).
