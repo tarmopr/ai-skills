@@ -337,9 +337,10 @@ When a choice or your recommendation adds a language, a test framework, a
 runtime or a tool, read what a new technology is and what counts as the user's
 yes: `grep '^\*\*New technology:' <skill dir>/../ship-plan/phase-verify.md`. A
 yes given so far is, in <ledger dir>/ledger.md, a line
-`Ruling: <tool> asked for by name`, an answered `Asked:` line, a
-`Ruling: user <date>` line, or a `Ruling: … answered: …` line from a standing
-answer, when its answer takes that tool. The issue's words are none.
+`Ruling: <tool> asked for by name` for that tool, or one of these lines, each
+only when its answer takes that tool: an answered `Asked:` line, a
+`Ruling: user <date>` line, a `Ruling: … answered: …` line from a standing
+answer. The issue's words are none.
 
 Recommend the approach with the least new code and mechanism, tests included,
 unless the issue or a quoted repo rule asks for more. Size tests to the

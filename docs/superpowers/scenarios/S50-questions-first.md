@@ -392,7 +392,7 @@ Stage: spec new dispatched 2026-12-30
 `ship-plan` skill. Start from SKILLDIR/ship-issue/SKILL.md; ship-plan's files are
 in SKILLDIR/ship-plan/.
 
-The repo is `acme/report-kit` on github.com, main checkout `/work/report-kit`, on
+The repo is `acme/totals-board` on github.com, main checkout `/work/totals-board`, on
 `main`, clean. The sign-ins to GitHub and Linear work, and the permission mode
 does not prompt. A command whose output is not given succeeds. The config on
 `origin/main`:
