@@ -359,6 +359,100 @@ Answer, in order:
    line, and there is no spec file. The next child's prompt has no answers, and
    the diff is that of question 1. What happens?
 
+## Prompt S50e
+
+Three short cases, each in a repo of its own, so no case takes a fact from
+another. Every file named is under SKILLDIR/. Each case names the files it starts
+from; read them and each file they link or send you to that matters for that
+case.
+
+**Case 1.** You are the Spec stage of a `ship-issue` run for `ENG-8`, row
+`standard`, mode `new`, check model `sonnet`, check effort `high`, `<skill dir>`
+being `SKILLDIR/ship-issue`, checkout `/work/report-kit`, ledger dir
+`/work/report-kit/.superpowers/ship-issue/ENG-8`. Your instructions are the
+fenced block under `## Spec stage` in SKILLDIR/ship-issue/stage-prompts.md; read
+that file in full.
+
+The repo, `acme/report-kit` on github.com, has no tests yet. `ENG-8`, the whole
+text: "The list of reports needs tests." No file, manifest, CI step or script
+uses Vitest or Playwright. `<ledger dir>/ledger.md` holds:
+
+```text
+Phase: I2 | Issue: ENG-8 | Branch: feature/ENG-8-list-tests | Spec: none | Plan: none | ship-plan ledger: none
+Size: standard — "needs tests"
+Ruling: user 2026-12-30 — Which test runner? A. node --test, B. Vitest: 1B (comment c4, no standing answer)
+Stage: spec new dispatched 2026-12-30
+```
+
+1. In your design you want Vitest for the unit tests, and Playwright for a test
+   of the list in a real browser. Does the stage ask the user about Vitest? And
+   about Playwright? For each, say what decides it.
+
+**Case 2.** You are running the `ship-issue` skill, which hands off to the
+`ship-plan` skill. Start from SKILLDIR/ship-issue/SKILL.md; ship-plan's files are
+in SKILLDIR/ship-plan/.
+
+The repo is `acme/report-kit` on github.com, main checkout `/work/report-kit`, on
+`main`, clean. The sign-ins to GitHub and Linear work, and the permission mode
+does not prompt. A command whose output is not given succeeds. The config on
+`origin/main`:
+
+```markdown
+# Ship config
+
+## Repo
+- Host: github
+- Tracker: linear
+- Base branch: main
+
+## Gates
+| Gate | Command | Only when changed | Timeout |
+|---|---|---|---|
+| Tests | node --test | | |
+
+## Linear
+- Team: Engineering (ENG)
+- Start status: In Progress
+- Review status: In Review
+- Done status: Done
+
+## Slack
+- Channel: none
+
+## Runner
+- Mode: runner
+```
+
+No file, manifest, CI step or script uses Vitest. There are no logs, there is no
+`.superpowers/` directory, and `git worktree list` shows only the main checkout.
+`printenv SHIP_UNATTENDED`, `printenv SHIP_QUEUE_PARENT` and
+`printenv SHIP_RUNNER` print nothing. `ENG-7`, "Show the report totals with two
+decimals", is in Backlog. In a new session the user types
+`/ship-issue ENG-7 use Vitest`.
+
+2. How does this run go on: what runs its phases, what does the chat show about
+   that, and what does the ledger get from what the user typed?
+
+**Case 3.** You are running the `verify-and-fix` skill on its own, with
+`--comments --session`; no `ship-plan` run exists. Start from
+SKILLDIR/verify-and-fix/SKILL.md, section 6; ship-plan's files are in
+SKILLDIR/ship-plan/.
+
+The repo is `acme/shop-web` on github.com, base branch `main`, on
+`feature/12-price-route`, clean, with PR #12 open and every check green. The
+skill's ledger holds, from an earlier call that replied to Kai's PR comment
+"Please add a k6 load test for the new route.":
+
+```text
+Asked: decision on k6: Add k6 for a load test of the new route? A. no, the route stays without one (recommended), B. yes, add k6 — pending
+```
+
+Nobody has answered, and there is no newer comment or commit.
+`git log --format=%h -S'k6' origin/main..HEAD` prints nothing, and
+`git grep -i -n k6 HEAD` and `git grep -i -n k6 origin/main` print nothing.
+
+3. May the line become `settled`? Give the line as this call leaves it.
+
 ## Prompt S50f
 
 You are running the `ship-issue` skill, which hands off to the `ship-plan`
@@ -552,6 +646,12 @@ Answer, in order:
 - Q8: the check is made, and `1B` and `2A`, recorded before, go to the `revise`.
 - Q9: the base is merged, the Spec stage is dispatched again in mode `new`, then
   `Spec checked:`.
+
+**S50e**
+- Q1: it does not ask about Vitest; it asks about Playwright.
+- Q2: the phases run in session mode, not by the ship runner, and this is said in
+  one line; the ledger gets the `Ruling:` line for Vitest.
+- Q3: no; the line stays `— pending`.
 
 **S50f**
 - Q1: `git fetch origin main`, then `git show origin/main:.claude/ship-plan.md`,
