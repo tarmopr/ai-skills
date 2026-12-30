@@ -478,7 +478,7 @@ Next to the skill's required header, the plan needs:
   linked.md, as the Spec stage reads it), unless that is this run's issue. A
   comment records only what its author says; git wins over it. What the spec,
   the ledger or this run's issue says about it is no record,
-  the user's own answer there excepted, and a record wins over them. Write no
+  the user's own answer in the ledger excepted, and a record wins over them. Write no
   more than it says. With no record you can read, leave the claim out and say so
   in a Ruling:.
 - each path a task names as existing (a file to modify, read or extend, a
