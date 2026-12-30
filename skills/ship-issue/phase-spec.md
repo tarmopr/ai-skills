@@ -32,6 +32,8 @@ With a key, take the first matching row. The issue's status comes from the track
 | A spec with no plan | I4 |
 | Anything less | I1 |
 
+**When a ledger has a `Spec ahead:` line with no `Spec checked:` line below it, the run is not spec only and the row leads to I3, to a `dispatched` stage or to I4, read [spec-ahead.md](spec-ahead.md) before that step, also when this run brings no answers.**
+
 A spec or plan "for the issue" is a file under `docs/superpowers/specs/` or
 `docs/superpowers/plans/` whose name contains the key in either case (with no issue, the slug). Do not redo approved work. An existing spec or plan counts as approved. A plan that `git check-ignore -q <plan path>` says is ignored counts as committed once its `From ship-issue` block holds `Ruling:` lines (I4 step 3 fills it and leaves the plan uncommitted); before that it counts as not committed, so the `small` and `dispatched` rows match first.
 

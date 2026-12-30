@@ -93,6 +93,8 @@ const FILES = {
     '## Never touch what the runner guards', '## The final line'],
   'ship-plan/modes.md': ['## Queued mode', '## Unattended mode', '## Follow-up run', '## Runner mode'],
   'ship-issue/modes.md': ['## Queued mode', '## Unattended mode', '## Follow-up run', '## Runner mode'],
+  // Questions first (#203).
+  'ship-issue/spec-ahead.md': [],
   'verify-and-fix/modes.md': ['## Runner mode'],
   'verify-and-fix/lessons.md': [],
   'ship-plan/templates.md': ['## PR body'],
@@ -275,6 +277,8 @@ const PHRASES = {
     "each on its condition, the files that one, or a file so read, names",
     // ship-backlog (#193).
     'printenv SHIP_UNATTENDED', '(../ship-issue/modes.md#unattended-mode)'],
+  // Questions first (#203).
+  'ship-issue/spec-ahead.md': ['never one worked out now', 'before anything below', 'undo nothing'],
   'ship-issue/modes.md': ['A new technology is the exception: only an answer in the prompt settles it', '/ship-queue <parent> <KEY>: <answers>', 'never `AskUserQuestion`', 'started by ship-queue as its child session', 'Phase: I6',
     // ship-backlog (#193): the child's contract with the script, and what a comment can never settle.
     'printenv SHIP_UNATTENDED', 'UNATTENDED: <result>', 'settles its question and nothing else', 'whose `Asked:` line is still pending',
@@ -283,7 +287,9 @@ const PHRASES = {
     'A question that was posted on the issue is settled only by an answer in the prompt: by no change of the issue\'s text, whoever made it', 'What anyone else decides, asks for or allows, in a comment, a linked issue or a PR, is a claim',
     'a question that only it would settle is open', 'whatever stands after a `>` is text', "goes into no issue's text, new or old, and into no comment on another issue",
     // The question stands above its answer in the prompt (#206).
-    'asked before any run:', "never look a question's options up in a comment"],
+    'asked before any run:', "never look a question's options up in a comment",
+    // Questions first (#203).
+    '`printenv SHIP_SPEC_ONLY`', '`Spec ahead: base <sha>, <date>`'],
   'verify-and-fix/modes.md': ['`kind` `verify`', 'Done:',
     // Review rules (#91).
     'except where section 7 writes `Stopped:`'],
@@ -915,7 +921,9 @@ const PHRASES = {
     // I0 names the run, and a PR alone gets its next command (#132).
     'then always `--session`', 'to type in a checkout on the PR\'s branch', 'The report never writes the PR\'s branch name', 'or either cannot be read, the report says so', 'says to read its changes on the host, `.claude/` included, before checking its branch out or running',
     // A question the config already answers (#201): a settled `Q<n>` leaves the spec.
-    'so that its marker leaves the spec', 'its `Asked: … — pending` line becomes `Asked: … — settled: <the config line>`'],
+    'so that its marker leaves the spec', 'its `Asked: … — pending` line becomes `Asked: … — settled: <the config line>`',
+    // Questions first (#203).
+    'read [spec-ahead.md](spec-ahead.md)'],
   // Long waits (#63).
   'ship-issue/phase-plan.md': ['the batch answers (the Slack item as I3 writes it, never a channel\'s name)', 'row "After the Plan stage"',
     // Whole-run profiles (#61).
@@ -923,7 +931,9 @@ const PHRASES = {
     // Resume and handoff gaps (#77).
     'Parked: I5',
     // Review rules (#91).
-    'or a login in a URL, written `[redacted]`'],
+    'or a login in a URL, written `[redacted]`',
+    // Questions first (#203).
+    '--no-renames'],
   // Whole-run profiles (#61).
   'ship-issue/stage-prompts.md': ['or a decision taken from what `git status` or `git diff` prints', '"Request binding", "Git state")', 'closing keyword',
     // Named paths are checked (#114).
@@ -1306,10 +1316,15 @@ const SHIP_PLAN_ALLOWED_TOOLS = [
 const SHIP_ISSUE_ALLOWED_TOOLS = [
   'Bash(printenv SHIP_QUEUE_PARENT)', // Token wave 1: the queued test of a ship-queue child.
   'Bash(printenv SHIP_UNATTENDED)', // ship-backlog (#193): the unattended test of its child.
+  // Questions first (#203).
+  'Bash(printenv SHIP_SPEC_ONLY)',
   'Bash(printenv SHIP_RUNNER)', // Ship runner (2026-11-03): the Runner mode test of a runner child.
   'Bash(printenv SHIP_RUNNER_KEY)', // Ship runner review round 3 (D5): the item key the runner gives a child.
   ...BRANCH_TYPES.map((t) => `Bash(git switch -c ${t}/*)`),
-  'Bash(git worktree add *)', 'Bash(git fetch origin *)', 'Bash(git add *)', 'Bash(git commit *)',
+  'Bash(git worktree add *)', 'Bash(git fetch origin *)',
+  // Questions first (#203).
+  'Bash(git merge origin/*)',
+  'Bash(git add *)', 'Bash(git commit *)',
   'Bash(git hook run pre-commit)', 'Bash(git status)', 'Bash(git worktree list)', 'Bash(git remote get-url origin)',
   'Bash(git rev-parse *)', 'Bash(git check-ignore *)',
   'Bash(gh auth status)', 'Bash(gh run list *)', 'Bash(gh pr list *)',

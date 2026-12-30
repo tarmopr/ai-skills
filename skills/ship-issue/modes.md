@@ -44,16 +44,23 @@ one, except:
 - **I0's live-run row** skips this issue's ledgers in this checkout. One in any other checkout still counts.
 - **The worktree:** the script made it, detached on `origin/<base>`. With no ledger for this issue yet, do steps 0 and 2 to 7 of [worktree.md](worktree.md)'s recipe, then branch there. Never make or enter another one, and never work in another checkout. Where a file says "New worktree", or this issue's ledger or checked-out branch is only in another checkout, change nothing and end `blocked`, naming that checkout's folder.
 - **Never end the turn while a subagent or background task of this run still works:** that ends the run. Wait with the loop of [verify-and-fix's section 2](../verify-and-fix/SKILL.md#2-gates). For a subagent, `<done>` is a file that its prompt tells it to create as its last step before its report, `<ledger dir>/agent-<n>.done`, a name that no file has yet. End each loop after 9 minutes at most, and start it again until the subagent's report or error is here: the file only ends a loop early. A background Prerequisite is stopped (TaskStop) before the final line.
+- **Spec only.** `printenv SHIP_SPEC_ONLY` prints this run's issue key too (ship-backlog `--questions`): the run ends once I3 is done. No I4, I5 or I6, no ship-plan, no push.
+  - Right after I2 step 1 made the branch, before the Spec stage is sent: append `Spec ahead: base <sha>, <date>`, `<sha>` from `git rev-parse HEAD`, unless the ledger has such a line. A run that is cut off or blocked later leaves it too, so its spec never passes for a fresh one.
+  - I0 leads to ship-plan, I5, I6 or a PR: change nothing and end `blocked`, naming what it found. It leads to I4 (a spec without a marker, or a plan the Spec stage wrote): the work is done, go to the end below.
+  - The Spec stage's dispatch gets one more line: "What the issue itself leaves undecided is a question, also when it recommends an option, unless the ledger settles it."
+  - A plan that a `small` or design row's stage wrote is taken in (I2 step 6) and stays uncommitted: the run that ships commits it.
+  - **The end:** the ledger's last line is, with questions, I3's `Waiting: batch …`; with none it is `Waiting: handoff — spec written ahead`, and nothing is posted.
 - **The final line.** The run's last reply is the report, then one line of plain text, nothing after it: `UNATTENDED: <result> <reason, no secret and not where one stands>`. So too when I0 stops the run, or a file ends it with one line of its own ("still awaiting merge: …"), which then stands above it. Once a ship-plan ledger exists, only its `Asked:` lines count here. `<result>` is the first that fits:
   1. `blocked`: I0's live-run row or the worktree rule above stopped the run, whatever a ledger says.
   2. `base-red`: the outcome is "Base branch red".
   3. `done`: ship-plan's ledger says `Phase: done`, no question is pending, and the done status is set.
   4. `merged-open`: the PR is merged, but a question is pending, the done status is withheld, or the lessons are not written (section 8 is not finished).
   5. `waiting`: a question is pending that a comment can settle.
-  6. `awaiting-merge`: the first line says `Phase: 5 awaiting merge`, and the PR was not closed.
-  7. `awaiting-review`: the first line says `Phase: 4R awaiting review`.
-  8. `not-merged`: any other close-out with the outcome "Not merged".
-  9. `blocked`: everything else.
+  6. `spec-ready`: the run is spec only, its spec is committed (or git ignores it), and no question is pending.
+  7. `awaiting-merge`: the first line says `Phase: 5 awaiting merge`, and the PR was not closed.
+  8. `awaiting-review`: the first line says `Phase: 4R awaiting review`.
+  9. `not-merged`: any other close-out with the outcome "Not merged".
+  10. `blocked`: everything else.
 
 ## Follow-up run
 

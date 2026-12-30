@@ -396,11 +396,15 @@ not) that each commit builds from what it and the commits before it add.
 
 ## Mode revise
 The spec exists at <spec path>. The user answered: <answers, numbered as the
-Q<n> markers> (or, from I4 step 0, the base branch moved: <the commits>, and
-there is no marker to replace). Replace each answered marker with the
-decision, follow its consequences through the whole spec, and reread it as
-its builder would. Research again only where an answer opens new ground; for a
-rule that this revise adds, or whose goal it changes, do Research, step 5 first. When
+Q<n> markers> (and, or instead of them, the base branch moved: <the commits>,
+or the issue changed: read issue.md again; there may be no marker to replace).
+Replace each answered marker with the decision, follow its consequences through
+the whole spec, and reread it as its builder would. An answered question whose
+options no longer hold after such a change is a new question with the next free
+number, which says what changed; every other answer stands. Research again only
+where an answer opens new ground, and check again each fact that the spec takes
+from what changed on the base or in the issue; for a rule that this revise adds,
+or whose goal it changes, do Research, step 5 first. When
 Row is `small` or `design`, then write or update the plan per "Row small: a
 light spec".
 

@@ -5,6 +5,7 @@ argument-hint: '[issue key | a description of the problem] [answers to a parked 
 allowed-tools:
   - Bash(printenv SHIP_QUEUE_PARENT)
   - Bash(printenv SHIP_UNATTENDED)
+  - Bash(printenv SHIP_SPEC_ONLY)
   - Bash(printenv SHIP_RUNNER)
   - Bash(printenv SHIP_RUNNER_KEY)
   - Bash(git switch -c feature/*)
@@ -14,6 +15,7 @@ allowed-tools:
   - Bash(git switch -c refactor/*)
   - Bash(git worktree add *)
   - Bash(git fetch origin *)
+  - Bash(git merge origin/*)
   - Bash(git add *)
   - Bash(git commit *)
   - Bash(git hook run pre-commit)
@@ -169,6 +171,7 @@ Below the first line, one line per event, in ship-plan's formats (its section 3)
 - `Size: <small|standard|standard (design doc)> — <reason>`, by I1; a raised size adds a second one
 - `Profile: <level> (flag)`, only when the argument has `--profile <level>` (`<level>` one of `fast`, `balanced`, `thorough`; any other word is not a flag, [profiles.md](../ship-plan/profiles.md)) that differs from the last `Profile:` line ("Runner or session"); the last one counts. Held until the first ledger write, like the earlier rulings
 - `Stage: <spec|plan> <new|revise> dispatched <date>` before a dispatch; `Stage: <spec|plan> done <path> — skills: <its Skills: line>` once its report is copied in, a Spec stage's with ` — risk paths: <its Risk paths: line>` after it (`none` only for an exact `Risk paths: none`; an empty or missing line is `missing`, I2 step 6)
+- `Spec ahead: base <sha>, <date>`, `Spec stale: <what changed>` and `Spec checked: base <sha>, <date>`, for a spec that a spec-only run wrote before the issue is built ([spec-ahead.md](spec-ahead.md))
 - when the batch is sent, as last line: `Waiting: batch of <n>, sent <date>; heads: #<pr> <sha>, …`, with the head of every open PR the issue depends on (a resume checks whether one moved)
 - `Resumed: <date>`, right before this skill's first Agent call, commit or push after a resume, when this ledger has a `Waiting:` line with no `Resumed:` line below the last one, whatever else follows it (a recorded answer, a `Ruling:`): without it the run reads as paused for the user (the Agent hook's seat check and, while the `Waiting:` line is still last, I0's live-run row). Invoking ship-plan is none of these: it marks its own ledger
 
