@@ -36,6 +36,9 @@ const LEAD = /^(?:[(\[]?\d+[.)\]]\s*)?(?:[(\[]?Q\d+[)\]]?[.:]?\s*)?/;
 // The lists with one entry to a line, so that output cut off still shows whole rows.
 const LISTS = ['rows', 'recurring', 'unreadable', 'copiesDiffer', 'unread'];
 
+// For sorting by a text.
+const textOrder = (a, b) => (a < b ? -1 : 1);
+
 export function main(argv, { cwd, home }) {
   const args = readArgs(argv, cwd);
   if (args.error) return { code: 2, out: '', err: `${USAGE} — ${args.error}\n` };
@@ -78,7 +81,7 @@ export function main(argv, { cwd, home }) {
 
   // Periods do not overlap, so any start of a row places it in time.
   const sorted = [...rows.values()]
-    .sort((a, b) => (a.row.repo === b.row.repo ? a.start - b.start : a.row.repo < b.row.repo ? -1 : 1))
+    .sort((a, b) => (a.row.repo === b.row.repo ? a.start - b.start : textOrder(a.row.repo, b.row.repo)))
     .map(({ row }) => row);
   for (const row of sorted) {
     for (const counts of [row, ...Object.values(row.levels)]) {
@@ -200,8 +203,8 @@ function readLedgers(folders, tilde) {
     const parts = path.split(sep);
     const at = parts.indexOf('.superpowers');
     const below = parts.slice(at + 1, -1);
-    const k = below.findIndex((p) => KINDS.includes(p));
-    const name = k < 0 ? '' : below.slice(k + 1).join('-');
+    const kindAt = below.findIndex((p) => KINDS.includes(p));
+    const name = kindAt < 0 ? '' : below.slice(kindAt + 1).join('-');
     if (!name) {
       const under = below[0] ?? '.';
       older.set(under, (older.get(under) ?? 0) + 1);
@@ -221,8 +224,8 @@ function readLedgers(folders, tilde) {
       continue;
     }
     const repo = tilde(repoOf(parts.slice(0, at).join(sep) || sep));
-    const key = [repo, below[k], name].join('\0');
-    if (!copies.has(key)) copies.set(key, { repo, kind: below[k], name, all: [] });
+    const key = [repo, below[kindAt], name].join('\0');
+    if (!copies.has(key)) copies.set(key, { repo, kind: below[kindAt], name, all: [] });
     copies.get(key).all.push(copy);
   }
 
@@ -303,7 +306,7 @@ function issueOf({ name, text }) {
 function runsOf(ledgers) {
   const issues = new Map(ledgers.filter((l) => l.kind === 'ship-plan').map((l) => [`${l.repo}\0${l.name}`, issueOf(l)]));
   const runs = new Map();
-  const ordered = [...ledgers].sort((a, b) => KINDS.indexOf(a.kind) - KINDS.indexOf(b.kind) || (a.name < b.name ? -1 : 1));
+  const ordered = [...ledgers].sort((a, b) => KINDS.indexOf(a.kind) - KINDS.indexOf(b.kind) || textOrder(a.name, b.name));
   for (const ledger of ordered) {
     const { repo, kind, name, start } = ledger;
     const id = kind === 'ship-plan' || kind === 'verify-and-fix' ? issues.get(`${repo}\0${name}`) ?? name : name;
@@ -436,7 +439,7 @@ function countRun(row, ledgers, questions) {
 // The questions that two runs or more asked, in any words alike.
 function recurringOf(questions) {
   const compared = questions.filter((q) => q.words.size >= 3)
-    .sort((a, b) => (a.file === b.file ? a.line - b.line : a.file < b.file ? -1 : 1));
+    .sort((a, b) => (a.file === b.file ? a.line - b.line : textOrder(a.file, b.file)));
   return chain(compared, alike)
     .map((group) => ({
       runs: new Set(group.map((q) => q.run)).size,
@@ -445,7 +448,7 @@ function recurringOf(questions) {
       at: group.map((q) => `${q.file}:${q.line}`),
     }))
     .filter((entry) => entry.runs >= 2)
-    .sort((a, b) => b.runs - a.runs || (a.at[0] < b.at[0] ? -1 : 1));
+    .sort((a, b) => b.runs - a.runs || textOrder(a.at[0], b.at[0]));
 }
 
 function format(report) {
