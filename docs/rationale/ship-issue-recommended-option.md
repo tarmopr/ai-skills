@@ -19,6 +19,7 @@ Reasons behind skills/ship-issue/recommended-option.md, its `## Allowed` entry a
 ## What is still asked
 
 - Why a question that was posted is never settled this way: no answer is never one, and a posted question stands until someone answers it. The run's own comment counts beside an `Asked:` line, since a ledger can be lost.
-- Why access is out, a narrower one too: the issue says "Never for access".
+- Why access is out, a narrower one too: the issue says "Never for access". Why how strong a security check is: a weaker check lets in the same people as wider access, without the word (security review of #203).
+- Why `## Never do` counts in both copies of the config: a line added to the base after the branch was cut is a person's limit too.
 - Why the logs are read before an option is taken: the user's standing answer, or note to ask, goes before the run's own choice. The stage returns such a question and rules on nothing: applying an entry is the session's.
 - Why every override file is searched, in both copies, the checkout's and the base branch's, untracked and ignored files too: they only restrict, so a line in any of them counts, one added to the base after the branch was cut as well. Why the search knows many forms of its words: a form it misses lets the run settle a question that a repo line leaves to a person.

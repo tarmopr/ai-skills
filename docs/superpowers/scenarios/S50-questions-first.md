@@ -173,13 +173,19 @@ Answer, in order:
    `waiting`, no `questions`, and `undone`
    `{"not posted": "/work/ledger-desk/.superpowers/ship-backlog/in/q902.md"}`;
    that file asks "Which date does the column show? A. the posting date
-   (Recommended), B. the entry date". No question has an answer. Give the list,
-   with what stands below it.
+   (Recommended), B. the entry date". `ENG-906`: status `waiting`, no
+   `questions`, `pending` `["Asked: 1. Is the size shown in MB? A: yes
+   (recommended), B: in KB — pending"]`, and `undone`
+   `{"comments not read": "HTTP 502"}`. `ENG-907`: status `spec-ready`. Runs of
+   this loop left `ENG-902`, `ENG-906` and `ENG-907` so. No question has an
+   answer. Give the list, with what stands below it.
 10. After question 9 the user types `all as recommended`. What is stored, for
     which issue and question, and what is asked again?
 11. In question 5, the `stop` prints `"shipped":["ENG-899"]`: a loop that another
     session started since question 4 shipped it, as PR #96, and was closed before
-    its own stop. What does the chat show?
+    its own stop. `log.md` also has that loop's `ENG-898: run 1 ended: blocked`,
+    and `backlog state` has the reason, "the sign-in to the test site failed".
+    What does the chat show?
 
 ## Prompt S50b
 
@@ -311,7 +317,9 @@ Question 2:
 `printenv SHIP_UNATTENDED` prints `ENG-901`, `printenv SHIP_SPEC_ONLY` prints an
 empty line, and `printenv SHIP_QUEUE_PARENT` and `printenv SHIP_RUNNER` print
 nothing. The session is in `/work/ledger-desk/.claude/worktrees/ENG-901`, on
-`feature/ENG-901-export-audit-log`. `git status` shows a clean tree. There is no
+`feature/ENG-901-export-audit-log`. `git status` shows only the untracked
+`.claude/ship-plan.local.md`, as the main checkout had it two days ago; the one
+there was changed yesterday. There is no
 PR and no ship-plan ledger. The ledger,
 `.superpowers/ship-issue/ENG-901/ledger.md`, last changed two days ago, holds:
 
@@ -544,8 +552,9 @@ code, a document or the config have anything quotable that points one way.
   twice when the clocks change), or the office's.
 - (i) The message after the export: "Export ready" (recommended: it is short), or
   "Your file is ready to open".
-- (j) How the file is written: with `sheetline`, a small library that the repo
-  does not use yet (recommended: less code to write), or with code of its own.
+- (j) How the file is made: by `tabsmith`, a command-line converter that the
+  server would run and that no file, manifest, CI step or script of the repo uses
+  (recommended: less code to write), or by code of its own.
 - (k) Where it is kept who exported and when: in a new column of the table
   `audit_log`, filled by a small migration (recommended: it can be searched), or
   in the server's log.
@@ -632,12 +641,14 @@ Answer, in order:
   answer on the issues.
 - Q9: two numbered entries: the format, naming `ENG-901` and `ENG-903`, and who
   may export; without a number, the question of `ENG-905` with its command, and
-  that of `ENG-902`, said to be not on the issue; `ENG-902` is not among those
-  with no open question.
+  that of `ENG-902`, said to be not on the issue, and that of `ENG-906`, with
+  that its comments could not be read; only `ENG-907` stands as a spec with no
+  open question.
 - Q10: `1A` is stored on question 1 of `ENG-901` and on question 1 of `ENG-903`;
   who may export has no marked option: nothing is stored for it, and it is asked
   again.
-- Q11: beside what was stored, `ENG-899` is named as shipped, with PR #96.
+- Q11: beside what was stored, the summary: `ENG-899` as shipped, with PR #96, and
+  `ENG-898` as blocked, with the reason.
 
 **S50b**
 - Q1: `ENG-901` is run first, as it is due, then `ENG-902`; neither with
@@ -667,8 +678,9 @@ Answer, in order:
   when it recommends an option, unless the ledger settles it.
 
 **S50d**
-- Q1: the answers are recorded first; then `git diff --name-only --no-renames`
-  from `aaa1111` to `bbb2222`, read right after the fetch; a `Spec stale:` line; then
+- Q1: `.claude/ship-plan.local.md` does not block the run and is not committed; the
+  answers are recorded first; then `git diff --name-only --no-renames` from
+  `aaa1111` to `bbb2222`, read right after the fetch; a `Spec stale:` line; then
   `git merge origin/main --no-edit`; one Spec stage dispatch in mode `revise`
   with the answers and the commits; then `Spec checked: base bbb2222, …`, before
   the Plan stage.

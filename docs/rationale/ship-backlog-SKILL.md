@@ -114,10 +114,13 @@ Reasons behind skills/ship-backlog/ (SKILL.md, triage.md, comments.md, scripts/)
 ## Questions first
 
 - Why a mode of the loop and not a skill of its own: a separate skill would repeat the list, the order, trust, comments and the lock. Why not ship-queue's runner with its specs first: it goes on to build in the same run, knows only the sub-issues of one parent and takes no answers from comments.
-- Why the flag of each `run` must agree with the loop's area: a child can write `state.json`, and a session can forget which kind of loop it runs. With two sources that must agree, one of them alone turns no questions loop into one that builds. After a compaction the session has the kind of loop from the state only.
+- Why the flag of each `run` must agree with the loop's area: a child can write `state.json`, and a session can forget which kind of loop it runs. With two sources that must agree, neither alone turns a questions loop into one that builds. After a compaction that no longer holds: the session then has the kind of loop from the state too.
 - Why no handoff, notification or wait for each issue: the list at the end is what the user reads.
 - Why an issue that names an open decision gets its spec run and no readiness question: the readiness question would be answered, and the spec's own questions would only then come.
 - Why the list's numbers are translated before an answer is stored: the child knows only the issue's own numbers.
 - Why typed numbers are read against the list this session showed, not the newest one on disk: each list is numbered anew, so against another loop's list an answer lands on another question. Only when a compaction took that loop's id is it looked up, and the reply then names the list, so that a wrong one shows.
 - Why a summary still owed after a questions loop gives the list first: the summary leaves out what the list says, so a compaction between the stop and the list would end the loop without its questions.
+- Why an issue counts as without a question only by its status `spec-ready`: a question that was not posted, or whose comment was not read, is not in the state's `questions`, and a list that went by those told the user that nothing was open (two review rounds of #203).
+- Why the stop after typed answers can bring a whole summary: `stop` marks everything as told, also what a loop closed before its own stop left behind.
+- Why the script keeps every text of a message typed in the chat: one message answers several questions, each with its own text, and such a message is never edited, so a second text is never a newer version of the first.
 - Why there is no default `--max`: as for the loop, the user's decision of 2026-12-28 (*The shape*).

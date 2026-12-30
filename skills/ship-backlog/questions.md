@@ -28,11 +28,11 @@ After `backlog stop`, read `backlog state` and give the list in the chat, before
 3. Before showing it, write `<dir>/in/questions-<id>.json`: `[{"n": 1, "asks": [{"key", "q", "text"}]}]`, `q` and `text` being that question's `n` and `text` in the state.
 4. Each entry: the number, the key with the issue's title, the question and its options as in the state, the recommended one marked. Nothing open: say so.
 
-Below it, without numbers: each `"session"` question with its command; each issue whose `undone` has `not posted`, with the text of that file and that it is not on the issue yet; the other issues with a spec and no open question; the issues without a spec, each with why (blocked by what, open sub-issues, not ready, not read, `max`, a build that has begun).
+Below it, without numbers: each `"session"` question with its command; each issue with the status `spec-ready` and nothing `undone`, as one with a spec and no open question; each other one that a run, of this loop or an earlier one, left with nothing in the list, with what is known: its `pending` lines, the text of a `not posted` file, the reason it is blocked, and that this is not on the issue, or that its comments could not be read; the issues without a spec, each with why (blocked by what, open sub-issues, not ready, not read, `max`, a build that has begun).
 
 Then: "Answer here by these numbers, for example `1A, 2B` or `all as recommended`, or on an issue by the numbers in its comment. `/ship-backlog <the same area flags>` then ships what is answered. Building can still raise a question that no spec saw."
 
-The summary leaves out what the list has said. The notification gives the number of open questions, of texts not posted, and of the other specs without a question.
+The summary leaves out what the list has said. The notification gives the number of open questions, of issues with something open that is not in the list, and of specs without a question.
 
 ## Answers typed after the stop
 
@@ -42,5 +42,5 @@ The loop is over, so `note` needs a new one:
 
 1. `backlog start` with this loop's area file. `held`: store nothing; say that another loop runs and that the answers go on the issues. Do nothing else that *Start* asks: no `tidy`, no result, no round.
 2. For each answer take the entry by its number from `questions-<id>.json`, then each question it names from `backlog state`. One that is gone, has an answer, or whose text is no longer the entry's: store nothing for it, and show it as it is now.
-3. Judge and store it by comments.md, as *The user speaks in this session* says, `note` before the reply. The one difference is `text`: the option by the issue's own question number, then the words typed, such as `2B (typed for number 5 of the list: "5B, but only for admins")`. The child knows only the issue's numbers. `all as recommended` stands for each open entry's option marked `(Recommended)`; an entry with none marked is asked again.
-4. `backlog stop` with `{"kind": "user", "text": "answers stored"}`, and one line in place of the summary: what was stored for which issue, what is still open, and the command that ships. This stop counts as the summary of any loop that ended without one: so name also each issue in its `shipped`, with its PR, and each one whose status in the state is not the one this session told.
+3. Judge and store it by comments.md, as *The user speaks in this session* says, `note` before the reply. The one difference is `text`: the option by the issue's own question number, then the words typed, such as `2B (typed for number 5 of the list: "5B, but only for admins")`, with one `id` and one ISO `time` for the whole message. The child knows only the issue's numbers. `all as recommended` stands for each open entry's option marked `(Recommended)`; an entry with none marked is asked again.
+4. `backlog stop` with `{"kind": "user", "text": "answers stored"}`, and one line in place of the summary: what was stored for which issue, what is still open, and the command that ships. Its `shipped` names an issue, or `log.md` has a run that ended after the list was shown: another loop did that and may have been closed before it told anyone, and this stop marks all of it as told. Then give the whole summary too.

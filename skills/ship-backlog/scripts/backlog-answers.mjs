@@ -31,17 +31,18 @@ export const isQuestions = (v) => Array.isArray(v) && v.every((q) => isObject(q)
   && ['triage', 'child', 'session'].includes(q.for) && (q.answers === undefined || (Array.isArray(q.answers) && q.answers.every(isAnswer))));
 
 // The answers in an issue's questions as the text its child gets, or null: each comment once, with the
-// questions it answers and its newest text, the oldest comment first.
+// questions it answers and its newest text (a message typed in the chat: each of its texts), the oldest
+// comment first.
 export function answersText(questions) {
   if (!isQuestions(questions ?? [])) throw new Error('state.json: the questions of the issue do not have the right form');
   const byId = new Map();
   for (const q of questions ?? []) {
     for (const a of q.answers ?? []) {
       const had = byId.get(a.id);
-      const later = had ? Date.parse(a.time) - Date.parse(had.time) : 1;
-      const newest = later > 0 ? { ...a, texts: new Set([a.text]) } : had;
-      // one message typed in the chat has a text for each question it answers
-      if (later === 0) newest.texts.add(a.text);
+      // a message typed in the chat is never edited, and has a text for each question it answers
+      const all = had && a.id.startsWith('chat-');
+      const newest = !had || (!all && Date.parse(a.time) > Date.parse(had.time)) ? { ...a, texts: new Set([a.text]) } : had;
+      if (all) newest.texts.add(a.text);
       // a Set: a question that holds the id twice stands there once
       byId.set(a.id, { ...newest, asked: (had?.asked ?? new Set()).add(q) });
     }
