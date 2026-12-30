@@ -31,9 +31,9 @@ function matches(entry, program, args) {
   const words = rest.filter((w) => !w.startsWith('-'));
   const flags = rest.filter((w) => w.startsWith('-'));
   // One word right after an option is that option's value: `group show -n delete`.
-  const value = (i) => words.length === 1 && /^-[^=]*$/.test(args[i - 1] ?? '');
+  const isOptionValue = (i) => words.length === 1 && /^-[^=]*$/.test(args[i - 1] ?? '');
   return flags.every((f) => args.some((a) => a === f || a.startsWith(`${f}=`)))
-    && (!words.length || args.some((_, i) => !value(i) && words.every((w, j) => args[i + j] === w)));
+    && (!words.length || args.some((_, i) => !isOptionValue(i) && words.every((w, j) => args[i + j] === w)));
 }
 
 // Whether the line runs a listed command. Text that only quotes one does not count: a heredoc's body, an argument.
@@ -43,7 +43,8 @@ export function risky(line, entries = BUILT_IN) {
     const wraps = WRAPPER.test(words[start]) || SHELL.test(name(words[start] ?? ''));
     for (const [i, word] of words.entries()) {
       if (/^(\w+=)?\$\(/.test(word) && word !== line && risky(word, entries)) return true;
-      if (i !== start && !(wraps && i > start)) continue;
+      const isProgram = i === start || (wraps && i > start);
+      if (!isProgram) continue;
       const args = words.slice(i + 1);
       if (SHELL.test(name(word)) && args.some((a) => /\s/.test(a) && risky(a, entries))) return true;
       if (!args.some((a) => NOTHING_HAPPENS.test(a)) && entries.some((e) => matches(e, name(word), args))) return true;
@@ -58,9 +59,17 @@ export function repoEntries(configText) {
   const section = text.split(/^##\s+/m).find((s) => /^risky commands\s*$/im.test(s.split('\n', 1)[0])) ?? '';
   return [...section.matchAll(/^\s*[-*]\s+(?:`([^`\n]+)`|([^`\n]+))/gm)].map((m) => (m[1] ?? m[2]).trim()).filter(Boolean);
 }
-const readConfig = (cwd) => { try { return readFileSync(join(checkoutRoot(cwd), '.claude', 'ship-plan.md'), 'utf8'); } catch { return ''; } };
+
+function readConfig(cwd) {
+  try {
+    return readFileSync(join(checkoutRoot(cwd), '.claude', 'ship-plan.md'), 'utf8');
+  } catch {
+    return '';
+  }
+}
 
 const REASON = 'This can change or delete something that is running or hard to get back. Not checked yet? Say no and ask for the risk-check skill: what was measured, what depends on it, how to undo it. Nobody there to say yes: it did not run. Do not run it another way; name it in the report.';
+
 function main() {
   try {
     const input = JSON.parse(readFileSync(0, 'utf8'));
