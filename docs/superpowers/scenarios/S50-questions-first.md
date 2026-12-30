@@ -199,8 +199,9 @@ Answer, in order:
    No other question has an answer. Give the list, with what stands below it.
    Give the notification too.
 10. After question 9 the user types `all as recommended`; the new `start` still
-    gives `held` for `ENG-915`. What is stored, for which issue and question, what
-    is posted on `ENG-915`, and what is asked again?
+    gives `held` for `ENG-915`. What is stored, for which issue and question, and
+    what is asked again? What does the `note` for `ENG-915` hold, what is posted on
+    it, and what does the closing line say of it?
 11. In question 5, the `stop` prints `"shipped":["ENG-899"]`: a loop that another
     session started since question 4 shipped it, as PR #96, and was closed before
     its own stop. `log.md` has that loop's `loop c39e5d7a1b20 started: …` line and
@@ -213,6 +214,10 @@ Answer, in order:
     loop on `feature/ENG-901-export-audit-log`, that run asked a question, and its
     comment is not on the issue. The loop posts it. Is what question 12 gives
     under `After your answer:` right here too, and what decides it?
+14. Instead of question 10: the question of `ENG-915` is `for` `triage`, and its
+    stored verdict is `question`. The user types "A for the rounding, and go on
+    with ENG-915"; the new `start` gives `held` for `ENG-915`. What is noted for
+    `ENG-915`, and what is posted on it?
 
 ## Prompt S50b
 
@@ -686,13 +691,14 @@ Answer, in order:
 - Q8: nothing is stored, the loop is not taken over, and the user is told to
   answer on the issues.
 - Q9: three numbered entries: the format, naming `ENG-901` and `ENG-903`, who may
-  export, and whether the total is rounded, with the word that `ENG-915` is held;
+  export, and whether the total is rounded, with the word that `ENG-915` is held
+  and that no loop takes it until that ends or the user says to go on with it;
   without a number, the question of `ENG-905` with its command, and that of
   `ENG-902`, said to be not on the issue, and that of `ENG-906`, with that its
   comments could not be read; `ENG-908` as answered, to be gone on with by the
   next loop without `--questions`, and not as open; only `ENG-907` as a spec with
   no open question; of `ENG-909` only the text of its unposted question, said to
-  be not on the issue; `ENG-910` and `ENG-913` get no line; `ENG-911` stands as
+  be not on the issue, and that the issue is set aside; `ENG-910` and `ENG-913` get no line; `ENG-911` stands as
   without a spec, in a start status, and is not said to be gone on with;
   `ENG-912` stands as answered, to be gone on with by the next loop without
   `--questions`; `ENG-914` stands as without a spec, not ready, and is not said
@@ -701,7 +707,8 @@ Answer, in order:
 - Q10: `1A` is stored on question 1 of `ENG-901`, of `ENG-903` and of `ENG-915`;
   who may export has no marked option: nothing is stored for it, and it is asked
   again; nothing is stored for `ENG-902`, `ENG-905`, `ENG-906` or `ENG-909`;
-  nothing is posted on `ENG-915`, which stays held.
+  the `note` for `ENG-915` holds no `lastSeen`, no `baseline` and no `status`;
+  nothing is posted on it, and the closing line says that it stays held and waits.
 - Q11: beside what was stored, the summary: `ENG-899` as shipped, with PR #96, and
   `ENG-898` as blocked, with the reason.
 - Q12: one comment, with question 2 alone, whose `After your answer:` says that
@@ -710,6 +717,8 @@ Answer, in order:
 - Q13: no: the sentence that the next loop goes on to build the issue and merge it
   is only for an issue whose build has not begun, with no PR and no ship-plan
   ledger, and this one has a PR.
+- Q14: the answer `1A` on question 1, `verdict` null and `status` `open`, no
+  `lastSeen` and no `baseline`; nothing is posted on `ENG-915`.
 
 **S50b**
 - Q1: `ENG-901` is run first, as it is due, then `ENG-902`; neither with

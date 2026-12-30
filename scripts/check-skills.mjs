@@ -916,7 +916,9 @@ const PHRASES = {
   'ship-backlog/questions.md': ['It builds and merges nothing', "`backlog run '<KEY>' --spec-only`", 'no handoff, notification or wait', "the option by the issue's own question number",
     // What the list and the loop's own comment may promise (#221).
     "only the table's first two rows hold for them",
-    'that covers the issue goes on to build the issue and merge it', "An answer to a held issue's question is stored too"],
+    'that covers the issue goes on to build the issue and merge it',
+    // An answer typed for a held issue is not lost (#221).
+    "An answer to a held issue's question is stored as any other's"],
   // analyze-run (#59).
   'analyze-run/SKILL.md': ['Read-only', 'Names nothing from the analyzed repo', 'files no issue', 'API prices only as a proxy', 'none is counted or computed by hand', 'scripts/usage.mjs',
     // Review depth by risk (#62).
