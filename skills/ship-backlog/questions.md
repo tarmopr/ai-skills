@@ -11,7 +11,7 @@ The loop writes the specs of the most important issues, one after another, and e
 - **A verdict `question` counts as ready:** no readiness question is posted, the spec run asks it with the others. An issue that waits on one posted before stays as it is.
 - **An issue with the status `spec-ready` is not ready here:** it has its spec.
 - **Run:** `backlog run '<KEY>' --spec-only`, never with `--plan`. Exit 2 with `its build has begun`: log it, leave the issue, take the next; that is no wrong call.
-- **`--max <n>`** counts the issues whose spec run ended in this loop (`specs`), also as `blocked`; one cut off by a usage limit, an error or a limit does not count. It is reached when `note` prints it as `limit`.
+- **`--max <n>`** counts the issues whose spec run ended in this loop (`specs`), also as `blocked`; one cut off by a usage limit, an error or a limit does not count. It is reached when `note` prints it as `limit`: the loop then stops with `limit`, where SKILL.md's *Results*, step 5, checks `shipped`, which stays 0 here.
 
 | Result | What the loop does |
 |---|---|
@@ -36,7 +36,7 @@ The summary leaves out what the list has said. The notification gives the number
 
 ## Answers typed after the stop
 
-The loop is over, so `note` needs a new one:
+The loop is over, so `note` needs a new one. The list is that of the newest `loop <id> stopped` line whose `<dir>/in/questions-<id>.json` exists, never of the loop that this new `start` prints; "this loop's area" is that of its `loop <id> started` line:
 
 1. `backlog start` with this loop's area file. `held`: store nothing; say that another loop runs and that the answers go on the issues. Do nothing else that *Start* asks: no `tidy`, no result, no round.
 2. For each answer take the entry by its number from `questions-<id>.json`, then each question it names from `backlog state`. One that is gone, has an answer, or whose text is no longer the entry's: store nothing for it, and show it as it is now.

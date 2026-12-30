@@ -28,7 +28,7 @@ To it comes each issue the loop waits on that the list lacks: read it. Closed: i
 
   A PR that cannot be read: the value the state has, and `undone` (below), noted before `seen`.
 
-`backlog seen` answers with `read` (new, or changed since its verdict), `verdicts`, `statuses`, `prChanged`, `held`, `quiet` (the last stop was `nothing`, the last loop was of the same kind, with or without `--questions`, nothing is new since, `Answers from:` and `Issues from:` are the same, and nothing undone) and, when there is such, `undone`.
+`backlog seen` answers with `read` (new, or changed since its verdict), `verdicts`, `statuses`, `prChanged`, `held`, `quiet` (the last stop was `nothing`, the last loop was of the same kind, both with `--questions` or both without, nothing is new since, `Answers from:` and `Issues from:` are the same, and nothing undone) and, when there is such, `undone`.
 
 ## Left undone
 
@@ -157,7 +157,7 @@ Compare the keys it returns with those it got. Then put all candidates in one or
 
 After a compaction `backlog state` prints `loop` null. The newest `loop <id> stopped` line of `log.md` has no file `<dir>/in/told-<id>`: its summary is still owed, so give it as `lastStop.tell` says (*Stop and summary*). Else, or with no such line: start nothing, and say in one line that no loop runs, with the command to start it. Send nothing, with one exception: this session was started for this loop, not with `--dry-run`, and `log.md` has no `loop <id> started` line since its first message. Then send that line as the one notification, unless `backlog tell` with the reason `no loop` prints `tell: false`.
 
-`lastStop.questions` is true and the user types answers to its list: [questions.md](questions.md), *Answers typed after the stop*. `<id>` is that of the newest `loop <id> stopped` line, the area that of its `loop <id> started` line.
+But `lastStop.questions` is true and the user types answers to its list: [questions.md](questions.md), *Answers typed after the stop*, which takes a `start`. The list is that of the newest `loop <id> stopped` line whose `<dir>/in/questions-<id>.json` exists, never of the loop that a new `start` prints, the area that of its `loop <id> started` line.
 
 ## Dry run
 

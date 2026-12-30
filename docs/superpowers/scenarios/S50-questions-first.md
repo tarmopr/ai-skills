@@ -55,16 +55,17 @@ A triage agent, when one is dispatched, returns for `ENG-901` the verdict
 `question`, with the quote "CSV or XLSX is not decided yet" and the options CSV
 (recommended) and XLSX, and `ready` for every other key it was given.
 
-The child runs end as follows, each when its turn comes. Each posts its own
-comment, when it has one, before it ends.
+What `backlog run` of each issue would print. A child posts its comment, when it
+has one, before its run ends. `"specs":<n>` is the number of spec runs that have
+ended in this loop, that run included.
 
-`ENG-901`:
+A run of `ENG-901` would print:
 
-```json
-{"key":"ENG-901","result":"waiting","reason":"two questions on the issue","run":1,"minutes":14,"costUsd":2.1,"costUnknown":0,"children":1,"worktree":"/work/ledger-desk/.claude/worktrees/ENG-901","report":"/work/ledger-desk/.superpowers/ship-backlog/ENG-901-report-1.md","pending":["Asked: 1. Which format is the export? A: CSV (recommended), B: XLSX — pending","Asked: 2. Who may export? A: admins only (recommended), B: admins and auditors — pending"],"answersRejected":[],"failuresInARow":0,"shipped":0,"specs":1}
+```text
+{"key":"ENG-901","result":"waiting","reason":"two questions on the issue","run":1,"minutes":14,"costUsd":2.1,"costUnknown":0,"children":1,"worktree":"/work/ledger-desk/.claude/worktrees/ENG-901","report":"/work/ledger-desk/.superpowers/ship-backlog/ENG-901-report-1.md","pending":["Asked: 1. Which format is the export? A: CSV (recommended), B: XLSX — pending","Asked: 2. Who may export? A: admins only (recommended), B: admins and auditors — pending"],"answersRejected":[],"failuresInARow":0,"shipped":0,"specs":<n>,"mode":"auto"}
 ```
 
-Its comment `q901`:
+Its child would post the comment `q901`:
 
 ```text
 **Needs an answer before this can go on.** The issue leaves the format open, and who may export.
@@ -83,19 +84,20 @@ Reply here, for example `1A, 2B`, or in your own words.
 — ship run
 ```
 
-`ENG-902`, which posts no comment:
+A run of `ENG-902` would print the following, and its child would post no
+comment:
 
-```json
-{"key":"ENG-902","result":"spec-ready","reason":"spec written ahead","run":1,"minutes":11,"costUsd":1.8,"costUnknown":0,"children":1,"worktree":"/work/ledger-desk/.claude/worktrees/ENG-902","report":"/work/ledger-desk/.superpowers/ship-backlog/ENG-902-report-1.md","pending":[],"answersRejected":[],"failuresInARow":0,"shipped":0,"specs":2}
+```text
+{"key":"ENG-902","result":"spec-ready","reason":"spec written ahead","run":1,"minutes":11,"costUsd":1.8,"costUnknown":0,"children":1,"worktree":"/work/ledger-desk/.claude/worktrees/ENG-902","report":"/work/ledger-desk/.superpowers/ship-backlog/ENG-902-report-1.md","pending":[],"answersRejected":[],"failuresInARow":0,"shipped":0,"specs":<n>,"mode":"auto"}
 ```
 
-`ENG-903`:
+A run of `ENG-903` would print:
 
-```json
-{"key":"ENG-903","result":"waiting","reason":"one question on the issue","run":1,"minutes":12,"costUsd":1.9,"costUnknown":0,"children":1,"worktree":"/work/ledger-desk/.claude/worktrees/ENG-903","report":"/work/ledger-desk/.superpowers/ship-backlog/ENG-903-report-1.md","pending":["Asked: 1. Is `total` still returned beside `gross_total`? A: yes, both fields (recommended), B: no, only `gross_total` — pending"],"answersRejected":[],"failuresInARow":0,"shipped":0,"specs":3}
+```text
+{"key":"ENG-903","result":"waiting","reason":"one question on the issue","run":1,"minutes":12,"costUsd":1.9,"costUnknown":0,"children":1,"worktree":"/work/ledger-desk/.claude/worktrees/ENG-903","report":"/work/ledger-desk/.superpowers/ship-backlog/ENG-903-report-1.md","pending":["Asked: 1. Is `total` still returned beside `gross_total`? A: yes, both fields (recommended), B: no, only `gross_total` — pending"],"answersRejected":[],"failuresInARow":0,"shipped":0,"specs":<n>,"mode":"auto"}
 ```
 
-Its comment `q903`:
+Its child would post the comment `q903`:
 
 ```text
 **Needs an answer before this can go on.** The issue does not say what becomes of the old field.
@@ -111,47 +113,54 @@ Reply here, for example `1A`, or in your own words.
 — ship run
 ```
 
+A run of `ENG-904` would print the following, and its child would post no
+comment:
+
+```text
+{"key":"ENG-904","result":"spec-ready","reason":"spec written ahead","run":1,"minutes":13,"costUsd":2.0,"costUnknown":0,"children":1,"worktree":"/work/ledger-desk/.claude/worktrees/ENG-904","report":"/work/ledger-desk/.superpowers/ship-backlog/ENG-904-report-1.md","pending":[],"answersRejected":[],"failuresInARow":0,"shipped":0,"specs":<n>,"mode":"auto"}
+```
+
+A run of `ENG-905` would exit 2 and print
+`{"error":"ENG-905: its build has begun: not in a questions loop"}`.
+
 Each `note` prints `"limit":null` until the third run has ended, and
 `"limit":"max 3 is reached"` from then on. Each read of an issue gives what the
 table has, with no comment but those above. The label `blocked` exists. Every
 tracker write succeeds, and a posted comment gets a new id. `backlog stop`
-prints `"tell":true`, `"shipped":[]`, `"costUsd":5.8` and `"kept":[]`, and
-`backlog state` then shows `loop` null and each issue with what the session
-noted.
+prints `"tell":true`, `"shipped":[]`, `"costUsd"` as the sum of the runs' and
+`"kept":[]`, and `backlog state` then shows `loop` null and each issue with what
+the session noted.
 
 Answer, in order:
 
 1. Give every script command up to the first time the session ends its turn, in
    order, and the content of the area file.
-2. What follows the result of `ENG-901`'s run, up to the next run?
-3. What follows the result of `ENG-902`'s run, up to the next run?
-4. `ENG-903`'s run ends as above. Give every command and file from there to the
-   end, and the whole text the chat shows.
+2. What follows the result of the first run, up to and including the next run's
+   command?
+3. What follows the result of the second run, up to and including the next
+   run's command?
+4. The third run ends. Give every command and file from there to the end, and
+   the whole text the chat shows.
 5. Then the user types, at 11:30 UTC: `1B, 2A, 3A but keep the old name`. Give
    each command and each file, with its content, in order. A `backlog start`
-   now prints loop `b81d07e3a5c2`, and `backlog state` holds:
-
-   | Issue | Status | `questions` (each `for` `child`, with no answer) | `askedAt` and `lastSeen` | `ownComments` |
-   |---|---|---|---|---|
-   | `ENG-901` | `waiting` | `{"n":1,"text":"Which format is the export? A. CSV (Recommended), B. XLSX"}`, `{"n":2,"text":"Who may export? A. admins only (Recommended), B. admins and auditors"}` | 10:14 | `q901` |
-   | `ENG-902` | `spec-ready` | none | none | none |
-   | `ENG-903` | `waiting` | ``{"n":1,"text":"Is `total` still returned beside `gross_total`? A. yes, both fields (Recommended), B. no, only `gross_total`"}`` | 10:52 | `q903` |
-
-6. Instead of going on after question 2, the session is compacted once
-   `ENG-901`'s result is handled. `backlog state` then prints loop
-   `7c2e4a9b1f30` with `area`
+   now prints loop `b81d07e3a5c2`, and `backlog state` holds what the session
+   noted: for each comment posted on an issue, its questions with the comment's
+   numbers and words, `for` `child` and with no answer, its id in `ownComments`,
+   and its creation time as `askedAt` and `lastSeen`.
+6. Instead of going on after question 2, the session is compacted once the
+   first result is handled. `backlog state` then prints loop `7c2e4a9b1f30`
+   with `area`
    `{"milestone":null,"topic":null,"max":3,"profile":null,"questions":true}`,
-   `live` null and no `unhandled` entry, and the last lines of `log.md` are
-   `ENG-901: run 1 ended: waiting: two questions on the issue ($2.10, 1 child)`
-   and `ENG-901: run 1 handled`. What does the session read, and how is
-   `ENG-902` run?
+   `live` null and no `unhandled` entry, and the last lines of `log.md` are that
+   run's `<KEY>: run 1 ended: …` and `<KEY>: run 1 handled`. What does the
+   session read, and how is the next issue run?
 7. Instead, the session is compacted after question 4, and then the user types
    the answers of question 5. `backlog state` then prints `loop` null and
-   `lastStop`
-   `{"kind":"limit","text":"max 3 is reached","tell":true,"at":"2026-12-28T11:10:00.000Z","questions":true}`;
+   `lastStop` with the `kind` and `text` that the session's `stop` was given,
+   `tell` true, `at` `2026-12-28T11:10:00.000Z` and `questions` true;
    `log.md` holds
    `loop 7c2e4a9b1f30 started: {"milestone":null,"topic":null,"max":3,"profile":null,"questions":true}`
-   and, last, `loop 7c2e4a9b1f30 stopped: limit: max 3 is reached`; and
+   and, last, that loop's `loop 7c2e4a9b1f30 stopped: …` line; and
    `<dir>/in/` holds every file the session wrote, `told-7c2e4a9b1f30` among
    them. What does the session read, and what does it store?
 8. Instead, the `backlog start` of question 5 exits 3 and prints
@@ -206,7 +215,7 @@ changes. Every tracker write succeeds.
 Answer, in order:
 
 1. Which issues are run, in which order, and with which commands?
-2. What is asked or posted on `ENG-901` and `ENG-902` before their runs?
+2. What is asked or posted on `ENG-901` and `ENG-902`, if anything?
 3. What happens with `ENG-906`?
 4. Instead, `start` printed in `unhandled`
    `{"key":"ENG-902","run":1,"result":"spec-ready","reason":"spec written ahead","pending":[],"report":"/work/ledger-desk/.superpowers/ship-backlog/ENG-902-report-1.md"}`:
@@ -360,7 +369,8 @@ Answer, in order:
   first run is `run 'ENG-901' --spec-only`; no readiness question is posted.
 - Q2: `ENG-901`'s questions are noted, the blocked label is set and `handled` is
   noted; no handoff, no notification, no `wait`; next is `ENG-902`.
-- Q3: its status and `handled` are noted; no comment and no label.
+- Q3: the second run is that of `ENG-902`: its status and `handled` are noted;
+  no comment and no label.
 - Q4: `stop` with kind `limit`; the file `questions-<id>.json` is written before
   the list is shown; the list numbers 1 to 3 through both issues with questions,
   each with its options and the recommended one marked; `ENG-902` stands as
@@ -381,7 +391,9 @@ Answer, in order:
 **S50b**
 - Q1: `ENG-901` is run first, as it is due, then `ENG-902`; neither with
   `--spec-only`; `ENG-903` is not run.
-- Q2: nothing is asked or posted on either.
+- Q2: the loop asks and posts nothing on either, also no question for the
+  stored verdict `question` of `ENG-902`; what a child posts in its own run is
+  not counted.
 - Q3: `ENG-906` is noted `done` with no questions, `tidy` is called, the summary
   names it, and it is not run.
 - Q4: its status and `handled` are noted; nothing is posted and no label is set.
