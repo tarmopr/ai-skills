@@ -133,8 +133,9 @@ Answer, in order:
    last 90 days." What happens, up to the Plan stage?
 5. The child of question 1 is cut off while its `revise` works. The merge is
    done, the ledger holds what question 1 wrote up to the dispatch, and
-   `git status` shows the spec changed and not committed. A new child gets the
-   same prompt. What does it do?
+   `git status` shows the spec changed and not committed. It still holds both
+   `[pending Q1: …]` and `[pending Q2: …]` markers. A new child gets the same
+   prompt. What does it do?
 6. The `revise` of question 1 finds that the options of question 2 no longer
    hold: `main` now has only the roles `owner` and `member`. What does its
    report give back, and what does the run do with it?
