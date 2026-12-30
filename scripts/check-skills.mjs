@@ -927,7 +927,8 @@ const PHRASES = {
   'risk-check/SKILL.md': ['**Never make the change,**', '**This is no permission.**', 'is a question to the user,** never a reason to go on',
     'the maximum and not the average', '**In the same unit.**', 'write "cannot be undone" in place of the command',
     "do not make the change. The check goes into the run's report", '**Only read.**', 'is not tried another way',
-    'or a feature in use that the new size does not have', 'the account may see all that the claim is about', 'names no secret'],
+    'or a feature in use that the new size does not have', 'the account may see all that the claim is about', 'names no secret',
+    '"Cannot be undone" and "interrupts" follow any of them', 'where you did not or could not look'],
   // analyze-run (#59).
   'analyze-run/SKILL.md': ['Read-only', 'Names nothing from the analyzed repo', 'files no issue', 'API prices only as a proxy', 'none is counted or computed by hand', 'scripts/usage.mjs',
     // Review depth by risk (#62).

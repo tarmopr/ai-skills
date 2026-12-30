@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 // PreToolUse hook for Bash: ask before a command that scales, resizes or deletes something that is running, and point
-// to the risk-check skill. A reminder, not a security boundary: a script, an alias, a variable, a heredoc fed to a
-// shell, a command between a quoted `<<X` and a line `X`, another tool or another CLI gets through. The list is `BUILT_IN` plus the config's `## Risky commands`.
+// to the risk-check skill. A reminder, not a security boundary. What gets through: a script, an alias, a function that
+// holds the program itself, a variable, a heredoc fed to a shell, a substitution in the middle of a quoted text, a
+// command between a `<<X` in quotes or a comment and a line `X`, another tool or another CLI.
+// The list is `BUILT_IN` plus the config's `## Risky commands`.
 // Node only, no dependencies. Any internal error allows the call.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -9,18 +11,20 @@ import { checkoutRoot, isEntry } from './agent-dispatch.mjs';
 import { commandsOf } from './ship-guard.mjs';
 
 // An entry is a program, then words of its subcommand that stand side by side in the call, then flags that stand
-// anywhere in it. The options that change a size, by the `az … update --help` of the services that have one:
-const SIZES = ['sku', 'sku-name', 'sku-capacity', 'vm-sku', 'size', 'size-gb', 'vm-size', 'node-size', 'node-vm-size', 'tier', 'edition',
-  'service-objective', 'performance-level', 'performance-tier', 'capacity', 'min-capacity', 'dtu', 'db-max-capacity', 'db-dtu-max', 'db-max-dtu',
-  'number-of-workers', 'max-elastic-worker-count', 'min-instances', 'max-burst', 'node-count', 'min-node-count', 'max-node-count',
-  'count', 'min-count', 'max-count', 'unit-count', 'replica-count', 'partition-count', 'premium-partitions', 'premium-messaging-partitions',
-  'min-replicas', 'max-replicas', 'ha-replicas', 'read-replicas', 'cpu', 'memory', 'iops', 'throughput', 'max-throughput', 'maximum-throughput-units',
-  'storage', 'storage-size', 'max-size'];
-// Their short forms, each with its service: the same letter means something else on another one.
-const SHORT = [...['db', 'elastic-pool', 'mi'].flatMap((s) => [`az sql ${s} update -c`, `az sql ${s} update -e`]),
-  'az appservice plan update -m', 'az aks nodepool update -s'];
+// anywhere in it.
 const VERBS = ['delete', 'delete-batch', 'delete-instances', 'delete-machines', 'purge', 'scale', 'resize'];
-const BUILT_IN = [...VERBS.map((verb) => `az ${verb}`), ...SIZES.map((size) => `az update --${size}`), ...SHORT];
+// The short forms of an option that sets a size, by service: the same letter means something else on another one.
+const SHORT = ['sql db update -c', 'sql db update -e', 'sql elastic-pool update -c', 'sql elastic-pool update -e', 'sql instance-pool update -c',
+  'sql instance-pool update -e', 'sql mi update -c', 'sql mi update -e', 'appservice plan update -m', 'aks nodepool update -s',
+  'aks nodepool manual-scale update -c', 'aks bastion update -s', 'acr agentpool update -c', 'cosmosdb service update -c',
+  'cosmosdb mongocluster update -d', 'disk update -z', 'disk config update -z', 'managed-cassandra datacenter update -n', 'maps account update -s',
+  'storage share-rm update -q', 'webapp update -i', 'webapp update -w'];
+const BUILT_IN = [...VERBS, ...SHORT].map((words) => `az ${words}`);
+// An `az … update` with an option that sets a size is listed too. Its name ends in a word for a size, then at most a
+// bound or a unit. A list of names was always short of some: 266 update commands of az 2.90.0 have 144 of them.
+const SIZE = /^--([a-z0-9-]+-)?(sku(-name|-tier)?|tier|sizes?|capacity|count|replicas|cpu|memory|iops|mbps|mibps|throughput|storage|quota|dtu|v-?cores|instances|executors|workers|nodes|units?|objective|edition|burst|partitions|bandwidth|(performance|service)-level)(-(max|min|limit|request|bytes|gb|mb|read-only|read-write|gbps|mibps|in-[a-z]+))*$/;
+const NO_SIZE = /^--(enable|disable)-|-(alerts-storage|approver-count|batch-size|blob-size|blocked-nodes|completion-count|delivery-count|message-size(-in-[a-z]+)?|rsa-size|seed-nodes)$|^--(os-sku|sample-size|window-size|use-uncompressed-size|prioritize-unhealthy-instances|organizational-unit)$/;
+const setsSize = (arg) => { const [option] = arg.split('=', 1); return SIZE.test(option) && !NO_SIZE.test(option); };
 
 const NOTHING_HAPPENS = /^(--help|--what-if|--dryrun|--dry-run(=(client|server))?)$/;
 // What may stand before a command. After a wrapper, a shell or a function of the line, any later word may be the program.
@@ -42,22 +46,28 @@ function matches(entry, program, args) {
     && (!words.length || args.some((_, i) => !isOptionValue(i) && words.every((w, j) => args[i + j] === w)));
 }
 
+const listed = (entries, program, args) => entries.some((e) => matches(e, program, args))
+  || (entries === BUILT_IN && args.some(setsSize) && matches('az update', program, args));
+
 // Whether the line runs a listed command. Text that only quotes one does not count: a heredoc's body, an argument.
-export function risky(line, entries = BUILT_IN) {
+// `outer`: the functions of the line around this one.
+export function risky(line, entries = BUILT_IN, outer = []) {
   const text = String(line ?? '').replace(HEREDOC, '$3');
-  const functions = [...text.matchAll(FUNCTION)].map((m) => m[1] ?? m[2]);
-  for (const [words, skipsComments] of commandsOf(text)) {
-    if (!skipsComments) continue; // the second reading takes a comment's words for arguments
+  const functions = [...outer, ...[...text.matchAll(FUNCTION)].map((m) => m[1] ?? m[2])];
+  for (const [all, skipsComments] of commandsOf(text)) {
+    // The second reading is for a `#` that is no comment. It takes a real comment's words for arguments, so they are cut.
+    const comment = skipsComments ? -1 : all.findIndex((w) => w.startsWith('#'));
+    const words = comment < 0 ? all : all.slice(0, comment);
     const start = words.findIndex((w) => !BEFORE.test(w));
     const first = name(words[start] ?? '');
     const wraps = WRAPPER.test(first) || SHELL.test(first) || functions.includes(first);
     for (const [i, word] of words.entries()) {
-      if (/^(\w+=)?\$\(/.test(word) && word !== line && risky(word, entries)) return true;
+      if (/^(\w+=)?\$\(/.test(word) && word !== line && risky(word, entries, functions)) return true;
       const isProgram = i === start || (wraps && i > start);
       if (!isProgram) continue;
       const args = words.slice(i + 1);
-      if (SHELL.test(name(word)) && args.some((a) => /\s/.test(a) && risky(a, entries))) return true;
-      if (!args.some((a) => NOTHING_HAPPENS.test(a)) && entries.some((e) => matches(e, name(word), args))) return true;
+      if (SHELL.test(name(word)) && args.some((a) => /\s/.test(a) && risky(a, entries, functions))) return true;
+      if (!args.some((a) => NOTHING_HAPPENS.test(a)) && listed(entries, name(word), args)) return true;
     }
   }
   return false;

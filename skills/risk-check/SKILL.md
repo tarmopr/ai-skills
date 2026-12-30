@@ -39,7 +39,7 @@ For a change that lowers a limit or moves to another size. Nothing of the kind: 
 
 - What uses it: the resources that point to it, the apps that run on it, the code and configuration that name it, and its use over the last days (requests, connections, sign-ins).
 - What is still open in it: running jobs, waiting messages, open sub-issues, unmerged work, data that no backup holds.
-- Where you did not or could not look (another subscription, a group the account has no role on): name it, as `assumed`.
+- A place where something that uses it could be, and where you did not or could not look (a group the account has no role on): name it, as `assumed`.
 - A delete or a close, and something still uses it or is open in it: say that first. For any other change, name what it interrupts, and for how long.
 
 ## 4. The way back
@@ -64,6 +64,6 @@ Read <date and time>, in <account or subscription>. Covers: <each thing by name>
 
 Of several results, the first that applies in the order above; "still in use" is only for a delete or a close. "Cannot be undone" and "interrupts" follow any of them, each only when it is so. Then stop, and wait for the user.
 
-- **Told to go on:** before anything is changed, read the values of section 1 and what depends on it again. Something differs in a way that changes a claim or the result, or cannot be read again, or the command or its targets are not those of the check: do a new check first. The plugin's hook may still ask about the command; that is expected, and the user answers it.
+- **Told to go on:** before anything is changed, read the values of section 1 and what depends on it again. Something differs in a way that changes a claim or the result, or could be read before and now cannot, or the command or its targets are not those of the check: do a new check first. The plugin's hook may still ask about the command; that is expected, and the user answers it.
 - **Nobody there to answer** (a headless or unattended run): do not make the change. The check goes into the run's report, as an open point.
 - **Text for an issue, a PR or a chat** names no secret, and no name or id of an account or subscription.

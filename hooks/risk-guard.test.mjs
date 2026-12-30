@@ -19,16 +19,27 @@ test('each listed command is caught, with its flags in any order', () => all([
   'az aks nodepool delete-machines -n p --machine-names m',
 ], true));
 
-// Written out, not taken from the hook: an option dropped there fails here.
-test('each option that sets a size is caught on an update', () => {
-  const sizes = `sku sku-name sku-capacity vm-sku size size-gb vm-size node-size node-vm-size tier edition service-objective performance-level performance-tier
-    capacity min-capacity dtu db-max-capacity db-dtu-max db-max-dtu number-of-workers max-elastic-worker-count min-instances max-burst
-    node-count min-node-count max-node-count count min-count max-count unit-count replica-count partition-count premium-partitions premium-messaging-partitions
-    min-replicas max-replicas ha-replicas read-replicas cpu memory iops throughput max-throughput maximum-throughput-units storage storage-size max-size`.split(/\s+/);
+// The options of `az … update` that set a size, by the help of az 2.90.0, written out: the hook has a rule for them, not a list.
+test('each option that sets a size is caught on an update, and one that only sounds like it is not', () => {
+  const sizes = `access-tier auto-scale-iops auxiliary-sku bandwidth bandwidth-gbps bandwidth-in-gbps bastion-scale-units bastion-sku bursting-max-mibps capacity continuous-tier
+    control-plane-scaling-size coordinator-server-edition coordinator-storage-quota-in-mb coordinator-v-cores count cpu cpu-limit cpu-request current-node-vm-size custom-throughput-mibps
+    db-dtu-max db-dtu-min db-max-capacity db-max-dtu db-min-capacity db-min-dtu disk-iops-read-write disk-mbps-read-write disk-size-gb dtu edition ha-replicas instance-count iops
+    load-balancer-managed-outbound-ip-count load-balancer-sku max-burst max-capacity max-count max-elastic-worker-count max-executors max-instances max-node-count max-nodes max-replicas max-scale-unit
+    max-size max-size-in-megabytes max-throughput max-workernode-count maximum-throughput-units memory memory-limit memory-request min-capacity min-count min-instances min-node-count min-nodes
+    min-replicas minimum-elastic-instance-count minimum-nodes node-count node-size node-storage node-v-cores node-vm-size number-of-workers paid-bursting-max-iops partition-count performance-level
+    performance-tier premium-messaging-partitions premium-partitions provisioned-bandwidth-mibps provisioned-iops public-ip-count quota read-replicas replica-count scale-unit scale-units
+    service-level service-objective shard-node-disk-size-gb shard-node-tier size size-gb size-in-bytes sku sku-capacity sku-name sku-tier storage storage-pool-size storage-size
+    target-replica-set-size throughput throughput-mibps tier unit unit-count vm-size vm-sizes vm-sku workernode-count`.split(/\s+/);
   all(sizes.flatMap((o) => [`az x y update -n d --${o} 2`, `az x y update --${o}=2 -n d`]), true);
-  all(['db', 'elastic-pool', 'mi'].flatMap((s) => [`az sql ${s} update -n d -c 2`, `az sql ${s} update -e GeneralPurpose -n d`]), true);
-  all(['az appservice plan update -n p -m 5', 'az aks nodepool update -n p -s S'], true);
-  all(['az aks nodepool update -n p -e', 'az sql db show -n d -c 2'], false);
+  const others = `enable-burst-capacity disable-azure-container-storage check-ws-alerts-storage minimum-approver-count drain-batch-size maximum-git-blob-size max-blocked-nodes replica-completion-count
+    max-delivery-count max-message-size os-sku key-rsa-size sample-size window-size prioritize-unhealthy-instances organizational-unit external-seed-nodes storage-account capacity-reservation-group instance-id
+    scale-down-mode storage-auto-grow min-tls-version replica-timeout tags`.split(/\s+/);
+  all(others.map((o) => `az x y update -n d --${o} 2`), false);
+  const short = ['sql db -c', 'sql db -e', 'sql elastic-pool -c', 'sql elastic-pool -e', 'sql instance-pool -c', 'sql instance-pool -e', 'sql mi -c', 'sql mi -e', 'appservice plan -m',
+    'aks nodepool -s', 'aks nodepool manual-scale -c', 'aks bastion -s', 'acr agentpool -c', 'cosmosdb service -c', 'cosmosdb mongocluster -d', 'disk -z', 'disk config -z',
+    'managed-cassandra datacenter -n', 'maps account -s', 'storage share-rm -q', 'webapp -i', 'webapp -w'];
+  all(short.map((c) => `az ${c.replace(/ (-\w)$/, ' update -g g $1 5')}`), true);
+  all(['az aks nodepool update -n p -e', 'az sql db show -n d -c 2', 'az webapp show -i 2', 'az disk list --size-gb 4'], false);
 });
 
 test('a read, a trial and an update that changes no size are not', () => all([
@@ -38,7 +49,7 @@ test('a read, a trial and an update that changes no size are not', () => all([
 
 test('a text that quotes a command is not', () => all([
   `git commit -m "${DELETE}"`, `git commit -m 'drop it\n\n${DELETE}\n'`, `git commit -m "$(cat <<'EOF'\n${DELETE}\ndon't\nEOF\n)"`, `git commit -m "\\\`${DELETE}\\\` asks now"`,
-  `gh pr create --title t --body 'then: ${DELETE}; done'`, `cat > a.md <<-EOF\n${DELETE}\n\tEOF`, `rg "${DELETE}" docs`, 'grep -rn az delete', 'LC_ALL=C grep -rn az delete', `echo ${DELETE}`, `for g in a; do echo ${DELETE}; done`, `# ${DELETE}`, `ls # ${DELETE}`,
+  `gh pr create --title t --body 'then: ${DELETE}; done'`, `cat > a.md <<-EOF\n${DELETE}\n\tEOF`, `rg "${DELETE}" docs`, 'grep -rn az delete', 'LC_ALL=C grep -rn az delete', `echo ${DELETE}`, `for g in a; do echo ${DELETE}; done`, `# ${DELETE}`, `ls # ${DELETE}`, `run() { "$@"; }; echo ${DELETE}`,
   `cat <<'PR-BODY'\n${DELETE}\nPR-BODY`, `cat <<"END.OF"\n${DELETE}\nEND.OF`,
 ], false));
 
@@ -46,7 +57,10 @@ test('a command reached through another one is caught', () => all([
   `cd infra && ${DELETE}`, `for g in a b; do ${DELETE}; done`, `if ${DELETE}; then ls; fi`, `sudo -u ops ${DELETE}`, `A=1 ${DELETE}`, `/usr/bin/sudo ${DELETE}`, `/usr/bin/env A=1 ${DELETE}`, `gtimeout 30 ${DELETE}`, 'cat ids | xargs -n1 az vm delete --ids', `timeout 30 ${DELETE}`,
   `bash -c "${DELETE}"`, `ssh host '${DELETE}'`, `eval "${DELETE}"`, `x=$(${DELETE})`, `x="$(${DELETE})"`, `echo "$(${DELETE})"`, 'az group delete \\\n  -n x', `cat > a.md <<'EOF'\ntext\nEOF\n${DELETE}`,
   `az group list # don't\n${DELETE}`, `cat <<EOF > f && ${DELETE}\nt\nEOF`, `cat <<<EOF\n${DELETE}\nEOF`,
-  `run() { echo "$@"; "$@"; }; run ${DELETE}`, `function run { "$@"; }\nrun ${DELETE}`,
+  `run() { echo "$@"; "$@"; }; run ${DELETE}`, `function run { "$@"; }\nrun ${DELETE}`, `set -e\nrun() { "$@"; }\nrun ${DELETE}`, `run() { "$@"; }; out="$(run ${DELETE})"`,
+  ...['nohup', 'nice', 'exec', 'command', 'caffeinate', 'stdbuf -oL', 'watch', 'env A=1'].map((w) => `${w} ${DELETE}`),
+  // A `#` that is no comment.
+  `gh issue comment 5 --body "$(echo "see #12")"; ${DELETE}`, `[[ $x =~ ^(#|a) ]] && ${DELETE}`, `echo \${x/ #/} && ${DELETE}`,
   `${DELETE} && az group list --help`, `${DELETE} # --help`, `(cd infra; ${DELETE})`, `${DELETE} 2>&1 | tee log`, `case $x in a) ${DELETE};; esac`,
 ], true));
 
@@ -83,8 +97,8 @@ test('a repo adds commands: the bullets of its section, not a comment, a fenced 
 
 // A caller's GIT_DIR would point git at another repo than the scratch one.
 const env = { ...Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith('GIT_'))), GIT_CONFIG_GLOBAL: '/dev/null' };
-function run(input) {
-  const r = spawnSync(process.execPath, [fileURLToPath(new URL('./risk-guard.mjs', import.meta.url))], { input, encoding: 'utf8', env });
+function run(input, cwd) {
+  const r = spawnSync(process.execPath, [fileURLToPath(new URL('./risk-guard.mjs', import.meta.url))], { input, encoding: 'utf8', env, cwd });
   assert.equal(r.status, 0);
   return r.stdout && JSON.parse(r.stdout).hookSpecificOutput;
 }
@@ -104,6 +118,8 @@ test('the hook asks and never allows; it adds the repo list to the built-in one,
   // The same fixed text: neither the command nor the repo's entry is repeated in it.
   for (const c of ['kubectl delete pod x', DELETE]) assert.deepEqual(call(c, join(dir, 'sub')), builtIn, c);
   assert.equal(call('kubectl get pods'), '');
+  // The call that config-format.md gives to try an entry: no `cwd` in the input.
+  assert.deepEqual(run('{"tool_input":{"command":"terraform destroy"}}', dir), builtIn);
   assert.equal(run('not json'), '');
 });
 

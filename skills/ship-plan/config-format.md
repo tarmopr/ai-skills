@@ -156,8 +156,9 @@ options that may stand anywhere in it, each without a separate value (`--replica
 A note may follow a command only in backticks: without them the whole bullet is the command.
 Any other form matches nothing, or only its first command, and nothing says so: `cd infra && terraform destroy`,
 `ENV=prod terraform destroy`, a `<placeholder>`, a numbered list, two commands in one bullet.
-Try an entry from the repo's root, which runs nothing and prints `"ask"` when it matches:
-`echo '{"tool_input":{"command":"terraform destroy"}}' | node <the plugin's folder>/hooks/risk-guard.mjs`.
+Try a real call that an entry should catch, with real names and not the entry's own text, from the
+repo's root. This runs nothing, and prints `"ask"` when it matches:
+`echo '{"tool_input":{"command":"terraform destroy -target=module.queue"}}' | node <the plugin's folder>/hooks/risk-guard.mjs`.
 No skill acts on this section. The plugin's hook `hooks/risk-guard.mjs` does, in
 every Claude Code session in this checkout, with or without a ship run: a call
 that matches needs a yes at the permission prompt, and is refused where nobody

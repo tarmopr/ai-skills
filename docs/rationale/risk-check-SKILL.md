@@ -32,7 +32,11 @@ The hook cannot know that a check was made, or for which command. A stored mark 
 
 ## Why quoted text does not count here
 
-`ship-guard.mjs` reads each word with spaces again as a line, since a missed force push costs more than a refused commit message. Here a prompt for each commit message or issue text that names a command would teach people to click it away. So quoted text counts only where a shell runs it, and a heredoc's body never does. The cost: `bash <<EOF` hides a command.
+`ship-guard.mjs` reads each word with spaces again as a line, since a missed force push costs more than a refused commit message. Here a prompt for each commit message or issue text that names a command would teach people to click it away. So quoted text counts only where it starts with `$(` or goes to a shell (`bash -c`, `eval`, `ssh`), and a heredoc's body never does. The cost: `bash <<EOF` hides a command, and so does a substitution in the middle of a quoted text.
+
+## Why a rule finds the size options
+
+Two reviews in a row found usual options that a hand-made list left out. az 2.90.0 has 743 `update` commands. In the help of the 266 with a size-like option, the rule on the end of an option's name finds 144 options. An option that only sounds like a size costs one more prompt, a missing one costs the reminder.
 
 ## Why only Azure is built in
 
