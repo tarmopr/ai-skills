@@ -23,7 +23,7 @@ A comment this loop posts itself for a run's question or block, on an issue whos
 
 ## The list
 
-After `backlog stop`, read `backlog state` and give the list in the chat, before the summary; also with `tell: false`, unless the start was unwatched. It holds each question without an answer, `for` `"child"` or `"triage"`, of every takeable issue of the area that is not set aside, whichever loop asked it. A held issue's question is among them, with the word that it is held and that no loop takes it until that ends.
+After `backlog stop`, read `backlog state` and give the list in the chat, before the summary; also with `tell: false`, unless the start was unwatched. It holds each question without an answer, `for` `"child"` or `"triage"`, of every takeable issue of the area that is not set aside, whichever loop asked it. A held issue's question is among them, with the word beside its key that it is held and that no loop takes it until that ends or the user says to go on with it.
 
 1. Order the issues by *Order*, an issue's questions by their number `n`. Number all of them from 1, through the whole list.
 2. Two issues ask the same with the same options in the same order: one entry that names both keys.
@@ -41,7 +41,7 @@ Below it, without numbers, the area's other takeable issues and open items, by t
 | The status `blocked` or `no-result`, and nothing open | The reason |
 | No spec | Why: blocked by what, open sub-issues, a start or review status, not ready, not read, `max`, a build that has begun |
 
-An issue with a PR or a done status, one set aside (`skipped`, `reassigned`) and one held (in the state's `heldNow`, or whose `run` answered `held` after the last `seen`) are left to the summary: only the table's first two rows hold for them.
+An issue with a PR or a done status, one set aside (`skipped`, `reassigned`) and one held (in the state's `heldNow`, or whose `run` answered `held` after the last `seen`) are left to the summary: only the table's first two rows hold for them, each with the word that the issue is held or set aside, where it is. An open question of theirs is numbered as above, but never one of an issue set aside.
 
 Then: "Answer here by these numbers, for example `1A, 2B` or `all as recommended`, or on an issue by the numbers in its comment. `/ship-backlog <the same area flags>` then ships the answered issues it can take. Building can still raise a question that no spec saw."
 
@@ -55,5 +55,5 @@ The loop is over, so `note` needs a new one:
 
 1. `backlog start` with this loop's area file. `held`: store nothing; say that another loop runs and that the answers go on the issues. Do nothing else that *Start* asks: no `tidy`, no result, no round.
 2. For each answer take the entry by its number from `questions-<id>.json`, then each question it names from `backlog state`. One that is gone, has an answer, or whose text is no longer the entry's: store nothing for it, and show it as it is now.
-3. Judge and store it by comments.md, as *The user speaks in this session* says, `note` before the reply. The one difference is `text`: the option by the issue's own question number, then the words typed, such as `2B (typed for number 5 of the list: "5B, but only for admins")`, with one `id` and one ISO `time` for the whole message. The child knows only the issue's numbers. `all as recommended` stands for each open entry's option marked `(Recommended)`; an entry with none marked is asked again.
-4. `backlog stop` with `{"kind": "user", "text": "answers stored"}`, and one line in place of the summary: what was stored for which issue, what is still open, and the command that ships. `log.md` has a `loop <id> started` line of another loop below the `stopped` line of the list's loop, step 1's own aside: that loop may have been closed before it told anyone, and this stop marks all it did as told. Then give the whole summary too.
+3. Judge and store it by comments.md, as *The user speaks in this session* says, `note` before the reply. The one difference is `text`: the option by the issue's own question number, then the words typed, such as `2B (typed for number 5 of the list: "5B, but only for admins")`, with one `id` and one ISO `time` for the whole message. The child knows only the issue's numbers. `all as recommended` stands for each open entry's option marked `(Recommended)`; an entry with none marked is asked again. An answer to a held issue's question is stored too, whatever triage.md's **`held`** says of its comments: `note` its `questions` alone, so its comments stay new, and post no reply there. It stays held.
+4. `backlog stop` with `{"kind": "user", "text": "answers stored"}`, and one line in place of the summary: what was stored for which issue, which of them is held and so waits, what is still open, and the command that ships. `log.md` has a `loop <id> started` line of another loop below the `stopped` line of the list's loop, step 1's own aside: that loop may have been closed before it told anyone, and this stop marks all it did as told. Then give the whole summary too.

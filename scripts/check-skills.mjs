@@ -301,7 +301,7 @@ const PHRASES = {
     // Questions first (#203).
     '`printenv SHIP_SPEC_ONLY`', '`Spec ahead: base <sha>, <date>`',
     // What a spec-only run's comment says an answer starts (#221).
-    'goes on to build this issue and merge it'],
+    'that covers this issue goes on to build this issue and merge it'],
   'verify-and-fix/modes.md': ['`kind` `verify`', 'Done:',
     // Review rules (#91).
     'except where section 7 writes `Stopped:`'],
@@ -916,7 +916,7 @@ const PHRASES = {
   'ship-backlog/questions.md': ['It builds and merges nothing', "`backlog run '<KEY>' --spec-only`", 'no handoff, notification or wait', "the option by the issue's own question number",
     // What the list and the loop's own comment may promise (#221).
     "only the table's first two rows hold for them",
-    'goes on to build the issue and merge it'],
+    'that covers the issue goes on to build the issue and merge it', "An answer to a held issue's question is stored too"],
   // analyze-run (#59).
   'analyze-run/SKILL.md': ['Read-only', 'Names nothing from the analyzed repo', 'files no issue', 'API prices only as a proxy', 'none is counted or computed by hand', 'scripts/usage.mjs',
     // Review depth by risk (#62).

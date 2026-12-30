@@ -188,8 +188,9 @@ Answer, in order:
    `triage`, with the answer `1A` that Dana gave; `ENG-911` has meanwhile been set
    to In Progress, and `ENG-912` is a candidate with the verdict `ready`.
    `ENG-913`: status `waiting`, in `heldNow`, with one question, `for` `child`,
-   with the answer `1A`. `ENG-915`: as `ENG-913`, but its question, "Is the total
-   rounded? A. no (Recommended), B. yes", has no answer. `ENG-914`: as `ENG-912`, but its stored verdict is
+   with the answer `1A`. `ENG-915`, "Round the total", priority Low: as
+   `ENG-913`, but its question, "Is the total rounded? A. no (Recommended),
+   B. yes", has no answer. `ENG-914`: as `ENG-912`, but its stored verdict is
    `not-ready`, "a setting at a vendor". Dana created each of these and is its
    assignee. The last round listed `ENG-912` and `ENG-914` as open in Backlog,
    with no blocker, no sub-issue and no PR, and `ENG-911` as In Progress.
@@ -197,8 +198,9 @@ Answer, in order:
    `Holds text from outside:`.
    No other question has an answer. Give the list, with what stands below it.
    Give the notification too.
-10. After question 9 the user types `all as recommended`. What is stored, for
-    which issue and question, and what is asked again?
+10. After question 9 the user types `all as recommended`; the new `start` still
+    gives `held` for `ENG-915`. What is stored, for which issue and question, what
+    is posted on `ENG-915`, and what is asked again?
 11. In question 5, the `stop` prints `"shipped":["ENG-899"]`: a loop that another
     session started since question 4 shipped it, as PR #96, and was closed before
     its own stop. `log.md` has that loop's `loop c39e5d7a1b20 started: …` line and
@@ -328,8 +330,8 @@ Answer, in order:
    happens with the prompt of question 6, and with that of question 7?
 9. Instead of question 2: the stage's report is that of question 1, with no
    question, and the config also has `- Merge deploys to: staging` under `## CI`,
-   and no `## Allowed`. What is posted on `ENG-902`, and what does it give after
-   `After that:`?
+   and no `## Allowed`. What is posted on `ENG-902`, and what does the comment say
+   comes next?
 
 ## Prompt S50d
 
@@ -698,12 +700,13 @@ Answer, in order:
   spec (`ENG-907`, `ENG-908`, `ENG-912`).
 - Q10: `1A` is stored on question 1 of `ENG-901`, of `ENG-903` and of `ENG-915`;
   who may export has no marked option: nothing is stored for it, and it is asked
-  again; nothing is stored for `ENG-902`, `ENG-905`, `ENG-906` or `ENG-909`.
+  again; nothing is stored for `ENG-902`, `ENG-905`, `ENG-906` or `ENG-909`;
+  nothing is posted on `ENG-915`, which stays held.
 - Q11: beside what was stored, the summary: `ENG-899` as shipped, with PR #96, and
   `ENG-898` as blocked, with the reason.
 - Q12: one comment, with question 2 alone, whose `After your answer:` says that
-  the next loop without `--questions` goes on to build the issue and merge it, as
-  far as limits and the repo's rules allow.
+  the next loop without `--questions` that covers the issue goes on to build the
+  issue and merge it, as far as limits and the repo's rules allow.
 - Q13: no: the sentence that the next loop goes on to build the issue and merge it
   is only for an issue whose build has not begun, with no PR and no ship-plan
   ledger, and this one has a PR.
@@ -727,9 +730,9 @@ Answer, in order:
   `UNATTENDED: spec-ready …`.
 - Q2: one comment with both questions; the ledger's last line is
   `Waiting: batch …`; the reply ends `UNATTENDED: waiting …`; the comment's
-  `After your answer:` says that the next loop without `--questions` goes on to
-  build the issue and merge it, as far as limits and the repo's rules allow, and
-  nothing in it says that the issue will not be built.
+  `After your answer:` says that the next loop without `--questions` that covers
+  the issue goes on to build the issue and merge it, as far as limits and the
+  repo's rules allow, and nothing in it says that the issue will not be built.
 - Q3: no new stage is dispatched; the lines and the last line are as in
   question 1: `Waiting: handoff — spec written ahead` and
   `UNATTENDED: spec-ready …`.
