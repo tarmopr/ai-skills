@@ -2,8 +2,9 @@
 // PreToolUse hook for Bash: ask before a command that scales, resizes or deletes something that is running, and point
 // to the risk-check skill. A reminder, not a security boundary. What gets through: a script, an alias, a function that
 // holds the program itself, a variable, a heredoc fed to a shell, a substitution in a heredoc's body or in a quoted
-// text that does not start with `$(`, the rest of a command after a `#` in nested quotes, `az rest`,
-// `az … update --set`, another tool or another CLI.
+// text that does not start with `$(`, the rest of a command after a `#` in nested quotes, a command after a
+// heredoc whose body has an odd quote and whose line has a `((` that is two subshells or a `#` in `[[ … ]]` or after `\ `,
+// `az rest`, `az … update --set`, another tool or another CLI.
 // The list is `BUILT_IN`, each `az … update` with an option that sets a size, and the config's `## Risky commands`.
 // Node only, no dependencies. Any internal error allows the call.
 import { readFileSync } from 'node:fs';
@@ -53,8 +54,8 @@ function matches(entry, program, args) {
 const listed = (entries, program, args) => entries.some((e) => matches(e, program, args))
   || (entries === BUILT_IN && args.some(setsSize) && matches('az update', program, args));
 
-// The line without its heredocs. `<<X` starts one only where Bash reads code: not in quotes, in a comment or in
-// `((…))`. A body goes only when its end line follows.
+// The line without its heredocs. `<<X` starts one only where Bash reads code: not in quotes, in a comment, in `((…))` or
+// in `${…}`. A body goes only when its end line follows.
 function withoutHeredocs(line) {
   if (!line.includes('<<')) return line;
   const ends = new Map(); // a delimiter → where the lines that hold only it begin
@@ -66,11 +67,12 @@ function withoutHeredocs(line) {
     at += text.length + 1;
   }
   const passed = new Map(); // a delimiter → how many of its lines are behind
-  const open = []; // what is not closed yet: a `"`, a backtick, `)`, or `))` for one inside `((…))`
+  const open = []; // what is not closed yet: a `"`, a backtick, `}` of `${`, `)`, or `))` for one inside `((…))`
   let waiting = [], out = '', from = 0;
   for (let i = 0; i < line.length; i++) {
     const c = line[i];
     const top = open.at(-1);
+    const code = top !== '))' && top !== '}';
     if (c === '\\') i++;
     else if (c === '`') top === '`' ? open.pop() : open.push('`');
     else if (top === '"') {
@@ -80,11 +82,13 @@ function withoutHeredocs(line) {
     else if (c === "'") {
       const escapes = line[i - 1] === '$' && line[i - 2] !== '$';
       while (++i < line.length && line[i] !== "'") if (escapes && line[i] === '\\') i++;
-    } else if (c === '(') open.push(top === '))' || line[i + 1] === '(' ? '))' : ')');
+    } else if (c === '$' && line[i + 1] === '{') open.push('}');
+    else if (c === '}' && top === '}') open.pop();
+    else if (c === '(') { if (top !== '}' || line[i - 1] === '$') open.push(top === '))' || line[i + 1] === '(' ? '))' : ')'); }
     else if (c === ')' && top?.startsWith(')')) open.pop();
-    else if (c === '#' && /^[\s;&|()<>]?$/.test(line[i - 1] ?? '')) {
+    else if (c === '#' && code && /^[\s;&|()<>]?$/.test(line[i - 1] ?? '')) {
       while (i + 1 < line.length && line[i + 1] !== '\n' && !(top === '`' && line[i + 1] === '`')) i++;
-    } else if (c === '<' && line[i - 1] !== '<' && top !== '))') {
+    } else if (c === '<' && line[i - 1] !== '<' && code) {
       HEREDOC.lastIndex = i;
       const found = HEREDOC.exec(line);
       if (!found) continue;
@@ -132,7 +136,7 @@ export function risky(line, entries = BUILT_IN, outer = []) {
     const wraps = WRAPPER.test(first) || SHELL.test(first) || functions.includes(first);
     const unjudged = new Set(programs);
     let shellRead = false;
-    const lastNoOp = words.findLastIndex((w) => NOTHING_HAPPENS.test(w)); // no word before it runs anything
+    const lastNoOp = words.findLastIndex((w) => NOTHING_HAPPENS.test(w)); // a program before it changes nothing
     for (const [i, word] of words.entries()) {
       if (/^(\w+=)?\$\(/.test(word) && word !== line && risky(word, entries, functions)) return true;
       const isProgram = i === start || (wraps && i > start);

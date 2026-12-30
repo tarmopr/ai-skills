@@ -36,7 +36,7 @@ The hook cannot know that a check was made, or for which command. A stored mark 
 
 ## Why the heredocs have a pass of their own
 
-A heredoc's body must go before the line is split into words, or a quote in it pairs with one outside. One regex did that at first. It also took a `<<X` in quotes, a comment or `((…))` for a heredoc, and needed close to five seconds, the hook's time limit, for 20,000 lines of `<<a` (#227). A `<<X` the pass does not take for one, or one with no end line, keeps the text, and its lines are judged as commands. A limit on the line's length was rejected: it would ask about every long file written with a heredoc, and a headless child would be refused.
+A heredoc's body must go before the line is split into words, or a quote in it pairs with one outside. One regex did that at first. It also took a `<<X` in quotes, a comment, `((…))` or `${…}` for a heredoc, and needed close to five seconds, the hook's time limit, for 20,000 lines of `<<a` (#227). A `<<X` the pass does not take for one, or one with no end line, keeps the text, and its lines are judged as commands. A limit on the line's length was rejected: it would ask about every long file written with a heredoc, and a headless child would be refused.
 
 ## Why a rule finds the size options
 

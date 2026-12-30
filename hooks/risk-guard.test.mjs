@@ -68,7 +68,9 @@ test('a `<<X` that opens no heredoc hides nothing', () => all([
   `git commit -m "use <<EOF here"\n${DELETE}\nEOF`, `echo 'a <<EOF here'\n${DELETE}\nEOF`, `ls # <<EOF\n${DELETE}\nEOF`, `echo $'a\\' <<EOF x'\n${DELETE}\nEOF`, `echo \\<<EOF\n${DELETE}\nEOF`,
   `echo $((1<<a))\n${DELETE}\na`, `((x = 1<<a))\n${DELETE}\na`, `echo "$((1<<a))"\n${DELETE}\na`, `echo \${v//<<X/}\n${DELETE}\nX`, `cat <<EOF!\nt\nEOF!\n${DELETE}\nEOF`,
   `cat <<EOF\n${DELETE}`, `echo "$(cat <<a\nt\na\n${DELETE}\na\n)"`, `echo "\`ls # c\`" 'x\n <<Z y'\\'\n${DELETE}\nZ`, `xargs az group list --help az group delete -n x`,
-  `cat <<A\nt\nA\n${DELETE}`,
+  `cat <<A\nt\nA\n${DELETE}`, `ls;# <<EOF\n${DELETE}\nEOF`, `cat <<A\n<<B\nA\n${DELETE}\nB`, `x="\`echo "a <<Z b"\`"\n${DELETE}\nZ`,
+  // A `#` that is no comment, on the line of a heredoc whose body has an apostrophe.
+  `echo \${v%% #*}; cat <<EOF\nit's\nEOF\n${DELETE}`, `echo \${v:-$(ls)} $((2 #a\n)); cat <<EOF\nit's\nEOF\n${DELETE}`,
 ], true));
 
 test('a real heredoc still hides its body', () => all([
@@ -76,6 +78,8 @@ test('a real heredoc still hides its body', () => all([
   `cat <<EOF "a\nb"\n${DELETE}\nEOF`, `echo "$((1+2))" $# <<EOF\n${DELETE}\nEOF`, `echo $$'a\\' <<EOF\n${DELETE}\nEOF`, `echo $'\\'' <<EOF\n${DELETE}\nEOF`,
   `git commit -m "$(cat <<'EOF'\n5" wide\n${DELETE}\nEOF\n)"`,
   `cat <<A\nt\nA\ncat <<A\n${DELETE}\nA`, `x=$(cat <<a\n${DELETE}\na\n)`, `grep "<<X y" f; cat <<EOF\n${DELETE}\nEOF`,
+  `cat << EOF > f\n${DELETE}\nEOF`, `cat <<\\EOF>f\n${DELETE}\nEOF`, `cat <<A <<B\n${DELETE}\nB`, `cat <<A\nit's\nA\ncat <<B\n${DELETE}\nB`,
+  `echo \${v%% #*}; cat <<EOF\n${DELETE}\nEOF`, `echo "\${v}" \${v}; cat <<EOF # don't\n${DELETE}\nEOF`, `n=\${x%%(*}; case a in a) cat <<EOF\n${DELETE}\nEOF\nesac`,
 ], false));
 
 test('a very long line gets its answer well within the time limit of the hook', () => {
