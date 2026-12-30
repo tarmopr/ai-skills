@@ -6,8 +6,8 @@ The format, the tags and how to roll a change back are in
 
 ## 0.81.0 - 2026-12-30
 
-- risk-check: a new skill for a change to running infrastructure, and for a delete or close that is hard to undo. Before the change it shows the measured peak against the new limit, what depends on the thing and is still open in it, the way back with the sign to use it, and for each claim whether it is measured, documented or assumed. It never makes the change ([#199](https://github.com/tarmopr/ai-skills/issues/199)).
-- A new hook asks before the usual Azure `az` commands that delete, purge, scale or resize something or update its size, and points to that skill. With nobody there to answer, the command is refused (not tried with `bypassPermissions`). A repo lists more commands under `## Risky commands` in `.claude/ship-plan.md`. It is a reminder, not a security boundary ([#199](https://github.com/tarmopr/ai-skills/issues/199)).
+- risk-check: a new skill for a change to running infrastructure, and for a delete or close that is hard to undo. Before the change it shows the measured peak against the new limit, what depends on the thing and is still open in it, the way back with the sign to use it, and for each claim whether it is measured, documented or assumed. It never makes the change ([#226](https://github.com/tarmopr/ai-skills/pull/226), [#199](https://github.com/tarmopr/ai-skills/issues/199)).
+- A new hook asks before the usual Azure `az` commands that delete, purge, scale or resize something or update its size, and points to that skill. With nobody there to answer, the command is refused (not tried with `bypassPermissions`). A repo lists more commands under `## Risky commands` in `.claude/ship-plan.md`. It is a reminder, not a security boundary ([#226](https://github.com/tarmopr/ai-skills/pull/226), [#199](https://github.com/tarmopr/ai-skills/issues/199)).
 
 ## 0.80.1 - 2026-12-30
 
