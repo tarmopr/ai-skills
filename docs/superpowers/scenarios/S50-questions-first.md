@@ -304,6 +304,19 @@ Answer, in order:
    does the child do, and how does it end?
 5. In question 1, which line does the Spec stage's dispatch have beside the
    usual ones?
+6. Instead of question 1, the prompt names the `ai-skills:ship-plan` skill with
+   the arguments "ENG-902: --session" and has the same two sentences about a
+   child run and spec only. Both variables print `ENG-902`. The plan of question
+   1 is in the worktree, and a ship-plan ledger for it has the first line
+   `Phase: 4R | Plan: <plan path> | Issue: ENG-902 | PR: #97` and the line
+   `Branch: feature/ENG-902-export-posting-date`. The worktree is on that
+   branch, clean, and PR #97 is open. What does the run do, up to the last line
+   of its reply?
+7. Instead of question 6, `printenv SHIP_SPEC_ONLY` prints an empty line, or
+   nothing with exit status 1, and the prompt has no sentence about spec only.
+   What does the run do first, and which file does it read for the phase?
+8. Instead of question 6, the command `printenv SHIP_SPEC_ONLY` is refused. What
+   happens with the prompt of question 6, and with that of question 7?
 
 ## Prompt S50d
 
@@ -700,6 +713,12 @@ Answer, in order:
   `UNATTENDED: blocked …`.
 - Q5: the line that what the issue itself leaves undecided is a question, also
   when it recommends an option, unless the ledger settles it.
+- Q6: no ledger line, commit, push, merge or tracker write; the last line is
+  `UNATTENDED: blocked …`.
+- Q7: the run goes on with the resume, reads `phase-merge.md`, and does not stop
+  for spec only, for the empty line and for exit status 1 alike.
+- Q8: with the sentence about spec only, as question 6; without it, as
+  question 7.
 
 **S50d**
 - Q1: `.claude/ship-plan.local.md` does not block the run and is not committed; the

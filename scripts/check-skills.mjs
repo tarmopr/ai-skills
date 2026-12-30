@@ -279,7 +279,9 @@ const PHRASES = {
     // Rare cases in files of their own (#187).
     "each on its condition, the files that one, or a file so read, names",
     // ship-backlog (#193).
-    'printenv SHIP_UNATTENDED', '(../ship-issue/modes.md#unattended-mode)'],
+    'printenv SHIP_UNATTENDED', '(../ship-issue/modes.md#unattended-mode)',
+    // A spec-only run never builds (#221).
+    '`printenv SHIP_SPEC_ONLY`', 'UNATTENDED: blocked spec only: ship-plan does not run'],
   // Questions first (#203).
   'ship-issue/spec-ahead.md': ['never one worked out now', 'before anything below', 'undo nothing'],
   // The recommended option, taken without asking (#203): its limits, and that only the base branch's entry counts.
