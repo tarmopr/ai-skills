@@ -395,6 +395,11 @@ const JUDGED = [
   // A mark that names a letter.
   ['Go? A yes, B no, recommended A — B', 'cannotTell'],
   ['Go? — B, recommended: A', 'cannotTell'],
+  // With no letter to go by, an answer that turns something down quotes no choice.
+  ['Go? — B, not the (recommended) one', 'cannotTell'],
+  ['Merge now? — Instead of merge when green (Recommended), wait', 'cannotTell'],
+  ['Merge now? — I would rather wait than merge when green (Recommended)', 'cannotTell'],
+  ['Merge now? — Merge the notes when green (Recommended)', 'took'],
 ];
 
 test('an answer is judged only where the line shows the recommended option and the chosen one', () => {
@@ -449,7 +454,8 @@ test('the copy with an answer that can be judged counts, else the first answered
 
 test('a line that says there was no question is none', () => {
   const none = [...asked('none', '(I3 batch) — none (empty batch)', 'I3 batch — empty: no questions', 'batch empty — no marker'),
-    ...asked('none.', 'None (nothing to ask)', 'none — the plan settles it', 'none, all settled by the spec'),
+    ...asked('none.', 'None (nothing to ask)', 'none — the plan settles it', 'none, all settled by the spec',
+      'none needed for this issue', 'none yet'),
     'Ruling: recommended option taken: x'];
   const row = oneRun(none, []);
   assert.deepEqual([row.questions, row.runsAsked], [0, 0]);

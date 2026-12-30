@@ -27,7 +27,9 @@ const SECOND_OPTION = new RegExp(NEXT_LETTER, 'u');
 const SECOND_CHOICE = new RegExp(`^\\s*${NEXT_LETTER}`, 'u');
 // What follows a mark that names its option: `recommended A`, `recommended: (b)`.
 const NAMED = /^\s*[:=]?\s*(?:option\s+)?(?:\(?[A-E]|\([a-e]\))(?![\p{L}\p{N}])/u;
-const NOT_A_QUESTION = /^(?:none(?=\s*(?:$|[.,:;!?)\]])| — | \()|\(?I3 batch\)? — (?:none|empty)\b|batch empty\b)/i;
+const NOT_A_QUESTION = /^(?:none\b(?![^?]*\?)|\(?I3 batch\)? — (?:none|empty)\b|batch empty\b)/i;
+// An answer with one of these may turn down what it quotes.
+const TURNS_DOWN = /\b(?:not|instead|rather)\b/i;
 const NUMBER = /^(?:\d+\.\s*)?[(\[]?Q(\d+)\b/;
 // The line's own number and `Q<n>`, which say nothing about what is asked.
 const LEAD = /^(?:[(\[]?\d+[.)\]]\s*)?(?:[(\[]?Q\d+[)\]]?[.:]?\s*)?/;
@@ -333,10 +335,10 @@ const marksIn = (text) => [...text.matchAll(MARK)];
 
 const namesLetter = (text, mark) => NAMED.test(text.slice(mark.index + mark[0].length));
 
-// The answer quotes the one marked option, and is no list of options.
+// The answer quotes the one marked option, is no list of options and turns nothing down.
 function quotesMarked(answer) {
   const marks = marksIn(answer);
-  return marks.length === 1 && !namesLetter(answer, marks[0]) && !SECOND_OPTION.test(answer);
+  return marks.length === 1 && !namesLetter(answer, marks[0]) && !SECOND_OPTION.test(answer) && !TURNS_DOWN.test(answer);
 }
 
 function byLetters(question, mark, answer, tail) {
