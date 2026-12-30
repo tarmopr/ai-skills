@@ -6,7 +6,7 @@ The format, the tags and how to roll a change back are in
 
 ## 0.80.1 - 2026-12-30
 
-- ship-issue: the Spec stage ends its turn when only the report of an agent it started is missing, and that report wakes it. It no longer sleeps or reads the agent's transcript to wait ([#225](https://github.com/tarmopr/ai-skills/pull/225), [#224](https://github.com/tarmopr/ai-skills/issues/224)).
+- ship-issue: the Spec stage ends its turn when only the report of an agent it started is missing, and that report wakes it. It no longer sleeps or reads the agent's transcript to wait. An agent that fails or sends no report is started once more; after that the stage does its work itself and says so in a `Ruling:` ([#225](https://github.com/tarmopr/ai-skills/pull/225), [#224](https://github.com/tarmopr/ai-skills/issues/224)).
 
 ## 0.80.0 - 2026-12-30
 
