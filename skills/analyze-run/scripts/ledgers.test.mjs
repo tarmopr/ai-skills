@@ -369,6 +369,32 @@ const JUDGED = [
   ['Go? A yes, then merge (recommended); B no — A yes', 'took'],
   // A sentence that starts with "A" is not option A.
   ['A separate flag? A here (recommended); B there — A separate issue', 'cannotTell'],
+  // The chosen letter wins over a mark that the answer quotes.
+  ['Go? A yes (recommended); B no — B, recommended was not taken', 'other'],
+  ['Go? A yes (recommended); B no — 2B, not the (recommended) one', 'other'],
+  ['Go? A yes (recommended); B no — B (not A, recommended)', 'other'],
+  ['Go? A yes (recommended); B no — B instead of the (recommended) A', 'cannotTell'],
+  // A list of options with no answer.
+  ['Merge now? — A yes (recommended), B no', 'cannotTell'],
+  ['Merge now? — A yes (recommended) or B no?', 'cannotTell'],
+  ['Merge now? — (a) yes (recommended), (b) no', 'cannotTell'],
+  ['Merge now? — A+B (recommended)', 'cannotTell'],
+  // Only the letters that make a list are options.
+  ['Which? A x; B y; C both A and B (recommended) — C', 'took'],
+  ['Which? A x; B y; C both A and B (recommended) — B', 'other'],
+  ['Do what? A keep; B drop, as in plan A (recommended) — B', 'took'],
+  ['Where? A here; B A new file (recommended) — B', 'took'],
+  ['Is A flag needed? A yes (recommended); B no — A yes', 'took'],
+  // Two chosen letters.
+  ['Go? A yes (recommended); B no — A, B', 'cannotTell'],
+  ['Go? A yes (recommended); B no — A and B', 'cannotTell'],
+  ['Go? A yes (recommended); B no — A+B', 'cannotTell'],
+  ['Go? A yes (recommended); B no — 2A and B', 'cannotTell'],
+  ['Go? A yes (recommended); B no — 1A, 2B', 'cannotTell'],
+  ['Go? A yes (recommended); B no — A, a follow-up later', 'took'],
+  // A mark that names a letter.
+  ['Go? A yes, B no, recommended A — B', 'cannotTell'],
+  ['Go? — B, recommended: A', 'cannotTell'],
 ];
 
 test('an answer is judged only where the line shows the recommended option and the chosen one', () => {
@@ -423,6 +449,7 @@ test('the copy with an answer that can be judged counts, else the first answered
 
 test('a line that says there was no question is none', () => {
   const none = [...asked('none', '(I3 batch) — none (empty batch)', 'I3 batch — empty: no questions', 'batch empty — no marker'),
+    ...asked('none.', 'None (nothing to ask)', 'none — the plan settles it', 'none, all settled by the spec'),
     'Ruling: recommended option taken: x'];
   const row = oneRun(none, []);
   assert.deepEqual([row.questions, row.runsAsked], [0, 0]);
@@ -431,6 +458,21 @@ test('a line that says there was no question is none', () => {
 test('different questions stay apart', () => {
   assert.equal(oneRun(asked('Keep the old name? — pending'), asked('Ship the docs too? — pending')).questions, 2);
   assert.equal(oneRun(asked('Go? — pending', 'OK? — pending'), []).questions, 2);
+});
+
+test('the same words with other numbers are another question', () => {
+  const row = oneRun(asked('Merge #12 now? — A'), asked('Merge #15 now? — pending'));
+  assert.deepEqual([row.questions, row.pending], [2, 1]);
+  // The number of the line itself is not one of them.
+  assert.equal(oneRun(asked('3. Merge #12 now? — pending'), asked('Merge #12 now? — A')).questions, 1);
+});
+
+test('the same Q<n> on unlike words is another question', () => {
+  assert.equal(oneRun(asked('Q1: Where should the flag live? — A'), asked('Q1: Delete the old branch now? — pending')).questions, 2);
+});
+
+test('a question that starts with the word none is a question', () => {
+  assert.equal(oneRun(asked('None of the tests pass, skip them? — pending'), []).questions, 1);
 });
 
 test('questions per run and the share that took the recommendation', () => {

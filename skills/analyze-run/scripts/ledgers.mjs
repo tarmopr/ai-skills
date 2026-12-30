@@ -21,9 +21,16 @@ const MARK = /[(\[,]\s*recommended\b/gi;
 // [3] is the option's first word; it is only looked at, so that `A, B` gives both letters.
 const OPTION = /(?:^|[\s(])(?:([A-E])(?=[.:),]|\s)|(?<=\()([a-e])(?=[,)]))(?=[.:),]*\s*(\S*))/g;
 const ANSWER = /^["“]?(Q?\d+\s*)?([A-E])(?=$|[,:;.)"”]|\s(\S+))/;
-const SECOND = /[;/]\s*(?:\(?[A-E]|\([a-e](?=[,)]))(?![\p{L}\p{N}])/u;
-const NOT_A_QUESTION = /^(?:none\b|\(?I3 batch\)? — (?:none|empty)\b|batch empty\b)/i;
+// A letter after a separator: a second option of a list, or a second choice.
+const NEXT_LETTER = String.raw`(?:[,;/+&]|\b(?:and|or)\b)\s*(?:(?:Q?\d+\s*)?\(?[A-E]|\([a-e](?=[,)]))(?![\p{L}\p{N}])`;
+const SECOND_OPTION = new RegExp(NEXT_LETTER, 'u');
+const SECOND_CHOICE = new RegExp(`^\\s*${NEXT_LETTER}`, 'u');
+// What follows a mark that names its option: `recommended A`, `recommended: (b)`.
+const NAMED = /^\s*[:=]?\s*(?:option\s+)?(?:\(?[A-E]|\([a-e]\))(?![\p{L}\p{N}])/u;
+const NOT_A_QUESTION = /^(?:none(?=\s*(?:$|[.,:;!?)\]])| — | \()|\(?I3 batch\)? — (?:none|empty)\b|batch empty\b)/i;
 const NUMBER = /^(?:\d+\.\s*)?[(\[]?Q(\d+)\b/;
+// The line's own number and `Q<n>`, which say nothing about what is asked.
+const LEAD = /^(?:[(\[]?\d+[.)\]]\s*)?(?:[(\[]?Q\d+[)\]]?[.:]?\s*)?/;
 // The lists with one entry to a line, so that output cut off still shows whole rows.
 const LISTS = ['rows', 'recurring', 'unreadable', 'copiesDiffer', 'unread'];
 
@@ -313,24 +320,53 @@ export function judge(text) {
   if (text.includes(' — settled')) return 'settled';
   const at = text.lastIndexOf(' — ');
   if (at < 0) return 'cannotTell';
-  const tail = text.slice(at + 3);
-  // The answer quotes the marked option, and is no list of options.
-  if (tail.match(MARK)?.length === 1 && !SECOND.test(tail)) return 'took';
   const question = text.slice(0, at);
-  const marks = [...question.matchAll(MARK)];
+  const tail = text.slice(at + 3);
   const answer = ANSWER.exec(tail);
-  if (marks.length !== 1 || !answer) return 'cannotTell';
-  const [, number, letter, next] = answer;
-  const options = [...question.matchAll(OPTION)]
-    .map((m) => ({ at: m.index, letter: (m[1] ?? m[2]).toUpperCase(), word: bare(m[3]) }));
+  const marks = marksIn(question);
+  // With a letter chosen and one option marked, the letters decide, whatever else the answer quotes.
+  if (answer && marks.length === 1) return byLetters(question, marks[0], answer, tail);
+  return quotesMarked(tail) ? 'took' : 'cannotTell';
+}
+
+const marksIn = (text) => [...text.matchAll(MARK)];
+
+const namesLetter = (text, mark) => NAMED.test(text.slice(mark.index + mark[0].length));
+
+// The answer quotes the one marked option, and is no list of options.
+function quotesMarked(answer) {
+  const marks = marksIn(answer);
+  return marks.length === 1 && !namesLetter(answer, marks[0]) && !SECOND_OPTION.test(answer);
+}
+
+function byLetters(question, mark, answer, tail) {
+  const [chosen, number, letter, next] = answer;
+  if (namesLetter(question, mark) || SECOND_CHOICE.test(tail.slice(chosen.length))) return 'cannotTell';
+  const options = optionsOf(question);
   // `A separate issue` is not option A: with no number, the next word must be the option's.
-  // The last such letter, since the question's prose may start with an `A`.
-  if (!number && next && !next.startsWith('(') && options.findLast((o) => o.letter === letter)?.word !== bare(next)) {
+  if (!number && next && !next.startsWith('(') && options.find((o) => o.letter === letter)?.word !== bare(next)) {
     return 'cannotTell';
   }
-  const recommended = options.findLast((o) => o.at < marks[0].index);
+  const recommended = options.findLast((o) => o.at < mark.index);
   if (!recommended) return 'cannotTell';
   return recommended.letter === letter ? 'took' : 'other';
+}
+
+// The options are a list in order, and prose holds letters too: of the letters found, the longest
+// run A, B, C, …, and of runs equally long the last one.
+function optionsOf(question) {
+  const found = [...question.matchAll(OPTION)]
+    .map((m) => ({ at: m.index, letter: (m[1] ?? m[2]).toUpperCase(), word: bare(m[3]) }));
+  let best = [];
+  found.forEach((first, i) => {
+    if (first.letter !== 'A') return;
+    const list = [first];
+    for (const option of found.slice(i + 1)) {
+      if (option.letter === 'ABCDE'[list.length]) list.push(option);
+    }
+    if (list.length >= best.length) best = list;
+  });
+  return best;
 }
 
 const bare = (word) => word.replace(/[.,:;!?)"”]+$/, '');
@@ -341,8 +377,14 @@ function questionsOf(ledgers) {
     if (!line.startsWith('Asked: ')) return [];
     const asked = line.slice('Asked: '.length);
     if (NOT_A_QUESTION.test(asked)) return [];
-    const words = new Set(asked.split(/\?| — /, 1)[0].toLowerCase().match(/\p{L}{3,}/gu));
-    return [{ file, line: i + 1, start, text: asked, words, number: NUMBER.exec(asked)?.[1], result: judge(asked) }];
+    const compared = asked.split(/\?| — /, 1)[0].replace(LEAD, '');
+    return [{
+      file, line: i + 1, start, text: asked,
+      words: new Set(compared.toLowerCase().match(/\p{L}{3,}/gu)),
+      digits: (compared.match(/\d+/g) ?? []).sort().join(),
+      number: NUMBER.exec(asked)?.[1],
+      result: judge(asked),
+    }];
   }));
   return chain(lines, sameQuestion).map((copies) => copies.find((q) => q.result === 'took' || q.result === 'other')
     ?? copies.find((q) => q.text.includes(' — ') && q.result !== 'pending')
@@ -351,8 +393,10 @@ function questionsOf(ledgers) {
 
 const shared = (a, b) => [...a.words].filter((w) => b.words.has(w)).length;
 
-const sameQuestion = (a, b) => (a.number !== undefined && a.number === b.number)
-  || (a.words.size > 0 && a.words.size === b.words.size && shared(a, b) === a.words.size);
+// By `Q<n>`, when half the words of the shorter one are in both; else by the same words and numbers.
+const sameQuestion = (a, b) => (a.number !== undefined && a.number === b.number
+    && 2 * shared(a, b) >= Math.min(a.words.size, b.words.size))
+  || (a.words.size > 0 && a.words.size === b.words.size && shared(a, b) === a.words.size && a.digits === b.digits);
 
 // At least half of all the words of both are in both.
 const alike = (a, b) => 2 * shared(a, b) >= a.words.size + b.words.size - shared(a, b);
