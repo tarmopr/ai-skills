@@ -54,7 +54,7 @@ asked about three things its prompt had left open.
 ## Review round: a change to the Bash hook's rules
 
 When the diff changes what `hooks/ship-guard.mjs` refuses or asks about, or what `hooks/risk-guard.mjs` asks about,
-do all four before round 1, and the first again after each fix there:
+do all of these before round 1, and the first two again after each fix there:
 
 - **Replay past commands, counts only.** From a scratch folder, run the hook of `origin/main` and of the working
   tree (each beside a copy of `agent-dispatch.mjs`) on every distinct `Bash` command in `~/.claude/projects/**/*.jsonl`.
@@ -62,6 +62,11 @@ do all four before round 1, and the first again after each fix there:
   its kind is known (a quoted text, a real slip, a call the skills give), and so is every lost one. Print no command:
   they hold other repos' names and maybe secrets. For `risk-guard.mjs`, also count the past commands that hold a listed
   verb outside quotes and are not asked about, and find the kind of each.
+- **When the change is in how a hook splits or cuts shell text, let bash judge it.** A script in the scratch folder
+  builds lines from whole statements (heredocs, comments, `${…}`, `$(…)`, quotes, an apostrophe in a heredoc's body)
+  and a harmless function that prints a mark, listed as a risky command. It runs each line on which `origin/main`
+  and the working tree differ in `bash -c`, and counts for both the marks with no prompt and the prompts with no mark.
+  Loose fragments almost never make valid shell. Every kind left over is fixed or named in the hook's header.
 - **Options of another tool come from its own help.** A list or pattern of `az` options is compared with the `--help` of
   every command it is about (`xargs -P 8`: 266 pages in 14 seconds), short forms included, never written from memory.
 - **A test for each place where the rules skip words:** the value of an option, the text of a search option, the paths
@@ -72,7 +77,8 @@ do all four before round 1, and the first again after each fix there:
 Why: on #209 the replay found a rule that asked for every real `ship-queue` child call before any test had that
 case, and three review rounds each found another spelling that a skipped word hid or that asked for nothing. On #199
 the replay found 7 real deletes that went through a shell function without a prompt, and two rounds in a row found
-usual size options that a list written by hand left out.
+usual size options that a list written by hand left out. On #227
+the replay lost no prompt, yet two review rounds in a row found lines that did; the generated lines showed them in 10 seconds.
 
 ## Scenario runs wait for the review rounds
 
