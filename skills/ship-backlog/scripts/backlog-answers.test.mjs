@@ -125,6 +125,18 @@ test('the answers of a run: each comment once, oldest first, its newest text; th
   }
 });
 
+test('one chat message that answers two questions: both texts are kept, whatever time each has', (t) => {
+  const w = setup(t);
+  w.start();
+  const id = 'chat-20261201100000';
+  for (const [key, first, second] of [['A-1', NOW, NOW], ['A-2', NOW, '2026-12-01T10:00:01Z'], ['A-3', '20261201100000', '20261201100001']]) {
+    const two = { ...question([id, '2A (typed)', second], [id, '1B (typed)', second]), n: 2 };
+    w.ok(['note', key, w.file({ questions: [question([id, '1B (typed)', first]), two] })]);
+    w.ok(['run', key]);
+    assert.equal(w.children()[0].stdin.split('copied exactly:\n')[1], `Comment ${id}, read ${first}:\n${ASKED}Question 2:\n? which db?\n> 1B (typed)\n> 2A (typed)\n`);
+  }
+});
+
 test('an edited comment replaces the text kept under its id', (t) => {
   const w = setup(t);
   w.start();

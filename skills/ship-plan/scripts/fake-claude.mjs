@@ -24,8 +24,8 @@
 //   noresume          with --resume: the CLI's "No conversation found" result line, exit 1;
 //                     otherwise like ok (marker from FAKE_CLAUDE_MARKER)
 // FAKE_CLAUDE_LOG: when set, argv, stdin, SHIP_RUNNER, SHIP_RUNNER_KEY, SHIP_QUEUE_PARENT,
-//   SHIP_UNATTENDED, SHIP_RUNNER_ALLOW_BYPASS and the run dir's state.json `current` (null without
-//   one) are written there as JSON.
+//   SHIP_UNATTENDED, SHIP_SPEC_ONLY, SHIP_RUNNER_ALLOW_BYPASS and the run dir's state.json `current`
+//   (null without one) are written there as JSON.
 // FAKE_CLAUDE_LEDGER_APPEND: JSON [{file, when?, firstLine?, append?: string[]}], applied before
 //   the output: file is relative to cwd; an op runs only when the prompt contains `when` (if set);
 //   firstLine replaces line 1, replace [[old, new], …] swaps every line equal to old, append adds
@@ -69,7 +69,7 @@ const stateCurrent = () => {
     return null;
   }
 };
-if (process.env.FAKE_CLAUDE_LOG) writeFileSync(process.env.FAKE_CLAUDE_LOG, JSON.stringify({ argv, stdin, head, shipRunner: process.env.SHIP_RUNNER, shipRunnerKey: process.env.SHIP_RUNNER_KEY ?? null, shipQueueParent: process.env.SHIP_QUEUE_PARENT ?? null, shipUnattended: process.env.SHIP_UNATTENDED ?? null, allowBypass: process.env.SHIP_RUNNER_ALLOW_BYPASS ?? null, stateCurrent: stateCurrent() }));
+if (process.env.FAKE_CLAUDE_LOG) writeFileSync(process.env.FAKE_CLAUDE_LOG, JSON.stringify({ argv, stdin, head, shipRunner: process.env.SHIP_RUNNER, shipRunnerKey: process.env.SHIP_RUNNER_KEY ?? null, shipQueueParent: process.env.SHIP_QUEUE_PARENT ?? null, shipUnattended: process.env.SHIP_UNATTENDED ?? null, shipSpecOnly: process.env.SHIP_SPEC_ONLY ?? null, allowBypass: process.env.SHIP_RUNNER_ALLOW_BYPASS ?? null, stateCurrent: stateCurrent() }));
 
 if (process.env.FAKE_CLAUDE_NETFAILS) {
   const [n, file] = process.env.FAKE_CLAUDE_NETFAILS.split(/:(.*)/s);

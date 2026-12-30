@@ -31,14 +31,18 @@ export const isQuestions = (v) => Array.isArray(v) && v.every((q) => isObject(q)
   && ['triage', 'child', 'session'].includes(q.for) && (q.answers === undefined || (Array.isArray(q.answers) && q.answers.every(isAnswer))));
 
 // The answers in an issue's questions as the text its child gets, or null: each comment once, with the
-// questions it answers and its newest text, the oldest comment first.
+// questions it answers and its newest text (a message typed in the chat: each of its texts), the oldest
+// comment first.
 export function answersText(questions) {
   if (!isQuestions(questions ?? [])) throw new Error('state.json: the questions of the issue do not have the right form');
   const byId = new Map();
   for (const q of questions ?? []) {
     for (const a of q.answers ?? []) {
       const had = byId.get(a.id);
-      const newest = !had || Date.parse(a.time) > Date.parse(had.time) ? a : had;
+      // a message typed in the chat is never edited, and has a text for each question it answers
+      const all = had && a.id.startsWith('chat-');
+      const newest = !had || (!all && Date.parse(a.time) > Date.parse(had.time)) ? { ...a, texts: new Set([a.text]) } : had;
+      if (all) newest.texts.add(a.text);
       // a Set: a question that holds the id twice stands there once
       byId.set(a.id, { ...newest, asked: (had?.asked ?? new Set()).add(q) });
     }
@@ -47,7 +51,7 @@ export function answersText(questions) {
   // what `1A` answers, from the guarded questions, so the child looks no comment up for it
   const above = (q) => `Question${Number.isInteger(q.n) ? ` ${q.n}` : ''}${q.for === 'triage' ? ', asked before any run' : ''}:\n${marked('?', q.text)}\n`;
   return [...byId.values()].sort((a, b) => Date.parse(a.time) - Date.parse(b.time) || 0)
-    .map(({ id, time, text, asked }) => `Comment ${id}, read ${time}:\n${[...asked].map(above).join('')}${marked('>', text)}\n`).join('\n') || null;
+    .map(({ id, time, texts, asked }) => `Comment ${id}, read ${time}:\n${[...asked].map(above).join('')}${marked('>', [...texts].join('\n'))}\n`).join('\n') || null;
 }
 
 // Whether a ledger says of every comment in the text that it was used.

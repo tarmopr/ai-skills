@@ -9,7 +9,7 @@ import { consumeHandoffs } from './backlog-handoff.mjs';
 import { ensureWorktree, heldBy, lastSign, ledgersOf, pending, readTrees, snapshot, snapshotAfterLoss, worktreeOf } from './backlog-work.mjs';
 
 // What a child's last line can say, and which of them, with the script's own, count as a failure.
-export const CHILD_RESULTS = ['done', 'merged-open', 'waiting', 'blocked', 'awaiting-review', 'awaiting-merge', 'not-merged', 'base-red'];
+export const CHILD_RESULTS = ['done', 'merged-open', 'waiting', 'blocked', 'awaiting-review', 'awaiting-merge', 'not-merged', 'base-red', 'spec-ready'];
 export const FAILURES = ['blocked', 'no-result', 'not-merged'];
 export const SHIPPED = ['done', 'merged-open'];
 // What the user has not heard of yet, by issue: true when a run ended, false when only a comment was posted.
@@ -27,10 +27,11 @@ const LIMIT_ABSURD_MS = 8 * DAY_MS; // no limit lasts longer than a week: not a 
 // error as the last result is the end of the work: that cost is the whole one.
 const COST_IN_PART = /^(?:child idle |killed by |exit \d+\b(?!; is_error: ))/;
 
-function promptText(key, { plan, profile, answers }) {
+function promptText(key, { plan, profile, answers, specOnly }) {
   const [skill, args] = plan ? ['ship-plan', `${key}: --session`] : ['ship-issue', `${key} --session`];
   const head = `Invoke the ai-skills:${skill} skill with the Skill tool, with the arguments "${args}${profile ? ` --profile ${profile}` : ''}". `
-    + "You are a ship-backlog child run: nobody is watching; follow the skill's Unattended mode.";
+    + "You are a ship-backlog child run: nobody is watching; follow the skill's Unattended mode."
+    + (specOnly ? ' This run is spec only: it ends after its question batch.' : '');
   return answers ? `${head}\n\nAnswers from the issue's comments, copied exactly:\n${answers}` : `${head}\n`;
 }
 
@@ -46,7 +47,9 @@ const unknownCosts = (state) => Object.entries(state.issues)
 // with one that was started in these 24 hours is no new one.
 export function limitReached(state, key) {
   const { area, settings, shipped } = state.loop;
-  if (area.max !== null && shipped.length >= area.max) return `max ${area.max} is reached`;
+  // a questions loop ships nothing: its `max` counts the specs
+  const counted = area.questions ? state.loop.specs ?? [] : shipped;
+  if (area.max !== null && counted.length >= area.max) return `max ${area.max} is reached`;
   const started = new Set(within24h(state.starts).map((s) => s.key));
   if (settings.maxIssuesPerDay !== null && !started.has(key) && started.size >= settings.maxIssuesPerDay) return `Max issues per day: ${settings.maxIssuesPerDay} is reached`;
   if (settings.maxCostPerDay !== null) {
@@ -68,6 +71,7 @@ function nextRun(dir, name, issue) {
 
 // The issue's work was cut off, and what the run was for (`plan`) holds for the one that goes on with it.
 const cutShort = (issue, reason) => Object.assign(issue, { status: 'interrupted', reason, run: { ...issue.run, cutOff: true } });
+const cutOffPlan = (issue) => Boolean(issue?.run?.cutOff && issue.run.plan);
 
 // What a run left open that ended without a word, neither its script nor its child alive: a child with no
 // end in the state, and the issue still `running`.
@@ -104,7 +108,7 @@ export function tally(loop) {
   return (loop.failuresInARow = loop.results.length - 1 - ok);
 }
 
-export function run({ main, dir, loop, key, plan }) {
+export function run({ main, dir, loop, key, plan, specOnly }) {
   const name = folderName(key);
   const change = (fn) => update(dir, (state) => fn(state.issues[key], state));
   const progress = { keys: [], answers: null, texts: null, childRuns: false, rejected: [], costUsd: 0, costUnknown: 0, children: 0, ms: 0, text: null, extra: {}, notes: [] };
@@ -141,6 +145,12 @@ export function run({ main, dir, loop, key, plan }) {
       const childMode = narrowerMode(main, state.loop.settings.childMode);
       const twin = Object.keys(state.issues).find((k) => k !== key && folderName(k).toLowerCase() === name.toLowerCase());
       if (twin) throw new Usage(`${key} and ${twin} have the same folder name`);
+      // a child can write state.json: the flag of each run must agree with the loop
+      const questions = Boolean(state.loop.area.questions);
+      if (specOnly !== questions) throw new Usage(`this loop is ${questions ? 'a' : 'no'} questions loop: run ${key} ${questions ? 'with' : 'without'} --spec-only`);
+      if (specOnly && (plan || cutOffPlan(state.issues[key]) || ledgersOf(main, key).some((l) => l.kind === 'plan'))) {
+        throw new Usage(`${key}: its build has begun: not in a questions loop`);
+      }
       const issue = (state.issues[key] ??= {});
       // stored before anything can refuse the run: the session has marked these comments as read
       const found = settle(main, dir, state);
@@ -156,8 +166,8 @@ export function run({ main, dir, loop, key, plan }) {
       const ledger = heldBy(main, key, issue, trees);
       if (ledger) return refused('held', `someone else works on it: ${ledger}`, { ledger });
       const n = nextRun(dir, name, issue);
-      const asPlan = plan || Boolean(issue.run?.cutOff && issue.run.plan);
-      Object.assign(issue, { status: 'running', reason: null, runs: n, run: { n, startedAt: iso(), plan: asPlan } });
+      const asPlan = plan || cutOffPlan(issue);
+      Object.assign(issue, { status: 'running', reason: null, runs: n, run: { n, startedAt: iso(), plan: asPlan, specOnly } });
       delete issue.goOn;
       if (state.lastStop) state.lastStop.keys = null; // from here on there is something new
       return { n, asPlan, halfMade: issue.making, area: state.loop.area, settings: { ...state.loop.settings, childMode } };
@@ -167,9 +177,9 @@ export function run({ main, dir, loop, key, plan }) {
       return begin.refused;
     }
     const { n, asPlan, settings } = begin;
-    log(dir, `${key}: run ${n} started${asPlan ? ' (ship-plan)' : ''}${progress.answers ? ', with answers' : ''}`);
+    log(dir, `${key}: run ${n} started${asPlan ? ' (ship-plan)' : ''}${specOnly ? ' (spec only)' : ''}${progress.answers ? ', with answers' : ''}`);
     progress.n = n;
-    const end = (result, reason, extra) => finish({ main, dir, loop, key, name, progress, result, reason: oneLine(reason), extra: { ...progress.extra, ...extra } });
+    const end = (result, reason, extra) => finish({ main, dir, loop, key, name, specOnly, progress, result, reason: oneLine(reason), extra: { ...progress.extra, ...extra } });
 
     // 2. the worktree
     const made = await ensureWorktree(main, key, settings.base, { halfMade: begin.halfMade, onMake: () => change((issue) => { issue.making = true; }) });
@@ -177,7 +187,7 @@ export function run({ main, dir, loop, key, plan }) {
     change((issue) => Object.assign(issue, { making: false, worktree: made.path }));
 
     // 3. the prompt
-    const prompt = promptText(key, { plan: asPlan, profile: begin.area.profile, answers: progress.answers });
+    const prompt = promptText(key, { plan: asPlan, profile: begin.area.profile, answers: progress.answers, specOnly });
     writeFileSync(join(dir, `${name}-prompt-${n}.md`), prompt);
 
     // 4. the child
@@ -195,7 +205,7 @@ export function run({ main, dir, loop, key, plan }) {
     for (const text of progress.notes) log(dir, `${key}: run ${n}: ${text}`);
     const child = {
       dir, cwd: made.path, key: name, phase: 'run', prompt, model: settings.model, effort: settings.effort, mode,
-      env: { SHIP_UNATTENDED: key }, runnerEnv: false, markerRe: RESULT_LINE, idleMs: IDLE_MS, logs,
+      env: { SHIP_UNATTENDED: key, SHIP_SPEC_ONLY: specOnly ? key : '' }, runnerEnv: false, markerRe: RESULT_LINE, idleMs: IDLE_MS, logs,
     };
     change((issue, state) => {
       if (issue.listed) issue.prKnown = issue.listed.pr;
@@ -253,7 +263,11 @@ export function run({ main, dir, loop, key, plan }) {
       network = 0;
       if (isEnvError(r.error)) return end('env-error', r.error);
       const idle = /^child idle /.test(r.error ?? '');
-      if (r.marker && !idle) return end(r.marker.status, r.marker.text.replace(/[*`]+$/, ''));
+      if (r.marker && !idle) {
+        // as `spec-ready` the issue would be ranked and run again without end
+        if (r.marker.status === 'spec-ready' && !specOnly) return end('blocked', 'the child wrote only a spec');
+        return end(r.marker.status, r.marker.text.replace(/[*`]+$/, ''));
+      }
       const why = r.error ?? 'the child ended without an UNATTENDED: line';
       if (failed) return end('no-result', why);
       failed = why;
@@ -264,7 +278,7 @@ export function run({ main, dir, loop, key, plan }) {
 
 // 6. The report, the handoff and the state, in this order: cut off before the state is written, the
 // issue is still `running`, and the next start goes on with it.
-function finish({ main, dir, loop, key, name, progress, result, reason, extra }) {
+function finish({ main, dir, loop, key, name, specOnly, progress, result, reason, extra }) {
   const report = progress.text === null ? null : join(dir, `${name}-report-${progress.n}.md`);
   if (report) writeFileSync(report, `${redact(progress.text).trimEnd()}\n`);
   const ledgers = ledgersOf(main, key);
@@ -283,9 +297,10 @@ function finish({ main, dir, loop, key, name, progress, result, reason, extra })
     if (!CUT_OFF.includes(result)) addNews(state, key, true);
     mine.results.push({ key, run: progress.n, failed: FAILURES.includes(result) });
     if (SHIPPED.includes(result) && !mine.shipped.includes(key)) mine.shipped.push(key);
+    if (specOnly && !CUT_OFF.includes(result)) mine.specs = [...new Set([...(mine.specs ?? []), key])];
     return {
       key, result, reason, run: progress.n, minutes: Math.round(progress.ms / 60000), costUsd: Number(progress.costUsd.toFixed(4)), costUnknown: progress.costUnknown,
-      children: progress.children, worktree: worktreeOf(main, key), report, pending: issue.pending, answersRejected: progress.rejected, failuresInARow: tally(mine), shipped: mine.shipped.length, ...extra,
+      children: progress.children, worktree: worktreeOf(main, key), report, pending: issue.pending, answersRejected: progress.rejected, failuresInARow: tally(mine), shipped: mine.shipped.length, specs: mine.specs?.length ?? 0, ...extra,
     };
   });
   log(dir, `${key}: run ${progress.n} ended: ${result}${reason ? `: ${reason}` : ''} ($${out.costUsd.toFixed(2)}, ${out.children} ${out.children === 1 ? 'child' : 'children'})`);

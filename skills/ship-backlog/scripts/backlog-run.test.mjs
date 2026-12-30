@@ -42,7 +42,7 @@ test('run: a detached worktree on origin/<base>; the main checkout stays as it i
   assert.deepEqual(child.argv.slice(child.argv.indexOf('--model')), ['--model', 'opus', '--effort', 'high', '--permission-mode', 'auto']);
   assert.deepEqual({ ...r, report: basename(r.report) }, {
     key: 'A-1', result: 'done', reason: 'merged', run: 1, minutes: 0, costUsd: 0.42, costUnknown: 0, worktree: wt, report: 'A-1-report-1.md',
-    failuresInARow: 0, shipped: 1, pending: [], answersRejected: [], children: 1, mode: 'auto',
+    failuresInARow: 0, shipped: 1, pending: [], answersRejected: [], children: 1, mode: 'auto', specs: 0,
   });
   assert.equal(readFileSync(r.report, 'utf8'), 'Work done.\nUNATTENDED: done merged\n');
   assert.equal(w.cli(['state'], { cwd: join(wt, '.claude') }).out.dir, w.dir);
@@ -89,6 +89,71 @@ test('the permission mode is the narrower one of the loop\'s and the config\'s a
   rmSync(join(w.main, '.claude', 'ship-plan.md'));
   assert.equal(w.cli(['run', 'A-1', '--loop', w.loop], { env }).code, 1);
   assert.deepEqual(w.children(), []);
+});
+
+test('spec only: the child is told so, and the result makes no shipped issue', (t) => {
+  const w = setup(t);
+  w.start({ questions: true });
+  const r = w.ok(['run', 'A-1', '--spec-only'], { modes: [says('spec-ready x')] });
+  const [child] = w.children();
+  assert.equal(child.shipSpecOnly, 'A-1');
+  assert.match(child.stdin.split('\n')[0], / This run is spec only: it ends after its question batch\.$/);
+  assert.deepEqual([r.result, r.shipped, r.specs], ['spec-ready', 0, 1]);
+  assert.equal(w.state().issues['A-1'].status, 'spec-ready');
+  w.start({}, '--take-over');
+  const s = w.state();
+  delete s.loop.specs; // a loop that an older version started
+  writeState(w.dir, s);
+  assert.equal(w.ok(['run', 'A-2'], { env: { SHIP_SPEC_ONLY: 'A-1' } }).specs, 0);
+  assert.equal(w.children()[0].shipSpecOnly, '');
+});
+
+test('an issue with a spec written ahead waits in the next loop, which ships it', (t) => {
+  const w = setup(t);
+  w.start({ questions: true });
+  w.ok(['run', 'A-1', '--spec-only'], { modes: [says('spec-ready x')] });
+  w.ok(['stop', w.file({ kind: 'nothing', text: 'no issue is left' })]);
+  assert.deepEqual(w.start().waiting.map(({ key, status }) => [key, status]), [['A-1', 'spec-ready']]);
+  const r = w.ok(['run', 'A-1']);
+  assert.deepEqual([r.result, r.shipped, w.children()[0].shipSpecOnly], ['done', 1, '']);
+});
+
+test('spec only: the flag and the loop must agree', (t) => {
+  const w = setup(t);
+  assert.equal(w.cli(['start', w.file({ questions: false })]).code, 2);
+  const refused = (args, why) => {
+    const r = w.cli(['run', ...args, '--loop', w.loop]);
+    assert.equal(r.code, 2, JSON.stringify(r.out));
+    assert.match(r.out.error, why);
+    assert.deepEqual(w.children(), []);
+  };
+  w.start({ questions: true });
+  refused(['A-1'], /this loop is a questions loop: run A-1 with --spec-only/);
+  w.start({}, '--take-over');
+  refused(['A-1', '--spec-only'], /this loop is no questions loop: run A-1 without --spec-only/);
+});
+
+test('spec only: an issue whose build has begun is refused', async (t) => {
+  const w = setup(t);
+  w.start();
+  w.ok(['run', 'A-1'], { modes: [{ ...says('awaiting-review x'), ...ledgers('A-1', '4R awaiting review') }] });
+  await killed(t, w, ['A-2', '--plan']);
+  w.start({ questions: true }, '--take-over');
+  for (const args of [['A-1'], ['A-2'], ['A-3', '--plan']]) {
+    const r = w.cli(['run', ...args, '--spec-only', '--loop', w.loop]);
+    assert.equal(r.code, 2, args[0]);
+    assert.match(r.out.error, new RegExp(`${args[0]}: its build has begun: not in a questions loop`));
+    assert.deepEqual(w.children(), []);
+  }
+  assert.equal(w.state().issues['A-1'].status, 'awaiting-review');
+  assert.equal(w.state().issues['A-2'].status, 'interrupted');
+});
+
+test('spec-ready from a run that is not spec only is blocked', (t) => {
+  const w = setup(t);
+  w.start();
+  const r = w.ok(['run', 'A-1'], { modes: [says('spec-ready x')] });
+  assert.deepEqual([r.result, r.reason, r.failuresInARow], ['blocked', 'the child wrote only a spec', 1]);
 });
 
 test('no result line twice: no-result after two children; failures in a row count, a question resets them', (t) => {
@@ -293,6 +358,20 @@ test('quiet: not on the first start after `Answers from:` or `Issues from:` chan
   config('- Answers from: robin-dev, pat', '- Issues from: anyone');
   assert.equal(start(), false);
   assert.equal(start(), true);
+});
+
+test('quiet: not on the first start after a questions loop, nor the other way round', (t) => {
+  const w = setup(t);
+  const start = (area) => {
+    w.start(area);
+    const { quiet } = w.ok(['seen', w.file([{ key: 'A-1', updatedAt: NOW, blockers: [], pr: null }])]);
+    w.ok(['stop', w.file({ kind: 'nothing', text: 'why' })]);
+    return quiet;
+  };
+  start({ questions: true });
+  assert.equal(start({}), false);
+  assert.equal(start({}), true);
+  assert.equal(start({ questions: true }), false);
 });
 
 test('quiet: never while something is left undone; seen names it', (t) => {

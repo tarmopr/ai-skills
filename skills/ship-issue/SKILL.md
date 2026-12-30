@@ -5,6 +5,7 @@ argument-hint: '[issue key | a description of the problem] [answers to a parked 
 allowed-tools:
   - Bash(printenv SHIP_QUEUE_PARENT)
   - Bash(printenv SHIP_UNATTENDED)
+  - Bash(printenv SHIP_SPEC_ONLY)
   - Bash(printenv SHIP_RUNNER)
   - Bash(printenv SHIP_RUNNER_KEY)
   - Bash(git switch -c feature/*)
@@ -14,6 +15,7 @@ allowed-tools:
   - Bash(git switch -c refactor/*)
   - Bash(git worktree add *)
   - Bash(git fetch origin *)
+  - Bash(git merge origin/*)
   - Bash(git add *)
   - Bash(git commit *)
   - Bash(git hook run pre-commit)
@@ -130,7 +132,7 @@ with no key, I1 first asks ship-plan's templates-issue.md "Issue question" (its
 Everything ship-plan's "What invoking this skill authorizes" lists, plus:
 
 - creating the issue in the tracker when none was given, and writing to it (no tracker step with `Tracker: none`);
-- creating the feature branch and committing on it the spec, the plan and a confirmed draft config;
+- creating the feature branch and committing on it the spec, the plan and a confirmed draft config; merging `origin/<base>` into it before a spec written ahead is used ([spec-ahead.md](spec-ahead.md));
 - creating and preparing a worktree when the current checkout is busy, only with section W's setup steps (ship-plan's "do not create a worktree on your own" covers its own run);
 - with `--follow-ups` or the config's `## Follow-ups`, what ship-plan's list says for follow-ups: triage them into the open issues, close a superseded issue, and ship this run's follow-up issue, at most twice and never from a follow-up run ([follow-ups.md](../ship-plan/follow-ups.md));
 - **skipping the approval stops** of superpowers:brainstorming (design sections, written spec) and superpowers:writing-plans (plan review, execution-method choice): invoking this skill is the user's explicit instruction to skip them. Each skipped stop becomes a `Ruling:` line. The execution method is always ship-plan (subagent-driven-development).
@@ -169,6 +171,7 @@ Below the first line, one line per event, in ship-plan's formats (its section 3)
 - `Size: <small|standard|standard (design doc)> — <reason>`, by I1; a raised size adds a second one
 - `Profile: <level> (flag)`, only when the argument has `--profile <level>` (`<level>` one of `fast`, `balanced`, `thorough`; any other word is not a flag, [profiles.md](../ship-plan/profiles.md)) that differs from the last `Profile:` line ("Runner or session"); the last one counts. Held until the first ledger write, like the earlier rulings
 - `Stage: <spec|plan> <new|revise> dispatched <date>` before a dispatch; `Stage: <spec|plan> done <path> — skills: <its Skills: line>` once its report is copied in, a Spec stage's with ` — risk paths: <its Risk paths: line>` after it (`none` only for an exact `Risk paths: none`; an empty or missing line is `missing`, I2 step 6)
+- `Spec ahead: base <sha>, <date>`, `Spec stale: <what changed>` and `Spec checked: base <sha>, <date>`, for a spec that a spec-only run wrote before the issue is built ([spec-ahead.md](spec-ahead.md))
 - when the batch is sent, as last line: `Waiting: batch of <n>, sent <date>; heads: #<pr> <sha>, …`, with the head of every open PR the issue depends on (a resume checks whether one moved)
 - `Resumed: <date>`, right before this skill's first Agent call, commit or push after a resume, when this ledger has a `Waiting:` line with no `Resumed:` line below the last one, whatever else follows it (a recorded answer, a `Ruling:`): without it the run reads as paused for the user (the Agent hook's seat check and, while the `Waiting:` line is still last, I0's live-run row). Invoking ship-plan is none of these: it marks its own ledger
 
@@ -272,7 +275,7 @@ A flag or its level is never the issue key, slug, description or answers.
 - **`--profile <level>`:** the run's level ([profiles.md](../ship-plan/profiles.md)): it also sets this skill's stage route and seats (phase-spec.md I1). Write the ledger's `Profile:` line, and pass `--profile <level>` to ship-plan wherever this run invokes it (I6, I0's resume row) only while that line exists. With no flag, pass none: ship-plan resolves its own level and can downshift.
 - **`--follow-ups`:** this run triages its follow-ups without asking and ships its own follow-up issue after Done ([follow-ups.md](../ship-plan/follow-ups.md): depth 1, at most 2 runs). Write the ledger line `Follow-ups: auto (flag)` and pass `--follow-ups` to ship-plan wherever this run invokes it (I6, I0's resume row). A runner run ignores it and says so in one line.
 - **`--session`, or a runner child:** session mode, whatever `Mode:` says. A session-mode run's answer line (I3) carries `--session`.
-- **Otherwise, with `## Runner` `Mode: runner` or `--runner`:** the ship runner runs the phases; this session only watches and relays: follow [../ship-plan/runner-session.md](../ship-plan/runner-session.md) with `start issue <KEY>` (an issue key, or the slug of an existing no-issue ledger; with `--small`, `start issue '<KEY>' --small`; with `--profile <level>`, that last). A run from a description alone (no key yet, or `Tracker: none` with no ledger yet) stays in session mode throughout: I6 (and I0's resume row) pass `--session` to ship-plan, and I3's answer line carries `--session`.
+- **Otherwise, with `## Runner` `Mode: runner` or `--runner`:** the ship runner runs the phases; this session only watches and relays: follow [../ship-plan/runner-session.md](../ship-plan/runner-session.md) with `start issue <KEY>` (an issue key, or the slug of an existing no-issue ledger; with `--small`, `start issue '<KEY>' --small`; with `--profile <level>`, that last). A run from a description alone (no key yet, or `Tracker: none` with no ledger yet) stays in session mode throughout: I6 (and I0's resume row) pass `--session` to ship-plan, and I3's answer line carries `--session`. A first run whose argument has other words beside the key and the flags (a tool asked for by name, I1) stays in session mode throughout too, since `start issue` carries no text: say so in one line.
 
 ## Red flags
 

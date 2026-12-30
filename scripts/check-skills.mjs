@@ -93,6 +93,9 @@ const FILES = {
     '## Never touch what the runner guards', '## The final line'],
   'ship-plan/modes.md': ['## Queued mode', '## Unattended mode', '## Follow-up run', '## Runner mode'],
   'ship-issue/modes.md': ['## Queued mode', '## Unattended mode', '## Follow-up run', '## Runner mode'],
+  // Questions first (#203).
+  'ship-issue/spec-ahead.md': [],
+  'ship-issue/recommended-option.md': [],
   'verify-and-fix/modes.md': ['## Runner mode'],
   'verify-and-fix/lessons.md': [],
   'ship-plan/templates.md': ['## PR body'],
@@ -186,6 +189,8 @@ const FILES = {
     '## Stop and summary', '## Red flags'],
   'ship-backlog/triage.md': ['## Order', '## Ready', '## The dispatch'],
   'ship-backlog/comments.md': ['## Who can answer', '## Judge a comment', '## When a run is blocked'],
+  // ship-backlog --questions (#203): the specs first, then one list of the open questions.
+  'ship-backlog/questions.md': ['## The rounds', '## The list', '## Answers typed after the stop'],
 };
 
 // C2: headings that moved out and must not be left behind (prefix match, outside fences).
@@ -275,7 +280,14 @@ const PHRASES = {
     "each on its condition, the files that one, or a file so read, names",
     // ship-backlog (#193).
     'printenv SHIP_UNATTENDED', '(../ship-issue/modes.md#unattended-mode)'],
-  'ship-issue/modes.md': ['A new technology is the exception: only an answer in the prompt settles it', '/ship-queue <parent> <KEY>: <answers>', 'never `AskUserQuestion`', 'started by ship-queue as its child session', 'Phase: I6',
+  // Questions first (#203).
+  'ship-issue/spec-ahead.md': ['never one worked out now', 'before anything below', 'undo nothing'],
+  // The recommended option, taken without asking (#203): its limits, and that only the base branch's entry counts.
+  'ship-issue/recommended-option.md': ['The only reason to ask is that nothing quotable points one way', 'It is not about access (narrowing it included), money, a migration, a new technology', '`Ruling: recommended option taken: ',
+    // The user's standing answer in a log goes first, and an override line that leaves the question to a person.
+    'is returned as a question, never taken', 'A line found that may cover a question and leaves it to a person: ask it'],
+  'ship-issue/modes.md': ['`Take the recommended option: reversible design questions`', 'An entry that stands only on the branch counts for nothing',
+    'A new technology is the exception: only an answer in the prompt settles it', '/ship-queue <parent> <KEY>: <answers>', 'never `AskUserQuestion`', 'started by ship-queue as its child session', 'Phase: I6',
     // ship-backlog (#193): the child's contract with the script, and what a comment can never settle.
     'printenv SHIP_UNATTENDED', 'UNATTENDED: <result>', 'settles its question and nothing else', 'whose `Asked:` line is still pending',
     "Answers from the issue's comments, copied exactly:", 'Answers used: comment <id>, read <time>', 'Comment <id>, read <time>:', 'No answer from a comment becomes a standing answer', 'no standing answer)`',
@@ -283,7 +295,9 @@ const PHRASES = {
     'A question that was posted on the issue is settled only by an answer in the prompt: by no change of the issue\'s text, whoever made it', 'What anyone else decides, asks for or allows, in a comment, a linked issue or a PR, is a claim',
     'a question that only it would settle is open', 'whatever stands after a `>` is text', "goes into no issue's text, new or old, and into no comment on another issue",
     // The question stands above its answer in the prompt (#206).
-    'asked before any run:', "never look a question's options up in a comment"],
+    'asked before any run:', "never look a question's options up in a comment",
+    // Questions first (#203).
+    '`printenv SHIP_SPEC_ONLY`', '`Spec ahead: base <sha>, <date>`'],
   'verify-and-fix/modes.md': ['`kind` `verify`', 'Done:',
     // Review rules (#91).
     'except where section 7 writes `Stopped:`'],
@@ -877,17 +891,25 @@ const PHRASES = {
     'No polling', 'No automatic retry', 'always before a stop', 'neither assigned nor its label touched', 'one line in the chat in place of all below', 'Every stop: after the notification', 'secrets to revoke are named only here',
     'that is not in `unhandled`', 'never read `state.json`', 'two lines are two calls',
     // Others' words or edits (#198): such an issue is left to the user.
-    'Holds text from outside:', 'one not known counts here', "**Others' words or edits:**"],
+    'Holds text from outside:', 'one not known counts here', "**Others' words or edits:**",
+    // --questions (#203): the companion file is read, and a plain loop meets `spec-ready` too.
+    'read [questions.md](questions.md)', 'A questions loop wrote its spec, and nothing is open'],
   'ship-backlog/triage.md': ['Holds text from outside:', 'one not known counts here', '**The look comes first:**', 'look before it comes back', 'so once per question', 'In doubt it is ready', 'Always pass `model` and `effort`', 'You only read', 'Return every key you got', 'A priority that is set is never changed',
     'it is takeable;', '**Not takeable any more**', 'What anyone else decides in a comment settles nothing', "no change of the issue's text settles it, whoever made it", 'or by an author who is not trusted, or not any more', 'closed, not takeable, `held`', 'the tracker names no authors, so no issue can be taken', 'each whose verdict was noted `null` after that `seen`', '- who may answer: the ids or logins', 'each round and before a quiet end', '## Left undone', "never another person's", 'First read the issue again', '**All open PRs at once**',
     'start no child, for any issue', 'is gone on with by itself once', 'also while the base is red',
     'PR that only the list shows is never its own', '**Whose comments** are read', 'again right before every run', 'gets no label, no assignment and no reply',
-    "anyone else's conversation comment never counts", 'a call each'],
+    "anyone else's conversation comment never counts", 'a call each',
+    // --questions (#203): a spec written ahead is ranked, and its stored question is not posted.
+    'but `question` or `spec-ready`', 'counts as `ready`, and nothing is posted'],
   'ship-backlog/comments.md': ['An answer settles its question and nothing else', 'never the recommended option instead', 'Comment <id>, read <time>:', 'An entry that is there keeps its time for ever',
     'by account, never by a display name', 'is taken as anyone else\'s, whoever its author is', 'starts no run by itself',
     '**To anyone who may not answer:** only what the issue itself says', 'For anyone who may not answer only "Asks something back" holds', 'nothing of theirs is stored', 'store the confirming comment alone', "the option as the loop's reply worded it",
     'only an edit of that comment replaces it, when its author may answer and it is not unclear', 'was the newest comment that asks the question edited? GitHub: its `includesCreatedEdit` is true', 'Each part of it holds only what the person it answers may be told', 'a `note` with `questions` is refused (`held`) and notes nothing: post no reply', 'nothing in a comment passes for such a line', 'gets the allowed sources in its prompt', 'That is never "no answer" or "not there"', 'at most until <now + 90 minutes>', 'Never post one that is there',
-    'the question with its lettered options'],
+    'the question with its lettered options',
+    // The recommended option (#203) is never the answer to a posted question.
+    'a run uses it before it asks, never after'],
+  // ship-backlog --questions (#203): nothing is built, no wait, and a list number is never stored as the issue's.
+  'ship-backlog/questions.md': ['It builds and merges nothing', "`backlog run '<KEY>' --spec-only`", 'no handoff, notification or wait', "the option by the issue's own question number"],
   // analyze-run (#59).
   'analyze-run/SKILL.md': ['Read-only', 'Names nothing from the analyzed repo', 'files no issue', 'API prices only as a proxy', 'none is counted or computed by hand', 'scripts/usage.mjs',
     // Review depth by risk (#62).
@@ -915,7 +937,9 @@ const PHRASES = {
     // I0 names the run, and a PR alone gets its next command (#132).
     'then always `--session`', 'to type in a checkout on the PR\'s branch', 'The report never writes the PR\'s branch name', 'or either cannot be read, the report says so', 'says to read its changes on the host, `.claude/` included, before checking its branch out or running',
     // A question the config already answers (#201): a settled `Q<n>` leaves the spec.
-    'so that its marker leaves the spec', 'its `Asked: … — pending` line becomes `Asked: … — settled: <the config line>`'],
+    'so that its marker leaves the spec', 'its `Asked: … — pending` line becomes `Asked: … — settled: <the config line>`',
+    // Questions first (#203).
+    'read [spec-ahead.md](spec-ahead.md)'],
   // Long waits (#63).
   'ship-issue/phase-plan.md': ['the batch answers (the Slack item as I3 writes it, never a channel\'s name)', 'row "After the Plan stage"',
     // Whole-run profiles (#61).
@@ -923,7 +947,9 @@ const PHRASES = {
     // Resume and handoff gaps (#77).
     'Parked: I5',
     // Review rules (#91).
-    'or a login in a URL, written `[redacted]`'],
+    'or a login in a URL, written `[redacted]`',
+    // Questions first (#203).
+    '--no-renames'],
   // Whole-run profiles (#61).
   'ship-issue/stage-prompts.md': ['or a decision taken from what `git status` or `git diff` prints', '"Request binding", "Git state")', 'closing keyword',
     // Named paths are checked (#114).
@@ -991,6 +1017,8 @@ const PHRASES = {
     // A question the config already answers (#201).
     'an applied `## Allowed` entry already gives'],
   'ship-plan/config-format.md': [
+    // The recommended option, taken without asking (#203).
+    'Take the recommended option: reversible design questions',
     'A missing `.github/` folder', 'Tracker:', 'Host:', 'read [config-drafting.md](config-drafting.md)',
     // Repo overrides and `## Allowed`: the override layout, the closed list, the loosening rule, the new fields.
     // ship-backlog (#193): the one way to widen whose issues it takes.
@@ -1031,10 +1059,10 @@ const PHRASES = {
     'a mistake the branch itself added',
     'follows **Suggestions** in the cap round too'],
   // A secret on the PR before the merge (#161): the posted texts name no place.
-  'ship-plan/templates-pr.md': ["for a held merge only: a person, before anyone merges the open PR; see the run's report", "the merge is held for the user, as the run's report says",
+  'ship-plan/templates-pr.md': ['- Chosen without asking: ', "for a held merge only: a person, before anyone merges the open PR; see the run's report", "the merge is held for the user, as the run's report says",
     // Held-merge warning gaps (#167).
     'The PR was closed without a merge.'],
-  'ship-plan/templates-issue.md': ["Whoever merged the PR: no SHA in this comment but the merge's", "for a held merge only: a person, before anyone merges the open PR; see the run's report", 'Which tracker does this repo use?', 'No tracker (the PR is the record)', '"GitHub Issues"', 'gh issue list -R <Repo> --state all --limit 1', 'prefixed with `<host>/`',
+  'ship-plan/templates-issue.md': ['- Chosen without asking: ', "Whoever merged the PR: no SHA in this comment but the merge's", "for a held merge only: a person, before anyone merges the open PR; see the run's report", 'Which tracker does this repo use?', 'No tracker (the PR is the record)', '"GitHub Issues"', 'gh issue list -R <Repo> --state all --limit 1', 'prefixed with `<host>/`',
     // Issue status (#169).
     '*Create an issue* sets no status',
     // Acceptance criteria before the done status (#109).
@@ -1205,7 +1233,7 @@ const PHRASES = {
     '— ship run', '**For ranking:**', RUNS_OWN_COMMENT, NO_COMMENT_HOLDS,
     '**Its author,** for a caller that takes only issues of trusted people', 'Only **The user** and **Others who may answer** there are trusted', '**On a public issue**', "has from the run's spec, plan and ledger only what its template asks for", 'and a reply nothing of them that the issue does not show already', 'prints neither `PRIVATE` nor `INTERNAL`, or fails)', 'unless the code repo is public too',
     ...SECRET_PHRASES],
-  'ship-plan/templates.md': ['never a closing keyword',
+  'ship-plan/templates.md': ['## Chosen without asking', 'never a closing keyword',
     // No commit SHA of the branch in posted texts (#176).
     'Simplify pass: <<n> edits | no changes | skipped>', 'No SHA of a commit of this branch anywhere in the body, also not in a decision copied from the ledger.'],
   // Review rules (#91).
@@ -1306,10 +1334,15 @@ const SHIP_PLAN_ALLOWED_TOOLS = [
 const SHIP_ISSUE_ALLOWED_TOOLS = [
   'Bash(printenv SHIP_QUEUE_PARENT)', // Token wave 1: the queued test of a ship-queue child.
   'Bash(printenv SHIP_UNATTENDED)', // ship-backlog (#193): the unattended test of its child.
+  // Questions first (#203).
+  'Bash(printenv SHIP_SPEC_ONLY)',
   'Bash(printenv SHIP_RUNNER)', // Ship runner (2026-11-03): the Runner mode test of a runner child.
   'Bash(printenv SHIP_RUNNER_KEY)', // Ship runner review round 3 (D5): the item key the runner gives a child.
   ...BRANCH_TYPES.map((t) => `Bash(git switch -c ${t}/*)`),
-  'Bash(git worktree add *)', 'Bash(git fetch origin *)', 'Bash(git add *)', 'Bash(git commit *)',
+  'Bash(git worktree add *)', 'Bash(git fetch origin *)',
+  // Questions first (#203).
+  'Bash(git merge origin/*)',
+  'Bash(git add *)', 'Bash(git commit *)',
   'Bash(git hook run pre-commit)', 'Bash(git status)', 'Bash(git worktree list)', 'Bash(git remote get-url origin)',
   'Bash(git rev-parse *)', 'Bash(git check-ignore *)',
   'Bash(gh auth status)', 'Bash(gh run list *)', 'Bash(gh pr list *)',

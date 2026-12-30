@@ -77,6 +77,21 @@ test('limits: issues per day over all starts, cost per day, max of one loop; non
   assert.equal(m.state().loop.shipped.length, 12);
 });
 
+test('max counts the specs of a questions loop', (t) => {
+  const w = setup(t);
+  w.start({ questions: true, max: 2 });
+  const run = (key, mode) => w.ok(['run', key, '--spec-only'], { modes: [mode] });
+  assert.equal(run('A-0', { FAKE_CLAUDE: 'apierror' }).result, 'env-error');
+  assert.deepEqual(w.state().loop.specs, []);
+  assert.equal(run('A-1', says('waiting x')).specs, 1);
+  assert.equal(run('A-1', says('waiting x')).specs, 1);
+  assert.equal(run('A-2', says('spec-ready x')).specs, 2);
+  const r = run('A-3', DONE);
+  assert.equal(r.result, 'limit-set');
+  assert.match(r.reason, /max 2/);
+  assert.deepEqual(w.children(), []);
+});
+
 test('start: a limit that cannot be read is an error, never no limit', (t) => {
   const w = setup(t, { config: ['## Backlog', '- Max issues per day: two'] });
   const r = w.cli(['start', w.file({})]);

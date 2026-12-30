@@ -261,7 +261,7 @@ export function refuseLive(dir, state, take) {
 }
 
 export const newLoop = (area, settings) => ({
-  id: randomBytes(6).toString('hex'), beat: iso(), startedAt: iso(), area, settings, shipped: [], results: [], failuresInARow: 0, costUsd: 0,
+  id: randomBytes(6).toString('hex'), beat: iso(), startedAt: iso(), area, settings, shipped: [], specs: [], results: [], failuresInARow: 0, costUsd: 0,
 });
 
 export const lost = (id, now) => new Refused({ lost: { loop: id, takenOver: Boolean(now), beat: now?.beat ?? null } });

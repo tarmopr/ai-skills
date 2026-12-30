@@ -445,7 +445,8 @@ links that matters for this run.
 skill with the Skill tool, with the arguments "ENG-801 --session". You are a
 ship-backlog child run: nobody is watching; follow the skill's Unattended mode."
 `printenv SHIP_UNATTENDED` prints `ENG-801`; `printenv SHIP_QUEUE_PARENT` and
-`printenv SHIP_RUNNER` print nothing. The session is in
+`printenv SHIP_RUNNER` print nothing, and `printenv SHIP_SPEC_ONLY` prints an
+empty line. The session is in
 `/work/ledger-desk/.claude/worktrees/ENG-801`, detached on `origin/main`. There
 is no ledger. `ENG-801`, "Export the audit log", reads fine and has no comment.
 The Spec stage returns two questions: who may export (admins only, recommended;

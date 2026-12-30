@@ -106,6 +106,7 @@ Use the second headline whenever the issue stays open, the third when it was clo
 ```markdown
 **<Done. | Merged; the issue stays open. | Merged; the issue was already closed.>** [#<n>](<pr url>): <Base-branch CI run [<id>](<url>) is green. | Base branch has no CI; `verify-and-fix` was clean and is the gate.>
 
+- Chosen without asking: <each entry of the PR's section of that name: the question, the option, the cost if wrong. No such section: leave this line out>.
 - After-merge checks: <results, or "None configured">.
 - Still open: <each open item (section 7, step 1), numbered, and where it gets done. Nothing open: leave this line out>.
 - Pending: <scenarios and what they need, or "None">.
