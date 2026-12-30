@@ -21,7 +21,7 @@ and `symbol-rename` (TypeScript and C# renames).
 ### `ship-backlog`
 
 One session takes the most important issue that can be executed, ships it with `ship-issue` in a headless child, and
-starts again. It asks nothing in the session after it has started: what needs you is asked in the issue.
+starts again. It asks nothing in the session while it runs: what needs you is asked in the issue.
 
 **It merges to the base branch on its own,** under the same rules as `ship-plan` (your gates, `## Allowed`,
 `## Never do`), one issue after another, with no limit unless you set one. Start small:
@@ -33,11 +33,11 @@ starts again. It asks nothing in the session after it has started: what needs yo
 /ai-skills:ship-backlog [--milestone "<name>"] [--topic "<words>"] [--questions] [--max <n>] [--profile <level>]
 ```
 
-**`--max` counts merged issues only** (with `--questions`: issues whose spec run ended), so `--max 1` does not mean one
-issue tried. A run that ends awaiting review, awaiting a merge or waiting for an answer does not count and is no
-failure. Where a merge needs an approval, or deploys somewhere `## Allowed` does not cover, `--max 1` can go through
-every ready issue and open a PR for each. To bound the issues it tries, set `Max issues per day: 1` under `## Backlog`
-(below): one issue in 24 hours, over all starts.
+**`--max` counts merged issues only** (with `--questions`: issues whose spec run ended). So in a loop that ships,
+`--max 1` does not mean one issue tried: a run there that ends awaiting review, awaiting a merge or waiting for an
+answer does not count and is no failure. Where a merge needs an approval, or deploys somewhere `## Allowed` does not
+cover, such a loop with `--max 1` can go through every ready issue and open a PR for each. To bound the issues it tries,
+set `Max issues per day: 1` under `## Backlog` (below): one issue in 24 hours, over all starts.
 
 No real loop has been run yet, on any tracker: the script has unit tests and the skill text has paper scenarios. Not
 tried live: Jira and GitHub comments, the blocked label, the Azure DevOps commands, and whether the Linear sign-in
@@ -80,13 +80,13 @@ lasts in headless children over several days.
   changed, and redoes the spec where it did. With `--max <n>` it stops after `n` spec runs, a blocked one counted;
   without, it goes through every ready issue. An issue that ships more than 24 hours after its spec counts twice for
   `Max issues per day:`. Building can still raise a question that no spec saw.
-- **How to answer:** reply on the issue, for example `1A, 2B`, or in your own words; `retry` after you have put a
-  block right; `skip it`, and later `go on`. Yours and the `Answers from:` people's answers count. Changing the
-  issue's text answers no question that was asked: say it in a comment. A decision by anyone else becomes an option
-  that you confirm. On GitHub an edited comment does not count, since others can edit it: write a new one. When a run stops
-  on a question, it notifies you and reads every 5 minutes for `Answer wait:` minutes (at most 90 in all), then goes
-  on with the next issue and takes up your answer after the issue it then works on, or at its next start. A question
-  asked before any run starts no wait.
+- **How to answer:** reply on the issue, for example `1A, 2B`, or in your own words; `retry` after you have put a block
+  right; `skip it`, and later `go on`. Yours and the `Answers from:` people's answers count. Changing the issue's text
+  answers no question that was asked: say it in a comment. A decision by anyone else becomes an option that you confirm.
+  On GitHub an edited comment does not count, since others can edit it: write a new one. When a run stops on a question
+  (not with `--questions`), it notifies you and reads every 5 minutes for `Answer wait:` minutes (at most 90 in all),
+  then goes on with the next issue and takes up your answer after the issue it then works on, or at its next start. A
+  question asked before any run starts no wait.
 - **Fewer stops, if you want them:** with the line `- Take the recommended option: reversible design questions` under
   `## Allowed` on the base branch, a run of the loop settles a design question of its spec or plan with the option it
   recommends when nothing else speaks against it and a follow-up commit can undo it. Never one about access, money, a

@@ -10,6 +10,8 @@ Why the base commit of a spec written ahead is recorded and never worked out lat
 
 Why the base is merged in before a spec written ahead is revised: no step before the build merges the base into the branch, so the stages and the build would read the old code.
 
+Why the dispatch's `answers:` line in stage-prompts.md carries the reasons of spec-ahead.md step 6 beside the answers: one `revise` takes both at once, and a line that holds only one or the other would lose one of them.
+
 Why [spec-ahead.md](../../skills/ship-issue/spec-ahead.md) has its cases for a cut-off run. A run can end after any step, and the next one must lose no change and no answer:
 
 - `Spec stale:` is written first: the redo writes `issue.md` anew, and a later run that compared the issue with that copy would find nothing changed.
