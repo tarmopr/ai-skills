@@ -71,6 +71,7 @@ function nextRun(dir, name, issue) {
 
 // The issue's work was cut off, and what the run was for (`plan`) holds for the one that goes on with it.
 const cutShort = (issue, reason) => Object.assign(issue, { status: 'interrupted', reason, run: { ...issue.run, cutOff: true } });
+const cutOffPlan = (issue) => Boolean(issue?.run?.cutOff && issue.run.plan);
 
 // What a run left open that ended without a word, neither its script nor its child alive: a child with no
 // end in the state, and the issue still `running`.
@@ -147,8 +148,7 @@ export function run({ main, dir, loop, key, plan, specOnly }) {
       // a child can write state.json: the flag of each run must agree with the loop
       const questions = Boolean(state.loop.area.questions);
       if (specOnly !== questions) throw new Usage(`this loop is ${questions ? 'a' : 'no'} questions loop: run ${key} ${questions ? 'with' : 'without'} --spec-only`);
-      const last = state.issues[key]?.run;
-      if (specOnly && (plan || (last?.cutOff && last.plan) || ledgersOf(main, key).some((l) => l.kind === 'plan'))) {
+      if (specOnly && (plan || cutOffPlan(state.issues[key]) || ledgersOf(main, key).some((l) => l.kind === 'plan'))) {
         throw new Usage(`${key}: its build has begun: not in a questions loop`);
       }
       const issue = (state.issues[key] ??= {});
@@ -166,7 +166,7 @@ export function run({ main, dir, loop, key, plan, specOnly }) {
       const ledger = heldBy(main, key, issue, trees);
       if (ledger) return refused('held', `someone else works on it: ${ledger}`, { ledger });
       const n = nextRun(dir, name, issue);
-      const asPlan = plan || Boolean(issue.run?.cutOff && issue.run.plan);
+      const asPlan = plan || cutOffPlan(issue);
       Object.assign(issue, { status: 'running', reason: null, runs: n, run: { n, startedAt: iso(), plan: asPlan, specOnly } });
       delete issue.goOn;
       if (state.lastStop) state.lastStop.keys = null; // from here on there is something new
