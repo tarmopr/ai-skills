@@ -48,7 +48,7 @@ Every `<…>` in the block is filled from these values:
 - mode: <new | revise>
 - row: <row>
 - check model: <check model>; check effort: <check effort>
-- answers: <the answers, numbered as the Q<n> markers, or "the base branch moved: <the commits>">
+- answers: <the answers, numbered as the Q<n> markers, and, or instead of them, each reason that applies: "the base branch moved: <the commits>", or one that spec-ahead.md step 6 gives>
 The Spec stage gets every value; at row `standard`, all but blockers (rows
 `small` and `design` write the plan too, so they need it). The Plan stage gets
 every value but mode, row, check model and answers. Mode new gets no answers.
