@@ -28,7 +28,7 @@ To it comes each issue the loop waits on that the list lacks: read it. Closed: i
 
   A PR that cannot be read: the value the state has, and `undone` (below), noted before `seen`.
 
-`backlog seen` answers with `read` (new, or changed since its verdict), `verdicts`, `statuses`, `prChanged`, `held`, `quiet` (the last stop was `nothing`, nothing is new since, `Answers from:` and `Issues from:` are the same, and nothing undone) and, when there is such, `undone`.
+`backlog seen` answers with `read` (new, or changed since its verdict), `verdicts`, `statuses`, `prChanged`, `held`, `quiet` (the last stop was `nothing`, the last loop was of the same kind, with or without `--questions`, nothing is new since, `Answers from:` and `Issues from:` are the same, and nothing undone) and, when there is such, `undone`.
 
 ## Left undone
 
