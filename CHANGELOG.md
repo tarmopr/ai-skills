@@ -4,6 +4,11 @@ Every version of the `ai-skills` plugin that reached `main`, newest first.
 The format, the tags and how to roll a change back are in
 [docs/releases.md](docs/releases.md).
 
+## 0.78.0 - 2026-12-30
+
+- ship-issue: before it sends the Spec or the Plan stage, the session checks that it stands in the run's checkout and goes back there when it does not. Before, such a stage stopped at once and had to be sent again ([#219](https://github.com/tarmopr/ai-skills/pull/219), [#218](https://github.com/tarmopr/ai-skills/issues/218)).
+- ship-issue: a spec holds a past event, and each count in it, to a record (git, a file, the issue it is about) before writing it, as the plan already did. What only the run's own issue says stays out of the text for files, and the spec gives it as the issue's words ([#219](https://github.com/tarmopr/ai-skills/pull/219), [#218](https://github.com/tarmopr/ai-skills/issues/218)).
+
 ## 0.77.0 - 2026-12-30
 
 - ship-issue: when a change adds a rule or changes what one does (instruction text for agents or people, a CI workflow, a guard, a parser), a fresh agent that has not seen the wording lists what can go wrong. The spec says what the rule does in each case, and the plan writes each case's test or scenario question before the rule. A case that only a person can check is named in the report. Such an issue costs one more agent run ([#217](https://github.com/tarmopr/ai-skills/pull/217), [#202](https://github.com/tarmopr/ai-skills/issues/202)).
