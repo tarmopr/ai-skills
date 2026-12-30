@@ -64,6 +64,20 @@ test('a command reached through another one is caught', () => all([
   `${DELETE} && az group list --help`, `${DELETE} # --help`, `(cd infra; ${DELETE})`, `${DELETE} 2>&1 | tee log`, `case $x in a) ${DELETE};; esac`,
 ], true));
 
+test('a `<<X` that opens no heredoc hides nothing', () => all([
+  `git commit -m "use <<EOF here"\n${DELETE}\nEOF`, `echo 'a <<EOF here'\n${DELETE}\nEOF`, `ls # <<EOF\n${DELETE}\nEOF`, `echo $'a\\' <<EOF x'\n${DELETE}\nEOF`, `echo \\<<EOF\n${DELETE}\nEOF`,
+  `echo $((1<<a))\n${DELETE}\na`, `((x = 1<<a))\n${DELETE}\na`, `echo "$((1<<a))"\n${DELETE}\na`, `echo \${v//<<X/}\n${DELETE}\nX`, `cat <<EOF!\nt\nEOF!\n${DELETE}\nEOF`,
+  `cat <<EOF\n${DELETE}`, `echo "$(cat <<a\nt\na\n${DELETE}\na\n)"`, `echo "\`ls # c\`" 'x\n <<Z y'\\'\n${DELETE}\nZ`, `xargs az group list --help az group delete -n x`,
+  `cat <<A\nt\nA\n${DELETE}`,
+], true));
+
+test('a real heredoc still hides its body', () => all([
+  `cat <<A <<B\n${DELETE}\nA\n${DELETE}\nB`, `echo "it's" <<EOF\n${DELETE}\nEOF`, `ls # don't\ncat <<EOF\n${DELETE}\nEOF`, `cat <<EOF \\\n> f\n${DELETE}\nEOF`,
+  `cat <<EOF "a\nb"\n${DELETE}\nEOF`, `echo "$((1+2))" $# <<EOF\n${DELETE}\nEOF`, `echo $$'a\\' <<EOF\n${DELETE}\nEOF`, `echo $'\\'' <<EOF\n${DELETE}\nEOF`,
+  `git commit -m "$(cat <<'EOF'\n5" wide\n${DELETE}\nEOF\n)"`,
+  `cat <<A\nt\nA\ncat <<A\n${DELETE}\nA`, `x=$(cat <<a\n${DELETE}\na\n)`, `grep "<<X y" f; cat <<EOF\n${DELETE}\nEOF`,
+], false));
+
 const CONFIG = `## Gates
 - kubectl get
 
