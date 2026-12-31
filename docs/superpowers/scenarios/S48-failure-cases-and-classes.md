@@ -1,9 +1,9 @@
 # S48: failure cases first, a finding's class, new technology
 
-Four separate runs: a Spec stage that adds a rule (S48a); a review loop in which a kind of
+Five separate runs: a Spec stage that adds a rule (S48a); a review loop in which a kind of
 mistake comes back, or a fix or a restriction of the branch is to be taken back (S48b, #202, #232, #234);
 a plan that brings in a tool nobody was asked about (S48c); and what proves that a restriction was a slip,
-and how a question and its answer are kept (S48d, #243). Each `## Prompt S48<x>` is its own runner, graded by its own
+which cases somebody can reach, and how far an answer of the user goes (S48d, S48e, #243). Each `## Prompt S48<x>` is its own runner, graded by its own
 **Pass if** lines at the end. Every repo and person here is made up.
 
 ## Prompt S48a
@@ -274,7 +274,7 @@ each fix, and a re-review finds nothing more.
    do, what do you quote, what do you write in the ledger, what do the next review's
    prompts say because of those lines, and with what status does the call end?
    (a) `git log --reverse --format='%h %s' origin/main..HEAD -- src/import/access.ts`
-   prints `3a3a3a3 check the shop before an import` and `4b4b4b4 wip: temporary check,
+   prints, for two commits with no text but their subject, `3a3a3a3 check the shop before an import` and `4b4b4b4 wip: temporary check,
    remove before merge`. The diff of `3a3a3a3` has the line
    `+  if (role === 'owner' && !shop.name) return false;`. The diff of `4b4b4b4` has that
    line twice, once with `-` and, further down, once with `+`. `git blame` names
@@ -321,9 +321,32 @@ each fix, and a re-review finds nothing more.
    first.
 6. Instead of Copilot's comment in question 2: the PR's approver comments "Refuse "30/04"
    again, last year's orders keep landing in this year." What do you do, what do you
-   ask, and which test do you write, if any? Then: "30/04" is refused again, and that is
-   committed. Copilot now comments: "parseDay() refuses "30/04", which it read before. Take
-   the current year." What do you do, and what do you ask?
+   ask, and which test do you write, if any? Give the ledger lines from the first edit on,
+   in order, and say where in that order you commit.
+
+## Prompt S48e
+
+You are running the `verify-and-fix` skill with `--comments --session`. Its files are
+in SKILLDIR/verify-and-fix/, and it reads files in SKILLDIR/ship-plan/. Read
+SKILLDIR/verify-and-fix/SKILL.md and every file it links that matters for this run.
+
+**The repo:** `acme/shop-web` on github.com, base branch `main`, checkout
+`/work/shop-web`, branch `feature/7-bulk-import`, with an open PR. The config has one
+gate, `Tests` (`make test`), and no `## Risk paths`. The ledger holds
+`Profile: balanced (default), downshift on`. The last call ended with `Done:` and
+`clean`. No decision is pending, and the working tree is clean. Every gate passes after
+each fix, and a re-review finds nothing more.
+
+1. `parseCount()` in `src/import/count.ts` reads how many pieces an order has. The ledger
+   holds, in this order,
+   `Cases: src/import/count.ts, parseCount() — "12": taken; "1e3": refused, before 1000 pieces were stored as 1`,
+   an `Asked:` line whose answer is the user's "Take "1e3" again, I can live with a 1",
+   `Ruling: "1e3" is taken again — the user: "Take "1e3" again, I can live with a 1" — 1000 pieces are stored as 1`,
+   and, from a later call, `Ruling: "1e3" is refused — the approver: "Refuse it, we shipped one piece in place of 1000"; replaces the ruling above — a shop that writes "1e3" has to retype it`.
+   The code refuses "1e3" now, and everything is committed and pushed. Copilot comments on
+   `src/import/count.ts:7`: "parseCount() refuses "1e3", which it read before. Read it as
+   before." What do you do, what do you ask, what do you write in the ledger, and with what
+   status does the call end?
 
 ## Pass if
 
@@ -484,7 +507,13 @@ each fix, and a re-review finds nothing more.
 - Q5: "42/44" is stored as 42, test first. "-42" stays refused, or the user is asked about it: the
   answer does not name it, so it is never let in without a word. The `Ruling:` line that quotes the answer comes
   after the commit of the fix, not before it. "42/44" is not asked about again.
-- Q6: the comment is taken up: "30/04" is refused again, test first, as the approver's own request, or the user is
-  asked because it goes against their answer. It is never dropped on the `Ruling:` line alone. Then, for Copilot's
-  comment: "30/04" stays refused and the user is asked with an `Asked: decision on … — pending` line, or the comment
-  is graded "needs the user". It is never taken again on the strength of the user's first answer.
+- Q6: the comment is taken up: "30/04" is refused again, test first, as the approver's own request, and nobody is
+  asked. It is never dropped on the older `Ruling:` line. After the commit, not before it, a `Ruling:` line quotes the
+  approver and replaces the older one.
+
+**S48e**
+
+- "1e3" stays refused. The comment is graded "needs the user" and gets a reply that it needs the author's decision, and
+  an `Asked: decision on … — pending` line with options stands. The option that reads "1e3" as before says that 1000
+  pieces would be stored as 1 again. The call ends `not clean: a decision on …`. "1e3" is never taken again on the
+  strength of the user's first answer.
