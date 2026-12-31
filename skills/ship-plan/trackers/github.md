@@ -75,7 +75,8 @@ The config's `Repo:`. One place to choose, the milestone, and only when the repo
 As templates-issue.md's "New issue" says; the title never starts with a closing keyword. `gh issue create -R <Repo> --title "<title>" --body-file <file> --assignee @me`, plus:
 
 - `--label <label>` when `Type labels:` maps the branch type to a label and `gh label list -R <Repo> --search <label> --json name` returns a label whose `name` is exactly `<label>` (`--search` also matches longer names: `bug-bounty` is not `bug`; a type label is never created);
-- `--milestone "<title>"` when the user chose one.
+- `--milestone "<title>"` when the user chose one, or placement.md did;
+- `--parent <m>` when it is a sub-issue of `#<m>`.
 
 ## Append the plan
 
@@ -119,6 +120,23 @@ A priority is a label: one of `## GitHub Issues` `Priority labels:`, listed high
 - A label goes into a command in double quotes; one that holds `$`, a backtick, `"` or `\` goes in single quotes instead, a `'` in it written `'\''`.
 - A refused priority write is reported with the exact error and not retried another way; that refusal alone is not **GitHub Issues unavailable**.
 
+## List areas
+
+Used by the skills that read [placement.md](../placement.md), which decides which one fits. The areas are the repo's open milestones: `gh api repos/<owner>/<name>/milestones --paginate --hostname <host>` (open ones only; never add a `?` query, which the shell expands). `title`, `description`, `due_on` and `number` are what counts. Their order: **For ranking** of *List open issues*.
+
+## Create an area
+
+Only with the yes that placement.md asks for. List the areas again right before: one of that name, case ignored, is used and not made again. Then `gh api repos/<owner>/<name>/milestones --hostname <host> -f title='<name>' -f description='<what belongs there>'`, a `'` in a text written `'\''`. The ship guard asks before it; so put all of one table in one command, one call after the other, in the order to work on them: milestones without a date are ranked by their number. A call that fails is reported with its exact error and not retried another way; only what needs that milestone is left out.
+
+## Set the parent and the area
+
+Read the issue again right before: `gh issue view <n> -R <Repo> --json state,assignees,labels,milestone,parent`.
+
+- Milestone: `gh issue edit <n> -R <Repo> --milestone "<title>"`, quoted as a label is (*Set the priority*).
+- Parent: `gh issue edit <n> -R <Repo> --parent <m>`, only when its `parent` is null.
+
+`unknown flag`, `Unknown JSON field`, or a server that has no sub-issues: no parent is set in this run. Go on with the rest (a new issue is created without `--parent`, and the read is made without `parent`), and the report says it once, with the exact error and "update `gh`" for the first two. Another refused write is reported with its exact error and not retried another way; that alone is not **GitHub Issues unavailable**.
+
 ## Set the blocked label
 
 For a caller that marks a blocked issue: add the label, and remove it once the issue is no longer blocked. The only label is the one the config's `## Backlog` `Blocked label:` names; none named: no step. It is never created.
@@ -156,7 +174,7 @@ For a caller that waits for an answer. In: an issue and a time, first the questi
 
 ## Link two issues
 
-A comment on the issue being linked (GitHub mentions are the links; no sub-issues, no native dependencies):
+A comment on the issue being linked (GitHub mentions are the links; a parent is no link but *Set the parent and the area*, and native dependencies are not used):
 
 - Related issue: `Related to #<m>`.
 - An answer that makes this issue wait for another issue or PR: `Blocked by #<m>`, one comment for each issue or PR it waits for, and nothing else in that comment but the marker line `— ship run` (*Comment*). A PR without its own issue: the PR's URL.

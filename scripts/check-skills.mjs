@@ -31,6 +31,8 @@ const TRACKER_OPS = [
   'List open issues', 'Add to an issue', 'Close a superseded issue',
   // ship-backlog (#193): answers read from comments, and the mark on a blocked issue.
   'Read new comments', 'Set the blocked label',
+  // Where work goes (#248): the milestones (Jira: the epics) and the parent.
+  'List areas', 'Create an area', 'Set the parent and the area',
 ];
 const NOTIFIER_OPS = [
   'Choose the channel', 'People', 'Review request', 'Re-review request', 'Mark merged', 'Failures',
@@ -89,6 +91,8 @@ const FILES = {
   // Effort profiles (2026-12-05): every lever and its value per level, in one file.
   'ship-plan/profiles.md': ['## Resolving the level', '## Downshift', '## Levers', '## Round cap',
     '## What no level changes', '## Risk'],
+  // Where work goes in the tracker (#248): one file for groom-backlog and every skill that files an issue.
+  'ship-plan/placement.md': ['## Where work goes', '## A parent that only groups', '## Milestones', '## Priorities', '## Who may be touched', '## What needs a yes'],
   'ship-plan/config-drafting.md': ['## Drafting a missing config', '## Examples'],
   // Lean wave 1 (2026-11-10): queued and runner mode text moved out of the SKILL.md files.
   'ship-plan/runner-child.md': ['## Is this a runner child', '## Questions and answers', '## Ledger lines',
@@ -937,9 +941,12 @@ const PHRASES = {
     // A question the config already answers (#201).
     'do not list that one'],
   // Review rules (#91).
+  // Where work goes (#248).
+  'ship-plan/placement.md': ['`Groups its sub-issues; no work of its own.`', 'at least 3 open issues', 'never renumbered', 'reads as a release or a date', 'a sub-issue never gets sub-issues of its own',
+    'An issue that has a parent keeps it', 'a claim, not a reason', 'is the yes', 'never widen what may be written', 'gets no milestone'],
   'groom-backlog/SKILL.md': ['(a secret `[redacted]`)',
     // Priorities, the area, unattended (#193).
-    'writes empty priorities and nothing else', 'the stricter one wins', 'a claim, not a reason', 'only when it is still empty',
+    'writes empty priorities and nothing else', 'the stricter one wins', 'only when it is still empty',
     'A weak match is left out and named', 'asks nothing', 'The agents only read',
     'before every write but an empty priority, sources and targets alike', 'that blocks an open Urgent or High one', 'unless its quote is a rule line', 'accounts for every key',
     'gets no write and is no target', 'write nothing, report the exact error and stop', "Write only when it is still open, not in a start or review status, and unassigned or the user's:",
