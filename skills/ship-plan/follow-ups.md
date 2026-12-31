@@ -48,7 +48,7 @@ An open issue the `Explore` agent names is closed only when every part of it is 
 
 - **Close it:** the tracker's *Comment* on it first ("Superseded by <the issue or PR link>: <one line per part, with its quote>"), then the tracker's *Close a superseded issue*. Record `Ruling: closed <key> as superseded by <key or PR> — <quote> — reopen it`. The comment fails: do not close it. Either call fails: the ledger line is `Follow-up: <key> superseded by <key or PR> — not closed <key> — <error>`, a failed write as in *Triage*, step 3.
 - **Only part of it is done:** leave it open, and add one comment naming the part and the PR (it fails: `Follow-up: <key> partly done by <PR> — comment not added <key> — <error>`, a failed write too). Never edit its text.
-- **Never closed by a run,** only named in the report as "may be superseded: <key> — <quote>": an issue assigned to someone else, in a start or review status, with an open PR, with sub-issues or a parent in progress (read as the tracker's *List open issues* says; a hierarchy that cannot be read counts as one), one a `Tickets:` line lists, or one the tracker cannot close without a status the config does not name.
+- **Never closed by a run,** only named in the report as "may be superseded: <key> — <quote>": an issue assigned to someone else, in a start or review status, with an open PR, with open sub-issues, with a parent that is itself in a start or review status (both read as the tracker's *List open issues* says; a hierarchy that cannot be read counts as one), one a `Tickets:` line lists, or one the tracker cannot close without a status the config does not name.
 
 ## Follow-up runs
 

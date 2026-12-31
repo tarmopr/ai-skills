@@ -114,7 +114,7 @@ Each choice gets a line with its reason, by `backlog log <file>`, which writes t
 3. **Groom check,** with the Skill tool and this loop's `--milestone` and `--topic`. A groom that stops ends only the groom.
    - `lastGroom` is null or older than `groomEvery` days, and no full one was tried in this loop: `ai-skills:groom-backlog` `--unattended`, and `backlog groomed` only when it went through to its report.
    - Else, an open takeable issue in no start or review status has no priority: `--priorities --unattended`.
-   - After either, log its proposals, and the keys whose priority is still empty, with why: neither is run again for those in this loop. It wrote something: a new round.
+   - After either, log what it wrote, what was refused or could not be read, with the error, each config line it asks for, its proposals, and the keys whose priority is still empty, with why: neither is run again for those in this loop. It wrote something: a new round.
 4. **Rank, and check from the top** (triage.md). `question`: post it, once per question, and take the next. Not ready: the next. Ready: step 5. None ready, none due: stop (`nothing`).
 5. **Ship.**
    - Read the issue and the open PRs again. A new one is still open, takeable, in no start or review status, with no open blocker. One that goes on is takeable, and open or its own PR is merged. For neither is another PR open (triage.md, *The list* and **Another PR**). Neither is held back by **Others' words or edits** (*Rules*). Else log why and take the next.
@@ -155,7 +155,7 @@ After every `run`, in this order:
 
 1. **Shipped:** each issue with its PR; for a `merged-open` one, what is left.
 2. **Needs you:** each other issue the loop waits on, was held on or could not take: what it needs, from whom, and the command or reply. What is `undone`. The **Needs you** part of each child's report file of this loop; secrets to revoke are named only here.
-3. **Proposals** of groom-backlog and the triage, each with its quote, and the `/groom-backlog` command for them. Each dependency cycle.
+3. **Groomed:** what groom-backlog wrote (each milestone it set can change the order), what failed, and the config lines it asks for. **Proposals** of groom-backlog and the triage, each with its quote, and the `/groom-backlog` command for them. Each dependency cycle.
 4. **Kept worktrees,** each with why.
 5. **Cost** (a lower bound when a run had `costUnknown`), warnings, each run's `note` (`log.md` has it). After a limit wait nobody looked whether a person went on with the issue.
 6. The command to start again, with this loop's flags.

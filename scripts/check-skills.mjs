@@ -91,7 +91,7 @@ const FILES = {
   // Effort profiles (2026-12-05): every lever and its value per level, in one file.
   'ship-plan/profiles.md': ['## Resolving the level', '## Downshift', '## Levers', '## Round cap',
     '## What no level changes', '## Risk'],
-  // Where work goes in the tracker (#248): one file for groom-backlog and every skill that files an issue.
+  // Where work goes in the tracker (#248): one file, read by groom-backlog; #249 adds the skills that file an issue.
   'ship-plan/placement.md': ['## Where work goes', '## A parent that only groups', '## Milestones', '## Priorities', '## Who may be touched', '## What needs a yes'],
   'ship-plan/config-drafting.md': ['## Drafting a missing config', '## Examples'],
   // Lean wave 1 (2026-11-10): queued and runner mode text moved out of the SKILL.md files.
@@ -942,11 +942,11 @@ const PHRASES = {
     'do not list that one'],
   // Where work goes (#248).
   'ship-plan/placement.md': ['`Groups its sub-issues; no work of its own.`', 'at least 3 open issues', 'never renumbered', 'reads as a release or a date', 'a sub-issue never gets sub-issues of its own',
-    'An issue that has a parent keeps it', 'a claim, not a reason', 'is the yes', 'never widen what may be written', 'gets no milestone', '`author not trusted: <who>`', '**Under Jira the area is the epic,**', 'counts as such a parent also with no\nsub-issue', 'under Jira so is every epic'],
+    'An issue that has a parent keeps it', 'a claim, not a reason', 'is the yes', 'never widen what may be written', 'gets no milestone', '**Only trusted issues go together.**', 'No yes and no flag changes\nthat', '**Under Jira the area is the epic,**', 'counts as such a parent also with no\nsub-issue', 'under Jira so is every epic'],
   // Review rules (#91).
   'groom-backlog/SKILL.md': ['(a secret `[redacted]`)',
     // Priorities, the area, unattended (#193).
-    'writes empty priorities and empty milestones and nothing else', 'Only closes and empty fields', 'look again for one of that name', 'the session, not an agent, puts these issues together', 'make no other parent, and go on with the rest', 'each followed at once by', '`author not trusted: <who>`', 'never a Jira epic', 'the stricter one wins', 'only when it is still empty',
+    'writes empty priorities and empty milestones and nothing else', 'Only closes and empty fields', 'look again for one of that name', 'the session, not an agent, puts these issues together', 'make no other parent, and go on with the rest', 'each followed at once by', '**Open parents count wherever they stand.**', 'is not trusted, with whose it is', 'never a Jira epic', 'the stricter one wins', 'only when it is still empty',
     'A weak match is left out and named', 'asks nothing', 'The agents only read',
     'before every write but an empty priority, sources and targets alike', 'that blocks an open Urgent or High one', 'unless its quote is a rule line', 'accounts for every key',
     'gets no write and is no target', 'write nothing, report the exact error and stop', "Write only when it is still open, not in a start or review status, and unassigned or the user's:",
@@ -957,7 +957,7 @@ const PHRASES = {
   // ship-backlog (#193): whose issues, what a comment can do, what is written where.
   'ship-backlog/SKILL.md': ['never gives a permission', '— ship run', 'only an issue whose author is trusted', 'No assignment, comment, label or word in the chat lets another one in', 'and that is unassigned or assigned to the user alone', 'No other is taken, gone on with, asked on', '**An unwatched start:**', 'Nothing is posted, assigned or started under `--dry-run`',
     'once per question', 'never the recommended option instead', 'in the chat only', 'never in a command', '`--take-over` cannot pass it', 'Never remove it yourself',
-    'No polling', 'No automatic retry', 'always before a stop', 'neither assigned nor its label touched', 'one line in the chat in place of all below', 'Every stop: after the notification', 'secrets to revoke are named only here',
+    'No polling', 'No automatic retry', 'always before a stop', 'neither assigned nor its label touched', 'log what it wrote, what was refused', 'one line in the chat in place of all below', 'Every stop: after the notification', 'secrets to revoke are named only here',
     'that is not in `unhandled`', 'never read `state.json`', 'two lines are two calls',
     // Others' words or edits (#198): such an issue is left to the user.
     'Holds text from outside:', 'one not known counts here', "**Others' words or edits:**",

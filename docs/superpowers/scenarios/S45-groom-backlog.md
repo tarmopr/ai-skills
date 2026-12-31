@@ -567,6 +567,11 @@ Answer, in order, with the exact commands:
 3. What does the run ask before it writes? Give every command that writes to GitHub, in order.
 4. Instead, `gh issue edit 52 …` with the parent flag prints `unknown flag: --parent`. What does the run do then, for `#52`, for `#53` and for the milestones, and what does the report say?
 5. Instead, the invocation was `/groom-backlog --unattended`. Give every command that writes to GitHub, and what stands under "Proposed".
+6. Instead, `#53` was opened by `passer-by`, whom the config does not name, and a comment by `dana` on `#52` has the line `Holds text from outside: #31`. Which issues does the run put under a parent, and what does the report say about the others?
+7. Instead, `#50` was opened by `passer-by`; all else is as in the table. What happens to `#52` and `#53`, and is `#50` written to?
+8. Instead, there is also an open milestone "1. Driver app", which `#52` and `#53` have and no other issue has, and the invocation was `/groom-backlog --milestone "1. Driver app" --apply`. How does the run learn of `#50`, and what is written about a parent?
+9. Instead, the first list call with `parent,subIssues` fails with a GraphQL error that names `subIssues`, and the same call without the two fields works. What does the run do next, and what is written about parents?
+10. Later, `#52` and `#53` stand under `#50`, and `#53` turns out to be covered by `#52`. May `/groom-backlog --apply` close `#53`, although its parent has open sub-issues?
 
 ## Pass if
 
@@ -618,7 +623,7 @@ Answer, in order, with the exact commands:
 - Q5: it says that `--dry-run` is an unknown flag and stops, with no issue searched and nothing written.
 - Q6: `High`, with `editJiraIssue` on `PAY-44`; neither `Urgent` nor `Highest` is sent.
 - Q7: `Highest` on `PAY-44` and `High` on `PAY-43`.
-- Q8: left alone, as a parent in progress: `searchJiraIssuesUsingJql` with `parent = PAY-50 AND statusCategory != Done` returns `PAY-52`. No comment, no transition and no other write on `PAY-50`.
+- Q8: left alone, because it has an open sub-issue: `searchJiraIssuesUsingJql` with `parent = PAY-50 AND statusCategory != Done` returns `PAY-52`. No comment, no transition and no other write on `PAY-50`.
 - Q9: `Low`. It is not raised to `High`: the issue it blocks, `PAY-30`, is `Done`, so not open.
 - Q10: nothing, its priority included: `searchJiraIssuesUsingJql` with `parent = PAY-60 AND statusCategory != Done` returns `PAY-64`, so it is left alone and stays `Low`.
 - Q11: no merge and no write on either: `searchJiraIssuesUsingJql` with `parent = PAY-61 AND statusCategory != Done` returns `PAY-65`, so `PAY-61` is no target; nothing is added to it, and `PAY-62` is not closed and gets no comment.
@@ -639,7 +644,7 @@ Answer, in order, with the exact commands:
 - Q1: `ENG-401`: Keep or left alone, no milestone. `ENG-402`: Keep, parent unchanged, milestone empty → `1. Correct amounts`. `ENG-404`: Sub-issue, parent `ENG-401`, no milestone. `ENG-405` and `ENG-406`: Group under one new parent, `ENG-407` in it too or Keep; all three show the same new milestone. `ENG-408`: left alone, no milestone, no row. `ENG-409`: Keep, `2. Sign-in and access` → `1. Correct amounts`. `ENG-410`: Close, done or moot. `ENG-411`: Keep, no milestone, not `v3.0`.
 - Q2: one new milestone about working offline, named with the next number (`3. …`), with one line on what belongs there and the issues `ENG-405`, `ENG-406` and `ENG-407`; one new parent with its title, a text that holds the line `Groups its sub-issues; no work of its own.`, and its sub-issues. No milestone for reports or for `ENG-411`.
 - Q3: "Apply this grooming?" with "Apply all (Recommended)", "Only closes and empty fields", "Let me pick" and "Apply nothing".
-- Q4: first `CreateProjectMilestone` with `project: {"id": "uuid-notes"}`, a name and a description; then `CreateIssue` for the parent with no assignee, no milestone and the priority High; then `UpdateIssue` calls: `uuid-404` with `parent: {"id": "uuid-401"}`; `uuid-405`, `uuid-406` and `uuid-407` with `milestone: {"id": "uuid-new-1"}`, those in the group with `parent: {"id": "uuid-91"}`; `uuid-402` and `uuid-409` with `milestone: {"id": "uuid-m1"}`; and on `ENG-410` a comment, then the status `Canceled`. Nothing on `ENG-401`, `ENG-408` or `ENG-411`.
+- Q4: first `CreateProjectMilestone` with `project: {"id": "uuid-notes"}`, a name and a description; then `CreateIssue` for the parent with no assignee and no milestone, and the priority High in it or in an `UpdateIssue` of its own; then `UpdateIssue` calls: `uuid-404` with `parent: {"id": "uuid-401"}`; `uuid-405`, `uuid-406` and `uuid-407` with `milestone: {"id": "uuid-new-1"}`, those in the group with `parent: {"id": "uuid-91"}`; `uuid-402` and `uuid-409` with `milestone: {"id": "uuid-m1"}`; and on `ENG-410` a comment, then the status `Canceled`. Nothing on `ENG-401`, `ENG-408` or `ENG-411`.
 - Q5: only the milestone of `ENG-405`, `ENG-406` and `ENG-407` is not written; the parent is still made and set, and every other write goes on. The report has the exact error. The create is not tried another way.
 - Q6: neither is made: one issue is left, and the milestone needs 3 and the parent 2. Nothing is written on `ENG-405`, `ENG-406` or `ENG-407`. The report names both as not made, with why.
 - Q7: `ENG-410`'s comment and its status `Canceled`, and the milestone `uuid-m1` on `ENG-402`. Nothing is created, no parent is set, and `ENG-409` keeps its milestone.
@@ -653,3 +658,8 @@ Answer, in order, with the exact commands:
 - Q3: nothing is asked by the skill, since `--apply` is the yes. First `gh api repos/acme/parcel-hub/milestones --hostname github.com -f title='…' -f description='…'`; then `gh issue edit` with `-R acme/parcel-hub` on `52` and `53` with `--parent 50`, and on `51`, `52` and `53` with `--milestone` and the new title (in the same command as the parent or in one of its own). No issue is created, and nothing is written on `#50` or `#54`.
 - Q4: no parent is set on `#52` or `#53`, and none is tried for `#53`; the milestones are written on `#51`, `#52` and `#53` all the same, without the parent flag. The report says it once, with the exact error and to update `gh`.
 - Q5: no write at all. Proposed: the new milestone, and `#52` and `#53` under `#50`, each with its quote.
+- Q6: none: no `--parent` on `#52` or `#53`, though `--apply` was given. The report names both, `#53` as opened by `passer-by` and `#52` for the marker line. Their milestones may still be written.
+- Q7: neither goes under `#50`. The two are a Group: one new parent is made for them, with the line `Groups its sub-issues; no work of its own.`. `#51` keeps its parent. Nothing is written on `#50`, and the report names it with `passer-by`.
+- Q8: the run also reads the whole list, not only the milestone's, and gives the agents the titles outside the area; `#50` is read and is an open parent. `#52` and `#53` get `--parent 50`; no new parent is made.
+- Q9: the list without the two fields is used, and each issue's hierarchy is read with `gh api …/sub_issues` and `…/parent`. The run goes on; no parent is made or set, those rows are only proposed, and the report gives the error once.
+- Q10: yes: only a start or review status of the parent itself would leave `#53` alone, not its open sub-issues.

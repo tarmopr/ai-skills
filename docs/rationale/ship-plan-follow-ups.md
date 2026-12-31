@@ -75,10 +75,13 @@ A backlog that is only cleaned does not show what to work on together. The rules
 - Why a parent that only groups has no milestone: its sub-issues can be in different ones, and an issue counted twice makes an area look larger.
 - Why it has a fixed line: with its last sub-issue closed it looks like any issue, and `ship-backlog` would ship it as work.
 - Why an unattended groom fills an empty milestone but creates none: on an empty field nothing is lost. A new area is a decision on what to focus on. It does change the order of issues with the same priority in that loop (not on Jira, where versions rank), so the report names each one.
-- Why an unattended groom sets no Jira epic: `ship-queue <epic>` ships every sub-issue and does not look at the author, so a stranger's ticket would be built with nobody having seen it. For the same reason a row that puts an issue under a parent names an author who is not trusted.
-- Why a Jira epic needs 3 issues and is never closed as done: it is the area there, not only a parent.
+- Why an unattended groom sets no Jira epic: `ship-queue <epic>` ships every sub-issue and does not look at the author, so a stranger's ticket would be built with nobody having seen it.
+- Why only trusted issues go together, whatever the flag: `ship-queue` also takes the order from the parent's text, so the parent's author counts too. A mark on the row was tried first and failed three times in review: under `--apply` nobody sees it, and it missed the parent and copied text. The user can still set such a parent by hand.
+- Why open parents outside the area are looked for: a parent that only groups has no milestone, so `--milestone` never lists it, and each narrowed groom would make another.
+- Why only the parent's own status leaves its sub-issue alone: a parent made by the groom always has open sub-issues, so else nothing under it could ever be merged or closed.
+- Why a Jira epic needs 3 issues and is not closed because its issues are: it is the area there, not only a parent.
 - Why each new parent gets its sub-issues before the next is made, and why its line counts with no sub-issue: a refused link or a cut-off leaves at most one empty parent, and the next groom uses it.
-- Why the GitHub reads ask for `parent` and `subIssues`: without them a parent made by hand looks like an issue with no parent and no work, and an old `gh` fails there, before anything is made.
+- Why the GitHub reads ask for `parent` and `subIssues`: without the second a parent made by hand looks like any issue, without the first a sub-issue looks like it has no parent. An old `gh` fails there, before anything is made. Any failure is tried once without them, since a server that lacks them answers with an error of its own, which nobody here has seen.
 - Why Linear without a `Project:` has no areas: milestones belong to a project, and the team's issues can be in several.
 - Why an issue keeps its parent: a person put it there, and moving it changes two lists at once.
 - Why the ship guard still asks before a milestone is made on GitHub: the pre-approved call only reads. All of one table go in one command, so it asks once.
