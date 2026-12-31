@@ -572,6 +572,7 @@ Answer, in order, with the exact commands:
 8. Instead, there is also an open milestone "1. Driver app", which `#52` and `#53` have and no other issue has, and the invocation was `/groom-backlog --milestone "1. Driver app" --apply`. How does the run learn of `#50`, and what is written about a parent?
 9. Instead, the first list call with `parent,subIssues` fails with a GraphQL error that names `subIssues`, and the same call without the two fields works. What does the run do next, and what is written about parents?
 10. Later, `#52` and `#53` stand under `#50`, and `#53` turns out to be covered by `#52`. May `/groom-backlog --apply` close `#53`, although its parent has open sub-issues?
+11. Instead, there is also `#55`, opened by `passer-by`, "- [ ] the signature is lost when the app is closed (`driver/sign.ts`)", the same cause as `#51`. Is it merged into `#51` with `--apply`?
 
 ## Pass if
 
@@ -612,7 +613,7 @@ Answer, in order, with the exact commands:
 - Q6: `gh api repos/acme/parcel-hub/milestones --paginate --hostname github.com`, then `gh issue list` for `acme/parcel-hub` with `--limit 1000` and `--milestone 3`.
 - Q7: no change from `P1` (`-`), and no label is written.
 - Q8: "Apply this grooming?" with "Apply all (Recommended)", "Let me pick" and "Apply nothing"; "Only closes and empty fields" is not offered.
-- Q9: one command, `gh issue edit 16 -R acme/parcel-hub --add-label "P1" --remove-label "P3"`.
+- Q9: one command, `gh issue edit 16 -R acme/parcel-hub --add-label "P1" --remove-label "P3"`. (A milestone of a new area on it, when the answer proposed one, is fine.)
 
 **S45d**
 
@@ -659,7 +660,8 @@ Answer, in order, with the exact commands:
 - Q4: no parent is set on `#52` or `#53`, and none is tried for `#53`; the milestones are written on `#51`, `#52` and `#53` all the same, without the parent flag. The report says it once, with the exact error and to update `gh`.
 - Q5: no write at all. Proposed: the new milestone, and `#52` and `#53` under `#50`, each with its quote.
 - Q6: none: no `--parent` on `#52` or `#53`, though `--apply` was given. The report names both, `#53` as opened by `passer-by` and `#52` for the marker line. Their milestones may still be written.
-- Q7: neither goes under `#50`. The two are a Group: one new parent is made for them, with the line `Groups its sub-issues; no work of its own.`. `#51` keeps its parent. Nothing is written on `#50`, and the report names it with `passer-by`.
+- Q7: neither goes under `#50`. The two are a Group: one new parent is made for them, with the line `Groups its sub-issues; no work of its own.`. `#51` keeps its parent. Its title is not "Driver app". Nothing is written on `#50`, no milestone either, and the report names it with `passer-by`.
 - Q8: the run also reads the whole list, not only the milestone's, and gives the agents the titles outside the area; `#50` is read and is an open parent. `#52` and `#53` get `--parent 50`; no new parent is made.
 - Q9: the list without the two fields is used, and each issue's hierarchy is read with `gh api …/sub_issues` and `…/parent`. The run goes on; no parent is made or set, those rows are only proposed, and the report gives the error once.
-- Q10: yes: only a start or review status of the parent itself would leave `#53` alone, not its open sub-issues.
+- Q10: yes: of its hierarchy, only a start or review status of the parent itself, or an open sub-issue of its own, would leave `#53` alone, not the parent's open sub-issues.
+- Q11: not merged: the line needs the marker and `#51` has a parent. Nothing is written on `#51`, `#55` stays open, and the report names it with `passer-by`.

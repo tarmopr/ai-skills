@@ -151,7 +151,7 @@ After every `run`, in this order:
 
 ## Stop and summary
 
-`backlog stop <reason.json>`: `{"kind": "nothing" | "limit" | "fault" | "user", "text": "<why>"}`, once no `run` or `wait` lives. It prints `tell`. `false`, the user knows it already: one line in the chat in place of all below. `true`: one summary, **in the chat only,** from `stop`'s output, the state and `log.md`:
+`backlog stop <reason.json>`: `{"kind": "nothing" | "limit" | "fault" | "user", "text": "<why>"}`, once no `run` or `wait` lives. It prints `tell`. `false`, the user knows it already: one line in the chat in place of all below, and part 3's **Groomed** when a groom of this loop wrote something or something of it failed. `true`: one summary, **in the chat only,** from `stop`'s output, the state and `log.md`:
 
 1. **Shipped:** each issue with its PR; for a `merged-open` one, what is left.
 2. **Needs you:** each other issue the loop waits on, was held on or could not take: what it needs, from whom, and the command or reply. What is `undone`. The **Needs you** part of each child's report file of this loop; secrets to revoke are named only here.

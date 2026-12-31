@@ -942,11 +942,11 @@ const PHRASES = {
     'do not list that one'],
   // Where work goes (#248).
   'ship-plan/placement.md': ['`Groups its sub-issues; no work of its own.`', 'at least 3 open issues', 'never renumbered', 'reads as a release or a date', 'a sub-issue never gets sub-issues of its own',
-    'An issue that has a parent keeps it', 'a claim, not a reason', 'is the yes', 'never widen what may be written', 'gets no milestone', '**Only trusted issues go together.**', 'No yes and no flag changes\nthat', '**Under Jira the area is the epic,**', 'counts as such a parent also with no\nsub-issue', 'under Jira so is every epic'],
+    'An issue that has a parent keeps it', 'a claim, not a reason', 'is the yes', 'never widen what may be written', 'gets no milestone', '**Only trusted issues go together.**', 'No yes and no flag changes that', 'by whatever write', 'are not merged or folded into an issue that has a parent', '**Under Jira the area is the epic,**', 'counts as such a parent also with no\nsub-issue', 'under Jira so is every epic'],
   // Review rules (#91).
   'groom-backlog/SKILL.md': ['(a secret `[redacted]`)',
     // Priorities, the area, unattended (#193).
-    'writes empty priorities and empty milestones and nothing else', 'Only closes and empty fields', 'look again for one of that name', 'the session, not an agent, puts these issues together', 'make no other parent, and go on with the rest', 'each followed at once by', '**Open parents count wherever they stand.**', 'is not trusted, with whose it is', 'never a Jira epic', 'the stricter one wins', 'only when it is still empty',
+    'writes empty priorities and empty milestones and nothing else', 'Only closes and empty fields', 'look again for one of that name', 'the session, not an agent, puts these issues together', 'make no other parent, and go on with the rest', 'each followed at once by', '**Open parents count wherever they stand.**', 'is not trusted, with whose it is', 'only when it is trusted', 'never a Jira epic', 'the stricter one wins', 'only when it is still empty',
     'A weak match is left out and named', 'asks nothing', 'The agents only read',
     'before every write but an empty priority, sources and targets alike', 'that blocks an open Urgent or High one', 'unless its quote is a rule line', 'accounts for every key',
     'gets no write and is no target', 'write nothing, report the exact error and stop', "Write only when it is still open, not in a start or review status, and unassigned or the user's:",

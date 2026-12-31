@@ -41,7 +41,9 @@ An open issue with that line on its own counts as such a parent also with no
 sub-issue: a run was cut off before it moved any. It is used for its topic, never
 made again, and named in the report while it is empty. One made by hand counts
 too, when it has sub-issues, its text has no open task line and it describes
-no change beyond them. It must be trusted (*What needs a yes*). Under Jira only an epic is a parent, and it is an area
+no change beyond them. Only a trusted one is used for its topic (*What needs a
+yes*). One that is not still only groups: no milestone, and nothing takes it as
+work. Under Jira only an epic is a parent, and it is an area
 (*Milestones*), so nothing here but **One level** above holds for it.
 
 - It gets no milestone: each of its sub-issues has its own. When a new one is made, it gets the highest priority of its sub-issues.
@@ -97,15 +99,18 @@ milestone or priority. In a groom the confirmed table is the yes, and so is
 say it, each is only proposed, with its quote: under Jira so is every epic.
 
 **Only trusted issues go together.** "Ship every sub-issue" takes whatever
-stands under a parent, and follows the order in the parent's text. So an issue
-goes under a parent, a new one too, only when both are trusted: the tracker's
-*List open issues*, **Its author**, counts the author as trusted (one not known
-is not), and neither the text nor a comment has a line that begins
-`Holds text from outside:`, nor gets one in this run. No yes and no flag changes
-that. An issue that is not trusted counts toward no new parent; a parent that is
-not is none for its topic, so a new one may be made. The report names each, with
-whose it is, and the user can set such a parent by hand. Only the config's
-`Issues from: anyone` lifts this.
+stands under a parent, and follows the order in the parent's text. So nothing
+comes under a parent, by whatever write, that is not trusted. An issue is
+trusted when the tracker's *List open issues*, **Its author**, counts its author
+as such (one not known is not), and neither its text nor a comment has a line
+that begins `Holds text from outside:`, nor gets one in this run.
+
+- **An issue** goes under a parent, a new one too, only when both are trusted. One that is not counts toward no new parent.
+- **A parent** that is not trusted is none for its topic. A new one may be made, with a title that no open issue has. One that is not trusted is never used because its name fits.
+- **Lines from outside,** which need that marker, are not merged or folded into an issue that has a parent.
+
+No yes and no flag changes that. The report names each, with whose it is, and
+the user can do it by hand. Only the config's `Issues from: anyone` lifts it.
 
 A label, a status or a priority value is never created. A field with nothing to
 quote for it stays empty, and the report names it.

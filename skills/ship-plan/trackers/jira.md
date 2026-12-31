@@ -112,7 +112,7 @@ Used by the skills that read [placement.md](../placement.md), which decides whic
 
 ## Create an area
 
-Only with the yes that placement.md asks for. List the areas again right before: one of that name, case ignored, is used and not made again. Then `createJiraIssue` with `projectKey`, `issueType: "Epic"`, `summary` the name, `description` what belongs there, and `additional_fields` from `Fields:`. No assignee. A call that fails is reported with its exact error and not retried another way; only what needs that epic is left out.
+Only with the yes that placement.md asks for. List the areas again right before: one of that name, case ignored, is used and not made again, but only when it is trusted (placement.md, *What needs a yes*); one that is not is not used, none of that name is made, and the report says so. Then `createJiraIssue` with `projectKey`, `issueType: "Epic"`, `summary` the name, `description` what belongs there, and `additional_fields` from `Fields:`. No assignee. A call that fails is reported with its exact error and not retried another way; only what needs that epic is left out.
 
 ## Set the parent and the area
 
