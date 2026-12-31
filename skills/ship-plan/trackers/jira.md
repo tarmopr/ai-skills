@@ -72,7 +72,7 @@ spec is git-ignored). "No Jira issue": no draft.
 
 ## Create an issue
 
-As templates-issue.md's "New issue" says. `createJiraIssue`: `projectKey` and `parent` (epic) from *Where a new issue goes*, `issueType` from `Issue type:`, `additional_fields` from `Fields:`, `assignee` your account id, `description` in markdown, in one call with the run issue's labels and the fields `## Jira` names (a required team or component field), not afterwards. A missing required field: the one the repair hint names.
+As templates-issue.md's "New issue" says. `createJiraIssue`: `projectKey` and `parent` (epic) from *Where a new issue goes*, `issueType` from `Issue type:`, `additional_fields` from `Fields:`, `assignee` your account id, `description` in markdown, in one call with the run issue's labels and the fields `## Jira` names (a required team or component field), not afterwards. When placement.md gave an epic, `parent` is that one. A missing required field: the one the repair hint names.
 
 ## Append the plan
 
@@ -105,6 +105,18 @@ Used by `groom-backlog`, which decides the grade: `Urgent`, `High`, `Medium` or 
 Empty: the `priority` field is null, or a value named `None` or `Not set`. A site's default value counts as set. A read that does not hold the field says nothing about it: ask for the `priority` field.
 
 Write: `editJiraIssue` with `priority` set to a name that `executeRead` lists (`discover` "list priorities"), never a name the site does not list. No list (the read fails, or `discover` finds no such operation): no priority is written, and the report says so with the exact error. Count the levels from the site's `Medium`: `Urgent` is the highest level, `High` the level right above `Medium`, `Medium` the site's `Medium`, `Low` its `Low`. With one level above `Medium`, `Urgent` and `High` both take it; with none above it, neither has a counterpart. A value named `None` or `Not set` is no level. A grade with no clear counterpart is not written, and the report says which. A refused priority write is reported with the exact error and not retried another way; that refusal alone is not **Jira unavailable**.
+
+## List areas
+
+Used by the skills that read [placement.md](../placement.md), which decides which one fits. The areas are the project's open epics, since a version is a release here: `searchJiraIssuesUsingJql` with `project = <Project:> AND issuetype = Epic AND statusCategory != Done ORDER BY rank`, the fields `summary, description, status, assignee, priority, creator, reporter`, every page of it. So the epic is both the parent and the area (placement.md, *Milestones*). No `Project:` in the config: the project that *List open issues* used. No version is ever written, and a caller's `--milestone` still names a version (**One milestone** of *List open issues*). No open epic: a new one can still be proposed. A site without the type: no area and no parent, and the report says so.
+
+## Create an area
+
+Only with the yes that placement.md asks for. List the areas again right before: one of that name, case ignored, is used and not made again, but only when it is trusted (placement.md, *What needs a yes*); one that is not is not used, none of that name is made, and the report says so. Then `createJiraIssue` with `projectKey`, `issueType: "Epic"`, `summary` the name, `description` what belongs there, and `additional_fields` from `Fields:`. No assignee. A call that fails is reported with its exact error and not retried another way; only what needs that epic is left out.
+
+## Set the parent and the area
+
+Read the issue again right before, with the `parent` field. Only when it is empty, and the issue is neither an epic nor a sub-task: `editJiraIssue` with the epic's key as the parent, in the parameter that the tool's own schema has for it (`parent` in *Create an issue*). A refused write is reported with its exact error and not retried another way; that alone is not **Jira unavailable**.
 
 ## Set the blocked label
 
@@ -162,7 +174,7 @@ The comments as *Read an issue* reads them (`executeRead` with `listJiraIssueCom
 
 **The whole list,** only for a caller that asks for it (everyone else keeps the 100): take every issue of each page and go on with the result's page token until there is none, and stop at 1000 issues. A list of 1000 may have been cut, and the report says so.
 
-**Before an issue is closed as superseded, merged or folded, and before `groom-backlog` writes anything on one but its empty priority,** read its hierarchy, never from the list alone: `searchJiraIssuesUsingJql` with `parent = <key> AND statusCategory != Done` (any result: it is a parent in progress), and its parent's status from the `parent` field, else *Read an issue* on the parent. A read that is refused or fails leaves that issue alone: no such write, and the report names it with the error.
+**Before an issue is closed as superseded, merged or folded, and before `groom-backlog` writes anything on one but its empty priority,** read its hierarchy, never from the list alone: `searchJiraIssuesUsingJql` with `parent = <key> AND statusCategory != Done` (any result leaves the issue alone), and its parent's status (a start or review status leaves the issue alone, the parent's other open sub-issues do not) from the `parent` field, else *Read an issue* on the parent. A read that is refused or fails leaves that issue alone: no such write, and the report names it with the error.
 
 ## Add to an issue
 

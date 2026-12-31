@@ -51,9 +51,11 @@ Otherwise return candidates only: `gh issue list -R <Repo> --state open --search
 
 `gh issue view <n> -R <Repo> --json number,title,body,state,labels,milestone,assignees,comments`. Issues the body or the comments name as related or blocking (`#<m>`, or an issue URL) are read the same way; ship-issue's I2 step 2 appends them to `linked.md` instead of reading them. `state: CLOSED` counts as a done status category. The issue body may be the plan; with GitHub Issues unavailable there is no plan, so park it and ask now.
 
+**With its hierarchy,** for `groom-backlog` and the triage of `ship-backlog`: `parent,subIssues` are added to the `--json` fields, here and in the list call of *List open issues*. `parent` is null or holds its `number` and `state`; `subIssues.nodes` hold theirs. An error that names one of the two (`Unknown JSON field`, or the server's own) means that this `gh` or this server does not have them; any other error is a failed call as always. Without them, make the call again, leave the two out from then on, and read each issue's hierarchy with `gh api repos/<owner>/<name>/issues/<n>/sub_issues --paginate --hostname <host>` and, but for the triage, which does not need it, `gh api repos/<owner>/<name>/issues/<n>/parent --hostname <host>` (a 404 means no parent). One of these fails: the issue counts as read, its hierarchy as not known, and the error is returned with it. In a run that leaves the two out no parent is made or set: each such row is only proposed, and the report gives that first error once, with "update `gh`" for `Unknown JSON field`.
+
 ## List sub-issues
 
-ship-queue does not support GitHub Issues: this tracker file uses no sub-issues (see *Link two issues*). ship-queue stops with one line.
+ship-queue does not support GitHub Issues: it has no sub-issue order and no native dependencies here. ship-queue stops with one line.
 
 ## Where a new issue goes
 
@@ -72,10 +74,11 @@ The config's `Repo:`. One place to choose, the milestone, and only when the repo
 
 ## Create an issue
 
-As templates-issue.md's "New issue" says; the title never starts with a closing keyword. `gh issue create -R <Repo> --title "<title>" --body-file <file> --assignee @me`, plus:
+As templates-issue.md's "New issue" says; the title never starts with a closing keyword. `gh issue create -R <Repo> --title "<title>" --body-file <file> --assignee @me` (no `--assignee` when the caller says so), plus the lines below. A title, a label or a milestone goes into any command in double quotes; one that holds `$`, a backtick, `"` or `\` goes in single quotes instead, a `'` in it written `'\''`.
 
 - `--label <label>` when `Type labels:` maps the branch type to a label and `gh label list -R <Repo> --search <label> --json name` returns a label whose `name` is exactly `<label>` (`--search` also matches longer names: `bug-bounty` is not `bug`; a type label is never created);
-- `--milestone "<title>"` when the user chose one.
+- `--milestone "<title>"` when the user chose one, or placement.md did;
+- `--parent <m>` when it is a sub-issue of `#<m>`.
 
 ## Append the plan
 
@@ -119,6 +122,23 @@ A priority is a label: one of `## GitHub Issues` `Priority labels:`, listed high
 - A label goes into a command in double quotes; one that holds `$`, a backtick, `"` or `\` goes in single quotes instead, a `'` in it written `'\''`.
 - A refused priority write is reported with the exact error and not retried another way; that refusal alone is not **GitHub Issues unavailable**.
 
+## List areas
+
+Used by the skills that read [placement.md](../placement.md), which decides which one fits. The areas are the repo's open milestones: `gh api repos/<owner>/<name>/milestones --paginate --hostname <host>` (open ones only; never add a `?` query, which the shell expands). `title`, `description`, `due_on` and `number` are what counts. Their order: **For ranking** of *List open issues*.
+
+## Create an area
+
+Only with the yes that placement.md asks for. List the areas again right before: one of that name, case ignored, is used and not made again. Then `gh api repos/<owner>/<name>/milestones --hostname <host> -f title='<name>' -f description='<what belongs there>'`, a `'` in a text written `'\''`. The ship guard asks before it; so put all of one table in one command, the calls joined with `;` so that each is tried, in the order to work on them, and read the output of each: milestones without a date are ranked by their number. A call that fails is reported with its exact error and not retried another way; only what needs that milestone is left out.
+
+## Set the parent and the area
+
+Read the issue again right before: `gh issue view <n> -R <Repo> --json state,assignees,labels,milestone,parent`.
+
+- Milestone: `gh issue edit <n> -R <Repo> --milestone "<title>"`, quoted as a label is (*Set the priority*).
+- Parent: `gh issue edit <n> -R <Repo> --parent <m>`, only when its `parent` is null.
+
+`Unknown JSON field`, `unknown flag`, or an answer that the server has no sub-issues: from then on no parent is made or set in this run. The milestones and the rest go on, read without `parent`, on each issue whose hierarchy can still be read (*List open issues*); a new issue that has work of its own is created without `--parent`, a parent that only groups is not created. The report says it once, with the exact error, and "update `gh`" for the first two. Another refused write is reported with its exact error and not retried another way; that alone is not **GitHub Issues unavailable**.
+
 ## Set the blocked label
 
 For a caller that marks a blocked issue: add the label, and remove it once the issue is no longer blocked. The only label is the one the config's `## Backlog` `Blocked label:` names; none named: no step. It is never created.
@@ -156,7 +176,7 @@ For a caller that waits for an answer. In: an issue and a time, first the questi
 
 ## Link two issues
 
-A comment on the issue being linked (GitHub mentions are the links; no sub-issues, no native dependencies):
+A comment on the issue being linked (GitHub mentions are the links; a parent is no link but *Set the parent and the area*, and native dependencies are not used):
 
 - Related issue: `Related to #<m>`.
 - An answer that makes this issue wait for another issue or PR: `Blocked by #<m>`, one comment for each issue or PR it waits for, and nothing else in that comment but the marker line `— ship run` (*Comment*). A PR without its own issue: the PR's URL.
@@ -180,7 +200,7 @@ A comment on the issue being linked (GitHub mentions are the links; no sub-issue
 
 **The whole list,** only for a caller that asks for it (everyone else keeps the 100): `--limit 1000` in place of `--limit 101`, and every result goes to the file. 1000 results: the list may have been cut, and the report says so.
 
-**Before an issue is closed as superseded, merged or folded, and before `groom-backlog` writes anything on one but its empty priority,** read its hierarchy: `gh api repos/<owner>/<name>/issues/<n>/sub_issues --paginate --hostname <host>` (every page, so an open sub-issue on a later page is seen; any open sub-issue: it is a parent in progress) and `gh api repos/<owner>/<name>/issues/<n>/parent --hostname <host>` (a 404 means no parent). A lookup that is refused or fails for another reason leaves that issue alone: no such write, and the report names it with the error.
+**Before an issue is closed as superseded, merged or folded, and before `groom-backlog` writes anything on one but its empty priority,** read its hierarchy (what may still be written on one left alone: placement.md, *Who may be touched*): `gh api repos/<owner>/<name>/issues/<n>/sub_issues --paginate --hostname <host>` (every page, so an open sub-issue on a later page is seen; any open sub-issue leaves the issue alone) and `gh api repos/<owner>/<name>/issues/<n>/parent --hostname <host>` (a 404 means no parent; one that has the start or review label itself leaves the issue alone, its other open sub-issues do not). A lookup that is refused or fails for another reason leaves that issue alone: no such write, and the report names it with the error.
 
 ## Add to an issue
 

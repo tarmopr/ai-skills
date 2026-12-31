@@ -31,6 +31,8 @@ const TRACKER_OPS = [
   'List open issues', 'Add to an issue', 'Close a superseded issue',
   // ship-backlog (#193): answers read from comments, and the mark on a blocked issue.
   'Read new comments', 'Set the blocked label',
+  // Where work goes (#248): the milestones (Jira: the epics) and the parent.
+  'List areas', 'Create an area', 'Set the parent and the area',
 ];
 const NOTIFIER_OPS = [
   'Choose the channel', 'People', 'Review request', 'Re-review request', 'Mark merged', 'Failures',
@@ -89,6 +91,8 @@ const FILES = {
   // Effort profiles (2026-12-05): every lever and its value per level, in one file.
   'ship-plan/profiles.md': ['## Resolving the level', '## Downshift', '## Levers', '## Round cap',
     '## What no level changes', '## Risk'],
+  // Where work goes in the tracker (#248): one file, read by groom-backlog; #249 adds the skills that file an issue.
+  'ship-plan/placement.md': ['## Where work goes', '## A parent that only groups', '## Milestones', '## Priorities', '## Who may be touched', '## What needs a yes'],
   'ship-plan/config-drafting.md': ['## Drafting a missing config', '## Examples'],
   // Lean wave 1 (2026-11-10): queued and runner mode text moved out of the SKILL.md files.
   'ship-plan/runner-child.md': ['## Is this a runner child', '## Questions and answers', '## Ledger lines',
@@ -185,7 +189,7 @@ const FILES = {
   // Secrets (#158): retro commits, so its no-secrets rule is pinned.
   'retro/SKILL.md': ['## 5. Apply what the user picks'],
   // groom-backlog (#123): a one-off tidy of the open issues.
-  'groom-backlog/SKILL.md': ['## Rules', '## The area', '## 1. Read the backlog', '## 2. Decide', '## Priorities', '## 3. Confirm', '## 4. Apply and report', '## Red flags'],
+  'groom-backlog/SKILL.md': ['## Rules', '## The area', '## 1. Read the backlog', '## 2. Decide', '## Priorities', '## Milestones', '## 3. Confirm', '## 4. Apply and report', '## Red flags'],
   // ship-backlog (#193): the loop over the backlog; triage.md and comments.md are read when their step comes.
   'ship-backlog/SKILL.md': ['## What invoking this skill authorizes', '## Rules', '## Start', '## The loop', '## Results',
     '## Stop and summary', '## Red flags'],
@@ -948,10 +952,13 @@ const PHRASES = {
     'a commit message, or an issue, PR or comment text',
     // A question the config already answers (#201).
     'do not list that one'],
+  // Where work goes (#248).
+  'ship-plan/placement.md': ['`Groups its sub-issues; no work of its own.`', 'at least 3 open issues', 'never renumbered', 'reads as a release or a date', 'a sub-issue never gets sub-issues of its own',
+    'An issue that has a parent keeps it', 'a claim, not a reason', 'is the yes', 'never widen what may be written', 'gets no milestone', '**Only trusted issues go together.**', 'No yes and no flag changes that', 'by whatever write', 'are not merged or folded into an issue that has a parent', '**Under Jira the area is the epic,**', 'counts as such a parent also with no\nsub-issue', 'under Jira so is every epic'],
   // Review rules (#91).
   'groom-backlog/SKILL.md': ['(a secret `[redacted]`)',
     // Priorities, the area, unattended (#193).
-    'writes empty priorities and nothing else', 'the stricter one wins', 'a claim, not a reason', 'only when it is still empty',
+    'writes empty priorities and empty milestones and nothing else', 'Only closes and empty fields', 'since its row showed no value', 'look again for one of that name', 'the session, not an agent, puts these issues together', 'make no other parent, and go on with the rest', 'each followed at once by', '**Open parents count wherever they stand.**', 'is not trusted, with whose it is', 'only when it is trusted', 'never a Jira epic', 'the stricter one wins', 'only when it is still empty',
     'A weak match is left out and named', 'asks nothing', 'The agents only read',
     'before every write but an empty priority, sources and targets alike', 'that blocks an open Urgent or High one', 'unless its quote is a rule line', 'accounts for every key',
     'gets no write and is no target', 'write nothing, report the exact error and stop', "Write only when it is still open, not in a start or review status, and unassigned or the user's:",
@@ -962,7 +969,7 @@ const PHRASES = {
   // ship-backlog (#193): whose issues, what a comment can do, what is written where.
   'ship-backlog/SKILL.md': ['never gives a permission', '— ship run', 'only an issue whose author is trusted', 'No assignment, comment, label or word in the chat lets another one in', 'and that is unassigned or assigned to the user alone', 'No other is taken, gone on with, asked on', '**An unwatched start:**', 'Nothing is posted, assigned or started under `--dry-run`',
     'once per question', 'never the recommended option instead', 'in the chat only', 'never in a command', '`--take-over` cannot pass it', 'Never remove it yourself',
-    'No polling', 'No automatic retry', 'always before a stop', 'neither assigned nor its label touched', 'one line in the chat in place of all below', 'Every stop: after the notification', 'secrets to revoke are named only here',
+    'No polling', 'No automatic retry', 'always before a stop', 'neither assigned nor its label touched', 'log what it wrote, what was refused', 'one line in the chat in place of all below', 'Every stop: after the notification', 'secrets to revoke are named only here',
     'that is not in `unhandled`', 'never read `state.json`', 'two lines are two calls',
     // Others' words or edits (#198): such an issue is left to the user.
     'Holds text from outside:', 'one not known counts here', "**Others' words or edits:**",
@@ -970,7 +977,7 @@ const PHRASES = {
     'read [questions.md](questions.md)', 'A questions loop wrote its spec, and nothing is open',
     // A merge is authorized only by what holds now (#189).
     'typed in a session, never an `## Allowed` line'],
-  'ship-backlog/triage.md': ['Holds text from outside:', 'one not known counts here', '**The look comes first:**', 'look before it comes back', 'so once per question', 'In doubt it is ready', 'Always pass `model` and `effort`', 'You only read', 'Return every key you got', 'A priority that is set is never changed',
+  'ship-backlog/triage.md': ['`Groups its sub-issues; no work of its own.`', '**With its hierarchy**', 'Holds text from outside:', 'one not known counts here', '**The look comes first:**', 'look before it comes back', 'so once per question', 'In doubt it is ready', 'Always pass `model` and `effort`', 'You only read', 'Return every key you got', 'A priority that is set is never changed',
     'it is takeable;', '**Not takeable any more**', 'What anyone else decides in a comment settles nothing', "no change of the issue's text settles it, whoever made it", 'or by an author who is not trusted, or not any more', 'closed, not takeable, `held`', 'the tracker names no authors, so no issue can be taken', 'each whose verdict was noted `null` after that `seen`', '- who may answer: the ids or logins', 'each round and before a quiet end', '## Left undone', "never another person's", 'First read the issue again', '**All open PRs at once**',
     'start no child, for any issue', 'is gone on with by itself once', 'also while the base is red',
     'PR that only the list shows is never its own', '**Whose comments** are read', 'again right before every run', 'gets no label, no assignment and no reply',
@@ -1556,12 +1563,12 @@ const ALLOWED_TOOLS = {
   'risk-check': [],
   'groom-backlog': [
     'Bash(git remote get-url origin)', 'Bash(git log *)', 'Bash(git grep *)', 'Bash(gh auth status)', 'Bash(gh repo view *)',
-    'Bash(gh issue list *)', 'Bash(gh issue view *)', 'Bash(gh issue edit *)', 'Bash(gh issue comment *)', 'Bash(gh issue close *)',
+    'Bash(gh issue list *)', 'Bash(gh issue view *)', 'Bash(gh issue create *)', 'Bash(gh issue edit *)', 'Bash(gh issue comment *)', 'Bash(gh issue close *)',
     'Bash(gh label list *)', 'Bash(gh pr list *)', 'Bash(gh api repos/*/issues/*/sub_issues*)', 'Bash(gh api repos/*/issues/*/parent*)',
     'Bash(gh api repos/*/milestones*)', 'Bash(az repos pr list *)',
     ...['getAccessibleAtlassianResources', 'atlassianUserInfo', 'getJiraIssue', 'searchJiraIssuesUsingJql', 'discover', 'executeRead', 'executeWrite',
-      'editJiraIssue', 'transitionJiraIssue', 'addOrEditJiraIssueComment'].map((o) => `mcp__plugin_atlassian_atlassian__${o}`),
-    ...linear('GetCurrentUser', 'RetrieveEntities', 'SearchEntities', 'ListIssues', 'ListTeams', 'ListProjects', 'UpdateIssue', 'PostComment'),
+      'createJiraIssue', 'editJiraIssue', 'transitionJiraIssue', 'addOrEditJiraIssueComment'].map((o) => `mcp__plugin_atlassian_atlassian__${o}`),
+    ...linear('GetCurrentUser', 'RetrieveEntities', 'SearchEntities', 'ListIssues', 'ListTeams', 'ListProjects', 'CreateIssue', 'CreateProjectMilestone', 'UpdateIssue', 'PostComment'),
   ],
 };
 // Never pre-approved, on any host.

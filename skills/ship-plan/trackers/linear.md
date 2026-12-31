@@ -89,7 +89,7 @@ Ask them in the issue question's batch, one question each (Team, Project, Start 
 
 ## Create an issue
 
-As templates-issue.md's "New issue" says. `CreateIssue` with `title`, `description`, `team: {"id": "<team id>"}`, `project: {"id": "<project id>"}` (the team and project of the config's `## Linear`; leave `project` out when the config names no `Project:`), `assignee: {"id": "<user id>"}`.
+As templates-issue.md's "New issue" says. `CreateIssue` with `title`, `description`, `team: {"id": "<team id>"}`, `project: {"id": "<project id>"}` (the team and project of the config's `## Linear`; leave `project` out when the config names no `Project:`), `assignee: {"id": "<user id>"}`. When placement.md gave them: `milestone: {"id": "<milestone id>"}`, `parent: {"id": "<parent's id>"}`.
 
 ## Append the plan
 
@@ -118,6 +118,20 @@ Read the description right before, and copy the context line exactly as `Retriev
 Used by `groom-backlog`, which decides the grade: `Urgent`, `High`, `Medium` or `Low`. Read the issue again right before the write.
 
 Empty: `priority` is `"No priority"` (*Read an issue* selects it). Write: `UpdateIssue` with `issue` and `priority: {"type": "<grade>"}`. A refused priority write is reported with the exact error and not retried another way; that refusal alone is not **Linear unavailable**.
+
+## List areas
+
+Used by the skills that read [placement.md](../placement.md), which decides which one fits. The areas are the milestones of the config's `Project:`: `RetrieveEntities` with `entities: [{"type": "Project", "id": "<project id>"}]` and `selectByType: {"Project": {"name": true, "milestones": {"offset": 0, "limit": 50, "select": {"name": true, "description": true, "sortOrder": true}}}}`, again with `offset` 50 higher while `milestones.page.hasMore` is true. Their order: `sortOrder`, lowest first.
+
+No `Project:` in the config: there are no areas. No milestone is read, written or proposed, and the report says so with the config line to add, `- Project: <name>` under `## Linear`.
+
+## Create an area
+
+Only with the yes that placement.md asks for. List the areas again right before: one of that name, case ignored, is used and not made again. Then `CreateProjectMilestone` with `project: {"id": "<project id>"}`, `name`, `description`, one call for each, in the order to work on them. The result holds its `id`. A call that fails is reported with its exact error and not retried another way; only what needs that milestone is left out.
+
+## Set the parent and the area
+
+Read the issue again right before (*Read an issue*). `UpdateIssue` with `issue`, and `milestone: {"id": "<milestone id>"}`, `parent: {"id": "<parent's id>"}` or both. A parent only when `parentIssue` is empty. A refused write is reported with its exact error and not retried another way; that alone is not **Linear unavailable**.
 
 ## Set the blocked label
 

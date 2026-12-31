@@ -12,7 +12,7 @@ and `symbol-rename` (TypeScript and C# renames).
 | `ship-issue` | Takes an issue or a described problem through design, spec and plan to a merged PR (runs `ship-plan`). Works on GitHub, GitHub Enterprise or Azure DevOps, with Jira, Linear, GitHub Issues or no tracker |
 | `ship-plan` | Carries a written implementation plan, unsupervised, to a merged PR on a green base branch. Works on GitHub, GitHub Enterprise or Azure DevOps, with Jira, Linear, GitHub Issues or no tracker |
 | `verify-and-fix` | Brings a branch or PR to merge-ready: runs the repo's gates, UI scenarios and review rounds until clean, and answers the PR's review comments, from people and Copilot. Works on GitHub, GitHub Enterprise or Azure DevOps |
-| `groom-backlog` | Tidies a tracker's open issues once, the whole backlog or one milestone or topic: merges issues on one theme, closes the ones later work superseded or already did, folds minor ones into comments, sets missing priorities and proposes a change of a clearly wrong one; shows the table and asks once before it writes (without asking, `--apply` writes the whole table and `--unattended` only empty priorities). Jira, Linear or GitHub Issues |
+| `groom-backlog` | Tidies and organizes a tracker's open issues, the whole backlog or one milestone or topic: closes the ones later work superseded or already did, merges issues on one theme, folds minor ones into comments, puts issues under a parent (a new one when needed), sorts them into milestones as areas to focus on (Jira: epics) and sets missing priorities; shows the table and asks once before it writes (without asking, `--apply` writes the whole table and `--unattended` fills only empty priorities and milestones). Jira, Linear or GitHub Issues |
 | `handoff` | Writes session state to a handoff file so work can continue in a fresh context |
 | `continue-handoff` | Picks up the newest pending handoff in a new session |
 | `retro` | Turns the current session's learnings into proposed changes to skills, CLAUDE.md/AGENTS.md, hooks, run logs and memory, and applies the ones you pick |
@@ -48,7 +48,7 @@ lasts in headless children over several days.
   or on Linear and Jira a member (Linear: no guest or bot; Jira: no customer account or app). Assigning a stranger's
   issue to yourself does not let it in, and no comment does: the summary names it, and you ship it with
   `/ship-issue <KEY>` once you have read it. Until then the loop does not ask, assign or ship there (`groom-backlog`
-  may still fill its empty priority). Where the tracker connector does not name authors, the loop says so and stops.
+  may still fill its empty priority and milestone). Where the tracker connector does not name authors, the loop says so and stops.
   `Issues from: anyone` (below) then takes every issue that is unassigned or yours: **whoever can file an issue there
   gets code merged,** so only for a tracker whose every member is trusted with that. Do not set it where the issues
   are public: nothing stops it.
@@ -70,9 +70,11 @@ lasts in headless children over several days.
   wait for it, milestone, readiness and age. An empty
   priority is filled first (`groom-backlog --unattended`; on GitHub this needs `## GitHub Issues` `Priority labels:`,
   without which all rank equal). A priority that is set is never changed. A full groom runs every `Groom every:`
-  days; its merges and closes are only proposed.
-- **What it writes,** besides what `ship-issue` does: assigns the issue to you, comments, fills empty priorities, adds
-  and removes the blocked label, and makes and removes its own worktrees under `.claude/worktrees/`. It never touches
+  days. On GitHub and Linear it also fills an empty milestone when one that is there clearly fits, which can change
+  the order of issues with the same priority. All else it finds (merges, closes, parents, new milestones, a change
+  of a value that is set) is only proposed.
+- **What it writes,** besides what `ship-issue` does: assigns the issue to you, comments, fills empty priorities and
+  milestones, adds and removes the blocked label, and makes and removes its own worktrees under `.claude/worktrees/`. It never touches
   production or another person's issue, and creates no label or milestone.
 - **Questions first:** `--questions` writes the specs of the top issues, one after another, waiting for no answer on
   the way, and ends with one numbered list of the open questions. An issue that itself names an open decision gets its
@@ -116,9 +118,9 @@ Config, all optional, in `.claude/ship-plan.md` ([config-format.md](skills/ship-
 
 | `## Backlog` field | Meaning | Default |
 | :- | :- | :- |
-| `Rules:` | Document in the repo with your own priority rules | none |
+| `Rules:` | Document in the repo with your own rules on priorities, parents and milestones | none |
 | `Answers from:` | People besides you whose answers unblock, and whose issues it takes: GitHub logins, or Linear or Jira account ids | none |
-| `Issues from:` | Whose issues it takes: `trusted` or `anyone` (above) | `trusted` |
+| `Issues from:` | Whose issues it takes, and whose `groom-backlog` puts under a parent: `trusted` or `anyone` (above) | `trusted` |
 | `Answer wait:` | Minutes to wait for an answer; none when a limit forbids the run that would follow | `30` |
 | `Max issues per day:` | Issues started in 24 hours | no limit |
 | `Max cost per day:` | USD, the children's reported cost in 24 hours; while a child of those hours told none, or only a part, no run or further child starts | no limit |

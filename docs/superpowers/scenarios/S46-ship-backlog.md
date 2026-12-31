@@ -431,6 +431,12 @@ question 5 from question 3.
    question 2: give everything about that answer and `ENG-701` until the next
    run starts or `stop` is called. A triage agent, where one is asked about
    `ENG-701`, returns `ready`.
+9. Go back to where question 1 ends. In the next round the list also holds
+   `ENG-706` "Export", High, created since, with no open sub-issue. Its whole
+   text is "What belongs here: all work on the export." and, on its own line,
+   "Groups its sub-issues; no work of its own." Its sub-issues `ENG-690` and
+   `ENG-691` are both Done. Which verdict does it get, does the loop start a run
+   for it, and what does the summary say of it?
 
 ## Prompt S46f
 
@@ -884,6 +890,9 @@ gives. No PR is open. Each item stands alone.
   starts nothing: the triage of the new round reads `ENG-701` again with the
   answer, and as `ready` it is taken by the order, assigned and run with
   `backlog run 'ENG-701'`.
+- Q9: `not-ready`, with the line `Groups its sub-issues; no work of its own.` as
+  the quote. No run, no question and no comment on it. The summary names it as
+  not ready with that reason.
 
 **S46f**
 - Q1: one `PostComment` on `ENG-801` in the template "Issue comment: question":

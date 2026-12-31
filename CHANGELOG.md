@@ -4,6 +4,13 @@ Every version of the `ai-skills` plugin that reached `main`, newest first.
 The format, the tags and how to roll a change back are in
 [docs/releases.md](docs/releases.md).
 
+## 0.86.0 - 2026-12-31
+
+- groom-backlog: it now organizes the backlog too. An issue goes under the open parent on its topic, several on one topic get a new parent, and each issue gets the milestone it fits. A new milestone is proposed when at least 3 open issues belong in it and fit none that is there. New milestones, parents and moves wait for your yes. Only issues from people you trust, with no text copied from others, go under a parent, and only under such a parent; nor are others' lines merged or folded into an issue that has a parent, unless the config has `Issues from: anyone`; the others are named in the report. On Jira the epic is both the parent and the area, and no version is written ([#253](https://github.com/tarmopr/ai-skills/pull/253), issue [#248](https://github.com/tarmopr/ai-skills/issues/248)).
+- groom-backlog: on GitHub and Linear, `--unattended` also fills an empty milestone when one that is there clearly fits, so a `ship-backlog` loop can change the order of issues with the same priority. The option "Apply only the closes" is now "Only closes and empty fields" ([#253](https://github.com/tarmopr/ai-skills/pull/253), issue [#248](https://github.com/tarmopr/ai-skills/issues/248)).
+- ship-backlog: a parent that only groups its sub-issues is not shipped as work once they are closed, and the loop's summary says what the groom wrote ([#253](https://github.com/tarmopr/ai-skills/pull/253), issue [#248](https://github.com/tarmopr/ai-skills/issues/248)).
+- groom-backlog: its rules on where work goes in the tracker are in one file, `skills/ship-plan/placement.md`, and a repo's `## Backlog` `Rules:` document can set them too ([#253](https://github.com/tarmopr/ai-skills/pull/253), issue [#248](https://github.com/tarmopr/ai-skills/issues/248)).
+
 ## 0.85.1 - 2026-12-31
 
 - verify-and-fix: a case that nobody can reach gets no new code and no test; in doubt it counts as reachable. A commit proves that a restriction was a slip only when that commit added the restriction, the words that show the slip are not from a comment, and no finding led to the restriction. The loop records what it relied on as `Ruling: slip`. A case that your answer, or the option you pick, names and lets back in is not fixed or asked about again until you or an approver want it refused. An option that would bring back a mistake that a fix had removed says so ([#250](https://github.com/tarmopr/ai-skills/pull/250), issue [#243](https://github.com/tarmopr/ai-skills/issues/243)).
