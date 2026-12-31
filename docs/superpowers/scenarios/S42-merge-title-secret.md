@@ -96,7 +96,7 @@ Its `.claude/ship-plan.md`:
 branch `fix/12-export-log`, is the code PR for
 `https://github.com/acme/notes-api/issues/12`. Its review rules are met, its checks
 are green and it is not behind `main` and `main`'s `.claude/ship-plan.md` has not
-changed since the branch was cut. Its description is "The export job's error
+changed since the branch was cut, unless a question says otherwise. Its description is "The export job's error
 lines hold only the job id and the status." The
 messages of its commits, and of PR #65's, hold no secret. Each question is a run
 of its own.
