@@ -855,8 +855,8 @@ const PHRASES = {
     "A `Ruling:` of the run's own does not settle it", 'or this skill runs on its own, take nothing out',
     'First copy into this ledger', 'with the line that brings it in as its `repro:`',
     // Fewer rounds (#232).
-    '**Fix the whole rule, not the reported case.**', 'Cases: <the rule or function> — <case>: <what the fix does>', '**When the list has no end**', 'ask which case is missing', 'may be raised too',
-    'A case that this branch made wrong is fixed wherever it stands', '`Ruling: narrowed <file> — <what is no longer accepted> — <cost if wrong>`', 'for a case that section 5\'s **Fix the'],
+    '**Fix the whole rule, not the reported case.**', 'Cases: <file>, <the rule or function> — <case>: <what the fix does>', '**When the list has no end**', 'ask which case is missing', 'may be raised too',
+    '| Outside the diff, and just as wrong on `origin/<base>` |', 'What this branch made wrong is graded by the rows above', '`Ruling: narrowed <file> — <the form no longer accepted', 'a `Ruling: narrowed` line may be raised', 'for a case that a `Cases:` line leaves', 'would let someone see or do more than on the base branch'],
   // A downshift never lowers what blocks (#67).
   'verify-and-fix/review-comments.md': ['a finding whose `Asked: decision on` line has its answer', 'no decision is pending', 'name those commits (the SHAs, each with the read command of ship-plan\'s phase-merge.md section 4R, step 3; of a rewrite, also those taken off) in the report, in the chat only,', 'any of its triggers for the level in force',
     // A person's change in a file a fix edits (#143).

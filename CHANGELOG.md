@@ -6,7 +6,8 @@ The format, the tags and how to roll a change back are in
 
 ## 0.83.0 - 2026-12-31
 
-- verify-and-fix: the first fix of a finding that blocks lists every case that the function or rule must handle (`Cases:` in the ledger) and covers them all, not only the reported one. A case that was wrong before and lies outside the diff goes in the report, one that needs a product decision is asked about. Where that list has no end, the code is redesigned at once, and the report says what it no longer accepts ([#232](https://github.com/tarmopr/ai-skills/issues/232)).
+- verify-and-fix: the first fix of a finding that blocks lists every case that the function or rule must handle (`Cases:` in the ledger) and covers them all, not only the reported one. Where that list has no end, the code is redesigned at once. The report names each form of input that a fix no longer accepts ([#232](https://github.com/tarmopr/ai-skills/issues/232)).
+- verify-and-fix: what the branch itself broke is fixed also in a file that it had not changed; before, it was only listed. A fix that would let someone see or do more than today, or cost money, is asked about ([#232](https://github.com/tarmopr/ai-skills/issues/232)).
 - verify-and-fix: a review Suggestion that would add a case, a step or a claim to instruction text is listed, not fixed in passing; a false sentence is graded Important ([#232](https://github.com/tarmopr/ai-skills/issues/232)).
 - ship-issue: a failure case that a spec leaves out says what the user gets there, with proof, and may not make it worse than today unless the issue asks for that ([#232](https://github.com/tarmopr/ai-skills/issues/232)).
 - analyze-run: a made-up line in a ledger no longer slows the count over many runs, and more invisible characters are shown as escapes ([#232](https://github.com/tarmopr/ai-skills/issues/232)).
