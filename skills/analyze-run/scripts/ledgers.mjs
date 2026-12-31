@@ -18,7 +18,7 @@ const ROUND = /\bround (\d+)/;
 // A review with no number on purpose.
 const AFTER_CAP = /\bafter (?:the )?cap\b/;
 // A level, in a review line only as a field of its own: `Reviewed: a — round 1, full, balanced (risk diff), …`.
-const LEVEL = /^(?:Profile: |Ruling: profile (?:fast|balanced|thorough) (?:→|->) |Reviewed: (?:[^,\n]*, ){1,3}?(?=\w+ *(?:$|[,:;(—])))(fast|balanced|thorough)\b/gm;
+const LEVEL = /^(?:Profile: |Ruling: profile (?:fast|balanced|thorough) (?:→|->) |Reviewed: (?:[^,\n\r\u2028\u2029]*, ){1,3}?(?=\w+ *(?:$|[,:;(—])))(fast|balanced|thorough)\b/gm;
 // An answer. A mark stands by the recommended option; an option letter is A–E as a word, or (a)–(e).
 const MARK = /[(\[,]\s*recommended\b/gi;
 // [3] is the option's first word; it is only looked at, so that `A, B` gives both letters.
@@ -425,7 +425,7 @@ function optionsOf(question) {
   return best;
 }
 
-const bare = (word) => word.replace(/[.,:;!?)"”]+$/, '');
+const bare = (word) => word.replace(/(?<![.,:;!?)"”])[.,:;!?)"”]+$/, '');
 
 // One question per line, or per set of lines that are copies of it.
 function questionsOf(ledgers) {
@@ -505,7 +505,7 @@ function recurringOf(questions) {
 }
 
 // Ledger text may hold characters that move the terminal's cursor, turn the text around or are not seen.
-const escaped = (json) => json.replace(/[\u007f-\u009f\p{Cf}]/gu,
+const escaped = (json) => json.replace(/[\u007f-\u009f\u2800\p{Cf}\p{DI}\p{Zl}\p{Zp}]|(?! )\p{Zs}/gu,
   (c) => c.split('').map((unit) => `\\u${unit.charCodeAt(0).toString(16).padStart(4, '0')}`).join(''));
 
 function format(report) {

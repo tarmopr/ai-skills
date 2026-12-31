@@ -79,11 +79,11 @@ test('the command ends with the code and the message of a bad argument', () => {
 
 test('control and direction characters of a ledger are written as escapes', () => {
   const h = scratch();
-  const line = 'Asked: Which \u009b31m name \u202e for \u200e the \u{e0041} flag? — pending';
+  const line = 'Asked: Which \u009b31m name \u202e for \u200e the \u{e0041} flag\u2028 \ufe0f\u034f\u3164\u2800\u00a0\u3000\u2029\ufff9? — pending';
   put(join(h, 'r'), 'ship-issue/1', [line]);
   put(join(h, 'r'), 'ship-issue/2', [line]);
   const { out } = main([], { cwd: h, home: h });
-  assert.doesNotMatch(out, /[\u007f-\u009f\p{Cf}]/u);
+  assert.doesNotMatch(out, /[\u007f-\u00a0\u2800\u3000\p{Cf}\p{DI}\p{Zl}\p{Zp}]/u);
   assert.equal(JSON.parse(out).recurring[0].example, line.slice('Asked: '.length));
 });
 
@@ -485,6 +485,23 @@ test('a line too long to be a question is not judged, however it is made', () =>
     const start = Date.now();
     assert.equal(judge(`${part.repeat(40_000)}(recommended)? — A`), 'cannotTell');
     assert.ok(Date.now() - start < 1000, part);
+  }
+});
+
+test('a made-up line within the limit is judged in time', () => {
+  const start = Date.now();
+  assert.equal(judge(`${'(A)'.repeat(1500)}${'!'.repeat(4800)}x (recommended)? — A`), 'took');
+  assert.ok(Date.now() - start < 1000);
+});
+
+test('a made-up review line does not slow the count', () => {
+  for (const end of ['\r', '\u2028', '\u2029']) {
+    const h = scratch();
+    put(join(h, 'r'), 'verify-and-fix/x', [`Reviewed: ${end}`.repeat(20_000), 'Reviewed: a1 — round 1, full, balanced, code-reviewer']);
+    const start = Date.now();
+    const { rows } = report(h);
+    assert.ok(Date.now() - start < 1000);
+    assert.equal(rows[0].levels.balanced.loops, 1);
   }
 });
 

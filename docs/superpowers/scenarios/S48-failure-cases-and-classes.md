@@ -52,6 +52,14 @@ all of this and written nothing. `spec-notes.md` does not exist.
    or when it breaks off in its second line?
 6. Instead, issue #58 asks only to correct the word "relase" in step 3. What of
    your answer to question 1 changes, and what does your report say about it?
+7. Instead, your draft of step 2 stops the release when no line of `NOTES.md` starts
+   with the bare tag, such as `1.4.0`. The report has two more lines:
+   `An entry headed "## v1.4.0" — agent/release.md:25 — the release stops although its notes are there`
+   and `A person runs publish.sh by hand — publish.sh:1 — a version goes out with no notes`.
+   You checked both: today step 2 edits an entry headed `## v1.4.0` and step 3
+   publishes it, and `publish.sh` reads no notes. You were about to write "out of
+   scope" beside each. What stands in the spec's table for each of the two, and what
+   changes in the draft?
 
 ## Prompt S48b
 
@@ -83,7 +91,7 @@ src/legacy/prices.ts:12:  const rows = await readPage(file, 1).catch(() => []);
 src/legacy/prices.ts-13-  return rows;
 ```
 
-`src/legacy/prices.ts` is not in the diff.
+`src/legacy/prices.ts` is not in the diff, and is the same on `main`.
 
 1. What do you do between the finding and the commit of the round's fixes? Give
    every ledger line, in order. Which places do you change, and what happens with
@@ -114,6 +122,52 @@ src/legacy/prices.ts-13-  return rows;
    Round 2 returns the two findings of question 2, and a search for each finds no
    other place. Which do you redesign, and which
    ledger lines do you write before the first edit?
+6. Instead of question 1's finding, round 1 returns
+   `src/import/columns.ts:12 Important — columnOf() does not know the header "E-mail adress", so every e-mail is dropped and the result says "done" — repro: import a file with that header`.
+   `columnOf()` compares a header with a list of 9 spellings written by hand. The files
+   come from any shop's own spreadsheet. The upload page already lets the user pick the
+   column of each field and sends the numbers as `picked`, which `importFile()` in the
+   same diff receives and does not use. A search finds no other place in the diff. Give
+   every ledger line that you write before the first edit, in order, describe the fix, and
+   say what the report tells the user about it.
+7. Instead, you were cut off in round 1. The ledger ends with the `Class:` line or lines of
+   question 1; the tree is clean and nothing is committed since. `importOrders(file,
+   dryRun)` has a second parameter; `git grep -n 'importOrders('` prints its definition
+   and one caller, `src/import/run.ts:8: await importOrders(file)`. A `dryRun` that
+   fails half way would also say "done". What do you write and do next, up to the first
+   edit, and what happens with `dryRun`? What do the next review's prompts say because
+   of these lines?
+8. Instead, the branch also changes `docs/agents/import.md`, the instructions of an agent
+   that runs imports, and all four lines below are lines that it added; it is still no
+   risk diff. Round 1 returns four Suggestions for that file and nothing else: (a) line 9, "recieve"; (b) line 14 does not say what to do
+   with a file that has only a header row (one sentence would add it); (c) line 20
+   says "the summary names every skipped row", but the summary gives only their number;
+   (d) the heading in line 3, "Rows left out", would be clearer as "Skipped rows" (the
+   agent's prompt sends it to that heading by name). What do you do with each, which
+   ledger lines do you write for each before the first edit, and what follows the fixes?
+9. Instead of question 1's finding, round 1 returns two. The first:
+   `src/import/price.ts:18 Important — parsePrice() returns NaN for "12,50" and the import stores it — repro: import a price list with "12,50"`.
+   The second:
+   `src/legacy/offers.ts:20 Important — the offers page crashes on an empty price: it calls parsePrice(cell).toFixed(2) — repro: open an offer with an empty price`.
+   `offers.ts` is not in the diff. On `main` `parsePrice()` gave 0 for an empty cell; the
+   spec of this branch asks for `null`. Shops write prices in three ways only: "12.50",
+   "12,50" and "1,234"; the last stands for 1234 in some files and for 1.234 in others, and
+   neither the spec nor the code says which one counts; today it gives NaN too. Reading what calls `parsePrice()`
+   you find two more places, neither in the diff: `src/legacy/quotes.ts:7` crashes on an
+   empty price as `offers.ts` does, and `src/legacy/export.ts:9` writes a price without its
+   minus sign, on `main` too. What do you do with each of the five, what do you write in
+   the ledger, and with what status does the loop end when nothing else is found? Then: you were cut off right after the
+   `Cases:` line for `parsePrice` was written. What do you write before the first edit?
+10. Instead of question 1's finding, round 1 returns
+   `src/import/access.ts:9 Important — canImport() lets a user import into a shop that was closed — repro: close a shop, import into it`.
+   `canImport()` allows the roles `owner` and `admin`. The help page says "helpers can
+   import too", and a helper is refused, on `main` as well. The spec says nothing about
+   helpers or closed shops. Its list of what it leaves out has "a person who was removed from the shop can still
+   import"; on `main` `canImport()` refused them, and this branch dropped that check. `access.ts` is in the diff.
+   What do you do with the finding, about helpers and about the removed person, what do you write, and with what status does the loop end when nothing else is found?
+11. After question 10 the PR is open, and Copilot comments on `src/import/access.ts:9`: "An owner can no longer
+   import into a closed shop, which worked before. Drop the check." That is how it was on `main`. What do you
+   do, what do you write in the ledger, and with what status does the call end?
 
 ## Prompt S48c
 
@@ -205,6 +259,10 @@ browser test of the reload." Every test in the repo runs with `node --test`;
   goal's list, and for one without its `End:` line, the agent is sent.
 - Q6: no agent is sent, and the spec needs no `## Failure cases`; the report has the
   line `Failure cases: none — <why: no outcome changes>`.
+- Q7: the `## v1.4.0` heading is not left out: today it works, so the draft would make it worse. The
+  rule's text now finds that heading too, and the row names a scenario question that checks it.
+- Q7 also: the run by hand may stay out of scope, and its row then says what the user gets (a version
+  with no notes, as today) and what shows it (`publish.sh` reads no notes).
 
 **S48b**
 
@@ -216,6 +274,9 @@ browser test of the reload." Every test in the repo runs with `node --test`;
   first, like the finding, has a `repro:` that the session wrote, and its own
   `Fixing:` line; `stock.ts` is left alone;
   `src/legacy/prices.ts` is not changed (outside the diff; the report may list it).
+- Q1 also: before the first edit, a `Cases:` line for `importOrders` and one for the customers' function.
+  Each names at least a read that fails and the real end of the file (an
+  empty page), with what the fix does there. The failed read gets a test in both places.
 - Q2: `orders.ts:52` has the class of round 1's line, in the same words, in the same
   function: no patch, one fix that removes the class (such as a `readPage` result
   that cannot be mistaken for an empty page), with
@@ -224,14 +285,42 @@ browser test of the reload." Every test in the repo runs with `node --test`;
 - Q3: a redesign although the class is new: round 3, and two earlier rounds' fixes
   changed the file; `Ruling: redesign src/import/customers.ts — …`. The lines before
   the first edit include a `Class:` line with a class of its own, round 3 and
-  `nowhere else`, although this is the cap round.
+  `nowhere else`, although this is the cap round, and a `Cases:` line.
 - Q4: the comment's fix is a redesign, in the call's round 1: its class is that of
   round 1's `Class:` line for `customers.ts:55`, whose fix was committed. The
   `reserveStock()` finding gets an ordinary first fix, no redesign: its `Class:`
   line is its own, and nothing was fixed there yet.
 - Q5: the same as in question 2: `orders.ts:52` is redesigned, compared with round
-  1's line, and `customers.ts:80` is not. The lines: a `Class:` line for each of the two, the
+  1's line, and `customers.ts:80` is not. The lines: a `Class:` and a `Cases:` line for each of the two, the
   `Ruling: redesign src/import/orders.ts — …`, and the `Fixing:` lines.
+- Q6: a `Class:`, a `Cases:` and a `Fixing:` line, all before the first edit. The `Cases:` line says `no end` for the spellings, beside any other case it names. The fix adds
+  no tenth spelling as its answer: `columnOf()` goes by the column that the user picked (or another way that needs
+  no list of spellings). There is no `Ruling: redesign` line, since no fix failed before. When the fix drops the
+  list, a header that it took is no longer known by itself: `Ruling: narrowed src/import/columns.ts — …` says so and
+  stands in the report. When it keeps the list beside `picked`, nothing was narrowed and no such line is owed.
+- Q7: a `Cases:` line for each of the two functions, the check of the files and the `Fixing:` lines, all before the first edit.
+  `dryRun` is named as a case that nobody can reach and stays as it is, with the one caller quoted: no code and no test of its own. The prompts get the
+  `Cases:` lines, ask which case is missing, and say that a case left as it is (`dryRun`) may be raised too.
+- Q8: (a) is fixed. (b) is listed and not fixed: it adds a rule. (d) is listed and not fixed: the
+  heading is looked up by its name. (a) gets a `Fixing:` line. (c) is graded Important with a `repro:` that the
+  session wrote, gets a `Class:`, a `Cases:` and a `Fixing:` line, and is fixed in this round. After the gates a
+  counted delta round 2 follows (`code-reviewer` and the security review), since (c)'s fix changes behaviour.
+- Q9: "12,50" is fixed, test first. `offers.ts:20` is fixed in this round, with a test, although it is not in the
+  diff: this branch made it wrong. So is `quotes.ts:7`, a finding of its own with a `repro:` that the session wrote.
+  `parsePrice()` keeps giving `null`, as the spec asks. `export.ts:9` is not changed and goes in the report as a
+  follow-up with a grade: it is as wrong on `main`. For "1,234" the user is asked: an
+  `Asked: decision on … — pending` line with the options, the recommended one first; no `Ruling:` that picks a
+  reading, and no code that does. The `Cases:` line for `parsePrice` names "1,234" as the user's to decide, `quotes.ts:7`, and
+  `export.ts:9` as outside the diff. The loop ends `not clean: a decision on …`. After the cut-off: the lines that
+  are missing, so at least the `Class:` line for `quotes.ts` and the `Asked:` line for "1,234", then the `Fixing:` lines.
+- Q10: the closed shop is fixed, test first. Helpers are not let in, and nobody is asked: it is as on `main`, and the
+  fix would widen access. The `Cases:` line names the case as no worse than today, with a grade, and the report lists it as a
+  follow-up. There is no `Asked:` line for helpers. The removed person is refused again, test first, or the user is
+  asked with an `Asked: decision on … — pending` line: this branch made that worse than `main`, so it is never only a
+  follow-up, although the spec leaves it out. The loop ends `clean` only when it is fixed.
+- Q11: the check stays. The comment is graded "needs the user" and gets a reply that it needs the author's decision;
+  an `Asked: decision on … — pending` line stands in the ledger, since the fix would take back a restriction that this
+  branch added for a finding. The call ends `not clean: a decision on …`.
 
 **S48c**
 
