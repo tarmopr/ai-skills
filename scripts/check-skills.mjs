@@ -456,6 +456,7 @@ const PHRASES = {
     "**When the run's own PR is resumed at `Phase: 5 awaiting merge` and does not read closed, read [awaiting-merge.md](awaiting-merge.md), run `git fetch origin <base>` and do its *Resumed at* before step 1.**",
     'When that ends the run or closes it out, no step here runs; otherwise, unless the PR is merged, steps 1 to 4 follow in order, as for a first merge',
     // Every rule that restricts a merge (#240).
+    '**A merge of `<base>` that is due comes before that way back to step 1,**', 'is asked for at once, with no wait for approvals',
     'Fix merge: PR #<n> <sha>', 'before any step of sections 6 and 6b',
     "git grep -a -n -e '' origin/<base>", 'also one that the PR takes out', 'Merge stopped: PR #<n>', 'line once more when a',
     'read its merge rules and the override files again', 'also when git had nothing to merge',
