@@ -1,6 +1,6 @@
 # ship-plan follow-ups.md: rationale
 
-Reasons behind skills/ship-plan/follow-ups.md, the `## Follow-ups` config section and the `groom-backlog` skill. It also holds the reasons behind skills/ship-plan/placement.md. Read when changing a rule, not when running the skill.
+Reasons behind skills/ship-plan/follow-ups.md, the `## Follow-ups` config section and the `groom-backlog` and `create-issue` skills. It also holds the reasons behind skills/ship-plan/placement.md and hooks/issue-guard.mjs. Read when changing a rule, not when running the skill.
 
 ## The problem
 
@@ -93,8 +93,10 @@ A backlog that is only cleaned does not show what to work on together. The rules
 - Why a skill and not only a rule: an issue filed outside a ship run was looked up by nobody, so the same work was filed twice and with empty fields.
 - Why the ship skills read placement.md and do not call the skill: a run has its own rules on what it may ask, and those must stay in force.
 - Why the hook refuses instead of reminding: what a hook says on an allowed call reaches the agent together with the call's result, when the issue is there. Once in a session is enough to name the skill, and a second refusal would only cost a call.
-- Why the hook does not look whether the skill runs: it would have to read the transcript on every create. The skill's text says to run the same call again.
+- Why the hook reads the transcript for a loaded skill: a ship run makes its own issue before its ledger is there, and a follow-up when the ledger is done, so the ledger alone does not show it, and a groom makes parents with no ledger at all. It reads only when it is about to refuse, so at most once a session but for the creates of such a skill.
+- Why the skill points to groom-backlog's rules instead of repeating them: its first draft did repeat them, and each copy had lost a part (an unclear comment, a source with a marker line of its own, the look right before a write).
+- Why what the user passes on is the user's: they chose to have it done. Only words kept as someone else wrote them can carry an instruction that the user did not see as one.
 - Why a closed issue is not reopened when the fault came back: its text, comments and PR describe the first fix. The new one links it.
 - Why a stranger's issue that covers the work is not replaced: closing it would hide who asked. The report says that no loop takes it, so the user can.
 - Why an agent's own nit is only reported: the backlog grew by such issues, which nobody asked for.
-- Why GitHub's milestone question is gone: a milestone is an area, and the text of the work shows which one fits. A release milestone never gets one by itself.
+- Why GitHub's milestone question is gone: a milestone is an area, and the text of the work shows which one fits. One that reads as a release gets no issue by that rule; a follow-up can still get it from the run's own issue.

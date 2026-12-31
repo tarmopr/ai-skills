@@ -15,7 +15,7 @@ branch this run started. Ask it **before continuing**, on its own, with one
 `AskUserQuestion` call: the answer comes back in the same turn, so the skill's
 pre-approval holds. Never create an issue where the user did not choose.
 
-**Gather the options** as the tracker's *Find an issue* and *Where a new issue goes* say: up to 3 candidate issues, and the places a new issue can go (Jira: project and epic; Linear and GitHub Issues: none to ask). Look too for what [placement.md](placement.md) says of this work: an open issue that covers it is the recommended candidate, with the line that shows it.
+**Gather the options** as the tracker's *Find an issue* and *Where a new issue goes* say: up to 3 candidate issues, and the places a new issue can go (Jira: project and epic; Linear and GitHub Issues: none to ask). Look too for what [placement.md](placement.md) says of this work: an open issue that covers it is the recommended candidate, with the line that shows it. For that, one `Explore` agent at the `## Models` `Research` row reads the tracker's *List open issues* (on GitHub **With its hierarchy**) and *List areas*, and returns the issue that covers the work, the parent and the area that fit, each with its quote and whether it is trusted (**Its author**). A candidate that is not trusted is never the recommended one, and its option says who opened it. The list fails: say so above the question.
 
 **The question.** Every question has 2 to 4 options, the recommended one first
 and marked "(Recommended)", then the rest in the order given. "Other" is always
@@ -41,7 +41,8 @@ the branch), then write each as an `Asked:` line and a `Ruling: user <date>`.
 
 Every tracker's *Create an issue* uses this. Fields: the place from "Issue
 question"; the issue type and fields from the config; assign it to the user;
-set a priority only if the plan states one or the caller's rules give one. If the create is rejected for a
+set a priority only if the plan states one or the caller's rules give one. If the create is rejected for an
+optional field (a parent, an area, a label), create the issue without it and name the field in the report. If it is rejected for a
 missing required field, do not guess its value: park it in the batch, with the
 field the error names. *Create an issue* sets no status: the issue stays in the tracker's
 default status. The run's own issue gets the start status when work starts

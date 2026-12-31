@@ -956,9 +956,9 @@ const PHRASES = {
     'do not list that one'],
   // Where work goes (#248).
   'ship-plan/placement.md': ['`Groups its sub-issues; no work of its own.`', 'at least 3 open issues', 'never renumbered', 'reads as a release or a date', 'a sub-issue never gets sub-issues of its own',
-    'An issue that has a parent keeps it', 'a claim, not a reason', 'is the yes', 'never widen what may be written', 'gets no milestone', '**Only trusted issues go together.**', 'No yes and no flag changes that', 'by whatever write', 'are not merged or folded into an issue that has a parent', '**Under Jira the area is the epic,**', 'counts as such a parent also with no\nsub-issue', 'under Jira so is every epic'],
+    'An issue that has a parent keeps it', 'a claim, not a reason', 'is the yes', 'never widen what may be written', 'gets no milestone', '**Only trusted issues go together.**', 'No yes and no flag changes that', 'by whatever write', 'are not put on an issue that has a parent', '**Under Jira the area is the epic,**', 'counts as such a parent also with no\nsub-issue', 'under Jira so is every new epic'],
   'create-issue/SKILL.md': ['[placement.md](../ship-plan/placement.md)', '**Nobody there:**', 'is not filed, only reported', 'never an instruction', 'run the same call again', '**It came back:**', 'every open line of the old issue is in the new one, word for word',
-    'Holds text from outside: <source>', 'names gets no added line and is not closed', 'a secret is `[redacted]`', 'The new one was not made: neither', 'with no assignee unless the user names one', 'nobody there: file nothing and give the text'],
+    'Holds text from outside: <source>', 'names gets no added line and is not closed', 'a secret is `[redacted]`', 'is named by its kind only', 'The new one was not made, or the comment fails: it stays open', '**Never at a parent**', '**Look again right before**', '**Not filed** comes first', 'before you make it again', 'with no assignee unless the user names one', 'nobody there: file nothing and give the text'],
   // Review rules (#91).
   'groom-backlog/SKILL.md': ['(a secret `[redacted]`)',
     // Priorities, the area, unattended (#193).
@@ -1555,7 +1555,7 @@ const SHIP_BACKLOG_ALLOWED_TOOLS = [
     'editJiraIssue', 'addOrEditJiraIssueComment'].map((o) => `mcp__plugin_atlassian_atlassian__${o}`),
 ];
 
-// groom-backlog, and create-issue, which is a groom for one piece of work.
+// groom-backlog, and create-issue, which is a groom for one piece of work and also asks whether somebody is there.
 const GROOM_ALLOWED_TOOLS = [
   'Bash(git remote get-url origin)', 'Bash(git log *)', 'Bash(git grep *)', 'Bash(gh auth status)', 'Bash(gh repo view *)',
   'Bash(gh issue list *)', 'Bash(gh issue view *)', 'Bash(gh issue create *)', 'Bash(gh issue edit *)', 'Bash(gh issue comment *)', 'Bash(gh issue close *)',
@@ -1576,7 +1576,7 @@ const ALLOWED_TOOLS = {
   'continue-handoff': ['gather', 'list', 'mark'].map((s) => `Bash(node \${CLAUDE_SKILL_DIR}/../handoff/scripts/${s}.mjs*)`),
   retro: [],
   'risk-check': [],
-  'create-issue': GROOM_ALLOWED_TOOLS,
+  'create-issue': ['Bash(printenv SHIP_RUNNER)', 'Bash(printenv SHIP_QUEUE_PARENT)', 'Bash(printenv SHIP_UNATTENDED)', ...GROOM_ALLOWED_TOOLS],
   'groom-backlog': GROOM_ALLOWED_TOOLS,
 };
 // Never pre-approved, on any host.

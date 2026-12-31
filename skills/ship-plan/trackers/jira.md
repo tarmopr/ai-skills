@@ -100,7 +100,7 @@ they lead to: "Start progress" may lead to "In Progress". Use only the transitio
 
 ## Set the priority
 
-Used by `groom-backlog`, which decides the grade: `Urgent`, `High`, `Medium` or `Low`. Read the issue again right before the write.
+Used by the skills that read [placement.md](../placement.md), which decides the grade: `Urgent`, `High`, `Medium` or `Low`. Read the issue again right before the write.
 
 Empty: the `priority` field is null, or a value named `None` or `Not set`. A site's default value counts as set. A read that does not hold the field says nothing about it: ask for the `priority` field.
 

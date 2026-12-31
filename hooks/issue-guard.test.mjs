@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, utimesSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, utimesSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -37,7 +37,18 @@ test('a session is told once; old marks go, and no mark means no refusal', () =>
   assert.deepEqual(readdirSync(dir).sort(), ['b', 'c']);
   for (const id of ['', undefined, '../x', 'a/b', '.']) assert.equal(firstTime(dir, id), false, String(id));
   const file = join(dir, 'b');
-  assert.equal(firstTime(join(file, 'marks'), 'd'), false);
+  assert.throws(() => firstTime(join(file, 'marks'), 'd'), /ENOTDIR|EEXIST/);
+});
+
+test('a clean-up that fails leaves the refusal', { skip: process.getuid?.() === 0 }, () => {
+  const dir = join(mkdtempSync(join(tmpdir(), 'issue-guard-')), 'marks');
+  mkdirSync(dir);
+  chmodSync(dir, 0o300); // a mark can be written, the folder cannot be listed
+  try {
+    assert.equal(firstTime(dir, 'a'), true);
+  } finally {
+    chmodSync(dir, 0o700);
+  }
 });
 
 const clean = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^(GIT_|SHIP_|CLAUDE)/.test(k)));
@@ -52,9 +63,11 @@ function world(config = '## Repo\n- Tracker: github\n') {
     const text = typeof input === 'string' ? input : JSON.stringify({ session_id: 's1', cwd: repo, ...bash(CREATE), ...input });
     const r = spawnSync(process.execPath, [fileURLToPath(new URL('./issue-guard.mjs', import.meta.url))], { input: text, encoding: 'utf8', env: { ...env, ...more } });
     assert.equal(r.status, 0, r.stderr);
+    said = r.stderr;
     return r.stdout ? JSON.parse(r.stdout).hookSpecificOutput : null;
   };
-  return { repo, env, run };
+  let said = '';
+  return { top, repo, env, run, stderr: () => said };
 }
 
 test('hook: the first create of a session is refused with the skill named, the next passes', () => {
@@ -66,6 +79,28 @@ test('hook: the first create of a session is refused with the skill named, the n
   assert.match(out.permissionDecisionReason, /same call again/);
   assert.equal(run(), null);
   assert.equal(run({ session_id: 's2', cwd: join(repo, '.claude') }).permissionDecision, 'deny');
+  const linear = { tool_name: 'mcp__plugin_linear_linear__CreateIssue', tool_input: { title: 't' } };
+  assert.equal(run({ session_id: 's3', ...linear }).permissionDecision, 'deny');
+  assert.equal(run({ session_id: 's3', ...linear }), null);
+});
+
+test('hook: quiet, with no mark, once the session loaded a skill that looks first', () => {
+  const load = (text) => JSON.stringify({ type: 'user', message: { content: [{ type: 'text', text }] } });
+  const banner = (name) => `Base directory for this skill: /p/skills/${name}\n\n# X`;
+  const after = (...lines) => {
+    const w = world();
+    const file = join(w.top, 't.jsonl');
+    writeFileSync(file, `${lines.join('\n')}\n`);
+    return { out: w.run({ transcript_path: file }), marked: existsSync(w.env.CLAUDE_PLUGIN_DATA) };
+  };
+  for (const name of ['create-issue', 'groom-backlog', 'ship-issue', 'ship-plan', 'ship-queue', 'ship-backlog', 'verify-and-fix']) {
+    assert.deepEqual(after(load('hi'), load(banner(name))), { out: null, marked: false }, name);
+  }
+  const attached = JSON.stringify({ type: 'attachment', attachment: { type: 'invoked_skills', skills: [{ content: banner('create-issue') }] } });
+  assert.equal(after(attached).out, null);
+  const shown = JSON.stringify({ type: 'user', message: { content: [{ type: 'tool_result', content: banner('create-issue') }] } });
+  for (const line of [load(banner('retro')), load(banner('create-issue-old')), load(`I read: ${banner('create-issue')}`), shown, 'not json']) assert.equal(after(line).out?.permissionDecision, 'deny', line);
+  assert.equal(world().run({ transcript_path: '/no/such/file' }).permissionDecision, 'deny');
 });
 
 test('hook: quiet in a ship child, during a live run and in a repo with no tracker, and it leaves no mark there', () => {
@@ -78,16 +113,21 @@ test('hook: quiet in a ship child, during a live run and in a repo with no track
   const ledger = join(live.repo, '.superpowers', 'ship-plan', 'x');
   mkdirSync(ledger, { recursive: true });
   writeFileSync(join(ledger, 'ledger.md'), 'Phase: implement | Issue: #1\n');
-  assert.equal(live.run(), null);
-  assert.equal(world(null).run(), null);
-  assert.equal(world('## Repo\n- Tracker: none\n').run(), null);
+  for (const w of [live, world(null), world('## Repo\n- Tracker: none\n')]) {
+    assert.equal(w.run(), null);
+    assert.equal(existsSync(w.env.CLAUDE_PLUGIN_DATA), false);
+    assert.equal(w.stderr(), '');
+  }
 });
 
 test('hook: what it cannot read or write allows the call', () => {
-  const { run } = world();
+  const { repo, run, stderr } = world();
   assert.equal(run('not json'), null);
+  assert.match(stderr(), /^issue-guard: /);
   assert.equal(run({ session_id: undefined }), null);
   assert.equal(run({}, { CLAUDE_PLUGIN_DATA: '' }), null);
+  assert.equal(run({}, { CLAUDE_PLUGIN_DATA: join(repo, '.claude', 'ship-plan.md') }), null);
+  assert.match(stderr(), /^issue-guard: E/);
 });
 
 test('hooks.json runs it on Bash and on the create tools', () => {

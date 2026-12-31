@@ -13,7 +13,7 @@ and `symbol-rename` (TypeScript and C# renames).
 | `ship-plan` | Carries a written implementation plan, unsupervised, to a merged PR on a green base branch. Works on GitHub, GitHub Enterprise or Azure DevOps, with Jira, Linear, GitHub Issues or no tracker |
 | `verify-and-fix` | Brings a branch or PR to merge-ready: runs the repo's gates, UI scenarios and review rounds until clean, and answers the PR's review comments, from people and Copilot. Works on GitHub, GitHub Enterprise or Azure DevOps |
 | `groom-backlog` | Tidies and organizes a tracker's open issues, the whole backlog or one milestone or topic: closes the ones later work superseded or already did, merges issues on one theme, folds minor ones into comments, puts issues under a parent (a new one when needed), sorts them into milestones as areas to focus on (Jira: epics) and sets missing priorities; shows the table and asks once before it writes (without asking, `--apply` writes the whole table and `--unattended` fills only empty priorities and milestones). Jira, Linear or GitHub Issues |
-| `create-issue` | Before an issue is filed, by you or by Claude: looks through the open issues and the ones closed lately, then adds the work to one that covers it, makes it a sub-issue, replaces an outdated issue (closed with a comment and a link) or files a new one with its parent, milestone and priority filled. Asks only before it makes a new parent or milestone or moves another issue. Jira, Linear or GitHub Issues |
+| `create-issue` | Before an issue is filed, by you or by Claude: looks through the open issues and the ones closed lately, then adds the work to one that covers it, makes it a sub-issue, replaces an outdated issue (closed with a comment and a link) or files a new one with the parent, milestone and priority that fit. Asks before it makes a new parent or milestone or moves another issue, and when it cannot look or your words fit two problems. Jira, Linear or GitHub Issues |
 | `handoff` | Writes session state to a handoff file so work can continue in a fresh context |
 | `continue-handoff` | Picks up the newest pending handoff in a new session |
 | `retro` | Turns the current session's learnings into proposed changes to skills, CLAUDE.md/AGENTS.md, hooks, run logs and memory, and applies the ones you pick |
@@ -121,7 +121,7 @@ Config, all optional, in `.claude/ship-plan.md` ([config-format.md](skills/ship-
 | :- | :- | :- |
 | `Rules:` | Document in the repo with your own rules on priorities, parents and milestones | none |
 | `Answers from:` | People besides you whose answers unblock, and whose issues it takes: GitHub logins, or Linear or Jira account ids | none |
-| `Issues from:` | Whose issues it takes, and whose `groom-backlog` puts under a parent: `trusted` or `anyone` (above) | `trusted` |
+| `Issues from:` | Whose issues it takes, and whose `groom-backlog`, `create-issue` and the ship runs put under a parent: `trusted` or `anyone` (above) | `trusted` |
 | `Answer wait:` | Minutes to wait for an answer; none when a limit forbids the run that would follow | `30` |
 | `Max issues per day:` | Issues started in 24 hours | no limit |
 | `Max cost per day:` | USD, the children's reported cost in 24 hours; while a child of those hours told none, or only a part, no run or further child starts | no limit |
@@ -269,7 +269,8 @@ connector or the cloud's own page, and the hook does not see it.
 
 In a repo whose `.claude/ship-plan.md` names a tracker, a `PreToolUse` hook refuses the first new issue of each session
 once (`gh issue create`, or the Jira, Linear or GitHub connector's create tool) and names the `create-issue` skill. The same call
-passes the second time, and so does every later one. It says nothing during a ship run. A script, `gh api` or another
+passes the second time, and so does every later one. It says nothing during a ship run, nor once the session has
+loaded `create-issue`, `groom-backlog` or a ship skill, which look first by themselves. A script, `gh api` or another
 CLI gets through.
 
 ## Ship runner (opt-in)

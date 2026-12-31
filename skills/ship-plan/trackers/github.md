@@ -51,7 +51,7 @@ Otherwise return candidates only: `gh issue list -R <Repo> --state open --search
 
 `gh issue view <n> -R <Repo> --json number,title,body,state,labels,milestone,assignees,comments`. Issues the body or the comments name as related or blocking (`#<m>`, or an issue URL) are read the same way; ship-issue's I2 step 2 appends them to `linked.md` instead of reading them. `state: CLOSED` counts as a done status category. The issue body may be the plan; with GitHub Issues unavailable there is no plan, so park it and ask now.
 
-**With its hierarchy,** for `groom-backlog` and the triage of `ship-backlog`: `parent,subIssues` are added to the `--json` fields, here and in the list call of *List open issues*. `parent` is null or holds its `number` and `state`; `subIssues.nodes` hold theirs. An error that names one of the two (`Unknown JSON field`, or the server's own) means that this `gh` or this server does not have them; any other error is a failed call as always. Without them, make the call again, leave the two out from then on, and read each issue's hierarchy with `gh api repos/<owner>/<name>/issues/<n>/sub_issues --paginate --hostname <host>` and, but for the triage, which does not need it, `gh api repos/<owner>/<name>/issues/<n>/parent --hostname <host>` (a 404 means no parent). One of these fails: the issue counts as read, its hierarchy as not known, and the error is returned with it. In a run that leaves the two out no parent is made or set: each such row is only proposed, and the report gives that first error once, with "update `gh`" for `Unknown JSON field`.
+**With its hierarchy,** for `groom-backlog`, `create-issue`, follow-ups.md, the issue question and the triage of `ship-backlog`: `parent,subIssues` are added to the `--json` fields, here and in the list call of *List open issues*. `parent` is null or holds its `number` and `state`; `subIssues.nodes` hold theirs. An error that names one of the two (`Unknown JSON field`, or the server's own) means that this `gh` or this server does not have them; any other error is a failed call as always. Without them, make the call again, leave the two out from then on, and read each issue's hierarchy with `gh api repos/<owner>/<name>/issues/<n>/sub_issues --paginate --hostname <host>` and, but for the triage, which does not need it, `gh api repos/<owner>/<name>/issues/<n>/parent --hostname <host>` (a 404 means no parent). One of these fails: the issue counts as read, its hierarchy as not known, and the error is returned with it. In a run that leaves the two out no parent is made or set: each such row is only proposed, and the report gives that first error once, with "update `gh`" for `Unknown JSON field`.
 
 ## List sub-issues
 
@@ -101,7 +101,7 @@ Status is a label. Use only the labels the config names.
 
 ## Set the priority
 
-Used by `groom-backlog`, which decides the grade: `Urgent`, `High`, `Medium` or `Low`. Read the issue again right before the write.
+Used by the skills that read [placement.md](../placement.md), which decides the grade: `Urgent`, `High`, `Medium` or `Low`. Read the issue again right before the write.
 
 A priority is a label: one of `## GitHub Issues` `Priority labels:`, listed highest first.
 

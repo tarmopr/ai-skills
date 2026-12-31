@@ -115,7 +115,7 @@ Read the description right before, and copy the context line exactly as `Retriev
 
 ## Set the priority
 
-Used by `groom-backlog`, which decides the grade: `Urgent`, `High`, `Medium` or `Low`. Read the issue again right before the write.
+Used by the skills that read [placement.md](../placement.md), which decides the grade: `Urgent`, `High`, `Medium` or `Low`. Read the issue again right before the write.
 
 Empty: `priority` is `"No priority"` (*Read an issue* selects it). Write: `UpdateIssue` with `issue` and `priority: {"type": "<grade>"}`. A refused priority write is reported with the exact error and not retried another way; that refusal alone is not **Linear unavailable**.
 

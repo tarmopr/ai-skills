@@ -95,9 +95,10 @@ issue alone, but for an empty priority.
 ## What needs a yes
 
 A new milestone, a new parent, a parent for an existing issue, and a changed
-milestone or priority. A new issue needs none to go under a parent that is there, or into a milestone. In a groom the confirmed table is the yes, and so is
+milestone or priority. A new issue needs none to go under a parent (an epic too) or into a milestone that is there. In a groom the confirmed table is the yes, and so is
 `--apply`, which the user typed to write the whole table. With nobody there to
-say it, each is only proposed, with its quote: under Jira so is every epic.
+say it, each is only proposed, with its quote: under Jira so is every new epic,
+and an epic for an issue that is there.
 
 **Only trusted issues go together.** "Ship every sub-issue" takes whatever
 stands under a parent, and follows the order in the parent's text. So nothing
@@ -108,7 +109,7 @@ that begins `Holds text from outside:`, nor gets one in this run.
 
 - **An issue** goes under a parent, a new one too, only when both are trusted. One that is not counts toward no new parent.
 - **A parent** that is not trusted is none for its topic. A new one may be made, with a title that no open issue has. A name that fits never makes an untrusted one usable.
-- **Lines from outside,** which need that marker, are not merged or folded into an issue that has a parent.
+- **Lines from outside,** which need that marker, are not put on an issue that has a parent: by no merge, fold, added line or comment.
 
 No yes and no flag changes that. The report names each, with whose it is, and
 the user can do it by hand. Only the config's `Issues from: anyone` lifts it.
