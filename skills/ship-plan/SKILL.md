@@ -432,7 +432,7 @@ flag or its level is never the plan path, the issue key or answers.
 | "The ruling is obvious, no need to write it down" | An unrecorded ruling is a secret decision. Write the ledger line. |
 | "Update interruptions.md next time" | At close-out: next time is when it would have saved the question. |
 | "Use a worktree for isolation" | A fresh worktree lacks the repo's untracked files. Use the current checkout; a busy checkout goes in the batch. |
-| "No issue key, create one in the config's project" | Ask the "Issue question" first: where a new issue goes and the related issue are the user's choice. |
+| "No issue key, create one in the config's project" | Ask the "Issue question" first: which issue tracks it, the places it asks for and the related issue are the user's choice. |
 | "No tracker, just note it in chat" | The PR is the record: plan, rulings and verification go in its body. |
 | "No checks reported, keep waiting" | Host's *Has CI* finds none: CI None. Otherwise 10 minutes, then park. |
 | "No checks is not checks passing, can't merge" | With CI None, `verify-and-fix` clean is the gate: merge, report "base branch has no CI". |

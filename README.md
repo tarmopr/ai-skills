@@ -13,6 +13,7 @@ and `symbol-rename` (TypeScript and C# renames).
 | `ship-plan` | Carries a written implementation plan, unsupervised, to a merged PR on a green base branch. Works on GitHub, GitHub Enterprise or Azure DevOps, with Jira, Linear, GitHub Issues or no tracker |
 | `verify-and-fix` | Brings a branch or PR to merge-ready: runs the repo's gates, UI scenarios and review rounds until clean, and answers the PR's review comments, from people and Copilot. Works on GitHub, GitHub Enterprise or Azure DevOps |
 | `groom-backlog` | Tidies and organizes a tracker's open issues, the whole backlog or one milestone or topic: closes the ones later work superseded or already did, merges issues on one theme, folds minor ones into comments, puts issues under a parent (a new one when needed), sorts them into milestones as areas to focus on (Jira: epics) and sets missing priorities; shows the table and asks once before it writes (without asking, `--apply` writes the whole table and `--unattended` fills only empty priorities and milestones). Jira, Linear or GitHub Issues |
+| `create-issue` | Before an issue is filed, by you or by Claude: looks through the open issues and the ones closed lately, then adds the work to one that covers it, makes it a sub-issue, replaces an outdated issue (closed with a comment and a link) or files a new one with its parent, milestone and priority filled. Asks only before it makes a new parent or milestone or moves another issue. Jira, Linear or GitHub Issues |
 | `handoff` | Writes session state to a handoff file so work can continue in a fresh context |
 | `continue-handoff` | Picks up the newest pending handoff in a new session |
 | `retro` | Turns the current session's learnings into proposed changes to skills, CLAUDE.md/AGENTS.md, hooks, run logs and memory, and applies the ones you pick |
@@ -165,7 +166,7 @@ Skills are then available as `/ai-skills:ship-plan`, `/ai-skills:verify-and-fix`
 ## OpenCode
 
 OpenCode V2 (2.0.4 or later) loads this repo as one plugin. It registers the `ai-skills` skills (not `symbol-rename`)
-and ports three of the five Claude Code hooks (not the two on `Bash`, so there is no reminder before a risky command). Add it to `~/.config/opencode/opencode.jsonc`:
+and ports three of the six Claude Code hooks (not the three on `Bash`, so there is no reminder before a risky command or a new issue). Add it to `~/.config/opencode/opencode.jsonc`:
 
 ```jsonc
 { "plugins": ["ai-skills@git+https://github.com/tarmopr/ai-skills.git#main"] }
@@ -263,6 +264,13 @@ command pass. Not tried: a session with `bypassPermissions`, which skips most pr
 
 It is a reminder, not a security boundary: the same change can go through a script, a shell variable, `--set`, PowerShell, a
 connector or the cloud's own page, and the hook does not see it.
+
+## The reminder before a new issue
+
+In a repo whose `.claude/ship-plan.md` names a tracker, a `PreToolUse` hook refuses the first new issue of each session
+once (`gh issue create`, or the Jira, Linear or GitHub connector's create tool) and names the `create-issue` skill. The same call
+passes the second time, and so does every later one. It says nothing during a ship run. A script, `gh api` or another
+CLI gets through.
 
 ## Ship runner (opt-in)
 

@@ -56,7 +56,7 @@ Asked as templates-issue.md's "Issue question" says. Here, its two places are th
 **The places.**
 
 - **Project** (question 2: "If a new issue: which project should it go in?"): the **default project** is the config's `Project:`, else the project of the most relevant candidate, else the first listed. Then the other listed projects.
-- **Epic** (question 3: "If a new issue: add it to an epic? (optional)"): "No epic", then the epic candidates. With none found, the second option is "Type an epic key in Other". Recommend an epic only if it clearly matches.
+- **Epic** (question 3: "If a new issue: add it to an epic? (optional)"): "No epic", then the epic candidates. With none found, the second option is "Type an epic key in Other". Recommend an epic only if it clearly matches, by placement.md, *Milestones*.
 
 **After the answer, for a new issue:** create it with `projectKey` from 2 and `parent: <epic key>` from 3 (an epic rejected, from another project or a project with no epics: as templates-issue.md says). A related issue from 4: *Link two issues*.
 

@@ -289,7 +289,7 @@ A flag or its level is never the issue key, slug, description or answers.
 | "The issue says X, so X" | Verify; quote the evidence. |
 | "The branch name has a key, so that's the issue" | Only a key from the argument, or a branch this skill's ledger shows it started. |
 | "Two issues look close, I'll take the better" | The user picks, in the issue question. |
-| "No key: I'll create one in the config's project" / "Small, no issue needed" | Issue question first; where it goes and the related issue are the user's. Only `Tracker: none` runs without an issue. |
+| "No key: I'll create one in the config's project" / "Small, no issue needed" | Issue question first; which issue tracks it, the places it asks for and the related issue are the user's. Only `Tracker: none` runs without an issue. |
 | "Pass the issue key to ship-plan" | The plan file path; the tracker's copy may be mangled. |
 | "Assign it, move it to In Progress now" | ship-plan's section 1 does, when work starts. |
 | "Main checkout is on another branch, I'll switch it" | Someone works there: worktree recipe. |

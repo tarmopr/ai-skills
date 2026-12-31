@@ -59,7 +59,7 @@ ship-queue does not support GitHub Issues: it has no sub-issue order and no nati
 
 ## Where a new issue goes
 
-The config's `Repo:`. One place to choose, the milestone, and only when the repo has open milestones: `gh api repos/<owner>/<name>/milestones --hostname <host>` (the API returns open milestones only; never add a `?` query, which the shell expands). The question is "If a new issue: add it to a milestone? (optional)": "No milestone" first, then up to 3 open milestones, soonest `due_on` first (none set: most recently created). No open milestones: no question. If an answer names a related issue, or the new issue must wait for another, link them as "Link two issues" says.
+The config's `Repo:`. No question is asked: the milestone that fits, from *List areas*, and the parent are filled by [placement.md](../placement.md). If an answer names a related issue, or the new issue must wait for another, link them as "Link two issues" says.
 
 **No `## GitHub Issues` in the config** (`Tracker: github`, or the tracker question just answered GitHub Issues): draft the section ([config-drafting.md](../config-drafting.md)) with the defaults and no questions:
 
@@ -77,7 +77,7 @@ The config's `Repo:`. One place to choose, the milestone, and only when the repo
 As templates-issue.md's "New issue" says; the title never starts with a closing keyword. `gh issue create -R <Repo> --title "<title>" --body-file <file> --assignee @me` (no `--assignee` when the caller says so), plus the lines below. A title, a label or a milestone goes into any command in double quotes; one that holds `$`, a backtick, `"` or `\` goes in single quotes instead, a `'` in it written `'\''`.
 
 - `--label <label>` when `Type labels:` maps the branch type to a label and `gh label list -R <Repo> --search <label> --json name` returns a label whose `name` is exactly `<label>` (`--search` also matches longer names: `bug-bounty` is not `bug`; a type label is never created);
-- `--milestone "<title>"` when the user chose one, or placement.md did;
+- `--milestone "<title>"` when placement.md gives one, or the user names it;
 - `--parent <m>` when it is a sub-issue of `#<m>`.
 
 ## Append the plan
@@ -184,7 +184,7 @@ A comment on the issue being linked (GitHub mentions are the links; a parent is 
 
 ## Find an existing follow-up
 
-*Find an issue* with the follow-up's subject as the search. A new follow-up gets the run issue's milestone, no question.
+*Find an issue* with the follow-up's subject as the search. A new follow-up gets the milestone that fits by placement.md, else the run issue's, no question.
 
 ## List open issues
 

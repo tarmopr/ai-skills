@@ -20,6 +20,7 @@ again when it turns out worse.
   `/groom-backlog` tidies the issues already open, puts them under parents and into milestones
   and sets missing priorities, on the whole backlog or one `--milestone` or `--topic`
   (`--unattended` fills only empty priorities and milestones).
+  `/create-issue` files a single one: it looks through the open issues first.
   The priorities need `- Priority labels: P1, P2, P3` under `## GitHub Issues` in the config.
 - `retro` proposals that are not done in the same session become `idea` issues.
 - This repo is public, and so are its issues. A name from another repo (a ticket key, a repo,

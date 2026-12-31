@@ -87,3 +87,14 @@ A backlog that is only cleaned does not show what to work on together. The rules
 - Why the ship guard still asks before a milestone is made on GitHub: the pre-approved call only reads. All of one table go in one command, so it asks once.
 - Why milestones are made in the order to work on them: GitHub shows no order of its own, and *For ranking* uses the number when there is no date.
 - Why the names are looked up again right before a create: a run that was cut off, or another session, may have made one by then.
+
+## create-issue (#249)
+
+- Why a skill and not only a rule: an issue filed outside a ship run was looked up by nobody, so the same work was filed twice and with empty fields.
+- Why the ship skills read placement.md and do not call the skill: a run has its own rules on what it may ask, and those must stay in force.
+- Why the hook refuses instead of reminding: what a hook says on an allowed call reaches the agent together with the call's result, when the issue is there. Once in a session is enough to name the skill, and a second refusal would only cost a call.
+- Why the hook does not look whether the skill runs: it would have to read the transcript on every create. The skill's text says to run the same call again.
+- Why a closed issue is not reopened when the fault came back: its text, comments and PR describe the first fix. The new one links it.
+- Why a stranger's issue that covers the work is not replaced: closing it would hide who asked. The report says that no loop takes it, so the user can.
+- Why an agent's own nit is only reported: the backlog grew by such issues, which nobody asked for.
+- Why GitHub's milestone question is gone: a milestone is an area, and the text of the work shows which one fits. A release milestone never gets one by itself.

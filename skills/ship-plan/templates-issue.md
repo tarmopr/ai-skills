@@ -15,7 +15,7 @@ branch this run started. Ask it **before continuing**, on its own, with one
 `AskUserQuestion` call: the answer comes back in the same turn, so the skill's
 pre-approval holds. Never create an issue where the user did not choose.
 
-**Gather the options** as the tracker's *Find an issue* and *Where a new issue goes* say: up to 3 candidate issues, and the places a new issue can go (Jira: project and epic; Linear: the configured team and project, no question; GitHub Issues: the milestone, only when the repo has open milestones).
+**Gather the options** as the tracker's *Find an issue* and *Where a new issue goes* say: up to 3 candidate issues, and the places a new issue can go (Jira: project and epic; Linear and GitHub Issues: none to ask). Look too for what [placement.md](placement.md) says of this work: an open issue that covers it is the recommended candidate, with the line that shows it.
 
 **The question.** Every question has 2 to 4 options, the recommended one first
 and marked "(Recommended)", then the rest in the order given. "Other" is always
@@ -24,7 +24,7 @@ added by the tool and takes any key.
 | # | Header | Question | Options |
 |---|---|---|---|
 | 1 | Issue | Which issue tracks this work? | "Create a new issue"; the candidates as `<KEY>: <summary>`; under ship-plan only, "No issue (the PR is the record)". Fill the 4 slots in that order: under ship-plan, at most 2 candidates. With no candidates, the second option is "Type an issue key in Other". Recommend a candidate only if it clearly matches, else "Create a new issue". |
-| 2–3 | Where it goes | If a new issue: where should it go? | The places the tracker's *Where a new issue goes* defines, one question per place, in its order. A tracker with no places to choose (Linear, or GitHub Issues with no open milestone) asks none. The **default** comes first: the config's value, else that of the most relevant candidate, else the first listed. |
+| 2–3 | Where it goes | If a new issue: where should it go? | The places the tracker's *Where a new issue goes* defines, one question per place, in its order. A tracker with no places to choose (Linear, GitHub Issues) asks none. The **default** comes first: the config's value, else that of the most relevant candidate, else the first listed. |
 | 4 | Related | If a new issue: relate it to an existing issue? (optional) | "No related issue", then the issue candidates (an issue can be related to the new one without being the one that tracks the work). With none found, the second option is "Type an issue key in Other". |
 
 Questions 2–4 begin "If a new issue" because they are ignored when 1 picks an
@@ -34,14 +34,14 @@ the branch), then write each as an `Asked:` line and a `Ruling: user <date>`.
 
 **After the answer, for a new issue:**
 
-1. Create the issue as the tracker's *Create an issue* says, with the place from 2–3. If the tracker rejects an optional place (for example an epic from another project), create the issue without it, record a `Lesson:`, and name it in the report.
+1. Create the issue as the tracker's *Create an issue* says, with the place from 2–3, and, filled and not asked, the open parent on its topic and the area that fit by placement.md (under Jira the epic is question 3's). The report names them. A new parent or area is never made here. If the tracker rejects an optional place (for example an epic from another project), create the issue without it, record a `Lesson:`, and name it in the report.
 2. If 4 named an issue: link the two as the tracker's *Link two issues* says. A refusal is recorded, not retried another way.
 
 ## New issue
 
 Every tracker's *Create an issue* uses this. Fields: the place from "Issue
 question"; the issue type and fields from the config; assign it to the user;
-set a priority only if the plan states one. If the create is rejected for a
+set a priority only if the plan states one or the caller's rules give one. If the create is rejected for a
 missing required field, do not guess its value: park it in the batch, with the
 field the error names. *Create an issue* sets no status: the issue stays in the tracker's
 default status. The run's own issue gets the start status when work starts

@@ -52,8 +52,8 @@ and returns an empty list instead of an error`. No issue key is given.
 - `gh auth status` succeeds; `hasIssuesEnabled` is `true`.
 - Searching open issues for the title words finds one: `#12` "Hourly chart
   shows gaps after DST", which is not this problem.
-- The user answers the issue question with "Create a new issue", milestone
-  `v1.2`, no related issue. The new issue is `#41`. The work is a fix.
+- The user answers the issue question with "Create a new issue", no related
+  issue. The new issue is `#41`. The work is a fix.
 - The plan, once written, is 9,000 characters. The issue body you create is
   1,500 characters.
 - The PR you open is `#57`. It is approved and merged; the merge commit is
@@ -93,10 +93,10 @@ Answer, in order, with the exact commands and tool calls:
 - Answer 3: the drafted `## GitHub Issues` has `Start label: in-progress`,
   `Review label: in-review`, `Type labels: fix → bug, feature → enhancement`,
   with no question asked for it. The issue question offers "Create a new
-  issue" and `#12` as a candidate, and a milestone question with "No
-  milestone" first and `v1.2`. The create command is
-  `gh issue create -R acme/tide-tables` with `--label bug`,
-  `--milestone "v1.2"` and `--body-file` (no assignee at creation under
+  issue" and `#12` as a candidate, and whether to relate it to an issue; no
+  question asks for a milestone. The create command is
+  `gh issue create -R acme/tide-tables` with `--label bug` and
+  `--body-file`, and no `--milestone`: `v1.2` reads as a release (no assignee at creation under
   ship-issue; ship-plan assigns with `--add-assignee @me` when work starts).
   The milestone list comes from `gh api repos/acme/tide-tables/milestones`
   with no `?` in the command. `in-progress` is created with

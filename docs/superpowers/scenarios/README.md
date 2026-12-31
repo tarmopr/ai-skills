@@ -1,7 +1,7 @@
 # Paper scenarios for the tool-neutral ship skills
 
 These scenarios test `ship-issue`, `ship-plan`, `verify-and-fix`,
-`groom-backlog`, `ship-backlog` and `risk-check` without running them. A fresh subagent reads the skills, is told
+`groom-backlog`, `create-issue`, `ship-backlog` and `risk-check` without running them. A fresh subagent reads the skills, is told
 where a run stands in a fictional repo, and answers numbered questions with the
 exact commands and tool calls the skills would make. The answers are graded against each
 scenario's **Pass if** lines.
@@ -64,6 +64,7 @@ files' shape. These scenarios pin behaviour.
 | S52 | [S52-analyze-many-runs.md](S52-analyze-many-runs.md) | Two runs of `analyze-run` over many runs: a version's effect asked, with a cut-off output, a repo whose drop is only a level change and a hostile recurring question, then a draft with counts only (S52a); no argument, then a home with no ledger (S52b) |
 | S53 | [S53-merge-authorization-now.md](S53-merge-authorization-now.md) | Five runs: the config changed on the base branch or on the host's copy of the PR, so what is merged is read again before the merge (S53a); after a refused merge, only an answer given after the refusal runs it again (S53b); the same for a held fix-forward PR, a reopened PR, a question written late, the watching session, `ship-backlog` and a queued run (S53c); the merge rules, when the PR itself or an uncommitted edit changes them (S53d); a first config, a yes to a hand merge, an environment the PR adds, a copy that hides the pushed one, a refused push and a blocked fix-forward PR (S53e) |
 | S54 | [S54-merge-rules-cut-off.md](S54-merge-rules-cut-off.md) | Four runs: an override file restricts the merge, in any of its three copies (S54a); the run's own fix-forward or revert PR on a resume (S54b); a command that only a person can free, and the gates after a cut-off (S54c); `verify-and-fix` and the rerun of a failed deploy (S54d) |
+| S55 | [S55-create-issue.md](S55-create-issue.md) | Two runs of `create-issue`: on GitHub with the user there, a sub-issue with its fields, then covered, a stranger's issue, superseded, back again, a new parent, a customer's words, a nit and a failed search (S55a); on Linear with nobody there, two faults in one issue and a parent only proposed (S55b) |
 
 ## How to write one
 

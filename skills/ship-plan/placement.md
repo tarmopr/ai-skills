@@ -1,6 +1,7 @@
 # Where work goes in the tracker
 
-Read by `groom-backlog` for the issues that are there. It says where a piece of work belongs, so the backlog
+Read by `groom-backlog` for the issues that are there, by `create-issue` for a new
+one, and by a ship run for its follow-ups and for the issue it makes. It says where a piece of work belongs, so the backlog
 shows what to work on together and grows only when it must. How each write is
 done stands in the tracker's file.
 
@@ -94,7 +95,7 @@ issue alone, but for an empty priority.
 ## What needs a yes
 
 A new milestone, a new parent, a parent for an existing issue, and a changed
-milestone or priority. In a groom the confirmed table is the yes, and so is
+milestone or priority. A new issue needs none to go under a parent that is there, or into a milestone. In a groom the confirmed table is the yes, and so is
 `--apply`, which the user typed to write the whole table. With nobody there to
 say it, each is only proposed, with its quote: under Jira so is every epic.
 

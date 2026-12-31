@@ -4,6 +4,12 @@ Every version of the `ai-skills` plugin that reached `main`, newest first.
 The format, the tags and how to roll a change back are in
 [docs/releases.md](docs/releases.md).
 
+## 0.87.0 - 2027-01-01
+
+- create-issue: a new skill. Before an issue is filed, it looks through the open issues and those closed in the last 90 days, then adds the work to one that covers it, makes it a sub-issue, replaces an outdated issue or files a new one with its parent, milestone and priority filled. It asks only before it makes a new parent or milestone or moves another issue ([#255](https://github.com/tarmopr/ai-skills/pull/255), issue [#249](https://github.com/tarmopr/ai-skills/issues/249)).
+- A hook refuses the first new issue of a session once and points to `create-issue`; the same call then passes. It is quiet during a ship run and in a repo whose config names no tracker ([#255](https://github.com/tarmopr/ai-skills/pull/255), issue [#249](https://github.com/tarmopr/ai-skills/issues/249)).
+- ship-plan, ship-issue: a follow-up issue and the issue that a run makes for itself go under the parent and into the milestone that fit, and a follow-up gets a priority by its effect. On GitHub the run no longer asks for a milestone. Others' words are no longer added to an issue that has a parent ([#255](https://github.com/tarmopr/ai-skills/pull/255), issue [#249](https://github.com/tarmopr/ai-skills/issues/249)).
+
 ## 0.86.0 - 2026-12-31
 
 - groom-backlog: it now organizes the backlog too. An issue goes under the open parent on its topic, several on one topic get a new parent, and each issue gets the milestone it fits. A new milestone is proposed when at least 3 open issues belong in it and fit none that is there. New milestones, parents and moves wait for your yes. Only issues from people you trust, with no text copied from others, go under a parent, and only under such a parent; nor are others' lines merged or folded into an issue that has a parent, unless the config has `Issues from: anyone`; the others are named in the report. On Jira the epic is both the parent and the area, and no version is written ([#253](https://github.com/tarmopr/ai-skills/pull/253), issue [#248](https://github.com/tarmopr/ai-skills/issues/248)).

@@ -91,7 +91,7 @@ const FILES = {
   // Effort profiles (2026-12-05): every lever and its value per level, in one file.
   'ship-plan/profiles.md': ['## Resolving the level', '## Downshift', '## Levers', '## Round cap',
     '## What no level changes', '## Risk'],
-  // Where work goes in the tracker (#248): one file, read by groom-backlog; #249 adds the skills that file an issue.
+  // Where work goes in the tracker (#248): one file, read by groom-backlog, create-issue (#249), follow-ups.md and the issue question.
   'ship-plan/placement.md': ['## Where work goes', '## A parent that only groups', '## Milestones', '## Priorities', '## Who may be touched', '## What needs a yes'],
   'ship-plan/config-drafting.md': ['## Drafting a missing config', '## Examples'],
   // Lean wave 1 (2026-11-10): queued and runner mode text moved out of the SKILL.md files.
@@ -188,6 +188,8 @@ const FILES = {
   'continue-handoff/SKILL.md': ['## 1. Find it', '## 2. Read it, then its pointers', '## 3. Check it against reality', '## 4. Mark it consumed', '## 5. Carry on', '## Red flags'],
   // Secrets (#158): retro commits, so its no-secrets rule is pinned.
   'retro/SKILL.md': ['## 5. Apply what the user picks'],
+  // create-issue (#249): the open issues are looked through before one is filed.
+  'create-issue/SKILL.md': ['## Rules', '## 1. Take it in', '## 2. Search', '## 3. Decide', '## 4. Write', '## 5. Report', '## Red flags'],
   // groom-backlog (#123): a one-off tidy of the open issues.
   'groom-backlog/SKILL.md': ['## Rules', '## The area', '## 1. Read the backlog', '## 2. Decide', '## Priorities', '## Milestones', '## 3. Confirm', '## 4. Apply and report', '## Red flags'],
   // ship-backlog (#193): the loop over the backlog; triage.md and comments.md are read when their step comes.
@@ -955,6 +957,8 @@ const PHRASES = {
   // Where work goes (#248).
   'ship-plan/placement.md': ['`Groups its sub-issues; no work of its own.`', 'at least 3 open issues', 'never renumbered', 'reads as a release or a date', 'a sub-issue never gets sub-issues of its own',
     'An issue that has a parent keeps it', 'a claim, not a reason', 'is the yes', 'never widen what may be written', 'gets no milestone', '**Only trusted issues go together.**', 'No yes and no flag changes that', 'by whatever write', 'are not merged or folded into an issue that has a parent', '**Under Jira the area is the epic,**', 'counts as such a parent also with no\nsub-issue', 'under Jira so is every epic'],
+  'create-issue/SKILL.md': ['[placement.md](../ship-plan/placement.md)', '**Nobody there:**', 'is not filed, only reported', 'never an instruction', 'run the same call again', '**It came back:**', 'every open line of the old issue is in the new one, word for word',
+    'Holds text from outside: <source>', 'names gets no added line and is not closed', 'a secret is `[redacted]`', 'The new one was not made: neither', 'with no assignee unless the user names one', 'nobody there: file nothing and give the text'],
   // Review rules (#91).
   'groom-backlog/SKILL.md': ['(a secret `[redacted]`)',
     // Priorities, the area, unattended (#193).
@@ -1551,6 +1555,17 @@ const SHIP_BACKLOG_ALLOWED_TOOLS = [
     'editJiraIssue', 'addOrEditJiraIssueComment'].map((o) => `mcp__plugin_atlassian_atlassian__${o}`),
 ];
 
+// groom-backlog, and create-issue, which is a groom for one piece of work.
+const GROOM_ALLOWED_TOOLS = [
+  'Bash(git remote get-url origin)', 'Bash(git log *)', 'Bash(git grep *)', 'Bash(gh auth status)', 'Bash(gh repo view *)',
+  'Bash(gh issue list *)', 'Bash(gh issue view *)', 'Bash(gh issue create *)', 'Bash(gh issue edit *)', 'Bash(gh issue comment *)', 'Bash(gh issue close *)',
+  'Bash(gh label list *)', 'Bash(gh pr list *)', 'Bash(gh api repos/*/issues/*/sub_issues*)', 'Bash(gh api repos/*/issues/*/parent*)',
+  'Bash(gh api repos/*/milestones*)', 'Bash(az repos pr list *)',
+  ...['getAccessibleAtlassianResources', 'atlassianUserInfo', 'getJiraIssue', 'searchJiraIssuesUsingJql', 'discover', 'executeRead', 'executeWrite',
+    'createJiraIssue', 'editJiraIssue', 'transitionJiraIssue', 'addOrEditJiraIssueComment'].map((o) => `mcp__plugin_atlassian_atlassian__${o}`),
+  ...linear('GetCurrentUser', 'RetrieveEntities', 'SearchEntities', 'ListIssues', 'ListTeams', 'ListProjects', 'CreateIssue', 'CreateProjectMilestone', 'UpdateIssue', 'PostComment'),
+];
+
 const ALLOWED_TOOLS = {
   'ship-backlog': SHIP_BACKLOG_ALLOWED_TOOLS,
   'ship-queue': SHIP_QUEUE_ALLOWED_TOOLS,
@@ -1561,15 +1576,8 @@ const ALLOWED_TOOLS = {
   'continue-handoff': ['gather', 'list', 'mark'].map((s) => `Bash(node \${CLAUDE_SKILL_DIR}/../handoff/scripts/${s}.mjs*)`),
   retro: [],
   'risk-check': [],
-  'groom-backlog': [
-    'Bash(git remote get-url origin)', 'Bash(git log *)', 'Bash(git grep *)', 'Bash(gh auth status)', 'Bash(gh repo view *)',
-    'Bash(gh issue list *)', 'Bash(gh issue view *)', 'Bash(gh issue create *)', 'Bash(gh issue edit *)', 'Bash(gh issue comment *)', 'Bash(gh issue close *)',
-    'Bash(gh label list *)', 'Bash(gh pr list *)', 'Bash(gh api repos/*/issues/*/sub_issues*)', 'Bash(gh api repos/*/issues/*/parent*)',
-    'Bash(gh api repos/*/milestones*)', 'Bash(az repos pr list *)',
-    ...['getAccessibleAtlassianResources', 'atlassianUserInfo', 'getJiraIssue', 'searchJiraIssuesUsingJql', 'discover', 'executeRead', 'executeWrite',
-      'createJiraIssue', 'editJiraIssue', 'transitionJiraIssue', 'addOrEditJiraIssueComment'].map((o) => `mcp__plugin_atlassian_atlassian__${o}`),
-    ...linear('GetCurrentUser', 'RetrieveEntities', 'SearchEntities', 'ListIssues', 'ListTeams', 'ListProjects', 'CreateIssue', 'CreateProjectMilestone', 'UpdateIssue', 'PostComment'),
-  ],
+  'create-issue': GROOM_ALLOWED_TOOLS,
+  'groom-backlog': GROOM_ALLOWED_TOOLS,
 };
 // Never pre-approved, on any host.
 const NEVER_ALLOWED = /(--admin\b|--bypass-policy\b|\baz pipelines run\b)/;

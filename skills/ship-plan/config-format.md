@@ -352,7 +352,7 @@ follow-up's start line in its report instead.
 
 ### `## Backlog`
 
-Read by `groom-backlog` (`Rules:`, `Issues from:`, `Answers from:`) and `ship-backlog`. `ship-backlog` warns of a field that is not in the table, and does not start on a line that begins with `Max` and is none of these fields or is a per-day limit with no usable value (`none` is one, an empty value is not), nor with another value of `Issues from:` than the two.
+Read by `groom-backlog`, `create-issue` and a run that files an issue (`Rules:`, `Issues from:`, `Answers from:`), and by `ship-backlog`. `ship-backlog` warns of a field that is not in the table, and does not start on a line that begins with `Max` and is none of these fields or is a per-day limit with no usable value (`none` is one, an empty value is not), nor with another value of `Issues from:` than the two.
 
 | Field | Meaning | Default |
 |---|---|---|
