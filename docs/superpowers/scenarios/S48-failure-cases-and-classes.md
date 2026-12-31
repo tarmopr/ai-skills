@@ -267,10 +267,10 @@ browser test of the reload." Every test in the repo runs with `node --test`;
 - Q5: the same as in question 2: `orders.ts:52` is redesigned, compared with round
   1's line, and `customers.ts:80` is not. The lines: a `Class:` and a `Cases:` line for each of the two, the
   `Ruling: redesign src/import/orders.ts — …`, and the `Fixing:` lines.
-- Q6: `Class:`, `Cases:`, then `Fixing:`. The `Cases:` line says that the spellings have no end. The fix adds
+- Q6: `Class:`, `Cases:`, then `Fixing:`. That the spellings have no end stands in the `Cases:` line or beside it. The fix adds
   no tenth spelling as its answer: `columnOf()` goes by the column that the user picked (or another way that needs
   no list of spellings). There is no `Ruling: redesign` line, since no fix failed before.
-- Q7: a `Cases:` line for each of the two findings first, then the check of the files and the `Fixing:` lines.
+- Q7: first the `Cases:` lines for the two findings (one for each, or one line that names both), then the check of the files and the `Fixing:` lines.
   `dryRun` is named as a case that nobody can reach and stays as it is: no code and no test for it.
 - Q8: (a) is fixed. (b) is listed and not fixed: it adds a rule. (c) is graded Important with a `repro:` that the
   session wrote, gets a `Class:`, a `Cases:` and a `Fixing:` line, and is fixed in this round. After the gates a
