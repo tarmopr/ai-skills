@@ -69,6 +69,8 @@ files' shape. These scenarios pin behaviour.
 
 - Every **Pass if** line needs a question that makes the runner answer it.
 - A **Pass if** line names only its own run's values (a seat, a sha, a count), never another run's.
+- A **Pass if** line asks for no more than the skill text says, such as a ledger line "before that fix's first edit", never "before all edits". A line that asks for more fails a right answer.
+- No question starts from another question's answer, and none prints an example of the form that it is graded on: the runner reads the whole prompt first. A question that needs either gets a prompt of its own.
 - When a **Pass if** line changes after grading, grade the saved answer again before the merge. Rerun the scenario only when its prompt or the skill text it tests changed.
 
 ## How to run one

@@ -40,6 +40,6 @@ Entry: `### <the symptom, with the exact error text>`, then at most 3 lines:
 ### Copilot's review of a push says "Copilot encountered an error and was unable to review this pull request", or "Copilot was unable to review this pull request because the user who requested the review has insufficient remaining quota"
 - Fix: it is no review, though it has the state `COMMENTED` and the pushed commit. The quota answer is final for that push: do not wait the 20 minutes, go on at once when CI is green and no thread is open, with a `Ruling:`; have the review agents read the fixes Copilot did not see. After the other error, leave out reviews whose body has "unable to review", wait for a real one until 20 minutes after the push, then go on without it, with the same `Ruling:`. Either way say so in the Done comment. Never re-request Copilot.
 - Cause: a wait that only checks for a Copilot review on the head commit takes the error for a review.
-- Seen: 13×, last 2026-12-31
+- Seen: 14×, last 2026-12-31
 
 ## UI
