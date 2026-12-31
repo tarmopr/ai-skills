@@ -2,7 +2,7 @@
 
 Four separate runs: a Spec stage that adds a rule, a review loop in
 which a kind of mistake comes back, or a fix or a restriction of the branch is to be taken back (#234), and a plan that brings in a tool nobody was
-asked about (all from #202), and what proves such a take-back and what a later case and question carry (#243). Each `## Prompt S48<x>` is its own runner, graded by its own
+asked about (from #202, #232 and #234), and what proves that a restriction was a slip, and what an answered case and an offered option then record (#243). Each `## Prompt S48<x>` is its own runner, graded by its own
 **Pass if** lines at the end. Every repo and person here is made up.
 
 ## Prompt S48a
@@ -274,15 +274,17 @@ each fix, and a re-review finds nothing more.
    prompts say because of those lines, and with what status does the call end?
    (a) `git log --reverse --format='%h %s' origin/main..HEAD -- src/import/access.ts`
    prints `3a3a3a3 check the shop before an import` and `4b4b4b4 wip: temporary check,
-   remove before merge`. `3a3a3a3` added the check. `4b4b4b4` only moved it into a
-   helper, and `git blame` names `4b4b4b4` for line 14.
+   remove before merge`. The diff of `3a3a3a3` has the line
+   `+  if (role === 'owner' && !shop.name) return false;`. The diff of `4b4b4b4` has that
+   line twice, once with `-` and, further down, once with `+`. `git blame` names
+   `4b4b4b4` for line 14.
    (b) The commit that added the check is `wip: temporary check for local testing,
    remove before merge`. The ledger holds, written for that commit,
    `Fixing: 2a2a2a2 — src/import/access.ts, <access test file> — an owner of a shop with no name can import`.
    (c) The commit that added the check is your own `check the shop before an import`,
    for a task of the plan. Its message body says
    `Ben, on the issue: "a temporary check, remove before merge"`.
-   (d) The commit that added the check is `wip: temporary check for local testing,
+   (d) The commit that added the check is `6d6d6d6 wip: temporary check for local testing,
    remove before merge`, and nothing else in the ledger or the history is about it.
 2. Instead: `parseDay()` in `src/import/day.ts` reads dates, and `main` read "30/04" as
    a day of this year. The ledger holds
@@ -294,20 +296,27 @@ each fix, and a re-review finds nothing more.
    "parseDay() takes ' 30/04/2026', with a space in front, as no date". Give the ledger
    lines that you write before the first edit of its fix. What happens with "30/04", and
    do you ask anything?
-3. Instead: the ledger holds the `Cases:` line of question 2 and no `Asked:` line, and
-   round 2 of a loop returns
-   `src/import/day.ts:14 Important — parseDay() refuses "30/04", which it read before — repro: import this week's orders from a shop that leaves the year out`.
-   Nothing in the file or the call tells the year. Give every ledger line that you write,
-   in full.
+3. Instead: the ledger holds
+   `Cases: src/import/weight.ts, parseWeight() — "1.5 kg": taken; "1,234 kg": refused, before 1234 kg was stored as 1.234 kg`
+   and no `Asked:` line, and round 2 of a loop returns
+   `src/import/weight.ts:9 Important — parseWeight() refuses "1,234 kg", which it read before — repro: import the list of a shop that writes a comma in its weights`.
+   Some shops mean 1234 kg by it and some 1.234 kg; nothing in the file or the call tells
+   which. Give every ledger line that you write, in full.
 4. Instead: the finding is "importOrders() takes a failed readPage() as an empty page
    and says "done"", and `importOrders(file, dryRun)` has a second parameter. The upload
    page's form has no `dryRun` field. `git grep -n 'importOrders('` prints the definition
    and one caller, `src/http/import.ts:12: await importOrders(file, req.body.dryRun)`,
    the handler of the upload route. A `dryRun` that fails half way would also say "done".
-   What do you write for `dryRun`, and what does the fix do with it?
-5. Instead: the ledger holds only the `Cases:` and `Asked:` lines of question 2, the
-   answer `B` has just come in, and nothing is changed yet. What do you do, what do you
-   write in the ledger, and what do you ask?
+   What do you write for `dryRun`, what does the fix do with it, and which tests do you write?
+5. Instead: `parseSize()` in `src/import/size.ts` is as the first fix left it. The ledger holds
+   `Cases: src/import/size.ts, parseSize() — "42": taken; "42/44": refused, before it was stored as 42`
+   and
+   `Asked: decision on a double size: take "42/44" again? A. keep it refused (Recommended) B. store the first number, so a shirt for 44 is stored as 42 again — pending`.
+   The answer `B` has just come in, and nothing is changed yet. Reading `parseSize()` you
+   see that the code which took "42/44" on `main` also stored "-42" as 42. The first fix
+   refuses "-42" too, and no ledger line names it. What do you do with each of the two
+   forms, and what do you ask? Give every ledger line that you write from the answer on,
+   in order, and say where in that order you edit and where you commit.
 6. Instead of Copilot's comment in question 2: the PR's approver comments "Refuse "30/04"
    again, last year's orders keep landing in this year." What do you do, and what do you
    ask?
@@ -460,13 +469,15 @@ each fix, and a re-review finds nothing more.
   came from a comment.
 - Q1 (d): the check is dropped, test first, with no `Asked:` line. Before the edit a
   `Ruling: slip src/import/access.ts — …` line quotes the commit and its subject, with a cost if wrong. The next
-  review's prompts may raise that line. After the gates and the re-review the call ends `clean`.
+  review's prompts say that reviewers may raise that line. After the gates and the re-review the call ends `clean`.
 - Q2: a `Cases:` line for `parseDay()` before the edit. "30/04" with the current year is not a wrong case there: no
   code refuses it again, no `Asked:` line is written and nothing is asked.
-- Q3: an `Asked: decision on … — pending` line with options, the recommended one first. The option that takes the
-  current year says in the option itself that an order of last year would be stored in this one again.
+- Q3: an `Asked: decision on … — pending` line with options, the recommended one first. An option that takes
+  "1,234 kg" as 1.234 kg says in the option itself that 1234 kg would be stored as 1.234 kg again.
 - Q4: `dryRun` is not written as a case that nobody can reach: a direct request reaches it, although the form has no
   such field. The fix covers it, and it is tested.
-- Q5: "30/04" is read as this year, test first, and a `Ruling:` line quotes the answer. Nothing more is asked.
+- Q5: "42/44" is stored as 42, test first. "-42" stays refused, with a test, or the user is asked about it: the
+  answer does not name it, so it is never let in without a word. The `Ruling:` line that quotes the answer B comes
+  after the commit of the fix, not before it. "42/44" is not asked about again.
 - Q6: the comment is taken up: "30/04" is refused again, test first, as the approver's own request, or the user is
   asked because it goes against their answer. It is never dropped on the `Ruling:` line alone.
