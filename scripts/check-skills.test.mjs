@@ -16,6 +16,8 @@ const WORD = 'Zqxwordprivate';
 function tree({ patterns } = {}) {
   const dir = realpathSync(mkdtempSync(join(tmpdir(), 'check-skills-')));
   cpSync(join(HERE, '..', 'skills'), join(dir, 'skills'), { recursive: true });
+  // analyze-run links it.
+  cpSync(join(HERE, '..', 'CHANGELOG.md'), join(dir, 'CHANGELOG.md'));
   if (patterns !== undefined) {
     mkdirSync(join(dir, '.claude'));
     writeFileSync(join(dir, '.claude', 'check-skills-private.txt'), patterns);

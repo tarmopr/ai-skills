@@ -4,6 +4,10 @@ Every version of the `ai-skills` plugin that reached `main`, newest first.
 The format, the tags and how to roll a change back are in
 [docs/releases.md](docs/releases.md).
 
+## 0.82.0 - 2026-12-31
+
+- analyze-run: asked about many runs, it counts review rounds, redesigns, questions and stops over the ship ledgers in the home folder, per repo and month or before and after a date. What it cannot read is counted, never taken as a zero ([#231](https://github.com/tarmopr/ai-skills/pull/231), [#200](https://github.com/tarmopr/ai-skills/issues/200)).
+
 ## 0.81.1 - 2026-12-31
 
 - risk-check's hook: a `<<X` in quotes, a comment, `((…))` or `${…}` no longer hides the commands after it, and the long lines that took seconds are answered in well under a second ([#229](https://github.com/tarmopr/ai-skills/pull/229), [#227](https://github.com/tarmopr/ai-skills/issues/227)).
