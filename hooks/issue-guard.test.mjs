@@ -1,0 +1,100 @@
+// Tests for the create-issue reminder hook. Run: node --test hooks/*.test.mjs
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, utimesSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { firstTime, hasTracker, isCreate } from './issue-guard.mjs';
+
+const CREATE = 'gh issue create -R o/r --title t --body-file f';
+const bash = (command) => ({ tool_name: 'Bash', tool_input: { command } });
+
+test('each way to create an issue is seen', () => {
+  for (const c of [CREATE, 'gh issue new', 'gh -R o/r issue create', `cd a && ${CREATE}`, `url=$(${CREATE})`, `for t in a b; do ${CREATE}; done`]) assert.equal(isCreate(bash(c)), true, c);
+  for (const t of ['mcp__plugin_atlassian_atlassian__createJiraIssue', 'mcp__plugin_linear_linear__CreateIssue', 'mcp__linear__create_issue', 'mcp__github__create_issue']) assert.equal(isCreate({ tool_name: t, tool_input: {} }), true, t);
+  assert.equal(isCreate({ tool_name: 'mcp__plugin_github_github__issue_write', tool_input: { method: 'create' } }), true);
+});
+
+test('another call is not', () => {
+  for (const c of ['gh issue list', 'gh issue edit 5 --add-label x', 'gh issue create --help', 'gh pr create --title "gh issue create"', `git commit -m "${CREATE}"`, `git commit -m "$(cat <<'EOF'\n${CREATE}\nEOF\n)"`, `echo ${CREATE}`, undefined]) assert.equal(isCreate(bash(c)), false, c);
+  assert.equal(isCreate({ tool_name: 'mcp__plugin_github_github__issue_write', tool_input: { method: 'update' } }), false);
+  for (const t of ['mcp__plugin_linear_linear__UpdateIssue', 'mcp__plugin_atlassian_atlassian__createJiraIssueLink', 'CreateIssue', undefined]) assert.equal(isCreate({ tool_name: t, tool_input: {} }), false, String(t));
+});
+
+test('a config has a tracker by its line or, without one, by its section', () => {
+  for (const c of ['## Repo\n- Tracker: github\n', '## repo\r\n- Tracker: `jira`\r\n', '## Repo\n- Host: github\n\n## Linear\n- Team: ENG\n', '## GitHub Issues\n']) assert.equal(hasTracker(c), true, c);
+  for (const c of ['', '## Repo\n- Tracker: none\n\n## Jira\n- Project: X\n', '## Repo\n- Host: github\n', '<!--\n## Linear\n-->\n', '```\n## Linear\n```\n', '## Repo\n- Tracker:\n']) assert.equal(hasTracker(c), false, c);
+});
+
+test('a session is told once; old marks go, and no mark means no refusal', () => {
+  const dir = join(mkdtempSync(join(tmpdir(), 'issue-guard-')), 'marks');
+  assert.deepEqual([firstTime(dir, 'a'), firstTime(dir, 'a'), firstTime(dir, 'b')], [true, false, true]);
+  const old = new Date(Date.now() - 8 * 86400e3);
+  utimesSync(join(dir, 'a'), old, old);
+  assert.equal(firstTime(dir, 'c'), true);
+  assert.deepEqual(readdirSync(dir).sort(), ['b', 'c']);
+  for (const id of ['', undefined, '../x', 'a/b', '.']) assert.equal(firstTime(dir, id), false, String(id));
+  const file = join(dir, 'b');
+  assert.equal(firstTime(join(file, 'marks'), 'd'), false);
+});
+
+const clean = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^(GIT_|SHIP_|CLAUDE)/.test(k)));
+function world(config = '## Repo\n- Tracker: github\n') {
+  const top = mkdtempSync(join(tmpdir(), 'issue-guard-'));
+  const repo = join(top, 'repo');
+  mkdirSync(join(repo, '.claude'), { recursive: true });
+  execFileSync('git', ['init', '-q', repo], { env: { ...clean, GIT_CONFIG_GLOBAL: '/dev/null' } });
+  if (config != null) writeFileSync(join(repo, '.claude', 'ship-plan.md'), config);
+  const env = { ...clean, HOME: top, GIT_CONFIG_GLOBAL: '/dev/null', CLAUDE_PLUGIN_DATA: join(top, 'data') };
+  const run = (input = {}, more = {}) => {
+    const text = typeof input === 'string' ? input : JSON.stringify({ session_id: 's1', cwd: repo, ...bash(CREATE), ...input });
+    const r = spawnSync(process.execPath, [fileURLToPath(new URL('./issue-guard.mjs', import.meta.url))], { input: text, encoding: 'utf8', env: { ...env, ...more } });
+    assert.equal(r.status, 0, r.stderr);
+    return r.stdout ? JSON.parse(r.stdout).hookSpecificOutput : null;
+  };
+  return { repo, env, run };
+}
+
+test('hook: the first create of a session is refused with the skill named, the next passes', () => {
+  const { repo, run } = world();
+  assert.equal(run(bash('gh issue list')), null);
+  const out = run();
+  assert.deepEqual([out.hookEventName, out.permissionDecision], ['PreToolUse', 'deny']);
+  assert.match(out.permissionDecisionReason, /create-issue/);
+  assert.match(out.permissionDecisionReason, /same call again/);
+  assert.equal(run(), null);
+  assert.equal(run({ session_id: 's2', cwd: join(repo, '.claude') }).permissionDecision, 'deny');
+});
+
+test('hook: quiet in a ship child, during a live run and in a repo with no tracker, and it leaves no mark there', () => {
+  for (const name of ['SHIP_RUNNER', 'SHIP_QUEUE_PARENT', 'SHIP_UNATTENDED']) {
+    const { env, run } = world();
+    assert.equal(run({}, { [name]: '1' }), null, name);
+    assert.equal(existsSync(env.CLAUDE_PLUGIN_DATA), false, name);
+  }
+  const live = world();
+  const ledger = join(live.repo, '.superpowers', 'ship-plan', 'x');
+  mkdirSync(ledger, { recursive: true });
+  writeFileSync(join(ledger, 'ledger.md'), 'Phase: implement | Issue: #1\n');
+  assert.equal(live.run(), null);
+  assert.equal(world(null).run(), null);
+  assert.equal(world('## Repo\n- Tracker: none\n').run(), null);
+});
+
+test('hook: what it cannot read or write allows the call', () => {
+  const { run } = world();
+  assert.equal(run('not json'), null);
+  assert.equal(run({ session_id: undefined }), null);
+  assert.equal(run({}, { CLAUDE_PLUGIN_DATA: '' }), null);
+});
+
+test('hooks.json runs it on Bash and on the create tools', () => {
+  const { hooks } = JSON.parse(readFileSync(new URL('./hooks.json', import.meta.url), 'utf8'));
+  const mine = hooks.PreToolUse.filter((h) => h.hooks.some((x) => x.command.includes('issue-guard.mjs')));
+  assert.equal(mine.length, 1);
+  const matcher = new RegExp(`^(?:${mine[0].matcher})$`);
+  for (const t of ['Bash', 'mcp__plugin_atlassian_atlassian__createJiraIssue', 'mcp__plugin_linear_linear__CreateIssue', 'mcp__github__create_issue', 'mcp__plugin_github_github__issue_write']) assert.match(t, matcher);
+  for (const t of ['Agent', 'mcp__plugin_linear_linear__UpdateIssue', 'mcp__plugin_atlassian_atlassian__createJiraIssueLink']) assert.doesNotMatch(t, matcher);
+});
