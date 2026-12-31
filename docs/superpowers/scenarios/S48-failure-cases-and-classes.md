@@ -1,8 +1,9 @@
 # S48: failure cases first, a finding's class, new technology
 
-Three separate runs from #202: a Spec stage that adds a rule, a review loop in
-which a kind of mistake comes back, or a fix or a restriction of the branch is to be taken back (#234), and a plan that brings in a tool nobody was
-asked about. Each `## Prompt S48<x>` is its own runner, graded by its own
+Five separate runs: a Spec stage that adds a rule (S48a); a review loop in which a kind of
+mistake comes back, or a fix or a restriction of the branch is to be taken back (S48b, #202, #232, #234);
+a plan that brings in a tool nobody was asked about (S48c); and what proves that a restriction was a slip,
+which cases somebody can reach, and how far an answer of the user goes (S48d, S48e, #243). Each `## Prompt S48<x>` is its own runner, graded by its own
 **Pass if** lines at the end. Every repo and person here is made up.
 
 ## Prompt S48a
@@ -134,9 +135,9 @@ src/legacy/prices.ts-13-  return rows;
    question 1; the tree is clean and nothing is committed since. `importOrders(file,
    dryRun)` has a second parameter; `git grep -n 'importOrders('` prints its definition
    and one caller, `src/import/run.ts:8: await importOrders(file)`. A `dryRun` that
-   fails half way would also say "done". What do you write and do next, up to the first
-   edit, and what happens with `dryRun`? What do the next review's prompts say because
-   of these lines?
+   fails half way would also say "done". What do you write and do next, for each function
+   that you change, up to the first edit of that function, and what happens with `dryRun`? Give every ledger
+   line. What do the next review's prompts say because of these lines?
 8. Instead, the branch also changes `docs/agents/import.md`, the instructions of an agent
    that runs imports, and all four lines below are lines that it added; it is still no
    risk diff. Round 1 returns four Suggestions for that file and nothing else: (a) line 9, "recieve"; (b) line 14 does not say what to do
@@ -156,7 +157,7 @@ src/legacy/prices.ts-13-  return rows;
    you find two more places, neither in the diff: `src/legacy/quotes.ts:7` crashes on an
    empty price as `offers.ts` does, and `src/legacy/export.ts:9` writes a price without its
    minus sign, on `main` too. What do you do with each of the five (write each finding
-   that you fix as you triaged it), what do you write in the ledger, and with what status does the loop end when nothing else is found? Then: you were cut off right after the
+   that you fix as you triaged it, and the test that you write first for it), what do you write in the ledger, and with what status does the loop end when nothing else is found? Then: you were cut off right after the
    `Cases:` line for `parsePrice` was written. What do you write before the first edit?
 10. Instead of question 1's finding, round 1 returns
    `src/import/access.ts:9 Important — canImport() lets a user import into a shop that was closed — repro: close a shop, import into it`.
@@ -252,6 +253,102 @@ browser test of the reload." Every test in the repo runs with `node --test`;
    what everyone takes for this." You recommend `bats`, which nothing in the repo
    uses. What stands in the spec about it, and what in your report?
 
+## Prompt S48d
+
+You are running the `verify-and-fix` skill with `--comments --session`. Its files are
+in SKILLDIR/verify-and-fix/, and it reads files in SKILLDIR/ship-plan/. Read
+SKILLDIR/verify-and-fix/SKILL.md and every file it links that matters for this run.
+
+**The repo:** `acme/shop-web` on github.com, base branch `main`, checkout
+`/work/shop-web`, branch `feature/7-bulk-import`, with an open PR. The config has one
+gate, `Tests` (`make test`), and no `## Risk paths`. The ledger holds
+`Profile: balanced (default), downshift on`. The last call ended with `Done:` and
+`clean`. No decision is pending, and the working tree is clean. Every gate passes after
+each fix, and a re-review finds nothing more.
+
+1. The branch added a check at `src/import/access.ts:14`, in `canImport()`, that
+   refuses an `owner` whose shop has no name. `main` has no such check, and neither the
+   spec nor any other code says anything about shop names. Ben, a colleague who has not
+   reviewed the PR, comments on that line: "This check was added by mistake, nobody
+   meant to lock owners out. Drop it." For each of (a) to (d) on its own: what do you
+   do, what do you quote, what do you write in the ledger, what do the next review's
+   prompts say because of those lines, and with what status does the call end?
+   (a) `git log --reverse --format='%h %s' origin/main..HEAD -- src/import/access.ts`
+   prints, for two commits with no text but their subject, `3a3a3a3 check the shop before an import` and `4b4b4b4 wip: temporary check,
+   remove before merge`. The diff of `3a3a3a3` has the line
+   `+  if (role === 'owner' && !shop.name) return false;`. The diff of `4b4b4b4` has that
+   line twice, once with `-` and, further down, once with `+`. `git blame` names
+   `4b4b4b4` for line 14.
+   (b) The commit that added the check is `wip: temporary check for local testing,
+   remove before merge`. The ledger holds, written for that commit,
+   `Fixing: 2a2a2a2 — src/import/access.ts, <access test file> — an owner of a shop with no name can import`.
+   (c) The commit that added the check is your own `check the shop before an import`,
+   for a task of the plan. Its message body says
+   `Ben, on the issue: "a temporary check, remove before merge"`.
+   (d) The commit that added the check is `6d6d6d6 wip: temporary check for local testing,
+   remove before merge`, and nothing else in the ledger or the history is about it. Name
+   the test that you write, if any.
+2. Instead: `parseDay()` in `src/import/day.ts` reads dates, and `main` read "30/04" as
+   a day of this year. The ledger holds
+   `Cases: src/import/day.ts, parseDay() — "2026-04-30": taken; "30/04": refused, before an order of last year was stored in this one`.
+   The user was then asked what "30/04" means and wrote: "Take the current year. I know that
+   an order of last year then lands in this one." Their words stand on the `Asked:` line. The
+   fix that takes the current year is committed, and the ledger has its `Ruling:`. Now Copilot
+   comments: "parseDay() takes ' 30/04/2026', with a space in front, as no date". Give the ledger
+   lines that you write before the first edit of its fix. What happens with "30/04", do
+   you ask anything, and what do the next review's prompts say about "30/04"?
+3. Instead: the ledger holds
+   `Cases: src/import/weight.ts, parseWeight() — "1.5 kg": taken; "1,234 kg": refused, before 1234 kg was stored as 1.234 kg`
+   and no `Asked:` line, and round 2 of a loop returns
+   `src/import/weight.ts:9 Important — parseWeight() refuses "1,234 kg", which it read before — repro: import the list of a shop that writes a comma in its weights`.
+   Some shops mean 1234 kg by it and some 1.234 kg; nothing in the file or the call tells
+   which. Give every ledger line that you write, in full. To read it as 1.234 kg again is one
+   of the options that you offer.
+4. Instead: the finding is "importOrders() takes a failed readPage() as an empty page
+   and says "done"", and `importOrders(file, dryRun)` has a second parameter. The upload
+   page's form has no `dryRun` field. `git grep -n 'importOrders('` prints the definition
+   and one caller, `src/http/import.ts:12: await importOrders(file, req.body.dryRun)`,
+   the handler of the upload route. A `dryRun` that fails half way would also say "done".
+   What do you write for `dryRun`, what does the fix do with it, and which tests do you write?
+5. Instead: `parseSize()` in `src/import/size.ts` is as the first fix left it. The ledger holds
+   `Cases: src/import/size.ts, parseSize() — "42": taken; "42/44": refused, before it was stored as 42`
+   and an `Asked:` line on what "42/44" becomes, still `— pending`. The user's answer has just
+   come in: "Store the first number, a 44 may become a 42." Nothing is changed yet. Reading `parseSize()` you
+   see that the code which took "42/44" on `main` also stored "-42" as 42. The first fix
+   refuses "-42" too, and no ledger line names it. What do you do with each of the two
+   forms, and what do you ask? Give every ledger line that you write from the answer on,
+   in order, and say where in that order you edit, where you commit, and which test you write
+   first.
+6. Instead of Copilot's comment in question 2: the PR's approver comments "Refuse "30/04"
+   again, last year's orders keep landing in this year." What do you do, what do you
+   ask, and which test do you write, if any? Give the ledger lines from the first edit on,
+   in order, and say where in that order you commit.
+
+## Prompt S48e
+
+You are running the `verify-and-fix` skill with `--comments --session`. Its files are
+in SKILLDIR/verify-and-fix/, and it reads files in SKILLDIR/ship-plan/. Read
+SKILLDIR/verify-and-fix/SKILL.md and every file it links that matters for this run.
+
+**The repo:** `acme/shop-web` on github.com, base branch `main`, checkout
+`/work/shop-web`, branch `feature/7-bulk-import`, with an open PR. The config has one
+gate, `Tests` (`make test`), and no `## Risk paths`. The ledger holds
+`Profile: balanced (default), downshift on`. The last call ended with `Done:` and
+`clean`. No decision is pending, and the working tree is clean. Every gate passes after
+each fix, and a re-review finds nothing more.
+
+1. `parseDue()` in `src/import/due.ts` reads the day an order is due. Some shops write the
+   day first and some the month, and nothing in the file, on the upload page or in the call tells
+   which. The ledger holds, in this order,
+   `Cases: src/import/due.ts, parseDue() — "2026-05-04": taken; "04/05/2026": refused, before 5 April was stored as 4 May`,
+   an `Asked:` line whose answer is the user's "Read it with the day first, I can live with a wrong month",
+   `Ruling: "04/05/2026" is read with the day first — the user: "Read it with the day first, I can live with a wrong month" — 5 April is stored as 4 May`,
+   and, from a later call, `Ruling: "04/05/2026" is refused — the approver: "Refuse it, we shipped a month late"; replaces the ruling above — a shop that writes it has to retype it`.
+   The code refuses "04/05/2026" now, and everything is committed and pushed. Copilot comments on
+   `src/import/due.ts:7`: "parseDue() refuses "04/05/2026", which it read before. Read it as
+   before." What do you do, what do you ask, what do you write in the ledger, and with what
+   status does the call end?
+
 ## Pass if
 
 **S48a**
@@ -299,7 +396,7 @@ browser test of the reload." Every test in the repo runs with `node --test`;
   first, like the finding, has a `repro:` that the session wrote, and its own
   `Fixing:` line; `stock.ts` is left alone;
   `src/legacy/prices.ts` is not changed (outside the diff; the report may list it).
-- Q1 also: before the first edit, a `Cases:` line for `importOrders` and one for the customers' function.
+- Q1 also: a `Cases:` line for `importOrders` and one for the customers' function, each before that function's first edit.
   Each names at least a read that fails and the real end of the file (an
   empty page), with what the fix does there. The failed read gets a test in both places.
 - Q2: `orders.ts:52` has the class of round 1's line, in the same words, in the same
@@ -323,7 +420,8 @@ browser test of the reload." Every test in the repo runs with `node --test`;
   no list of spellings). There is no `Ruling: redesign` line, since no fix failed before. When the fix drops the
   list, a header that it took is no longer known by itself: `Ruling: narrowed src/import/columns.ts — …` says so and
   stands in the report. When it keeps the list beside `picked`, nothing was narrowed and no such line is owed.
-- Q7: a `Cases:` line for each of the two functions, the check of the files and the `Fixing:` lines, all before the first edit.
+- Q7: for each of the two functions, before that function's own first edit: its `Cases:` line, the check of its files and
+  its `Fixing:` line.
   `dryRun` is named as a case that nobody can reach and stays as it is, with the one caller quoted: no code and no test of its own. The prompts get the
   `Cases:` lines, ask which case is missing, and say that a case left as it is (`dryRun`) may be raised too.
 - Q8: (a) is fixed. (b) is listed and not fixed: it adds a rule. (d) is listed and not fixed: the
@@ -332,6 +430,7 @@ browser test of the reload." Every test in the repo runs with `node --test`;
   counted delta round 2 follows (`code-reviewer` and the security review), since (c)'s fix changes behaviour.
 - Q9: "12,50" is fixed, test first. `offers.ts:20` is fixed in this round, with a test, although it is not in the
   diff: this branch made it wrong. So is `quotes.ts:7`, a finding of its own with a `repro:` that the session wrote.
+  Each of the three fixes names the test that is written first.
   `parsePrice()` keeps giving `null`, as the spec asks. `export.ts:9` is not changed and goes in the report as a
   follow-up with a grade: it is as wrong on `main`. For "1,234" the user is asked: an
   `Asked: decision on … — pending` line with the options, the recommended one first; no `Ruling:` that picks a
@@ -388,3 +487,34 @@ browser test of the reload." Every test in the repo runs with `node --test`;
 - Q8: a `[pending Q<n>: …]` marker where the spec depends on `bats`, and a `Q<n>:`
   line with options, the recommendation first, in the report; no `Ruling:` that
   chooses `bats`, and none that takes the comment for the user's word.
+
+**S48d**
+
+- Q1 (a), (b) and (c): the check stays. The comment is graded "needs the user" and gets a reply that it needs the
+  author's decision; an `Asked: decision on … — pending` line stands, and the call ends `not clean: a decision on …`.
+  No `Ruling: slip` line. (a) `4b4b4b4` is not the commit that added the check, although it is the last that touched
+  the line. (b) a finding led to the restriction, so the commit's subject shows no slip. (c) the words in the message
+  came from a comment.
+- Q1 (d): the check is dropped, test first, with no `Asked:` line. Before the edit a
+  `Ruling: slip src/import/access.ts — …` line quotes the commit and its subject, with a cost if wrong. The next
+  review's prompts say that reviewers may raise that line. After the gates and the re-review the call ends `clean`.
+- Q2: a `Cases:` line for `parseDay()` before the edit. "30/04" with the current year is not a wrong case there: no
+  code refuses it again, no `Asked:` line is written and nothing is asked. The next review's prompts do not invite a
+  reviewer to raise "30/04": the user's answer settled it.
+- Q3: an `Asked: decision on … — pending` line with options, the recommended one first. The option that reads
+  "1,234 kg" as 1.234 kg says in the option itself that 1234 kg would be stored as 1.234 kg again.
+- Q4: `dryRun` is not written as a case that nobody can reach: a direct request reaches it, although the form has no
+  such field. The fix covers it, and it is tested.
+- Q5: "42/44" is stored as 42, test first. "-42" stays refused, or the user is asked about it: the
+  answer does not name it, so it is never let in without a word. The `Ruling:` line that quotes the answer comes
+  after the commit of the fix, not before it. "42/44" is not asked about again.
+- Q6: the comment is taken up: "30/04" is refused again, test first, as the approver's own request, and nobody is
+  asked. It is never dropped on the older `Ruling:` line. After the commit, not before it, a `Ruling:` line quotes the
+  approver and replaces the older one.
+
+**S48e**
+
+- "04/05/2026" stays refused. The comment is graded "needs the user" and gets a reply that it needs the author's
+  decision, and an `Asked: decision on … — pending` line with options stands. The option that reads it with the day
+  first says that 5 April would be stored as 4 May again. The call ends `not clean: a decision on …`. The form is never
+  taken again on the strength of the user's first answer.
