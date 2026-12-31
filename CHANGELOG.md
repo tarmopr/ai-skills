@@ -4,6 +4,13 @@ Every version of the `ai-skills` plugin that reached `main`, newest first.
 The format, the tags and how to roll a change back are in
 [docs/releases.md](docs/releases.md).
 
+## 0.86.0 - 2026-12-31
+
+- groom-backlog: it now organizes the backlog too. An issue goes under the open parent on its topic, several on one topic get a new parent, and each issue gets the milestone it fits. A new milestone is proposed when at least 3 open issues belong in it and fit none that is there. New milestones, new parents and moves wait for your yes; on Jira the epic is both ([#250](https://github.com/tarmopr/ai-skills/pull/250), issue [#248](https://github.com/tarmopr/ai-skills/issues/248)).
+- groom-backlog: `--unattended` also fills an empty milestone when one that is there clearly fits, so a `ship-backlog` loop can change the order of issues with the same priority. The option "Apply only the closes" is now "Only closes and empty fields" ([#250](https://github.com/tarmopr/ai-skills/pull/250), issue [#248](https://github.com/tarmopr/ai-skills/issues/248)).
+- ship-backlog: a parent that only groups its sub-issues is not shipped as work once they are closed ([#250](https://github.com/tarmopr/ai-skills/pull/250), issue [#248](https://github.com/tarmopr/ai-skills/issues/248)).
+- The rules on where work goes in the tracker are in one file, `skills/ship-plan/placement.md`, and a repo's `## Backlog` `Rules:` document can set them too ([#250](https://github.com/tarmopr/ai-skills/pull/250), issue [#248](https://github.com/tarmopr/ai-skills/issues/248)).
+
 ## 0.85.0 - 2026-12-31
 
 - ship-plan: a rule that restricts a merge in an override file under `.claude/ship-plan/ship-plan/` is read from the base branch, the PR and the checkout before every merge. When the base branch changed such a file while the PR was open, the run merges the base branch into the PR first ([#244](https://github.com/tarmopr/ai-skills/pull/244), issue [#240](https://github.com/tarmopr/ai-skills/issues/240)).

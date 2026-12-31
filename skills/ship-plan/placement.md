@@ -75,7 +75,7 @@ The first grade that fits (what fits **Low** is not **Medium**):
 |---|---|
 | An empty priority or an empty milestone | Unassigned or the user's, and not in a start or review status. It may have sub-issues or a parent |
 | A sub-issue put under an existing parent | The parent is unassigned or the user's, has no parent itself, and no live ship run holds it. It may be in a start status |
-| A parent for an existing issue, a changed milestone or priority | Unassigned or the user's, not in a start or review status, with no open PR and no open sub-issues, and no live ship run holds it |
+| A parent for an existing issue, a changed milestone or priority | Unassigned or the user's, not in a start or review status, with no open PR, no open sub-issues and no parent in progress, and no live ship run holds it |
 | Its text, a merge, a fold, a close | As the calling skill says |
 
 "The user's" is theirs alone, not one assigned to someone else beside them. A
