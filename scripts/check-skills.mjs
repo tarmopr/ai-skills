@@ -459,7 +459,7 @@ const PHRASES = {
     '**A merge of `<base>` that is due comes before that way back to step 1,**', 'is asked for at once, with no wait for approvals',
     'Fix merge: PR #<n> <sha>', 'before any step of sections 6 and 6b',
     "git grep -a -n -e '' origin/<base>", 'also one that the PR takes out', 'Merge stopped: PR #<n>', 'line once more when a',
-    'read its merge rules and the override files again', 'also when git had nothing to merge',
+    'read its merge rules and the override files again', 'also when git had nothing to merge', '**No merge of `<base>` is due:** gates can be owed all the same', 'line with no `— red:`', 'answer about that line and this PR gives it', 'write `Merge went on: PR #<n>`',
     'post nothing, count no round, do not wait for the checks', '(not one that ends with a merge still open, step 3)'],
   'ship-plan/moved-branch.md': [
     // A secret on the PR before the merge (#161).
@@ -692,7 +692,7 @@ const PHRASES = {
     // A question the config already answers (#201).
     'No `Stale:` line names a log entry',
     // Every rule that restricts a merge (#240).
-    '**A fix-forward or revert that still waits**'],
+    '**A fix-forward or revert that still waits**', 'for a yes to a merge that an override line wants'],
   'ship-plan/open-items.md': [
     // Acceptance criteria before the done status (#109).
     'done status withheld',
@@ -809,7 +809,7 @@ const PHRASES = {
     // A moved PR branch (#178).
     'whose question about its moved branch is pending', 'first do **While the question is pending**',
     // Every rule that restricts a merge (#240).
-    '## An earlier fix PR', "both as the base branch's config has them", 'that no counts for every replacement', 'and the closed PR has an open hold**', 'refusal 1: as PR #<n>', 'could undo what put it right', 'Inside a `/loop` prompt an answer to it counts in no tick', 'unless a fix-forward PR of this run is open'],
+    '## An earlier fix PR', "as the base branch's config has it, covering every environment that `Merge deploys to:` names there or in this checkout's config", '**A free name:**', 'ends `, in place of PR #<n>`', 'the same edit of the ledger writes `Merge refused: PR #<m>', 'that commit has no run: the newest finished one', 'that no counts for every replacement', 'and the closed PR has an open hold**', 'refusal 1: as PR #<n>', 'could undo what put it right', 'Inside a `/loop` prompt an answer to it counts in no tick', 'unless a fix-forward PR of this run is open'],
   // Long waits (#63).
   'ship-plan/long-waits.md': ['never `AskUserQuestion`', 'not one about a moved PR branch whose answer does not count', 'Waiting: handoff', '<your answers>', 'never filled in, not even with the recommended option', '5 minutes',
     'ship-issue\'s resume with no argument (`/ship-issue`) runs only there',
@@ -892,7 +892,7 @@ const PHRASES = {
     // A moved PR branch (#178).
     'nor when the PR branch moved on the host or a conflict is in the merge rules (review-comments.md): those write', "Before every push to an open PR's branch",
     // Every rule that restricts a merge (#240).
-    'git rev-parse --verify --quiet MERGE_HEAD', 'Commit, push, finish and abort nothing',
+    'git rev-parse --verify --quiet MERGE_HEAD', 'Commit, push, finish and abort nothing', '` — red: <the rows that did not pass>` at its end',
     // A question the config already answers (#201).
     'an applied `## Allowed` entry already gives',
     // Failure cases, classes and new technology (#202).

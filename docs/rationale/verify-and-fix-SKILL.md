@@ -99,7 +99,9 @@ Why `--no-ext-diff` and `--no-textconv`: with `diff.external` set, `git diff` pr
 
 Why every fix waits while a commit is held: nothing can be pushed, and a comment that got no line and no reply would never be taken up again once the call ended with `Done:`.
 
-Why an open merge stops the skill (#240): the old text had no look for one. With a merge that a hook had refused, no file is unmerged, `git commit -- <files>` fails with "cannot do a partial commit during a merge", and the text then said to fix what the error names and commit again. A commit without the file list works there: it concludes the merge, with everything staged in it, and the next push could have published that. So the look comes before every edit, commit, merge and push, and first of all on a resume.
+Why a `Gated:` line names its red rows (#240): the line is written after every gate run, and ship-plan pushes and merges by the last one, so a cut-off after a red run left a commit that read as gated.
+
+Why an open merge stops the skill (#240): the old text had no look for one. With a merge that a hook had refused, no file is unmerged, `git commit -- <files>` fails with "cannot do a partial commit during a merge", and the text then said to fix what the error names and commit again. A commit without the file list works there: it concludes the merge, with everything staged in it, and the next push could have published that. So the look comes before the first edit of each fix, every commit, merge and push, and first of all on a resume.
 
 Why it is left to a person, and never aborted or finished (#240): the skill cannot tell whose merge it finds, and an abort would lose a person's resolution. ship-plan's section 5, step 2 aborts only a merge that it began in that same step. The cost: a merge that a cut-off call of the run's own left waits for a person too.
 

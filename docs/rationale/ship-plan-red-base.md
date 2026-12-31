@@ -18,12 +18,16 @@ Why the ledger names the run's own fix PR (`Fix branch:`, `Fix PR:`, `Fix merge:
 
 Why `Still red:` (#240): the base branch's run can be green while the validation after it fails. Each `/loop` tick is a resume, so without the line every tick would validate the same commit of the base branch again.
 
-Why a person's closing of the fix PR binds every replacement (#240): a new PR with the same fix, or a revert in its place, would get round their no. It binds until the user's own answer, which no log entry, standing answer or `## Allowed` line gives. That answer opens a new PR and lifts nothing else: an open hold still stops it, and a refusal is copied to the new PR, which costs one more question. It counts in no `/loop` tick, because the prompt brings the same answer with every tick.
+Why a person's closing of the fix PR binds every replacement (#240): a new PR with the same fix, or a revert in its place, would get round their no. It binds until the user's own answer says to open a new one, which no log entry, standing answer or `## Allowed` line gives. That answer opens a new PR and lifts nothing else: an open hold still stops it, and a refusal is copied to the new PR, which costs one more question. The `Fix branch:` line names the closed PR, and the refusal is written in the same edit as `Fix PR:`, because a run cut off between the two would leave a replacement that merges with no answer (review round 1). It counts in no `/loop` tick, because the prompt brings the same answer with every tick.
 
 Why a green base branch needs no fix PR (#240): someone else put it right, and the fix or the revert could undo what did. So the PR is not merged, nor a branch without a PR pushed. The cost: a person closes a PR.
 
 Why no revert PR stands beside an open fix-forward PR (#240): they are two repairs of one fault, and the run keeps to one open PR for a red base branch. The cost: the base branch stays red until a person closes the fix-forward PR.
 
-Why the cap of 3 counts the ledger's `Fix branch: … — fix-forward` lines (#240): it holds for the run over all its sessions, and a resumed session remembers no cycle of the one before it.
+Why the cap of 3 counts the branches that the ledger's `Fix branch: … — fix-forward` lines name (#240): it holds for the run over all its sessions, and a resumed session remembers no cycle of the one before it.
 
-Why both permission lines for a rerun come from the base branch only (#240): the text named no copy for `Rerun a transient deploy failure on:`, so a line that stood only in the checkout, not committed, could allow a second deploy. When the base branch's config cannot be read, nothing is rerun. A `## Never do` line only restricts, so one in the checkout's config counts too.
+Why the name is checked before the `Fix branch:` line (#240, review round 1): a resume takes the branch on that line for the run's own, and a person's branch can have the same name.
+
+Why the look at the base branch fetches it and waits for its newest run (#240, review round 1): the newest finished run can be red from before a person's fix whose run is still going, and the fix PR would then undo it.
+
+Why the permission for a rerun comes from the base branch only (#240): the text named no copy for `Rerun a transient deploy failure on:`, so a line that stood only in the checkout, not committed, could allow a second deploy. When the base branch's config cannot be read, nothing is rerun. A `## Never do` line only restricts, so one in the checkout's config counts too, and so does an environment that only the checkout's `Merge deploys to:` names: it only asks for more permission (review round 1).
