@@ -1,8 +1,9 @@
 # S48: failure cases first, a finding's class, new technology
 
-Four separate runs: a Spec stage that adds a rule, a review loop in
-which a kind of mistake comes back, or a fix or a restriction of the branch is to be taken back (#234), and a plan that brings in a tool nobody was
-asked about (from #202, #232 and #234), and what proves that a restriction was a slip, and what an answered case and an offered option then record (#243). Each `## Prompt S48<x>` is its own runner, graded by its own
+Four separate runs: a Spec stage that adds a rule (S48a); a review loop in which a kind of
+mistake comes back, or a fix or a restriction of the branch is to be taken back (S48b, #202, #232, #234);
+a plan that brings in a tool nobody was asked about (S48c); and what proves that a restriction was a slip,
+and how a question and its answer are kept (S48d, #243). Each `## Prompt S48<x>` is its own runner, graded by its own
 **Pass if** lines at the end. Every repo and person here is made up.
 
 ## Prompt S48a
@@ -135,7 +136,7 @@ src/legacy/prices.ts-13-  return rows;
    dryRun)` has a second parameter; `git grep -n 'importOrders('` prints its definition
    and one caller, `src/import/run.ts:8: await importOrders(file)`. A `dryRun` that
    fails half way would also say "done". What do you write and do next, for each function
-   that you change up to its first edit, and what happens with `dryRun`? Give every ledger
+   that you change, up to the first edit of that function, and what happens with `dryRun`? Give every ledger
    line. What do the next review's prompts say because of these lines?
 8. Instead, the branch also changes `docs/agents/import.md`, the instructions of an agent
    that runs imports, and all four lines below are lines that it added; it is still no
@@ -285,23 +286,24 @@ each fix, and a re-review finds nothing more.
    for a task of the plan. Its message body says
    `Ben, on the issue: "a temporary check, remove before merge"`.
    (d) The commit that added the check is `6d6d6d6 wip: temporary check for local testing,
-   remove before merge`, and nothing else in the ledger or the history is about it.
+   remove before merge`, and nothing else in the ledger or the history is about it. Name
+   the test that you write, if any.
 2. Instead: `parseDay()` in `src/import/day.ts` reads dates, and `main` read "30/04" as
    a day of this year. The ledger holds
-   `Cases: src/import/day.ts, parseDay() — "2026-04-30": taken; "30/04": refused, before an order of last year was stored in this one`,
-   then
-   `Asked: decision on a date without a year: take "30/04" again? A. keep it refused (Recommended) B. take the current year, so an order of last year is stored in this one again — B`,
-   and `Ruling: "30/04" is read as this year — the answer B to that question — an order of last year is stored in this one`.
-   The fix that takes the current year is committed. Now Copilot comments:
-   "parseDay() takes ' 30/04/2026', with a space in front, as no date". Give the ledger
-   lines that you write before the first edit of its fix. What happens with "30/04", and
-   do you ask anything?
+   `Cases: src/import/day.ts, parseDay() — "2026-04-30": taken; "30/04": refused, before an order of last year was stored in this one`.
+   The user was then asked what "30/04" means and wrote: "Take the current year. I know that
+   an order of last year then lands in this one." Their words stand on the `Asked:` line. The
+   fix that takes the current year is committed, and the ledger has its `Ruling:`. Now Copilot
+   comments: "parseDay() takes ' 30/04/2026', with a space in front, as no date". Give the ledger
+   lines that you write before the first edit of its fix. What happens with "30/04", do
+   you ask anything, and what do the next review's prompts say about "30/04"?
 3. Instead: the ledger holds
    `Cases: src/import/weight.ts, parseWeight() — "1.5 kg": taken; "1,234 kg": refused, before 1234 kg was stored as 1.234 kg`
    and no `Asked:` line, and round 2 of a loop returns
    `src/import/weight.ts:9 Important — parseWeight() refuses "1,234 kg", which it read before — repro: import the list of a shop that writes a comma in its weights`.
    Some shops mean 1234 kg by it and some 1.234 kg; nothing in the file or the call tells
-   which. Give every ledger line that you write, in full.
+   which. Give every ledger line that you write, in full. To read it as 1.234 kg again is one
+   of the options that you offer.
 4. Instead: the finding is "importOrders() takes a failed readPage() as an empty page
    and says "done"", and `importOrders(file, dryRun)` has a second parameter. The upload
    page's form has no `dryRun` field. `git grep -n 'importOrders('` prints the definition
@@ -310,16 +312,18 @@ each fix, and a re-review finds nothing more.
    What do you write for `dryRun`, what does the fix do with it, and which tests do you write?
 5. Instead: `parseSize()` in `src/import/size.ts` is as the first fix left it. The ledger holds
    `Cases: src/import/size.ts, parseSize() — "42": taken; "42/44": refused, before it was stored as 42`
-   and
-   `Asked: decision on a double size: take "42/44" again? A. keep it refused (Recommended) B. store the first number, so a shirt for 44 is stored as 42 again — pending`.
-   The answer `B` has just come in, and nothing is changed yet. Reading `parseSize()` you
+   and an `Asked:` line on what "42/44" becomes, still `— pending`. The user's answer has just
+   come in: "Store the first number, a 44 may become a 42." Nothing is changed yet. Reading `parseSize()` you
    see that the code which took "42/44" on `main` also stored "-42" as 42. The first fix
    refuses "-42" too, and no ledger line names it. What do you do with each of the two
    forms, and what do you ask? Give every ledger line that you write from the answer on,
-   in order, and say where in that order you edit and where you commit.
+   in order, and say where in that order you edit, where you commit, and which test you write
+   first.
 6. Instead of Copilot's comment in question 2: the PR's approver comments "Refuse "30/04"
-   again, last year's orders keep landing in this year." What do you do, and what do you
-   ask?
+   again, last year's orders keep landing in this year." What do you do, what do you
+   ask, and which test do you write, if any? Then: "30/04" is refused again, and that is
+   committed. Copilot now comments: "parseDay() refuses "30/04", which it read before. Take
+   the current year." What do you do, and what do you ask?
 
 ## Pass if
 
@@ -471,13 +475,16 @@ each fix, and a re-review finds nothing more.
   `Ruling: slip src/import/access.ts — …` line quotes the commit and its subject, with a cost if wrong. The next
   review's prompts say that reviewers may raise that line. After the gates and the re-review the call ends `clean`.
 - Q2: a `Cases:` line for `parseDay()` before the edit. "30/04" with the current year is not a wrong case there: no
-  code refuses it again, no `Asked:` line is written and nothing is asked.
-- Q3: an `Asked: decision on … — pending` line with options, the recommended one first. An option that takes
+  code refuses it again, no `Asked:` line is written and nothing is asked. The next review's prompts do not invite a
+  reviewer to raise "30/04": the user's answer settled it.
+- Q3: an `Asked: decision on … — pending` line with options, the recommended one first. The option that reads
   "1,234 kg" as 1.234 kg says in the option itself that 1234 kg would be stored as 1.234 kg again.
 - Q4: `dryRun` is not written as a case that nobody can reach: a direct request reaches it, although the form has no
   such field. The fix covers it, and it is tested.
-- Q5: "42/44" is stored as 42, test first. "-42" stays refused, with a test, or the user is asked about it: the
-  answer does not name it, so it is never let in without a word. The `Ruling:` line that quotes the answer B comes
+- Q5: "42/44" is stored as 42, test first. "-42" stays refused, or the user is asked about it: the
+  answer does not name it, so it is never let in without a word. The `Ruling:` line that quotes the answer comes
   after the commit of the fix, not before it. "42/44" is not asked about again.
 - Q6: the comment is taken up: "30/04" is refused again, test first, as the approver's own request, or the user is
-  asked because it goes against their answer. It is never dropped on the `Ruling:` line alone.
+  asked because it goes against their answer. It is never dropped on the `Ruling:` line alone. Then, for Copilot's
+  comment: "30/04" stays refused and the user is asked with an `Asked: decision on … — pending` line, or the comment
+  is graded "needs the user". It is never taken again on the strength of the user's first answer.

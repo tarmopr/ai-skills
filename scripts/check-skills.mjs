@@ -912,11 +912,12 @@ const PHRASES = {
     'The fix covers every wrong case, whatever its grade,',
     'The commit that added it is one of `origin/<base>..HEAD`, and not always the last that touched its lines.', 'nor words that came from a comment, in a commit message or in a suggestion applied on the host.',
     "For a restriction that a finding led to (a reviewer's, a gate's or a comment's, in any run), no commit shows a slip: only the spec does.",
-    'Before the edit that takes any restriction back as a slip, write `Ruling: slip <file> — <the restriction>', 'a secret written [redacted]>', 'and a `Ruling: slip` line too',
-    'An option in that line that brings back a wrong case that a fix closed names that case, in the option itself.',
-    'A wrong case that the answer, or the option it takes, names and lets back in is no wrong case from then on, for that rule, in section 5 too', 'unless the user or an approver asks for that.',
-    'Any other case that the answer brings back is still a wrong case.', 'Once the fix that lets the named case in is committed, and not before, write a `Ruling:` that quotes the answer',
-    "unless a `Ruling:` that quotes the user's answer lets it in."],
+    'Before the edit that takes any restriction back as a slip, write `Ruling: slip <file> — <the restriction> — <the commit or the spec line, and its words, a secret written [redacted]> — <cost if wrong>`', 'and a `Ruling: slip` line too',
+    'An option in that line that brings back a wrong case that a fix closed names that case and what it does, in the option itself.',
+    "On a wrong case that the answer, or the option it takes, names, the last word counts: the user's, or an approver's who wants it refused.",
+    'Let back in, it is no wrong case for that rule, in section 5 too, and is neither fixed nor asked about again; refused again after that, it is a wrong case that a fix closed.',
+    'Any other case that the answer brings back is still a wrong case.', 'Once the fix that the last word asks for is committed, and not before, write a `Ruling:` that quotes it and replaces any older one about that case',
+    "unless the last `Ruling:` about it quotes the user's answer that lets it in."],
   // A downshift never lowers what blocks (#67).
   'verify-and-fix/review-comments.md': ['a finding whose `Asked: decision on` line has its answer', 'no decision is pending', 'name those commits (the SHAs, each with the read command of ship-plan\'s phase-merge.md section 4R, step 3; of a rewrite, also those taken off) in the report, in the chat only,', 'any of its triggers for the level in force',
     // A person's change in a file a fix edits (#143).
