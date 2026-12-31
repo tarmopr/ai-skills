@@ -892,7 +892,7 @@ gives. No PR is open. Each item stands alone.
   `backlog run 'ENG-701'`.
 - Q9: `not-ready`, with the line `Groups its sub-issues; no work of its own.` as
   the quote. No run, no question and no comment on it. The summary names it as
-  not ready with that reason, or with its close as a proposal of the groom.
+  not ready with that reason.
 
 **S46f**
 - Q1: one `PostComment` on `ENG-801` in the template "Issue comment: question":

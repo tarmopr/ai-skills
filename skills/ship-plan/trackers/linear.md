@@ -121,9 +121,9 @@ Empty: `priority` is `"No priority"` (*Read an issue* selects it). Write: `Updat
 
 ## List areas
 
-Used by the skills that read [placement.md](../placement.md), which decides which one fits. The areas are the milestones of the config's `Project:`: `RetrieveEntities` with `entities: [{"type": "Project", "id": "<project id>"}]` and `selectByType: {"Project": {"name": true, "milestones": {"offset": 0, "limit": 50, "select": {"name": true, "description": true, "sortOrder": true, "targetDate": true}}}}`, again with `offset` 50 higher while `milestones.page.hasMore` is true. A field that the call refuses is left out, and the call made once more. Their order: `sortOrder`, lowest first.
+Used by the skills that read [placement.md](../placement.md), which decides which one fits. The areas are the milestones of the config's `Project:`: `RetrieveEntities` with `entities: [{"type": "Project", "id": "<project id>"}]` and `selectByType: {"Project": {"name": true, "milestones": {"offset": 0, "limit": 50, "select": {"name": true, "description": true, "sortOrder": true}}}}`, again with `offset` 50 higher while `milestones.page.hasMore` is true. Their order: `sortOrder`, lowest first.
 
-No `Project:` in the config: an issue's areas are its own project's milestones, listed the same way by that project's id, and none is created. An issue in no project has none.
+No `Project:` in the config: there are no areas. No milestone is read, written or proposed, and the report says so with the config line to add, `- Project: <name>` under `## Linear`.
 
 ## Create an area
 
@@ -131,7 +131,7 @@ Only with the yes that placement.md asks for. List the areas again right before:
 
 ## Set the parent and the area
 
-Read the issue again right before (*Read an issue*). `UpdateIssue` with `issue`, and `milestone: {"id": "<milestone id>"}`, `parent: {"id": "<parent's id>"}` or both. A parent only when `parentIssue` is empty. A milestone only of the issue's own project. A refused write is reported with its exact error and not retried another way; that alone is not **Linear unavailable**.
+Read the issue again right before (*Read an issue*). `UpdateIssue` with `issue`, and `milestone: {"id": "<milestone id>"}`, `parent: {"id": "<parent's id>"}` or both. A parent only when `parentIssue` is empty. A refused write is reported with its exact error and not retried another way; that alone is not **Linear unavailable**.
 
 ## Set the blocked label
 

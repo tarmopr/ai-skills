@@ -108,7 +108,7 @@ Write: `editJiraIssue` with `priority` set to a name that `executeRead` lists (`
 
 ## List areas
 
-Used by the skills that read [placement.md](../placement.md), which decides which one fits. The areas are the project's open epics, since a version is a release here: `searchJiraIssuesUsingJql` with `project = <Project:> AND issuetype = Epic AND statusCategory != Done ORDER BY rank`, the fields `summary, description, status, assignee, priority`, every page of it. So the epic is both the parent and the area. No version is ever written, and a caller's `--milestone` still names a version (**One milestone** of *List open issues*). A project without epics: no area and no parent, and the report says so.
+Used by the skills that read [placement.md](../placement.md), which decides which one fits. The areas are the project's open epics, since a version is a release here: `searchJiraIssuesUsingJql` with `project = <Project:> AND issuetype = Epic AND statusCategory != Done ORDER BY rank`, the fields `summary, description, status, assignee, priority`, every page of it. So the epic is both the parent and the area (placement.md, *Milestones*). No `Project:` in the config: the project that *List open issues* used. No version is ever written, and a caller's `--milestone` still names a version (**One milestone** of *List open issues*). No open epic: a new one can still be proposed. A site without the type: no area and no parent, and the report says so.
 
 ## Create an area
 

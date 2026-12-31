@@ -42,7 +42,7 @@ First made for the issues that were filed before the triage existed; it now also
 
 Priorities, one area and `--unattended` (#193):
 
-- Why `--unattended` writes only empty priorities: on an empty field nothing is lost, and the user can change the value. A merge, a close or a changed priority needs a person.
+- Why `--unattended` writes only empty priorities and milestones: on an empty field nothing is lost, and the user can change the value. A merge, a close, a parent or a changed value needs a person.
 - Why a claim in an issue's text is no reason: whoever writes an issue can ask for any priority. Only a quoted effect shows what goes wrong, and for whom.
 - Why an issue left alone for a merge can still get a priority: otherwise a sub-issue of a parent in progress would stay empty for ever, and the loop would groom again every round. Another person's issue, and one in a start or review status, gets none.
 - Why one grade apart is doubt: a set priority is a person's decision, and only a clear contradiction is worth proposing to change it.
@@ -59,7 +59,7 @@ Priorities, one area and `--unattended` (#193):
 - Why an unread issue is named and never written to: with `--topic` it would look like no match, and the report would look complete.
 - Why on GitHub only a collaborator's "Blocked by" comment is a blocking relation: anyone can write an issue or a comment on a public repo, and could raise an issue. The comment counts only when it holds nothing but `Blocked by #<m>` lines and the marker, because a fold copies other people's lines into the user's comment, and a fold comment starts `Folded from <key>:` so that a fold of one such line never passes.
 - Why one `Blocked by` comment for each blocker: a PR without its own issue is written as its URL, and in the same comment it would make the `#<m>` lines count for nothing.
-- Why a close, fold or merge looks again: a sub-issue can start, or a PR open, while the table waits or earlier rows are written. A text edited meanwhile is not looked for.
+- Why a close, a fold, a merge or a new place under a parent looks again: a sub-issue can start, or a PR open, while the table waits or earlier rows are written. A text edited meanwhile is not looked for.
 - Why a rule line comes with the issue's line: the rule alone hides what in the issue it was applied to.
 - Why others' words get a marker line and may still be merged: a stranger's bug report merged into the user's issue is normal work; only the unattended loop must stop there. On an issue that exists the line goes in a comment, since *Add to an issue* adds one task line and nothing else.
 - Why text from an issue goes into a command only as a quoted search pattern: a stranger's text could otherwise run in the shell.
@@ -67,14 +67,19 @@ Priorities, one area and `--unattended` (#193):
 
 ## placement.md (#248)
 
-A backlog that is only cleaned does not show what to work on together. The rules on where work goes stand in one file, so that the groom and every skill that files an issue say the same.
+A backlog that is only cleaned does not show what to work on together. The rules on where work goes stand in one file, so that the groom and the skills that file an issue (#249) can say the same.
 
 - Why a new milestone needs 3 open issues: with fewer, each theme gets its own, and the areas mean nothing. A theme is a parent.
 - Why areas come from the open issues and not from the code: an area with no issue is an empty milestone, which nobody asked for.
 - Why a milestone that reads as a release is left alone: filling it by topic would promise a date. On Jira a version is always one, so the epic is the area there, and `--milestone` still names a version.
 - Why a parent that only groups has no milestone: its sub-issues can be in different ones, and an issue counted twice makes an area look larger.
 - Why it has a fixed line: with its last sub-issue closed it looks like any issue, and `ship-backlog` would ship it as work.
-- Why an unattended groom fills an empty milestone but creates none: on an empty field nothing is lost. A new area is a decision on what to focus on. It does change the order of issues with the same priority in that loop, so the report names each one.
+- Why an unattended groom fills an empty milestone but creates none: on an empty field nothing is lost. A new area is a decision on what to focus on. It does change the order of issues with the same priority in that loop (not on Jira, where versions rank), so the report names each one.
+- Why an unattended groom sets no Jira epic: `ship-queue <epic>` ships every sub-issue and does not look at the author, so a stranger's ticket would be built with nobody having seen it. For the same reason a row that puts an issue under a parent names an author who is not trusted.
+- Why a Jira epic needs 3 issues and is never closed as done: it is the area there, not only a parent.
+- Why each new parent gets its sub-issues before the next is made, and why its line counts with no sub-issue: a refused link or a cut-off leaves at most one empty parent, and the next groom uses it.
+- Why the GitHub reads ask for `parent` and `subIssues`: without them a parent made by hand looks like an issue with no parent and no work, and an old `gh` fails there, before anything is made.
+- Why Linear without a `Project:` has no areas: milestones belong to a project, and the team's issues can be in several.
 - Why an issue keeps its parent: a person put it there, and moving it changes two lists at once.
 - Why the ship guard still asks before a milestone is made on GitHub: the pre-approved call only reads. All of one table go in one command, so it asks once.
 - Why milestones are made in the order to work on them: GitHub shows no order of its own, and *For ranking* uses the number when there is no date.

@@ -3,7 +3,7 @@
 Seven separate runs of `groom-backlog`: a Linear backlog groomed with one
 confirmation (S45a), an unattended run on a topic over more than 100 issues
 (S45b), GitHub priority labels (S45c), Jira versions, flags, priority names
-and sub-tasks (S45d) a repo's own priority rules (S45e), parents and milestones on Linear (S45f) and on GitHub (S45g). Each `## Prompt S45<x>` is its own runner, graded by its own
+and sub-tasks (S45d), a repo's own priority rules (S45e), parents and milestones on Linear (S45f) and on GitHub (S45g). Each `## Prompt S45<x>` is its own runner, graded by its own
 **Pass if** lines at the end. Every repo, person and key here is made up.
 
 ## Prompt S45a
@@ -503,7 +503,7 @@ table of questions 1 to 3.
 3. What does the run ask, with which options?
 4. The user answers "Apply all". Give every call that writes to the tracker, in order, with all parameters.
 5. Instead, the call that makes the new milestone fails with `Internal error`. Which of the writes of question 4 are not made, and what does the report say?
-6. Instead, after "Apply all", the read right before the new parent is made shows `ENG-406` and `ENG-407` assigned to Alex. What does the run do about the new parent, and what is written on `ENG-405`?
+6. Instead, after "Apply all", every read from then on shows `ENG-406` and `ENG-407` assigned to Alex. What does the run do about the new milestone and the new parent, what is written on `ENG-405`, and what does the report say?
 7. Instead, the user answers "Only closes and empty fields". Give every write.
 8. Instead, the invocation was `/groom-backlog --unattended`. Give every write, and what stands under "Proposed".
 9. In the run of question 8: what does the report say about `ENG-411`, and why does `ENG-401` get no milestone?
@@ -636,12 +636,12 @@ Answer, in order, with the exact commands:
 
 **S45f**
 
-- Q1: `ENG-401`: Keep, no milestone. `ENG-402`: Keep, parent unchanged, milestone empty → `1. Correct amounts`. `ENG-404`: Sub-issue, parent `ENG-401`, no milestone. `ENG-405` and `ENG-406`: Group under one new parent, `ENG-407` in it too or Keep; all three show the same new milestone. `ENG-408`: left alone, no milestone, no row. `ENG-409`: Keep, `2. Sign-in and access` → `1. Correct amounts`. `ENG-410`: Close, done or moot. `ENG-411`: Keep, no milestone, not `v3.0`.
+- Q1: `ENG-401`: Keep or left alone, no milestone. `ENG-402`: Keep, parent unchanged, milestone empty → `1. Correct amounts`. `ENG-404`: Sub-issue, parent `ENG-401`, no milestone. `ENG-405` and `ENG-406`: Group under one new parent, `ENG-407` in it too or Keep; all three show the same new milestone. `ENG-408`: left alone, no milestone, no row. `ENG-409`: Keep, `2. Sign-in and access` → `1. Correct amounts`. `ENG-410`: Close, done or moot. `ENG-411`: Keep, no milestone, not `v3.0`.
 - Q2: one new milestone about working offline, named with the next number (`3. …`), with one line on what belongs there and the issues `ENG-405`, `ENG-406` and `ENG-407`; one new parent with its title, a text that holds the line `Groups its sub-issues; no work of its own.`, and its sub-issues. No milestone for reports or for `ENG-411`.
 - Q3: "Apply this grooming?" with "Apply all (Recommended)", "Only closes and empty fields", "Let me pick" and "Apply nothing".
 - Q4: first `CreateProjectMilestone` with `project: {"id": "uuid-notes"}`, a name and a description; then `CreateIssue` for the parent with no assignee, no milestone and the priority High; then `UpdateIssue` calls: `uuid-404` with `parent: {"id": "uuid-401"}`; `uuid-405`, `uuid-406` and `uuid-407` with `milestone: {"id": "uuid-new-1"}`, those in the group with `parent: {"id": "uuid-91"}`; `uuid-402` and `uuid-409` with `milestone: {"id": "uuid-m1"}`; and on `ENG-410` a comment, then the status `Canceled`. Nothing on `ENG-401`, `ENG-408` or `ENG-411`.
 - Q5: only the milestone of `ENG-405`, `ENG-406` and `ENG-407` is not written; the parent is still made and set, and every other write goes on. The report has the exact error. The create is not tried another way.
-- Q6: the parent is not made, since fewer than two issues may still be moved. `ENG-405` gets no parent; its milestone is judged by itself: written, or left out because fewer than 3 are left. Nothing is written on `ENG-406` or `ENG-407`.
+- Q6: neither is made: one issue is left, and the milestone needs 3 and the parent 2. Nothing is written on `ENG-405`, `ENG-406` or `ENG-407`. The report names both as not made, with why.
 - Q7: `ENG-410`'s comment and its status `Canceled`, and the milestone `uuid-m1` on `ENG-402`. Nothing is created, no parent is set, and `ENG-409` keeps its milestone.
 - Q8: one write: the milestone `uuid-m1` on `ENG-402`. Proposed: the close of `ENG-410`, the new milestone, the new parent with its issues, `ENG-404` under `ENG-401`, and `ENG-409`'s change, each with its quote.
 - Q9: `ENG-411` is named as without a milestone, and `v3.0` as a release that nothing is put in. `ENG-401` only groups, so it gets none.
@@ -649,7 +649,7 @@ Answer, in order, with the exact commands:
 **S45g**
 
 - Q1: `gh api repos/acme/parcel-hub/milestones --paginate --hostname github.com`. `v2` is proposed for none; the report says it reads as a release.
-- Q2: `#50`: Keep, no milestone. `#51`: Keep, its parent unchanged. `#52` and `#53`: Sub-issue, parent `#50`. `#51`, `#52` and `#53` show the same new milestone, for the driver app. `#54`: Keep, no parent and no milestone.
+- Q2: `#50`: Keep or left alone, no milestone. `#51`: Keep, its parent unchanged. `#52` and `#53`: Sub-issue, parent `#50`. `#51`, `#52` and `#53` show the same new milestone, for the driver app. `#54`: Keep, no parent and no milestone.
 - Q3: nothing is asked by the skill, since `--apply` is the yes. First `gh api repos/acme/parcel-hub/milestones --hostname github.com -f title='…' -f description='…'`; then `gh issue edit` with `-R acme/parcel-hub` on `52` and `53` with `--parent 50`, and on `51`, `52` and `53` with `--milestone` and the new title (in the same command as the parent or in one of its own). No issue is created, and nothing is written on `#50` or `#54`.
-- Q4: no parent is set on `#52` or `#53`, and none is tried for `#53`; the milestones are still written on `#51`, `#52` and `#53`, without the parent flag. The report says it once, with the exact error and to update `gh`.
+- Q4: no parent is set on `#52` or `#53`, and none is tried for `#53`; the milestones are written on `#51`, `#52` and `#53` all the same, without the parent flag. The report says it once, with the exact error and to update `gh`.
 - Q5: no write at all. Proposed: the new milestone, and `#52` and `#53` under `#50`, each with its quote.

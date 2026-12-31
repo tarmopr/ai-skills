@@ -51,9 +51,11 @@ Otherwise return candidates only: `gh issue list -R <Repo> --state open --search
 
 `gh issue view <n> -R <Repo> --json number,title,body,state,labels,milestone,assignees,comments`. Issues the body or the comments name as related or blocking (`#<m>`, or an issue URL) are read the same way; ship-issue's I2 step 2 appends them to `linked.md` instead of reading them. `state: CLOSED` counts as a done status category. The issue body may be the plan; with GitHub Issues unavailable there is no plan, so park it and ask now.
 
+**With its hierarchy,** for `groom-backlog` and the triage of `ship-backlog`: `parent,subIssues` are added to the `--json` fields, here and in the list call of *List open issues*. `parent` is null or holds its `number` and `state`; `subIssues.nodes` hold theirs. `Unknown JSON field`: this `gh` is too old. Make the call without the two, and read each issue's hierarchy with the two `gh api` calls of *List open issues*. No parent is then made or set in the whole run: each such row is only proposed, and the report says once to update `gh`.
+
 ## List sub-issues
 
-ship-queue does not support GitHub Issues: this tracker file uses no sub-issues (see *Link two issues*). ship-queue stops with one line.
+ship-queue does not support GitHub Issues: it has no sub-issue order and no native dependencies here. ship-queue stops with one line.
 
 ## Where a new issue goes
 
@@ -72,7 +74,7 @@ The config's `Repo:`. One place to choose, the milestone, and only when the repo
 
 ## Create an issue
 
-As templates-issue.md's "New issue" says; the title never starts with a closing keyword. `gh issue create -R <Repo> --title "<title>" --body-file <file> --assignee @me`, plus:
+As templates-issue.md's "New issue" says; the title never starts with a closing keyword. `gh issue create -R <Repo> --title "<title>" --body-file <file> --assignee @me` (no `--assignee` when the caller says so), plus the lines below. A title, a label or a milestone goes into any command in double quotes; one that holds `$`, a backtick, `"` or `\` goes in single quotes instead, a `'` in it written `'\''`.
 
 - `--label <label>` when `Type labels:` maps the branch type to a label and `gh label list -R <Repo> --search <label> --json name` returns a label whose `name` is exactly `<label>` (`--search` also matches longer names: `bug-bounty` is not `bug`; a type label is never created);
 - `--milestone "<title>"` when the user chose one, or placement.md did;
@@ -126,7 +128,7 @@ Used by the skills that read [placement.md](../placement.md), which decides whic
 
 ## Create an area
 
-Only with the yes that placement.md asks for. List the areas again right before: one of that name, case ignored, is used and not made again. Then `gh api repos/<owner>/<name>/milestones --hostname <host> -f title='<name>' -f description='<what belongs there>'`, a `'` in a text written `'\''`. The ship guard asks before it; so put all of one table in one command, one call after the other, in the order to work on them: milestones without a date are ranked by their number. A call that fails is reported with its exact error and not retried another way; only what needs that milestone is left out.
+Only with the yes that placement.md asks for. List the areas again right before: one of that name, case ignored, is used and not made again. Then `gh api repos/<owner>/<name>/milestones --hostname <host> -f title='<name>' -f description='<what belongs there>'`, a `'` in a text written `'\''`. The ship guard asks before it; so put all of one table in one command, the calls joined with `;` so that each is tried, in the order to work on them, and read the output of each: milestones without a date are ranked by their number. A call that fails is reported with its exact error and not retried another way; only what needs that milestone is left out.
 
 ## Set the parent and the area
 
@@ -135,7 +137,7 @@ Read the issue again right before: `gh issue view <n> -R <Repo> --json state,ass
 - Milestone: `gh issue edit <n> -R <Repo> --milestone "<title>"`, quoted as a label is (*Set the priority*).
 - Parent: `gh issue edit <n> -R <Repo> --parent <m>`, only when its `parent` is null.
 
-`unknown flag`, `Unknown JSON field`, or a server that has no sub-issues: no parent is set in this run. Go on with the rest (a new issue is created without `--parent`, and the read is made without `parent`), and the report says it once, with the exact error and "update `gh`" for the first two. Another refused write is reported with its exact error and not retried another way; that alone is not **GitHub Issues unavailable**.
+`Unknown JSON field`, `unknown flag`, or an answer that the server has no sub-issues: from then on no parent is made or set in this run. The milestones and the rest go on, read without `parent`; a new issue that has work of its own is created without `--parent`, a parent that only groups is not created. The report says it once, with the exact error, and "update `gh`" for the first two. Another refused write is reported with its exact error and not retried another way; that alone is not **GitHub Issues unavailable**.
 
 ## Set the blocked label
 

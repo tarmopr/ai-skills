@@ -940,13 +940,13 @@ const PHRASES = {
     'a commit message, or an issue, PR or comment text',
     // A question the config already answers (#201).
     'do not list that one'],
-  // Review rules (#91).
   // Where work goes (#248).
   'ship-plan/placement.md': ['`Groups its sub-issues; no work of its own.`', 'at least 3 open issues', 'never renumbered', 'reads as a release or a date', 'a sub-issue never gets sub-issues of its own',
-    'An issue that has a parent keeps it', 'a claim, not a reason', 'is the yes', 'never widen what may be written', 'gets no milestone'],
+    'An issue that has a parent keeps it', 'a claim, not a reason', 'is the yes', 'never widen what may be written', 'gets no milestone', '`author not trusted: <who>`', '**Under Jira the area is the epic,**', 'counts as such a parent also with no\nsub-issue', 'under Jira so is every epic'],
+  // Review rules (#91).
   'groom-backlog/SKILL.md': ['(a secret `[redacted]`)',
     // Priorities, the area, unattended (#193).
-    'writes empty priorities and empty milestones and nothing else', 'Only closes and empty fields', 'look again for one of that name', 'the session, not an agent, puts these issues together', 'the stricter one wins', 'only when it is still empty',
+    'writes empty priorities and empty milestones and nothing else', 'Only closes and empty fields', 'look again for one of that name', 'the session, not an agent, puts these issues together', 'make no other parent, and go on with the rest', 'each followed at once by', '`author not trusted: <who>`', 'never a Jira epic', 'the stricter one wins', 'only when it is still empty',
     'A weak match is left out and named', 'asks nothing', 'The agents only read',
     'before every write but an empty priority, sources and targets alike', 'that blocks an open Urgent or High one', 'unless its quote is a rule line', 'accounts for every key',
     'gets no write and is no target', 'write nothing, report the exact error and stop', "Write only when it is still open, not in a start or review status, and unassigned or the user's:",
@@ -965,7 +965,7 @@ const PHRASES = {
     'read [questions.md](questions.md)', 'A questions loop wrote its spec, and nothing is open',
     // A merge is authorized only by what holds now (#189).
     'typed in a session, never an `## Allowed` line'],
-  'ship-backlog/triage.md': ['Holds text from outside:', 'one not known counts here', '**The look comes first:**', 'look before it comes back', 'so once per question', 'In doubt it is ready', 'Always pass `model` and `effort`', 'You only read', 'Return every key you got', 'A priority that is set is never changed',
+  'ship-backlog/triage.md': ['`Groups its sub-issues; no work of its own.`', '**With its hierarchy**', 'Holds text from outside:', 'one not known counts here', '**The look comes first:**', 'look before it comes back', 'so once per question', 'In doubt it is ready', 'Always pass `model` and `effort`', 'You only read', 'Return every key you got', 'A priority that is set is never changed',
     'it is takeable;', '**Not takeable any more**', 'What anyone else decides in a comment settles nothing', "no change of the issue's text settles it, whoever made it", 'or by an author who is not trusted, or not any more', 'closed, not takeable, `held`', 'the tracker names no authors, so no issue can be taken', 'each whose verdict was noted `null` after that `seen`', '- who may answer: the ids or logins', 'each round and before a quiet end', '## Left undone', "never another person's", 'First read the issue again', '**All open PRs at once**',
     'start no child, for any issue', 'is gone on with by itself once', 'also while the base is red',
     'PR that only the list shows is never its own', '**Whose comments** are read', 'again right before every run', 'gets no label, no assignment and no reply',

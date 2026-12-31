@@ -48,7 +48,7 @@ lasts in headless children over several days.
   or on Linear and Jira a member (Linear: no guest or bot; Jira: no customer account or app). Assigning a stranger's
   issue to yourself does not let it in, and no comment does: the summary names it, and you ship it with
   `/ship-issue <KEY>` once you have read it. Until then the loop does not ask, assign or ship there (`groom-backlog`
-  may still fill its empty priority). Where the tracker connector does not name authors, the loop says so and stops.
+  may still fill its empty priority and milestone). Where the tracker connector does not name authors, the loop says so and stops.
   `Issues from: anyone` (below) then takes every issue that is unassigned or yours: **whoever can file an issue there
   gets code merged,** so only for a tracker whose every member is trusted with that. Do not set it where the issues
   are public: nothing stops it.
@@ -70,10 +70,11 @@ lasts in headless children over several days.
   wait for it, milestone, readiness and age. An empty
   priority is filled first (`groom-backlog --unattended`; on GitHub this needs `## GitHub Issues` `Priority labels:`,
   without which all rank equal). A priority that is set is never changed. A full groom runs every `Groom every:`
-  days. It also fills an empty milestone when one that is there clearly fits, which can change the order of issues
-  with the same priority; its merges, closes, new milestones and new parents are only proposed.
-- **What it writes,** besides what `ship-issue` does: assigns the issue to you, comments, fills empty priorities, adds
-  and removes the blocked label, and makes and removes its own worktrees under `.claude/worktrees/`. It never touches
+  days. On GitHub and Linear it also fills an empty milestone when one that is there clearly fits, which can change
+  the order of issues with the same priority. All else it finds (merges, closes, parents, new milestones, a change
+  of a value that is set) is only proposed.
+- **What it writes,** besides what `ship-issue` does: assigns the issue to you, comments, fills empty priorities and
+  milestones, adds and removes the blocked label, and makes and removes its own worktrees under `.claude/worktrees/`. It never touches
   production or another person's issue, and creates no label or milestone.
 - **Questions first:** `--questions` writes the specs of the top issues, one after another, waiting for no answer on
   the way, and ends with one numbered list of the open questions. An issue that itself names an open decision gets its
@@ -117,7 +118,7 @@ Config, all optional, in `.claude/ship-plan.md` ([config-format.md](skills/ship-
 
 | `## Backlog` field | Meaning | Default |
 | :- | :- | :- |
-| `Rules:` | Document in the repo with your own priority rules | none |
+| `Rules:` | Document in the repo with your own rules on priorities, parents and milestones | none |
 | `Answers from:` | People besides you whose answers unblock, and whose issues it takes: GitHub logins, or Linear or Jira account ids | none |
 | `Issues from:` | Whose issues it takes: `trusted` or `anyone` (above) | `trusted` |
 | `Answer wait:` | Minutes to wait for an answer; none when a limit forbids the run that would follow | `30` |

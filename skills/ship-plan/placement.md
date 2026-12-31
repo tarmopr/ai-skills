@@ -1,7 +1,6 @@
 # Where work goes in the tracker
 
-Read by `groom-backlog` for the issues that are there, and by each skill that
-would file a new one. It says where a piece of work belongs, so the backlog
+Read by `groom-backlog` for the issues that are there. It says where a piece of work belongs, so the backlog
 shows what to work on together and grows only when it must. How each write is
 done stands in the tracker's file.
 
@@ -34,12 +33,16 @@ The first row that fits:
 
 It has sub-issues and no work of its own. The title of a new one names the
 topic. Its text says what belongs there and which open decisions its sub-issues
-share, if any, with no order list, and has this line on its own:
+share, if any, with no order list, in the run's own words, and has this line on its own:
 
 `Groups its sub-issues; no work of its own.`
 
-One made by hand counts too, when its text has no open task line and describes
-no change beyond its sub-issues.
+An open issue with that line on its own counts as such a parent also with no
+sub-issue: a run was cut off before it moved any. It is used for its topic, never
+made again, and named in the report while it is empty. One made by hand counts
+too, when it has sub-issues, its text has no open task line and it describes
+no change beyond them. Under Jira only an epic is a parent, and it is an area
+(*Milestones*), so nothing here but **One level** above holds for it.
 
 - It gets no milestone: each of its sub-issues has its own. When a new one is made, it gets the highest priority of its sub-issues.
 - With every sub-issue closed, and at least one there, it is done: that is the quote for its close.
@@ -47,13 +50,17 @@ no change beyond its sub-issues.
 
 ## Milestones
 
-A milestone is an area of the product to focus on. Under Jira the area is the
-epic, as the tracker's *List areas* says; there, read "epic" for "milestone".
+A milestone is an area of the product to focus on.
+
+**Under Jira the area is the epic,** and it is the only parent there. Read "epic"
+for "milestone" below. To put an issue under one is a **Sub-issue**, and to
+propose a new one is a **New parent**: also from 3 issues on, not 2. An epic
+is never closed for having no open issue. No version is ever written.
 
 - **Choose** by what its description says, else by its name, with the quoted line of the issue that fits. Two fit: the one that names the cause, not the place where it shows. In doubt none, and the report names the issue.
 - **One whose name or description reads as a release or a date** (`v2.1`, `Q3`) is no area. Nothing is put there, and the report says so.
 - **A set one stays.** Another is proposed only when the quote clearly contradicts it.
-- **A new one** is proposed only when at least 3 open issues belong in it and fit none that is there, also in a project that has none. It is an area, never one theme, one PR or "Misc", and has one line on what belongs there. Areas come from the open issues, not from the code. At most about 10 in a project: with that many, the issues stay without, and the report says so.
+- **A new one** is proposed only when at least 3 open issues belong in it and fit none that is there, also in a project that has none. An issue that asks for a milestone makes a claim, as with a priority. It is an area, never one theme, one PR or "Misc", and has one line on what belongs there. Areas come from the open issues, not from the code. At most about 10 in a project: with that many, the issues stay without, and the report says so.
 - **Its name** follows the ones that are there. With none: `<n>. <area>`, numbered in the order to work on them, the area with the most urgent open issues first. A later one comes last. Those that are there are never renumbered, renamed, closed or deleted.
 
 ## Priorities
@@ -78,7 +85,7 @@ The first grade that fits (what fits **Low** is not **Medium**):
 | A parent for an existing issue, a changed milestone or priority | Unassigned or the user's, not in a start or review status, with no open PR, no open sub-issues and no parent in progress, and no live ship run holds it |
 | Its text, a merge, a fold, a close | As the calling skill says |
 
-"The user's" is theirs alone, not one assigned to someone else beside them. A
+Every row that a write falls under must hold. "The user's" is theirs alone, not one assigned to someone else beside them. A
 hierarchy that cannot be read, or a search for open PRs that fails, leaves the
 issue alone, but for an empty priority.
 
@@ -87,8 +94,12 @@ issue alone, but for an empty priority.
 A new milestone, a new parent, a parent for an existing issue, and a changed
 milestone or priority. In a groom the confirmed table is the yes, and so is
 `--apply`, which the user typed to write the whole table. With nobody there to
-say it, each is only proposed, with its quote. Under Jira an epic that is there
-may fill an empty one without it, as a milestone does elsewhere.
+say it, each is only proposed, with its quote: under Jira so is every epic.
+
+**The yes must see whose issue it is.** "Ship every sub-issue" takes whatever
+stands under a parent. So a proposal to put an issue under a parent, a new one
+too, says `author not trusted: <who>` when the tracker's *List open issues*,
+**Its author**, does not count its author as trusted, or the author is not known.
 
 A label, a status or a priority value is never created. A field with nothing to
 quote for it stays empty, and the report names it.

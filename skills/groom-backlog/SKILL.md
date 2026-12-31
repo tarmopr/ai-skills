@@ -112,9 +112,10 @@ together with the issue's line it applies to (its title, when no other line
 shows it). It counts as one only when the rule line stands in the document.
 Missing or unreadable: the table applies.
 
-Before the dispatches, list the milestones with the tracker's *List areas*. That
+Before the dispatches, but not with `--priorities`, list the milestones with the tracker's *List areas*. That
 fails: no milestone and, under Jira, no parent is written or proposed, and the
-report says so with the error.
+report says so with the error. On GitHub the list and the agents' reads are
+**With its hierarchy** (*Read an issue*).
 
 Each dispatch holds *A parent that only groups*, *Milestones* and *Priorities* of placement.md, the
 milestones with their descriptions, the text of the `Rules:`
@@ -137,12 +138,12 @@ One outcome per issue; the first that fits:
 
 | Outcome | When | What is written |
 |---|---|---|
-| **Close: done or moot** | Every open line is done on the base branch, or what it describes is gone. Or it is a parent that only groups, and every sub-issue is closed | Comment with the quotes, then the tracker's *Close a superseded issue* |
+| **Close: done or moot** | Every open line is done on the base branch, or what it describes is gone. Or it is a parent that only groups, with at least one sub-issue, and every one is closed (never a Jira epic) | Comment with the quotes, then the tracker's *Close a superseded issue* |
 | **Close: superseded** | Another open issue covers every open line | Comment naming that issue and the covering lines, then *Close a superseded issue* |
 | **Fold** | `minor`, and an open issue on its theme exists | Its lines become one comment on that issue (the tracker's *Comment*), below the first line `Folded from <source key>:`; then comment and close as for a merge |
 | **Merge** | `kept`, and it shares a module or a cause with another open issue, and the two could ship as one PR | Each open line goes to the target with the tracker's *Add to an issue*; then comment "Merged into <target>" and *Close a superseded issue*. The target is the older issue, unless the other has more open lines |
 | **Sub-issue** | It has no parent, and an open parent is on its topic | The tracker's *Set the parent and the area* |
-| **Group** | It has no parent, no open parent is on its topic, and at least one more issue of the area that stays open and has no parent is | One new parent for all of them (placement.md, *A parent that only groups*), then *Set the parent and the area* on each |
+| **Group** | It has no parent, no open parent is on its topic, and at least one more issue of the area that stays open and has no parent is | One new parent for all of them (placement.md, *A parent that only groups*), then *Set the parent and the area* on each. Under Jira: a new epic, for at least 3 of them, by *Create an area* |
 | **Keep** | Anything else, and every `minor` issue with no theme issue to fold into | Nothing |
 
 **Every group keeps one open issue.** Pick the target of each superseded, folded or merged issue first; a target's own outcome is Keep, Sub-issue or Group, and no row may name a target or a parent that another row closes. Two issues that cover each other: the older one stays open.
@@ -175,7 +176,7 @@ placement.md, *Milestones*.
 - **Set, and the quote clearly contradicts it:** a proposed change, old → new.
 - **Fits none:** after all agents have returned, the session, not an agent, puts these issues together by area and proposes a new milestone for each area with enough of them. When the area of the run is narrower than the backlog, say above the table that the other issues were not counted. The rest stays without, and the report names it.
 - A merge changes nothing in the target's milestone.
-- Under Jira the milestone is the epic: the "Parent" column holds it, and **Sub-issue** and **Group** say how it is set. One open epic that fits an issue without a parent is an empty milestone filled.
+- Under Jira this section adds nothing: the epic is the area, **Sub-issue** and **Group** say how it is set, and the "Milestone" column is left out. So `--unattended` writes only priorities there.
 
 ## 3. Confirm
 
@@ -190,7 +191,9 @@ alone that gets a priority or a milestone is a row too, its outcome "Left alone"
 
 Above the table, first, what would be created: each new milestone with its line
 on what belongs there and its issues, and each new parent with its title, its
-text and its sub-issues.
+text and its sub-issues. A row that puts an issue under a parent says
+`author not trusted: <who>` where placement.md, *What needs a yes*, asks for it, and the
+report says it again.
 
 Above the table, and again in the report, name with its error everything the run
 could not read or check: the `Rules:` document, an issue, a list cut at 1000, a
@@ -204,13 +207,15 @@ with it unless they say otherwise, and a new milestone or parent is made only fo
 
 ## 4. Apply and report
 
-First what is to be created: the new milestones (the tracker's *Create an area*),
-then the new parents (*Create an issue*, with no assignee and no milestone, and
-the highest priority of its sub-issues). Right before each, look again for one of that name:
-it is used, not made again. Before a new parent, read its sub-issues again too:
-fewer than two that may still be moved, and it is not made. One that cannot be
-made leaves out only the parent or the milestone that needed it; the rest of
-those rows goes on.
+First the new milestones (the tracker's *Create an area*). Then the new parents
+(*Create an issue*, with no assignee and no milestone, and the highest priority
+of its sub-issues), each followed at once by *Set the parent and the area* on
+its sub-issues, before the next one is made.
+
+- Right before each, look again for one of that name: a milestone by *List areas*, a parent by *List open issues*, where only a parent that only groups counts. It is used, not made again. The look fails: it is not made.
+- Right before each, read again the issues it is for. Fewer are left that may still get it than it needs (a parent 2, a milestone or a Jira epic 3): it is not made.
+- One that is not made leaves out only the parent or the milestone that needed it; the rest of those rows goes on.
+- A new parent whose first sub-issue is refused: make no other parent, and go on with the rest. The report names the empty one, to be used by the next groom or closed by hand.
 
 Then apply the rows the user confirmed, or what the flag allows (*Rules*), one issue
 at a time: the writes to the target first, then the comment on the source, then
@@ -234,9 +239,9 @@ old value still stands. Otherwise skip it and say so.
 
 Report, in three parts:
 
-- **Written:** each milestone and parent that was made, each applied row with its result, and each skipped or refused one with why.
+- **Written:** each milestone and parent that was made, that was not made, with why, and that is still empty; each applied row with its result, and each skipped or refused one with why.
 - **Proposed,** under `--unattended`: every merge, fold, close, new milestone, new parent, issue to put under a parent, and changed priority or milestone, each with its quote.
-- **Left alone:** each issue and why.
+- **Left alone:** each issue and why. Below it, on a line each: the rows the user did not pick, and the issues that stay without a milestone, with why (in doubt, only a release fits, too few for a new one).
 
 Then the counts for the area, before and after: open issues, issues without a priority, issues without a milestone (a parent that only groups does not count) and issues under a parent.
 Then one line on how to undo ("reopen the issue; its text and the comment
