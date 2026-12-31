@@ -77,7 +77,7 @@ The config's `Repo:`. No question is asked: the milestone that fits, from *List 
 As templates-issue.md's "New issue" says; the title never starts with a closing keyword. `gh issue create -R <Repo> --title "<title>" --body-file <file> --assignee @me` (no `--assignee` when the caller says so), plus the lines below. A title, a label or a milestone goes into any command in double quotes; one that holds `$`, a backtick, `"` or `\` goes in single quotes instead, a `'` in it written `'\''`.
 
 - `--label <label>` when `Type labels:` maps the branch type to a label and `gh label list -R <Repo> --search <label> --json name` returns a label whose `name` is exactly `<label>` (`--search` also matches longer names: `bug-bounty` is not `bug`; a type label is never created);
-- `--milestone "<title>"` when placement.md gives one, or the user names it;
+- `--milestone "<title>"` when placement.md or the caller gives one (*Find an existing follow-up*), or the user names it;
 - `--parent <m>` when it is a sub-issue of `#<m>`.
 
 ## Append the plan

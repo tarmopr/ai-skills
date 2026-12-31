@@ -15,7 +15,7 @@ branch this run started. Ask it **before continuing**, on its own, with one
 `AskUserQuestion` call: the answer comes back in the same turn, so the skill's
 pre-approval holds. Never create an issue where the user did not choose.
 
-**Gather the options** as the tracker's *Find an issue* and *Where a new issue goes* say: up to 3 candidate issues, and the places a new issue can go (Jira: project and epic; Linear and GitHub Issues: none to ask). Look too for what [placement.md](placement.md) says of this work: an open issue that covers it is the recommended candidate, with the line that shows it. For that, one `Explore` agent at the `## Models` `Research` row reads the tracker's *List open issues* (on GitHub **With its hierarchy**) and *List areas*, and returns the issue that covers the work, the parent and the area that fit, each with its quote and whether it is trusted (**Its author**). A candidate that is not trusted is never the recommended one, and its option says who opened it. The list fails: say so above the question.
+**Gather the options** as the tracker's *Find an issue* and *Where a new issue goes* say: up to 3 candidate issues, and the places a new issue can go (Jira: project and epic; Linear and GitHub Issues: none to ask). Look too for what [placement.md](placement.md) says of this work: an open issue that covers it is the recommended candidate, with the line that shows it. For that, list the tracker's *List open issues* (on GitHub **With its hierarchy**) and *List areas* once, and send the agent of placement.md, *The agent that reads*. A candidate that is not trusted (placement.md, **Only trusted issues go together**) is never the recommended one, and its option says who opened it. A parent counts only when it is trusted and may be touched (*Who may be touched*). What could not be listed or read is said above the question.
 
 **The question.** Every question has 2 to 4 options, the recommended one first
 and marked "(Recommended)", then the rest in the order given. "Other" is always
@@ -42,7 +42,10 @@ the branch), then write each as an `Asked:` line and a `Ruling: user <date>`.
 Every tracker's *Create an issue* uses this. Fields: the place from "Issue
 question"; the issue type and fields from the config; assign it to the user;
 set a priority only if the plan states one or the caller's rules give one. If the create is rejected for an
-optional field (a parent, an area, a label), create the issue without it and name the field in the report. If it is rejected for a
+optional field (a parent, an area, a label), create the issue without it and name the field in the report. If it ends
+with no answer or a server error, the issue may be there: look for its title in the open issues first (on GitHub `gh issue list`
+without `--search`, whose index lags behind). Found: go on with that one. Not there: create it again. The look
+fails: do not create it again; the report says that it may be there, with its title, text and error. If it is rejected for a
 missing required field, do not guess its value: park it in the batch, with the
 field the error names. *Create an issue* sets no status: the issue stays in the tracker's
 default status. The run's own issue gets the start status when work starts

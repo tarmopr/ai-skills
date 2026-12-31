@@ -270,7 +270,7 @@ connector or the cloud's own page, and the hook does not see it.
 In a repo whose `.claude/ship-plan.md` names a tracker, a `PreToolUse` hook refuses the first new issue of each session
 once (`gh issue create`, or the Jira, Linear or GitHub connector's create tool) and names the `create-issue` skill. The same call
 passes the second time, and so does every later one. It says nothing during a ship run, nor once the session has
-loaded `create-issue`, `groom-backlog` or a ship skill, which look first by themselves. A script, `gh api` or another
+loaded `create-issue`, `groom-backlog`, `ship-issue` or `ship-plan`, which look first by themselves. A script, `gh api` or another
 CLI gets through.
 
 ## Ship runner (opt-in)

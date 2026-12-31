@@ -93,14 +93,35 @@ test('hook: quiet, with no mark, once the session loaded a skill that looks firs
     writeFileSync(file, `${lines.join('\n')}\n`);
     return { out: w.run({ transcript_path: file }), marked: existsSync(w.env.CLAUDE_PLUGIN_DATA) };
   };
-  for (const name of ['create-issue', 'groom-backlog', 'ship-issue', 'ship-plan', 'ship-queue', 'ship-backlog', 'verify-and-fix']) {
+  for (const name of ['create-issue', 'groom-backlog', 'ship-issue', 'ship-plan']) {
     assert.deepEqual(after(load('hi'), load(banner(name))), { out: null, marked: false }, name);
   }
   const attached = JSON.stringify({ type: 'attachment', attachment: { type: 'invoked_skills', skills: [{ content: banner('create-issue') }] } });
   assert.equal(after(attached).out, null);
   const shown = JSON.stringify({ type: 'user', message: { content: [{ type: 'tool_result', content: banner('create-issue') }] } });
-  for (const line of [load(banner('retro')), load(banner('create-issue-old')), load(`I read: ${banner('create-issue')}`), shown, 'not json']) assert.equal(after(line).out?.permissionDecision, 'deny', line);
+  for (const line of [load(banner('verify-and-fix')), load(banner('ship-queue')), load(banner('create-issue-old')), load(`I read: ${banner('create-issue')}`), shown, 'not json']) assert.equal(after(line).out?.permissionDecision, 'deny', line);
   assert.equal(world().run({ transcript_path: '/no/such/file' }).permissionDecision, 'deny');
+});
+
+test('hook: a finished run does not make it quiet, and a subagent shares the one refusal of its session', () => {
+  const { repo, run } = world();
+  const ledger = join(repo, '.superpowers', 'ship-plan', 'x');
+  mkdirSync(ledger, { recursive: true });
+  writeFileSync(join(ledger, 'ledger.md'), 'Phase: done | Issue: #1\n');
+  assert.equal(run({ agent_id: 'a1' }).permissionDecision, 'deny');
+  assert.equal(run(), null);
+});
+
+test('one old mark that cannot be removed does not keep the others', () => {
+  const { env, run, stderr } = world();
+  const dir = join(env.CLAUDE_PLUGIN_DATA, 'issue-guard');
+  mkdirSync(join(dir, '0old'), { recursive: true });
+  writeFileSync(join(dir, '1old'), '');
+  const old = new Date(Date.now() - 8 * 86400e3);
+  for (const f of ['0old', '1old']) utimesSync(join(dir, f), old, old);
+  assert.equal(run().permissionDecision, 'deny');
+  assert.deepEqual(readdirSync(dir).sort(), ['0old', 's1']);
+  assert.match(stderr(), /^issue-guard: E/);
 });
 
 test('hook: quiet in a ship child, during a live run and in a repo with no tracker, and it leaves no mark there', () => {

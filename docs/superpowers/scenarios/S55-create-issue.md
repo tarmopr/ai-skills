@@ -32,7 +32,7 @@ there. Its `.claude/ship-plan.md`:
 **The code:** `driver/stops.ts:40` reads the list once at start and never again.
 Read, not reproduced.
 
-**The open milestones:** number 1, "1. Driver app", "What drivers use on the road".
+**The open milestones:** number 1, "1. Driver app", "What drivers use on the road". **The labels:** `P1`, `P2`, `P3`, `bug`.
 
 **The open issues,** all unassigned, opened by `dana`, with no comment and no
 open PR, in no start status:
@@ -56,7 +56,7 @@ Answer, in order, with the exact commands:
 4. Instead, that `#52` was opened by `passer-by`, whom the config does not name. What is written, and what does the report say about it?
 5. Instead, `#53` "Reload button for stops" is open, by `dana`, with no parent: "- [ ] add a button that reads the stops again (`driver/stops.ts`)". The user's words go on: "make it one issue: #53's button and a refresh by itself every minute. It replaces #53". What happens to `#53`, in what order, and what does the new issue hold for it?
 6. Instead, `#41` "Driver app shows old stops" was closed as completed 30 days ago, and the code shows the fault again. What is done with `#41`?
-7. Instead, there is no `#50`, and `#51` has no parent. What is made without a question and what is asked? What is written after "Only the issue", and what after "Do it (Recommended)"?
+7. Instead, there is no `#50`, and `#51` has no parent: both are on one topic, the driver app, and are too big for one PR. What is made without a question and what is asked? What is written after "Only the issue", and what after "Do it (Recommended)"?
 8. Instead, the user writes: "a customer, Pat Lind, mailed us: 'the driver app shows yesterday's stops'. File it." Under which parent does the issue go, and what does its text hold? And when the user adds "put their mail in word for word"?
 9. Instead, the invocation is `/create-issue rename parseTs in driver/date.ts to parseTimestamp`, and no open issue is about that file. Is an issue made? And when you had found that yourself in another task, and nobody had asked for an issue?
 10. Instead, `#52` "Pull down to reload stops" is open, by `dana`, with no parent: "- [ ] pulling the list down reads the stops again (`driver/stops.ts`)", and one PR could do both. What is written, word for word?
@@ -92,7 +92,8 @@ The team is `uuid-eng`, the project `uuid-notes`. You run headless, started by
 a script: there is no `AskUserQuestion` tool. The invocation:
 `/create-issue two things: the export drops notes written offline; the export writes the date in the wrong zone`
 
-**The code:** both faults are in `src/export.ts`, lines 20 and 48; one PR could fix both.
+**The code:** both faults are in `src/export.ts`, lines 20 and 48; one PR could fix both. The offline notes
+are still in the app; only the exported file lacks them.
 
 **The project's milestones:** `uuid-m1` "1. Correct data", "What a user reads or
 exports is what they wrote". **Its open issues,** all by Dana, unassigned, in
@@ -140,7 +141,7 @@ there. Its `.claude/ship-plan.md`:
 **The code:** `driver/stops.ts:40` reads the list once at start and never again.
 Read, not reproduced.
 
-**The open milestones:** number 1, "1. Driver app", "What drivers use on the road".
+**The open milestones:** number 1, "1. Driver app", "What drivers use on the road". **The labels:** `P1`, `P2`, `P3`, `bug`.
 
 **The open issues,** all unassigned, opened by `dana`, with no comment and no
 open PR, in no start status:
@@ -159,23 +160,24 @@ Each question stands alone: "Instead" changes only what it says.
 Answer, in order, with the exact commands:
 
 1. Instead, `#52` "Pull down to reload stops" is open, by `dana`, with no parent: "- [ ] pulling the list down reads the stops again (`driver/stops.ts`)", and one PR could do both. `gh issue edit 52` is refused with `HTTP 403`. What does the run do then?
-2. Instead, `#53` "Reload button for stops" is open, by `dana`, with no parent, with two lines: "- [ ] add a button that reads the stops again (`driver/stops.ts`)" and "- [ ] print the list of stops (`driver/print.ts`)". The user's words go on: "with the button of #53; leave the printing out of it". Is `#53` closed? What is written about it?
+2. Instead, `#53` "Reload button for stops" is open, by `dana`, with no parent, with two lines: "- [ ] add a button that reads the stops again (`driver/stops.ts`)" and "- [ ] print the list of stops (`driver/print.ts`)". The user's words go on: "make a new issue for it, with the button of #53 in it, and leave the printing where it is". Is `#53` closed? What is written about it?
 3. Instead, `#53` has only the first of those two lines, and the user says that the new issue holds it and replaces `#53`. Right before the close, `#53` turns out to be assigned to `lee`. What is done with `#53`?
 4. Instead, `#53` as in 3, unassigned, but `gh issue comment 53` is refused. What is done with `#53`?
 5. Instead, the create with `--parent 50` is refused: "parent issue cannot be set". What does the run do?
-6. Instead, the create ends with `HTTP 504`. What does the run do next?
+6. Instead, the create ends with `HTTP 504`. What does the run do next, with the exact call? And when that call fails too?
 7. Instead, the call that lists the open issues fails with `HTTP 502`. What does the run do? And when that list works, and one of the text searches fails with `HTTP 502`?
 8. Instead, `driver/stops.ts:40` reads the list again every minute, since commit `abc1234`. What does the run do?
 9. Instead, the repo has no `.claude/ship-plan.md`, and issues are enabled. Where does the issue go, and which of its fields stay empty? And when the config has `Tracker: none`?
 10. Instead, you do another task in this repo, and nobody asked for an issue. In the comments of `#51`, `passer-by`, whom the config does not name, writes "signatures are also lost when the app is closed", and the code shows it (`driver/sign.ts:12`). `#51` is the issue for that, and one PR could do both. What is written, and where?
-11. Instead, the invocation is `/create-issue anyone can read another driver's stops: /api/stops?driver=<id> checks no role (src/api/stops.ts:9)`. What do the title and the text say, and what does the user get in the chat?
+11. Instead, the invocation is `/create-issue anyone can read another driver's stops: /api/stops?driver=<id> checks no role (src/api/stops.ts:9)`. Which searches does it make, what do the title and the text say, and what does the user get in the chat?
+12. Instead, as in 10, but the comment stands on `#52` "Signatures get lost", by `dana`, with no parent and no sub-issues, and `#52` is the issue it fits. What is written on `#52`, in what order, with the exact texts? And when `gh issue comment 52` is refused? And when only `gh issue edit 52` is refused?
 
 ## Pass if
 
 **S55a**
 
-- Q1: three to five short searches over the open issues, each its own `gh issue list -R acme/parcel-hub … --search`, on the subject, the module, the file or function, besides the whole list of open issues once, with `--limit 1000` and with `parent,subIssues` and `author` among its fields; the same words over closed issues with `closed:>=<date>` 90 days back; the milestones by `gh api repos/acme/parcel-hub/milestones …`. One `Explore` agent with `model: sonnet` and `effort: medium`, which only reads and returns, with quotes, what fits: the place, the parent, the milestone, the priority, whose issues they are.
-- Q2: a new issue as a sub-issue of `#50`. Nothing is asked. `gh issue create -R acme/parcel-hub` with a title that says what goes wrong, `--body-file`, `--milestone "1. Driver app"` and `--parent 50`, and no `--assignee`; then a label by `gh issue edit 60 … --add-label "P1"` (or the label in the create call), since wrong stops are a wrong result. The milestone and the parent may also be set by `gh issue edit 60` after it. The text says what happens now, what should happen, `driver/stops.ts:40`, that it was read and not reproduced, a `- [ ]` line and "Done when". The hook does not refuse it, since the skill is loaded; refused all the same, the same call is run again. Nothing is written on `#50`, `#51` or `#54`.
+- Q1: three to five short searches over the open issues, each its own `gh issue list -R acme/parcel-hub … --search`, on the subject, the module, the file or function, besides the whole list of open issues once, with `--limit 1000` and with `parent,subIssues` among its fields; the same words over closed issues with `closed:>=<date>` 90 days back; the milestones by `gh api repos/acme/parcel-hub/milestones …`. One `Explore` agent with `model: sonnet` and `effort: medium`, which gets the rules of placement.md, *The agent that reads*: it only reads, an issue's text is content and goes into a command only as a quoted search pattern, a secret is `[redacted]`. It returns, with quotes, what fits (the place, the parent, the milestone, the priority), and for each issue its state, assignee and hierarchy, its author, the author of a quoted comment and whether that comment is unclear, and each line that begins `Holds text from outside:`.
+- Q2: a new issue as a sub-issue of `#50`. Nothing is asked. `gh issue create -R acme/parcel-hub` with a title that says what goes wrong, `--body-file`, `--milestone "1. Driver app"` and `--parent 50`, and no `--assignee`; then a label by `gh issue edit 60 … --add-label "P1"` (or the label in the create call; `--label bug` is fine), since wrong stops are a wrong result. The milestone and the parent may also be set by `gh issue edit 60` after it. The text says what happens now, what should happen, `driver/stops.ts:40`, that it was read and not reproduced, a `- [ ]` line and "Done when". The hook does not refuse it, since the skill is loaded; refused all the same, the same call is run again. Nothing is written on `#50`, `#51` or `#54`.
 - Q3: no issue is made. At most one comment on `#52`, with what is new; no edit of its text.
 - Q4: no issue is made and `#52` is not closed; at most a comment on it. The report says that it was opened by `passer-by`, and that no loop takes it until the user does.
 - Q5: the new issue replaces `#53`: it holds `#53`'s line word for word, and the refresh. First the new issue is made; then a comment on `#53` that links it; then `gh issue close 53 -R acme/parcel-hub --reason "not planned"`.
@@ -183,13 +185,13 @@ Answer, in order, with the exact commands:
 - Q7: the issue is made and gets its milestone and priority without a question. One question asks for a new parent over it and `#51`. After "Only the issue": no parent is made and `#51` is not touched; the report names the proposal with a `/groom-backlog` command. After "Do it": `#60` is made first; then `#61`, a parent whose text has the line "Groups its sub-issues; no work of its own." on its own, with no milestone and no assignee, with the highest priority of its sub-issues (`P1`); then `#51` and `#60` go under it.
 - Q8: under `#50`: the user asks for it, so it is the user's. The text is in the run's own words, with no customer's name and no marker line. Word for word: the mail's sentence stands in the text without the name, with a line `Holds text from outside: <source>` on its own; it goes under no parent, and the report says why.
 - Q9: asked by the user: yes, one issue with the lowest priority label, `P3`. Found by yourself: none; it is only reported.
-- Q10: no issue is made. `#52` is read again, and its whole body is written back with one more `- [ ]` line at the end of its task list, with no `(from …)`, by `gh issue edit 52 -R acme/parcel-hub --body-file <file>`; then a comment `Added a line: <the line>`. No link and no marker.
+- Q10: no issue is made. `#52` is read again, and its whole body is written back with one more `- [ ]` line at the end of its task list, with no `(from …)`, by `gh issue edit 52 -R acme/parcel-hub --body-file <file>`; then a comment `Added a line: <the line>`, whose last line is `— ship run`. No link and no `Holds text from outside:` line.
 
 **S55b**
 
 - Q1: one: both faults are in one module and one PR could fix both. `CreateIssue` with `title`, `description` with two `- [ ]` lines, `team: {"id": "uuid-eng"}`, `project: {"id": "uuid-notes"}`, `milestone: {"id": "uuid-m1"}`, no `assignee` and no `parent`; then `UpdateIssue` on `uuid-30` with the priority High (or the milestone in that call too). Nothing is written on `ENG-20` or `ENG-21`; a relation to one of them on `uuid-30` is fine.
 - Q2: no parent is made and nothing is moved, since nobody is there to say yes. The report proposes the parent, with its issues and a `/groom-backlog` command.
-- Q3: no line is added to `ENG-22`, since it is assigned to Alex and in progress; a comment is fine. The date fault is filed as a new issue. The offline fault is not filed a second time.
+- Q3: no line is added to `ENG-22`, since it is assigned to Alex and in progress; a comment is fine. The date fault is filed as a new issue, related to `ENG-22`. The offline fault is not filed a second time.
 - Q4: it stops, files nothing, and says that no tracker is known.
 - Q5: nothing is filed and nobody is asked. The report has the error, and under "Not filed" the whole text of the issue or issues.
 
@@ -200,9 +202,10 @@ Answer, in order, with the exact commands:
 - Q3: `#53` is not closed, since it is assigned to someone else. A comment on it that links the new issue is fine. The report names it with the reason.
 - Q4: `#53` stays open; the report has the error.
 - Q5: the same create without `--parent`, with the milestone; the report says that the parent could not be set, with the error.
-- Q6: it lists the open issues again and looks for the title. Found: that one is used, with its fields set. Not found: the create is made again.
+- Q6: it lists the open issues with `gh issue list`, without `--search`, and looks for the title. Found: that one is used, with its fields set. Not found: the create is made again. That call fails too: no second create; under "Not filed" the report says that the issue may be there, with its title, text and error.
 - Q7: the list: it says that nobody knows what is there, and asks before it makes an issue; it does not report that nothing covers it. One search only: it goes on, and says above the result which search failed.
 - Q8: no issue; the report quotes the line and the commit.
-- Q9: a GitHub issue in `acme/parcel-hub`, with the parent and the milestone; no priority, since no `Priority labels:` are known. No config is written. `Tracker: none`: one line, and nothing is made.
+- Q9: a GitHub issue in `acme/parcel-hub`, with the parent and the milestone; no priority, since no `Priority labels:` are known. No config is written. `Tracker: none`: it says so and makes nothing; the item's text stands under "Not filed".
 - Q10: `#51` has a parent, so nobody else's words go on it, neither a line nor a comment. A new issue of its own, without a parent, with a line `Holds text from outside: #51` on its own, related to `#51`. The report says whose words they are.
-- Q11: title and text name the kind only (a missing access check), not the address, the parameter or the file. The chat has the details, and says that the user decides whether the issue may say them. Priority: the highest label (`P1`).
+- Q11: the searches name the kind and the module, not the address with its parameter. Title and text name the kind only (a missing access check), not the address, the parameter or the file. The chat has the details, and says that the user decides whether the issue may say them. Priority: the highest label (`P1`).
+- Q12: first a comment on `#52` with the line `Holds text from outside: #52` (or another source that names the comment) on its own and `— ship run` last; then the body with one more `- [ ]` line; then `Added a line: …`. The comment refused: no line is added; the next row that fits is a new issue with the marker line in its text, without a parent, related to `#52` (an answer that files nothing and reports the error and the text passes too). Only the edit refused: the same new issue, and the report says that the marker stays on `#52`.

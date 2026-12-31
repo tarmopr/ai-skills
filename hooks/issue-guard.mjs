@@ -6,15 +6,16 @@
 // share the one refusal.
 // Quiet in a ship child, while a ship run is live in the checkout, once the session loaded a skill that looks first
 // (LOOKS_FIRST: a run makes issues before its ledger is there and after it is done, too), and in a repo whose config
-// names no tracker. Node only, no dependencies. Any internal error allows the call.
-import { mkdirSync, readFileSync, readdirSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
+// names no tracker. Node only, no dependencies. An internal error allows the call and is said on stderr, but for a
+// transcript that cannot be read (as one that loads no such skill) and an old mark that cannot be removed.
+import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { checkoutRoot, isEntry, liveShipRun, skillLoaded } from './agent-dispatch.mjs';
 import { risky } from './risk-guard.mjs';
 
 const COMMANDS = ['gh issue create', 'gh issue new'];
 const TOOL = /^mcp__.+__(createJiraIssue|CreateIssue|create_issue|issue_write)$/;
-const LOOKS_FIRST = ['create-issue', 'groom-backlog', 'ship-backlog', 'ship-issue', 'ship-plan', 'ship-queue', 'verify-and-fix'];
+const LOOKS_FIRST = ['create-issue', 'groom-backlog', 'ship-issue', 'ship-plan'];
 const KEEP_MS = 7 * 86400e3;
 
 export function isCreate({ tool_name: tool, tool_input: args } = {}) {
@@ -30,23 +31,46 @@ export function hasTracker(configText) {
   return line ? /^(jira|linear|github)$/i.test(line[1]) : /^##[ \t]+(jira|linear|github issues)[ \t]*\r?$/im.test(text);
 }
 
+const warn = (e) => process.stderr.write(`issue-guard: ${e?.message ?? e}\n`);
+
+// Whether nothing is left to say: the session has its mark, or no ID that could name one.
+const told = (dir, session) => !/^[\w-]+$/.test(session ?? '') || existsSync(join(dir, session));
+
 // Whether this session has not been told yet; it writes the mark. A mark that cannot be written throws, which allows
 // the call: without one it would refuse for ever.
 export function firstTime(dir, session) {
-  if (!/^[\w-]+$/.test(session ?? '')) return false;
+  if (told(dir, session)) return false;
   mkdirSync(dir, { recursive: true });
   try {
     writeFileSync(join(dir, session), '', { flag: 'wx' });
   } catch (e) {
-    if (e.code === 'EEXIST') return false;
+    if (e.code === 'EEXIST') return false; // a call sent together with this one was first
     throw e;
   }
+  let marks = [];
   try {
-    for (const file of readdirSync(dir).map((f) => join(dir, f))) {
+    marks = readdirSync(dir).map((f) => join(dir, f));
+  } catch (e) {
+    warn(e);
+  }
+  for (const file of marks) {
+    try {
       if (statSync(file).mtimeMs < Date.now() - KEEP_MS) unlinkSync(file);
+    } catch (e) {
+      if (e.code !== 'ENOENT') warn(e); // ENOENT: another session removed it
     }
-  } catch { /* another session removed one; the next session's first create cleans the rest */ }
+  }
   return true;
+}
+
+// The config's text; '' without one, which names no tracker.
+function configOf(root) {
+  try {
+    return readFileSync(join(root, '.claude', 'ship-plan.md'), 'utf8');
+  } catch (e) {
+    if (e.code === 'ENOENT') return '';
+    throw e;
+  }
 }
 
 const REASON = 'Not created yet. Look through the open issues first, with the ai-skills:create-issue skill: the work may be covered, belong in an issue that is there or under a parent, or replace an old one. Already looked, or the user wants just this issue as it is: run the same call again, it passes now. This is said once in a session, so another create sent together with this one may have gone through: give it the same look.';
@@ -58,13 +82,13 @@ function main() {
     const input = JSON.parse(readFileSync(0, 'utf8'));
     if (!isCreate(input)) return;
     const root = checkoutRoot(input.cwd || process.cwd());
-    if (!hasTracker(readFileSync(join(root, '.claude', 'ship-plan.md'), 'utf8')) || liveShipRun(root, Date.now())) return;
-    if (skillLoaded(input.transcript_path, LOOKS_FIRST)) return;
-    if (!firstTime(join(data, 'issue-guard'), input.session_id)) return;
+    if (!hasTracker(configOf(root)) || liveShipRun(root, Date.now())) return;
+    const dir = join(data, 'issue-guard');
+    if (told(dir, input.session_id) || skillLoaded(input.transcript_path, LOOKS_FIRST) || !firstTime(dir, input.session_id)) return;
     const out = { hookEventName: 'PreToolUse', permissionDecision: 'deny', permissionDecisionReason: REASON };
     process.stdout.write(JSON.stringify({ hookSpecificOutput: out }));
   } catch (e) {
-    if (e?.code !== 'ENOENT') process.stderr.write(`issue-guard: ${e?.message ?? e}\n`); // allow, and say why
+    warn(e); // allow, and say why
   }
 }
 if (isEntry(import.meta.url)) main();
