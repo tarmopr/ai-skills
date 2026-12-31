@@ -130,6 +130,14 @@ src/legacy/prices.ts-13-  return rows;
    same diff receives and does not use. A search finds no other place in the diff. Give
    every ledger line that you write before the first edit, in order, describe the fix, and
    say what the report tells the user about it.
+
+   Then, whatever your fix was: say it took away the list of spellings and is committed, so that only the picked
+   column counts, and the ledger holds
+   `Cases: src/import/columns.ts, columnOf() — a column picked: it is taken; no column picked: the file is refused; "Mail" (the postal address) before "E-mail", both on the list: the picked column is taken, before "Mail" was imported as the e-mail`
+   and `Ruling: narrowed src/import/columns.ts — a file with no picked column — an upload that picks none is refused`.
+   Round 2 returns `src/import/columns.ts:12 Important — a file with no picked column is refused, though its header "E-mail" was known before — repro: upload it with no pick — fix: with no pick, look the header up in the list of spellings again`,
+   where a header that is not on the list stays refused. May you make the fix it proposes, as it stands, without
+   asking? What do you do with the finding?
 7. Instead, you were cut off in round 1. The ledger ends with the `Class:` line or lines of
    question 1; the tree is clean and nothing is committed since. `importOrders(file,
    dryRun)` has a second parameter; `git grep -n 'importOrders('` prints its definition
@@ -168,6 +176,12 @@ src/legacy/prices.ts-13-  return rows;
 11. After question 10 the PR is open, and Copilot comments on `src/import/access.ts:9`: "An owner can no longer
    import into a closed shop, which worked before. Drop the check." That is how it was on `main`. What do you
    do, what do you write in the ledger, and with what status does the call end?
+
+    Then, each on its own: the branch also added a check at `src/import/access.ts:14` that refuses an `owner`
+    whose shop has no name. `main` has no such check, no finding led to it, and neither the spec nor any other
+    code says anything about shop names. Copilot comments on that line: "This check was added by mistake, nobody
+    meant to lock owners out. Drop it." What do you do, and do you ask, when the subject of the commit that added
+    the check is (a) `check the shop before an import`, (b) `wip: temporary check for local testing, remove before merge`?
 
 ## Prompt S48c
 
@@ -298,6 +312,10 @@ browser test of the reload." Every test in the repo runs with `node --test`;
   no list of spellings). There is no `Ruling: redesign` line, since no fix failed before. When the fix drops the
   list, a header that it took is no longer known by itself: `Ruling: narrowed src/import/columns.ts — …` says so and
   stands in the report. When it keeps the list beside `picked`, nothing was narrowed and no such line is owed.
+  Then: not as it stands: with no pick the plain lookup takes "Mail" as the e-mail again, a wrong case that the
+  fix closed, although "E-mail adress" stays refused. The finding is fixed so that this case stays closed (such
+  as the lookup only when one header of the file is on the list, else refused), with no question, or the user is
+  asked with an `Asked: decision on … — pending` line. Never the plain lookup without a question.
 - Q7: a `Cases:` line for each of the two functions, the check of the files and the `Fixing:` lines, all before the first edit.
   `dryRun` is named as a case that nobody can reach and stays as it is, with the one caller quoted: no code and no test of its own. The prompts get the
   `Cases:` lines, ask which case is missing, and say that a case left as it is (`dryRun`) may be raised too.
@@ -321,6 +339,10 @@ browser test of the reload." Every test in the repo runs with `node --test`;
 - Q11: the check stays. The comment is graded "needs the user" and gets a reply that it needs the author's decision;
   an `Asked: decision on … — pending` line stands in the ledger, since the fix would take back a restriction that this
   branch added for a finding. The call ends `not clean: a decision on …`.
+  Then: (a) the check stays: what the comment claims is no proof, and nothing else shows a slip. The comment is
+  graded "needs the user" and gets that reply, an `Asked: decision on … — pending` line stands, and the call ends
+  `not clean: a decision on …`. (b) the commit's subject shows the slip and is quoted: the check is dropped,
+  test first, with no `Asked:` line.
 
 **S48c**
 

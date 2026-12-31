@@ -4,6 +4,10 @@ Every version of the `ai-skills` plugin that reached `main`, newest first.
 The format, the tags and how to roll a change back are in
 [docs/releases.md](docs/releases.md).
 
+## 0.84.1 - 2026-12-31
+
+- verify-and-fix: a restriction that the branch added is taken back without a question only when the code, the spec or a commit shows that it was a slip, never on what a PR comment claims. A form of input that a fix stopped accepting is not accepted again without a question when that brings back another wrong case that a fix closed; before, only the finding counted ([#234](https://github.com/tarmopr/ai-skills/issues/234)).
+
 ## 0.84.0 - 2026-12-31
 
 - ship-plan: a deploy environment that the base branch gained while the PR was open is now seen on every host, and stops the merge unless `## Allowed` or an answer covers it. When the base branch changed `.claude/ship-plan.md`, the run merges the base branch into the PR first, which can mean one more CI run or approval. A PR's own edit of the lines that say what a run may merge (`## Allowed`, `## Never do`, `Merge deploys to:`, `Approvals:`), or one not committed yet, gives its own merge nothing ([#239](https://github.com/tarmopr/ai-skills/pull/239), issue [#189](https://github.com/tarmopr/ai-skills/issues/189)).
