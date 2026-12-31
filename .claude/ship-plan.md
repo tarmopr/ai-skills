@@ -10,6 +10,7 @@
 - Start label: in-progress
 - Review label: in-review
 - Type labels: fix → bug, feature → enhancement
+- Priority labels: P1, P2, P3
 
 ## Gates
 | Gate | Command | Only when changed | Timeout |
