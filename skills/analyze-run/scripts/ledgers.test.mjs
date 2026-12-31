@@ -580,6 +580,13 @@ test('the same words with other numbers are another question', () => {
   assert.equal(oneRun(asked('3. Merge #12 now? — pending'), asked('Merge #12 now? — A')).questions, 1);
 });
 
+test('each refusal of one PR asks a question of its own', () => {
+  const again = (k, answer) => `merge PR #70 again after refusal ${k}? Merge method squash merging is not allowed — A: run the merge again, once what refused it is put right (Recommended), B: I merge it by hand — ${answer}`;
+  const row = oneRun([], ['Merge refused: PR #70 — refusal 1: Merge method squash merging is not allowed', ...asked(again(1, 'A')),
+    'Merge refused: PR #70 — refusal 2: Merge method squash merging is not allowed', ...asked(again(2, 'pending'))]);
+  assert.deepEqual([row.questions, row.took, row.pending], [2, 1, 1]);
+});
+
 test('the same Q<n> on unlike words is another question', () => {
   assert.equal(oneRun(asked('Q1: Where should the flag live? — A'), asked('Q1: Delete the old branch now? — pending')).questions, 2);
 });
