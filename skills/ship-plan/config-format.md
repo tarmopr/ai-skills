@@ -203,7 +203,7 @@ values that need a separate justification to change. Default: none.
 |---|---|---|
 | `Workflow:` | The workflow file whose push run on the base branch is watched | all runs on the merge commit |
 | `Green:` | What counts as green | every check on the merge commit is success or skipped |
-| `Merge deploys to:` | `<env>[, <env>]`: the environments base-branch CI deploys to after a merge. A fact, set by a person, a drafted config or a lesson; it grants nothing. A merge check uses the union of the base branch's and the branch's own ([`## Allowed`](#-allowed)). Present: the merge rule in `## Allowed` applies. | none: merging works as today |
+| `Merge deploys to:` | `<env>[, <env>]`: the environments base-branch CI deploys to after a merge. A fact, set by a person, a drafted config or a lesson; it grants nothing. A merge check uses the union of the base branch's, the PR's on the host and the checkout's ([`## Allowed`](#-allowed)). Present: the merge rule in `## Allowed` applies. | none: merging works as today |
 
 `None` means the repo has no CI at all, neither on PRs nor on pushes: `ship-plan`
 merges once `verify-and-fix` is clean and reports "base branch has no CI". When this
