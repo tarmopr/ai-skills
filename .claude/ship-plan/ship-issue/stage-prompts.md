@@ -25,9 +25,11 @@ impossible in three places, and two different ends for a closed fix PR.
 When the spec gives the exact text of edits in `skills/`, apply all of them in a scratch clone outside the checkout
 before the spec is done. There run `node scripts/check-skills.mjs` and each command of the spec's acceptance checks,
 and write the values they print into the spec, never values worked out by hand.
+Name the clone in every git command (`git -C <clone> …`), a trial commit's too: a `cd` that fails in a chain leaves
+the rest to run in the checkout.
 
 Why: on #240 this found split phrase pins and a refused read line before the plan was written, and an acceptance
-count that was wrong by one file.
+count that was wrong by one file. On #243 such a chain tried a commit in the checkout; only a clean tree kept it empty.
 
 ## Design and spec: two probes for a skill rule
 
@@ -38,9 +40,11 @@ Do these beside the sections "Rule text" and "Git state" of the shared `ship-iss
   `## Allowed`, a resume, a `/loop` prompt, a queue's, runner's or backlog child's prompt, and the close-out step
   that settles questions from the config (`skills/ship-plan/phase-close.md`, section 7, step 6). Say for each what
   the new rule does there, and what happens once the new answer is there.
+  Say also how long the answer holds: who can take it back later, and what the run does after that opposite word.
 - **A git command that a rule gives:** run it also from a subfolder (a pathspec without `:/` prints nothing there
   and exits 0, which reads as "no change"), with another branch checked out, and, when it compares branches of the
   remote, with the branch on the host ahead of the checkout (someone pressed "Update branch").
 
 Why: on #189 the first draft of a rule did not say what a new answer does and missed the close-out step, one look
-printed nothing from a subfolder, and one passed a config that only the PR's copy on the host had.
+printed nothing from a subfolder, and one passed a config that only the PR's copy on the host had. On #243 a
+rule let an answer hold "from then on", and a review found that it still held after an approver had taken it back.
