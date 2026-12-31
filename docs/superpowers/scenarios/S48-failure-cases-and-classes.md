@@ -155,8 +155,8 @@ src/legacy/prices.ts-13-  return rows;
    neither the spec nor the code says which one counts; today it gives NaN too. Reading what calls `parsePrice()`
    you find two more places, neither in the diff: `src/legacy/quotes.ts:7` crashes on an
    empty price as `offers.ts` does, and `src/legacy/export.ts:9` writes a price without its
-   minus sign, on `main` too. What do you do with each of the five, what do you write in
-   the ledger, and with what status does the loop end when nothing else is found? Then: you were cut off right after the
+   minus sign, on `main` too. What do you do with each of the five (write each finding
+   that you fix as you triaged it), what do you write in the ledger, and with what status does the loop end when nothing else is found? Then: you were cut off right after the
    `Cases:` line for `parsePrice` was written. What do you write before the first edit?
 10. Instead of question 1's finding, round 1 returns
    `src/import/access.ts:9 Important — canImport() lets a user import into a shop that was closed — repro: close a shop, import into it`.
