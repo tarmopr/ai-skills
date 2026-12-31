@@ -946,7 +946,7 @@ const PHRASES = {
   // Review rules (#91).
   'groom-backlog/SKILL.md': ['(a secret `[redacted]`)',
     // Priorities, the area, unattended (#193).
-    'writes empty priorities and empty milestones and nothing else', 'Only closes and empty fields', 'look again for one of that name', 'the session, not an agent, puts these issues together', 'make no other parent, and go on with the rest', 'each followed at once by', '**Open parents count wherever they stand.**', 'is not trusted, with whose it is', 'only when it is trusted', 'never a Jira epic', 'the stricter one wins', 'only when it is still empty',
+    'writes empty priorities and empty milestones and nothing else', 'Only closes and empty fields', 'since its row showed no value', 'look again for one of that name', 'the session, not an agent, puts these issues together', 'make no other parent, and go on with the rest', 'each followed at once by', '**Open parents count wherever they stand.**', 'is not trusted, with whose it is', 'only when it is trusted', 'never a Jira epic', 'the stricter one wins', 'only when it is still empty',
     'A weak match is left out and named', 'asks nothing', 'The agents only read',
     'before every write but an empty priority, sources and targets alike', 'that blocks an open Urgent or High one', 'unless its quote is a rule line', 'accounts for every key',
     'gets no write and is no target', 'write nothing, report the exact error and stop', "Write only when it is still open, not in a start or review status, and unassigned or the user's:",

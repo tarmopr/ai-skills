@@ -202,7 +202,7 @@ could not read or check: the `Rules:` document, an issue, a list cut at 1000, a
 hierarchy, sub-issues or *Find open PRs* call, an issue that only another call showed (*The area*), a blocking relation whose other issue's state or
 priority is not known. Below the table, the counts: open before, open after.
 Then ask once, with `AskUserQuestion`: "Apply this grooming?" Options: "Apply
-all (Recommended)", "Only closes and empty fields" (the two Close outcomes, each empty priority, and each empty milestone that one already there fills: no fold, no merge, no parent, nothing created or changed; left out with
+all (Recommended)", "Only closes and empty fields" (the two Close outcomes, each empty priority, and each empty milestone that one already there fills: no fold, no merge, no parent, nothing created or changed, and nothing at all on an issue whose fold or merge this leaves out, since its row showed no value: the report names it; left out with
 `--priorities`), "Let me pick" (the user names the rows; a row's priority and milestone go
 with it unless they say otherwise, and a new milestone or parent is made only for the rows picked, and only when enough of them are left for it: at least 3, or 2), "Apply nothing". With `--apply` or
 `--unattended`, show the table and go to section 4 without asking.
