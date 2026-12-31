@@ -6,7 +6,7 @@ The format, the tags and how to roll a change back are in
 
 ## 0.83.1 - 2026-12-31
 
-- ship-plan: a follow-up issue that names a slow or failing input gives the exact input, so the run that ships it need not guess. Private data is replaced by a made-up input, and an input that gets around a permission is named only by its kind ([#PR](https://github.com/tarmopr/ai-skills/pull/PR), [#235](https://github.com/tarmopr/ai-skills/issues/235)).
+- ship-plan: a follow-up issue that names a slow or failing input gives the exact input, so the run that ships it need not guess. Private data is replaced by a made-up input, and an input that gets around a permission is named only by its kind ([#236](https://github.com/tarmopr/ai-skills/pull/236), [#235](https://github.com/tarmopr/ai-skills/issues/235)).
 
 ## 0.83.0 - 2026-12-31
 
