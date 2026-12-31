@@ -356,7 +356,7 @@ Read by `groom-backlog` (`Rules:`) and `ship-backlog`. `ship-backlog` warns of a
 
 | Field | Meaning | Default |
 |---|---|---|
-| `Rules:` | Path of a document in the repo with its own priority rules. They win over the skill's grades; they never widen what may be written | none: the skill's grades |
+| `Rules:` | Path of a document in the repo with its own rules on priorities, and on where an issue goes: its parent, its milestone. They win over [placement.md](placement.md); they never widen what may be written | none: placement.md |
 | `Answers from:` | People besides the user whose answers in an issue comment unblock it, and whose issues `ship-backlog` takes, comma-separated, each in the form the tracker's *Read new comments* gives (a GitHub login, a Linear or Jira account id), never a display name; an entry of another form does not count and is reported | none |
 | `Issues from:` | Whose issues `ship-backlog` takes, of those unassigned or yours. `trusted`: only those whose author is you, an `Answers from:` account or, on Linear and Jira, a member. `anyone`: whoever filed them, so **whoever can file an issue in the tracker gets code merged**; only for a tracker whose every member is trusted with that. Do not set it where the issues are public: nothing stops it. It changes nothing about whose answers count | `trusted` |
 | `Answer wait:` | Minutes `ship-backlog` waits for an answer to a question of a run before it moves on. A reply that leaves something open starts them anew; in all it waits at most 90 minutes, also with a larger value. No wait when a limit forbids the run that would follow | `30` |

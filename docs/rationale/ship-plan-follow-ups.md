@@ -1,6 +1,6 @@
 # ship-plan follow-ups.md: rationale
 
-Reasons behind skills/ship-plan/follow-ups.md, the `## Follow-ups` config section and the `groom-backlog` skill. Read when changing a rule, not when running the skill.
+Reasons behind skills/ship-plan/follow-ups.md, the `## Follow-ups` config section and the `groom-backlog` skill. It also holds the reasons behind skills/ship-plan/placement.md. Read when changing a rule, not when running the skill.
 
 ## The problem
 
@@ -64,3 +64,18 @@ Priorities, one area and `--unattended` (#193):
 - Why others' words get a marker line and may still be merged: a stranger's bug report merged into the user's issue is normal work; only the unattended loop must stop there. On an issue that exists the line goes in a comment, since *Add to an issue* adds one task line and nothing else.
 - Why text from an issue goes into a command only as a quoted search pattern: a stranger's text could otherwise run in the shell.
 - Why a `Rules:` line beats the blocks raise and the one-grade doubt: the document is the repo's own decision. The session reads it and puts its text in each dispatch, so no agent grades without it, and can check that a rule line really stands in it.
+
+## placement.md (#248)
+
+A backlog that is only cleaned does not show what to work on together. The rules on where work goes stand in one file, so that the groom and every skill that files an issue say the same.
+
+- Why a new milestone needs 3 open issues: with fewer, each theme gets its own, and the areas mean nothing. A theme is a parent.
+- Why areas come from the open issues and not from the code: an area with no issue is an empty milestone, which nobody asked for.
+- Why a milestone that reads as a release is left alone: filling it by topic would promise a date. On Jira a version is always one, so the epic is the area there, and `--milestone` still names a version.
+- Why a parent that only groups has no milestone: its sub-issues can be in different ones, and an issue counted twice makes an area look larger.
+- Why it has a fixed line: with its last sub-issue closed it looks like any issue, and `ship-backlog` would ship it as work.
+- Why an unattended groom fills an empty milestone but creates none: on an empty field nothing is lost. A new area is a decision on what to focus on. It does change the order of issues with the same priority in that loop, so the report names each one.
+- Why an issue keeps its parent: a person put it there, and moving it changes two lists at once.
+- Why the ship guard still asks before a milestone is made on GitHub: the pre-approved call only reads. All of one table go in one command, so it asks once.
+- Why milestones are made in the order to work on them: GitHub shows no order of its own, and *For ranking* uses the number when there is no date.
+- Why the names are looked up again right before a create: a run that was cut off, or another session, may have made one by then.

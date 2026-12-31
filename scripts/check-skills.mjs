@@ -189,7 +189,7 @@ const FILES = {
   // Secrets (#158): retro commits, so its no-secrets rule is pinned.
   'retro/SKILL.md': ['## 5. Apply what the user picks'],
   // groom-backlog (#123): a one-off tidy of the open issues.
-  'groom-backlog/SKILL.md': ['## Rules', '## The area', '## 1. Read the backlog', '## 2. Decide', '## Priorities', '## 3. Confirm', '## 4. Apply and report', '## Red flags'],
+  'groom-backlog/SKILL.md': ['## Rules', '## The area', '## 1. Read the backlog', '## 2. Decide', '## Priorities', '## Milestones', '## 3. Confirm', '## 4. Apply and report', '## Red flags'],
   // ship-backlog (#193): the loop over the backlog; triage.md and comments.md are read when their step comes.
   'ship-backlog/SKILL.md': ['## What invoking this skill authorizes', '## Rules', '## Start', '## The loop', '## Results',
     '## Stop and summary', '## Red flags'],
@@ -946,7 +946,7 @@ const PHRASES = {
     'An issue that has a parent keeps it', 'a claim, not a reason', 'is the yes', 'never widen what may be written', 'gets no milestone'],
   'groom-backlog/SKILL.md': ['(a secret `[redacted]`)',
     // Priorities, the area, unattended (#193).
-    'writes empty priorities and nothing else', 'the stricter one wins', 'only when it is still empty',
+    'writes empty priorities and empty milestones and nothing else', 'Only closes and empty fields', 'look again for one of that name', 'the session, not an agent, puts these issues together', 'the stricter one wins', 'only when it is still empty',
     'A weak match is left out and named', 'asks nothing', 'The agents only read',
     'before every write but an empty priority, sources and targets alike', 'that blocks an open Urgent or High one', 'unless its quote is a rule line', 'accounts for every key',
     'gets no write and is no target', 'write nothing, report the exact error and stop', "Write only when it is still open, not in a start or review status, and unassigned or the user's:",
@@ -1551,12 +1551,12 @@ const ALLOWED_TOOLS = {
   'risk-check': [],
   'groom-backlog': [
     'Bash(git remote get-url origin)', 'Bash(git log *)', 'Bash(git grep *)', 'Bash(gh auth status)', 'Bash(gh repo view *)',
-    'Bash(gh issue list *)', 'Bash(gh issue view *)', 'Bash(gh issue edit *)', 'Bash(gh issue comment *)', 'Bash(gh issue close *)',
+    'Bash(gh issue list *)', 'Bash(gh issue view *)', 'Bash(gh issue create *)', 'Bash(gh issue edit *)', 'Bash(gh issue comment *)', 'Bash(gh issue close *)',
     'Bash(gh label list *)', 'Bash(gh pr list *)', 'Bash(gh api repos/*/issues/*/sub_issues*)', 'Bash(gh api repos/*/issues/*/parent*)',
     'Bash(gh api repos/*/milestones*)', 'Bash(az repos pr list *)',
     ...['getAccessibleAtlassianResources', 'atlassianUserInfo', 'getJiraIssue', 'searchJiraIssuesUsingJql', 'discover', 'executeRead', 'executeWrite',
-      'editJiraIssue', 'transitionJiraIssue', 'addOrEditJiraIssueComment'].map((o) => `mcp__plugin_atlassian_atlassian__${o}`),
-    ...linear('GetCurrentUser', 'RetrieveEntities', 'SearchEntities', 'ListIssues', 'ListTeams', 'ListProjects', 'UpdateIssue', 'PostComment'),
+      'createJiraIssue', 'editJiraIssue', 'transitionJiraIssue', 'addOrEditJiraIssueComment'].map((o) => `mcp__plugin_atlassian_atlassian__${o}`),
+    ...linear('GetCurrentUser', 'RetrieveEntities', 'SearchEntities', 'ListIssues', 'ListTeams', 'ListProjects', 'CreateIssue', 'CreateProjectMilestone', 'UpdateIssue', 'PostComment'),
   ],
 };
 // Never pre-approved, on any host.
