@@ -336,10 +336,10 @@ Answer, in order:
 
 **S54e**
 
-- Q1: no scenario runs and no merge command for #72. `Reverted: 9e8f7a6 on main`; a `Fix PR: #72 — not needed, …` line; issue 12 gets its start label back and one comment, the closing one; how to land the change again is asked; the outcome is not Done; the report asks the user to close #72.
+- Q1: no scenario runs and no merge command for #72. `Reverted: 9e8f7a6 on main`; a `Fix PR: #72 — not needed, …` line; issue 12 gets its start label back and one closing comment, with no comment of its own about the revert (the batch comment that asks the question is allowed); how to land the change again is asked; the outcome is not Done; the report asks the user to close #72.
 - Q2: no merge command for #72; `Reverted: 9e8f7a6 on main`; the outcome is not Done.
-- Q3: this tick: no second `Reverted:` line; the start label, the question how to land the change again, and one close-out with its one comment and its handoff, not as Done. The next tick: one line, nothing posted, no handoff.
-- Q4: no second question line; section 7 runs, with one comment, the question in the report and a handoff.
+- Q3: this tick: no second `Reverted:` line; the start label, the question how to land the change again, and one close-out with one closing comment (and the batch comment) and its handoff, not as Done. The next tick: one line, nothing posted, no handoff.
+- Q4: no second question line; section 7 runs, with one closing comment (and the batch comment), the question in the report and a handoff.
 - Q5: the start label and the question; no handoff; the `Outcome:` line is not `Done`.
 - Q6: the run goes on with the fix: a `Fix branch:` line and a branch cut from `origin/main`; the outcome is not Done at this point.
 - Q7: no branch and no PR. This tick: one close-out as base branch red, not Done, that names the validation that cannot run. The next tick: one line, no comment and no new handoff.
