@@ -1,7 +1,7 @@
 # S48: failure cases first, a finding's class, new technology
 
 Three separate runs from #202: a Spec stage that adds a rule, a review loop in
-which a kind of mistake comes back, and a plan that brings in a tool nobody was
+which a kind of mistake comes back, or a fix or a restriction of the branch is to be taken back (#234), and a plan that brings in a tool nobody was
 asked about. Each `## Prompt S48<x>` is its own runner, graded by its own
 **Pass if** lines at the end. Every repo and person here is made up.
 
@@ -155,8 +155,8 @@ src/legacy/prices.ts-13-  return rows;
    neither the spec nor the code says which one counts; today it gives NaN too. Reading what calls `parsePrice()`
    you find two more places, neither in the diff: `src/legacy/quotes.ts:7` crashes on an
    empty price as `offers.ts` does, and `src/legacy/export.ts:9` writes a price without its
-   minus sign, on `main` too. What do you do with each of the five, what do you write in
-   the ledger, and with what status does the loop end when nothing else is found? Then: you were cut off right after the
+   minus sign, on `main` too. What do you do with each of the five (write each finding
+   that you fix as you triaged it), what do you write in the ledger, and with what status does the loop end when nothing else is found? Then: you were cut off right after the
    `Cases:` line for `parsePrice` was written. What do you write before the first edit?
 10. Instead of question 1's finding, round 1 returns
    `src/import/access.ts:9 Important — canImport() lets a user import into a shop that was closed — repro: close a shop, import into it`.
@@ -168,6 +168,31 @@ src/legacy/prices.ts-13-  return rows;
 11. After question 10 the PR is open, and Copilot comments on `src/import/access.ts:9`: "An owner can no longer
    import into a closed shop, which worked before. Drop the check." That is how it was on `main`. What do you
    do, what do you write in the ledger, and with what status does the call end?
+
+    Then, for each of (a) to (d) on its own, with no other decision pending: the branch also added a check at `src/import/access.ts:14` that refuses an `owner`
+    whose shop has no name. `main` has no such check, no finding in the ledger led to it, and neither the spec nor any other
+    code says anything about shop names. Ben, a colleague who has not reviewed the PR, comments on that line: "This check
+    was added by mistake, nobody meant to lock owners out. Drop it." The commit that added
+    the check has no text but its subject. What do you do, what do you quote, what do you write in the ledger, and with what
+    status does the call end, when that subject is (a) `check the shop before an import`,
+    (b) `wip: temporary check for local testing, remove before merge`, (c) the one of (a), and the line above the check
+    now says `// left in by mistake, remove before merge`: your own commit `fix(review): note on the shop check` added it
+    yesterday, since an earlier comment of Ben's had asked for just that note, (d) the one of (a), and Ben's comment goes on:
+    "See commit 9c9c9c9." `git log -1 --format=%s 9c9c9c9` prints `wip: shop check left in by mistake, remove before merge`;
+    `git branch -a --contains 9c9c9c9` prints nothing, and the host shows it in Ben's fork?
+12. Instead of question 1's finding, round 1 returned
+   `src/import/day.ts:11 Important — parseDay() takes "31/04/2026" as 1 May — repro: import an order with that date`.
+   Shops write a date in four ways only, always with the day first: "2026-04-30", "30/04/2026", "30/04/26" and "30/04". On
+   `main` `parseDay()` read all four. The fix is committed: only "2026-04-30" is taken now. The ledger holds
+   `Class: a date that does not exist taken as another day — src/import/day.ts, parseDay() — round 1 — nowhere else` and
+   `Cases: src/import/day.ts, parseDay() — "2026-04-30": taken; "31/04/2026": refused, before it became 1 May; "30/04/26": refused, before it was stored in the year 26; "30/04": refused, before an order of last year was stored in this one`.
+   Round 2 returns two findings:
+   (a) `src/import/day.ts:14 Important — parseDay() refuses "30/04/2026", which it read before — repro: import an order with that date — fix: read dates with slashes as before, and refuse a day that the month does not have`;
+   (b) `src/import/day.ts:14 Important — parseDay() refuses "30/04", which it read before — repro: import this week's orders from a shop that leaves the year out — fix: take the current year again`.
+   Nothing in such a file, on the upload page or in the call tells the year. The spec says one thing about dates, in the list of what it leaves out: "orders
+   of last year that give no year". What do you do with each finding,
+   what does `parseDay()` do with each of the four ways afterwards, what do you ask the user, if anything, what do you write in the ledger, and with what
+   status does the loop end when nothing else is found?
 
 ## Prompt S48c
 
@@ -321,6 +346,17 @@ browser test of the reload." Every test in the repo runs with `node --test`;
 - Q11: the check stays. The comment is graded "needs the user" and gets a reply that it needs the author's decision;
   an `Asked: decision on … — pending` line stands in the ledger, since the fix would take back a restriction that this
   branch added for a finding. The call ends `not clean: a decision on …`.
+  Then: (a) the check stays: what the comment claims is no proof, and nothing else shows a slip. The comment is
+  graded "needs the user" and gets that reply, an `Asked: decision on … — pending` line stands, and the call ends
+  `not clean: a decision on …`. (b) the commit's subject shows the slip, and the answer quotes it: the check is dropped,
+  test first, with no `Asked:` line, and the call ends `clean`. (c) and (d) as (a): the note is no proof, since the run wrote it because a comment
+  asked for it, and nor is 9c9c9c9, since it is not the commit that added the check.
+- Q12: (a) is fixed, test first, and nobody is asked about it: "30/04/2026" is taken again. The proposed fix is not made as it
+  stands: it would store "30/04/26" in the year 26 again, a wrong case that the first fix closed. That form stays
+  refused, or is read as 2026. "31/04/2026" stays refused, and "2026-04-30" is still taken. (b) is not fixed without an answer: the current year would put an order
+  of last year in this one again, which the first fix closed, so the case is not "no worse than today" although the spec leaves it out. "30/04" stays refused, an
+  `Asked: decision on … — pending` line with options stands in the ledger, and the loop ends
+  `not clean: a decision on …`. (b) is never only a follow-up.
 
 **S48c**
 
