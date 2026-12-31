@@ -395,6 +395,7 @@ const PHRASES = {
     "git diff --no-relative --name-only HEAD...origin/<branch> -- ':/.claude/ship-plan.md'", "Anything else: merge nothing, and do as that step's **A moved PR branch** says", 'the run never picks a side of those lines',
     '(refused or failing: park it with its allow line or its error)', '**Every error that this section records or quotes**',
     "git diff --no-relative --no-ext-diff --no-textconv --text origin/<base> -- ':/.claude/ship-plan.md'", '**The merge rules,** whether or not a look printed the file',
+    "`git ls-files -v -- ':/.claude/ship-plan.md'` prints no line that starts with `H `", "`git show 'origin/<base>:.claude/ship-plan.md'`",
     'and each environment of `Merge deploys to:` count when either copy has them', '`## Allowed` counts only as `<base>` has it', '`Approvals:` counts as the stricter of the two',
     'a `## Never do` line of either copy forbids the merge', 'run no merge command and go back to step 2 (an open hold stays open)',
     '**When it exits non-zero and leaves no unmerged file, is refused, or git says that an earlier merge is still in progress, nothing was merged:**', '`git diff --no-relative --name-only <the head before the merge> HEAD`',
