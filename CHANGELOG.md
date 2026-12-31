@@ -6,7 +6,7 @@ The format, the tags and how to roll a change back are in
 
 ## 0.84.1 - 2026-12-31
 
-- verify-and-fix: a restriction that the branch added is taken back without a question only when the spec, or the commit that added it, shows that it was a slip, never on a PR comment's claim or on another commit that it names. A form of input that a fix stopped accepting is accepted again without a question only in a way that brings back nothing that a fix closed. With no such way the loop asks you and does not end clean before your answer ([#234](https://github.com/tarmopr/ai-skills/issues/234)).
+- verify-and-fix: a restriction that the branch added is taken back without a question only when the spec, or the commit that added it, shows that it was a slip, never on a PR comment's claim or on another commit that it names. A form of input that a fix stopped accepting is accepted again without a question only in a way that brings back nothing that a fix closed. With no such way the loop asks you and does not end clean before your answer ([#242](https://github.com/tarmopr/ai-skills/pull/242), issue [#234](https://github.com/tarmopr/ai-skills/issues/234)).
 
 ## 0.84.0 - 2026-12-31
 
