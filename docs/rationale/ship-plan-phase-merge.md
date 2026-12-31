@@ -63,3 +63,9 @@ Why the gates go by the last gated commit (#240): a run that is cut off between 
 Why a merge of `<base>` that is due comes before the wait for approvals (#240): when `<base>` made `Approvals:` stricter and that very line conflicted, the text allowed a run to go back to the review wait first, so with no approvals the user was never asked about the conflict that only they can settle. A paper scenario showed it, no real run did; an override line's condition that cannot be met led back to the same wait.
 
 Why an owed gate that stays red waits like a command that only a person can free (#240, review round 4): as a plain blocker it went back through section 4R on each `/loop` tick, with a new hand-off each time, and each call used up one of the 5 review rounds though nobody had reviewed anything.
+
+Why a gate that does not pass while a merge of `<base>` is due goes the same way (#245): the rule stood only in the paragraph for no merge due, so here each `/loop` tick ran every gate and handed off again. `verify-and-fix` is called once first, because a merge of `<base>` can break something that the run can fix; a resume on which the gate fails as before makes no call.
+
+Why the look for a person's change stands before the merge of `<base>`, not only before the push (#245): the commands that take a held commit back work only while it is the branch's newest commit, and a merge over it takes that way from the user.
+
+Why a failed validation that can no longer run keeps the run from Done (#245): a validation that never ran says nothing about the change, but here one ran and failed, and nothing has shown since that it was put right.

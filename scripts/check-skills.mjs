@@ -464,7 +464,9 @@ const PHRASES = {
     'Fix merge: PR #<n> <sha>', 'before any step of sections 6 and 6b',
     "git grep -a -n -e '' origin/<base>", 'also one that the PR takes out', 'Merge stopped: PR #<n>', 'line once more when a',
     'read its merge rules and the override files again', 'also when git had nothing to merge', '**No merge of `<base>` is due:** a cut-off run can still have left ungated or unpushed commits here', 'One prints something: push and merge nothing here.', 'the command being that gate or that push', 'line with no `— red:`', 'answer about that line and this PR gives it', 'write `Merge went on: PR #<n>`',
-    'post nothing, count no round, do not wait for the checks', '(not one that ends with a merge still open, step 3)'],
+    'post nothing, count no round, do not wait for the checks', '(not one that ends with a merge still open, step 3)',
+    // Rare states of the merge rules (#245).
+    "**Nor over a commit that holds a person's change**", '**A gate fails or cannot run:** push nothing.', 'do its *Reverted by someone else* right before that command too', 'has a `Fix branch:`, `Still red:` or `Reverted:` line', '**With a `Still red:` line in the ledger it does**', 'One of the first two fails on a second try too: as a look above that fails'],
   'ship-plan/moved-branch.md': [
     // A secret on the PR before the merge (#161).
     'append `Branch moved: PR #<n> — <short sha>[, <short sha>]` to the ledger', "Park \"PR #<n>'s branch moved on the host: a commit this run did not make\" in `questions.md`, with no SHA",
@@ -585,6 +587,7 @@ const PHRASES = {
     'each one with a failed write also stands', 'has the error of a failed write', 'gets `(a write failed)` behind it',
     'The comment fails: do not close it.', 'partly done by <PR> — comment not added <key>', 'and, without the error, in the comment'],
   'ship-plan/phase-close.md': [
+    'written only to try a validation that could not run or failed as before does not count', // (#245)
     'is not asked, whatever a log entry or an override line says', 'What the run was allowed to do and could not is not settled',
     'one already asked only by **Asked before the entry was there** below it',
     'or that had a failed write',
@@ -813,7 +816,9 @@ const PHRASES = {
     // A moved PR branch (#178).
     'whose question about its moved branch is pending', 'first do **While the question is pending**',
     // Every rule that restricts a merge (#240).
-    '## An earlier fix PR', "as the base branch's config has it, covering every environment that `Merge deploys to:` names there or in this checkout's config", '**A free name:**', '**Writing `Fix PR: #<m>`,**', 'the same edit of the ledger writes `Merge refused: PR #<m>', 'that commit has no run within 5 minutes: the newest finished one', '`git merge-base --is-ancestor <head> <branch>` exits 0', 'read both configs again', 'both configs, read again, still allow it', 'line in either of those two configs forbids the rerun', 'on a resume only once the next paragraph finds the base branch still red', 'the work is not delivered', 'append `Reverted: <merge sha> on <base>`', 'write `Still red: <short sha of the merge that was validated>`', 'with no `Still red:` line in the ledger, as passed', 'here, never a rename', 'that no counts for every replacement', 'and the closed PR has an open hold**', 'refusal 1: as PR #<n>', 'could undo what put it right', 'Inside a `/loop` prompt an answer to it counts in no tick', 'unless a fix-forward PR of this run is open'],
+    '## An earlier fix PR', "as the base branch's config has it, covering every environment that `Merge deploys to:` names there or in this checkout's config", '**A free name:**', '**Writing `Fix PR: #<m>`,**', 'the same edit of the ledger writes `Merge refused: PR #<m>', 'that commit has no run within 5 minutes: the newest finished one', '`git merge-base --is-ancestor <head> <branch>` exits 0', 'read both configs again', 'both configs, read again, still allow it', 'line in either of those two configs forbids the rerun', 'on a resume only once the next paragraph finds the base branch still red', 'the work is not delivered', 'append `Reverted: <merge sha> on <base>`', 'write `Still red: <short sha of the merge that was validated>`', 'with no `Still red:` line in the ledger, as passed', 'here, never a rename', 'that no counts for every replacement', 'and the closed PR has an open hold**', 'refusal 1: as PR #<n>', 'could undo what put it right', 'Inside a `/loop` prompt an answer to it counts in no tick', 'unless a fix-forward PR of this run is open',
+    // Rare states of the merge rules (#245).
+    '## Reverted by someone else', 'do *Reverted by someone else* (at the end).**', '**An override line about reruns** counts', "`git rebase --rebase-merges --onto 'origin/<branch>' <last known head> '<branch>'`, never a merge of", 'only the report, in the chat, gives it filled in', 'First *Reverted by someone else* (at the end)', 'the run was cut off before it closed out', "This run's own revert is none", '(with its `Asked:` line for this revert in the ledger, both are done)', 'the work is not delivered, so the outcome is not Done', 'append `Validated: <short sha> — <what passed>`: a `Still red:` line', 'when all that those lines name has now run and passed', "One that sets a condition, a person's yes included, is met first, or the rerun is parked", 'give neither, but the error', 'One of the two commands fails on a second try too'],
   // Long waits (#63).
   'ship-plan/long-waits.md': ['never `AskUserQuestion`', 'not one about a moved PR branch whose answer does not count', 'Waiting: handoff', '<your answers>', 'never filled in, not even with the recommended option', '5 minutes',
     'ship-issue\'s resume with no argument (`/ship-issue`) runs only there',
@@ -1274,7 +1279,7 @@ const PHRASES = {
     'write the PR as `PR #<n>`', '`Secret on the host: ', 'never its value',
     // A moved PR branch (#178).
     'Secret on the host: perhaps in the issue: text not read:'],
-  'ship-plan/hosts/github.md': ['body createdAt includesCreatedEdit}', 'A comment or review whose `includesCreatedEdit` is true, or not given, is **unclear**', '**Public or not,**', 'a failed call counts as not public', '`gh pr view <n> --json title,body`', '--hostname', '**A PR is an issue\'s**', 'only mentions the issue is not',
+  'ship-plan/hosts/github.md': ["`gh pr view '<branch>' --json number,url,reviewDecision`, always with the branch's name", "Leave the name out only for a branch that `gh pr checkout` made from a fork's PR", 'body createdAt includesCreatedEdit}', 'A comment or review whose `includesCreatedEdit` is true, or not given, is **unclear**', '**Public or not,**', 'a failed call counts as not public', '`gh pr view <n> --json title,body`', '--hostname', '**A PR is an issue\'s**', 'only mentions the issue is not',
     // Secrets, untrusted text and permissions (#74).
     '+pull/<n>/head:refs/remotes/origin/pr/<n>', 'head not verified',
     // Resume and handoff gaps (#77).

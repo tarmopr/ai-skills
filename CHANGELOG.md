@@ -4,6 +4,13 @@ Every version of the `ai-skills` plugin that reached `main`, newest first.
 The format, the tags and how to roll a change back are in
 [docs/releases.md](docs/releases.md).
 
+## 0.86.1 - 2026-12-31
+
+- ship-plan: a line in an override file under `.claude/ship-plan/ship-plan/` that forbids the rerun of a base-branch run counts from the base branch too, not only from the checkout. When the branch of the run's own fix PR was rewritten, you get a `git rebase` command in place of a merge that brought back what was taken off. A commit that holds a person's change is looked for before the merge step merges or pushes anything (issue [#245](https://github.com/tarmopr/ai-skills/issues/245)).
+- ship-plan: when someone reverted the run's merge, the run sees that before it validates, and right before it merges its own fix PR, which it then leaves alone. A run that was cut off after it noticed the revert still sets the issue back and asks you how to land the change again (issue [#245](https://github.com/tarmopr/ai-skills/issues/245)).
+- ship-plan: a run whose validation failed no longer ends as Done when that validation cannot run again; it reports the base branch as red until what failed has passed. A gate that stays red while a merge of the base branch is due gives no new handoff at each `/loop` tick (issue [#245](https://github.com/tarmopr/ai-skills/issues/245)).
+- ship-plan, verify-and-fix: on GitHub the branch's own PR is looked up by the branch's name, so `push.default=upstream` no longer leads to another branch's PR (issue [#245](https://github.com/tarmopr/ai-skills/issues/245)).
+
 ## 0.86.0 - 2026-12-31
 
 - groom-backlog: it now organizes the backlog too. An issue goes under the open parent on its topic, several on one topic get a new parent, and each issue gets the milestone it fits. A new milestone is proposed when at least 3 open issues belong in it and fit none that is there. New milestones, parents and moves wait for your yes. Only issues from people you trust, with no text copied from others, go under a parent, and only under such a parent; nor are others' lines merged or folded into an issue that has a parent, unless the config has `Issues from: anyone`; the others are named in the report. On Jira the epic is both the parent and the area, and no version is written ([#253](https://github.com/tarmopr/ai-skills/pull/253), issue [#248](https://github.com/tarmopr/ai-skills/issues/248)).
