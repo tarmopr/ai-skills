@@ -7,7 +7,7 @@ The format, the tags and how to roll a change back are in
 ## 0.84.0 - 2026-12-31
 
 - ship-plan: a deploy environment that the base branch gained while the PR was open is now seen on every host, and stops the merge unless `## Allowed` or an answer covers it. When the base branch changed `.claude/ship-plan.md`, the run merges the base branch into the PR first, which can mean one more CI run or approval. A PR's own edit of the lines that say what a run may merge (`## Allowed`, `## Never do`, `Merge deploys to:`, `Approvals:`), or one not committed yet, gives its own merge nothing ([#189](https://github.com/tarmopr/ai-skills/issues/189)).
-- ship-plan: when the PR and the base branch conflict in `## Allowed`, `## Never do` or `Merge deploys to:`, the run picks no side and leaves the merge to you. When someone else pushed a commit to the PR that changes the config, the run asks what to do with it before it merges ([#189](https://github.com/tarmopr/ai-skills/issues/189)).
+- ship-plan: when the PR and the base branch conflict in `## Allowed`, `## Never do`, `Merge deploys to:` or `Approvals:`, the run picks no side and leaves the merge to you. When someone else pushed a change of their own to the config to the PR, the run asks what to do with it before it merges ([#189](https://github.com/tarmopr/ai-skills/issues/189)).
 - ship-plan: after a refused merge, only an answer given after the refusal lets a run try that merge again; an older answer, an `## Allowed` line or a `/loop` prompt does not. An answer to a merge question covers only the environments that it or the question names ([#189](https://github.com/tarmopr/ai-skills/issues/189)).
 
 ## 0.83.1 - 2026-12-31

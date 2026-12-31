@@ -396,9 +396,10 @@ const PHRASES = {
     '(refused or failing: park it with its allow line or its error)', '**Every error that this section records or quotes**',
     "git diff --no-relative --no-ext-diff --no-textconv --text origin/<base> -- ':/.claude/ship-plan.md'", '**The merge rules,** whether or not a look printed the file',
     "`git ls-files -v -- ':/.claude/ship-plan.md'` prints no line that starts with `H `", "`git show 'origin/<base>:.claude/ship-plan.md'`",
-    'and each environment of `Merge deploys to:` count when either copy has them', '`## Allowed` counts only as `<base>` has it', '`Approvals:` counts as the stricter of the two',
-    'a `## Never do` line of either copy forbids the merge', 'run no merge command and go back to step 2 (an open hold stays open)',
-    '**When it exits non-zero and leaves no unmerged file, is refused, or git says that an earlier merge is still in progress, nothing was merged:**', '`git diff --no-relative --name-only <the head before the merge> HEAD`',
+    'and each environment of `Merge deploys to:` count when any of the three copies has them', "git diff --no-relative --no-ext-diff --no-textconv --text origin/<base> origin/<branch> -- ':/.claude/ship-plan.md'", 'A line that either diff shows counts', 'an `## Allowed` in it still makes a hand merge (step 3)', '(one with `source user` stays)',
+    '**Any other failed push,**', '**A fix-forward or revert PR is never handed off from here:**', 'touches `## Allowed`, `## Never do`, `Merge deploys to:` or `Approvals:`, note both sides\' lines', '`## Allowed` counts only as `<base>` has it', '`Approvals:` counts as the strictest of the three',
+    'a `## Never do` line of any copy forbids the merge', 'run no merge command and go back to step 2 (an open hold stays open)',
+    '**When it exits non-zero and leaves no unmerged file, is refused, or git says that an earlier merge is still in progress, the merge is not done:**', '`git diff --no-relative --name-only <the head before the merge> HEAD`',
     // Long waits (#63).
     'row "After merge"',
     // Phase marks the usage report reads (#84).
@@ -480,7 +481,7 @@ const PHRASES = {
     'for the environments that its question or its own words name',
     "unless a question about this PR's merge is still pending that neither of them settles", 'A question written just now stands above that line, whole, with its options',
     "or a held or reopened PR's answer that authorizes the merge, on the last of those `Asked:` lines, no longer counts", 'do no other step of that file', "Every later question about this PR's merge says `refusal <k>` too",
-    'a `## Never do` line of either copy forbids the merge', "the file and both sides' lines of the conflict", 'the lines of `## Allowed` or `Merge deploys to:` that the diff shows', 'after a refused merge it proposes no line and asks for an answer',
+    'a `## Never do` line of any copy forbids the merge', "the file and both sides' lines of the conflict", 'the lines of `## Allowed` or `Merge deploys to:` that the diff shows', 'after a refused merge it proposes no line and asks for an answer',
     // Resume and handoff gaps (#77).
     'closes out again instead (section 7, "Not merged")',
     'a queued run or a runner child always ends with that line',
@@ -1085,7 +1086,7 @@ const PHRASES = {
     'an applied `## Allowed` entry already gives'],
   'ship-plan/config-format.md': [
     // A merge is authorized only by what holds now (#189).
-    '`## Allowed` only as the base branch has it, `Approvals:` as the stricter of the two', 'or where a `## Never do` line forbids the merge, no line allows it',
+    '`## Allowed` only as the base branch has it, `Approvals:` as the strictest of the three', 'or where a `## Never do` line forbids the merge, no line allows it',
     // The recommended option, taken without asking (#203).
     'Take the recommended option: reversible design questions',
     'A missing `.github/` folder', 'Tracker:', 'Host:', 'read [config-drafting.md](config-drafting.md)',
