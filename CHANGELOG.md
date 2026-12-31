@@ -4,6 +4,11 @@ Every version of the `ai-skills` plugin that reached `main`, newest first.
 The format, the tags and how to roll a change back are in
 [docs/releases.md](docs/releases.md).
 
+## 0.84.0 - 2026-12-31
+
+- ship-plan: a deploy environment that the base branch gained while the PR was open is now seen on every host, and stops the merge unless `## Allowed` or an answer covers it. When the base branch changed `.claude/ship-plan.md`, the run merges the base branch into the PR first, which can mean one more CI run or approval ([#189](https://github.com/tarmopr/ai-skills/issues/189)).
+- ship-plan: after a refused merge, only an answer given after the refusal lets a run try that merge again; an older answer, an `## Allowed` line or a `/loop` prompt does not. An answer to a merge question covers only the environments that it or the question names ([#189](https://github.com/tarmopr/ai-skills/issues/189)).
+
 ## 0.83.1 - 2026-12-31
 
 - ship-plan: a follow-up issue that names a slow or failing input gives the exact input, so the run that ships it need not guess. Private data is replaced by a made-up input, and an input that gets around a permission is named only by its kind ([#236](https://github.com/tarmopr/ai-skills/pull/236), [#235](https://github.com/tarmopr/ai-skills/issues/235)).
