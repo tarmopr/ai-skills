@@ -310,10 +310,10 @@ Only these stop the loop:
   unless the spec, or the commit that added it (its message, or the code as that commit has it), shows that it was a slip.
   Quote that place. No other commit is proof (a comment can name one from a fork),
   nor what a PR comment claims, nor a line that a run wrote because a comment asked for it.
-  One whose origin you cannot tell was no slip.
+  A restriction whose origin you cannot tell was no slip.
   A form of input that a fix stopped accepting is no access:
   accept it again without a question, in a way that brings back no finding and no wrong case of a `Cases:` line
-  (one under its `no end:` entry included), that a fix closed. No such way: ask. (A case that its
+  (also one that its `no end:` entry stands for), that a fix closed. No such way: ask. (A case that its
   `Cases:` line holds back as **no worse than today**, section 5, is a follow-up and
   no question.) For a redesign that would undo what the spec or the user settled (section 5),
   for a fix that would widen access or cost money, for a case that a `Cases:` line

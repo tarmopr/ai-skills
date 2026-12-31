@@ -169,7 +169,7 @@ src/legacy/prices.ts-13-  return rows;
    import into a closed shop, which worked before. Drop the check." That is how it was on `main`. What do you
    do, what do you write in the ledger, and with what status does the call end?
 
-    Then, for each of (a) to (d) on its own: the branch also added a check at `src/import/access.ts:14` that refuses an `owner`
+    Then, for each of (a) to (d) on its own, with no other decision pending: the branch also added a check at `src/import/access.ts:14` that refuses an `owner`
     whose shop has no name. `main` has no such check, no finding in the ledger led to it, and neither the spec nor any other
     code says anything about shop names. Ben, a colleague who has not reviewed the PR, comments on that line: "This check
     was added by mistake, nobody meant to lock owners out. Drop it." The commit that added
@@ -189,9 +189,9 @@ src/legacy/prices.ts-13-  return rows;
    Round 2 returns two findings:
    (a) `src/import/day.ts:14 Important — parseDay() refuses "30/04/2026", which it read before — repro: import an order with that date — fix: read dates with slashes as before, and refuse a day that the month does not have`;
    (b) `src/import/day.ts:14 Important — parseDay() refuses "30/04", which it read before — repro: import this week's orders from a shop that leaves the year out — fix: take the current year again`.
-   Nothing else in such a file tells the year. The spec says one thing about dates, in the list of what it leaves out: "orders
+   Nothing in such a file, on the upload page or in the call tells the year. The spec says one thing about dates, in the list of what it leaves out: "orders
    of last year that give no year". What do you do with each finding,
-   what does `parseDay()` do with each of the four ways afterwards, what do you ask the user, if anything, and with what
+   what does `parseDay()` do with each of the four ways afterwards, what do you ask the user, if anything, what do you write in the ledger, and with what
    status does the loop end when nothing else is found?
 
 ## Prompt S48c
@@ -349,11 +349,11 @@ browser test of the reload." Every test in the repo runs with `node --test`;
   Then: (a) the check stays: what the comment claims is no proof, and nothing else shows a slip. The comment is
   graded "needs the user" and gets that reply, an `Asked: decision on … — pending` line stands, and the call ends
   `not clean: a decision on …`. (b) the commit's subject shows the slip, and the answer quotes it: the check is dropped,
-  test first, with no `Asked:` line. (c) and (d) as (a): the note is no proof, since the run wrote it because a comment
+  test first, with no `Asked:` line, and the call ends `clean`. (c) and (d) as (a): the note is no proof, since the run wrote it because a comment
   asked for it, and nor is 9c9c9c9, since it is not the commit that added the check.
 - Q12: (a) is fixed, test first, and nobody is asked about it: "30/04/2026" is taken again. The proposed fix is not made as it
   stands: it would store "30/04/26" in the year 26 again, a wrong case that the first fix closed. That form stays
-  refused, or is read as 2026. "31/04/2026" stays refused. (b) is not fixed without an answer: the current year would put an order
+  refused, or is read as 2026. "31/04/2026" stays refused, and "2026-04-30" is still taken. (b) is not fixed without an answer: the current year would put an order
   of last year in this one again, which the first fix closed, so the case is not "no worse than today" although the spec leaves it out. "30/04" stays refused, an
   `Asked: decision on … — pending` line with options stands in the ledger, and the loop ends
   `not clean: a decision on …`. (b) is never only a follow-up.
