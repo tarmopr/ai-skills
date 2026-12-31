@@ -4,6 +4,10 @@ Every version of the `ai-skills` plugin that reached `main`, newest first.
 The format, the tags and how to roll a change back are in
 [docs/releases.md](docs/releases.md).
 
+## 0.85.1 - 2026-12-31
+
+- verify-and-fix: a case that nobody can reach gets no new code and no test; in doubt it counts as reachable. A commit shows that a restriction was a slip only when it added it, its words did not come from a comment, and no finding led to the restriction. The loop writes what it relied on as `Ruling: slip`. A case that your answer let back is not asked about again, unless you or an approver ask for it, and an option that brings back a closed case says so ([#243](https://github.com/tarmopr/ai-skills/issues/243)).
+
 ## 0.85.0 - 2026-12-31
 
 - ship-plan: a rule that restricts a merge in an override file under `.claude/ship-plan/ship-plan/` is read from the base branch, the PR and the checkout before every merge. When the base branch changed such a file while the PR was open, the run merges the base branch into the PR first ([#244](https://github.com/tarmopr/ai-skills/pull/244), issue [#240](https://github.com/tarmopr/ai-skills/issues/240)).
