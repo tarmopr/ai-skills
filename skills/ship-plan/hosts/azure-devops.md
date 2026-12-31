@@ -246,7 +246,8 @@ A blocking evaluation other than `Build` that is not `approved` means the repo n
 
 Azure DevOps has no "behind the base branch" state: a build that went stale
 when the base branch moved is requeued ("Stale" in *Wait for the PR's checks*),
-and only `mergeStatus` `conflicts` sends you to ship-plan 5.2.
+and only `mergeStatus` `conflicts`, or a base branch whose `.claude/ship-plan.md`
+changed (ship-plan 5.2 looks for that itself), counts as behind there.
 
 ## Merge the PR
 

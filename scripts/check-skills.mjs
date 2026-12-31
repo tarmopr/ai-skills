@@ -382,6 +382,8 @@ const PHRASES = {
     'It settles this one condition: the other four still apply to the tool', "Only the user's own yes lets one in", 'An answer that refuses the tool',
     'park its decision as section 4R'],
   'ship-plan/phase-merge.md': ['**An open decision**', "while `verify-and-fix`'s own line still ends `— pending`", 'no open decision (above)', 'read [red-base.md](red-base.md)', '## 6b. Validate the deploy',
+    // A merge is authorized only by what holds now (#189).
+    "git diff --name-only origin/<branch>...origin/<base> -- ':/.claude/ship-plan.md'", 'so the PR counts as behind, whatever the host says', "**Before each run of the merge command, on every host, run step 2's",
     // Long waits (#63).
     'row "After merge"',
     // Phase marks the usage report reads (#84).
@@ -457,6 +459,8 @@ const PHRASES = {
     "one of **What moved**'s commands failed on a second try too: `PR #<n> — not read:"],
   'ship-plan/awaiting-merge.md': [
     'the line does so only while it holds: right before the merge read it again',
+    // A merge is authorized only by what holds now (#189).
+    'for the environments that its question or its own words name',
     // Resume and handoff gaps (#77).
     'closes out again instead (section 7, "Not merged")',
     'a queued run or a runner child always ends with that line',
@@ -1219,6 +1223,8 @@ const PHRASES = {
     "**not read,** with the reason: any other failed call, or another host's PR",
     ...SECRET_PHRASES],
   'ship-plan/hosts/azure-devops.md': ['edited:lastContentUpdatedDate', 'A comment whose `edited` is later than its `published`, or not given, is **unclear**', '**Public or not,**', 'a failed call counts as not public', '{title:title,description:description}', 'git merge-base --is-ancestor', 'Full description in the first comment',
+    // A merge is authorized only by what holds now (#189).
+    'ship-plan 5.2 looks for that itself',
     // Resume and handoff gaps (#77).
     'only the cut URL is matched', 'percent-decoded, case ignored', 'target:targetRefName', 'the number is its whole path segment', 'project:repository.project.name', 'and `project` with its project', 'any URL that does not match, unless it is another host\'s PR',
     'no match: no command', 'up to the last `@` before the first `/`', 'dev\\.azure\\.com/[A-Za-z0-9-]+/([\\p{L}\\p{M}\\p{N}._%()-]+/)?_git/[\\p{L}\\p{M}\\p{N}._%()-]+/pullrequest/',
