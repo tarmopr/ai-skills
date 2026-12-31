@@ -268,7 +268,10 @@ const PHRASES = {
     'an applied `## Allowed` entry already gives',
     'is no standing answer** (`pending` is neither', '(never `## Never do`: it only says what the run leaves to the person, who is still asked)',
   ],
-  'ship-plan/runner-child.md': [...RUNNER_PHRASES, 'An answer about a moved PR branch that does not count', "never a channel's name", 'a line in a ship-plan ledger only by ship-plan, after the check its `modes.md` names'],
+  'ship-plan/runner-child.md': [...RUNNER_PHRASES, 'An answer about a moved PR branch that does not count', "never a channel's name", 'a line in a ship-plan ledger only by ship-plan, after the check its `modes.md` names',
+    // A merge is authorized only by what holds now (#189).
+    'An answer to run a refused merge again that does not count',
+  ],
   'ship-plan/modes.md': [
     'before any `Asked:` line is rewritten', 'An answer about a moved PR branch is recorded only by', '`Progress: answers not recorded — ',
     'Progress: task <n> done', 'Phase: 4R', 'git log <base>..HEAD --oneline',
@@ -311,6 +314,8 @@ const PHRASES = {
     'except where section 7 writes `Stopped:`'],
   'ship-plan/phase-implement.md': ['`see ## Slack` in place of the config line', 'Change no file: the report gives the lines', 'and, always, its *Risk* check', 'a `Merge held:` line or a `Reopened:` line', 'except for an answer to a failed amend with the checkout on that revert branch', 'read [templates-issue.md](templates-issue.md)', 'read [notifiers/slack.md](notifiers/slack.md)',
     'jira, linear, github or none', 'closing keyword',
+    // A merge is authorized only by what holds now (#189).
+    'or with a `Merge refused:` line',
     // Effort profiles (2026-12-05): resolved once at pre-flight, levers per task and for the simplify pass.
     '[profiles.md](profiles.md)', '**Task review**', '**Simplify pass**', 'git diff <BASE>..HEAD',
     // Long waits (#63).
@@ -343,6 +348,8 @@ const PHRASES = {
     'a new technology that the plan brings in'],
   // Acceptance criteria before the done status (#109).
   'ship-plan/runner-session.md': ['has the error of a failed write', 'for a queue in the chat only: one whose line ends `text not read: …`', 'one with `merge held` as its why, or with an open hold: nobody merges it before', 'each `Secret on the host:` line', 'for a queue in the chat only, left out of the posted comment', 'Ruling: done status withheld', 'An item that starts with `Done means:` or `criteria not checked:` gets only `check again`',
+    // A merge is authorized only by what holds now (#189).
+    '`1A (refusal 2)`',
     // Secrets, untrusted text and permissions (#74).
     "<letter>: Don't post to Slack",
     // Entries not written and held lessons reach the end summary (#138).
@@ -383,6 +390,7 @@ const PHRASES = {
     'park its decision as section 4R'],
   'ship-plan/phase-merge.md': ['**An open decision**', "while `verify-and-fix`'s own line still ends `— pending`", 'no open decision (above)', 'read [red-base.md](red-base.md)', '## 6b. Validate the deploy',
     // A merge is authorized only by what holds now (#189).
+    '`Merge held:`, `Merge refused:` or `Reopened:` line',
     "git diff --name-only origin/<branch>...origin/<base> -- ':/.claude/ship-plan.md'", 'so the PR counts as behind, whatever the host says', "**Before each run of the merge command, on every host, run step 2's",
     'with `HEAD` in place of `origin/<branch>`', 'the run never picks a side of those lines',
     // Long waits (#63).
@@ -461,6 +469,7 @@ const PHRASES = {
   'ship-plan/awaiting-merge.md': [
     'the line does so only while it holds: right before the merge read it again',
     // A merge is authorized only by what holds now (#189).
+    'until an answer on an `Asked:` line below the last such line says to merge it', 'Nothing else does it: no answer on a line above, no `## Allowed` line, no log entry', 'there it counts only with `(refusal <k>)` after it',
     'for the environments that its question or its own words name',
     // Resume and handoff gaps (#77).
     'closes out again instead (section 7, "Not merged")',
@@ -500,6 +509,8 @@ const PHRASES = {
     "**Merged or closed without this run's merge:**", '`Secret on the host: perhaps on <base>: PR #<n> was merged unread, commit <merge sha>`', '`Closed: PR #<n> without a merge`', "only for a place that has no such line since the PR's last", "refused with the PR's head still the commit read",
     'append `Reopened: PR #<n>`, and it is reviewed and merged as for the first time', 'the one that comes with this resume included', 'append once `Commits not merged: PR #<n> — <short shas>, on <branch>`', 'a merged PR goes on with step 6', 'count only the commits that both print', 'git log --no-merges --cherry-pick --right-only --format=%h <PR head>...<branch> --not <merge sha>^1`', 'so a posted text says only that commits of this run are not merged', 'and the report names it with `state not read`', 'with a close-out since', 'ending `, text not read: <the error, on one line>` when it was not read'],
   'ship-plan/merge-refused.md': [
+    // A merge is authorized only by what holds now (#189).
+    'append `Merge refused: PR #<n> — refusal <k>`', 'never an older `Asked:` line written again',
     // Rare cases in files of their own (#187).
     "**When a passage here goes on as step 4 says of a held, merged or closed PR, read [held-merge.md](held-merge.md).**",
     // Long waits (#63).
@@ -552,6 +563,8 @@ const PHRASES = {
     'or that had a failed write',
     'each `Secret on the host:` ledger line', 'the last `Branch moved:` ledger line of each PR whose question about it is pending', 'one on `<base>`: checked there, and in the texts of the PR it names, and revoked', 'while a wait on a file is open (`verify-and-fix`, section 5; stay on the feature branch',
     'read [follow-ups.md](follow-ups.md)', 'Corrected: <log path> <heading> — <old line> → <new line>',
+    // A merge is authorized only by what holds now (#189).
+    'or one to merge a refused PR again',
     // Ship-run usage (#59).
     "scripts/usage.mjs <this run's ledger dir>",
     // Long waits (#63).

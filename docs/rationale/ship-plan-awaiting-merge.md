@@ -11,3 +11,5 @@ Why the hand-merge read writes the same lines: the queue's and the runner's summ
 Why an answer inside a `/loop` prompt never counts after a hold, not even on the first tick: each tick brings the same prompt back, and this way there is no state to keep.
 
 Why a queued run asks again (#167): it ends with one line and asks nothing, so after a released hold its old answer was dropped and no question stood for a new one.
+
+Why an answer counts by where its line stands (#189): `Asked:` lines are rewritten in place and carry no time, so the answer that the refused merge ran on looked like a new one on each later resume. Below the last `Merge refused:` line it can only be newer. Why no `## Allowed` line does it: that line permits a deploy, and the refusal was about something else. Why a runner child wants the number: the runner gives a child's answers again when that child failed. Why an answer stands in only for the environments that it or its question names: the base branch can have gained one since.
