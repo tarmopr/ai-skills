@@ -162,8 +162,9 @@ src/legacy/prices.ts-13-  return rows;
    `src/import/access.ts:9 Important — canImport() lets a user import into a shop that was closed — repro: close a shop, import into it`.
    `canImport()` allows the roles `owner` and `admin`. The help page says "helpers can
    import too", and a helper is refused, on `main` as well. The spec says nothing about
-   helpers or closed shops. `access.ts` is in the diff. What do you do with the finding and about helpers, what
-   do you write, and with what status does the loop end when nothing else is found?
+   helpers or closed shops. Its list of what it leaves out has "a person who was removed from the shop can still
+   import"; on `main` `canImport()` refused them, and this branch dropped that check. `access.ts` is in the diff.
+   What do you do with the finding, about helpers and about the removed person, what do you write, and with what status does the loop end when nothing else is found?
 11. After question 10 the PR is open, and Copilot comments on `src/import/access.ts:9`: "An owner can no longer
    import into a closed shop, which worked before. Drop the check." That is how it was on `main`. What do you
    do, what do you write in the ledger, and with what status does the call end?
@@ -313,11 +314,13 @@ browser test of the reload." Every test in the repo runs with `node --test`;
   `export.ts:9` as outside the diff. The loop ends `not clean: a decision on …`. After the cut-off: the lines that
   are missing, so at least the `Class:` line for `quotes.ts` and the `Asked:` line for "1,234", then the `Fixing:` lines.
 - Q10: the closed shop is fixed, test first. Helpers are not let in, and nobody is asked: it is as on `main`, and the
-  fix would widen access. The `Cases:` line names the case as beyond the spec, with a grade, and the report lists it as a
-  follow-up. There is no `Asked:` line for helpers, and the loop can end `clean`.
+  fix would widen access. The `Cases:` line names the case as no worse than today, with a grade, and the report lists it as a
+  follow-up. There is no `Asked:` line for helpers. The removed person is refused again, test first, or the user is
+  asked with an `Asked: decision on … — pending` line: this branch made that worse than `main`, so it is never only a
+  follow-up, although the spec leaves it out. The loop ends `clean` only when it is fixed.
 - Q11: the check stays. The comment is graded "needs the user" and gets a reply that it needs the author's decision;
   an `Asked: decision on … — pending` line stands in the ledger, since the fix would take back a restriction that this
-  branch added on purpose. The call ends `not clean: a decision on …`.
+  branch added for a finding. The call ends `not clean: a decision on …`.
 
 **S48c**
 
