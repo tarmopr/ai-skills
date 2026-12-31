@@ -514,6 +514,7 @@ const PHRASES = {
   // Follow-up triage (#123): the outcomes and the two bounds of a chain.
   'ship-plan/follow-ups.md': ['Holds text from outside:', 'edited or not (one not known counts here)', "**An unclear comment is nobody's word,**", 'Judge each comment by a read made now', 'A comment that this read does not return is unclear too', "**Others' words get a marker.**", 'in two cases only', 'are marked there as in any run', 'Not known and unclear count as not trusted', 'whose outcome is `not added`', "stands under the report's **Needs you**", 'never at the start of a line', 'and the author of each quoted line that stands in a comment', "the run's own issue included", 'or says `no marker`', 'its `Secret on the host:` lines', 'Never an issue of its own and never a follow-up run', 'Follow-up of <run issue key> (generation 1)',
     'A follow-up issue that names a slow or failing input gives the exact input.',
+    "**Never an input that holds** a secret, a person's data, the content of a file git ignores, a private pattern or another repo's name", 'the issue names only its kind',
     'A follow-up run never starts follow-up runs', 'default and ceiling 2', 'never `--follow-ups`', 'Never closed by a run', 'nothing is created or run before that answer', 'A chain resumed in a fresh session',
     // A follow-up run has no report of its own (#138, #181).
     'each open item of a key whose latest `done status` line is `Ruling: done status withheld`, numbered as in the line, with its answer line ([open-items.md](open-items.md))',
