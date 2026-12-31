@@ -51,6 +51,15 @@ failed scenario run. On #201 two of the three permission cases came up in the fi
 and one scenario run failed only because of a question's wording. On #199 a run that should have ended clean rightly
 asked about three things its prompt had left open.
 
+## Triage: a gap that is older than the branch
+
+A gap in the skill text that is as wrong on `origin/main`, and that the issue does not ask for, is a follow-up at
+once, also when a sentence of a fix names it: take the sentence back to what the fix needs, and write no rule for
+the gap in this PR. What the branch itself made wrong is still fixed here.
+
+Why: on #189 a rule for such a gap (how a resume finds the run's earlier fix-forward PR) was added in review, cost
+three delta reviews, and was taken out again.
+
 ## Review round: a change to the Bash hook's rules
 
 When the diff changes what `hooks/ship-guard.mjs` refuses or asks about, or what `hooks/risk-guard.mjs` asks about,
@@ -86,7 +95,11 @@ When the diff changes text in `skills/`, start the paper scenarios it needs only
 delta review after the cap, whose fixes change no skill text any more: never beside a round. They still run
 before the loop ends, and the PR reports each graded run, failed ones too.
 
+Start a grader only after the runner's hand-back, never because its answer file is there: a runner can write
+the file twice.
+
 Why: on #193 the runs were started beside two rounds, both rounds changed the text, and 8 runs were thrown away.
+On #189 a grader read an answer that the runner then wrote again, and it had to be graded a second time.
 
 ## Before a commit that changes skill text
 
