@@ -67,6 +67,8 @@ After a Done outcome the run can ship its own kept follow-ups, so nobody has to 
 
 The line stays where it is when a plan is appended below it; it counts wherever it stands in the text.
 
+A follow-up issue that names a slow or failing input gives the exact input.
+
 A second follow-up issue only when two follow-ups share neither a module nor a cause, and only while the budget allows it; what the budget leaves out is added or filed as the table says. Link each to the run issue (the tracker's *Link two issues*).
 
 **Running it.** After section 8 and the report (section 7, step 4, which ends "Follow-up runs next: <keys>. Questions are asked after them."), and before step 6 asks anything:

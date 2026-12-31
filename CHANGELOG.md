@@ -4,6 +4,10 @@ Every version of the `ai-skills` plugin that reached `main`, newest first.
 The format, the tags and how to roll a change back are in
 [docs/releases.md](docs/releases.md).
 
+## 0.83.1 - 2026-12-31
+
+- ship-plan: a follow-up issue that names a slow or failing input gives the exact input, so the run that ships it need not guess ([#PR](https://github.com/tarmopr/ai-skills/pull/PR), [#235](https://github.com/tarmopr/ai-skills/issues/235)).
+
 ## 0.83.0 - 2026-12-31
 
 - verify-and-fix: the first fix of a finding that blocks lists every case that the function or rule must handle (`Cases:` in the ledger) and covers them, not only the reported one; a case that it leaves, as no worse than today or the user's to decide, is named there. Where that list has no end, the code is redesigned at once. The report names a form of input that such a fix no longer accepts when nobody asked for that ([#233](https://github.com/tarmopr/ai-skills/pull/233), [#232](https://github.com/tarmopr/ai-skills/issues/232)).
