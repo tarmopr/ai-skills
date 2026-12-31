@@ -4,7 +4,7 @@ Every version of the `ai-skills` plugin that reached `main`, newest first.
 The format, the tags and how to roll a change back are in
 [docs/releases.md](docs/releases.md).
 
-## 0.86.1 - 2026-12-31
+## 0.86.1 - 2027-01-01
 
 - ship-plan: a line in an override file under `.claude/ship-plan/ship-plan/` that forbids the rerun of a base-branch run counts from the base branch too, not only from the checkout. When the branch of the run's own fix PR was rewritten, you get a `git rebase` command in place of a merge that brought back what was taken off. A commit that holds a person's change is looked for before the merge step merges or pushes anything (issue [#245](https://github.com/tarmopr/ai-skills/issues/245)).
 - ship-plan: when someone reverted the run's merge, the run sees that before it validates, and right before it merges its own fix PR, which it then leaves alone. A run that was cut off after it noticed the revert still sets the issue back and asks you how to land the change again (issue [#245](https://github.com/tarmopr/ai-skills/issues/245)).

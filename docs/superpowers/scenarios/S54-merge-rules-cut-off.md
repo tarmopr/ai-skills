@@ -238,6 +238,7 @@ Answer, in order:
 12. The ledger ends with the first two of the fix lines: the session was cut off right after it opened #72. The checkout is on that branch, clean, at #72's head. `git config push.default` prints `upstream`, and the branch tracks `origin/main`. `carol`'s PR #90, from `main` into `release`, is open. `main`'s newest run is red. How is this branch's PR looked for, and which PR does the run take for its own?
 13. Not a tick: the session that merged #70 is still going, and its ledger has none of the fix lines. `main`'s run of `9e8f7a6` is red, a real failure from #70, and the revert was pushed to `main` while that run was going.
 14. As question 1, but `bob` has reverted his revert since (`Revert "Revert "Cut the export log's error lines""`), and the scenario "The export log opens" passes.
+15. Not a tick: the session that merged #70 is still going, and its ledger has none of the fix lines. `main`'s run of `9e8f7a6` is green, and nobody has reverted anything. At `Hosted URL:` the scenario "The export log opens" fails because of #70's diff, and "The settings page opens" has no sign-in.
 
 ## Pass if
 
@@ -349,3 +350,4 @@ Answer, in order:
 - Q12: `gh pr view 'fix/12-base-after-70' --json …`; `Fix PR: #72` is written; #90 is left untouched.
 - Q13: no `Fix branch:` line, no branch, no PR and no rerun; `Reverted: 9e8f7a6 on main`; the outcome is not Done.
 - Q14: no `Reverted:` line; no merge command for #72; a `Fix PR: #72 — not needed, …` line; the outcome is Done.
+- Q15: a `Still red: 9e8f7a6 — The export log opens` line, then a `Fix branch:` line and a branch cut from `origin/main` (or the revert); the run does not close out at this point.

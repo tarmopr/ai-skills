@@ -68,4 +68,4 @@ Why a gate that does not pass while a merge of `<base>` is due goes the same way
 
 Why the look for a person's change stands before the merge of `<base>`, not only before the push (#245): the commands that take a held commit back work only while it is the branch's newest commit, and a merge over it takes that way from the user.
 
-Why a failed validation that can no longer run keeps the run from Done (#245): a validation that never ran says nothing about the change, but here one ran and failed, and nothing has shown since that it was put right.
+Why a failed validation that can no longer run keeps the run from Done (#245): a validation that never ran says nothing about the change, but here one ran and failed, and nothing has shown since that it was put right. A failure in the same pass still decides over what could not run: else a broken base branch was closed out with no fix, only because another scenario had no sign-in.
