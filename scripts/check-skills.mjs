@@ -384,6 +384,7 @@ const PHRASES = {
   'ship-plan/phase-merge.md': ['**An open decision**', "while `verify-and-fix`'s own line still ends `— pending`", 'no open decision (above)', 'read [red-base.md](red-base.md)', '## 6b. Validate the deploy',
     // A merge is authorized only by what holds now (#189).
     "git diff --name-only origin/<branch>...origin/<base> -- ':/.claude/ship-plan.md'", 'so the PR counts as behind, whatever the host says', "**Before each run of the merge command, on every host, run step 2's",
+    'with `HEAD` in place of `origin/<branch>`', 'the run never picks a side of those lines',
     // Long waits (#63).
     'row "After merge"',
     // Phase marks the usage report reads (#84).
