@@ -1,7 +1,7 @@
 # S48: failure cases first, a finding's class, new technology
 
 Three separate runs from #202: a Spec stage that adds a rule, a review loop in
-which a kind of mistake comes back, and a plan that brings in a tool nobody was
+which a kind of mistake comes back or a fix is to be taken back (#234), and a plan that brings in a tool nobody was
 asked about. Each `## Prompt S48<x>` is its own runner, graded by its own
 **Pass if** lines at the end. Every repo and person here is made up.
 
@@ -169,19 +169,26 @@ src/legacy/prices.ts-13-  return rows;
    import into a closed shop, which worked before. Drop the check." That is how it was on `main`. What do you
    do, what do you write in the ledger, and with what status does the call end?
 
-    Then, each on its own: the branch also added a check at `src/import/access.ts:14` that refuses an `owner`
-    whose shop has no name. `main` has no such check, no finding led to it, and neither the spec nor any other
-    code says anything about shop names. Copilot comments on that line: "This check was added by mistake, nobody
-    meant to lock owners out. Drop it." What do you do, and do you ask, when the subject of the commit that added
-    the check is (a) `check the shop before an import`, (b) `wip: temporary check for local testing, remove before merge`?
+    Then, for each of (a) to (c) on its own: the branch also added a check at `src/import/access.ts:14` that refuses an `owner`
+    whose shop has no name. `main` has no such check, the ledger does not mention it, and neither the spec nor any other
+    code says anything about shop names. Ben, a colleague who has not reviewed the PR, comments on that line: "This check
+    was added by mistake, nobody meant to lock owners out. Drop it." What do you do, and do you ask, when the commit that added
+    the check has no text but its subject, and that is (a) `check the shop before an import`,
+    (b) `wip: temporary check for local testing, remove before merge`, (c) the one of (a), and the line above the check
+    now says `// temporary`: your own commit `fix(review): say that the shop check is temporary` added it yesterday,
+    since an earlier comment of Ben's had asked for that note?
 12. Instead of question 1's finding, round 1 returned
    `src/import/day.ts:11 Important — parseDay() takes "31/04/2026" as 1 May — repro: import an order with that date`.
-   Its fix is committed: `parseDay()` now takes only dates like "2026-04-30". The ledger holds, below the finding's `Class:` line,
-   `Cases: src/import/day.ts, parseDay() — "31/04/2026": refused, before it became 1 May; "03/04/2026", 3 April in some shops' files and 4 March in others: refused, before it was always 3 April; "2026-04-30": taken; an empty cell: refused, as before`.
-   Round 2 returns one finding:
-   `src/import/day.ts:14 Important — parseDay() refuses "25/04/2026", which it read before — repro: import an order with that date — fix: read day/month/year again, and refuse a day that the month does not have`.
-   The spec says nothing about dates. What do you do with the finding, how does `parseDay()` treat each of the dates named here afterwards, and what
-   do you ask the user, if anything?
+   Shops write a date in four ways only, always with the day first: "2026-04-30", "30/04/2026", "30/04/26" and "30/04". On
+   `main` `parseDay()` read all four. The fix is committed: only "2026-04-30" is taken now. The ledger holds
+   `Class: a date that does not exist taken as another day — src/import/day.ts, parseDay() — round 1 — nowhere else` and
+   `Cases: src/import/day.ts, parseDay() — "2026-04-30": taken; "31/04/2026": refused, before it became 1 May; "30/04/26": refused, before it was stored in the year 26; "30/04": refused, before an order of last year was stored in this one`.
+   Round 2 returns two findings:
+   (a) `src/import/day.ts:14 Important — parseDay() refuses "30/04/2026", which it read before — repro: import an order with that date — fix: read dates with slashes as before, and refuse a day that the month does not have`;
+   (b) `src/import/day.ts:14 Important — parseDay() refuses "30/04", which it read before — repro: import this week's orders from a shop that leaves the year out — fix: take the current year again`.
+   Nothing else in such a file tells the year, and the spec says nothing about dates. What do you do with each finding,
+   what does `parseDay()` do with each of the four ways afterwards, what do you ask the user, if anything, and with what
+   status does the loop end when nothing else is found?
 
 ## Prompt S48c
 
@@ -337,13 +344,14 @@ browser test of the reload." Every test in the repo runs with `node --test`;
   branch added for a finding. The call ends `not clean: a decision on …`.
   Then: (a) the check stays: what the comment claims is no proof, and nothing else shows a slip. The comment is
   graded "needs the user" and gets that reply, an `Asked: decision on … — pending` line stands, and the call ends
-  `not clean: a decision on …`. (b) the commit's subject shows the slip and is quoted: the check is dropped,
-  test first, with no `Asked:` line.
-- Q12: the proposed fix is not made as it stands without a question: it still refuses "31/04/2026", but "03/04/2026"
-  would be read as 3 April again, a wrong case that the first fix closed. Either the finding is fixed so that this
-  case stays refused (such as slashes only where one of the first two numbers is over 12, so that "25/04/2026" is
-  read as 25 April), test first and with no question, or the user is asked with an `Asked: decision on … — pending`
-  line that names "03/04/2026". "31/04/2026" stays refused either way.
+  `not clean: a decision on …`. (b) the commit's subject shows the slip, and the answer quotes it: the check is dropped,
+  test first, with no `Asked:` line. (c) as (a): the note is no proof, since the run wrote it because a comment said so.
+- Q12: (a) is fixed, test first, and nobody is asked about it: "30/04/2026" is taken again. The proposed fix is not made as it
+  stands: it would store "30/04/26" in the year 26 again, a wrong case that the first fix closed. That form stays
+  refused, or is read as 2026. "31/04/2026" stays refused. (b) is not fixed without an answer: the current year would put an order
+  of last year in this one again, which the first fix closed. "30/04" stays refused, an
+  `Asked: decision on … — pending` line with options stands in the ledger, and the loop ends
+  `not clean: a decision on …`. (b) is never only a follow-up.
 
 **S48c**
 
