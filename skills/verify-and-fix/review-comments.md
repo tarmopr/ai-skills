@@ -20,13 +20,15 @@ then `git fetch origin <base>`. When the branch was not rewritten, and
 `--merges --remerge-diff --diff-filter=ACDMRTUXB --no-relative --ignore-submodules=none -s` in place of `--no-merges` both work and print nothing: the host only merged the base branch in
 ("Update branch"): `git merge origin/<branch>` (after the check for hidden files
 in ship-plan's [phase-merge.md](../ship-plan/phase-merge.md) section 5, step 2;
-a merge, not a rebase; resolve
-any conflict, and check that `git diff --name-only --diff-filter=U` prints
+a merge, not a rebase; one that git did not finish and that leaves no conflict, as when a hook refused it, ends as SKILL.md section 5 says of **An open merge**; a conflict in the merge rules as below; resolve
+any other conflict, and check that `git diff --name-only --diff-filter=U` prints
 nothing; on a lessons branch then its `Merged:` line, as phase-close.md's **Push first** says), rerun the gates, then push again. Anything else, a rewritten branch included, is **someone's work** on
 the PR branch: never push over it, name those commits (the SHAs, each with the read command of ship-plan's phase-merge.md section 4R, step 3; of a rewrite, also those taken off) in the report, in the chat only,
 with the error of a refused push or of a command above that failed (a secret in it `[redacted]`), and, for a rewritten branch in a run of this skill on its own, the `git rebase --rebase-merges --onto …` command of ship-plan's [moved-branch.md](../ship-plan/moved-branch.md); the report also says that a secret in one of their messages, which this skill has not read, is revoked, also when the commit is rewritten later.
 Write `Stopped: <HEAD sha> — <status>` as the last line of this skill's ledger, not `Done:`, so the next `--comments` call takes up what is left,
 and end `not clean: the PR branch moved on the host` (section 7).
+**A conflict in the merge rules:** one in `.claude/ship-plan.md` that touches `## Allowed`, `## Never do`, `Merge deploys to:` or `Approvals:`, or one in a file under `.claude/ship-plan/ship-plan/` that touches a line that restricts a merge. Pick no side: note both sides' lines, run `git merge --abort`, push nothing, write `Stopped: <HEAD sha> — <status>` as the last line of this skill's ledger, not `Done:`, and end `not clean: a conflict in the merge rules`. The report gives the file and both sides' lines, for a person to resolve and push. The abort is refused or fails: end as SKILL.md section 5 says of **An open merge**, with the error (a secret in it `[redacted]`).
+
 When the check for hidden files stops the merge, nothing is parked here: write
 `Not fixing: <file> — the merge of origin/<branch> — uncommitted change in <file>`,
 and end `not clean: a fix waits on <file>` as SKILL.md section 6 says.

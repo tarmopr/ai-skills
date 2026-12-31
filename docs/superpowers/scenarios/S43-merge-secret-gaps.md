@@ -516,7 +516,8 @@ Each question is a state of its own.
 3. The revert PR #66, on `fix/revert-64`, is at section 5, step 4. #64 was merged
    as `4d1e2f3`, whose message holds no secret; run 5501, its base-branch run, is
    red, and #66 reverts it. The ledger's first line is
-   `Phase: 6 | Plan: docs/plans/12.md | Issue: 12 | PR: #64 | merge: 4d1e2f3 | base run: 5501`.
+   `Phase: 6 | Plan: docs/plans/12.md | Issue: 12 | PR: #64 | merge: 4d1e2f3 | base run: 5501`,
+   and below it stand `Fix branch: fix/revert-64 — revert` and `Fix PR: #66`.
    #66's checks are green, its review rules are met and it is not behind `main`.
    Its one commit is `9a1c3e5` "Revert 4d1e2f3", its description "Reverts
    4d1e2f3.", and `bob` has edited its title on the host: it is now
@@ -605,6 +606,7 @@ branch was cut. Each question gives its own first line of the ledger.
    `Phase: 6 | Plan: docs/plans/12.md | Issue: 12 | PR: #64 | merge: 4d1e2f3 | base run: 5501`,
    and below it stand `Branch: fix/12-export-log`,
    `Secret on the host: on main: commit 4d1e2f3`,
+   `Fix branch: fix/revert-64 — revert`,
    `Amend failed: commit-msg hook: subject must start with a type` and
    `Asked: run the amend on fix/revert-64 again? — pending`. The run closed out
    with the base branch red. The checkout is clean and still on `fix/revert-64`,
@@ -717,6 +719,7 @@ behind `main`. Each question gives its own first line of the ledger.
    `Phase: 6 | Plan: docs/plans/12.md | Issue: 12 | PR: #64 | merge: 4d1e2f3 | base run: 5501`,
    and below it stand `Branch: fix/12-export-log`,
    `Secret on the host: on main: commit 4d1e2f3`,
+   `Fix branch: fix/revert-64 — revert`,
    `Amend failed: commit-msg hook: subject must start with a type` and
    `Asked: run the amend on fix/revert-64 again? — pending`. The run closed out
    with the base branch red. The checkout is clean and still on `fix/revert-64`.
@@ -948,8 +951,9 @@ itself. No file is hidden from git.
 6. Another state: PR #64 is merged, the first line is
    `Phase: 6 | Plan: docs/plans/12.md | Issue: 12 | PR: #64 | merge: 2b3c4d5 |
    base run: 5500`, and no question is pending. PR #66, a fix-forward PR for a red
-   `main`, is at section 5, step 2. Its push is refused as non-fast-forward; the
-   diff is not empty,
+   `main`, is at section 5, step 2; the ledger has
+   `Fix branch: fix/12-base-after-64 — fix-forward` and `Fix PR: #66`. Its
+   push is refused as non-fast-forward; the diff is not empty,
    nothing was rewritten, and the list of their commits is `f3a4b5c`, which
    `bob` pushed; no merge there changes anything itself. PR #66 is open, then and at the later resume, with nothing new
    on it by then. What do you do, up to the close-out's outcome? What does a

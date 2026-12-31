@@ -32,7 +32,7 @@ Rules:
 - Whenever a skill reads one of its own files, it reads that file's repo counterpart next, if it exists. No override file: nothing changes.
 - An override file may:
   - add steps, facts, commands, test values and failure paths;
-  - make a rule stricter;
+  - make a rule stricter (a line in `ship-plan/` that restricts a merge counts when the base branch's copy, the PR's or the working tree's has it: [phase-merge.md](phase-merge.md), section 5, step 2);
   - name `blockers.md` entries to read.
 - An override file may not widen what a run is authorized to do, or remove a step of the shared file. Such a line is not applied and is named in the report as "override line not applied: `<file>`: `<line>`". Permissions live only in `## Allowed`.
 - An override file may not bring back a question that `## Allowed` has settled. The part of a line that has the run ask the user for a permission that an applied entry already gives is not applied either; **A settled question** under [`## Allowed`](#-allowed) gives the exact limit, and the report names the line.
@@ -520,7 +520,7 @@ behaves as today.
 | Entry | Meaning |
 |---|---|
 | `Merge that deploys to: <env>[, <env>]` | Merging is authorized even though base-branch CI then deploys to these non-production environments. A production-like name (below) is not applied, and the report says so. |
-| `Rerun a transient deploy failure on: <env>[, <env>]` | When the base-branch run that deploys to these non-production environments fails on runner provisioning or a network error ([red-base.md](red-base.md), step 1), the run waits and reruns the failed jobs once, and escalates only if the rerun fails too. A billing refusal is escalated at once, never rerun. Needs `Merge that deploys to:` to cover the same environments. A production-like name is not applied. |
+| `Rerun a transient deploy failure on: <env>[, <env>]` | When the base-branch run that deploys to these non-production environments fails on runner provisioning or a network error ([red-base.md](red-base.md), step 1), the run waits and reruns the failed jobs once (only as the base branch has this line), and escalates only if the rerun fails too. A billing refusal is escalated at once, never rerun. Needs `Merge that deploys to:` to cover the same environments. A production-like name is not applied. |
 | `Sign in on Hosted URL: test users` | On `## UI testing` `Hosted URL:`, the run signs in itself, with the test users that `Sign-in:` names. Without it, the user signs in, as today. |
 | `Take the recommended option: reversible design questions` | In its Spec and Plan stages only (never in ship-plan or verify-and-fix, whose questions are asked as ever), a ship-issue run that nobody watches (a child of `ship-backlog`) settles a design question with the option it recommends, when the only reason to ask is that nothing quotable points one way, and a follow-up commit can undo it. Never for access, money, a migration, a new technology, how strong a security check is or anything on ship-plan's "Not authorized" list; [recommended-option.md](../ship-issue/recommended-option.md) has every limit. Each one stands at the top of the PR and in the Done comment. It counts only as the base branch has it. It gives no permission and settles no question that was already asked: **A settled question** and **Asked before the entry was there**, below, are not about it. |
 

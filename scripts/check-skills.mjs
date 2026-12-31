@@ -345,7 +345,9 @@ const PHRASES = {
     // A question the config already answers (#201): pre-flight names stale lines.
     '**Stale lines.**',
     // Failure cases, classes and new technology (#202).
-    'a new technology that the plan brings in'],
+    'a new technology that the plan brings in',
+    // Every rule that restricts a merge (#240).
+    'line stays there, with no question', 'answer about a closed fix-forward or revert PR'],
   // Acceptance criteria before the done status (#109).
   'ship-plan/runner-session.md': ['has the error of a failed write', 'for a queue in the chat only: one whose line ends `text not read: …`', 'one with `merge held` as its why, or with an open hold: nobody merges it before', 'each `Secret on the host:` line', 'for a queue in the chat only, left out of the posted comment', 'Ruling: done status withheld', 'An item that starts with `Done means:` or `criteria not checked:` gets only `check again`',
     // A merge is authorized only by what holds now (#189).
@@ -391,15 +393,15 @@ const PHRASES = {
   'ship-plan/phase-merge.md': ['**An open decision**', "while `verify-and-fix`'s own line still ends `— pending`", 'no open decision (above)', 'read [red-base.md](red-base.md)', '## 6b. Validate the deploy',
     // A merge is authorized only by what holds now (#189).
     '`Merge held:`, `Merge refused:` or `Reopened:` line',
-    "git diff --no-relative --name-only origin/<branch>...origin/<base> -- ':/.claude/ship-plan.md'", 'so the PR counts as behind, whatever the host says', "**Before each run of the merge command, on every host, run step 2's",
-    "git diff --no-relative --name-only HEAD...origin/<branch> -- ':/.claude/ship-plan.md'", "Anything else: merge nothing, and do as that step's **A moved PR branch** says", 'the run never picks a side of those lines',
+    "git diff --no-relative --name-only origin/<branch>...origin/<base> -- ':/.claude/ship-plan.md' ':/.claude/ship-plan/ship-plan'", 'so the PR counts as behind, whatever the host says', "**Before each run of the merge command, on every host, run step 2's",
+    "git diff --no-relative --name-only HEAD...origin/<branch> -- ':/.claude/ship-plan.md' ':/.claude/ship-plan/ship-plan'", "Anything else: merge nothing, and do as that step's **A moved PR branch** says", 'the run never picks a side of those lines',
     '(refused or failing: park it with its allow line or its error)', '**Every error that this section records or quotes**',
-    "git diff --no-relative --no-ext-diff --no-textconv --text origin/<base> -- ':/.claude/ship-plan.md'", '**The merge rules,** whether or not a look printed the file',
+    "git diff --no-relative --no-ext-diff --no-textconv --text origin/<base> -- ':/.claude/ship-plan.md'", '**The merge rules,** whether or not a look printed a file',
     "`git ls-files -v -- ':/.claude/ship-plan.md'` prints no line that starts with `H `", "`git show 'origin/<base>:.claude/ship-plan.md'`",
     'and each environment of `Merge deploys to:` count when any of the three copies has them', "git diff --no-relative --no-ext-diff --no-textconv --text origin/<base> origin/<branch> -- ':/.claude/ship-plan.md'", 'A line that either diff shows counts', 'its copy counts as empty and the rest of this rule stands, so an `## Allowed` in either other copy makes a hand merge (step 3)', '**A command that only a person can free**', 'or a fix-forward or revert PR (section 5, step 1)', '(one with `source user` stays)',
     '**A push that fails in any other way,**', '**A fix-forward or revert PR is never handed off:**', 'touches `## Allowed`, `## Never do`, `Merge deploys to:` or `Approvals:`, note both sides\' lines', '`## Allowed` counts only as `<base>` has it', '`Approvals:` counts as the strictest of the three',
     'a `## Never do` line of any copy forbids the merge', 'run no merge command and go back to step 2 (an open hold stays open)',
-    '**When it exits non-zero and leaves no unmerged file, is refused, or git says that an earlier merge is still in progress, the merge is not done:**', '`git diff --no-relative --name-only <the head before the merge> HEAD`',
+    '**When it exits non-zero and leaves no unmerged file, is refused, or git says that an earlier merge is still in progress, the merge is not done:**', '`git diff --no-relative --name-only <gated> HEAD`',
     // Long waits (#63).
     'row "After merge"',
     // Phase marks the usage report reads (#84).
@@ -452,7 +454,13 @@ const PHRASES = {
     'When the ledger has a `Closed: PR #<n>` line for it that no `Reopened: PR #<n>` line follows, read [held-merge.md](held-merge.md)',
     "**When a question about this PR's moved branch is pending, read [moved-branch.md](moved-branch.md) and do its *While the question is pending* before anything else in this step, whatever the PR's state.**",
     "**When the run's own PR is resumed at `Phase: 5 awaiting merge` and does not read closed, read [awaiting-merge.md](awaiting-merge.md), run `git fetch origin <base>` and do its *Resumed at* before step 1.**",
-    'When that ends the run or closes it out, no step here runs; otherwise, unless the PR is merged, steps 1 to 4 follow in order, as for a first merge'],
+    'When that ends the run or closes it out, no step here runs; otherwise, unless the PR is merged, steps 1 to 4 follow in order, as for a first merge',
+    // Every rule that restricts a merge (#240).
+    '**A merge of `<base>` that is due comes before that way back to step 1,**', 'is asked for at once, with no wait for approvals',
+    'Fix merge: PR #<n> <sha>', 'before any step of sections 6 and 6b',
+    "git grep -a -n -e '' origin/<base>", 'also one that the PR takes out', 'Merge stopped: PR #<n>', 'line once more when a',
+    'read its merge rules and the override files again', 'also when git had nothing to merge', '**No merge of `<base>` is due:** a cut-off run can still have left ungated or unpushed commits here', 'One prints something: push and merge nothing here.', 'the command being that gate or that push', 'line with no `— red:`', 'answer about that line and this PR gives it', 'write `Merge went on: PR #<n>`',
+    'post nothing, count no round, do not wait for the checks', '(not one that ends with a merge still open, step 3)'],
   'ship-plan/moved-branch.md': [
     // A secret on the PR before the merge (#161).
     'append `Branch moved: PR #<n> — <short sha>[, <short sha>]` to the ledger', "Park \"PR #<n>'s branch moved on the host: a commit this run did not make\" in `questions.md`, with no SHA",
@@ -520,7 +528,9 @@ const PHRASES = {
     '`Secret on the host: perhaps on <base>: PR #<n> was merged while held, commit <its merge sha>`',
     // Held-merge warning gaps (#167).
     "**Merged or closed without this run's merge:**", '`Secret on the host: perhaps on <base>: PR #<n> was merged unread, commit <merge sha>`', '`Closed: PR #<n> without a merge`', "only for a place that has no such line since the PR's last", "refused with the PR's head still the commit read",
-    'append `Reopened: PR #<n>`, and it is reviewed and merged as for the first time', 'the one that comes with this resume included', 'append once `Commits not merged: PR #<n> — <short shas>, on <branch>`', 'a merged PR goes on with step 6', 'count only the commits that both print', 'git log --no-merges --cherry-pick --right-only --format=%h <PR head>...<branch> --not <merge sha>^1`', 'so a posted text says only that commits of this run are not merged', 'and the report names it with `state not read`', 'with a close-out since', 'ending `, text not read: <the error, on one line>` when it was not read'],
+    'append `Reopened: PR #<n>`, and it is reviewed and merged as for the first time', 'the one that comes with this resume included', 'append once `Commits not merged: PR #<n> — <short shas>, on <branch>`', 'a merged PR goes on with step 6', 'count only the commits that both print', 'git log --no-merges --cherry-pick --right-only --format=%h <PR head>...<branch> --not <merge sha>^1`', 'so a posted text says only that commits of this run are not merged', 'and the report names it with `state not read`', 'with a close-out since', 'ending `, text not read: <the error, on one line>` when it was not read',
+    // Every rule that restricts a merge (#240).
+    'When the closed PR is a fix-forward or revert PR, read [red-base.md](red-base.md)'],
   'ship-plan/merge-refused.md': [
     // A merge is authorized only by what holds now (#189).
     "**When the permission system refused it, or the PR's head is not known to have moved, append at once, for any PR but a lessons PR, `Merge refused: PR #<n> — refusal <k>: <the error, on one line>`**", '`Asked: merge PR #<n> again after refusal <k>? <the error, as in the line above> — A:', 'when its looks or merge rules send the run back to step 2', 'never an older `Asked:` line written again',
@@ -680,7 +690,9 @@ const PHRASES = {
     'nothing of an entry not written to its log, its heading included, and no `Push error:` line goes in a tracker or PR comment, a posted question included',
     'add that line, `Secret on the host: in an earlier text of <log path>`',
     // A question the config already answers (#201).
-    'No `Stale:` line names a log entry'],
+    'No `Stale:` line names a log entry',
+    // Every rule that restricts a merge (#240).
+    '**A fix-forward or revert that still waits**', 'whatever its PR reads, with any outcome but Done', 'for a yes to a merge that an override line wants'],
   'ship-plan/open-items.md': [
     // Acceptance criteria before the done status (#109).
     'done status withheld',
@@ -795,7 +807,9 @@ const PHRASES = {
     '`Secret on the host: perhaps on <base>: commit <short sha>: its message not read`', '**The amend fails,** also on a second try', '**No posted text about the revert says that a secret stands on `<base>`, or where:**', 'Asked: run the amend on fix/revert-<pr> again?',
     'runs the amend with `--only` added', 'no second revert is made', 'put the question in `questions.md` without the error',
     // A moved PR branch (#178).
-    'whose question about its moved branch is pending', 'first do **While the question is pending**'],
+    'whose question about its moved branch is pending', 'first do **While the question is pending**',
+    // Every rule that restricts a merge (#240).
+    '## An earlier fix PR', "as the base branch's config has it, covering every environment that `Merge deploys to:` names there or in this checkout's config", '**A free name:**', '**Writing `Fix PR: #<m>`,**', 'the same edit of the ledger writes `Merge refused: PR #<m>', 'that commit has no run within 5 minutes: the newest finished one', '`git merge-base --is-ancestor <head> <branch>` exits 0', 'read both configs again', 'both configs, read again, still allow it', 'line in either of those two configs forbids the rerun', 'on a resume only once the next paragraph finds the base branch still red', 'the work is not delivered', 'append `Reverted: <merge sha> on <base>`', 'write `Still red: <short sha of the merge that was validated>`', 'with no `Still red:` line in the ledger, as passed', 'here, never a rename', 'that no counts for every replacement', 'and the closed PR has an open hold**', 'refusal 1: as PR #<n>', 'could undo what put it right', 'Inside a `/loop` prompt an answer to it counts in no tick', 'unless a fix-forward PR of this run is open'],
   // Long waits (#63).
   'ship-plan/long-waits.md': ['never `AskUserQuestion`', 'not one about a moved PR branch whose answer does not count', 'Waiting: handoff', '<your answers>', 'never filled in, not even with the recommended option', '5 minutes',
     'ship-issue\'s resume with no argument (`/ship-issue`) runs only there',
@@ -876,7 +890,9 @@ const PHRASES = {
     '`test "$(git rev-parse HEAD)" = "$(git rev-parse <sha>)" && git diff --cached --quiet -- \'<file>\' … && git reset --soft HEAD~1 && git restore --staged -- \'<file>\' …', "`git switch '<branch>'`", 'What that `delta after cap` finds is handled at `fast` and `balanced`',
     'A repo with no `## UI testing` section has no scenarios',
     // A moved PR branch (#178).
-    'or the PR branch moved on the host (review-comments.md): those write', "Before every push to an open PR's branch",
+    'nor when the PR branch moved on the host or a conflict is in the merge rules (review-comments.md): those write', "Before every push to an open PR's branch",
+    // Every rule that restricts a merge (#240).
+    'git rev-parse --verify --quiet MERGE_HEAD', 'Commit, push, finish and abort nothing', '` — red: <the rows that did not pass>` at its end',
     // A question the config already answers (#201).
     'an applied `## Allowed` entry already gives',
     // Failure cases, classes and new technology (#202).
@@ -910,7 +926,9 @@ const PHRASES = {
     '**Was the branch rewritten?** Asked before every push', 'git log -g --format=%h origin/<branch>', 'git log --no-merges --format=%h HEAD..origin/<branch>', 'Write `Stopped: <HEAD sha> — <status>` as the last line',
     'since either can put it back, and stop as **someone\'s work** below says', 'Push only when all three commands worked',
     // Moved-branch answer gaps (#184).
-    '`--merges --remerge-diff --diff-filter=ACDMRTUXB --no-relative --ignore-submodules=none -s` in place of `--no-merges` both work and print nothing', 'or of a command above that failed', 'and each read command ship-plan names for them'],
+    '`--merges --remerge-diff --diff-filter=ACDMRTUXB --no-relative --ignore-submodules=none -s` in place of `--no-merges` both work and print nothing', 'or of a command above that failed', 'and each read command ship-plan names for them',
+    // Every rule that restricts a merge (#240).
+    '**A conflict in the merge rules:**', 'not clean: a conflict in the merge rules'],
   // Secrets, untrusted text and permissions (#74).
   'verify-and-fix/ui-testing.md': ['list it as `followed: <line>`', '`## Never do` holds as it reads', 'never shows a secret or a Slack channel\'s name or id', 'Never write a secret down, whoever drives', 'Write no password, token, cookie or key into',
     'record none of a scenario whose page shows a secret', 'Start a GIF only after the sign-in', 'write `[redacted]` in its place',

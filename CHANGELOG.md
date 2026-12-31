@@ -4,6 +4,12 @@ Every version of the `ai-skills` plugin that reached `main`, newest first.
 The format, the tags and how to roll a change back are in
 [docs/releases.md](docs/releases.md).
 
+## 0.85.0 - 2026-12-31
+
+- ship-plan: a rule that restricts a merge in an override file under `.claude/ship-plan/ship-plan/` is read from the base branch, the PR and the checkout before every merge. When the base branch changed such a file while the PR was open, the run merges the base branch into the PR first ([#244](https://github.com/tarmopr/ai-skills/pull/244), issue [#240](https://github.com/tarmopr/ai-skills/issues/240)).
+- ship-plan: a resumed run finds the fix-forward or revert PR that it opened and opens no second one; when you closed that PR, it asks before it opens a new one. It runs the gates that a cut-off run still owes, and reruns a failed deploy only as the base branch's config allows. Under `/loop`, a wait that did not change gives no new handoff and no new comment ([#244](https://github.com/tarmopr/ai-skills/pull/244), issue [#240](https://github.com/tarmopr/ai-skills/issues/240)).
+- verify-and-fix: with a merge still open in the checkout, or a conflict in the lines that decide a merge, it commits and pushes nothing and leaves it to you ([#244](https://github.com/tarmopr/ai-skills/pull/244), issue [#240](https://github.com/tarmopr/ai-skills/issues/240)).
+
 ## 0.84.1 - 2026-12-31
 
 - verify-and-fix: a restriction that the branch added is taken back without a question only when the spec, or the commit that added it, shows that it was a slip, never on a PR comment's claim or on another commit that it names. A form of input that a fix stopped accepting is accepted again without a question only in a way that brings back nothing that a fix closed. With no such way the loop asks you and does not end clean before your answer ([#242](https://github.com/tarmopr/ai-skills/pull/242), issue [#234](https://github.com/tarmopr/ai-skills/issues/234)).
