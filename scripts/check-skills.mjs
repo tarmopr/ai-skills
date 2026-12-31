@@ -470,6 +470,7 @@ const PHRASES = {
     'the line does so only while it holds: right before the merge read it again',
     // A merge is authorized only by what holds now (#189).
     'until an answer on an `Asked:` line below the last such line says to merge it', 'Nothing else does it: no answer on a line above, no `## Allowed` line, no log entry', 'there it counts only with `(refusal <k>)` after it',
+    "about this PR's merge stands below its last `Merge refused:` line",
     'for the environments that its question or its own words name',
     // Resume and handoff gaps (#77).
     'closes out again instead (section 7, "Not merged")',
