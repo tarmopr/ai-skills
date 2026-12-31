@@ -39,6 +39,10 @@ round 1, and each is written into the `Entry points:` line: the two copies of th
 permission is used with (URL, users), only one copy has the line that forbids the act, and a person takes the
 permission back before the act.
 
+A rule or a fix that adds a ledger line, or a way out for the user, is walked past the reported state before it is
+committed: a cut-off right before and right after that line, the resume after it, a second `/loop` tick, and each
+kind of PR or answer that can also reach that way out. Each is a case in the `Cases:` line.
+
 A scenario question that changes a line of a file in its prompt quotes the whole new line, never "line 3": a
 runner reads that as the third bullet.
 
@@ -49,7 +53,8 @@ Why: #134 changed when `ship-issue` reads the issue and left S24a's pass line as
 found the contradiction a day later. On #209 a rule that named only some of those places gave three findings and a
 failed scenario run. On #201 two of the three permission cases came up in the first review after the cap, the third in the next,
 and one scenario run failed only because of a question's wording. On #199 a run that should have ended clean rightly
-asked about three things its prompt had left open.
+asked about three things its prompt had left open. On #240 three rounds and
+two delta reviews each found gaps that the fixes of the round before had written.
 
 ## Triage: a gap that is older than the branch
 

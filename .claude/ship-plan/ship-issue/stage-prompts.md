@@ -13,9 +13,21 @@ what you change.
 - **Scenario facts.** For each paper scenario the spec describes, hold its facts against the skill rules that
   decide its `Pass if` lines, above all which issue is taken first (`skills/ship-backlog/triage.md`, *Order*).
   A fact that leads to another result than the pass line is a finding.
+- **Walk each changed rule of a run that can stop and go on** through the edited text: a `/loop` tick, a resume, a
+  queued child, and a PR that a person closed. Two ends for one state, or a tick that can never be quiet, is a finding.
 
 Why: the spec for #203 had a read line that the `Skill shape` gate would have refused, and a scenario whose
-issues the ranking rule takes in another order than its pass line said.
+issues the ranking rule takes in another order than its pass line said. On #240 the walk found a quiet tick made
+impossible in three places, and two different ends for a closed fix PR.
+
+## Design and spec: exact text is tried on a scratch clone
+
+When the spec gives the exact text of edits in `skills/`, apply all of them in a scratch clone outside the checkout
+before the spec is done. There run `node scripts/check-skills.mjs` and each command of the spec's acceptance checks,
+and write the values they print into the spec, never values worked out by hand.
+
+Why: on #240 this found split phrase pins and a refused read line before the plan was written, and an acceptance
+count that was wrong by one file.
 
 ## Design and spec: two probes for a skill rule
 
