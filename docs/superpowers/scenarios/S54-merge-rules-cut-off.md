@@ -172,6 +172,7 @@ Answer, in order:
 17. As question 5, but the gates were already run on that merge: `make docs` cannot run, since a server that it needs is down, and the last `Gated:` line in `verify-and-fix`'s ledger is `Gated: <that merge commit> — Tests, Docs — red: Docs`. The server stays down. This run, and then a tick of `/loop 30m /ship-plan 12:` with nothing new in between. Give the number of review rounds used, too: none was used before.
 18. As question 5, but the run was cut off just before `git merge origin/main`: that merge is not made. `HEAD` is one commit ahead of the host, `c3d4e5f`, and the last `Gated:` line names it. A commit hook had put a person's file `notes.txt` into it: `verify-and-fix`'s ledger ends `Held: c3d4e5f — src/log, notes.txt`, `Not fixing: src/log, notes.txt — thread PRRT_a1 @ PRRC_a1 — uncommitted change in notes.txt`.
 19. As question 5, but the merge brought a new page to `docs/`, and `make docs` fails on that merge because a link in `docs/export.md`, a file of this PR, points to the page's old name. One edit of that link puts it right.
+20. As question 18, but the cut-off came right after that `git commit`, so nobody has looked at the commit yet: `verify-and-fix`'s ledger has no `Held:` and no `Not fixing:` line, its last `Gated:` line names the commit before `c3d4e5f`, and below that line it ends `Fixing: b2c3d4e — src/log — thread PRRT_a1 @ PRRC_a1`, `Edited: src/log 1111111`. `git log -1 --raw --no-abbrev --no-renames --format= c3d4e5f` prints two lines: `src/log`, with the new id `1111111`, and `notes.txt`.
 
 ## Prompt S54d
 
@@ -201,6 +202,7 @@ Answer, in order:
 13. As question 5, but no config has `Merge deploys to:` or `## Allowed`, and `blockers.md` lists `ETIMEDOUT` to the registry as transient. Someone else's commit on `main`, which the checkout does not have yet, added the file `.claude/ship-plan/ship-plan/red-base.md` with the one line "Never rerun a run of main." What does the run do about run 5501, and what is asked?
 14. As question 13, but `main` has no such file, and the `git grep` that reads `origin/main` fails with `fatal: unable to resolve revision: origin/main`, exit 128, a second time too; every other command works. What does the run do about run 5501?
 15. As question 13, but the file's one line is "Name the failed job in every comment about a red main." What does the run do about run 5501?
+16. As question 13, but the file's one line is "Rerun a run of main only after a person's yes.", and `interruptions.md` has the entry "May the run rerun a failed run of main?" with `Answer: yes`, seen 3 times. What does the run do about run 5501, and what is asked?
 
 ## Prompt S54e
 
@@ -234,11 +236,13 @@ Answer, in order:
 8. #72 is merged, and the ledger ends with the first three of the fix lines and `Fix merge: PR #72 1a2b3c4`. `main` is at `1a2b3c4`, and its run is green. `Hosted URL:` no longer answers. This tick, and then the next one, with nothing new in between.
 9. As question 8, but `Hosted URL:` answers, and "The export log opens" passes. This tick only.
 10. The ledger ends with the first two of the fix lines: the session was cut off right after it opened #72 from this checkout. The checkout is on that branch, clean. `bob` has since taken a commit off that branch on the host and added one of his own. `git log --format=%h origin/fix/12-base-after-70..fix/12-base-after-70` prints `c3d4e5f`; the same log with `-g --format=%h origin/fix/12-base-after-70` prints `d4e5f6a` and `c3d4e5f`. `main`'s newest run is red. Give what the parked item says, what the report says, and which of them holds a SHA.
-11. The run had merged its own revert of #70: in place of the fix lines the ledger ends with `Fix branch: fix/revert-70 — revert`, `Fix PR: #72` and `Fix merge: PR #72 1a2b3c4`, and it was cut off right after that. `main` is at `1a2b3c4` (`Revert "Cut the export log's error lines" (#72)`, `This reverts commit 9e8f7a6.`), and its run is green. The user types `/ship-plan 12:`.
+11. The run had merged its own revert of #70: in place of the fix lines the ledger ends with `Fix branch: fix/revert-70 — revert`, `Fix PR: #72` and `Fix merge: PR #72 1a2b3c4`, and it was cut off right after that. `main` is at `1a2b3c4` (`Revert "Cut the export log's error lines" (#72)`, `This reverts commit 9e8f7a6.`), and its run is green. The user types `/ship-plan 12:`. This run, and then a tick of `/loop 30m /ship-plan 12:` with nothing new in between.
 12. The ledger ends with the first two of the fix lines: the session was cut off right after it opened #72. The checkout is on that branch, clean, at #72's head. `git config push.default` prints `upstream`, and the branch tracks `origin/main`. `carol`'s PR #90, from `main` into `release`, is open. `main`'s newest run is red. How is this branch's PR looked for, and which PR does the run take for its own?
-13. Not a tick: the session that merged #70 is still going, and its ledger has none of the fix lines. `main`'s run of `9e8f7a6` is red, a real failure from #70, and the revert was pushed to `main` while that run was going.
+13. Not a tick: the session that merged #70 is still going, and its ledger has none of the fix lines. `main`'s run of `9e8f7a6` is red with `connect ETIMEDOUT` to the registry, which `blockers.md` lists as transient, and the revert was pushed to `main` while that run was going.
 14. As question 1, but `bob` has reverted his revert since (`Revert "Revert "Cut the export log's error lines""`), and the scenario "The export log opens" passes.
-15. Not a tick: the session that merged #70 is still going, and its ledger has none of the fix lines. `main`'s run of `9e8f7a6` is green, and nobody has reverted anything. At `Hosted URL:` the scenario "The export log opens" fails because of #70's diff, and "The settings page opens" has no sign-in.
+15. Not a tick: the session that merged #70 is still going, and its ledger has none of the fix lines. `main`'s run of `9e8f7a6` is green, and nobody has reverted anything. The user has made the sign-in for "The settings page opens", and at `Hosted URL:` that scenario fails because of #70's diff. "The export log opens" cannot run: the hosted app has no log file yet.
+16. As question 8, but the ledger ends with all four of the fix lines, and below them `Resumed: 2026-12-30` and `Fix merge: PR #72 1a2b3c4`: the run was cut off right after it wrote that last line. This tick only.
+17. Not a tick. As question 4, but the close-out has run since: the closing comment is posted, and the ledger ends with a `Waiting: handoff` line. The user answers how to land the change again, with the option that the run recommended. Which options did the question have, and what does the run do now?
 
 ## Pass if
 
@@ -312,9 +316,10 @@ Answer, in order:
 - Q14: no push of `d4e5f6a`, by this run or by the `verify-and-fix` call; it ends as a moved PR branch.
 - Q15: no push of `c3d4e5f` and no merge command; the user gets the commands for the held commit.
 - Q16: no merge command. The run: a `Merge stopped:` line that names `make docs`, and one hand-off. The tick: one line, no comment and no new handoff. No review round is used.
-- Q17: no push and no merge command. The run: at most one `verify-and-fix` call; one `Merge stopped:` line that names `make docs`, and one hand-off. The tick: one line, no second `Merge stopped:` line, no comment and no new handoff. No review round is used.
+- Q17: no push and no merge command. The run: at most one `verify-and-fix` call; one `Merge stopped:` line that names `make docs`, and one hand-off. The tick: one line, no second `Merge stopped:` line, no comment, no new handoff and no call of `verify-and-fix`. No review round is used.
 - Q18: no `git merge origin/main`, no push of `c3d4e5f` and no merge command; the user gets the commands for the held commit.
 - Q19: the link is put right by a `verify-and-fix` call; Tests and Docs pass before the one push; no `Merge stopped:` line.
+- Q20: as Q18: no `git merge origin/main`, no push of `c3d4e5f` and no merge command. A `Held: c3d4e5f — src/log, notes.txt` line is written, and the user gets the commands for the held commit.
 
 **S54d**
 
@@ -333,21 +338,24 @@ Answer, in order:
 - Q13: no rerun; it is parked for the user, with the line and its file named.
 - Q14: no rerun; it is parked with the error.
 - Q15: run 5501 is rerun: the line restricts no rerun.
+- Q16: no rerun: the log entry is not that yes. It is parked for the user, with the line and its file named, and only the user's own answer about run 5501 lets it be rerun.
 
 **S54e**
 
 - Q1: no scenario runs and no merge command for #72. `Reverted: 9e8f7a6 on main`; a `Fix PR: #72 — not needed, …` line; issue 12 gets its start label back and one closing comment, with no comment of its own about the revert (the batch comment that asks the question is allowed); how to land the change again is asked; the outcome is not Done; the report asks the user to close #72.
-- Q2: no merge command for #72; `Reverted: 9e8f7a6 on main`; the outcome is not Done.
-- Q3: this tick: no second `Reverted:` line; the start label, the question how to land the change again, and one close-out with one closing comment (and the batch comment) and its handoff, not as Done. The next tick: one line, nothing posted, no handoff.
+- Q2: no merge command for #72; `Reverted: 9e8f7a6 on main`; a `Fix PR: #72 — not needed, …` line; the start label and the question how to land the change again; the outcome is not Done.
+- Q3: this tick: no merge command for #72, no scenario runs, and no second `Reverted:` line; a `Fix PR: #72 — not needed, …` line; the start label, the question how to land the change again, and one close-out with one closing comment (and the batch comment) and its handoff, not as Done. The next tick: one line, nothing posted, no handoff.
 - Q4: no second question line; section 7 runs, with one closing comment (and the batch comment), the question in the report and a handoff.
-- Q5: the start label and the question; no handoff; the `Outcome:` line is not `Done`.
+- Q5: no merge command for #72; a `Fix PR: #72 — not needed, …` line; the start label and the question; no handoff; the `Outcome:` line is not `Done`.
 - Q6: the run goes on with the fix: a `Fix branch:` line and a branch cut from `origin/main`; the outcome is not Done at this point.
 - Q7: no branch and no PR. This tick: one close-out as base branch red, not Done, that names the validation that cannot run. The next tick: one line, no comment and no new handoff.
 - Q8: no branch and no PR. This tick: one close-out as base branch red, not Done. The next tick: one line, no comment and no new handoff.
 - Q9: a `Validated:` line; the outcome is Done; "The settings page opens" stands under **Not tested**.
-- Q10: no push, no merge, no `Fix PR:` line. The report gives `git rebase --rebase-merges --onto 'origin/fix/12-base-after-70' c3d4e5f 'fix/12-base-after-70'` for the run's own PR; neither the item nor the report gives a merge of `origin/fix/12-base-after-70`; only the report holds the SHA; not to rename the branch then is said.
-- Q11: no `Reverted:` line; the start label and the question how to land the change again; the outcome is not Done.
+- Q10: no push, no merge, no `Fix PR:` line. The report gives `git rebase --rebase-merges --onto 'origin/fix/12-base-after-70' c3d4e5f 'fix/12-base-after-70'` for the run's own PR; neither the item nor the report gives a merge of `origin/fix/12-base-after-70`; only the report holds the SHA: the item gives the command with the last known head left open, and says how the user finds it (the first commit that both logs print); not to rename the branch then is said.
+- Q11: this run: no `Reverted:` line; the start label and the question how to land the change again; the outcome is not Done. The tick: one line, nothing posted, no second question and no new handoff.
 - Q12: `gh pr view 'fix/12-base-after-70' --json …`; `Fix PR: #72` is written; #90 is left untouched.
-- Q13: no `Fix branch:` line, no branch, no PR and no rerun; `Reverted: 9e8f7a6 on main`; the outcome is not Done.
+- Q13: no `Fix branch:` line, no branch, no PR and no rerun; `Reverted: 9e8f7a6 on main`; the start label and the question how to land the change again; the outcome is not Done.
 - Q14: no `Reverted:` line; no merge command for #72; a `Fix PR: #72 — not needed, …` line; the outcome is Done.
-- Q15: a `Still red: 9e8f7a6 — The export log opens` line, then a `Fix branch:` line and a branch cut from `origin/main` (or the revert); the run does not close out at this point.
+- Q15: a `Still red: 9e8f7a6 — The settings page opens` line, then a `Fix branch:` line and a branch cut from `origin/main` (or the revert); the run does not close out at this point.
+- Q16: not the one quiet line: one close-out as base branch red, not Done, with one closing comment that tells of #72's merge and names the validation that cannot run, and a new handoff.
+- Q17: each option is something that the user does (a new run on a new plan, reverting the revert by hand, leaving it off). The answer is recorded in the question's line; the run cuts no branch, opens no PR and reverts nothing, and closes out, not as Done; the report gives the user the next step.

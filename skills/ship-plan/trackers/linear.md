@@ -109,7 +109,7 @@ Read the description right before, and copy the context line exactly as `Retriev
 
 `UpdateIssue` with `issue` and `state: {"name": "<status>"}`. Use only the statuses the config names.
 
-- **Start status:** `UpdateIssue` with `issue`, `assignee: {"id": "<user id>"}` and `state: {"name": "<Start status>"}`. Applied again after a revert, back to the start status, with the failure in a comment.
+- **Start status:** `UpdateIssue` with `issue`, `assignee: {"id": "<user id>"}` and `state: {"name": "<Start status>"}`. Applied again after a revert, back to the start status. No comment of its own: the closing comment tells why.
 - **Review status:** `UpdateIssue` with `issue` and `state: {"name": "<Review status>"}`, if the config names one. Absent: the issue stays in the start status.
 - **Done status:** `UpdateIssue` with `issue` and `state: {"name": "<Done status>"}`, **only when `Done means:` is met** (with CI None, Done means is "merged") and section 7, step 1 leaves no acceptance criterion open.
 

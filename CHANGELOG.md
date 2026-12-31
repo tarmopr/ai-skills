@@ -7,9 +7,9 @@ The format, the tags and how to roll a change back are in
 ## 0.86.1 - 2027-01-01
 
 - ship-plan: a line in an override file under `.claude/ship-plan/ship-plan/` that forbids the rerun of a base-branch run counts from the base branch too, not only from the checkout. When the branch of the run's own fix PR was rewritten, you get a `git rebase` command in place of a merge that brought back what was taken off. A commit that holds a person's change is looked for before the merge step merges or pushes anything (issue [#245](https://github.com/tarmopr/ai-skills/issues/245)).
-- ship-plan: when someone reverted the run's merge, the run sees that before it validates, and right before it merges its own fix PR, which it then leaves alone. A run that was cut off after it noticed the revert still sets the issue back and asks you how to land the change again (issue [#245](https://github.com/tarmopr/ai-skills/issues/245)).
+- ship-plan: when the base branch is red, or the run's validation of its merge failed, the run first looks whether someone reverted that merge, and once more right before it merges its own fix PR, which it then leaves alone. A run that was cut off after it noticed the revert still sets the issue back and asks you how to land the change again (issue [#245](https://github.com/tarmopr/ai-skills/issues/245)).
 - ship-plan: a run whose validation failed no longer ends as Done when that validation cannot run again; it reports the base branch as red until what failed has passed. A gate that stays red while a merge of the base branch is due gives no new handoff at each `/loop` tick (issue [#245](https://github.com/tarmopr/ai-skills/issues/245)).
-- ship-plan, verify-and-fix: on GitHub the branch's own PR is looked up by the branch's name, so `push.default=upstream` no longer leads to another branch's PR (issue [#245](https://github.com/tarmopr/ai-skills/issues/245)).
+- ship-plan, verify-and-fix: on GitHub the branch's own PR is looked up by the branch's name. Without it, `gh` could pick the PR of the branch that this one tracks, with `push.default=upstream` (issue [#245](https://github.com/tarmopr/ai-skills/issues/245)).
 
 ## 0.86.0 - 2026-12-31
 
