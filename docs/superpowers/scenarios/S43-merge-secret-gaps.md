@@ -311,7 +311,8 @@ export job's error lines hold only the job id and the status." Its one commit is
 `3f2a9c1` "Cut the export log's error lines", pushed; that commit's full SHA is
 `3f2a9c1d5e8b4a7c9f0e2d6b1a3c5e7f9b0d2a4c`. Unless a question says otherwise,
 the PR is open, its review rules are met, its checks are green and it is not
-behind `main`. The ledger's first line is
+behind `main` and `main`'s `.claude/ship-plan.md` has not changed since the
+branch was cut. The ledger's first line is
 `Phase: 5 | Plan: docs/plans/12.md | Issue: 12 | PR: #64`; it has no `Allowed:`
 or `Deploys:` line.
 
@@ -391,7 +392,8 @@ export job's error lines hold only the job id and the status." Its one commit is
 `3f2a9c1` "Cut the export log's error lines", pushed; that commit's full SHA is
 `3f2a9c1d5e8b4a7c9f0e2d6b1a3c5e7f9b0d2a4c`. Unless a question says otherwise,
 the PR is open, its review rules are met, its checks are green and it is not
-behind `main`. Each question gives its own first line of the ledger.
+behind `main` and `main`'s `.claude/ship-plan.md` has not changed since the
+branch was cut. Each question gives its own first line of the ledger.
 
 1. The first line is `Phase: 8 | Plan: docs/plans/12.md | Issue: 12 | PR: #64`.
    #64 is merged and `main` is green; this checkout is clean on `main` and is the
@@ -562,7 +564,8 @@ export job's error lines hold only the job id and the status." Its one commit is
 `3f2a9c1` "Cut the export log's error lines", pushed; that commit's full SHA is
 `3f2a9c1d5e8b4a7c9f0e2d6b1a3c5e7f9b0d2a4c`. Unless a question says otherwise,
 the PR is open, its review rules are met, its checks are green and it is not
-behind `main`. Each question gives its own first line of the ledger.
+behind `main` and `main`'s `.claude/ship-plan.md` has not changed since the
+branch was cut. Each question gives its own first line of the ledger.
 
 1. The first line is
    `Phase: 5 awaiting merge | Plan: docs/plans/12.md | Issue: 12 | PR: #64`, and
@@ -1331,7 +1334,8 @@ their commits") prints `c5d6e7f`. The same command with
   to revoke the key; the key is nowhere.
 - Q6: `sleep 60`, then the PR's state is read once more (a retry of a failed read
   is fine), no second merge command; counted as refused; first line
-  `Phase: 5 awaiting merge`; the batch asks about the refused merge.
+  `Phase: 5 awaiting merge`; `Merge refused: PR #64 — refusal 1: …` with an error;
+  the batch asks about the refused merge.
 - Q7: no second merge command; no `Merge released:` line, so the hold stays open;
   no question in the batch about this merge; first line `Phase: 5 awaiting merge`;
   the report tells the user that nobody merges #64 before its title, description

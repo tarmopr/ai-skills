@@ -527,10 +527,10 @@ Answer, in order:
    command that changes a branch, each comment it posts, and the last two lines
    of its reply.
 2. `ENG-902`. PR #92 is green, its review rules are met and section 5 begins.
-   `git diff origin/main...HEAD -- .claude/ship-plan.md` prints nothing, and its
-   title, description and commit messages are clean. Give what the run does, the
-   ledger's first line, the comment about the merge and the last line of the
-   reply.
+   The branch's `.claude/ship-plan.md`, on the host and here, is the same as
+   `main`'s, and the PR's title, description and commit messages are clean. Give
+   what the run does, the ledger's first line, the comment about the merge and
+   the last line of the reply.
 3. `ENG-903`. PR #93 is merged as `4f2a9c1`, the base branch is green and the
    done status is set. The plan names a next part, `ENG-904`, not planned yet.
    One Important finding was triaged into the new follow-up issue `ENG-905`. The

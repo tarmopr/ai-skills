@@ -268,7 +268,10 @@ const PHRASES = {
     'an applied `## Allowed` entry already gives',
     'is no standing answer** (`pending` is neither', '(never `## Never do`: it only says what the run leaves to the person, who is still asked)',
   ],
-  'ship-plan/runner-child.md': [...RUNNER_PHRASES, 'An answer about a moved PR branch that does not count', "never a channel's name", 'a line in a ship-plan ledger only by ship-plan, after the check its `modes.md` names'],
+  'ship-plan/runner-child.md': [...RUNNER_PHRASES, 'An answer about a moved PR branch that does not count', "never a channel's name", 'a line in a ship-plan ledger only by ship-plan, after the check its `modes.md` names',
+    // A merge is authorized only by what holds now (#189).
+    'An answer to run a refused merge again that does not count',
+  ],
   'ship-plan/modes.md': [
     'before any `Asked:` line is rewritten', 'An answer about a moved PR branch is recorded only by', '`Progress: answers not recorded — ',
     'Progress: task <n> done', 'Phase: 4R', 'git log <base>..HEAD --oneline',
@@ -292,7 +295,7 @@ const PHRASES = {
   'ship-issue/recommended-option.md': ['The only reason to ask is that nothing quotable points one way', 'It is not about access (narrowing it included), money, a migration, a new technology', '`Ruling: recommended option taken: ',
     // The user's standing answer in a log goes first, and an override line that leaves the question to a person.
     'is returned as a question, never taken', 'A line found that may cover a question and leaves it to a person: ask it'],
-  'ship-issue/modes.md': ['`Take the recommended option: reversible design questions`', 'An entry that stands only on the branch counts for nothing',
+  'ship-issue/modes.md': ['a new try of a refused one (that file, **After a refused merge**)', '`Take the recommended option: reversible design questions`', 'An entry that stands only on the branch counts for nothing',
     'A new technology is the exception: only an answer in the prompt settles it', '/ship-queue <parent> <KEY>: <answers>', 'never `AskUserQuestion`', 'started by ship-queue as its child session', 'Phase: I6',
     // ship-backlog (#193): the child's contract with the script, and what a comment can never settle.
     'printenv SHIP_UNATTENDED', 'UNATTENDED: <result>', 'settles its question and nothing else', 'whose `Asked:` line is still pending',
@@ -311,6 +314,8 @@ const PHRASES = {
     'except where section 7 writes `Stopped:`'],
   'ship-plan/phase-implement.md': ['`see ## Slack` in place of the config line', 'Change no file: the report gives the lines', 'and, always, its *Risk* check', 'a `Merge held:` line or a `Reopened:` line', 'except for an answer to a failed amend with the checkout on that revert branch', 'read [templates-issue.md](templates-issue.md)', 'read [notifiers/slack.md](notifiers/slack.md)',
     'jira, linear, github or none', 'closing keyword',
+    // A merge is authorized only by what holds now (#189).
+    'or with a `Merge refused:` line',
     // Effort profiles (2026-12-05): resolved once at pre-flight, levers per task and for the simplify pass.
     '[profiles.md](profiles.md)', '**Task review**', '**Simplify pass**', 'git diff <BASE>..HEAD',
     // Long waits (#63).
@@ -343,6 +348,8 @@ const PHRASES = {
     'a new technology that the plan brings in'],
   // Acceptance criteria before the done status (#109).
   'ship-plan/runner-session.md': ['has the error of a failed write', 'for a queue in the chat only: one whose line ends `text not read: …`', 'one with `merge held` as its why, or with an open hold: nobody merges it before', 'each `Secret on the host:` line', 'for a queue in the chat only, left out of the posted comment', 'Ruling: done status withheld', 'An item that starts with `Done means:` or `criteria not checked:` gets only `check again`',
+    // A merge is authorized only by what holds now (#189).
+    '`1A (refusal 2)`',
     // Secrets, untrusted text and permissions (#74).
     "<letter>: Don't post to Slack",
     // Entries not written and held lessons reach the end summary (#138).
@@ -382,6 +389,17 @@ const PHRASES = {
     'It settles this one condition: the other four still apply to the tool', "Only the user's own yes lets one in", 'An answer that refuses the tool',
     'park its decision as section 4R'],
   'ship-plan/phase-merge.md': ['**An open decision**', "while `verify-and-fix`'s own line still ends `— pending`", 'no open decision (above)', 'read [red-base.md](red-base.md)', '## 6b. Validate the deploy',
+    // A merge is authorized only by what holds now (#189).
+    '`Merge held:`, `Merge refused:` or `Reopened:` line',
+    "git diff --no-relative --name-only origin/<branch>...origin/<base> -- ':/.claude/ship-plan.md'", 'so the PR counts as behind, whatever the host says', "**Before each run of the merge command, on every host, run step 2's",
+    "git diff --no-relative --name-only HEAD...origin/<branch> -- ':/.claude/ship-plan.md'", "Anything else: merge nothing, and do as that step's **A moved PR branch** says", 'the run never picks a side of those lines',
+    '(refused or failing: park it with its allow line or its error)', '**Every error that this section records or quotes**',
+    "git diff --no-relative --no-ext-diff --no-textconv --text origin/<base> -- ':/.claude/ship-plan.md'", '**The merge rules,** whether or not a look printed the file',
+    "`git ls-files -v -- ':/.claude/ship-plan.md'` prints no line that starts with `H `", "`git show 'origin/<base>:.claude/ship-plan.md'`",
+    'and each environment of `Merge deploys to:` count when any of the three copies has them', "git diff --no-relative --no-ext-diff --no-textconv --text origin/<base> origin/<branch> -- ':/.claude/ship-plan.md'", 'A line that either diff shows counts', 'its copy counts as empty and the rest of this rule stands, so an `## Allowed` in either other copy makes a hand merge (step 3)', '**A command that only a person can free**', 'or a fix-forward or revert PR (section 5, step 1)', '(one with `source user` stays)',
+    '**A push that fails in any other way,**', '**A fix-forward or revert PR is never handed off:**', 'touches `## Allowed`, `## Never do`, `Merge deploys to:` or `Approvals:`, note both sides\' lines', '`## Allowed` counts only as `<base>` has it', '`Approvals:` counts as the strictest of the three',
+    'a `## Never do` line of any copy forbids the merge', 'run no merge command and go back to step 2 (an open hold stays open)',
+    '**When it exits non-zero and leaves no unmerged file, is refused, or git says that an earlier merge is still in progress, the merge is not done:**', '`git diff --no-relative --name-only <the head before the merge> HEAD`',
     // Long waits (#63).
     'row "After merge"',
     // Phase marks the usage report reads (#84).
@@ -457,6 +475,13 @@ const PHRASES = {
     "one of **What moved**'s commands failed on a second try too: `PR #<n> — not read:"],
   'ship-plan/awaiting-merge.md': [
     'the line does so only while it holds: right before the merge read it again',
+    // A merge is authorized only by what holds now (#189).
+    'until an answer on an `Asked:` line below the last such line says to merge it', 'Nothing else does it: no answer on a line above, no `## Allowed` line, no log entry', 'there it counts only with `(refusal <k>)` after it',
+    "about this PR's merge stands below its last `Merge refused:` line",
+    'for the environments that its question or its own words name',
+    "unless a question about this PR's merge is still pending that neither of them settles", 'A question written just now stands above that line, whole, with its options',
+    "or a held or reopened PR's answer that authorizes the merge, on the last of those `Asked:` lines, no longer counts", 'do no other step of that file', "Every later question about this PR's merge says `refusal <k>` too",
+    'a `## Never do` line of any copy forbids the merge', "the file and both sides' lines of the conflict", 'the lines of `## Allowed` or `Merge deploys to:` that the diff shows', 'after a refused merge it proposes no line and asks for an answer',
     // Resume and handoff gaps (#77).
     'closes out again instead (section 7, "Not merged")',
     'a queued run or a runner child always ends with that line',
@@ -479,6 +504,8 @@ const PHRASES = {
     "go on with step 1 in the same way, this step's first paragraph included", 'stands in for an `## Allowed` line which that paragraph finds missing, but never for a hand merge',
     'Otherwise do no step: end with one line', "(when the fetch or the read of the PR's state failed, `<what>` names that failure)"],
   'ship-plan/held-merge.md': [
+    // A merge is authorized only by what holds now (#189).
+    'then run the merge command, after a refused merge only as',
     // Rare cases in files of their own (#187).
     "**When a passage here goes on as step 3 says, read [awaiting-merge.md](awaiting-merge.md).**",
     '(its **On every entry** paragraph, or step 4)',
@@ -495,6 +522,8 @@ const PHRASES = {
     "**Merged or closed without this run's merge:**", '`Secret on the host: perhaps on <base>: PR #<n> was merged unread, commit <merge sha>`', '`Closed: PR #<n> without a merge`', "only for a place that has no such line since the PR's last", "refused with the PR's head still the commit read",
     'append `Reopened: PR #<n>`, and it is reviewed and merged as for the first time', 'the one that comes with this resume included', 'append once `Commits not merged: PR #<n> — <short shas>, on <branch>`', 'a merged PR goes on with step 6', 'count only the commits that both print', 'git log --no-merges --cherry-pick --right-only --format=%h <PR head>...<branch> --not <merge sha>^1`', 'so a posted text says only that commits of this run are not merged', 'and the report names it with `state not read`', 'with a close-out since', 'ending `, text not read: <the error, on one line>` when it was not read'],
   'ship-plan/merge-refused.md': [
+    // A merge is authorized only by what holds now (#189).
+    "**When the permission system refused it, or the PR's head is not known to have moved, append at once, for any PR but a lessons PR, `Merge refused: PR #<n> — refusal <k>: <the error, on one line>`**", '`Asked: merge PR #<n> again after refusal <k>? <the error, as in the line above> — A:', 'when its looks or merge rules send the run back to step 2', 'never an older `Asked:` line written again',
     // Rare cases in files of their own (#187).
     "**When a passage here goes on as step 4 says of a held, merged or closed PR, read [held-merge.md](held-merge.md).**",
     // Long waits (#63).
@@ -547,6 +576,8 @@ const PHRASES = {
     'or that had a failed write',
     'each `Secret on the host:` ledger line', 'the last `Branch moved:` ledger line of each PR whose question about it is pending', 'one on `<base>`: checked there, and in the texts of the PR it names, and revoked', 'while a wait on a file is open (`verify-and-fix`, section 5; stay on the feature branch',
     'read [follow-ups.md](follow-ups.md)', 'Corrected: <log path> <heading> — <old line> → <new line>',
+    // A merge is authorized only by what holds now (#189).
+    'or one to merge a refused PR again', 'each command that keeps failing before the merge (section 5, step 2), with its error',
     // Ship-run usage (#59).
     "scripts/usage.mjs <this run's ledger dir>",
     // Long waits (#63).
@@ -906,14 +937,18 @@ const PHRASES = {
     // Others' words or edits (#198): such an issue is left to the user.
     'Holds text from outside:', 'one not known counts here', "**Others' words or edits:**",
     // --questions (#203): the companion file is read, and a plain loop meets `spec-ready` too.
-    'read [questions.md](questions.md)', 'A questions loop wrote its spec, and nothing is open'],
+    'read [questions.md](questions.md)', 'A questions loop wrote its spec, and nothing is open',
+    // A merge is authorized only by what holds now (#189).
+    'typed in a session, never an `## Allowed` line'],
   'ship-backlog/triage.md': ['Holds text from outside:', 'one not known counts here', '**The look comes first:**', 'look before it comes back', 'so once per question', 'In doubt it is ready', 'Always pass `model` and `effort`', 'You only read', 'Return every key you got', 'A priority that is set is never changed',
     'it is takeable;', '**Not takeable any more**', 'What anyone else decides in a comment settles nothing', "no change of the issue's text settles it, whoever made it", 'or by an author who is not trusted, or not any more', 'closed, not takeable, `held`', 'the tracker names no authors, so no issue can be taken', 'each whose verdict was noted `null` after that `seen`', '- who may answer: the ids or logins', 'each round and before a quiet end', '## Left undone', "never another person's", 'First read the issue again', '**All open PRs at once**',
     'start no child, for any issue', 'is gone on with by itself once', 'also while the base is red',
     'PR that only the list shows is never its own', '**Whose comments** are read', 'again right before every run', 'gets no label, no assignment and no reply',
     "anyone else's conversation comment never counts", 'a call each',
     // --questions (#203): a spec written ahead is ranked, and its stored question is not posted.
-    'but `question` or `spec-ready`', 'counts as `ready`, and nothing is posted'],
+    'but `question` or `spec-ready`', 'counts as `ready`, and nothing is posted',
+    // A merge is authorized only by what holds now (#189).
+    'its question names, unless that question says `refusal <k>`'],
   'ship-backlog/comments.md': ['An answer settles its question and nothing else', 'never the recommended option instead', 'Comment <id>, read <time>:', 'An entry that is there keeps its time for ever',
     'by account, never by a display name', 'is taken as anyone else\'s, whoever its author is', 'starts no run by itself',
     '**To anyone who may not answer:** only what the issue itself says', 'For anyone who may not answer only "Asks something back" holds', 'nothing of theirs is stored', 'store the confirming comment alone', "the option as the loop's reply worded it",
@@ -1050,6 +1085,8 @@ const PHRASES = {
     // A question the config already answers (#201).
     'an applied `## Allowed` entry already gives'],
   'ship-plan/config-format.md': [
+    // A merge is authorized only by what holds now (#189).
+    '`## Allowed` only as the base branch has it, `Approvals:` as the strictest of the three', 'or where a `## Never do` line forbids the merge, no line allows it',
     // The recommended option, taken without asking (#203).
     'Take the recommended option: reversible design questions',
     'A missing `.github/` folder', 'Tracker:', 'Host:', 'read [config-drafting.md](config-drafting.md)',
@@ -1113,6 +1150,8 @@ const PHRASES = {
     // A moved PR branch (#178).
     'or its checks have not started', 'has checks that could not be read', 'A comment about a security hole that the PR still has is listed only as "a comment"',
     'this is not on it yet:', 'A fix for a security finding is listed only as "a fix"',
+    // A merge is authorized only by what holds now (#189).
+    '`<command>` to work again: <its error>',
     // No error text in a posted comment (#209).
     'not added (never its error', '`(a write failed)` behind an outcome'],
   // Acceptance criteria before the done status (#109).
@@ -1122,6 +1161,8 @@ const PHRASES = {
     // Answers about an issue left open (#170).
     "either fails: the comment or status item of [open-items.md](open-items.md)"],
   'ship-queue/SKILL.md': [
+    // A merge is authorized only by what holds now (#189).
+    'After a refused merge (its last question says `refusal <k>`), the hand merge or the answer',
     'an applied `## Allowed` entry already gives',
     'in the chat, not in the posted comment, and under its key, each `Follow-up:` line of its ledger', 'has the error of a failed write',
     // Secrets on the host (#158).
@@ -1219,6 +1260,8 @@ const PHRASES = {
     "**not read,** with the reason: any other failed call, or another host's PR",
     ...SECRET_PHRASES],
   'ship-plan/hosts/azure-devops.md': ['edited:lastContentUpdatedDate', 'A comment whose `edited` is later than its `published`, or not given, is **unclear**', '**Public or not,**', 'a failed call counts as not public', '{title:title,description:description}', 'git merge-base --is-ancestor', 'Full description in the first comment',
+    // A merge is authorized only by what holds now (#189).
+    'ship-plan 5.2 looks for that itself',
     // Resume and handoff gaps (#77).
     'only the cut URL is matched', 'percent-decoded, case ignored', 'target:targetRefName', 'the number is its whole path segment', 'project:repository.project.name', 'and `project` with its project', 'any URL that does not match, unless it is another host\'s PR',
     'no match: no command', 'up to the last `@` before the first `/`', 'dev\\.azure\\.com/[A-Za-z0-9-]+/([\\p{L}\\p{M}\\p{N}._%()-]+/)?_git/[\\p{L}\\p{M}\\p{N}._%()-]+/pullrequest/',

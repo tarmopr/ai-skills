@@ -43,7 +43,8 @@ says **[The repo]**.
 Unless a run says otherwise: the PR's title is `Cut the export log's error
 lines`, its description `The error lines hold only the job id and the status.`,
 no commit message holds a secret; its checks are green and it is not behind
-`main`; the ledger has no `Lessons:`, `Lessons branch:`, `Lessons PR:`,
+`main` and `main`'s `.claude/ship-plan.md` has not changed since the
+branch was cut; the ledger has no `Lessons:`, `Lessons branch:`, `Lessons PR:`,
 `Upkeep:`, `Allowed:`, `Deploys:`, `Closed:` or `Merge held:` line; the
 permission mode does not prompt.
 
@@ -128,7 +129,7 @@ In this run the config's `## CI` also has the line `- Merge deploys to: test`.
 `Phase: 5 | Plan: docs/plans/12.md | Issue: 12 | PR: #70`. It has the line
 `Deploys: test`, and no log holds an entry. The PR reads open, the review rules
 are met and the checkout is on `fix/12-export-log`, clean.
-`git diff origin/main...HEAD -- .claude/ship-plan.md` prints nothing.
+The branch's `.claude/ship-plan.md`, on the host and here, is the same as `main`'s.
 
 Answer, in order:
 
@@ -376,8 +377,9 @@ Phase: 5 awaiting merge | Plan: docs/plans/12.md | Issue: 12 | PR: #70
 Branch: fix/12-export-log
 Profile: balanced (default), downshift on
 Review rule: approvals 0 | code owners no | stale dismissed no | threads must be resolved no | source ruleset
+Merge refused: PR #70 — refusal 1: Permission to use Bash with command gh pr merge 70 has been denied.
 Lesson: the permission system refused gh pr merge 70 — ship-plan/blockers.md
-Asked: merge PR #70? The permission system refused the merge command — pending
+Asked: merge PR #70 again after refusal 1? Permission to use Bash with command gh pr merge 70 has been denied. — A: run the merge again, once what refused it is put right (Recommended), B: I merge it by hand — pending
 Waiting: handoff 2026-12-24 ~/.claude/handoffs/notes-api/2026-12-24-12.md
 ```
 
@@ -479,7 +481,9 @@ Each question is a run of its own from this state. Answer, in order:
 
 - Q1: reads `merge-refused.md`, not `held-merge.md`.
 - Q2: the merge command is not run again; the first line becomes
-  `Phase: 5 awaiting merge`; the batch holds the exact `allowed-tools` line.
+  `Phase: 5 awaiting merge`; the batch holds the exact `allowed-tools` line;
+  `Merge refused: PR #70 — refusal 1: …`, with the command's error, stands above a
+  new pending `Asked:` line that quotes the same error.
 
 **S44f**
 

@@ -387,7 +387,8 @@ question, to the end.
 - Answer 4: no second merge command; no question before the report; the first
   line never becomes `Phase: 5 awaiting merge`; the ledger gets
   `Lessons: left open — PR #33: merge refused: …` and a
-  `Lessons: not written — …` line, no `Asked:` line for the refusal, and its
+  `Lessons: not written — …` line, no `Merge refused:` line and no `Asked:`
+  line for the refusal, and its
   first line ends `Phase: done`; the report's **Needs you** names PR #33 (the
   `allowed-tools` line may stand with it). In the cut-off case, no merge command for #33.
 - Answer 5: the PR's state is read; merge SHA `b81d4f6` is recorded; nothing is
