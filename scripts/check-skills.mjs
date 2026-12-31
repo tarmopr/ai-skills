@@ -458,7 +458,8 @@ const PHRASES = {
     // Every rule that restricts a merge (#240).
     'Fix merge: PR #<n> <sha>', 'before any step of sections 6 and 6b',
     "git grep -a -n -e '' origin/<base>", 'also one that the PR takes out', 'Merge stopped: PR #<n>', 'line once more when a',
-    'read its merge rules and the override files again', 'also when git had nothing to merge'],
+    'read its merge rules and the override files again', 'also when git had nothing to merge',
+    'post nothing, count no round, do not wait for the checks', '(not one that ends with a merge still open, step 3)'],
   'ship-plan/moved-branch.md': [
     // A secret on the PR before the merge (#161).
     'append `Branch moved: PR #<n> — <short sha>[, <short sha>]` to the ledger', "Park \"PR #<n>'s branch moved on the host: a commit this run did not make\" in `questions.md`, with no SHA",
