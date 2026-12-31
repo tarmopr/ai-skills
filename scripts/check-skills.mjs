@@ -888,7 +888,9 @@ const PHRASES = {
     '`test "$(git rev-parse HEAD)" = "$(git rev-parse <sha>)" && git diff --cached --quiet -- \'<file>\' … && git reset --soft HEAD~1 && git restore --staged -- \'<file>\' …', "`git switch '<branch>'`", 'What that `delta after cap` finds is handled at `fast` and `balanced`',
     'A repo with no `## UI testing` section has no scenarios',
     // A moved PR branch (#178).
-    'or the PR branch moved on the host (review-comments.md): those write', "Before every push to an open PR's branch",
+    'nor when the PR branch moved on the host or a conflict is in the merge rules (review-comments.md): those write', "Before every push to an open PR's branch",
+    // Every rule that restricts a merge (#240).
+    'git rev-parse --verify --quiet MERGE_HEAD', 'Commit, push, finish and abort nothing',
     // A question the config already answers (#201).
     'an applied `## Allowed` entry already gives',
     // Failure cases, classes and new technology (#202).
@@ -922,7 +924,9 @@ const PHRASES = {
     '**Was the branch rewritten?** Asked before every push', 'git log -g --format=%h origin/<branch>', 'git log --no-merges --format=%h HEAD..origin/<branch>', 'Write `Stopped: <HEAD sha> — <status>` as the last line',
     'since either can put it back, and stop as **someone\'s work** below says', 'Push only when all three commands worked',
     // Moved-branch answer gaps (#184).
-    '`--merges --remerge-diff --diff-filter=ACDMRTUXB --no-relative --ignore-submodules=none -s` in place of `--no-merges` both work and print nothing', 'or of a command above that failed', 'and each read command ship-plan names for them'],
+    '`--merges --remerge-diff --diff-filter=ACDMRTUXB --no-relative --ignore-submodules=none -s` in place of `--no-merges` both work and print nothing', 'or of a command above that failed', 'and each read command ship-plan names for them',
+    // Every rule that restricts a merge (#240).
+    '**A conflict in the merge rules:**', 'not clean: a conflict in the merge rules'],
   // Secrets, untrusted text and permissions (#74).
   'verify-and-fix/ui-testing.md': ['list it as `followed: <line>`', '`## Never do` holds as it reads', 'never shows a secret or a Slack channel\'s name or id', 'Never write a secret down, whoever drives', 'Write no password, token, cookie or key into',
     'record none of a scenario whose page shows a secret', 'Start a GIF only after the sign-in', 'write `[redacted]` in its place',

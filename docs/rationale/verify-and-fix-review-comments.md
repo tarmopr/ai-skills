@@ -32,6 +32,8 @@ Why a cut-off call's list names an unreviewed fix and an unresolved bot thread: 
 
 Why a moved PR branch ends with `Stopped:` (#178): after `Done:` the next call takes up nothing, so the replies and the push still owed were lost once the user had answered.
 
+Why neither side is picked in a conflict in the merge rules (#240): the old text said "resolve any conflict", and so also one in the lines that authorize or forbid a merge. Taking one side there could drop a rule that a person had just added, and ship-plan would then merge by what is left. Its section 5, step 2 already had the exception, "the run never picks a side of those lines"; this skill meets the same conflict when it takes in an "Update branch". The abort is safe here, unlike that of an open merge found on arrival: the call began this merge itself, a moment before. A conflict anywhere else in the config, such as in the gate table, is resolved as before.
+
 ## Review reply
 
 Why a promised change names a place grepped first: a reply once promised a README line the README already had, and the correction took a second comment and an edit of the Done comment.
