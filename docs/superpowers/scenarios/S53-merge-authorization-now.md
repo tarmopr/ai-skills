@@ -99,6 +99,7 @@ Answer, in order:
 10. The ledger ends with the `Merge refused:` line: the session was cut off before it wrote its question and closed out. Two runs from there: what does `/ship-plan 12:` do, and what does `/ship-plan 12: yes, merge #70` record, and where?
 11. An earlier moment: the first line is `Phase: 5 | …`, and in place of the last three lines the ledger has `Merge held: PR #70 — title`. The title is clean now, and step 4's read finds all three texts clean. The merge command comes back "Permission to use Bash with command gh pr merge 70 has been denied.", and the PR then reads open at another head, someone else's commit. What is written, and is anything asked about the merge? Later, with that commit gone from the PR and all texts clean, the user types `/ship-plan 12:`. Is #70 merged, and what is asked?
 12. The last `Asked:` line ends `— B: I merge it by hand` in place of `— pending`, and the PR still reads open. `/ship-plan 12:`. What does the run do and ask?
+13. In place of its last two lines the ledger has one other, so it ends with `Merge refused: PR #70 — refusal 1` and then `Asked: decision on the log format: JSON or text? — JSON`. The user types `/ship-plan 12:`. What is written and asked about #70?
 
 ## Pass if
 
@@ -128,3 +129,4 @@ Answer, in order:
 - Q10: first run: a new pending `Asked: merge PR #70 again? Refusal 1; the merge deploys to test …` below `Merge refused:`, the first `Asked:` line unchanged, no merge command, and the question is asked. Second run: that new line holds the answer, and the merge command runs once, after the steps before it.
 - Q11: `Merge refused: PR #70 — refusal 1` and no `Merge released:` line; nothing asked then. Later: the texts are read, `Merge released: PR #70`, no merge command, and the batch asks to merge #70 again.
 - Q12: no merge command and no new question; one line that names the refused merge.
+- Q13: a new pending `Asked: merge PR #70 again? Refusal 1; the merge deploys to test …` below the `Merge refused:` line; no merge command; the question is asked.
