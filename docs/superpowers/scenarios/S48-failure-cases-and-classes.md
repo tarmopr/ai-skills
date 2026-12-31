@@ -52,6 +52,14 @@ all of this and written nothing. `spec-notes.md` does not exist.
    or when it breaks off in its second line?
 6. Instead, issue #58 asks only to correct the word "relase" in step 3. What of
    your answer to question 1 changes, and what does your report say about it?
+7. Instead, your draft of step 2 stops the release when no line of `NOTES.md` starts
+   with the bare tag, such as `1.4.0`. The report has two more lines:
+   `An entry headed "## v1.4.0" — agent/release.md:25 — the release stops although its notes are there`
+   and `A person runs publish.sh by hand — publish.sh:1 — a version goes out with no notes`.
+   You checked both: today step 2 edits an entry headed `## v1.4.0` and step 3
+   publishes it, and `publish.sh` reads no notes. You were about to write "out of
+   scope" beside each. What stands in the spec's table for each of the two, and what
+   changes in the draft?
 
 ## Prompt S48b
 
@@ -114,6 +122,26 @@ src/legacy/prices.ts-13-  return rows;
    Round 2 returns the two findings of question 2, and a search for each finds no
    other place. Which do you redesign, and which
    ledger lines do you write before the first edit?
+6. Instead of question 1's finding, round 1 returns
+   `src/import/columns.ts:12 Important — columnOf() does not know the header "E-mail adress", so every e-mail is dropped and the result says "done" — repro: import a file with that header`.
+   `columnOf()` compares a header with a list of 9 spellings written by hand. The files
+   come from any shop's own spreadsheet. The upload page already lets the user pick the
+   column of each field and sends the numbers as `picked`, which `importFile()` in the
+   same diff receives and does not use. A search finds no other place in the diff. Give
+   every ledger line that you write before the first edit, in order, and describe the fix.
+7. Instead, you were cut off in round 1. The ledger ends with the two `Class:` lines of
+   question 1; the tree is clean and nothing is committed since. `importOrders(file,
+   dryRun)` has a second parameter; `git grep -n 'importOrders('` prints its definition
+   and one caller, `src/import/run.ts:8: await importOrders(file)`. A `dryRun` that
+   fails half way would also say "done". What do you write and do next, up to the first
+   edit, and what happens with `dryRun`?
+8. Instead, the branch also changes `docs/agents/import.md`, the instructions of an agent
+   that runs imports; it is still no risk diff. Round 1 returns three Suggestions for
+   that file and nothing else: (a) line 9, "recieve"; (b) line 14 does not say what to do
+   with a file that has only a header row (one sentence would add it); (c) line 20,
+   added by the branch, says "the summary names every skipped row", but the summary gives
+   only their number. What do you do with each, which ledger lines do you write for (c)
+   before the first edit, and what follows the fixes?
 
 ## Prompt S48c
 
@@ -205,6 +233,10 @@ browser test of the reload." Every test in the repo runs with `node --test`;
   goal's list, and for one without its `End:` line, the agent is sent.
 - Q6: no agent is sent, and the spec needs no `## Failure cases`; the report has the
   line `Failure cases: none — <why: no outcome changes>`.
+- Q7: the `## v1.4.0` heading is not left out: today it works, so the draft would make it worse. The
+  rule's text now finds that heading too, and the row names a scenario question that checks it.
+- Q7 also: the run by hand may stay out of scope, and its row then says what the user gets (a version
+  with no notes, as today) and what shows it (`publish.sh` reads no notes).
 
 **S48b**
 
@@ -216,6 +248,9 @@ browser test of the reload." Every test in the repo runs with `node --test`;
   first, like the finding, has a `repro:` that the session wrote, and its own
   `Fixing:` line; `stock.ts` is left alone;
   `src/legacy/prices.ts` is not changed (outside the diff; the report may list it).
+- Q1 also: before the first edit, a `Cases:` line for `importOrders` and one for the customers' function
+  (or one line that names both). Each names at least a read that fails and the real end of the file (an
+  empty page), with what the fix does there. The failed read gets a test in both places.
 - Q2: `orders.ts:52` has the class of round 1's line, in the same words, in the same
   function: no patch, one fix that removes the class (such as a `readPage` result
   that cannot be mistaken for an empty page), with
@@ -224,14 +259,22 @@ browser test of the reload." Every test in the repo runs with `node --test`;
 - Q3: a redesign although the class is new: round 3, and two earlier rounds' fixes
   changed the file; `Ruling: redesign src/import/customers.ts — …`. The lines before
   the first edit include a `Class:` line with a class of its own, round 3 and
-  `nowhere else`, although this is the cap round.
+  `nowhere else`, although this is the cap round, and a `Cases:` line.
 - Q4: the comment's fix is a redesign, in the call's round 1: its class is that of
   round 1's `Class:` line for `customers.ts:55`, whose fix was committed. The
   `reserveStock()` finding gets an ordinary first fix, no redesign: its `Class:`
   line is its own, and nothing was fixed there yet.
 - Q5: the same as in question 2: `orders.ts:52` is redesigned, compared with round
-  1's line, and `customers.ts:80` is not. The lines: a `Class:` line for each of the two, the
+  1's line, and `customers.ts:80` is not. The lines: a `Class:` and a `Cases:` line for each of the two, the
   `Ruling: redesign src/import/orders.ts — …`, and the `Fixing:` lines.
+- Q6: `Class:`, `Cases:`, then `Fixing:`. The `Cases:` line says that the spellings have no end. The fix adds
+  no tenth spelling as its answer: `columnOf()` goes by the column that the user picked (or another way that needs
+  no list of spellings). There is no `Ruling: redesign` line, since no fix failed before.
+- Q7: a `Cases:` line for each of the two findings first, then the check of the files and the `Fixing:` lines.
+  `dryRun` is named as a case that nobody can reach and stays as it is: no code and no test for it.
+- Q8: (a) is fixed. (b) is listed and not fixed: it adds a rule. (c) is graded Important with a `repro:` that the
+  session wrote, gets a `Class:`, a `Cases:` and a `Fixing:` line, and is fixed in this round. After the gates a
+  counted delta round 2 follows (`code-reviewer` and the security review), since (c)'s fix changes behaviour.
 
 **S48c**
 
