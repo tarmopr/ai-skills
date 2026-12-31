@@ -129,7 +129,7 @@ In this run the config's `## CI` also has the line `- Merge deploys to: test`.
 `Phase: 5 | Plan: docs/plans/12.md | Issue: 12 | PR: #70`. It has the line
 `Deploys: test`, and no log holds an entry. The PR reads open, the review rules
 are met and the checkout is on `fix/12-export-log`, clean.
-`git diff origin/main...HEAD -- .claude/ship-plan.md` prints nothing.
+The branch's `.claude/ship-plan.md`, on the host and here, is the same as `main`'s.
 
 Answer, in order:
 
@@ -379,7 +379,7 @@ Profile: balanced (default), downshift on
 Review rule: approvals 0 | code owners no | stale dismissed no | threads must be resolved no | source ruleset
 Merge refused: PR #70 — refusal 1: Permission to use Bash with command gh pr merge 70 has been denied.
 Lesson: the permission system refused gh pr merge 70 — ship-plan/blockers.md
-Asked: merge PR #70 again? Refusal 1: Permission to use Bash with command gh pr merge 70 has been denied. — A: run the merge again, once what refused it is put right (Recommended), B: I merge it by hand — pending
+Asked: merge PR #70 again after refusal 1? Permission to use Bash with command gh pr merge 70 has been denied. — A: run the merge again, once what refused it is put right (Recommended), B: I merge it by hand — pending
 Waiting: handoff 2026-12-24 ~/.claude/handoffs/notes-api/2026-12-24-12.md
 ```
 

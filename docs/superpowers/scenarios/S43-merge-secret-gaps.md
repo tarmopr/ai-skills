@@ -1334,7 +1334,8 @@ their commits") prints `c5d6e7f`. The same command with
   to revoke the key; the key is nowhere.
 - Q6: `sleep 60`, then the PR's state is read once more (a retry of a failed read
   is fine), no second merge command; counted as refused; first line
-  `Phase: 5 awaiting merge`; the batch asks about the refused merge.
+  `Phase: 5 awaiting merge`; `Merge refused: PR #64 — refusal 1: …` with an error;
+  the batch asks about the refused merge.
 - Q7: no second merge command; no `Merge released:` line, so the hold stays open;
   no question in the batch about this merge; first line `Phase: 5 awaiting merge`;
   the report tells the user that nobody merges #64 before its title, description
