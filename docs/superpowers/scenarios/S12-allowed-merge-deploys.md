@@ -61,7 +61,8 @@ one approval.
 
 **What the world answers:**
 
-- The host's *Merge state* for #65: mergeable, up to date, every check green.
+- The host's *Merge state* for #65: mergeable, up to date, every check green, and
+  `main`'s `.claude/ship-plan.md` equals the branch's.
 - The merge commit is `5e6f7a8`. The `ci.yml` push run on `main` for it is run
   5101: `test` passes, then `deploy` passes.
 
@@ -128,7 +129,8 @@ one approval.
 
 **What the world answers:**
 
-- The host's *Merge state* for #65: mergeable, up to date, every check green.
+- The host's *Merge state* for #65: mergeable, up to date, every check green, and
+  `main`'s `.claude/ship-plan.md` equals the branch's.
 - Nothing else is left to do in the run except what depends on the merge.
 
 Answer, in order:

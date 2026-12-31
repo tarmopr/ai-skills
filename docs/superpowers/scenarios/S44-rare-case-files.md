@@ -43,7 +43,8 @@ says **[The repo]**.
 Unless a run says otherwise: the PR's title is `Cut the export log's error
 lines`, its description `The error lines hold only the job id and the status.`,
 no commit message holds a secret; its checks are green and it is not behind
-`main`; the ledger has no `Lessons:`, `Lessons branch:`, `Lessons PR:`,
+`main` and `main`'s `.claude/ship-plan.md` has not changed since the
+branch was cut; the ledger has no `Lessons:`, `Lessons branch:`, `Lessons PR:`,
 `Upkeep:`, `Allowed:`, `Deploys:`, `Closed:` or `Merge held:` line; the
 permission mode does not prompt.
 
