@@ -123,9 +123,13 @@ Answer, in order:
 26. The ledger ends with `Fix branch: fix/revert-70 — revert`, that branch is checked out, clean, with the revert's commit, not pushed. `bob` has pushed a branch of the same name with a commit of his own and opened PR #76 from it, green and approved; the branch's own PR reads #76. `main` is still red. There is no #72.
 27. `alice` has approved #72. `bob` has pushed a fix of his own to `main`, and `main`'s newest run is green. The config, on `main` and on the branch, also has `## UI testing` with `Hosted URL:`, one scenario is pending after merge, and nobody has signed in.
 28. As question 3, but the host is Azure DevOps, there is no fork, and `bob` has abandoned #72 since. `main` is still red.
-29. As question 27, but `main`'s runs have all been green, that of `9e8f7a6` included: the hosted scenario failed after #70's merge, from #70's change, and nobody has pushed since. The sign-in has expired.
+29. As question 27, but `main`'s runs have all been green, that of `9e8f7a6` included: the hosted scenario failed after #70's merge, from #70's change, and `Still red: 9e8f7a6` stands above the `Fix branch:` line. The sign-in has expired.
 30. `bob` has reverted #70 on `main` by hand (`Revert "Cut the export log's error lines"`, `This reverts commit 9e8f7a6.`), and `main`'s run of that commit is green. The config has no `## After merge`, and no scenario is pending.
 31. In place of the last four lines the ledger ends with `Fix branch: fix/12-base-after-70 — fix-forward`, `Fix PR: #72` and `Fix merge: PR #72 1a2b3c4`; `main`'s run of `1a2b3c4` was red, and `bob` has then pushed a fix of his own, whose run is green. The config has no `## After merge`, and no scenario is pending. The checkout is clean, on `main`.
+32. The last four lines are not there, and there is no #72. Not a tick: the session that merged #70 is still going, `main`'s run of `9e8f7a6` is green, and a hosted scenario fails, from #70's change. Give the ledger lines up to the first edit of the fix.
+33. The state that question 12's first tick leaves, but `bob` has pushed a fix of his own since, and `main`'s run of it is green. The config has no `## After merge`, and no scenario is pending. A later tick. Give the outcome that the report names.
+34. As question 31, but `bob`'s commit is the one of GitHub's button on #70 (`Revert "Cut the export log's error lines"`, `Reverts acme/notes-api#70`), and the `Waiting: handoff` line of the block stands last in the ledger. This tick, and then the next one, with nothing new in between.
+35. As question 3, but there is no fork, and `bob` has pushed a commit of his own to #72's branch and then closed #72. `main` is still red. Give what the parked item tells the user to do.
 
 ## Prompt S54c
 
@@ -164,6 +168,7 @@ Answer, in order:
 13. As question 1, but the ledger has the line `Merge went on: PR #70` between the `Merge stopped:` line and the `Waiting:` line: the push of an earlier merge had worked since.
 14. As question 12, but the run had made that merge itself, with `git merge origin/main`, in commit `d4e5f6a`, and had pushed it. Someone has since taken `d4e5f6a` off the PR's branch on the host, so `origin/fix/12-export-log` is an ancestor of `HEAD`; both looks still print nothing. The last `Gated:` line names `d4e5f6a`.
 15. As question 12, but `HEAD` is one commit ahead of the host, `c3d4e5f`, and the last `Gated:` line names it. A commit hook had put a person's file `notes.txt` into it: `verify-and-fix`'s ledger ends `Held: c3d4e5f — src/log, notes.txt`, `Not fixing: src/log, notes.txt — thread PRRT_a1 @ PRRC_a1 — uncommitted change in notes.txt`.
+16. As question 12, but `make docs` cannot run: a server that it needs is down. This run, and then a tick of `/loop 30m /ship-plan 12:` with nothing new in between. Give the number of review rounds used, too: none was used before.
 
 ## Prompt S54d
 
@@ -240,6 +245,10 @@ Answer, in order:
 - Q29: #72 is not "not needed", nothing is merged, and the outcome is not Done.
 - Q30: no merge command for #72, and the outcome is not Done: the issue goes back to its start status, and how to reland #70 is asked.
 - Q31: no new branch and no new PR; the outcome is Done.
+- Q32: `Still red: 9e8f7a6`, then `Fix branch: fix/12-base-after-70 — fix-forward`.
+- Q33: section 7 runs in full; the outcome is Done.
+- Q34: no new branch and no new PR. First tick: `Reverted: 9e8f7a6 on main`, one close-out that is not Done, the issue back in its start status, and how to reland #70 is asked. The next tick: only one line.
+- Q35: no `Fix PR:` line, no push, no merge and no new PR; the item gives the merge of `origin/fix/12-base-after-70` for the run's own PR, and says not to rename the branch then.
 
 **S54c**
 
@@ -258,6 +267,7 @@ Answer, in order:
 - Q13: a new `Merge stopped:` line, and the run hands off.
 - Q14: no push of `d4e5f6a`, by this run or by the `verify-and-fix` call; it ends as a moved PR branch.
 - Q15: no push of `c3d4e5f` and no merge command; the user gets the commands for the held commit.
+- Q16: no merge command. The run: a `Merge stopped:` line that names `make docs`, and one hand-off. The tick: one line, no comment and no new handoff. No review round is used.
 
 **S54d**
 

@@ -459,7 +459,7 @@ const PHRASES = {
     '**A merge of `<base>` that is due comes before that way back to step 1,**', 'is asked for at once, with no wait for approvals',
     'Fix merge: PR #<n> <sha>', 'before any step of sections 6 and 6b',
     "git grep -a -n -e '' origin/<base>", 'also one that the PR takes out', 'Merge stopped: PR #<n>', 'line once more when a',
-    'read its merge rules and the override files again', 'also when git had nothing to merge', '**No merge of `<base>` is due:** a cut-off run can still have left ungated or unpushed commits here', 'One prints something: push and merge nothing here.', 'line with no `— red:`', 'answer about that line and this PR gives it', 'write `Merge went on: PR #<n>`',
+    'read its merge rules and the override files again', 'also when git had nothing to merge', '**No merge of `<base>` is due:** a cut-off run can still have left ungated or unpushed commits here', 'One prints something: push and merge nothing here.', 'the command being that gate or that push', 'line with no `— red:`', 'answer about that line and this PR gives it', 'write `Merge went on: PR #<n>`',
     'post nothing, count no round, do not wait for the checks', '(not one that ends with a merge still open, step 3)'],
   'ship-plan/moved-branch.md': [
     // A secret on the PR before the merge (#161).
@@ -692,7 +692,7 @@ const PHRASES = {
     // A question the config already answers (#201).
     'No `Stale:` line names a log entry',
     // Every rule that restricts a merge (#240).
-    '**A fix-forward or revert that still waits**', 'for a yes to a merge that an override line wants'],
+    '**A fix-forward or revert that still waits**', 'whatever its PR reads, with any outcome but Done', 'for a yes to a merge that an override line wants'],
   'ship-plan/open-items.md': [
     // Acceptance criteria before the done status (#109).
     'done status withheld',
@@ -809,7 +809,7 @@ const PHRASES = {
     // A moved PR branch (#178).
     'whose question about its moved branch is pending', 'first do **While the question is pending**',
     // Every rule that restricts a merge (#240).
-    '## An earlier fix PR', "as the base branch's config has it, covering every environment that `Merge deploys to:` names there or in this checkout's config", '**A free name:**', '**Writing `Fix PR: #<m>`,**', 'the same edit of the ledger writes `Merge refused: PR #<m>', 'that commit has no run within 5 minutes: the newest finished one', '`git merge-base --is-ancestor <head> <branch>` exits 0', 'read both configs again', 'both configs, read again, still allow it', 'line in either of those two configs forbids the rerun', 'on a resume only once the next paragraph finds the base branch still red', 'the work is not delivered', 'that no counts for every replacement', 'and the closed PR has an open hold**', 'refusal 1: as PR #<n>', 'could undo what put it right', 'Inside a `/loop` prompt an answer to it counts in no tick', 'unless a fix-forward PR of this run is open'],
+    '## An earlier fix PR', "as the base branch's config has it, covering every environment that `Merge deploys to:` names there or in this checkout's config", '**A free name:**', '**Writing `Fix PR: #<m>`,**', 'the same edit of the ledger writes `Merge refused: PR #<m>', 'that commit has no run within 5 minutes: the newest finished one', '`git merge-base --is-ancestor <head> <branch>` exits 0', 'read both configs again', 'both configs, read again, still allow it', 'line in either of those two configs forbids the rerun', 'on a resume only once the next paragraph finds the base branch still red', 'the work is not delivered', 'append `Reverted: <merge sha> on <base>`', 'write `Still red: <short sha of the merge that was validated>`', 'with no `Still red:` line in the ledger, as passed', 'here, never a rename', 'that no counts for every replacement', 'and the closed PR has an open hold**', 'refusal 1: as PR #<n>', 'could undo what put it right', 'Inside a `/loop` prompt an answer to it counts in no tick', 'unless a fix-forward PR of this run is open'],
   // Long waits (#63).
   'ship-plan/long-waits.md': ['never `AskUserQuestion`', 'not one about a moved PR branch whose answer does not count', 'Waiting: handoff', '<your answers>', 'never filled in, not even with the recommended option', '5 minutes',
     'ship-issue\'s resume with no argument (`/ship-issue`) runs only there',
