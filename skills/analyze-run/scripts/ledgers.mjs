@@ -327,7 +327,8 @@ function issueOf({ text }) {
 
 // Gives the run of a ledger. A ship-issue ledger is named after its issue, or with no issue a slug; the
 // ship-plan and verify-and-fix ledgers of its run after the branch. Either side may be the only one
-// that names the issue, so they are joined by the folder that the ship-issue ledger names.
+// that names the issue, so they are joined by the folder that the ship-issue ledger names. An issue in
+// ship-plan that has a ship-issue ledger comes first: two issues may share a branch.
 function runNames(ledgers) {
   const at = (repo, name) => `${repo}\0${name.toLowerCase()}`;
   const issues = new Set();
@@ -487,7 +488,8 @@ function countRun(row, ledgers, questions) {
   for (const { result } of questions) row[result]++;
 }
 
-// The questions that two runs or more asked, in any words alike. Fewer than three words say too little.
+// The questions that two runs or more asked, in any words alike. Fewer than three
+// words (of three letters or more) say too little.
 function recurringOf(questions) {
   const compared = questions.filter((q) => q.words.size >= 3)
     .sort((a, b) => (a.file === b.file ? a.line - b.line : textOrder(a.file, b.file)));

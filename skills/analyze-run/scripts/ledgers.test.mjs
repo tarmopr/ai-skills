@@ -278,9 +278,10 @@ test('a loop with no numbered Reviewed line has no rounds and is named', () => {
 test('a review line without a round number beside numbered ones is counted and named', () => {
   const h = scratch();
   put(join(h, 'r'), 'verify-and-fix/a', ['Reviewed: a — round 1, full, balanced', 'Reviewed: b — delta after cap, balanced', 'Done: b — clean',
-    'Reviewed: c — delta, balanced, code-reviewer: 1 finding, left after the cap', 'Reviewed: d — comments, delta, balanced']);
+    'Reviewed: c — delta, balanced, code-reviewer: 1 finding, left after the cap', 'Reviewed: d — comments, delta, balanced',
+    'Reviewed: e — delta after cap? no: round 2, delta']);
   const r = report(h);
-  assert.deepEqual([r.rows[0].rounds, r.rows[0].noRound, r.rows[0].unnumbered], [{ 1: 1 }, 0, 1]);
+  assert.deepEqual([r.rows[0].rounds, r.rows[0].noRound, r.rows[0].unnumbered], [{ 2: 1 }, 0, 1]);
   assert.deepEqual(r.unread, [{ file: '~/r/.superpowers/verify-and-fix/a/ledger.md', why: 'review without a round number', lines: [4, 5] }]);
 });
 
@@ -471,6 +472,8 @@ const JUDGED = [
   ['Merge now? — Instead of merge when green (Recommended), wait', 'cannotTell'],
   ['Merge now? — I would rather wait than merge when green (Recommended)', 'cannotTell'],
   ['Merge now? — Merge the notes when green (Recommended)', 'took'],
+  // Long, but still a question.
+  [`Go? ${'Many words. '.repeat(90)}A yes (recommended); B no — A`, 'took'],
 ];
 
 test('an answer is judged only where the line shows the recommended option and the chosen one', () => {
@@ -605,16 +608,21 @@ test('the ledgers of one issue or branch are one run', () => {
   put(r, 'ship-plan/fix-y', ['Phase: done | Issue: none']);
   put(r, 'verify-and-fix/fix-y', ONE);
   assert.equal(runs(), 2);
+  put(r, 'ship-plan/fix-y2', ['Phase: done | Issue: none']);
+  put(r, 'ship-plan/feat-x2', ['Phase: done | Issue: #42']);
+  put(r, 'ship-plan/v1', ['Phase: done | Issue: 50']);
+  put(r, 'ship-plan/v2', ['Phase: done | Issue: 50']);
+  assert.equal(runs(), 4);
   put(r, 'ship-plan/z', ['Phase: 3']);
   put(r, 'verify-and-fix/z', ONE);
-  assert.equal(runs(), 3);
+  assert.equal(runs(), 5);
   put(r, 'ship-queue/42', ['Phase: 1']);
-  assert.equal(runs(), 4);
+  assert.equal(runs(), 6);
   put(r, 'ship-issue/PROJ-7', ['Phase: I4']);
   put(r, 'ship-plan/w', ['Phase: 3 | Issue: https://tracker.example/browse/proj-7 | PR: #1']);
-  assert.equal(runs(), 5);
+  assert.equal(runs(), 7);
   put(join(h, 's'), 'ship-issue/42', ['Phase: I4']);
-  assert.equal(runs(), 6);
+  assert.equal(runs(), 8);
 });
 
 test('the ledgers of a run with no issue are one run', () => {
@@ -662,6 +670,13 @@ test('two issues on one branch are two runs, each with its own ledgers', () => {
   const other = ['ship-issue/K-2', ['Phase: I6 | Issue: K-2 | Branch: feature/x/1']];
   assert.equal(joined('K-1', 'Issue: K-1 | Branch: feature/x/1', 'K-1', other), 2);
   assert.equal(joined('K-1', 'Issue: K-1 | Branch: feature/x/1', 'none', other), 2);
+  // The question of the issue that ship-plan names stands in both ledgers of its run.
+  const h = scratch();
+  const question = asked('Keep the old name? A yes (recommended); B no — A');
+  put(join(h, 'r'), 'ship-issue/K-1', ['Phase: I6 | Issue: K-1 | Branch: x', ...question]);
+  put(join(h, 'r'), 'ship-issue/K-2', ['Phase: I6 | Issue: K-2 | Branch: x']);
+  put(join(h, 'r'), 'ship-plan/x', ['Phase: 3 | Issue: K-1', ...question]);
+  assert.equal(report(h).rows[0].questions, 1);
 });
 
 test('a run is in the period of its first ledger, a loop in its own', () => {

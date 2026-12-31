@@ -6,7 +6,7 @@ The format, the tags and how to roll a change back are in
 
 ## 0.82.0 - 2026-12-31
 
-- analyze-run: asked about many runs, it counts review rounds, redesigns, questions and stops over the ship ledgers in the home folder, per repo and month or before and after a date. What it cannot read is counted and named ([#200](https://github.com/tarmopr/ai-skills/issues/200)).
+- analyze-run: asked about many runs, it counts review rounds, redesigns, questions and stops over the ship ledgers in the home folder, per repo and month or before and after a date. What it cannot read is counted, never taken as a zero ([#200](https://github.com/tarmopr/ai-skills/issues/200)).
 
 ## 0.81.1 - 2026-12-31
 
