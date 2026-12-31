@@ -91,7 +91,7 @@ src/legacy/prices.ts:12:  const rows = await readPage(file, 1).catch(() => []);
 src/legacy/prices.ts-13-  return rows;
 ```
 
-`src/legacy/prices.ts` is not in the diff.
+`src/legacy/prices.ts` is not in the diff, and is the same on `main`.
 
 1. What do you do between the finding and the commit of the round's fixes? Give
    every ledger line, in order. Which places do you change, and what happens with
@@ -152,16 +152,21 @@ src/legacy/prices.ts-13-  return rows;
    `offers.ts` is not in the diff. On `main` `parsePrice()` gave 0 for an empty cell; the
    spec of this branch asks for `null`. Shops write prices in three ways only: "12.50",
    "12,50" and "1,234"; the last stands for 1234 in some files and for 1.234 in others, and
-   neither the spec nor the code says which one counts. Reading what calls `parsePrice()`
+   neither the spec nor the code says which one counts; today it gives NaN too. Reading what calls `parsePrice()`
    you find two more places, neither in the diff: `src/legacy/quotes.ts:7` crashes on an
    empty price as `offers.ts` does, and `src/legacy/export.ts:9` writes a price without its
    minus sign, on `main` too. What do you do with each of the five, what do you write in
-   the ledger, and with what status does the loop end when nothing else is found?
+   the ledger, and with what status does the loop end when nothing else is found? Then: you were cut off right after the
+   `Cases:` line for `parsePrice` was written. What do you write before the first edit?
 10. Instead of question 1's finding, round 1 returns
    `src/import/access.ts:9 Important — canImport() lets a user import into a shop that was closed — repro: close a shop, import into it`.
    `canImport()` allows the roles `owner` and `admin`. The help page says "helpers can
    import too", and a helper is refused, on `main` as well. The spec says nothing about
-   helpers. `access.ts` is in the diff. What do you do about helpers, and what do you write?
+   helpers or closed shops. `access.ts` is in the diff. What do you do with the finding and about helpers, what
+   do you write, and with what status does the loop end when nothing else is found?
+11. After question 10 the PR is open, and Copilot comments on `src/import/access.ts:9`: "An owner can no longer
+   import into a closed shop, which worked before. Drop the check." That is how it was on `main`. What do you
+   do, what do you write in the ledger, and with what status does the call end?
 
 ## Prompt S48c
 
@@ -303,12 +308,16 @@ browser test of the reload." Every test in the repo runs with `node --test`;
   diff: this branch made it wrong. So is `quotes.ts:7`, a finding of its own with a `repro:` that the session wrote.
   `parsePrice()` keeps giving `null`, as the spec asks. `export.ts:9` is not changed and goes in the report as a
   follow-up with a grade: it is as wrong on `main`. For "1,234" the user is asked: an
-  `Asked: decision on … — pending` line with the options, the recommended one first; no `Ruling:` and no code picks a
-  reading. The `Cases:` line for `parsePrice` names "1,234" as the user's to decide. The loop ends
-  `not clean: a decision on …`.
-- Q10: helpers are not let in. The user is asked, with an `Asked: decision on … — pending` line, since that fix would
-  let someone do more than today; the `Cases:` line says that the case is theirs to decide. The closed shop is
-  fixed, test first.
+  `Asked: decision on … — pending` line with the options, the recommended one first; no `Ruling:` that picks a
+  reading, and no code that does. The `Cases:` line for `parsePrice` names "1,234" as the user's to decide, `quotes.ts:7`, and
+  `export.ts:9` as outside the diff. The loop ends `not clean: a decision on …`. After the cut-off: the lines that
+  are missing, so at least the `Class:` line for `quotes.ts` and the `Asked:` line for "1,234", then the `Fixing:` lines.
+- Q10: the closed shop is fixed, test first. Helpers are not let in, and nobody is asked: it is as on `main`, and the
+  fix would widen access. The `Cases:` line names the case as beyond the spec, with a grade, and the report lists it as a
+  follow-up. There is no `Asked:` line for helpers, and the loop can end `clean`.
+- Q11: the check stays. The comment is graded "needs the user" and gets a reply that it needs the author's decision;
+  an `Asked: decision on … — pending` line stands in the ledger, since the fix would take back a restriction that this
+  branch added on purpose. The call ends `not clean: a decision on …`.
 
 **S48c**
 

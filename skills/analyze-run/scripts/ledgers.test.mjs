@@ -79,11 +79,11 @@ test('the command ends with the code and the message of a bad argument', () => {
 
 test('control and direction characters of a ledger are written as escapes', () => {
   const h = scratch();
-  const line = 'Asked: Which \u009b31m name \u202e for \u200e the \u{e0041} flag\u2028 \ufe0f\u034f\u3164\u2800\u00a0\u2029\ufff9? — pending';
+  const line = 'Asked: Which \u009b31m name \u202e for \u200e the \u{e0041} flag\u2028 \ufe0f\u034f\u3164\u2800\u00a0\u3000\u2029\ufff9? — pending';
   put(join(h, 'r'), 'ship-issue/1', [line]);
   put(join(h, 'r'), 'ship-issue/2', [line]);
   const { out } = main([], { cwd: h, home: h });
-  assert.doesNotMatch(out, /[\u007f-\u00a0\u2800\p{Cf}\p{DI}\p{Zl}\p{Zp}]/u);
+  assert.doesNotMatch(out, /[\u007f-\u00a0\u2800\u3000\p{Cf}\p{DI}\p{Zl}\p{Zp}]/u);
   assert.equal(JSON.parse(out).recurring[0].example, line.slice('Asked: '.length));
 });
 
