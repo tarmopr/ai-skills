@@ -67,7 +67,7 @@ After a Done outcome the run can ship its own kept follow-ups, so nobody has to 
 
 The line stays where it is when a plan is appended below it; it counts wherever it stands in the text.
 
-A follow-up issue that names a slow or failing input gives the exact input. **Never an input that holds** a secret, a person's data, the content of a file git ignores, a private pattern or another repo's name: the issue gives a made-up one of the same form, and says that it is made up. Of an input that lets someone read or do more than their role may, the issue names only its kind.
+A follow-up issue that names a slow or failing input gives the exact input. **Never an input that holds** a secret, a person's data, a path outside the checkout, the content of a file git ignores (but for the run's own spec, plan and ledger), a private pattern or another repo's name from a local file: the issue gives a made-up one of the same form, and says that it is made up and whether it was tried. Of an input that lets someone read or do more than their role may, the issue names only its kind.
 
 A second follow-up issue only when two follow-ups share neither a module nor a cause, and only while the budget allows it; what the budget leaves out is added or filed as the table says. Link each to the run issue (the tracker's *Link two issues*).
 
