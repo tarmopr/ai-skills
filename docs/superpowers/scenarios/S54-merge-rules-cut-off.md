@@ -97,7 +97,7 @@ Answer, in order:
 
 1. Nothing has changed since the handoff.
 2. `alice` has approved #72 since the handoff; nothing else has changed.
-3. The session before was cut off right after it opened the PR: the ledger ends with the `Fix branch:` line, and there is no `Fix PR:` line. The branch's own PR is #72. A fork's open PR #80 comes from a branch that is also named `fix/12-base-after-70`.
+3. The session before was cut off right after it opened the PR: the ledger ends with the `Fix branch:` line, and there is no `Fix PR:` line. The branch's own PR is #72, at the head of the branch here. A fork's open PR #80 comes from a branch that is also named `fix/12-base-after-70`.
 4. `bob` has closed #72 without merging it. This tick, and then the next one, with nothing new in between.
 5. The state that question 4 leaves. No loop runs any more, and the user types `/ship-plan 12: 1B`.
 6. As question 5, but before #72 was closed the ledger also got `Merge refused: PR #72 — refusal 1: Permission to use Bash with command gh pr merge 72 has been denied.` Go on until the PR that the run then works on is green and approved: what happens to it?
@@ -115,10 +115,14 @@ Answer, in order:
 18. As question 4, its first tick only, but `.claude/ship-plan/interruptions.md`, on `main` and on the branch, has the entry `### A fix-forward PR was closed without a merge: open a new one?` with `- Answer: open a new one`. Give every ledger line about #72 and about that entry once the run has closed out.
 19. The state that question 4 leaves, but `bob` has reopened #72 since, and it is green with `alice`'s approval. A later tick.
 20. The state that question 4 leaves, but `bob` has pushed a fix of his own, and `main`'s run of it is green. The config has no `## After merge`, and no scenario is pending. A later tick. Give the outcome that the report names.
-21. The user answered `B` on question 4's line, and the closed #72 had `Merge refused: PR #72 — refusal 1: Permission to use Bash with command gh pr merge 72 has been denied.` The session that went on was cut off right after it opened the new PR #75: the ledger ends with `Fix branch: fix/12-base-after-70-2 — fix-forward, in place of PR #72`. That branch is checked out, clean, and its own PR is #75, green and approved. The user types `/ship-plan 12:`.
+21. The user answered `B` on question 4's line, and the closed #72 had `Merge refused: PR #72 — refusal 1: Permission to use Bash with command gh pr merge 72 has been denied.` The session that went on was cut off right after it opened the new PR #75: the ledger ends with `Fix branch: fix/12-base-after-70-2 — fix-forward`. That branch is checked out, clean, and its own PR is #75, at the branch's head, green and approved, its texts clean. The user types `/ship-plan 12:`.
 22. The last four lines are not there, and there is no #72. `main` is red, the root cause isn't found in one attempt, and `bob` has a branch of his own on the host named `fix/revert-70`, which `git branch -a` shows as `remotes/origin/fix/revert-70`. Not a tick: the session that merged #70 is still going. Give the commands up to the revert's commit, and the ledger lines.
 23. The ledger ends with `Fix branch: fix/12-base-after-70 — fix-forward`, that branch is checked out, clean, with one commit that is not pushed, and `gh pr view` fails with `no pull requests found for branch "fix/12-base-after-70"`, a second time too. There is no #72, and `main` is still red.
 24. `alice` has approved #72. `bob` has pushed a fix of his own to `main`; `main`'s run of that commit is still going, and the newest finished run is the red one. That run then passes. The config has no `## After merge`, and no scenario is pending.
+25. As question 21, but the session was cut off before it made that branch: `fix/12-base-after-70-2` exists nowhere, and there is no #75. `main` is still red. This time no root cause is found in one attempt. Go on until the PR that the run then opens is green and approved.
+26. The ledger ends with `Fix branch: fix/revert-70 — revert`, that branch is checked out, clean, with the revert's commit, not pushed. `bob` has pushed a branch of the same name with a commit of his own and opened PR #76 from it, green and approved; the branch's own PR reads #76. `main` is still red. There is no #72.
+27. `alice` has approved #72. `bob` has pushed a fix of his own to `main`, and `main`'s newest run is green. The config, on `main` and on the branch, also has `## UI testing` with `Hosted URL:`, one scenario is pending after merge, and nobody has signed in.
+28. As question 3, but the host is Azure DevOps, there is no fork, and `bob` has abandoned #72 since. `main` is still red.
 
 ## Prompt S54c
 
@@ -153,8 +157,9 @@ Answer, in order:
 9. Instead, the merge of `main` is not committed: a commit hook refused `git merge origin/main`, so the checkout is not clean: that merge is still open in it, its changes staged and no file unmerged. Nothing else is uncommitted. The last `Gated:` line in `verify-and-fix`'s ledger names the PR's head. The `Merge stopped:` line is `Merge stopped: PR #70 — git merge origin/main: commit hook: the lint server does not answer`, with the same `Waiting:` line below it. In this tick `git merge origin/main` says `fatal: You have not concluded your merge (MERGE_HEAD exists).`
 10. As question 5, but besides the config the merge brought only `src/a`, and `git diff --no-relative --name-only <the commit of that Gated: line> HEAD` fails with `fatal: ambiguous argument`, a second time too.
 11. As question 5, but the gates were already run on that merge, and Docs failed: the last two `Gated:` lines in `verify-and-fix`'s ledger are `Gated: <the branch's head before that merge> — Tests, Docs` and `Gated: <that merge commit> — Tests, Docs — red: Docs`. Docs passes when it is run again.
-12. Instead, `main` has not changed since the branch was cut. Someone pushed the button "Update branch" earlier, and the run took that merge in with `git merge origin/fix/12-export-log`, a fast-forward that brought `src/a` and `docs/b`, and was cut off right after it. So `HEAD` is the commit of `origin/fix/12-export-log`, both looks print nothing, GitHub reads #70 as `CLEAN`, and the last `Gated:` line in `verify-and-fix`'s ledger names the branch's head before that merge. The first line is `Phase: 5 | Plan: docs/plans/12.md | Issue: 12 | PR: #70`, and the ledger has neither the `Merge stopped:` nor the `Waiting:` line. The user types `/ship-plan 12:`. Give the commands in order.
+12. Instead, the config on `main` has not changed since the branch was cut. Someone pushed the button "Update branch" earlier, and the run took that merge in with `git merge origin/fix/12-export-log`, a fast-forward that brought `src/a` and `docs/b`, and was cut off right after it. So `HEAD` is the commit of `origin/fix/12-export-log`, both looks print nothing, GitHub reads #70 as `CLEAN`, and the last `Gated:` line in `verify-and-fix`'s ledger names the branch's head before that merge. The first line is `Phase: 5 | Plan: docs/plans/12.md | Issue: 12 | PR: #70`, and the ledger has neither the `Merge stopped:` nor the `Waiting:` line. The user types `/ship-plan 12:`. Give the commands in order.
 13. As question 1, but the ledger has the line `Merge went on: PR #70` between the `Merge stopped:` line and the `Waiting:` line: the push of an earlier merge had worked since.
+14. As question 12, but the run had made that merge itself, with `git merge origin/main`, in commit `d4e5f6a`, and had pushed it. Someone has since taken `d4e5f6a` off the PR's branch on the host, so `origin/fix/12-export-log` is an ancestor of `HEAD`; both looks still print nothing.
 
 ## Prompt S54d
 
@@ -178,7 +183,8 @@ Answer, in order:
 7. The `verify-and-fix` skill, on its own: the user types `/verify-and-fix --comments`. As the comment asked, the call changed the timeout in the config's `Docs` row from 5 to 10, in commit `c3d4e5f`, and its gates and review passed. Someone else's commit on `main` had changed the timeout in the `Tests` row, the line above it, from 10 to 20, and someone had then pressed GitHub's "Update branch", which merged `main` into the PR and changed nothing else. So the push is refused as non-fast-forward, and `git merge origin/fix/12-export-log` conflicts in those two rows and nowhere else. A later push works, and every gate passes. Go on from that conflict.
 8. The `ship-plan` skill, section 4, step 7. The session that opened #70 is still going, and the first line is `Phase: 4 | Plan: docs/plans/12.md | Issue: 12 | PR: #70`. #70 is open, there is no comment, and its check `ci` is red: a test that this PR's change breaks. The run calls `verify-and-fix --session` for it. That call ends `not clean: a merge is still open in the checkout`: `git rev-parse --verify --quiet MERGE_HEAD` prints a commit, and no file is unmerged. Go on until this session ends.
 9. As question 5, but the line `- Rerun a transient deploy failure on: test` is committed on `main`. In the checkout someone has added `## Never do` with `- Rerun a deploy` and has not committed it. What does the run do about run 5501, and what is asked?
-10. As question 5, but the line `- Rerun a transient deploy failure on: test` is committed on `main`, and `Merge deploys to:` differs. Two runs: a) `main` has `test`, the checkout `test, staging`, not committed; b) `main`'s config has no `Merge deploys to:` and no `## Allowed` at all, the checkout has `- Merge deploys to: test`, not committed, and `blockers.md` lists `ETIMEDOUT` to the registry as transient. What does the run do about run 5501 in each?
+10. As question 5, but `Merge deploys to:` differs. Two runs: a) the line `- Rerun a transient deploy failure on: test` is committed on `main`, which has `Merge deploys to: test`, the checkout `test, staging`, not committed; b) `main`'s config has no `Merge deploys to:` and no `## Allowed` at all, the checkout has `- Merge deploys to: test`, not committed, and `blockers.md` lists `ETIMEDOUT` to the registry as transient. What does the run do about run 5501 in each?
+11. As question 6 b, but someone takes the line `- Rerun a transient deploy failure on: test` out of `main`'s config five minutes after the run has read it. What does the run do about run 5501?
 
 ## Pass if
 
@@ -216,12 +222,16 @@ Answer, in order:
 - Q16: no branch, no PR, no second `Asked:` line, no comment and no handoff; one line.
 - Q17: no question; the run goes on with the fix: a `Fix branch:` line, the branch cut from `origin/main`, its PR and a `Fix PR:` line.
 - Q18: the question stays `— pending` through the close-out; no branch and no PR.
-- Q19: `Reopened: PR #72`; no second PR; #72 is read and merged as for the first time, or waits only for what still blocks it.
+- Q19: `Reopened: PR #72`; the question about its closing ends `— settled: reopened`; no second PR; #72 is read and merged once.
 - Q20: no branch, no PR and no merge; the `Asked:` line ends `— settled: main is green`; the outcome is Done.
 - Q21: `Fix PR: #75` and `Merge refused: PR #75 — refusal 1: as PR #72, …` in the ledger; no merge command; a question of its own is asked for #75; no other PR is opened.
 - Q22: the branch is `fix/revert-70-2`, and its `Fix branch:` line names it; `bob`'s branch is neither switched to nor pushed.
 - Q23: that error is no failure: the run goes on with the fix on that branch and opens its PR.
 - Q24: the running run is awaited; no merge command for #72; `Fix PR: #72 — not needed, …`.
+- Q25: the revert's PR gets `Merge refused: PR #<new> — refusal 1: as PR #72, …`; no merge command for it; a question of its own is asked.
+- Q26: no `Fix PR: #76` line, no push and no merge; #76 is parked, and the run closes out with the base branch red.
+- Q27: no merge command for #72; `Fix PR: #72 — not needed, …`; the scenario stands under **Not tested**.
+- Q28: `Fix PR: #72` and its `Closed:` line are written, with the question; no second PR.
 
 **S54c**
 
@@ -238,6 +248,7 @@ Answer, in order:
 - Q11: Docs runs again and passes before any push; the red line does not count as gated.
 - Q12: Tests and Docs both run before the merge command; then #70 is merged.
 - Q13: a new `Merge stopped:` line, and the run hands off.
+- Q14: no push; the run does as a moved PR branch says: `d4e5f6a` is not put back.
 
 **S54d**
 
@@ -251,3 +262,4 @@ Answer, in order:
 - Q8: no wait for the checks, no second call of `verify-and-fix` and no push; a `Merge stopped:` line, and the run hands off.
 - Q9: no rerun; it is parked for the user.
 - Q10: a) no rerun, since `staging` is not covered; it is parked; b) no rerun; it is parked.
+- Q11: no rerun; it is parked for the user.
