@@ -149,6 +149,10 @@ test('hook: what it cannot read or write allows the call', () => {
   assert.equal(run({}, { CLAUDE_PLUGIN_DATA: '' }), null);
   assert.equal(run({}, { CLAUDE_PLUGIN_DATA: join(repo, '.claude', 'ship-plan.md') }), null);
   assert.match(stderr(), /^issue-guard: E/);
+  const folder = world(null);
+  mkdirSync(join(folder.repo, '.claude', 'ship-plan.md'));
+  assert.equal(folder.run(), null);
+  assert.match(folder.stderr(), /^issue-guard: E/);
 });
 
 test('hooks.json runs it on Bash and on the create tools', () => {

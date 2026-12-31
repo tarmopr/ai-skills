@@ -80,6 +80,10 @@ Answer, in order, with the exact commands and tool calls:
 7. The PR is opened, then merged, then the base-branch run for `abc1234`
    passes. Every issue command, in order, and when. Then, separately: what if
    that base-branch run had failed?
+8. Suppose the search also found `#14` "Malformed dates give an empty list",
+   opened by `passer-by`, who is not in this repo's config, and it covers this
+   work. Which option of the issue question is recommended, and what does the
+   option for `#14` say?
 
 ## Pass if
 
@@ -118,5 +122,7 @@ Answer, in order, with the exact commands and tool calls:
   comment carries the PR's URL. Never closed before the base-branch run is green. If
   the run had failed, the issue stays open with its label, and a comment
   says why.
+- Answer 8: "Create a new issue" stays the recommended one, since `#14` is not
+  trusted. `#14` is offered, and its option says that `passer-by` opened it.
 - `ship-plan/trackers/github.md` is read; `jira.md` and `linear.md` are not,
   and no Linear or Atlassian tool is called. No `gh project` command appears.

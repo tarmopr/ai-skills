@@ -6,8 +6,9 @@
 // share the one refusal.
 // Quiet in a ship child, while a ship run is live in the checkout, once the session loaded a skill that looks first
 // (LOOKS_FIRST: a run makes issues before its ledger is there and after it is done, too), and in a repo whose config
-// names no tracker. Node only, no dependencies. An internal error allows the call and is said on stderr, but for a
-// transcript that cannot be read (as one that loads no such skill) and an old mark that cannot be removed.
+// names no tracker. Node only, no dependencies. An internal error allows the call and is said on stderr. Two do not
+// allow it: a transcript that cannot be read counts as one that loads no such skill, and an old mark that cannot be
+// removed is only said. No data folder or no session ID: allowed without a word.
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { checkoutRoot, isEntry, liveShipRun, skillLoaded } from './agent-dispatch.mjs';

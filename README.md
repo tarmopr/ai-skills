@@ -13,7 +13,7 @@ and `symbol-rename` (TypeScript and C# renames).
 | `ship-plan` | Carries a written implementation plan, unsupervised, to a merged PR on a green base branch. Works on GitHub, GitHub Enterprise or Azure DevOps, with Jira, Linear, GitHub Issues or no tracker |
 | `verify-and-fix` | Brings a branch or PR to merge-ready: runs the repo's gates, UI scenarios and review rounds until clean, and answers the PR's review comments, from people and Copilot. Works on GitHub, GitHub Enterprise or Azure DevOps |
 | `groom-backlog` | Tidies and organizes a tracker's open issues, the whole backlog or one milestone or topic: closes the ones later work superseded or already did, merges issues on one theme, folds minor ones into comments, puts issues under a parent (a new one when needed), sorts them into milestones as areas to focus on (Jira: epics) and sets missing priorities; shows the table and asks once before it writes (without asking, `--apply` writes the whole table and `--unattended` fills only empty priorities and milestones). Jira, Linear or GitHub Issues |
-| `create-issue` | Before an issue is filed, by you or by Claude: looks through the open issues and the ones closed lately, then adds the work to one that covers it, makes it a sub-issue, replaces an outdated issue (closed with a comment and a link) or files a new one with the parent, milestone and priority that fit. Asks before it makes a new parent or milestone or moves another issue, and when it cannot look or your words fit two problems. Jira, Linear or GitHub Issues |
+| `create-issue` | Before an issue is filed, by you or by Claude: looks through the open issues and the ones closed lately, then points to the one that covers it, adds it to one on the same cause, makes it a sub-issue, replaces an outdated issue (closed with a comment and a link) or files a new one with the parent, milestone and priority that fit. Asks before it makes a new parent or milestone or moves another issue, and when it cannot look or your words fit two problems. Jira, Linear or GitHub Issues |
 | `handoff` | Writes session state to a handoff file so work can continue in a fresh context |
 | `continue-handoff` | Picks up the newest pending handoff in a new session |
 | `retro` | Turns the current session's learnings into proposed changes to skills, CLAUDE.md/AGENTS.md, hooks, run logs and memory, and applies the ones you pick |
@@ -57,7 +57,7 @@ lasts in headless children over several days.
   edit by anyone but you and `Answers from:`, or one whose editor is not known, the issue is left to you. On Linear and
   Jira edits are not checked, so whoever your tracker lets edit your issues can change what gets built. Words of an
   author the loop does not trust are marked with `Holds text from outside: …` when `groom-backlog` merges or folds them
-  into another issue, or a run takes them into a new follow-up issue; so is a follow-up that only such a person asks
+  into another issue, `create-issue` files them, or a run takes them into a new follow-up issue; so is a follow-up that only such a person asks
   for, in a PR comment or on the issue; the loop's own runs put that one into no other issue and the summary names it.
   An edited comment counts as such a person's when the tracker or host does not show that its author made the edit: on
   GitHub that is every edited one, yours too.

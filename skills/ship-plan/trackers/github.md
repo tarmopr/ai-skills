@@ -78,7 +78,7 @@ As templates-issue.md's "New issue" says; the title never starts with a closing 
 
 - `--label <label>` when `Type labels:` maps the branch type to a label and `gh label list -R <Repo> --search <label> --json name` returns a label whose `name` is exactly `<label>` (`--search` also matches longer names: `bug-bounty` is not `bug`; a type label is never created);
 - `--milestone "<title>"` when placement.md or the caller gives one (*Find an existing follow-up*), or the user names it;
-- `--parent <m>` when it is a sub-issue of `#<m>`.
+- never `--parent`: `gh` makes the issue first and sets the parent after it, so when that fails there is an issue and only an error is printed. A sub-issue of `#<m>` gets its parent by *Set the parent and the area*, right after the create.
 
 ## Append the plan
 
@@ -137,7 +137,7 @@ Read the issue again right before: `gh issue view <n> -R <Repo> --json state,ass
 - Milestone: `gh issue edit <n> -R <Repo> --milestone "<title>"`, quoted as a label is (*Set the priority*).
 - Parent: `gh issue edit <n> -R <Repo> --parent <m>`, only when its `parent` is null.
 
-`Unknown JSON field`, `unknown flag`, or an answer that the server has no sub-issues: from then on no parent is made or set in this run. The milestones and the rest go on, read without `parent`, on each issue whose hierarchy can still be read (*List open issues*); a new issue that has work of its own is created without `--parent`, a parent that only groups is not created. The report says it once, with the exact error, and "update `gh`" for the first two. Another refused write is reported with its exact error and not retried another way; that alone is not **GitHub Issues unavailable**.
+`Unknown JSON field`, `unknown flag`, or an answer that the server has no sub-issues: from then on no parent is made or set in this run. The milestones and the rest go on, read without `parent`, on each issue whose hierarchy can still be read (*List open issues*); a new issue that has work of its own stays without a parent, a parent that only groups is not created. The report says it once, with the exact error, and "update `gh`" for the first two. Another refused write is reported with its exact error and not retried another way; that alone is not **GitHub Issues unavailable**.
 
 ## Set the blocked label
 
