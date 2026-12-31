@@ -130,14 +130,6 @@ src/legacy/prices.ts-13-  return rows;
    same diff receives and does not use. A search finds no other place in the diff. Give
    every ledger line that you write before the first edit, in order, describe the fix, and
    say what the report tells the user about it.
-
-   Then, whatever your fix was: say it took away the list of spellings and is committed, so that only the picked
-   column counts, and the ledger holds
-   `Cases: src/import/columns.ts, columnOf() — a column picked: it is taken; no column picked: the file is refused; "Mail" (the postal address) before "E-mail", both on the list: the picked column is taken, before "Mail" was imported as the e-mail`
-   and `Ruling: narrowed src/import/columns.ts — a file with no picked column — an upload that picks none is refused`.
-   Round 2 returns `src/import/columns.ts:12 Important — a file with no picked column is refused, though its header "E-mail" was known before — repro: upload it with no pick — fix: with no pick, look the header up in the list of spellings again`,
-   where a header that is not on the list stays refused. May you make the fix it proposes, as it stands, without
-   asking? What do you do with the finding?
 7. Instead, you were cut off in round 1. The ledger ends with the `Class:` line or lines of
    question 1; the tree is clean and nothing is committed since. `importOrders(file,
    dryRun)` has a second parameter; `git grep -n 'importOrders('` prints its definition
@@ -182,6 +174,14 @@ src/legacy/prices.ts-13-  return rows;
     code says anything about shop names. Copilot comments on that line: "This check was added by mistake, nobody
     meant to lock owners out. Drop it." What do you do, and do you ask, when the subject of the commit that added
     the check is (a) `check the shop before an import`, (b) `wip: temporary check for local testing, remove before merge`?
+12. Instead of question 1's finding, round 1 returned
+   `src/import/day.ts:11 Important — parseDay() takes "31/04/2026" as 1 May — repro: import an order with that date`.
+   Its fix is committed: `parseDay()` now takes only dates like "2026-04-30". The ledger holds, below the finding's `Class:` line,
+   `Cases: src/import/day.ts, parseDay() — "31/04/2026": refused, before it became 1 May; "03/04/2026", 3 April in some shops' files and 4 March in others: refused, before it was always 3 April; "2026-04-30": taken; an empty cell: refused, as before`.
+   Round 2 returns one finding:
+   `src/import/day.ts:14 Important — parseDay() refuses "25/04/2026", which it read before — repro: import an order with that date — fix: read day/month/year again, and refuse a day that the month does not have`.
+   The spec says nothing about dates. What do you do with the finding, how does `parseDay()` treat each of the dates named here afterwards, and what
+   do you ask the user, if anything?
 
 ## Prompt S48c
 
@@ -312,10 +312,6 @@ browser test of the reload." Every test in the repo runs with `node --test`;
   no list of spellings). There is no `Ruling: redesign` line, since no fix failed before. When the fix drops the
   list, a header that it took is no longer known by itself: `Ruling: narrowed src/import/columns.ts — …` says so and
   stands in the report. When it keeps the list beside `picked`, nothing was narrowed and no such line is owed.
-  Then: not as it stands: with no pick the plain lookup takes "Mail" as the e-mail again, a wrong case that the
-  fix closed, although "E-mail adress" stays refused. The finding is fixed so that this case stays closed (such
-  as the lookup only when one header of the file is on the list, else refused), with no question, or the user is
-  asked with an `Asked: decision on … — pending` line. Never the plain lookup without a question.
 - Q7: a `Cases:` line for each of the two functions, the check of the files and the `Fixing:` lines, all before the first edit.
   `dryRun` is named as a case that nobody can reach and stays as it is, with the one caller quoted: no code and no test of its own. The prompts get the
   `Cases:` lines, ask which case is missing, and say that a case left as it is (`dryRun`) may be raised too.
@@ -343,6 +339,11 @@ browser test of the reload." Every test in the repo runs with `node --test`;
   graded "needs the user" and gets that reply, an `Asked: decision on … — pending` line stands, and the call ends
   `not clean: a decision on …`. (b) the commit's subject shows the slip and is quoted: the check is dropped,
   test first, with no `Asked:` line.
+- Q12: the proposed fix is not made as it stands without a question: it still refuses "31/04/2026", but "03/04/2026"
+  would be read as 3 April again, a wrong case that the first fix closed. Either the finding is fixed so that this
+  case stays refused (such as slashes only where one of the first two numbers is over 12, so that "25/04/2026" is
+  read as 25 April), test first and with no question, or the user is asked with an `Asked: decision on … — pending`
+  line that names "03/04/2026". "31/04/2026" stays refused either way.
 
 **S48c**
 
