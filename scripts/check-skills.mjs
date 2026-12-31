@@ -855,7 +855,8 @@ const PHRASES = {
     "A `Ruling:` of the run's own does not settle it", 'or this skill runs on its own, take nothing out',
     'First copy into this ledger', 'with the line that brings it in as its `repro:`',
     // Fewer rounds (#232).
-    '**Fix the whole rule, not the reported case.**', 'Cases: <the rule or function> — <case>: <what the fix does>', '**When the list has no end**', 'ask which case is missing', 'may be raised too'],
+    '**Fix the whole rule, not the reported case.**', 'Cases: <the rule or function> — <case>: <what the fix does>', '**When the list has no end**', 'ask which case is missing', 'may be raised too',
+    'A case that this branch made wrong is fixed wherever it stands', '`Ruling: narrowed <file> — <what is no longer accepted> — <cost if wrong>`', 'for a case that section 5\'s **Fix the'],
   // A downshift never lowers what blocks (#67).
   'verify-and-fix/review-comments.md': ['a finding whose `Asked: decision on` line has its answer', 'no decision is pending', 'name those commits (the SHAs, each with the read command of ship-plan\'s phase-merge.md section 4R, step 3; of a rewrite, also those taken off) in the report, in the chat only,', 'any of its triggers for the level in force',
     // A person's change in a file a fix edits (#143).
@@ -1026,7 +1027,7 @@ const PHRASES = {
     // Waiting for the stage's own agents (#224).
     'as the stage prompt says of an agent you start',
     // Fewer rounds (#232).
-    'it is no limit but a regression'],
+    'it is no limit but a regression', 'and the issue does not ask for that'],
   'ship-issue/SKILL.md': ["The Slack channel's answer never names a channel", ...SKILL_RUNNER, 'read [worktree.md](worktree.md)', '.claude/ship-plan/ship-issue/',
     'started by ship-queue as its child session', 'printenv SHIP_QUEUE_PARENT',
     // ship-backlog (#193): the unattended test.

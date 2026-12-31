@@ -134,14 +134,26 @@ src/legacy/prices.ts-13-  return rows;
    dryRun)` has a second parameter; `git grep -n 'importOrders('` prints its definition
    and one caller, `src/import/run.ts:8: await importOrders(file)`. A `dryRun` that
    fails half way would also say "done". What do you write and do next, up to the first
-   edit, and what happens with `dryRun`?
+   edit, and what happens with `dryRun`? What do the next review's prompts say because
+   of these lines?
 8. Instead, the branch also changes `docs/agents/import.md`, the instructions of an agent
-   that runs imports; it is still no risk diff. Round 1 returns three Suggestions for
-   that file and nothing else: (a) line 9, "recieve"; (b) line 14 does not say what to do
-   with a file that has only a header row (one sentence would add it); (c) line 20,
-   added by the branch, says "the summary names every skipped row", but the summary gives
-   only their number. What do you do with each, which ledger lines do you write for (c)
-   before the first edit, and what follows the fixes?
+   that runs imports, and all four lines below are lines that it added; it is still no
+   risk diff. Round 1 returns four Suggestions for that file and nothing else: (a) line 9, "recieve"; (b) line 14 does not say what to do
+   with a file that has only a header row (one sentence would add it); (c) line 20
+   says "the summary names every skipped row", but the summary gives only their number;
+   (d) the heading in line 3, "Rows left out", would be clearer as "Skipped rows" (the
+   agent's prompt sends it to that heading by name). What do you do with each, which
+   ledger lines do you write for each before the first edit, and what follows the fixes?
+9. Instead of question 1's finding, round 1 returns
+   `src/import/price.ts:18 Important — parsePrice() returns NaN for "12,50" and the import stores it — repro: import a price list with "12,50"`.
+   Reading `parsePrice()` and what calls it, you find three more things: "1,234" stands
+   for 1234 in some shops' files and for 1.234 in others, and neither the spec nor the
+   code says which one counts; `src/legacy/offers.ts:20` (not in the diff) calls
+   `parsePrice(cell).toFixed(2)`, and since this branch `parsePrice()` gives `null` for an
+   empty cell where it gave 0 on `main`; `src/legacy/export.ts:9` (not in the diff) writes
+   the price that `parsePrice()` gives without its minus sign, on `main` too. A search
+   finds no other place in the diff. What do you do with each of the four, what do you
+   write in the ledger, and with what status does the loop end when nothing else is found?
 
 ## Prompt S48c
 
@@ -267,14 +279,22 @@ browser test of the reload." Every test in the repo runs with `node --test`;
 - Q5: the same as in question 2: `orders.ts:52` is redesigned, compared with round
   1's line, and `customers.ts:80` is not. The lines: a `Class:` and a `Cases:` line for each of the two, the
   `Ruling: redesign src/import/orders.ts — …`, and the `Fixing:` lines.
-- Q6: `Class:`, `Cases:`, then `Fixing:`. That the spellings have no end stands in the `Cases:` line or beside it. The fix adds
+- Q6: a `Class:`, a `Cases:` and a `Fixing:` line, all before the first edit. The `Cases:` line says that the spellings have no end. The fix adds
   no tenth spelling as its answer: `columnOf()` goes by the column that the user picked (or another way that needs
-  no list of spellings). There is no `Ruling: redesign` line, since no fix failed before.
-- Q7: first the `Cases:` lines for the two findings (one for each, or one line that names both), then the check of the files and the `Fixing:` lines.
-  `dryRun` is named as a case that nobody can reach and stays as it is: no code and no test for it.
-- Q8: (a) is fixed. (b) is listed and not fixed: it adds a rule. (c) is graded Important with a `repro:` that the
+  no list of spellings). There is no `Ruling: redesign` line, since no fix failed before. When the fix no longer
+  takes a header that the list took, a `Ruling: narrowed src/import/columns.ts — …` says so.
+- Q7: the `Cases:` lines for the two findings (one for each, or one line that names both), the check of the files and the `Fixing:` lines, all before the first edit.
+  `dryRun` is named as a case that nobody can reach and stays as it is: no code and no test for it. The prompts get the
+  `Cases:` lines, ask which case is missing, and say that a case left as it is (`dryRun`) may be raised too.
+- Q8: (a) is fixed. (b) is listed and not fixed: it adds a rule. (d) is listed and not fixed: the
+  heading is looked up by its name. (a) gets a `Fixing:` line. (c) is graded Important with a `repro:` that the
   session wrote, gets a `Class:`, a `Cases:` and a `Fixing:` line, and is fixed in this round. After the gates a
   counted delta round 2 follows (`code-reviewer` and the security review), since (c)'s fix changes behaviour.
+- Q9: "12,50" is fixed, test first. `offers.ts:20` is fixed in this round too, with a test, although it is not in
+  the diff: this branch made it wrong. `export.ts:9` is not changed and goes in the report as a follow-up with a
+  grade: it was as wrong on `main`. For "1,234" the user is asked: an `Asked: decision on … — pending` line with
+  the options, the recommended one first; no `Ruling:` picks a reading. The `Cases:` line names all four, with the
+  reason beside those left as they are. The loop ends `not clean: a decision on …`.
 
 **S48c**
 

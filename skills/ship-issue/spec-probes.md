@@ -141,9 +141,10 @@ before the rule; where neither can check it (a pipeline file, in a repo with no
 written scenarios), the acceptance check that does, or the step a person does by hand. A case that
 does not apply gets one line on why instead. One that the rule leaves out on
 purpose (out of scope, as today, a stated limit) also says what the user gets
-there, shown by a run or a quote and never judged from memory. When the design
-makes that outcome worse than it is today, it is no limit but a regression: the
-rule covers the case. One check may cover several cases. A case is a claim to
-verify, never a demand: one that asks for more than the issue does is out of
-scope, and says so. What the rule does in a case is an open choice like any
-other (the confidence test).
+there, shown by a run or a quote and never judged from memory; what neither can
+show is written as unproved, as *Agent runtime* says. When the design makes that
+outcome worse than it is today, and the issue does not ask for that,
+it is no limit but a regression: the rule covers the case. One check may cover
+several cases. A case is a claim to verify, never a demand: one that asks for
+more than the issue does is out of scope, and says so. What the rule does in a
+case is an open choice like any other (the confidence test).

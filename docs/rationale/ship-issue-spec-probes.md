@@ -40,4 +40,4 @@ A design once read a blob id from the `index` line of `git diff` after probing c
 
 Changes to rule text found their missing cases in review, one round at a time: of 44 review loops in this repo's local ledgers on 2026-12-30, 31 reached round 3 and 20 had a redesign (#202). The reader gets no draft, because one who has read the wording checks that wording. The list ends with a count line, because a stopped stage or a cut-off report would otherwise pass for a whole list. The first trial, on #202 itself, took 66 seconds and about 131,000 tokens and changed the design in several places.
 
-A case left out names its outcome with proof (#232): the spec for #227 set one aside as "one prompt too many", and it was a missed prompt that `main` had given. That one case took the loop's three rounds.
+A case left out names its outcome with proof (#232): the spec for #227 set one aside as "one prompt too many", and it was a missed prompt that `main` had given. Two rounds found that kind of case, and a third had to check the fixes.

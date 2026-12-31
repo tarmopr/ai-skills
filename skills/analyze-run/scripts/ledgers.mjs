@@ -505,7 +505,7 @@ function recurringOf(questions) {
 }
 
 // Ledger text may hold characters that move the terminal's cursor, turn the text around or are not seen.
-const escaped = (json) => json.replace(/[\u007f-\u009f\p{Cf}\p{DI}\p{Zl}\p{Zp}]/gu,
+const escaped = (json) => json.replace(/[\u007f-\u009f\u2800\p{Cf}\p{DI}\p{Zl}\p{Zp}]|(?! )\p{Zs}/gu,
   (c) => c.split('').map((unit) => `\\u${unit.charCodeAt(0).toString(16).padStart(4, '0')}`).join(''));
 
 function format(report) {
