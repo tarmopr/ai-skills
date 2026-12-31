@@ -789,7 +789,7 @@ const PHRASES = {
     'Secret on the host: perhaps in commit <short sha>, on the branch <lessons branch>',
     // Cross-references of the split, fixed by hand (#187).
     'its first two logs and its `Push error:` line are meant here'],
-  'ship-plan/red-base.md': ['**A fix-forward or revert PR of this run that is still open:**', "reads its commits' messages before the first push", 'no question about the branch then either', "git commit --amend -m 'Revert <short sha>'", 'append once `Secret on the host: on <base>: commit <short sha>` to the ledger, never the value',
+  'ship-plan/red-base.md': ['**A fix-forward or revert PR of this run with no merge in the ledger:**', 'go on with it at section 4, step 6, then section 4R, step 3', "reads its commits' messages before the first push", 'no question about the branch then either', "git commit --amend -m 'Revert <short sha>'", 'append once `Secret on the host: on <base>: commit <short sha>` to the ledger, never the value',
     'when the reverted message cannot be read, right after the revert and before any push', 'until it succeeds nothing is pushed', "the revert PR's title names only the sha",
     // Held-merge warning gaps (#167).
     '`Secret on the host: perhaps on <base>: commit <short sha>: its message not read`', '**The amend fails,** also on a second try', '**No posted text about the revert says that a secret stands on `<base>`, or where:**', 'Asked: run the amend on fix/revert-<pr> again?',

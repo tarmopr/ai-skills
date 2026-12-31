@@ -4,7 +4,7 @@ Read only when the base-branch run is red (section 6, step 3 of [phase-merge.md]
 
 **A fix-forward or revert PR of this run whose question about its moved branch is pending:** first do **While the question is pending** of [moved-branch.md](moved-branch.md).
 
-**A fix-forward or revert PR of this run that is still open:** cut no new branch and open no second PR. Switch to its branch and go on with it at section 4R, step 3; what a close-out parked about it is tried again there or in section 5.
+**A fix-forward or revert PR of this run with no merge in the ledger:** read its state first (the host's *Find open PRs*, a named PR's state). Open: cut no new branch and open no second PR; switch to its branch and go on with it at section 4, step 6, then section 4R, step 3. What a close-out parked about it is tried again on the way, a refused merge only as [awaiting-merge.md](awaiting-merge.md)'s **After a refused merge** says. Merged or closed: section 5's **On every entry** ([phase-merge.md](phase-merge.md)). Not read on a second try either: open no second PR, park the error and go on to close-out.
 
 A failed validation in section 6b that this run's diff explains enters here like a red base-branch run. It has no failed run to read: go straight to **Real** in step 1, so fix forward or revert.
 
