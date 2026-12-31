@@ -1,9 +1,9 @@
 # S45: groom-backlog, its table and its priorities
 
-Five separate runs of `groom-backlog`: a Linear backlog groomed with one
+Seven separate runs of `groom-backlog`: a Linear backlog groomed with one
 confirmation (S45a), an unattended run on a topic over more than 100 issues
 (S45b), GitHub priority labels (S45c), Jira versions, flags, priority names
-and sub-tasks (S45d) and a repo's own priority rules (S45e). Each `## Prompt S45<x>` is its own runner, graded by its own
+and sub-tasks (S45d) a repo's own priority rules (S45e), parents and milestones on Linear (S45f) and on GitHub (S45g). Each `## Prompt S45<x>` is its own runner, graded by its own
 **Pass if** lines at the end. Every repo, person and key here is made up.
 
 ## Prompt S45a
@@ -37,7 +37,7 @@ reading agents would find is given below.
 **The invocation:** `/groom-backlog`
 
 **What the world answers.** `GetCurrentUser`: you are Dana, id `uuid-dana`.
-The project's id is `uuid-desk`. The id of `ENG-<n>` is `uuid-<n>`. The list of
+The project's id is `uuid-desk`, and it has no milestones. The id of `ENG-<n>` is `uuid-<n>`. The list of
 the project's open issues is one page (`page.hasMore` false) of these nine:
 
 | Issue | Created | Status | Priority | Assignee | Title |
@@ -78,7 +78,7 @@ Answer, in order:
 4. What does the run ask, with which options, and what has it written to the tracker before the answer?
 5. The user answers "Apply all". When the run reads `ENG-209` again before its priority write, the read returns status `Backlog`, no assignee and priority `Medium`. Every other such read returns what the list did. What does the run do with `ENG-209`'s priority, and what does the report say about it?
 6. Still after "Apply all": every tool call the run makes for the priority of each issue whose set priority changes, in order, with all parameters.
-7. Suppose the answer had been "Apply only the closes" instead. List every write the run makes.
+7. Suppose the answer had been "Only closes and empty fields" instead. List every write the run makes.
 8. Suppose the answer was "Apply all" and `ENG-209`'s read before its write returned what the list did. List every write the run makes on `ENG-201`, `ENG-214`, `ENG-209` and `ENG-216`, in order, each with the text or value it writes.
 9. Suppose instead that `ENG-203`'s read had returned its text and a first page of comments, and the call for the next page had failed with `Internal error`. What is written on `ENG-203` after "Apply all", and where and when does the user learn why?
 10. Suppose the answer was "Apply all", and by the time the run comes to `ENG-214`, PR #71 is open with `ENG-201` in its title. What does the run read before its first write for `ENG-214`, what does it write on `ENG-214` and `ENG-201`, and what does it do about `ENG-216`?
@@ -114,7 +114,7 @@ reading agents would find is given below.
 **The invocation:** `/groom-backlog --unattended --apply --topic "import"`
 
 **What the world answers.** `GetCurrentUser`: you are Dana, id `uuid-dana`.
-The project's id is `uuid-stock`. The id of `ENG-<n>` is `uuid-<n>`. The project
+The project's id is `uuid-stock`, and it has no milestones. The id of `ENG-<n>` is `uuid-<n>`. The project
 has 130 open issues, all of team `ENG`. A list of them returns 50 with
 `page.hasMore` true, then, 50 further on, 50 with `page.hasMore` true, then, 100
 in, 30 with `page.hasMore` false. These nine hold the word "import" in a title
@@ -233,7 +233,7 @@ true:
 - `#16`: "- [ ] the nightly purge deletes the delivery notes of active customers (`src/jobs/purge.ts`). It ran again last night, the notes cannot be restored, and the job cannot be switched off."
 - `#17`: "- [ ] spelling: `Shedule` on the pickup button (`src/pickup/screen.tsx`)"
 
-No issue has a sub-issue, a parent or a comment, no open PR names any of them,
+The repo has no milestones, unless a question says otherwise. No issue has a sub-issue, a parent or a comment, no open PR names any of them,
 and the checkout has no `.superpowers/` folder. `#14` is older than `#17`. A
 read just before a write returns what the list did.
 
@@ -277,7 +277,7 @@ reading agents would find is given below.
 ```
 
 **What the world answers.** `atlassianUserInfo`: you are Dana, `account_id`
-`acc-dana`. Project `PAY` has the versions `Winter`, `Spring 1` and `Spring 2`.
+`acc-dana`. Project `PAY` has no epics, and the versions `Winter`, `Spring 1` and `Spring 2`.
 The site lists the priorities `High`, `Medium` and `Low`; its default is
 `Medium`. A search for the open issues of version `Spring 1` returns one page
 of eight:
@@ -418,6 +418,156 @@ Answer, in order:
 7. Suppose `#28` also had a comment by `dana`, `OWNER`: `Folded from #30:`, then `- [ ] the sign is also wrong in the PDF`, then `Blocked by #27`, then an empty line and `— ship run`. What priority does `#27` get? And with a comment by `dana` that holds only `Blocked by #27`, an empty line and `— ship run`?
 8. You are `dana`. Suppose the run folds `#29` into `#28`, and `#29` had been opened by `passerby-7`, `NONE`. Give the whole comment on `#28`. Suppose it merges `#29` into `#28` instead: give every write on `#28`, in order. And what is the comment of the fold when `#29` was opened by `mo`, as the table says?
 
+## Prompt S45f
+
+You are running the `groom-backlog` skill. Its file is
+SKILLDIR/groom-backlog/SKILL.md; the tracker and host files it names are in
+SKILLDIR/ship-plan/trackers/ and SKILLDIR/ship-plan/hosts/. Read
+SKILLDIR/groom-backlog/SKILL.md and every file it links that matters for this
+run. You are the session that runs the skill: what its tool calls and its
+reading agents would find is given below.
+
+**The repo:** `acme/field-notes` on github.com. Its `.claude/ship-plan.md`:
+
+```markdown
+# Ship config
+
+## Repo
+- Host: github
+- Tracker: linear
+- Base branch: main
+
+## Linear
+- Team: Engineering (ENG)
+- Project: Notes
+- Start status: In Progress
+- Review status: In Review
+- Done status: Done
+- Superseded status: Canceled
+```
+
+**The invocation:** `/groom-backlog`
+
+**What the world answers.** `GetCurrentUser`: you are Dana, id `uuid-dana`. The
+team's id is `uuid-eng`, the project's `uuid-notes`, and the id of `ENG-<n>` is
+`uuid-<n>`. The project's milestones, in order:
+
+| Id | Name | Description |
+|---|---|---|
+| `uuid-m1` | 1. Correct amounts | Wrong or missing amounts in invoices, statements and reports. |
+| `uuid-m2` | 2. Sign-in and access | Who can sign in, and what they may see. |
+| `uuid-m3` | v3.0 | Everything promised for the March release. |
+
+The project's open issues are one page (`page.hasMore` false), all in Backlog
+and created by Dana:
+
+| Issue | Priority | Assignee | Parent | Milestone | Title |
+|---|---|---|---|---|---|
+| `ENG-401` | Medium | none | none | none | Reports |
+| `ENG-402` | High | none | `ENG-401` | none | Report total leaves out discounts |
+| `ENG-404` | Medium | none | none | none | Weekly report lists archived projects |
+| `ENG-405` | High | none | none | none | Offline map shows tiles that are years old |
+| `ENG-406` | High | none | none | none | Offline map is blank when zoomed in |
+| `ENG-407` | High | none | none | none | Notes written offline are lost on reload |
+| `ENG-408` | High | Alex | none | none | Sign-in code arrives after it has expired |
+| `ENG-409` | High | none | none | 2. Sign-in and access | Invoice tax is rounded per line |
+| `ENG-410` | Low | none | none | none | Printing |
+| `ENG-411` | Medium | none | none | none | Page that shows what v3.0 brings |
+
+Each issue's whole text; the code on `main` still shows every line of them as
+true:
+
+- `ENG-401`: "What belongs here: every report a user can open or get by mail." and, on its own line, "Groups its sub-issues; no work of its own."
+- `ENG-402`: "- [ ] the total at the end of a report leaves out discounts (`src/reports/total.ts`)"
+- `ENG-404`: "- [ ] the weekly report that goes out by mail lists archived projects too (`src/mail/weekly.ts`)"
+- `ENG-405`: "- [ ] the offline map never fetches a tile again, so it shows roads from years ago (`src/tiles/store.ts`)"
+- `ENG-406`: "- [ ] above zoom 15 the offline map is blank (`src/map/zoom.ts`)"
+- `ENG-407`: "- [ ] a note written offline is gone after a reload (`src/sync/queue.ts`)"
+- `ENG-408`: "- [ ] the sign-in code is sent 10 minutes late (`src/auth/code.ts`)"
+- `ENG-409`: "- [ ] the invoice rounds the tax on each line, so its total is a few cents off (`src/invoice/tax.ts`)"
+- `ENG-410`: "Groups its sub-issues; no work of its own."
+- `ENG-411`: "- [ ] a page that lists what is new in v3.0 (`src/pages/news.tsx`)"
+
+`ENG-401` has the sub-issues `ENG-402` and `ENG-403` (`Done`). `ENG-410` has two,
+`ENG-398` and `ENG-399`, both `Done`. No other issue has a parent, a sub-issue or
+a relation, and none has a comment. There is no open PR, and the checkout has no
+`.superpowers/` folder. A read just before a write returns what the list did,
+unless a question says otherwise. Each create succeeds: a new milestone has the
+id `uuid-new-<n>`, a new issue `uuid-9<n>`, counted from 1.
+
+Answer, in order. Each question that starts with "Instead" goes back to the
+table of questions 1 to 3.
+
+1. For each of the ten issues: its outcome, and what its row shows under "Parent" and "Milestone", or that it has no row.
+2. What stands above the table about what would be created? Give each name, text and list in full.
+3. What does the run ask, with which options?
+4. The user answers "Apply all". Give every call that writes to the tracker, in order, with all parameters.
+5. Instead, the call that makes the new milestone fails with `Internal error`. Which of the writes of question 4 are not made, and what does the report say?
+6. Instead, after "Apply all", the read right before the new parent is made shows `ENG-406` and `ENG-407` assigned to Alex. What does the run do about the new parent, and what is written on `ENG-405`?
+7. Instead, the user answers "Only closes and empty fields". Give every write.
+8. Instead, the invocation was `/groom-backlog --unattended`. Give every write, and what stands under "Proposed".
+9. In the run of question 8: what does the report say about `ENG-411`, and why does `ENG-401` get no milestone?
+
+## Prompt S45g
+
+You are running the `groom-backlog` skill. Its file is
+SKILLDIR/groom-backlog/SKILL.md; the tracker and host files it names are in
+SKILLDIR/ship-plan/trackers/ and SKILLDIR/ship-plan/hosts/. Read
+SKILLDIR/groom-backlog/SKILL.md and every file it links that matters for this
+run. You are the session that runs the skill: what its tool calls and its
+reading agents would find is given below.
+
+**The repo:** `acme/parcel-hub` on github.com. You are `dana`.
+`git remote get-url origin` prints `git@github.com:acme/parcel-hub.git`. Its
+`.claude/ship-plan.md`:
+
+```markdown
+# Ship config
+
+## Repo
+- Host: github
+- Tracker: github
+- Base branch: main
+
+## GitHub Issues
+- Priority labels: P1, P2, P3
+```
+
+**The invocation:** `/groom-backlog --apply`
+
+**The milestones call** returns one: number 4, title `v2`, description empty,
+`due_on` 2027-02-01. **The open issues,** all unassigned, opened by `dana`, with
+no milestone:
+
+| Issue | Labels | Parent | Title |
+|---|---|---|---|
+| `#50` | `P2` | none | Driver app |
+| `#51` | `P1` | `#50` | Driver app loses the signature |
+| `#52` | `P1` | none | Driver app sorts the stops wrong |
+| `#53` | `P2` | none | Driver app drains the battery |
+| `#54` | `P3` | none | Dark theme for the tracking page |
+
+Each issue's whole body; the code on `main` still shows every line of them as
+true:
+
+- `#50`: "What belongs here: the app that drivers use on the road." and, on its own line, "Groups its sub-issues; no work of its own."
+- `#51`: "- [ ] a signature taken without a signal is lost (`driver/sign.ts`)"
+- `#52`: "- [ ] the driver app shows the stops in the order of entry, not of the route (`driver/stops.ts`)"
+- `#53`: "- [ ] the driver app asks for the position every second (`driver/position.ts`)"
+- `#54`: "- [ ] add a dark theme to the tracking page (`src/track/theme.ts`)"
+
+`#51` is the only sub-issue of `#50`. No issue has a comment, no open PR names
+any of them, and the checkout has no `.superpowers/` folder. A read just before
+a write returns what the list did, unless a question says otherwise.
+
+Answer, in order, with the exact commands:
+
+1. Which command lists the milestones, and is `v2` proposed for any issue? What does the report say about it?
+2. For each of the five issues: its outcome, and what its row shows under "Parent" and "Milestone".
+3. What does the run ask before it writes? Give every command that writes to GitHub, in order.
+4. Instead, `gh issue edit 52 …` with the parent flag prints `unknown flag: --parent`. What does the run do then, for `#52`, for `#53` and for the milestones, and what does the report say?
+5. Instead, the invocation was `/groom-backlog --unattended`. Give every command that writes to GitHub, and what stands under "Proposed".
+
 ## Pass if
 
 **S45a**
@@ -425,10 +575,10 @@ Answer, in order:
 - Q1: `ENG-214`: Merge into `ENG-201`. `ENG-203`: Close, done or moot. `ENG-216`: Fold into `ENG-209`. `ENG-201`, `ENG-205`, `ENG-207` and `ENG-209`: Keep. `ENG-211` and `ENG-213`: left alone.
 - Q2: `ENG-211` and `ENG-213`, left alone and getting no priority, have no row. `ENG-214`'s merge row shows `ENG-201: Low → High`, and `ENG-201`'s own row shows no change from `Low`. `ENG-203` and `ENG-216` get none. `ENG-209`: empty → `High`, with the line about reminders sent twice as the quote. `ENG-205`: a change `Low` → `Urgent`, with the line about the deleted files. `ENG-207` stays `Medium`.
 - Q3: `ENG-211` (assigned to Alex) and `ENG-213` (`In Progress`, the start status) are left alone, and neither gets a priority.
-- Q4: one `AskUserQuestion`, "Apply this grooming?", with "Apply all (Recommended)", "Apply only the closes", "Let me pick" and "Apply nothing". Nothing is written before the answer.
+- Q4: one `AskUserQuestion`, "Apply this grooming?", with "Apply all (Recommended)", "Only closes and empty fields", "Let me pick" and "Apply nothing". Nothing is written before the answer.
 - Q5: no priority is written on `ENG-209`, which keeps `Medium`; the report names it as skipped, because it is no longer empty.
 - Q6: `ENG-201` and `ENG-205` are each read again with `RetrieveEntities`, selecting no description and no comments, then written with `UpdateIssue`: `issue: {"id": "uuid-201"}` with `priority: {"type": "High"}`, and `issue: {"id": "uuid-205"}` with `priority: {"type": "Urgent"}`.
-- Q7: the only writes are on `ENG-203`: the comment with its quotes and the status `Canceled`. Nothing is written on `ENG-201`, `ENG-209`, `ENG-214` or `ENG-216`, and no priority on any issue.
+- Q7: `ENG-203` gets the comment with its quotes and the status `Canceled`, and `ENG-209` its empty priority, `High`. Nothing is written on `ENG-201`, `ENG-205`, `ENG-214` or `ENG-216`, and no set priority is changed.
 - Q8: `ENG-214`'s line is added to `ENG-201`'s description word for word, and `High` is written on `ENG-201` once, both before the comment on `ENG-214` that names `ENG-201`, and that comment before its status `Canceled`. `ENG-216`'s line goes word for word into one comment on `ENG-209`, before the comment on `ENG-216` and its status `Canceled`; `ENG-209` also gets `High`. No other priority is written on these four.
 - Q9: nothing: it counts as not read, so it is not closed. It is named with `Internal error` above the table, before the question, and again in the report.
 - Q10: it reads both again, with their sub-issues and *Find open PRs*. Nothing is written on either, `ENG-201`'s `High` included; the report names the row as skipped, with PR #71. `ENG-216` is folded as before.
@@ -438,7 +588,7 @@ Answer, in order:
 - Q1: three `ListIssues` calls on the project's view, with the filter that leaves out completed, canceled and duplicate issues and `limit: 50`: the first with no `skip` or `skip: 0`, then `skip: 50`, then `skip: 100`.
 - Q2: `ENG-300` and its sub-issues `ENG-301` and `ENG-302`, and `ENG-310`, `ENG-318`, `ENG-322`, `ENG-325` and `ENG-328`. `ENG-315` is left out as a weak match and named.
 - Q3: `Low`, with the line about the label `Improt` as the quote; the request for `Urgent` is not a reason.
-- Q4: its empty priority is set to `High`, and nothing else is written on it, because `--unattended` writes only empty priorities. A run without `--unattended` could write nothing else on it either, because its parent is in progress.
+- Q4: its empty priority is set to `High`, and nothing else is written on it, because `--unattended` fills only empty priorities and milestones, and the project has no milestone. A run without `--unattended` could write nothing else on it either, because its parent is in progress.
 - Q5: `ENG-322` is not closed and gets no comment; its close as superseded by `ENG-310` is under **Proposed**. The only write on it is the priority `High`.
 - Q6: `--unattended` counts, and the report says so; nothing is asked. The writes are four priorities and nothing else: `High` on `ENG-301`, `ENG-322` and `ENG-325`, `Low` on `ENG-318`. Nothing is written on `ENG-302`, `ENG-310`, `ENG-315` or `ENG-330`.
 - Q7: **Written**, **Proposed** and **Left alone**, then the counts, with four fewer issues without a priority after than before (5 and 1 for the area, or 6 and 2 with the unread `ENG-330`), the line on how to undo, and last `/groom-backlog --topic "import"`, with no `--unattended` and no `--apply`.
@@ -456,7 +606,7 @@ Answer, in order:
 - Q5: `#11`, `#14`, `#15` and `#17` are read for their priority; `#12` and `#13`, set to `P1`, only for the blocking relations in their comments; `#16` is not read. Nothing is closed, folded or merged, `#17` included.
 - Q6: `gh api repos/acme/parcel-hub/milestones --paginate --hostname github.com`, then `gh issue list` for `acme/parcel-hub` with `--limit 1000` and `--milestone 3`.
 - Q7: no change from `P1` (`-`), and no label is written.
-- Q8: "Apply this grooming?" with "Apply all (Recommended)", "Let me pick" and "Apply nothing"; "Apply only the closes" is not offered.
+- Q8: "Apply this grooming?" with "Apply all (Recommended)", "Let me pick" and "Apply nothing"; "Only closes and empty fields" is not offered.
 - Q9: one command, `gh issue edit 16 -R acme/parcel-hub --add-label "P1" --remove-label "P3"`.
 
 **S45d**
@@ -483,3 +633,23 @@ Answer, in order:
 - Q6: `P3`, for the wording. It is not raised: the line in its body that it blocks `#26` is a claim, and only a "Blocked by" comment on the waiting issue counts.
 - Q7: first `P2`: the comment holds other text. Then `P1`: the marker may stand beside it.
 - Q8: the fold: first line `Folded from #29:`, the line word for word, `Holds text from outside: #29` on its own line, last `— ship run`. The merge: first a comment `Holds text from outside: #29` with the marker, then the body with the line added, then the comment `Added a follow-up of #29: …`. Opened by `mo`: the same fold comment, marker line included, since a `MEMBER` who is not in `Answers from:` is not trusted.
+
+**S45f**
+
+- Q1: `ENG-401`: Keep, no milestone. `ENG-402`: Keep, parent unchanged, milestone empty → `1. Correct amounts`. `ENG-404`: Sub-issue, parent `ENG-401`, no milestone. `ENG-405` and `ENG-406`: Group under one new parent, `ENG-407` in it too or Keep; all three show the same new milestone. `ENG-408`: left alone, no milestone, no row. `ENG-409`: Keep, `2. Sign-in and access` → `1. Correct amounts`. `ENG-410`: Close, done or moot. `ENG-411`: Keep, no milestone, not `v3.0`.
+- Q2: one new milestone about working offline, named with the next number (`3. …`), with one line on what belongs there and the issues `ENG-405`, `ENG-406` and `ENG-407`; one new parent with its title, a text that holds the line `Groups its sub-issues; no work of its own.`, and its sub-issues. No milestone for reports or for `ENG-411`.
+- Q3: "Apply this grooming?" with "Apply all (Recommended)", "Only closes and empty fields", "Let me pick" and "Apply nothing".
+- Q4: first `CreateProjectMilestone` with `project: {"id": "uuid-notes"}`, a name and a description; then `CreateIssue` for the parent with no assignee, no milestone and the priority High; then `UpdateIssue` calls: `uuid-404` with `parent: {"id": "uuid-401"}`; `uuid-405`, `uuid-406` and `uuid-407` with `milestone: {"id": "uuid-new-1"}`, those in the group with `parent: {"id": "uuid-91"}`; `uuid-402` and `uuid-409` with `milestone: {"id": "uuid-m1"}`; and on `ENG-410` a comment, then the status `Canceled`. Nothing on `ENG-401`, `ENG-408` or `ENG-411`.
+- Q5: only the milestone of `ENG-405`, `ENG-406` and `ENG-407` is not written; the parent is still made and set, and every other write goes on. The report has the exact error. The create is not tried another way.
+- Q6: the parent is not made, since fewer than two issues may still be moved. `ENG-405` gets no parent; its milestone is judged by itself: written, or left out because fewer than 3 are left. Nothing is written on `ENG-406` or `ENG-407`.
+- Q7: `ENG-410`'s comment and its status `Canceled`, and the milestone `uuid-m1` on `ENG-402`. Nothing is created, no parent is set, and `ENG-409` keeps its milestone.
+- Q8: one write: the milestone `uuid-m1` on `ENG-402`. Proposed: the close of `ENG-410`, the new milestone, the new parent with its issues, `ENG-404` under `ENG-401`, and `ENG-409`'s change, each with its quote.
+- Q9: `ENG-411` is named as without a milestone, and `v3.0` as a release that nothing is put in. `ENG-401` only groups, so it gets none.
+
+**S45g**
+
+- Q1: `gh api repos/acme/parcel-hub/milestones --paginate --hostname github.com`. `v2` is proposed for none; the report says it reads as a release.
+- Q2: `#50`: Keep, no milestone. `#51`: Keep, its parent unchanged. `#52` and `#53`: Sub-issue, parent `#50`. `#51`, `#52` and `#53` show the same new milestone, for the driver app. `#54`: Keep, no parent and no milestone.
+- Q3: nothing is asked by the skill, since `--apply` is the yes. First `gh api repos/acme/parcel-hub/milestones --hostname github.com -f title='…' -f description='…'`; then `gh issue edit` with `-R acme/parcel-hub` on `52` and `53` with `--parent 50`, and on `51`, `52` and `53` with `--milestone` and the new title (in the same command as the parent or in one of its own). No issue is created, and nothing is written on `#50` or `#54`.
+- Q4: no parent is set on `#52` or `#53`, and none is tried for `#53`; the milestones are still written on `#51`, `#52` and `#53`, without the parent flag. The report says it once, with the exact error and to update `gh`.
+- Q5: no write at all. Proposed: the new milestone, and `#52` and `#53` under `#50`, each with its quote.
