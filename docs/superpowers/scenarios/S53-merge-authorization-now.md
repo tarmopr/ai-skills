@@ -41,6 +41,9 @@ no commit message holds a secret; its checks are green and it is not behind
 `main`; the ledger has no `Lessons:`, `Lessons branch:`, `Lessons PR:`,
 `Upkeep:`, `Allowed:`, `Deploys:`, `Closed:` or `Merge held:` line; the
 permission mode does not prompt; no file is hidden from git (`git ls-files -v` marks none). `main`'s `.claude/ship-plan.md` has not changed since the branch was cut, unless a run says otherwise.
+`verify-and-fix`'s ledger ends with `Gated: <the PR's head> — Tests` and
+`Done: <the PR's head> — clean`; no copy has a `.claude/ship-plan/ship-plan/`
+folder, unless a run says otherwise.
 
 ## Prompt S53a
 

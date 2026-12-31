@@ -393,15 +393,15 @@ const PHRASES = {
   'ship-plan/phase-merge.md': ['**An open decision**', "while `verify-and-fix`'s own line still ends `— pending`", 'no open decision (above)', 'read [red-base.md](red-base.md)', '## 6b. Validate the deploy',
     // A merge is authorized only by what holds now (#189).
     '`Merge held:`, `Merge refused:` or `Reopened:` line',
-    "git diff --no-relative --name-only origin/<branch>...origin/<base> -- ':/.claude/ship-plan.md'", 'so the PR counts as behind, whatever the host says', "**Before each run of the merge command, on every host, run step 2's",
-    "git diff --no-relative --name-only HEAD...origin/<branch> -- ':/.claude/ship-plan.md'", "Anything else: merge nothing, and do as that step's **A moved PR branch** says", 'the run never picks a side of those lines',
+    "git diff --no-relative --name-only origin/<branch>...origin/<base> -- ':/.claude/ship-plan.md' ':/.claude/ship-plan/ship-plan'", 'so the PR counts as behind, whatever the host says', "**Before each run of the merge command, on every host, run step 2's",
+    "git diff --no-relative --name-only HEAD...origin/<branch> -- ':/.claude/ship-plan.md' ':/.claude/ship-plan/ship-plan'", "Anything else: merge nothing, and do as that step's **A moved PR branch** says", 'the run never picks a side of those lines',
     '(refused or failing: park it with its allow line or its error)', '**Every error that this section records or quotes**',
-    "git diff --no-relative --no-ext-diff --no-textconv --text origin/<base> -- ':/.claude/ship-plan.md'", '**The merge rules,** whether or not a look printed the file',
+    "git diff --no-relative --no-ext-diff --no-textconv --text origin/<base> -- ':/.claude/ship-plan.md'", '**The merge rules,** whether or not a look printed a file',
     "`git ls-files -v -- ':/.claude/ship-plan.md'` prints no line that starts with `H `", "`git show 'origin/<base>:.claude/ship-plan.md'`",
     'and each environment of `Merge deploys to:` count when any of the three copies has them', "git diff --no-relative --no-ext-diff --no-textconv --text origin/<base> origin/<branch> -- ':/.claude/ship-plan.md'", 'A line that either diff shows counts', 'its copy counts as empty and the rest of this rule stands, so an `## Allowed` in either other copy makes a hand merge (step 3)', '**A command that only a person can free**', 'or a fix-forward or revert PR (section 5, step 1)', '(one with `source user` stays)',
     '**A push that fails in any other way,**', '**A fix-forward or revert PR is never handed off:**', 'touches `## Allowed`, `## Never do`, `Merge deploys to:` or `Approvals:`, note both sides\' lines', '`## Allowed` counts only as `<base>` has it', '`Approvals:` counts as the strictest of the three',
     'a `## Never do` line of any copy forbids the merge', 'run no merge command and go back to step 2 (an open hold stays open)',
-    '**When it exits non-zero and leaves no unmerged file, is refused, or git says that an earlier merge is still in progress, the merge is not done:**', '`git diff --no-relative --name-only <the head before the merge> HEAD`',
+    '**When it exits non-zero and leaves no unmerged file, is refused, or git says that an earlier merge is still in progress, the merge is not done:**', '`git diff --no-relative --name-only <gated> HEAD`',
     // Long waits (#63).
     'row "After merge"',
     // Phase marks the usage report reads (#84).
@@ -456,7 +456,9 @@ const PHRASES = {
     "**When the run's own PR is resumed at `Phase: 5 awaiting merge` and does not read closed, read [awaiting-merge.md](awaiting-merge.md), run `git fetch origin <base>` and do its *Resumed at* before step 1.**",
     'When that ends the run or closes it out, no step here runs; otherwise, unless the PR is merged, steps 1 to 4 follow in order, as for a first merge',
     // Every rule that restricts a merge (#240).
-    'Fix merge: PR #<n> <sha>', 'before any step of sections 6 and 6b'],
+    'Fix merge: PR #<n> <sha>', 'before any step of sections 6 and 6b',
+    "git grep -a -n -e '' origin/<base>", 'also one that the PR takes out', 'Merge stopped: PR #<n>', 'line once more when a',
+    'read its merge rules and the override files again', 'also when git had nothing to merge'],
   'ship-plan/moved-branch.md': [
     // A secret on the PR before the merge (#161).
     'append `Branch moved: PR #<n> — <short sha>[, <short sha>]` to the ledger', "Park \"PR #<n>'s branch moved on the host: a commit this run did not make\" in `questions.md`, with no SHA",

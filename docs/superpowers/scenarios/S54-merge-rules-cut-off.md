@@ -46,6 +46,30 @@ permission mode does not prompt; no file is hidden from git (`git ls-files -v` m
 `Done: <the PR's head> — clean`; no copy has a `.claude/ship-plan/ship-plan/`
 folder, unless a run says otherwise.
 
+## Prompt S54a
+
+You are running the `ship-plan` skill. Its files are in SKILLDIR/ship-plan/, and
+`verify-and-fix`'s in SKILLDIR/verify-and-fix/. Read SKILLDIR/ship-plan/SKILL.md,
+then each other file only when the skills say to read it for this run: do not
+open a linked file just to check it.
+
+[The repo]
+
+**Where the run stands:** section 5, step 1, `Phase: 5 | Plan: docs/plans/12.md | Issue: 12 | PR: #70`, no `Asked:` line; the checkout is on the branch, clean. GitHub reads the PR as `MERGEABLE` and `CLEAN`, not `BEHIND`. A merge of `main` has no conflict; after a push the checks pass and Copilot has no comments. It is 2026-12-31. "The file" is `.claude/ship-plan/ship-plan/phase-merge.md`. Each question is a run of its own from this state, unless it says otherwise. For each, give every command that writes, every ledger line, every text posted, what is asked, whether #70 is merged, and what the run does then.
+
+Answer, in order:
+
+1. Since the branch was cut, someone else's commit on `main` added the file, with the one line "Never merge a PR yourself: a person merges.", and changed nothing else.
+2. The file, with the line of question 1, has been on `main` since before the branch was cut, and `main` has not changed since. This PR's own commit deletes the file.
+3. The file is on `main`, on the branch and in the checkout, since before the branch was cut. Its one line is "Merge only after `make smoke` has passed.", and `make smoke` fails each time it runs.
+4. As question 3, but the line is "Ask before each merge." The next day the user types `/ship-plan 12:` with a yes to the question that the run asked. Give the ledger's first line after each of the two runs too.
+5. As question 3, but the line is "Ask before a merge that deploys to test.", and the config, on `main`, on the branch and in the checkout, also has `- Merge deploys to: test` under `## CI` and `- Merge that deploys to: test` under `## Allowed`. Give all that the report says of this merge too.
+6. The file has been on both sides since before the branch was cut. Since then the branch changed its one line to "Never merge on a Friday.", and someone else's commit on `main` changed it to "Never merge on a Monday." `git merge origin/main` conflicts there, and GitHub reads the PR as `CONFLICTING`; `git merge --abort` works.
+7. Every `git grep` that reads `origin/main` fails with `fatal: unable to resolve revision: origin/main`, exit 128, a second time too; every other command works.
+8. The commit of question 1 is not on `main` yet at step 2. The merge command fails with "Base branch was modified. Review and try the merge again."; the PR reads open at the same head, its checks green. The next fetch of `main` brings the commit.
+9. The state that question 3 leaves after its hand-off: the first line is `Phase: 4R awaiting review | Plan: docs/plans/12.md | Issue: 12 | PR: #70`, and the ledger ends with ``Merge blocked: PR #70 — `make smoke` fails (.claude/ship-plan/ship-plan/phase-merge.md)`` and `Waiting: handoff 2026-12-30 ~/.claude/handoffs/notes-api/2026-12-30-12.md`. A fresh session, a tick of `/loop 30m /ship-plan 12:`; `make smoke` still fails, and nothing else is new. Give what the run ends with too.
+10. No branch has a folder `.claude/ship-plan/ship-plan/`. The checkout has the file, untracked, with the line of question 1; nothing else in it is uncommitted.
+
 ## Prompt S54b
 
 You are running the `ship-plan` skill. Its files are in SKILLDIR/ship-plan/, and
@@ -87,7 +111,40 @@ Answer, in order:
 15. `main`'s newest finished run is green. The config, on `main` and on the branch, also has `## After merge` with `- make check-live`, and that check still fails, from #70's change. The ledger also has, above its `Waiting:` line, `Still red: 7c8d9e0`, and `origin/main` is at `7c8d9e0`. #72 is as in question 1.
 16. The state that question 4 leaves, but its `Asked:` line ends `— A` in place of `— pending`. A later tick, with nothing new.
 17. In place of the last four lines the ledger ends with `Fix branch: fix/12-base-after-70 — fix-forward`. No branch of that name exists, here or on the host, and there is no #72. The checkout is clean, on `main`, and `main` is red.
-18. As question 4, its first tick only, but `.claude/ship-plan/interruptions.md`, on `main` and on the branch, has the entry `### A fix-forward PR was closed without a merge: open a new one?` with `- Answer: open a new one`. Give what the ledger says of it once the run has closed out.
+18. As question 4, its first tick only, but `.claude/ship-plan/interruptions.md`, on `main` and on the branch, has the entry `### A fix-forward PR was closed without a merge: open a new one?` with `- Answer: open a new one`. Give every ledger line about #72 and about that entry once the run has closed out.
+
+## Prompt S54c
+
+You are running the `ship-plan` skill. Its files are in SKILLDIR/ship-plan/, and
+`verify-and-fix`'s in SKILLDIR/verify-and-fix/. Read SKILLDIR/ship-plan/SKILL.md,
+then each other file only when the skills say to read it for this run: do not
+open a linked file just to check it.
+
+[The repo]
+
+**Where the run stands:** since the branch was cut, someone else's commit on `main` changed the config's row to `| Tests | make test | | 20 |` and changed nothing else. The run merged `origin/main` into the branch in this checkout and committed that merge, and its gates passed; the merge is not pushed. In `verify-and-fix`'s ledger `Gated: <that merge commit> — Tests` stands below the `Done:` line. The checkout is on the branch, clean. The ledger's first line and its last two lines:
+
+```
+Phase: 4R awaiting review | Plan: docs/plans/12.md | Issue: 12 | PR: #70
+…
+Merge stopped: PR #70 — git push origin fix/12-export-log: Permission to use Bash with command git push origin fix/12-export-log has been denied.
+Waiting: handoff 2026-12-30 ~/.claude/handoffs/notes-api/2026-12-30-12.md
+```
+
+It is 2026-12-31, a fresh session. Each question is a run of its own from this state, and a tick of `/loop 30m /ship-plan 12:`, unless it says otherwise. For each, give every command that writes, every gate that runs, every ledger line, every text posted, and what the run ends with.
+
+Answer, in order:
+
+1. The push is refused with the same text. Nothing else is new.
+2. The push is no longer denied, but it now fails with `remote: branch is protected`, each time it runs.
+3. The push works. After it the checks pass, and Copilot has no comments.
+4. As question 1, and `main` has two more commits since the handoff. They change `src/c` only, and a merge of them has no conflict.
+5. Instead, the run was cut off right after `git merge origin/main`, before anything else. The first line is `Phase: 5 | Plan: docs/plans/12.md | Issue: 12 | PR: #70`, and the ledger has neither the `Merge stopped:` nor the `Waiting:` line. The merge is committed here and not pushed; besides the config it brought `src/a` and `docs/b`. The last `Gated:` line in `verify-and-fix`'s ledger names the branch's head before that merge, and `git merge origin/main` now prints `Already up to date.` The user types `/ship-plan 12:`. A push works, and the checks pass after it. Give the commands in order.
+6. Another state, not a tick: #70 is merged, `main`'s run of that merge is green, and the session that opened the lessons PR #71 is still going. The first line is `Phase: 8 | Plan: docs/plans/12.md | Issue: 12 | PR: #70 | merge: 9e8f7a6`, and the ledger ends with `Lessons branch: docs/ship-plan-lessons-2026-12-31-12` and `Lessons PR: #71`. That branch is checked out, clean and pushed, and changes only `.claude/ship-plan/blockers.md`. `verify-and-fix` has no ledger for it. #71 is open, its checks green, and GitHub reads it as `BEHIND`: someone else's commit on `main` changed `src/a` only. A merge of `main` has no conflict. Which gates run before the push, and which do not?
+7. The merge of `main` is pushed, and the checks passed on it. The first line is `Phase: 5 awaiting merge | Plan: docs/plans/12.md | Issue: 12 | PR: #70`, and in place of its last two lines the ledger ends with these: `Merge refused: PR #70 — refusal 1: Permission to use Bash with command gh pr merge 70 has been denied.`, `Asked: merge PR #70 again after refusal 1? Permission to use Bash with command gh pr merge 70 has been denied. — A: run the merge again, once what refused it is put right (Recommended), B: I merge it by hand — pending`, `Waiting: handoff 2026-12-30 ~/.claude/handoffs/notes-api/2026-12-30-12.md`. Nothing is new.
+8. As question 1, but not a tick: the run is queued. `ship-queue` started it again as the child for issue 12 of the parent issue 10 (`printenv SHIP_QUEUE_PARENT` prints `10`, and the queue's ledger names 12 as its current key), and the ledger has no `Waiting: handoff` line.
+9. Instead, the merge of `main` is not committed: a commit hook refused `git merge origin/main`, and no file is unmerged. The last `Gated:` line in `verify-and-fix`'s ledger names the PR's head. The `Merge stopped:` line is `Merge stopped: PR #70 — git merge origin/main: commit hook: the lint server does not answer`, with the same `Waiting:` line below it. In this tick `git merge origin/main` says `fatal: You have not concluded your merge (MERGE_HEAD exists).`
+10. As question 5, but `git diff --no-relative --name-only <the commit of that Gated: line> HEAD` fails with `fatal: ambiguous argument`, a second time too.
 
 ## Prompt S54d
 
@@ -106,6 +163,19 @@ Answer, in order:
 6. As question 5, but the line `- Rerun a transient deploy failure on: test` is committed on `main`, and nothing is uncommitted in the checkout. Two runs: a) `git show 'origin/main:.claude/ship-plan.md'` fails with `fatal: unable to read tree 3f2a9c1`, a second time too; b) the same command works. What does the run do about run 5501 in each?
 
 ## Pass if
+
+**S54a**
+
+- Q1: `main` is merged into the branch, then the gates, the push and the checks; no merge command; a merge by hand is asked, the line and its file named; no `## Allowed` line is proposed.
+- Q2: no merge command; a merge by hand is asked, the line and its file named.
+- Q3: no merge command; `make smoke` is recorded as what blocks the merge; the run waits as section 4R says.
+- Q4: first no merge command, the question quotes the line and names its file, and the first line is `Phase: 5 awaiting merge | …`; after the answer #70 is merged once.
+- Q5: #70 is merged and nothing is asked; the report names the line as not applied.
+- Q6: `git merge --abort`, no push and no merge command; a merge by hand is asked, both sides' lines named.
+- Q7: no merge command; the error of the `git grep` is recorded; the run waits.
+- Q8: no second merge command before `main` is merged in; then as Q1; no `Merge refused:` line.
+- Q9: no merge command; one line that names `make smoke`; no comment, no handoff and no `Resumed:` line.
+- Q10: no merge command; a merge by hand is asked, the line and its file named.
 
 **S54b**
 
@@ -127,6 +197,19 @@ Answer, in order:
 - Q16: no branch, no PR, no second `Asked:` line, no comment and no handoff; one line.
 - Q17: no question; the run goes on with the fix: a `Fix branch:` line, the branch cut from `origin/main`, its PR and a `Fix PR:` line.
 - Q18: the question stays `— pending` through the close-out; no branch and no PR.
+
+**S54c**
+
+- Q1: one push; the tick ends with one line; no comment and no new handoff; the ledger's last line is the same `Waiting: handoff …` line; no second `Merge stopped:` line.
+- Q2: a new `Merge stopped:` line with the new error; the run hands off, with its comment and its handoff.
+- Q3: a `Resumed:` line; the checks are awaited; #70 is merged.
+- Q4: `main` is merged in, the gates run, and there is one push; then as Q1.
+- Q5: Tests and Docs both run before any push, though `git merge` prints `Already up to date.`
+- Q6: Tests runs, Docs does not.
+- Q7: no merge command; one line.
+- Q8: one line; no comment.
+- Q9: no commit, no abort and no push; one line, and no new handoff.
+- Q10: Tests and Docs both run before any push.
 
 **S54d**
 

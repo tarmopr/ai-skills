@@ -87,6 +87,8 @@ is in "Todo", unassigned.
 - The host's *Merge state* for #81: behind `main`. `git merge origin/main`
   merges cleanly. It brings in changes to `openapi.yaml` and `docs/api.md`,
   which this branch does not touch.
+- `verify-and-fix`'s ledger ends with `Gated: <the branch's head before that
+  merge> — <every gate>` and `Done: <that head> — clean`.
 - After the push, the checks pass again, the approval stands, and #81 merges as
   `c0ffee1`.
 - The `ci.yml` push run on `main` for `c0ffee1` is run 6001. It fails in

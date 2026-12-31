@@ -32,7 +32,7 @@ Rules:
 - Whenever a skill reads one of its own files, it reads that file's repo counterpart next, if it exists. No override file: nothing changes.
 - An override file may:
   - add steps, facts, commands, test values and failure paths;
-  - make a rule stricter;
+  - make a rule stricter (a line in `ship-plan/` that restricts a merge counts when the base branch's copy, the PR's or the working tree's has it: [phase-merge.md](phase-merge.md), section 5, step 2);
   - name `blockers.md` entries to read.
 - An override file may not widen what a run is authorized to do, or remove a step of the shared file. Such a line is not applied and is named in the report as "override line not applied: `<file>`: `<line>`". Permissions live only in `## Allowed`.
 - An override file may not bring back a question that `## Allowed` has settled. The part of a line that has the run ask the user for a permission that an applied entry already gives is not applied either; **A settled question** under [`## Allowed`](#-allowed) gives the exact limit, and the report names the line.
