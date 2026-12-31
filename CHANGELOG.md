@@ -6,7 +6,7 @@ The format, the tags and how to roll a change back are in
 
 ## 0.85.1 - 2026-12-31
 
-- verify-and-fix: a case that nobody can reach gets no new code and no test; in doubt it counts as reachable. A commit proves that a restriction was a slip only when that commit added the restriction, the words that show the slip are not from a comment, and no finding led to the restriction. The loop records what it relied on as `Ruling: slip`. A case that your answer, or the option you pick, names and lets back in is not fixed or asked about again until you or an approver want it refused. An option that would bring back a mistake that a fix had removed says so ([#243](https://github.com/tarmopr/ai-skills/issues/243)).
+- verify-and-fix: a case that nobody can reach gets no new code and no test; in doubt it counts as reachable. A commit proves that a restriction was a slip only when that commit added the restriction, the words that show the slip are not from a comment, and no finding led to the restriction. The loop records what it relied on as `Ruling: slip`. A case that your answer, or the option you pick, names and lets back in is not fixed or asked about again until you or an approver want it refused. An option that would bring back a mistake that a fix had removed says so ([#250](https://github.com/tarmopr/ai-skills/pull/250), issue [#243](https://github.com/tarmopr/ai-skills/issues/243)).
 
 ## 0.85.0 - 2026-12-31
 
