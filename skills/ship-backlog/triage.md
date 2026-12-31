@@ -68,7 +68,7 @@ Where one thing is looked for and not found: no reply, and no `note` of the comm
 | Status | It is due when |
 |---|---|
 | `awaiting-review`, `not-merged` | anything in `pr` changed |
-| `awaiting-merge` | the PR was merged by hand, or `allowed` now covers the merge its question names |
+| `awaiting-merge` | the PR was merged by hand, or `allowed` now covers the merge its question names, unless that question says `Refusal` |
 | any other | never |
 
 Whichever rule fits, and also for an issue the loop does not wait on: due: `note` no `pr`, its run takes it. In `held`: `note` nothing; it is told again when the issue is free, and makes no start loud until then. Else `note` the new `pr`.
