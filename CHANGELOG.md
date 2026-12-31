@@ -6,11 +6,11 @@ The format, the tags and how to roll a change back are in
 
 ## 0.83.0 - 2026-12-31
 
-- verify-and-fix: the first fix of a finding that blocks lists every case that the function or rule must handle (`Cases:` in the ledger) and covers them, not only the reported one; a case that it leaves, as no worse than today or the user's to decide, is named there. Where that list has no end, the code is redesigned at once. The report names a form of input that such a fix no longer accepts when nobody asked for that ([#232](https://github.com/tarmopr/ai-skills/issues/232)).
-- verify-and-fix: what the branch itself broke in a file that it had not changed is triaged like the rest of the diff; before, it was only listed. A fix that would widen access, take back a restriction that the branch added, or cost money is asked about, unless the spec asks for it ([#232](https://github.com/tarmopr/ai-skills/issues/232)).
-- verify-and-fix: a review Suggestion that would add a case, a step or a claim to instruction text is listed, not fixed in passing; a false sentence is graded Important ([#232](https://github.com/tarmopr/ai-skills/issues/232)).
-- ship-issue: a failure case that a spec leaves out says what the user gets there, with proof, and may not make it worse than today unless the issue asks for that ([#232](https://github.com/tarmopr/ai-skills/issues/232)).
-- analyze-run: a made-up line in a ledger no longer slows the count over many runs, and more invisible characters are shown as escapes ([#232](https://github.com/tarmopr/ai-skills/issues/232)).
+- verify-and-fix: the first fix of a finding that blocks lists every case that the function or rule must handle (`Cases:` in the ledger) and covers them, not only the reported one; a case that it leaves, as no worse than today or the user's to decide, is named there. Where that list has no end, the code is redesigned at once. The report names a form of input that such a fix no longer accepts when nobody asked for that ([#233](https://github.com/tarmopr/ai-skills/pull/233), [#232](https://github.com/tarmopr/ai-skills/issues/232)).
+- verify-and-fix: what the branch itself broke in a file that it had not changed is triaged like the rest of the diff; before, it was only listed. A fix that would widen access, take back a restriction that the branch added, or cost money is asked about, unless the spec asks for it ([#233](https://github.com/tarmopr/ai-skills/pull/233), [#232](https://github.com/tarmopr/ai-skills/issues/232)).
+- verify-and-fix: a review Suggestion that would add a case, a step or a claim to instruction text is listed, not fixed in passing; a false sentence is graded Important ([#233](https://github.com/tarmopr/ai-skills/pull/233), [#232](https://github.com/tarmopr/ai-skills/issues/232)).
+- ship-issue: a failure case that a spec leaves out says what the user gets there, with proof, and may not make it worse than today unless the issue asks for that ([#233](https://github.com/tarmopr/ai-skills/pull/233), [#232](https://github.com/tarmopr/ai-skills/issues/232)).
+- analyze-run: a made-up line in a ledger no longer slows the count over many runs, and more invisible characters are shown as escapes ([#233](https://github.com/tarmopr/ai-skills/pull/233), [#232](https://github.com/tarmopr/ai-skills/issues/232)).
 
 ## 0.82.0 - 2026-12-31
 
