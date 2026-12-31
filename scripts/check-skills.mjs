@@ -853,7 +853,9 @@ const PHRASES = {
     '**The same code a third time,** whatever the class', 'in `--comments` mode too',
     'a finding still to fix that has no `Class:` line gets one first', 'It undoes nothing that the spec or the user settled',
     "A `Ruling:` of the run's own does not settle it", 'or this skill runs on its own, take nothing out',
-    'First copy into this ledger', 'with the line that brings it in as its `repro:`'],
+    'First copy into this ledger', 'with the line that brings it in as its `repro:`',
+    // Fewer rounds (#232).
+    '**Fix the whole rule, not the reported case.**', 'Cases: <the rule or function> — <case>: <what the fix does>', '**When the list has no end**', 'ask which case is missing', 'may be raised too'],
   // A downshift never lowers what blocks (#67).
   'verify-and-fix/review-comments.md': ['a finding whose `Asked: decision on` line has its answer', 'no decision is pending', 'name those commits (the SHAs, each with the read command of ship-plan\'s phase-merge.md section 4R, step 3; of a rewrite, also those taken off) in the report, in the chat only,', 'any of its triggers for the level in force',
     // A person's change in a file a fix edits (#143).
@@ -1022,7 +1024,9 @@ const PHRASES = {
     'Not a rewording that changes no outcome',
     'where neither can check it', 'the step a person does by hand',
     // Waiting for the stage's own agents (#224).
-    'as the stage prompt says of an agent you start'],
+    'as the stage prompt says of an agent you start',
+    // Fewer rounds (#232).
+    'it is no limit but a regression'],
   'ship-issue/SKILL.md': ["The Slack channel's answer never names a channel", ...SKILL_RUNNER, 'read [worktree.md](worktree.md)', '.claude/ship-plan/ship-issue/',
     'started by ship-queue as its child session', 'printenv SHIP_QUEUE_PARENT',
     // ship-backlog (#193): the unattended test.
@@ -1083,7 +1087,9 @@ const PHRASES = {
     'is not run again and keeps its seat',
     'the lever takes that column (on a risk diff, not a row naming a level below `balanced`',
     'a mistake the branch itself added',
-    'follows **Suggestions** in the cap round too'],
+    'follows **Suggestions** in the cap round too',
+    // Fewer rounds (#232).
+    '**Behaviour-keeping** means that nobody gets another outcome', 'is graded wrong: make it Important, with a', 'A false comment in code stays a Suggestion'],
   // A secret on the PR before the merge (#161): the posted texts name no place.
   'ship-plan/templates-pr.md': ['- Chosen without asking: ', "for a held merge only: a person, before anyone merges the open PR; see the run's report", "the merge is held for the user, as the run's report says",
     // Held-merge warning gaps (#167).

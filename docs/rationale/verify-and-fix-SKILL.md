@@ -62,6 +62,7 @@ Why a gap is "left on purpose" in a brief only with its `Ruling:` and its cost: 
 
 - Two redesign rules (#202): the same code a third time means that its design produces the findings. At `balanced` that is the cap round, too late for a review of the new design to be followed by a fix. The same class in the same rule says it a round earlier. The per-file rule stays for code whose findings differ each time. The class rule has no round number, because a `--comments` call starts again at round 1, and counts only a finding whose fix is committed: a fix that waited on a person's file would else be its own repeat.
 - The sweep comes before the round's first edit, not before the next round (#202): after the cap round there is none. A place it finds is a finding of its own, so that a person's change in that file does not hold up the first fix.
+- The first fix covers the whole rule (#232): the sweep looks for other places, but in 4 of the first 7 loops after #202 the class of round 1 came back in round 2 in the same function or rule, because the fix had covered the reported case only. The redesign that followed was a table of all states or a closed list, which the first fix could have been; and since it changes behaviour, it made round 3 certain. A list with no end is redesigned at once for the same reason. It gets no `Ruling: redesign`, so that such lines still count the fixes that failed once.
 - An open decision is a ledger line, not only a status (#202): the status ended one call, and the next `--comments` call, which looks only at new comments, would have come out clean and let the PR merge with the question open.
 - **Blocks the loop** only decides which graded findings stop the loop; it never re-grades one. An Important finding that does not block is kept in the report with its grade, so nothing is lost, only deferred.
 - PR review comments are triaged by their own grade: a person's comment cannot carry `repro:`, so under **Blocks the loop** their Important comment could never block; an Important or Critical comment is always fixed. A nit costs a fix, a push and a re-review, so a Suggestion follows **Suggestions** like an agent's, and an unfixed one still gets a follow-up reply: every comment is answered at every level. A config `Profile: thorough` still downshifts a small diff, so its PR nits then follow the lower level; exactly the old behaviour needs `Downshift: off` or `--profile thorough`.
@@ -93,6 +94,21 @@ Why the gates run on the commit: the rows with globs are picked from the commits
 Why `--no-ext-diff` and `--no-textconv`: with `diff.external` set, `git diff` prints no `index` line, or nothing at all; with a `textconv` filter that drops a person's lines (a notebook's outputs), it prints nothing, and `git log -p` does not show them either.
 
 Why every fix waits while a commit is held: nothing can be pushed, and a comment that got no line and no reply would never be taken up again once the call ended with `Done:`.
+
+## Rounds: the goal, and how it is measured
+
+Round 3 stays, in full (#232). In 3 of the 6 loops that reached it after #202 it found something that blocks, twice through an agent that no smaller panel had (`silent-failure-hunter`, `pr-test-analyzer`), and nothing beforehand told those loops from the three where it only confirmed the fixes. A round 3 that finds nothing is no failure. Its five agents cost $3.01 to $5.02 a run.
+
+The figures from before 0.83.0 are of the first 7 loops after 0.77.0, all `balanced` risk diffs. The goal is read once at least 10 `balanced` loops have started after 0.83.0, over all loops since then:
+
+| What | Before | Goal | Read with |
+|---|---|---|---|
+| `balanced` loops that reach round 3 | 6 of 7 | at most half | `node skills/analyze-run/scripts/ledgers.mjs --cut <time of the release> .`: `levels.balanced` of the row `from …` |
+| loops with a `Ruling: redesign` | 5 of 7 | at most a third | the same row: `redesign` of `loops`. It counts all levels, so take off the loops of other levels by hand (`Profile:` in their ledgers) when there are any |
+| loops where round 3 finds something that blocks | 3 of 7 | none set; it says whether round 3 is still worth it | `grep -lE '^Class: .* — round 3 — ' .superpowers/verify-and-fix/*/ledger.md`, less the 4 files of before (#199, #202, #203, #221); all levels, as above |
+| cost of the review loop, median of the runs | $18.74 (5 runs: 13.31, 18.53, 18.74, 19.48, 36.47) | not higher | `node skills/ship-plan/scripts/usage.mjs .superpowers/ship-issue/<n>`: phase `4`, while the run's transcripts are still there |
+
+Run them in the main checkout. The old goal, fewer than a third at round 3, was out of reach: with every repeat and every rule text added for a Suggestion gone, 3 of the 7 would still have got there. It was also set against loops of all levels, and `fast` ends after 1 round. When the goal is missed, the next thing to try is a fresh agent that lists each fix's cases, as the Spec stage has for a new rule.
 
 ## 6. When to stop and ask
 

@@ -72,6 +72,8 @@ Why a fix that adds or changes behaviour, at every level: at `balanced` a 6-line
 
 Why `fast` fixes a small mistake the branch itself added (a typo, a false or stale comment, dead code; at most 5 lines, behaviour-keeping): fixing it is cheaper than carrying it as a follow-up. Taste stays listed, and so does a security finding, whose fix would owe a delta review.
 
+Why behaviour-keeping is spelled out for instruction text (#232): in 2 of the first 7 loops after #202 a round 1 Suggestion was fixed as a small wording change, and round 2 blocked on what it had added: once the new sentence was false, once the new clause was missing in a sibling rule. One more clause in a skill is one more rule. A false sentence is another matter: a run acts on it, so it is graded Important, and blocks wherever such a finding does (at `fast` it is a follow-up that keeps its grade).
+
 ## The `repro:` field
 
 Why an Important finding needs a `repro:` to block at `fast` and `balanced`: it makes the **Blocks the loop** lever mechanical. The session does not re-judge a reviewer's grade; it checks whether the finding names an input, request or steps that reach it on the normal path. Without one, or with one that needs a state the spec rules out and the branch's code also rules out, the finding is still reported with its grade, only it does not stop the loop. The session reads the enforcing code before treating a state as unreachable: a spec prohibition alone is not enough, because a validator the branch changed can still accept the state, and a reproducible bug would then be deferred.
