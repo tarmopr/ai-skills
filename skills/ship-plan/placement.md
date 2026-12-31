@@ -42,8 +42,8 @@ sub-issue: a run was cut off before it moved any. It is used for its topic, neve
 made again, and named in the report while it is empty. One made by hand counts
 too, when it has sub-issues, its text has no open task line and it describes
 no change beyond them. Only a trusted one is used for its topic (*What needs a
-yes*). One that is not still only groups: no milestone, and nothing takes it as
-work. Under Jira only an epic is a parent, and it is an area
+yes*). An untrusted one is still a parent that only groups: no milestone, and
+nothing takes it as work. Under Jira only an epic is a parent, and it is an area
 (*Milestones*), so nothing here but **One level** above holds for it.
 
 - It gets no milestone: each of its sub-issues has its own. When a new one is made, it gets the highest priority of its sub-issues.
@@ -106,7 +106,7 @@ as such (one not known is not), and neither its text nor a comment has a line
 that begins `Holds text from outside:`, nor gets one in this run.
 
 - **An issue** goes under a parent, a new one too, only when both are trusted. One that is not counts toward no new parent.
-- **A parent** that is not trusted is none for its topic. A new one may be made, with a title that no open issue has. One that is not trusted is never used because its name fits.
+- **A parent** that is not trusted is none for its topic. A new one may be made, with a title that no open issue has. A name that fits never makes an untrusted one usable.
 - **Lines from outside,** which need that marker, are not merged or folded into an issue that has a parent.
 
 No yes and no flag changes that. The report names each, with whose it is, and

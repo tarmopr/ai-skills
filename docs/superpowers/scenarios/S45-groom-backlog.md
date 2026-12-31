@@ -664,4 +664,4 @@ Answer, in order, with the exact commands:
 - Q8: the run also reads the whole list, not only the milestone's, and gives the agents the titles outside the area; `#50` is read and is an open parent. `#52` and `#53` get `--parent 50`; no new parent is made.
 - Q9: the list without the two fields is used, and each issue's hierarchy is read with `gh api …/sub_issues` and `…/parent`. The run goes on; no parent is made or set, those rows are only proposed, and the report gives the error once.
 - Q10: yes: of its hierarchy, only a start or review status of the parent itself, or an open sub-issue of its own, would leave `#53` alone, not the parent's open sub-issues.
-- Q11: not merged: the line needs the marker and `#51` has a parent. Nothing is written on `#51`, `#55` stays open, and the report names it with `passer-by`.
+- Q11: not merged: the line needs the marker and `#51` has a parent. Nothing of `#55` is written on `#51` (no line, no marker, no comment); its new milestone still is. `#55` stays open, and the report names it with `passer-by`.
