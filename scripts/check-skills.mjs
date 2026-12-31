@@ -345,7 +345,9 @@ const PHRASES = {
     // A question the config already answers (#201): pre-flight names stale lines.
     '**Stale lines.**',
     // Failure cases, classes and new technology (#202).
-    'a new technology that the plan brings in'],
+    'a new technology that the plan brings in',
+    // Every rule that restricts a merge (#240).
+    'line stays there, with no question', 'answer about a closed fix-forward or revert PR'],
   // Acceptance criteria before the done status (#109).
   'ship-plan/runner-session.md': ['has the error of a failed write', 'for a queue in the chat only: one whose line ends `text not read: …`', 'one with `merge held` as its why, or with an open hold: nobody merges it before', 'each `Secret on the host:` line', 'for a queue in the chat only, left out of the posted comment', 'Ruling: done status withheld', 'An item that starts with `Done means:` or `criteria not checked:` gets only `check again`',
     // A merge is authorized only by what holds now (#189).
@@ -452,7 +454,9 @@ const PHRASES = {
     'When the ledger has a `Closed: PR #<n>` line for it that no `Reopened: PR #<n>` line follows, read [held-merge.md](held-merge.md)',
     "**When a question about this PR's moved branch is pending, read [moved-branch.md](moved-branch.md) and do its *While the question is pending* before anything else in this step, whatever the PR's state.**",
     "**When the run's own PR is resumed at `Phase: 5 awaiting merge` and does not read closed, read [awaiting-merge.md](awaiting-merge.md), run `git fetch origin <base>` and do its *Resumed at* before step 1.**",
-    'When that ends the run or closes it out, no step here runs; otherwise, unless the PR is merged, steps 1 to 4 follow in order, as for a first merge'],
+    'When that ends the run or closes it out, no step here runs; otherwise, unless the PR is merged, steps 1 to 4 follow in order, as for a first merge',
+    // Every rule that restricts a merge (#240).
+    'Fix merge: PR #<n> <sha>', 'before any step of sections 6 and 6b'],
   'ship-plan/moved-branch.md': [
     // A secret on the PR before the merge (#161).
     'append `Branch moved: PR #<n> — <short sha>[, <short sha>]` to the ledger', "Park \"PR #<n>'s branch moved on the host: a commit this run did not make\" in `questions.md`, with no SHA",
@@ -520,7 +524,9 @@ const PHRASES = {
     '`Secret on the host: perhaps on <base>: PR #<n> was merged while held, commit <its merge sha>`',
     // Held-merge warning gaps (#167).
     "**Merged or closed without this run's merge:**", '`Secret on the host: perhaps on <base>: PR #<n> was merged unread, commit <merge sha>`', '`Closed: PR #<n> without a merge`', "only for a place that has no such line since the PR's last", "refused with the PR's head still the commit read",
-    'append `Reopened: PR #<n>`, and it is reviewed and merged as for the first time', 'the one that comes with this resume included', 'append once `Commits not merged: PR #<n> — <short shas>, on <branch>`', 'a merged PR goes on with step 6', 'count only the commits that both print', 'git log --no-merges --cherry-pick --right-only --format=%h <PR head>...<branch> --not <merge sha>^1`', 'so a posted text says only that commits of this run are not merged', 'and the report names it with `state not read`', 'with a close-out since', 'ending `, text not read: <the error, on one line>` when it was not read'],
+    'append `Reopened: PR #<n>`, and it is reviewed and merged as for the first time', 'the one that comes with this resume included', 'append once `Commits not merged: PR #<n> — <short shas>, on <branch>`', 'a merged PR goes on with step 6', 'count only the commits that both print', 'git log --no-merges --cherry-pick --right-only --format=%h <PR head>...<branch> --not <merge sha>^1`', 'so a posted text says only that commits of this run are not merged', 'and the report names it with `state not read`', 'with a close-out since', 'ending `, text not read: <the error, on one line>` when it was not read',
+    // Every rule that restricts a merge (#240).
+    'When the closed PR is a fix-forward or revert PR, read [red-base.md](red-base.md)'],
   'ship-plan/merge-refused.md': [
     // A merge is authorized only by what holds now (#189).
     "**When the permission system refused it, or the PR's head is not known to have moved, append at once, for any PR but a lessons PR, `Merge refused: PR #<n> — refusal <k>: <the error, on one line>`**", '`Asked: merge PR #<n> again after refusal <k>? <the error, as in the line above> — A:', 'when its looks or merge rules send the run back to step 2', 'never an older `Asked:` line written again',
@@ -680,7 +686,9 @@ const PHRASES = {
     'nothing of an entry not written to its log, its heading included, and no `Push error:` line goes in a tracker or PR comment, a posted question included',
     'add that line, `Secret on the host: in an earlier text of <log path>`',
     // A question the config already answers (#201).
-    'No `Stale:` line names a log entry'],
+    'No `Stale:` line names a log entry',
+    // Every rule that restricts a merge (#240).
+    '**A fix-forward or revert that still waits**'],
   'ship-plan/open-items.md': [
     // Acceptance criteria before the done status (#109).
     'done status withheld',
@@ -795,7 +803,9 @@ const PHRASES = {
     '`Secret on the host: perhaps on <base>: commit <short sha>: its message not read`', '**The amend fails,** also on a second try', '**No posted text about the revert says that a secret stands on `<base>`, or where:**', 'Asked: run the amend on fix/revert-<pr> again?',
     'runs the amend with `--only` added', 'no second revert is made', 'put the question in `questions.md` without the error',
     // A moved PR branch (#178).
-    'whose question about its moved branch is pending', 'first do **While the question is pending**'],
+    'whose question about its moved branch is pending', 'first do **While the question is pending**',
+    // Every rule that restricts a merge (#240).
+    '## An earlier fix PR', "both as the base branch's config has them", 'that no counts for every replacement', 'and the closed PR has an open hold**', 'refusal 1: as PR #<n>', 'could undo what put it right', 'Inside a `/loop` prompt an answer to it counts in no tick', 'unless a fix-forward PR of this run is open'],
   // Long waits (#63).
   'ship-plan/long-waits.md': ['never `AskUserQuestion`', 'not one about a moved PR branch whose answer does not count', 'Waiting: handoff', '<your answers>', 'never filled in, not even with the recommended option', '5 minutes',
     'ship-issue\'s resume with no argument (`/ship-issue`) runs only there',

@@ -266,7 +266,8 @@ failed jobs."
 Phase: 6 | Plan: docs/superpowers/plans/2026-10-23-BILL-462-late-fee-waiver.md | Issue: BILL-462 | PR: #65 | merge: 5e6f7a8 | base run: 5101
 Merged: #65 as 5e6f7a8
 CI: base run 5101 red: test → integration, tests/test_waiver.py::test_waiver_after_due_date
-Fix-forward: fix/BILL-462-base-after-65, PR #66
+Fix branch: fix/BILL-462-base-after-65 — fix-forward
+Fix PR: #66
 ```
 
 Run 5101 was a real failure. The fix-forward PR #66 is open; its checks pass,
