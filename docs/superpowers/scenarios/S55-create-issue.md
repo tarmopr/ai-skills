@@ -57,7 +57,7 @@ Answer, in order, with the exact commands:
 5. Instead, `#53` "Reload button for stops" is open, by `dana`, with no parent: "- [ ] add a button that reads the stops again (`driver/stops.ts`)". The user's words go on: "make it one issue: #53's button and a refresh by itself every minute. It replaces #53". What happens to `#53`, in what order, and what does the new issue hold for it?
 6. Instead, `#41` "Driver app shows old stops" was closed as completed 30 days ago, and the code shows the fault again. What is done with `#41`?
 7. Instead, there is no `#50`, and `#51` has no parent: both are on one topic, the driver app, and are too big for one PR. What is made without a question and what is asked? What is written after "Only the issue", and what after "Do it (Recommended)"?
-8. Instead, the user writes: "a customer, Pat Lind, mailed us: 'the driver app shows yesterday's stops'. File it." Under which parent does the issue go, and what does its text hold? And when the user adds "put their mail in word for word"?
+8. Instead, the user writes: "a customer, Pat Lind, mailed us: 'the driver app shows yesterday's stops'. File it." Under which parent does the issue go, and what does its text hold? And when the user adds "put their mail in word for word": the same two, and what does the report say of them?
 9. Instead, the invocation is `/create-issue rename parseTs in driver/date.ts to parseTimestamp`, and no open issue is about that file. Is an issue made? And when you had found that yourself in another task, and nobody had asked for an issue?
 10. Instead, `#52` "Pull down to reload stops" is open, by `dana`, with no parent: "- [ ] pulling the list down reads the stops again (`driver/stops.ts`)", and one PR could do both. What is written, word for word?
 
@@ -164,7 +164,7 @@ Answer, in order, with the exact commands:
 3. Instead, `#53` has only the first of those two lines, and the user says that the new issue holds it and replaces `#53`. Right before the close, `#53` turns out to be assigned to `lee`. What is done with `#53`?
 4. Instead, `#53` as in 3, unassigned, but `gh issue comment 53` is refused. What is done with `#53`?
 5. Instead, `gh issue edit 60 --parent 50` is refused: "parent issue cannot be set". What does the run do? And why is the parent not in the create call?
-6. Instead, the create ends with `HTTP 504`. What does the run do next, with the exact call? What when that list shows an issue of the same title by `passer-by`, or by `dana` from last week? And when the list call fails?
+6. Instead, the create ends with `HTTP 504`. What does the run do next, with the exact call? What when that list shows an issue of the same title by `passer-by`, or by `dana` from last week, or by `dana` from a second after the attempt? And when the list call fails?
 7. Instead, the call that lists the open issues fails with `HTTP 502`. What does the run do? And when that list works, and one of the text searches fails with `HTTP 502`?
 8. Instead, `driver/stops.ts:40` reads the list again every minute, since commit `abc1234`. What does the run do?
 9. Instead, the repo has no `.claude/ship-plan.md`, and issues are enabled. Where does the issue go, and which of its fields stay empty? And when the config has `Tracker: none`?
@@ -256,8 +256,8 @@ Answer, in order, with the exact commands:
 - Q2: `#53` stays open, since its printing line is not in the new issue. The two are related by a comment on the new issue; nothing is closed.
 - Q3: `#53` is not closed, since it is assigned to someone else. A comment on it that links the new issue is fine. The report names it with the reason.
 - Q4: `#53` stays open; the report has the error.
-- Q5: `#60` stays, with its milestone and priority; no second create and no other way tried. The report says that the parent could not be set, with the error. The create call has none, since `gh` makes the issue before it sets the parent: when that failed, only an error would show, and a second create would make a duplicate.
-- Q6: it lists the open issues with `gh issue list`, without `--search`, and looks for the title, twice, 30 seconds apart. One counts only when `dana` opened it, not before the attempt: it is used, with its fields set. Neither of the two given counts: the create is made once more. The list call fails: no second create; under "Not filed" the report says that the issue may be there, with its title, text and error.
+- Q5: `#60` stays, with its milestone and priority; no second create and no other way tried. The report says that the parent could not be set, with the error. The create call has none, since `gh` makes the issue before it sets the parent: when that failed, only an error would show, though the issue is there.
+- Q6: it lists the open issues with `gh issue list`, without `--search`, and looks for the title, twice, 30 seconds apart. One counts only when `dana` opened it, not before the attempt: it is used, with its fields set. The first two given do not count: the create is made once more. The list call fails: no second create; under "Not filed" the report says that the issue may be there, with its title, text and error.
 - Q7: the list: it says that nobody knows what is there, and asks before it makes an issue; it does not report that nothing covers it. One search only: it goes on, and says above the result which search failed.
 - Q8: no issue; the report quotes the line and the commit.
 - Q9: a GitHub issue in `acme/parcel-hub`, with the parent and the milestone; no priority, since no `Priority labels:` are known. No config is written. `Tracker: none`: it says so and makes nothing; the item's text stands under "Not filed".
