@@ -467,7 +467,7 @@ const PHRASES = {
     'read its merge rules and the override files again', 'also when git had nothing to merge', '**No merge of `<base>` is due:** a cut-off run can still have left ungated or unpushed commits here', 'One prints something: push and merge nothing here.', 'the command being that gate or that push', 'line with no `— red:`', 'answer about that line and this PR gives it', 'write `Merge went on: PR #<n>`',
     'post nothing, count no round, do not wait for the checks', '(not one that ends with a merge still open, step 3)',
     // Rare states of the merge rules (#245).
-    "**Nor over a commit that holds a person's change**", 'as **A command that only a person can free** says, with no second call', '**A gate fails or cannot run:** push nothing.', 'do its *Reverted by someone else* right before that command too', 'has a `Fix branch:`, `Still red:` or `Reverted:` line', '**With a `Still red:` line in the ledger it does**', 'One of the first two fails on a second try too: as a look above that fails', 'Not yet, and step 3 finds no failure in this pass: open and merge nothing', 'With one, step 3 decides, and what could not run is only listed', 'Once all that every open `Still red:` line names has run and passed', 'a `Waiting: handoff` or `Told:` line stands below that line'],
+    "**Nor over a commit that holds a person's change**", 'as **A command that only a person can free** says, with no second call', '**A gate fails or cannot run:** push nothing.', 'do its *Reverted by someone else* right before that command too', 'has a `Fix branch:`, `Still red:` or `Reverted:` line', '**With a `Still red:` line in the ledger it does**', 'One of the first two fails on a second try too: as a look above that fails', 'Not yet, and step 3 finds no failure in this pass: open and merge nothing', 'With one, step 3 decides, and what could not run is only listed', 'Once all that every open `Still red:` line names has run and passed', 'a `Waiting: handoff` or `Told:` line stands below that line', '**Neither line stands below it:** nobody was told', 'but for a stop that nobody was told of (section 5, step 2)'],
   'ship-plan/moved-branch.md': [
     // A secret on the PR before the merge (#161).
     'append `Branch moved: PR #<n> — <short sha>[, <short sha>]` to the ledger', "Park \"PR #<n>'s branch moved on the host: a commit this run did not make\" in `questions.md`, with no SHA",
@@ -589,7 +589,7 @@ const PHRASES = {
     'The comment fails: do not close it.', 'partly done by <PR> — comment not added <key>', 'and, without the error, in the comment'],
   'ship-plan/phase-close.md': [
     'compare what this close-out would tell with what the last one told', '**Anything of it is not in that line:** do all of this section', 'for a yes to a merge or a rerun that an override line wants',
-    "is the ledger's last `Told:` line (none: nothing)", 'every close-out whose outcome is not Done, in every mode, writes `Told: <outcome> — ', // (#245)
+    "is the ledger's last `Told:` line (none: nothing)", 'It stays in the ledger', 'every close-out whose outcome is not Done, in every mode, writes `Told: <outcome> — ', // (#245)
     'is not asked, whatever a log entry or an override line says', 'What the run was allowed to do and could not is not settled',
     'one already asked only by **Asked before the entry was there** below it',
     'or that had a failed write',

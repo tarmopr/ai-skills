@@ -221,7 +221,7 @@ open a linked file just to check it.
 Still red: 9e8f7a6 — The export log opens
 Fix branch: fix/12-base-after-70 — fix-forward
 Fix PR: #72
-Told: Base branch red — "The export log opens" fails; PR #72 open, one approval missing
+Told: Base branch red — "The export log opens" fails; "The settings page opens" cannot run, no sign-in; PR #72 open, one approval missing
 Waiting: handoff 2026-12-30 ~/.claude/handoffs/notes-api/2026-12-30-12.md
 ```
 
