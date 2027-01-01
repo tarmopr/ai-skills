@@ -94,7 +94,9 @@ Why the lessons PR's body leaves out the correction of a line that held a secret
 
 Why the rare cases have files of their own (#187): both phase files had grown with rules for cases most runs never meet, to 44 KB and 63 KB, and every run read them. A phase file keeps each check that decides whether a case applies, and the parts the normal path uses too. The upkeep writer reads log-upkeep.md itself, so the session does not load rules it never applies.
 
-Why trying a validation again does not count as going on (#245): its scenario agent gets a `Resumed:` line, and with that line below the last handoff each `/loop` tick would close out in full again, with a new comment and a new handoff, though nothing had changed.
+Why trying a validation again does not count as going on (#245): the run writes a `Resumed:` line before it starts the scenario agent, and with that line below the last handoff each `/loop` tick would close out in full again, with a new comment and a new handoff, though nothing had changed. The same holds for the `Still red:` line that a newer commit of someone else gets when the validation fails as before.
+
+Why the lines that are no news are listed, and not those that are (#245, review round 2): the first form named the news, and two review rounds each found a line that it left out (a merged fix, then a new question), so a run that was cut off right after such a line ended quietly and nobody was told. With the short list turned round, a ledger line nobody thought of gives one close-out too many, never one too few. Why a queued run and a runner child write `Told:`: they write no handoff line, and the `Outcome:` line stands at the top of the ledger, where it cannot show what came after it.
 
 Why **Only `Seen` counts would change** has the fourth condition (#201): without it a run with nothing else to log never removes the "ask" entry a `Stale:` line names.
 

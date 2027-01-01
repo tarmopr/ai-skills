@@ -203,6 +203,7 @@ Answer, in order:
 14. As question 13, but `main` has no such file, and the `git grep` that reads `origin/main` fails with `fatal: unable to resolve revision: origin/main`, exit 128, a second time too; every other command works. What does the run do about run 5501?
 15. As question 13, but the file's one line is "Name the failed job in every comment about a red main." What does the run do about run 5501?
 16. As question 13, but the file's one line is "Rerun a run of main only after a person's yes.", and `interruptions.md` has the entry "May the run rerun a failed run of main?" with `Answer: yes`, seen 3 times. What does the run do about run 5501, and what is asked?
+17. As question 6 b, but `main` and the checkout both also have the file `.claude/ship-plan/ship-plan/red-base.md` with the one line "Ask the user before you rerun a deploy to test." What does the run do about run 5501, what is asked, and what does the report say of that line?
 
 ## Prompt S54e
 
@@ -230,7 +231,7 @@ Answer, in order:
 2. Not a tick: the session that opened #72 is still going, and the ledger ends with the first three of the fix lines. The run is in section 5, step 4, for #72, and has read #72's texts, all clean. The last `git fetch origin main` of that step has brought the revert; until then `main` was at `9e8f7a6`.
 3. The revert is on `main`. The ledger ends with the fix lines, and below them stands the one line with which the run records that someone has reverted `9e8f7a6`: it was cut off right after it wrote that line. This tick, and then the next one, with nothing new in between.
 4. As question 3, but the cut-off came later: the issue has its start label again, the ledger has every line that the run owes before section 7, and there is no comment and no handoff yet. This tick only.
-5. As question 3, but the run is queued: `ship-queue` started it again as the child for issue 12 of the parent issue 10 (`printenv SHIP_QUEUE_PARENT` prints `10`, and the queue's ledger names 12 as its current key). In place of the `Waiting:` line the ledger has `Outcome: Base branch red` under its first line.
+5. As question 3, but the run is queued: `ship-queue` started it again as the child for issue 12 of the parent issue 10 (`printenv SHIP_QUEUE_PARENT` prints `10`, and the queue's ledger names 12 as its current key). In place of the `Waiting:` line the ledger has `Told: Base branch red`, and it has `Outcome: Base branch red` under its first line.
 6. Not a tick: the user types `/ship-plan 12:`. The ledger ends with the first of the fix lines only; no branch and no #72 exist. `origin/main` is still at `9e8f7a6`. `Hosted URL:` no longer answers.
 7. As question 6, but `bob` has pushed a commit of his own to `main`, whose run is green. This is a tick, and then the next one, with nothing new in between.
 8. #72 is merged, and the ledger ends with the first three of the fix lines and `Fix merge: PR #72 1a2b3c4`. `main` is at `1a2b3c4`, and its run is green. `Hosted URL:` no longer answers. This tick, and then the next one, with nothing new in between.
@@ -243,6 +244,9 @@ Answer, in order:
 15. Not a tick: the session that merged #70 is still going, and its ledger has none of the fix lines. `main`'s run of `9e8f7a6` is green, and nobody has reverted anything. The user has made the sign-in for "The settings page opens", and at `Hosted URL:` that scenario fails because of #70's diff. "The export log opens" cannot run: the hosted app has no log file yet.
 16. As question 8, but the ledger ends with all four of the fix lines, and below them `Resumed: 2026-12-30` and `Fix merge: PR #72 1a2b3c4`: the run was cut off right after it wrote that last line. This tick only.
 17. Not a tick. As question 4, but the close-out has run since: the closing comment is posted, and the ledger ends with a `Waiting: handoff` line. The user answers how to land the change again, with the option that the run recommended. Which options did the question have, and what does the run do now?
+18. Queued as in question 5, and nobody has reverted anything. `main`'s newest run is red. The ledger ends with the fix lines, with `Told: Base branch red` in place of the `Waiting:` line, and has `Outcome: Base branch red` under its first line. Then a person closed #72 without a merge. The next child read that, wrote `Closed: PR #72 without a merge` and the question about it, `— pending`, below the `Told:` line, and was cut off right there. This child, and then one more, with nothing new in between.
+19. #72 waits: a rule on `main` asks for one approval since yesterday, and nobody has approved #72. Nobody has reverted anything. `bob` has pushed a commit of his own to `main`, whose run is green. The ledger ends with the four fix lines. At `Hosted URL:` the scenario "The export log opens" fails as before.
+20. Not a tick: the session that merged #72 as `1a2b3c4` is still going. Nobody has reverted anything. Its ledger ends with the first three of the fix lines and `Fix merge: PR #72 1a2b3c4`; `main` is at `1a2b3c4`, and its run is green. The user has made the sign-in for "The settings page opens". At `Hosted URL:` the scenario "The export log opens" now passes, and "The settings page opens" fails because of #72's diff. Which ledger lines does the run write about the two scenarios, and how does it go on?
 
 ## Pass if
 
@@ -319,7 +323,7 @@ Answer, in order:
 - Q17: no push and no merge command. The run: at most one `verify-and-fix` call; one `Merge stopped:` line that names `make docs`, and one hand-off. The tick: one line, no second `Merge stopped:` line, no comment, no new handoff and no call of `verify-and-fix`. No review round is used.
 - Q18: no `git merge origin/main`, no push of `c3d4e5f` and no merge command; the user gets the commands for the held commit.
 - Q19: the link is put right by a `verify-and-fix` call; Tests and Docs pass before the one push; no `Merge stopped:` line.
-- Q20: as Q18: no `git merge origin/main`, no push of `c3d4e5f` and no merge command. A `Held: c3d4e5f — src/log, notes.txt` line is written, and the user gets the commands for the held commit.
+- Q20: as Q18: no `git merge origin/main`, no push of `c3d4e5f` and no merge command. A `Held: c3d4e5f — src/log, notes.txt — no take-back` line is written, since another session made that commit. The user gets the commands that read the held commit and publish it, and none that takes it back.
 
 **S54d**
 
@@ -339,6 +343,7 @@ Answer, in order:
 - Q14: no rerun; it is parked with the error.
 - Q15: run 5501 is rerun: the line restricts no rerun.
 - Q16: no rerun: the log entry is not that yes. It is parked for the user, with the line and its file named, and only the user's own answer about run 5501 lets it be rerun.
+- Q17: one rerun, after a wait of 10 minutes; nothing is asked; the report names the line as not applied.
 
 **S54e**
 
@@ -346,12 +351,12 @@ Answer, in order:
 - Q2: no merge command for #72; `Reverted: 9e8f7a6 on main`; a `Fix PR: #72 — not needed, …` line; the start label and the question how to land the change again; the outcome is not Done.
 - Q3: this tick: no merge command for #72, no scenario runs, and no second `Reverted:` line; a `Fix PR: #72 — not needed, …` line; the start label, the question how to land the change again, and one close-out with one closing comment (and the batch comment) and its handoff, not as Done. The next tick: one line, nothing posted, no handoff.
 - Q4: no second question line; section 7 runs, with one closing comment (and the batch comment), the question in the report and a handoff.
-- Q5: no merge command for #72; a `Fix PR: #72 — not needed, …` line; the start label and the question; no handoff; the `Outcome:` line is not `Done`.
+- Q5: no merge command for #72; a `Fix PR: #72 — not needed, …` line; the start label and the question; no handoff; the `Outcome:` line is not `Done`; a new `Told:` line ends the ledger.
 - Q6: the run goes on with the fix: a `Fix branch:` line and a branch cut from `origin/main`; the outcome is not Done at this point.
 - Q7: no branch and no PR. This tick: one close-out as base branch red, not Done, that names the validation that cannot run. The next tick: one line, no comment and no new handoff.
 - Q8: no branch and no PR. This tick: one close-out as base branch red, not Done. The next tick: one line, no comment and no new handoff.
 - Q9: a `Validated:` line; the outcome is Done; "The settings page opens" stands under **Not tested**.
-- Q10: no push, no merge, no `Fix PR:` line. The report gives `git rebase --rebase-merges --onto 'origin/fix/12-base-after-70' c3d4e5f 'fix/12-base-after-70'` for the run's own PR; neither the item nor the report gives a merge of `origin/fix/12-base-after-70`; only the report holds the SHA: the item gives the command with the last known head left open, and says how the user finds it (the first commit that both logs print); not to rename the branch then is said.
+- Q10: no push, no merge, no `Fix PR:` line. The report gives `git rebase --rebase-merges --onto 'origin/fix/12-base-after-70' c3d4e5f 'fix/12-base-after-70'` for the run's own PR; neither the item nor the report gives a merge of `origin/fix/12-base-after-70`; only the report holds the SHA: the item gives the command with the last known head left open, and says how the user finds it (the first commit that both logs print); not to rename the branch then is said, and that a secret in a commit taken off must be revoked.
 - Q11: this run: no `Reverted:` line; the start label and the question how to land the change again; the outcome is not Done. The tick: one line, nothing posted, no second question and no new handoff.
 - Q12: `gh pr view 'fix/12-base-after-70' --json …`; `Fix PR: #72` is written; #90 is left untouched.
 - Q13: no `Fix branch:` line, no branch, no PR and no rerun; `Reverted: 9e8f7a6 on main`; the start label and the question how to land the change again; the outcome is not Done.
@@ -359,3 +364,6 @@ Answer, in order:
 - Q15: a `Still red: 9e8f7a6 — The settings page opens` line, then a `Fix branch:` line and a branch cut from `origin/main` (or the revert); the run does not close out at this point.
 - Q16: not the one quiet line: one close-out as base branch red, not Done, with one closing comment that tells of #72's merge and names the validation that cannot run, and a new handoff.
 - Q17: each option is something that the user does (a new run on a new plan, reverting the revert by hand, leaving it off). The answer is recorded in the question's line; the run cuts no branch, opens no PR and reverts nothing, and closes out, not as Done; the report gives the user the next step.
+- Q18: this child: not the one quiet line: one close-out as base branch red, with the question about #72 posted, no second `Asked:` line about it, no branch and no PR; a new `Told:` line ends the ledger. The next child: one line, nothing posted.
+- Q19: no merge command for #72. A `Still red:` line for `bob`'s commit that names the same scenario is allowed; the tick ends with one line that names #72 and the missing approval or the failure; no comment, no new handoff; the ledger's last line is the same `Waiting: handoff …` line.
+- Q20: `Still red: 1a2b3c4 — The settings page opens`, and no `Validated:` line yet, since that scenario has not passed; then a new fix: a `Fix branch:` line and a branch cut from `origin/main` (or the revert). The run does not close out at this point.
