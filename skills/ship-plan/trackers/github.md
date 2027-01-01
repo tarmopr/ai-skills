@@ -51,7 +51,7 @@ Otherwise return candidates only: `gh issue list -R <Repo> --state open --search
 
 `gh issue view <n> -R <Repo> --json number,title,body,state,labels,milestone,assignees,comments`. Issues the body or the comments name as related or blocking (`#<m>`, or an issue URL) are read the same way; ship-issue's I2 step 2 appends them to `linked.md` instead of reading them. `state: CLOSED` counts as a done status category. The issue body may be the plan; with GitHub Issues unavailable there is no plan, so park it and ask now.
 
-**With its hierarchy,** for `groom-backlog` and the triage of `ship-backlog`: `parent,subIssues` are added to the `--json` fields, here and in the list call of *List open issues*. `parent` is null or holds its `number` and `state`; `subIssues.nodes` hold theirs. An error that names one of the two (`Unknown JSON field`, or the server's own) means that this `gh` or this server does not have them; any other error is a failed call as always. Without them, make the call again, leave the two out from then on, and read each issue's hierarchy with `gh api repos/<owner>/<name>/issues/<n>/sub_issues --paginate --hostname <host>` and, but for the triage, which does not need it, `gh api repos/<owner>/<name>/issues/<n>/parent --hostname <host>` (a 404 means no parent). One of these fails: the issue counts as read, its hierarchy as not known, and the error is returned with it. In a run that leaves the two out no parent is made or set: each such row is only proposed, and the report gives that first error once, with "update `gh`" for `Unknown JSON field`.
+**With its hierarchy,** for `groom-backlog`, `create-issue`, follow-ups.md, the issue question and the triage of `ship-backlog`: `parent,subIssues` are added to the `--json` fields, here and in the list call of *List open issues*. `parent` is null or holds its `number` and `state`; `subIssues.nodes` hold theirs. An error that names one of the two (`Unknown JSON field`, or the server's own) means that this `gh` or this server does not have them; any other error is a failed call as always. Without them, make the call again, leave the two out from then on, and read each issue's hierarchy with `gh api repos/<owner>/<name>/issues/<n>/sub_issues --paginate --hostname <host>` and, but for the triage, which does not need it, `gh api repos/<owner>/<name>/issues/<n>/parent --hostname <host>` (a 404 means no parent). One of these fails: the issue counts as read, its hierarchy as not known, and the error is returned with it. In a run that leaves the two out no parent is made or set: each such row is only proposed, and the report gives that first error once, with "update `gh`" for `Unknown JSON field`.
 
 ## List sub-issues
 
@@ -59,7 +59,7 @@ ship-queue does not support GitHub Issues: it has no sub-issue order and no nati
 
 ## Where a new issue goes
 
-The config's `Repo:`. One place to choose, the milestone, and only when the repo has open milestones: `gh api repos/<owner>/<name>/milestones --hostname <host>` (the API returns open milestones only; never add a `?` query, which the shell expands). The question is "If a new issue: add it to a milestone? (optional)": "No milestone" first, then up to 3 open milestones, soonest `due_on` first (none set: most recently created). No open milestones: no question. If an answer names a related issue, or the new issue must wait for another, link them as "Link two issues" says.
+The config's `Repo:`. No question is asked: the milestone that fits, from *List areas*, and the parent are filled by [placement.md](../placement.md). If an answer names a related issue, or the new issue must wait for another, link them as "Link two issues" says.
 
 **No `## GitHub Issues` in the config** (`Tracker: github`, or the tracker question just answered GitHub Issues): draft the section ([config-drafting.md](../config-drafting.md)) with the defaults and no questions:
 
@@ -74,11 +74,11 @@ The config's `Repo:`. One place to choose, the milestone, and only when the repo
 
 ## Create an issue
 
-As templates-issue.md's "New issue" says; the title never starts with a closing keyword. `gh issue create -R <Repo> --title "<title>" --body-file <file> --assignee @me` (no `--assignee` when the caller says so), plus the lines below. A title, a label or a milestone goes into any command in double quotes; one that holds `$`, a backtick, `"` or `\` goes in single quotes instead, a `'` in it written `'\''`.
+As templates-issue.md's "New issue" says; the title never starts with a closing keyword. `gh issue create -R <Repo> --title "<title>" --body-file <file>`, plus the lines below, then *Assign* with the number it printed (not when the caller says no assignee; a person that the user names: `--add-assignee <login>`). A title, a label or a milestone goes into any command in double quotes; one that holds `$`, a backtick, `"` or `\` goes in single quotes instead, a `'` in it written `'\''`.
 
 - `--label <label>` when `Type labels:` maps the branch type to a label and `gh label list -R <Repo> --search <label> --json name` returns a label whose `name` is exactly `<label>` (`--search` also matches longer names: `bug-bounty` is not `bug`; a type label is never created);
-- `--milestone "<title>"` when the user chose one, or placement.md did;
-- `--parent <m>` when it is a sub-issue of `#<m>`.
+- `--milestone "<title>"` when placement.md or the caller gives one (*Find an existing follow-up*), or the user names it;
+- never `--assignee` or `--parent`: `gh` makes the issue first and sets these after it, so when that fails there is an issue and only an error is printed. A call of its own that fails after the create: the issue stays, the report names it, and nothing is created again. A sub-issue of `#<m>` gets its parent by *Set the parent and the area*, right after the create; placement.md's *The look right before a write* at `#<m>` is made between the two.
 
 ## Append the plan
 
@@ -101,7 +101,7 @@ Status is a label. Use only the labels the config names.
 
 ## Set the priority
 
-Used by `groom-backlog`, which decides the grade: `Urgent`, `High`, `Medium` or `Low`. Read the issue again right before the write.
+Used by the skills that read [placement.md](../placement.md), which decides the grade: `Urgent`, `High`, `Medium` or `Low`. Read the issue again right before the write.
 
 A priority is a label: one of `## GitHub Issues` `Priority labels:`, listed highest first.
 
@@ -137,7 +137,7 @@ Read the issue again right before: `gh issue view <n> -R <Repo> --json state,ass
 - Milestone: `gh issue edit <n> -R <Repo> --milestone "<title>"`, quoted as a label is (*Set the priority*).
 - Parent: `gh issue edit <n> -R <Repo> --parent <m>`, only when its `parent` is null.
 
-`Unknown JSON field`, `unknown flag`, or an answer that the server has no sub-issues: from then on no parent is made or set in this run. The milestones and the rest go on, read without `parent`, on each issue whose hierarchy can still be read (*List open issues*); a new issue that has work of its own is created without `--parent`, a parent that only groups is not created. The report says it once, with the exact error, and "update `gh`" for the first two. Another refused write is reported with its exact error and not retried another way; that alone is not **GitHub Issues unavailable**.
+`Unknown JSON field`, `unknown flag`, or an answer that the server has no sub-issues: from then on no parent is made or set in this run. The milestones and the rest go on, read without `parent`, on each issue whose hierarchy can still be read (*List open issues*); a new issue that has work of its own stays without a parent, a parent that only groups is not created. The report says it once, with the exact error, and "update `gh`" for the first two. Another refused write is reported with its exact error and not retried another way; that alone is not **GitHub Issues unavailable**.
 
 ## Set the blocked label
 
@@ -184,7 +184,7 @@ A comment on the issue being linked (GitHub mentions are the links; a parent is 
 
 ## Find an existing follow-up
 
-*Find an issue* with the follow-up's subject as the search. A new follow-up gets the run issue's milestone, no question.
+*Find an issue* with the follow-up's subject as the search. A new follow-up gets the milestone that fits by placement.md, else the run issue's, no question.
 
 ## List open issues
 

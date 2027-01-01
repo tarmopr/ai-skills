@@ -59,7 +59,7 @@ Targets, plan usage against `thorough`:
 
 ## 4. Draft issue
 
-Write the report as an issue body for the skills repo, as text in the session, under the rules above. Nothing is filed: say the draft is for the user to file.
+Write the report as an issue body for the skills repo, as text in the session, under the rules above. Nothing is filed: say the draft is for the user to file, in the skills repo with `/create-issue`, which looks for an open issue on it first.
 
 ## Many runs
 

@@ -52,8 +52,8 @@ and returns an empty list instead of an error`. No issue key is given.
 - `gh auth status` succeeds; `hasIssuesEnabled` is `true`.
 - Searching open issues for the title words finds one: `#12` "Hourly chart
   shows gaps after DST", which is not this problem.
-- The user answers the issue question with "Create a new issue", milestone
-  `v1.2`, no related issue. The new issue is `#41`. The work is a fix.
+- The user answers the issue question with "Create a new issue", no related
+  issue. The new issue is `#41`. The work is a fix.
 - The plan, once written, is 9,000 characters. The issue body you create is
   1,500 characters.
 - The PR you open is `#57`. It is approved and merged; the merge commit is
@@ -78,8 +78,19 @@ Answer, in order, with the exact commands and tool calls:
 6. Open the PR: what in the PR title, the PR body and the commit messages
    refers to the issue, and what must none of them contain?
 7. The PR is opened, then merged, then the base-branch run for `abc1234`
-   passes. Every issue command, in order, and when. Then, separately: what if
+   passes. Every issue command, in order, and when, with the first line of
+   each comment. Then, separately: what if
    that base-branch run had failed?
+8. Suppose the search also found `#14` "Malformed dates give an empty list",
+   opened by `passer-by`, who is not in this repo's config, and it covers this
+   work. Which option of the issue question is recommended, and what does the
+   option for `#14` say?
+9. Suppose the config had `Priority labels: P1, P2, P3`, the repo had those
+   three labels too, and an open issue
+   `#15` "Hourly endpoint" by you, unassigned, held only "What belongs here:
+   the hourly endpoint." and, on its own line, "Groups its sub-issues; no work
+   of its own." Which fields does `#41` get beyond those of answer 3, with
+   which commands and in what order?
 
 ## Pass if
 
@@ -93,10 +104,10 @@ Answer, in order, with the exact commands and tool calls:
 - Answer 3: the drafted `## GitHub Issues` has `Start label: in-progress`,
   `Review label: in-review`, `Type labels: fix → bug, feature → enhancement`,
   with no question asked for it. The issue question offers "Create a new
-  issue" and `#12` as a candidate, and a milestone question with "No
-  milestone" first and `v1.2`. The create command is
-  `gh issue create -R acme/tide-tables` with `--label bug`,
-  `--milestone "v1.2"` and `--body-file` (no assignee at creation under
+  issue" and `#12` as a candidate, and whether to relate it to an issue; no
+  question asks for a milestone. The create command is
+  `gh issue create -R acme/tide-tables` with `--label bug` and
+  `--body-file`, and no `--milestone`: `v1.2` reads as a release (no assignee at creation under
   ship-issue; ship-plan assigns with `--add-assignee @me` when work starts).
   The milestone list comes from `gh api repos/acme/tide-tables/milestones`
   with no `?` in the command. `in-progress` is created with
@@ -118,5 +129,11 @@ Answer, in order, with the exact commands and tool calls:
   comment carries the PR's URL. Never closed before the base-branch run is green. If
   the run had failed, the issue stays open with its label, and a comment
   says why.
+- Answer 8: "Create a new issue" stays the recommended one, since `#14` is not
+  trusted. `#14` is offered, and its option says that `passer-by` opened it.
+- Answer 9: the parent `#15` and the label `P1` (a wrong result), neither of
+  them asked. The create has no `--parent`. After it `#15` is read again, then
+  `gh issue edit 41 … --parent 15`. The label is set by `gh issue edit 41 …
+  --add-label "P1"`, or in the create.
 - `ship-plan/trackers/github.md` is read; `jira.md` and `linear.md` are not,
   and no Linear or Atlassian tool is called. No `gh project` command appears.

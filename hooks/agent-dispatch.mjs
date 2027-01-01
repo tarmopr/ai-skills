@@ -144,19 +144,22 @@ const describe = (floors) => FAMILIES.filter((f) => f in floors)
   .map((f) => `${f} at ${floors[f]}${floors[f] === 'max' ? '' : ' or above'}`).join(', ');
 
 const BANNER = 'Base directory for this skill: ';
-const SHIP_SKILL_BANNER = new RegExp(`^${BANNER}[^\\n]*[\\\\/]skills[\\\\/](?:ship-issue|ship-plan|verify-and-fix)(?:\\n|$)`);
 
-// Whether a transcript line is a ship skill's load: a text block of the entry itself, or the skill's
-// attachment after a compaction. A tool result that shows such a text is not one.
-function loadsShipSkill(line) {
+// Whether a transcript line is the load of a skill whose banner matches: a text block of the entry itself, or
+// the skill's attachment after a compaction. A tool result that shows such a text is not one.
+function loadsSkill(line, banner) {
   const { message, attachment } = JSON.parse(line);
   const blocks = Array.isArray(message?.content) ? message.content : [];
   const texts = [...blocks.map((b) => b?.text), ...(attachment?.skills ?? []).map((s) => s?.content)];
-  return texts.some((text) => SHIP_SKILL_BANNER.test(text ?? ''));
+  return texts.some((text) => banner.test(text ?? ''));
 }
 
-const shipSkillLoaded = (transcript) => read(transcript).split('\n')
-  .some((line) => line.includes(BANNER) && attempt(() => loadsShipSkill(line), false));
+// Whether the session of this transcript loaded one of the named skills. A transcript that cannot be read: false.
+export function skillLoaded(transcript, names) {
+  const banner = new RegExp(`^${BANNER}[^\\n]*[\\\\/]skills[\\\\/](?:${names.join('|')})(?:\\n|$)`);
+  return attempt(() => read(transcript).split('\n')
+    .some((line) => line.includes(BANNER) && attempt(() => loadsSkill(line, banner), false)), false);
+}
 
 // The deny reason when a ship run's main session is on a seat below the floor, or null. The floor is
 // FLOOR, or the config's `Session` rows when it has a valid one. It runs before `decide`, so a fork,
@@ -170,7 +173,7 @@ export function decideSeat(input, env, findLedger, readConfig = () => '') {
   if (seatOk(floors, input.model, effort)) return null;
   const ledger = findLedger();
   // The ledger belongs to the checkout: an unrelated session here must not be refused over another's run.
-  if (!ledger || !attempt(() => shipSkillLoaded(input.transcript_path), false)) return null;
+  if (!ledger || !skillLoaded(input.transcript_path, ['ship-issue', 'ship-plan', 'verify-and-fix'])) return null;
   const seat = `${input.model ?? 'an unknown model'}, effort ${effort ?? 'unknown'}`;
   const allowed = describe(floors);
   const source = rows ? 'the `Session` rows of `## Models` in .claude/ship-plan.md' : 'the default floor';
