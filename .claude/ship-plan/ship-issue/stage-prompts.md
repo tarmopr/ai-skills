@@ -13,12 +13,19 @@ what you change.
 - **Scenario facts.** For each paper scenario the spec describes, hold its facts against the skill rules that
   decide its `Pass if` lines, above all which issue is taken first (`skills/ship-backlog/triage.md`, *Order*).
   A fact that leads to another result than the pass line is a finding.
+  A pass line that counts comments counts the question batch too: a close-out that asks something posts it as a
+  comment of its own (`skills/ship-plan/long-waits.md`).
 - **Walk each changed rule of a run that can stop and go on** through the edited text: a `/loop` tick, a resume, a
   queued child, and a PR that a person closed. Two ends for one state, or a tick that can never be quiet, is a finding.
+- **The other branch of the step.** For each new rule in one branch of a step (no merge due, merge due), say what the
+  other branch does in the same state. No answer in the text is a finding.
+- **Each guard has a named test:** a scenario question, or a phrase pin in `scripts/check-skills.mjs`. List every new
+  guard with its test; "by reading" is none.
 
 Why: the spec for #203 had a read line that the `Skill shape` gate would have refused, and a scenario whose
 issues the ranking rule takes in another order than its pass line said. On #240 the walk found a quiet tick made
-impossible in three places, and two different ends for a closed fix PR.
+impossible in three places, and two different ends for a closed fix PR. On #245 a rule for a red gate stood in only one
+of two sibling paragraphs, five guards had no named test, and a pass line said "one comment" where the rules post two.
 
 ## Design and spec: exact text is tried on a scratch clone
 
