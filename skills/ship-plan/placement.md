@@ -117,7 +117,7 @@ The session judges from these who is trusted (*What needs a yes*) and what may b
 
 ## The look right before a write
 
-For `create-issue`, a run's follow-ups and the issue question, however short ago the agent read, and also when the user's answer came days later. Right before a line, a comment or a close on an issue that is there, and before something goes under a parent, the session reads that issue or parent again: its state, status, author, assignee and hierarchy, *Find open PRs*, live ship runs (the row **A live run** of ship-issue's [phase-spec.md](../ship-issue/phase-spec.md) says what one is and how to look), and its text and comments for a line that begins `Holds text from outside:` (before a comment without such a line of its own, only its state). One look covers a marker comment and the line that follows it. What counts is a change since the agent read; for a line or a comment, a marker that this run posted itself is none.
+For `create-issue`, a run's follow-ups and the issue question, however short ago the agent read, and also when the user's answer came days later. Right before a line, a comment or a close on an issue that is there, and before something goes under a parent, the session reads that issue or parent again: its state, status, author, assignee and hierarchy, *Find open PRs*, live ship runs (as groom-backlog's **Never touched** says what one is), and its text and comments for a line that begins `Holds text from outside:` (before a comment without such a line of its own, only its state). One look covers a marker comment and the line that follows it. What counts is a change since the agent read; for a line or a comment, a marker that this run posted itself is none.
 
 | What it shows | What is done |
 |---|---|
