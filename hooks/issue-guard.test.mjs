@@ -12,13 +12,13 @@ const CREATE = 'gh issue create -R o/r --title t --body-file f';
 const bash = (command) => ({ tool_name: 'Bash', tool_input: { command } });
 
 test('each way to create an issue is seen', () => {
-  for (const c of [CREATE, 'gh issue new', 'gh -R o/r issue create', `cd a && ${CREATE}`, `url=$(${CREATE})`, `for t in a b; do ${CREATE}; done`]) assert.equal(isCreate(bash(c)), true, c);
+  for (const c of [CREATE, 'gh issue new', 'gh -R o/r issue create', 'gh --repo=o/r issue create', `cd a && ${CREATE}`, `url=$(${CREATE})`, `for t in a b; do ${CREATE}; done`]) assert.equal(isCreate(bash(c)), true, c);
   for (const t of ['mcp__plugin_atlassian_atlassian__createJiraIssue', 'mcp__plugin_linear_linear__CreateIssue', 'mcp__linear__create_issue', 'mcp__github__create_issue']) assert.equal(isCreate({ tool_name: t, tool_input: {} }), true, t);
   assert.equal(isCreate({ tool_name: 'mcp__plugin_github_github__issue_write', tool_input: { method: 'create' } }), true);
 });
 
 test('another call is not', () => {
-  for (const c of ['gh issue list', 'gh issue edit 5 --add-label x', 'gh issue create --help', 'gh pr create --title "gh issue create"', `git commit -m "${CREATE}"`, `git commit -m "$(cat <<'EOF'\n${CREATE}\nEOF\n)"`, `echo ${CREATE}`, undefined]) assert.equal(isCreate(bash(c)), false, c);
+  for (const c of ['gh issue list', 'gh issue edit 5 --add-label x', 'gh search issues issue create', 'gh search -R o/r issue create', 'gh issue create --help', 'gh pr create --title "gh issue create"', `git commit -m "${CREATE}"`, `git commit -m "$(cat <<'EOF'\n${CREATE}\nEOF\n)"`, `echo ${CREATE}`, undefined]) assert.equal(isCreate(bash(c)), false, c);
   assert.equal(isCreate({ tool_name: 'mcp__plugin_github_github__issue_write', tool_input: { method: 'update' } }), false);
   for (const t of ['mcp__plugin_linear_linear__UpdateIssue', 'mcp__plugin_atlassian_atlassian__createJiraIssueLink', 'CreateIssue', undefined]) assert.equal(isCreate({ tool_name: t, tool_input: {} }), false, String(t));
 });

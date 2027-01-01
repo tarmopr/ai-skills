@@ -14,7 +14,7 @@ import { join } from 'node:path';
 import { checkoutRoot, isEntry, liveShipRun, skillLoaded } from './agent-dispatch.mjs';
 import { risky } from './risk-guard.mjs';
 
-const COMMANDS = ['gh issue create', 'gh issue new'];
+const COMMANDS = ['gh ^issue create', 'gh ^issue new'];
 const TOOL = /^mcp__.+__(createJiraIssue|CreateIssue|create_issue|issue_write)$/;
 const LOOKS_FIRST = ['create-issue', 'groom-backlog', 'ship-issue', 'ship-plan'];
 const KEEP_MS = 7 * 86400e3;

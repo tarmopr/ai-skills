@@ -122,9 +122,9 @@ For `create-issue`, a run's follow-ups and the issue question, however short ago
 | What it shows | What is done |
 |---|---|
 | It is closed by now | A line or a comment: not written, and the work is placed again by *Where work goes*. A parent: the new issue is made without one. An issue to be replaced: it only gets the link |
-| It may not be touched any more (*Who may be touched*, and groom-backlog's **Never touched**), or is not trusted any more | A line: the next row that fits. A parent: without one. An issue to be replaced: it stays open and gets the link. A comment is still fine. A follow-up's **Add** does not go by this row: the triage allows one on an issue that is assigned or in work |
+| It may not be touched any more (*Who may be touched*, and groom-backlog's **Never touched**), or is not trusted any more | A line: the next row that fits. A parent: without one. An issue to be replaced: it stays open and gets the link. A comment is still fine. For a follow-up's **Add** an assignee and a start or review status do not count, since the triage allows both; all else in this row does, a live ship run and lost trust too |
 | It has a parent or **counts as a parent**, by now or all the time, and the text is marked | Neither the line nor the comment (*What needs a yes*). A line: the next row that fits. A comment: the calling skill says where its words go |
-| An issue to be replaced has an open line that the new one does not have word for word | It stays open, and the two are related |
+| An issue to be closed has an open line, or asks for something, that what replaces it does not cover: a new issue has each line word for word, a merged change has a quote for each part | It stays open. It is related to a new issue, or gets the comment for work that is done in part |
 | The look fails | As one that may not be touched, and a marked comment is not posted |
 
 Under a table that the user approved, nothing is made that the table does not show: there "the next row" is `not added`, with why. The report says each time what was not done, and why.

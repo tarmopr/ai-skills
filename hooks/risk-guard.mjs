@@ -14,7 +14,7 @@ import { checkoutRoot, isEntry } from './agent-dispatch.mjs';
 import { commandsOf } from './ship-guard.mjs';
 
 // An entry is a program, then words of its subcommand that stand side by side in the call, then flags that stand
-// anywhere in it.
+// anywhere in it. A `^` before the first of those words: only options, and a value of one, stand before it.
 const VERBS = ['delete', 'delete-batch', 'delete-instances', 'delete-machines', 'purge', 'scale', 'resize'];
 // The short forms of an option that sets a size, by service: the same letter means something else on another one.
 const SHORT = ['sql db update -c', 'sql db update -e', 'sql elastic-pool update -c', 'sql elastic-pool update -e', 'sql instance-pool update -c',
@@ -47,11 +47,15 @@ function matches(entry, program, args) {
   const [first, ...rest] = entry.split(/\s+/);
   if (name(first) !== program) return false;
   const words = rest.filter((w) => !w.startsWith('-'));
+  const leads = words[0]?.startsWith('^');
+  if (leads) words[0] = words[0].slice(1);
   const flags = rest.filter((w) => w.startsWith('-'));
   // One word right after an option is that option's value: `group show -n delete`.
-  const isOptionValue = (i) => words.length === 1 && /^-[^=]*$/.test(args[i - 1] ?? '');
+  const isOption = (i) => /^-[^=]*$/.test(args[i] ?? '');
+  const isOptionValue = (i) => words.length === 1 && isOption(i - 1);
+  const isFirst = (i) => args.slice(0, i).every((a, j) => a.startsWith('-') || isOption(j - 1));
   return flags.every((f) => args.some((a) => a === f || a.startsWith(`${f}=`)))
-    && (!words.length || args.some((_, i) => !isOptionValue(i) && words.every((w, j) => args[i + j] === w)));
+    && (!words.length || args.some((_, i) => !isOptionValue(i) && (!leads || isFirst(i)) && words.every((w, j) => args[i + j] === w)));
 }
 
 const listed = (entries, program, args) => entries.some((e) => matches(e, program, args))

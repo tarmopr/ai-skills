@@ -61,6 +61,7 @@ and `## Never do`. Then read [placement.md](../ship-plan/placement.md), `../ship
 - **No config, or none that names a tracker:** `origin` is on GitHub and the repo has issues enabled: GitHub Issues, with the defaults of the tracker's *Where a new issue goes*. That check fails: stop with its error. Else ask which tracker; nobody there: stop and say so. The config is not written.
 - **`Tracker: none`:** say so and stop.
 - **`Tracker: jira` with no `Project:`:** ask the **Project** question of the tracker's *Where a new issue goes*; nobody there: stop and say so.
+- **`Tracker: linear` with no `Team:`:** ask the **Team** question of the tracker's *Where a new issue goes* (one team only: no question). The answer holds for this call, and the config is not written; nobody there: stop and say so.
 - **Every stop,** here and below, gives the text of each item under **Not filed** (section 5), so nothing is lost.
 
 ## Rules
@@ -87,9 +88,9 @@ Several items at once are one pass: those with one cause or module that one PR c
 
 1. **What is open,** once: the tracker's *List open issues*, **The whole list** (on GitHub **With its hierarchy**), which also shows the open parents, and the areas by *List areas*.
 2. **By words:** three to five short queries for each item, with the tracker's *Find an issue* (under Jira always in one project, the config's or the one of the answer), each query on its own (one for a security hole names its kind and the module, no more): the subject, the screen or module, the file or function, the error text. In each language that the issues are written in.
-3. **What was closed** in the last 90 days, by the same queries: on GitHub `--state closed` with `closed:>=<date>` in the `--search`; in Jira `statusCategory = Done AND resolved >= -90d`; in Linear the completed, canceled and duplicate ones that the search returns.
+3. **What was closed** in the last 90 days, by the same queries: on GitHub `--state closed` with `closed:>=<date>` in the `--search`; in Jira `statusCategory = Done AND resolved >= -90d`; in Linear the completed, canceled and duplicate ones that the search returns. Its search shows no date: the agent below reads when each was closed, and one closed earlier, or at a time not known, is only named in the report.
 
-Under Linear, whose search covers the whole team, and with a `Project:` in the config: an open hit that is not on the list of step 1 belongs to other work. The report may name it, but it covers nothing, is no parent, and nothing is written on it. A closed hit counts there only when its text names something in this repo.
+Under Linear, whose search covers the whole team, and with a `Project:` in the config: an open hit that is not on the list of step 1 belongs to other work (a list that stopped at its limit does not show that: read the hit's project first). The report may name it, but it covers nothing, is no parent, and nothing is written on it. A closed hit counts there only when its text names something in this repo.
 
 Then the agent of placement.md, *The agent that reads*, reads the likely ones, the closed ones too, and checks the code. It also gets groom-backlog's **Never touched**, and returns for each issue it names whether that rule holds for it.
 
