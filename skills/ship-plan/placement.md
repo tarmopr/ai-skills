@@ -125,7 +125,8 @@ For `create-issue`, a run's follow-ups and the issue question, however short ago
 | It may not be touched any more (*Who may be touched*, and groom-backlog's **Never touched**), or is not trusted any more | A line: the next row that fits. A parent: without one. An issue to be replaced: it stays open and gets the link. A comment is still fine. For a follow-up's **Add** only two things count here, a live ship run that holds the issue and lost trust: the triage allows one on an issue that is assigned or in work, also with an open PR |
 | It has a parent or **counts as a parent**, by now or all the time, and the text is marked | Neither the line nor the comment (*What needs a yes*). A line: the next row that fits. A comment: the calling skill says where its words go |
 | An issue to be closed has an open line, or asks for something, that what replaces it does not cover: a new issue has each line word for word, a merged change has a quote for each part | It stays open. It is related to a new issue, or gets the comment for work that is done in part |
-| The look fails | As one that may not be touched, and a marked comment is not posted |
+| The same work stands there by now, as a line or in a comment | **Covered:** nothing is added |
+| The look fails | Nothing is written on that issue. A line, a follow-up's **Add** too: the next row that fits. A comment, marked or not: not posted, and the report has its text. A parent: without one. An issue to be replaced: it stays open |
 
 Under a table that the user approved, nothing is made that the table does not show: there "the next row" is `not added`, with why. The report says each time what was not done, and why.
 

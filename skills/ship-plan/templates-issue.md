@@ -27,7 +27,7 @@ added by the tool and takes any key.
 | 2–3 | Where it goes | If a new issue: where should it go? | The places the tracker's *Where a new issue goes* defines, one question per place, in its order. A tracker with no places to choose (Linear, GitHub Issues) asks none. Linear without its config section: the questions that draft it (*Where a new issue goes*: team, project, statuses) stand in this batch too. They do not begin "If a new issue", and their answers hold for an existing issue as well. The **default** comes first: the config's value, else that of the most relevant candidate, else the first listed. |
 | 4 | Related | If a new issue: relate it to an existing issue? (optional) | "No related issue", then the issue candidates (an issue can be related to the new one without being the one that tracks the work). With none found, the second option is "Type an issue key in Other". |
 
-Questions 2–4 begin "If a new issue" because they are ignored when 1 picks an
+Each question that begins "If a new issue" is ignored when 1 picks an
 existing issue or "No issue". Keep every question and answer in the
 conversation until the run's ledger exists (ship-plan creates its ledger with
 the branch), then write each as an `Asked:` line and a `Ruling: user <date>`.

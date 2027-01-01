@@ -101,7 +101,7 @@ Then the agent of placement.md, *The agent that reads*, reads the likely ones, t
 The first row of placement.md, *Where work goes*, that fits, with these cases:
 
 - **Only a part is done or covered:** that part gets its row, and the rest goes on as an item of its own.
-- **Done:** report the quote, and the issue that did it when there is one.
+- **Done:** report the quote, and the issue that did it when there is one. An open issue about it is not closed here: the report names it, with `/groom-backlog`.
 - **It came back:** a closed issue described it, and the code shows it again. A new issue, related to the old one. The old one is not reopened.
 - **Covered,** but the open issue is one that ship-backlog would leave to the user (not trusted): comment there all the same, and say in the report that no loop takes it until the user does.
 - **Add** that *Rules* bar, or that the tracker refuses: the next row that fits, related to that issue.
