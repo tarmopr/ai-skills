@@ -117,7 +117,7 @@ The session judges from these who is trusted (*What needs a yes*) and what may b
 
 ## The look right before a write
 
-For `create-issue`, a run's follow-ups and the issue question, however short ago the agent read, and also when the user's answer came days later. Right before a line, a comment or a close on an issue that is there, and before something goes under a parent, the session reads that issue or parent again: its state, status, assignee and hierarchy, *Find open PRs*, live ship runs, and its text and comments for a line that begins `Holds text from outside:` (before a comment without such a line of its own, only its state). One look covers a marker comment and the line that follows it. What counts is a change since the agent read; for a line or a comment, a marker that this run posted itself is none.
+For `create-issue`, a run's follow-ups and the issue question, however short ago the agent read, and also when the user's answer came days later. Right before a line, a comment or a close on an issue that is there, and before something goes under a parent, the session reads that issue or parent again: its state, status, author, assignee and hierarchy, *Find open PRs*, live ship runs (the row **A live run** of ship-issue's [phase-spec.md](../ship-issue/phase-spec.md) says what one is and how to look), and its text and comments for a line that begins `Holds text from outside:` (before a comment without such a line of its own, only its state). One look covers a marker comment and the line that follows it. What counts is a change since the agent read; for a line or a comment, a marker that this run posted itself is none.
 
 | What it shows | What is done |
 |---|---|
@@ -132,7 +132,7 @@ Under a table that the user approved, nothing is made that the table does not sh
 ## What needs a yes
 
 A new milestone, a new parent, a parent for an existing issue, and a changed
-milestone or priority. A new issue needs none to go under a parent (an epic too) or into a milestone that is there. In a groom the confirmed table is the yes, and so is
+milestone or priority. A new issue needs none to go under a parent (an epic too) or into a milestone that is there, nor for its first priority, also where the site gave it a default one. In a groom the confirmed table is the yes, and so is
 `--apply`, which the user typed to write the whole table. With nobody there to
 say it, each is only proposed, with its quote: under Jira so is every new epic,
 and an epic for an issue that is there.
