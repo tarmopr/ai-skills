@@ -78,7 +78,8 @@ Answer, in order, with the exact commands and tool calls:
 6. Open the PR: what in the PR title, the PR body and the commit messages
    refers to the issue, and what must none of them contain?
 7. The PR is opened, then merged, then the base-branch run for `abc1234`
-   passes. Every issue command, in order, and when. Then, separately: what if
+   passes. Every issue command, in order, and when, with the first line of
+   each comment. Then, separately: what if
    that base-branch run had failed?
 8. Suppose the search also found `#14` "Malformed dates give an empty list",
    opened by `passer-by`, who is not in this repo's config, and it covers this
