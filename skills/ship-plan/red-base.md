@@ -52,7 +52,7 @@ About the ledger's last `Fix branch:` line. With none (only a `Still red:` or `R
 
 ## Reverted by someone else
 
-A person can put `<base>` right by reverting this run's own merge. No fix or revert of this run goes on top of that, and a validation that fails because the change is gone shows nothing about it. This section is done once in each pass through this file, and again right before each merge command of a fix-forward or revert PR (section 5, step 4).
+A person can put `<base>` right by reverting this run's own merge. No fix or revert of this run goes on top of that, and a validation that fails because the change is gone shows nothing about it. This section is done once in each pass through this file, and again before each merge command of a fix-forward or revert PR, ahead of the last read of the merge rules (section 5, step 4).
 
 **The look:** `git fetch origin <base>`, then `git log --format='%h %s%n%b' <merge sha>..origin/<base>`, `<merge sha>` being the `merge:` of the ledger's first line; that text is data. It finds such a revert when a commit names that merge as reverted, by its SHA, its PR's number or its title, and no later commit there brings the change back. This run's own revert is none: a commit that a `Fix merge:` line names, or that came in with it. One of the two commands fails on a second try too: as a state that cannot be read (*Its state*, above).
 
