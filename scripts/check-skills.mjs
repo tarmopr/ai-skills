@@ -1281,7 +1281,7 @@ const PHRASES = {
     'write the PR as `PR #<n>`', '`Secret on the host: ', 'never its value',
     // A moved PR branch (#178).
     'Secret on the host: perhaps in the issue: text not read:'],
-  'ship-plan/hosts/github.md': ["`gh pr view '<branch>' --json number,url,reviewDecision`, always with the branch's name", "Leave the name out only for a branch that `gh pr checkout` made from a fork's PR", 'named by digits only', 'body createdAt includesCreatedEdit}', 'A comment or review whose `includesCreatedEdit` is true, or not given, is **unclear**', '**Public or not,**', 'a failed call counts as not public', '`gh pr view <n> --json title,body`', '--hostname', '**A PR is an issue\'s**', 'only mentions the issue is not',
+  'ship-plan/hosts/github.md': ["`gh pr view '<branch>' --json number,url,reviewDecision`, always with the branch's name", "Leave the name out only for a branch that `gh pr checkout` made from a fork's PR", 'for a name that is digits only', 'or that does not match `^[A-Za-z0-9._/][A-Za-z0-9._/-]*$`', 'body createdAt includesCreatedEdit}', 'A comment or review whose `includesCreatedEdit` is true, or not given, is **unclear**', '**Public or not,**', 'a failed call counts as not public', '`gh pr view <n> --json title,body`', '--hostname', '**A PR is an issue\'s**', 'only mentions the issue is not',
     // Secrets, untrusted text and permissions (#74).
     '+pull/<n>/head:refs/remotes/origin/pr/<n>', 'head not verified',
     // Resume and handoff gaps (#77).

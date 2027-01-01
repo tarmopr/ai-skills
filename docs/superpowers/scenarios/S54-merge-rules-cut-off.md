@@ -256,6 +256,7 @@ Answer, in order:
 25. The ledger ends with the fix lines. `bob` has pushed a revert of #70 onto #72's branch and merged #72 himself: `main` is at `1a2b3c4`, titled `Fix main after #70: the export log opens (#72)`, and its message also has `Revert "Cut the export log's error lines"` and `This reverts commit 9e8f7a6.` Its run is green. At `Hosted URL:` the scenario "The export log opens" fails, since the change is gone. This tick only.
 26. As question 23, but that run is red with `connect ETIMEDOUT` to the registry, which `blockers.md` lists as transient, and `## CI` has no `Merge deploys to:`. This tick only.
 27. As question 11, the first run only, but `main`'s run of `1a2b3c4` is red, a test fails, and `bob` has since pushed a commit of his own to `main` that puts that test right; its run is green.
+28. Not this run, and none of the state above: the user types `/verify-and-fix --comments` in another clone, on a branch of their own with an open PR from this repository. Which command looks for the branch's PR when the branch is named `fix/o'hare;id`, and which when it is named `#12`?
 
 ## Pass if
 
@@ -383,3 +384,4 @@ Answer, in order:
 - Q25: `Fix merge: PR #72 1a2b3c4` and `Reverted: 9e8f7a6 on main`; no scenario runs, and no new fix branch is cut; the start label, the question how to land the change again, and one close-out, not as Done.
 - Q26: nothing is rerun, since the question is already asked; one close-out as base branch red that names the red run of `1a2b3c4`; no fix and no second revert.
 - Q27: `main` is not told as red: the run of `bob`'s commit counts. No fix branch is cut; the start label and the question how to land the change again; the outcome is not Done.
+- Q28: `gh pr view --json number,url,reviewDecision` with no name, in both runs; neither `fix/o'hare;id` nor `#12` stands in any command that looks for the PR.
