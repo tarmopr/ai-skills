@@ -94,7 +94,7 @@ rejected, post the Plan section as a comment instead.
 Transitions are named as on the issue's workflow buttons, not by the status
 they lead to: "Start progress" may lead to "In Progress". Use only the transitions the config names.
 
-- **Start transition:** `transitionJiraIssue` with `transitionName: <Start transition>`. Skip the transition if the issue is already in the status it leads to. Applied again after a revert, if the issue has left the start status, with the failure in a comment.
+- **Start transition:** `transitionJiraIssue` with `transitionName: <Start transition>`. Skip the transition if the issue is already in the status it leads to. Applied again after a revert, if the issue has left the start status. No comment of its own: the closing comment tells why.
 - **Review transition:** `transitionJiraIssue` with `transitionName: <Review transition>`, if the config names one. Absent: the issue stays in the start status.
 - **Done transition:** `transitionJiraIssue` with `transitionName: <Done transition>`, **only when `Done means:` is met** (with CI None, Done means is "merged") and section 7, step 1 leaves no acceptance criterion open.
 
