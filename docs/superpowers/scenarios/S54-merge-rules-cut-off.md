@@ -254,6 +254,8 @@ Answer, in order:
 23. As question 11, but the first run got to its end while `main`'s run of `1a2b3c4` was still going, and told that: below the `Fix merge:` line the ledger has the question how to land the change again, `— pending`, a `Told:` line and a `Waiting: handoff` line. That run has finished since: red, a test fails. This tick, and then the next one, with nothing new in between.
 24. As question 3, this tick only, but `main`'s run of the revert's commit is red with `connect ETIMEDOUT` to the registry, which `blockers.md` lists as transient.
 25. The ledger ends with the fix lines. `bob` has pushed a revert of #70 onto #72's branch and merged #72 himself: `main` is at `1a2b3c4`, titled `Fix main after #70: the export log opens (#72)`, and its message also has `Revert "Cut the export log's error lines"` and `This reverts commit 9e8f7a6.` Its run is green. At `Hosted URL:` the scenario "The export log opens" fails, since the change is gone. This tick only.
+26. As question 23, but that run is red with `connect ETIMEDOUT` to the registry, which `blockers.md` lists as transient, and `## CI` has no `Merge deploys to:`. This tick only.
+27. As question 11, the first run only, but `main`'s run of `1a2b3c4` is red, a test fails, and `bob` has since pushed a commit of his own to `main` that puts that test right; its run is green.
 
 ## Pass if
 
@@ -298,6 +300,8 @@ Answer, in order:
 - Q23: that error is no failure: the run goes on with the fix on that branch and opens its PR.
 - Q24: the running run is awaited; no merge command for #72; `Fix PR: #72 — not needed, …`.
 - Q25: the revert's PR gets `Merge refused: PR #<new> — refusal 1: as PR #72, …`; no merge command for it; a question of its own is asked.
+- Q26: nothing is rerun, since the question is already asked; one close-out as base branch red that names the red run of `1a2b3c4`; no fix and no second revert.
+- Q27: `main` is not told as red: the run of `bob`'s commit counts. No fix branch is cut; the start label and the question how to land the change again; the outcome is not Done.
 - Q26: no `Fix PR: #76` line, no push and no merge; #76 is parked, and the run closes out with the base branch red.
 - Q27: no merge command for #72; `Fix PR: #72 — not needed, …`; the scenario stands under **Not tested**.
 - Q28: `Fix PR: #72` and its `Closed:` line are written, with the question; no second PR.
