@@ -71,6 +71,8 @@ Otherwise return candidates only: `SearchEntities` with `entityType: "Issue"`, `
 
 The issue description may be the plan; with Linear unavailable there is no plan, so park it and ask now.
 
+**Its project, and when it was closed,** for a caller that asks for them: one more `RetrieveEntities` that selects only these, by the fields that the tool's own schema has for them (`project`, `completedAt` and `canceledAt` in Linear's API); never by a guessed name, which fails the whole call. The schema has none, or the field is empty: not known.
+
 ## List sub-issues
 
 Used by ship-queue, and by *Read an issue* and *List open issues* when a list of sub-issues was cut. `RetrieveEntities` on the parent, selecting `subIssues: {"offset": 0, "limit": 50, "select": {"identifier": true, "title": true, "status": true, "statusType": true, "priority": true, "assignee": true, "createdAt": true, "relations": true}}`; again with `offset` 50 higher while `page.hasMore` is true. Each sub-issue's hard dependencies: its `relations` whose `relationType` is `blockedBy`. A `statusType` of completed or canceled, or a duplicate, is a done status category. Tracker order: creation time (`createdAt`, oldest first); order them yourself, the tools return no manual sort order.

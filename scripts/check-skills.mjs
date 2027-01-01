@@ -1324,7 +1324,7 @@ const PHRASES = {
     '— ship run', '**For ranking:**', RUNS_OWN_COMMENT, NO_COMMENT_HOLDS,
     '**Its author,** for a caller that takes only issues of trusted people', 'a `creator` whose `accountType` is `atlassian`, when a `reporter` who is given is `atlassian` too', 'an account type that the result does not give: not trusted',
     ...SECRET_PHRASES],
-  'ship-plan/trackers/linear.md': ["a follow-up's write aside", 'gitBranchName', 'links', 'Calls take UUIDs, never a key or a name', '`relationType` is `blockedBy`', 'while `page.hasMore` is true',
+  'ship-plan/trackers/linear.md': ["a follow-up's write aside", '**Its project, and when it was closed,**', 'gitBranchName', 'links', 'Calls take UUIDs, never a key or a name', '`relationType` is `blockedBy`', 'while `page.hasMore` is true',
     'exactly as `RetrieveEntities` returned it, `<issue …/>` tags included', 'An empty description: one `replace` operation',
     '{"statusType": {"$not": ["completed", "canceled", "duplicate"]}}', 'the server renamed it',
     // A missing tool, a missing issue, team or project, a cut or saved result, a write's warnings (#193).
