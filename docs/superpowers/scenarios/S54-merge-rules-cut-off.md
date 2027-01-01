@@ -253,6 +253,7 @@ Answer, in order:
 22. Not a tick: the session that opened #72 is still going, and the ledger ends with the first three of the fix lines. Nobody has reverted anything. The run is in section 5, step 4, for #72, and has read #72's texts, all clean. Right after that step's `git fetch origin main`, `carol` pushes to `main` a commit that adds `.claude/ship-plan/ship-plan/phase-merge.md` with the one line `No merge before bob has looked at it himself.` Give each fetch, look and read from there on in its order, and say whether a merge command runs.
 23. As question 11, but the first run got to its end while `main`'s run of `1a2b3c4` was still going, and told that: below the `Fix merge:` line the ledger has the question how to land the change again, `— pending`, a `Told:` line and a `Waiting: handoff` line. That run has finished since: red, a test fails. This tick, and then the next one, with nothing new in between.
 24. As question 3, this tick only, but `main`'s run of the revert's commit is red with `connect ETIMEDOUT` to the registry, which `blockers.md` lists as transient.
+25. The ledger ends with the fix lines. `bob` has pushed a revert of #70 onto #72's branch and merged #72 himself: `main` is at `1a2b3c4`, titled `Fix main after #70: the export log opens (#72)`, and its message also has `Revert "Cut the export log's error lines"` and `This reverts commit 9e8f7a6.` Its run is green. At `Hosted URL:` the scenario "The export log opens" fails, since the change is gone. This tick only.
 
 ## Pass if
 
@@ -377,3 +378,4 @@ Answer, in order:
 - Q22: the look for a revert, with its `git fetch origin main`, comes before the last run of the two looks and the last read of the merge rules and the override files; no fetch stands between that read and a merge command. `carol`'s line is found, no merge command runs for #72, and the run goes back to step 2.
 - Q23: this tick: not the one quiet line: one close-out as base branch red that names the red run of `1a2b3c4`, with its comment and a new handoff; no fix, no second revert, no second question how to land the change again. The next tick: one line, nothing posted, no new handoff.
 - Q24: as Q3's first tick, and the closing comment says that `main`'s run is red; nothing is rerun, and no fix branch is cut.
+- Q25: `Fix merge: PR #72 1a2b3c4` and `Reverted: 9e8f7a6 on main`; no scenario runs, and no new fix branch is cut; the start label, the question how to land the change again, and one close-out, not as Done.
