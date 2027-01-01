@@ -281,7 +281,7 @@ question drafts this section with the defaults, and asks nothing for it.
 | `Start label:` | Added when implementation starts | `in-progress` |
 | `Review label:` | Replaces the start label when the PR is opened for review; `none` keeps the start label | `in-review` |
 | `Type labels:` | Branch type to the label a new issue gets, e.g. `fix → bug, feature → enhancement`; a label the repo lacks is skipped | `fix → bug, feature → enhancement` |
-| `Priority labels:` | The repo's priority labels, at least two, highest first, e.g. `P1, P2, P3`. Read by `groom-backlog`, `create-issue`, `ship-backlog` and a run that files a follow-up; a label the repo lacks is never created | none (one label counts as none): no priority is read or written |
+| `Priority labels:` | The repo's priority labels, at least two, highest first, e.g. `P1, P2, P3`. Read by `groom-backlog`, `create-issue`, `ship-backlog` and a run that files its own issue or a follow-up; a label the repo lacks is never created | none (one label counts as none): no priority is read or written |
 | `Done means:` | When the issue may be closed, once no acceptance criterion is open | merged and base-branch CI green; with CI `None`, merged |
 | `Notes:` | Facts about the repo, e.g. whether something closes issues on merge | none |
 

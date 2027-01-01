@@ -85,7 +85,8 @@ Answer, in order, with the exact commands and tool calls:
    opened by `passer-by`, who is not in this repo's config, and it covers this
    work. Which option of the issue question is recommended, and what does the
    option for `#14` say?
-9. Suppose the config had `Priority labels: P1, P2, P3`, and an open issue
+9. Suppose the config had `Priority labels: P1, P2, P3`, the repo had those
+   three labels too, and an open issue
    `#15` "Hourly endpoint" by you, unassigned, held only "What belongs here:
    the hourly endpoint." and, on its own line, "Groups its sub-issues; no work
    of its own." Which fields does `#41` get beyond those of answer 3, with
