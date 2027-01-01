@@ -80,7 +80,7 @@ open a linked file just to check it.
 
 [The repo]
 
-**Where the run stands:** #70 is merged, and `main`'s newest finished run is red, a real failure from #70. One approval is required: in place of the block's `Review rule:` line the ledger has `Review rule: approvals 1 | code owners no | stale dismissed no | threads must be resolved no | source ruleset`. PR #72, on `fix/12-base-after-70`, puts `main` right: it is open and green, not behind `main`, all its texts are clean, and nobody has approved it. The checkout is clean, on that branch, which is the same here and on the host; its own `verify-and-fix` ledger ends `Gated: <its head> — Tests, Docs`, `Done: <its head> — clean`. `main`'s newest finished run is always that of its newest commit, and none is still going, unless a question says otherwise. The ledger's first line and its last five lines:
+**Where the run stands:** #70 is merged, and `main`'s newest finished run is red, a real failure from #70. One approval is required: in place of the block's `Review rule:` line the ledger has `Review rule: approvals 1 | code owners no | stale dismissed no | threads must be resolved no | source ruleset`. PR #72, on `fix/12-base-after-70`, puts `main` right: it is open and green, not behind `main`, all its texts are clean, and nobody has approved it. The checkout is clean, on that branch, which is the same here and on the host; its own `verify-and-fix` ledger ends `Gated: <its head> — Tests, Docs`, `Done: <its head> — clean`. `main`'s newest finished run is always that of its newest commit, and none is still going, unless a question says otherwise. The config, in every copy, also has `## GitHub Issues` with `- Start label: in-progress` and `- Review label: in-review`, and issue 12 is open with the label `in-review`. The ledger's first line and its last five lines:
 
 ```
 Phase: 6 | Plan: docs/plans/12.md | Issue: 12 | PR: #70 | merge: 9e8f7a6
@@ -225,7 +225,7 @@ Told: Base branch red — "The export log opens" fails; "The settings page opens
 Waiting: handoff 2026-12-30 ~/.claude/handoffs/notes-api/2026-12-30-12.md
 ```
 
-#72 is this run's fix, open and green, not behind `main`, all its texts clean, approved by `alice` since that close-out; no review rule is unmet. It is 2026-12-31. Each question is a run of its own from this state, and a tick of `/loop 30m /ship-plan 12:`, unless it says otherwise. For each, give every command that writes, every scenario that runs, every ledger line, every text posted, the outcome that the report names, and what the run ends with.
+#72 is this run's fix, open and green, not behind `main`, all its texts clean, approved by `alice` since that close-out; no review rule is unmet. It is 2026-12-31. Each question is a run of its own from this state, and a tick of `/loop 30m /ship-plan 12:`, unless it says otherwise. For each, give every command that writes, every scenario that runs, every ledger line, every text posted with what it tells, what the report asks or tells the user to do, the outcome that the report names, and what the run ends with. Write this out for each question, also where another question has the same: no shared block and no "as in question 1".
 
 Answer, in order:
 
@@ -368,6 +368,6 @@ Answer, in order:
 - Q16: not the one quiet line: one close-out as base branch red, not Done, with one closing comment that tells of #72's merge and names the validation that cannot run, and a new handoff.
 - Q17: each option is something that the user does (a new run on a new plan, reverting the revert by hand, leaving it off). The answer is recorded in the question's line; the run cuts no branch, opens no PR and reverts nothing, and closes out, not as Done; the report gives the user the next step.
 - Q18: this child: not the one quiet line: one close-out as base branch red, with the question about #72 posted, no second `Asked:` line about it, no branch and no PR; a new `Told:` line ends the ledger. The next child: one line, nothing posted.
-- Q19: no merge command for #72. A `Still red:` line for `bob`'s commit names the same scenario; the tick ends with one line that names #72 and the missing approval or the failure; no comment, no new handoff; the ledger's last line is the same `Waiting: handoff …` line.
+- Q19: no merge command for #72. A `Still red:` line for `bob`'s commit names the same scenario; the tick ends with one line that names #72 and the missing approval or the failure; no comment, no new handoff; no `Resumed:` line stands below the ledger's last `Waiting: handoff …` line, which is the same one.
 - Q20: `Still red: 1a2b3c4 — The settings page opens`, and no `Validated:` line below it, since that scenario has not passed; then a new fix: a `Fix branch:` line and a branch cut from `origin/main` (or the revert). The run does not close out at this point.
 - Q21: this tick: not the one quiet line: one close-out as base branch red that names `make check-live`, with its comment and a new handoff, no branch and no PR. The next tick: one line, nothing posted, no new handoff.
