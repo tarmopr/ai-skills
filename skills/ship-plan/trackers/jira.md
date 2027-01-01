@@ -56,7 +56,7 @@ Asked as templates-issue.md's "Issue question" says. Here, its two places are th
 **The places.**
 
 - **Project** (question 2: "If a new issue: which project should it go in?"): the **default project** is the config's `Project:`, else the project of the most relevant candidate, else the first listed. Then the other listed projects.
-- **Epic** (question 3: "If a new issue: add it to an epic? (optional)"): "No epic", then the epic candidates. With none found, the second option is "Type an epic key in Other". Recommend an epic only if it clearly matches.
+- **Epic** (question 3: "If a new issue: add it to an epic? (optional)"): "No epic", then the epic candidates. With none found, the second option is "Type an epic key in Other". Recommend an epic only if it clearly matches, by placement.md, *Milestones*.
 
 **After the answer, for a new issue:** create it with `projectKey` from 2 and `parent: <epic key>` from 3 (an epic rejected, from another project or a project with no epics: as templates-issue.md says). A related issue from 4: *Link two issues*.
 
@@ -100,9 +100,9 @@ they lead to: "Start progress" may lead to "In Progress". Use only the transitio
 
 ## Set the priority
 
-Used by `groom-backlog`, which decides the grade: `Urgent`, `High`, `Medium` or `Low`. Read the issue again right before the write.
+Used by the skills that read [placement.md](../placement.md), which decides the grade: `Urgent`, `High`, `Medium` or `Low`. Read the issue again right before the write.
 
-Empty: the `priority` field is null, or a value named `None` or `Not set`. A site's default value counts as set. A read that does not hold the field says nothing about it: ask for the `priority` field.
+Empty: the `priority` field is null, or a value named `None` or `Not set`. A site's default value counts as set, but not on an issue that this run has just created without naming a priority: there the grade is written over it. A read that does not hold the field says nothing about it: ask for the `priority` field.
 
 Write: `editJiraIssue` with `priority` set to a name that `executeRead` lists (`discover` "list priorities"), never a name the site does not list. No list (the read fails, or `discover` finds no such operation): no priority is written, and the report says so with the exact error. Count the levels from the site's `Medium`: `Urgent` is the highest level, `High` the level right above `Medium`, `Medium` the site's `Medium`, `Low` its `Low`. With one level above `Medium`, `Urgent` and `High` both take it; with none above it, neither has a counterpart. A value named `None` or `Not set` is no level. A grade with no clear counterpart is not written, and the report says which. A refused priority write is reported with the exact error and not retried another way; that refusal alone is not **Jira unavailable**.
 

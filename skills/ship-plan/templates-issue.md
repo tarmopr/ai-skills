@@ -15,7 +15,7 @@ branch this run started. Ask it **before continuing**, on its own, with one
 `AskUserQuestion` call: the answer comes back in the same turn, so the skill's
 pre-approval holds. Never create an issue where the user did not choose.
 
-**Gather the options** as the tracker's *Find an issue* and *Where a new issue goes* say: up to 3 candidate issues, and the places a new issue can go (Jira: project and epic; Linear: the configured team and project, no question; GitHub Issues: the milestone, only when the repo has open milestones).
+**Gather the options** as the tracker's *Find an issue* and *Where a new issue goes* say: up to 3 candidate issues, and the places a new issue can go (Jira: project and epic; Linear and GitHub Issues: none to ask). Look too for what [placement.md](placement.md) says of this work: an open issue that covers it is the recommended candidate, with the line that shows it. For that, list the tracker's *List open issues* (on GitHub **With its hierarchy**) and *List areas* once, and send the agent of placement.md, *The agent that reads*. Under Jira with no `Project:` and under Linear with no `Team:` in the config there is no such list before the answer: the candidates come from *Find an issue* alone, and none is recommended. After the answer, before the create, the list is read and the agent sent. The same when the user picked another Jira project than the one that was listed. An issue that covers the work is then shown in one more question. Whatever the config says, an epic that the user picked and the agent has not judged, one typed in "Other" too, goes to the agent before the create. One that is not trusted or may not be touched is not used: the issue is made without it, and the report says why. Recommended is only one that the agent read, a hit of the search outside the list too. Under Linear, whose search covers the whole team, and with a `Project:` in the config, such a hit is recommended only when that is its project (*Read an issue*, **Its project, and when it was closed**; not known: not recommended). A candidate that is not trusted (placement.md, **Only trusted issues go together**) is never the recommended one, and its option says why: who opened it, or whose words it holds. A parent counts only when it is trusted and may be touched (*Who may be touched*). What could not be listed or read is said above the question.
 
 **The question.** Every question has 2 to 4 options, the recommended one first
 and marked "(Recommended)", then the rest in the order given. "Other" is always
@@ -24,24 +24,29 @@ added by the tool and takes any key.
 | # | Header | Question | Options |
 |---|---|---|---|
 | 1 | Issue | Which issue tracks this work? | "Create a new issue"; the candidates as `<KEY>: <summary>`; under ship-plan only, "No issue (the PR is the record)". Fill the 4 slots in that order: under ship-plan, at most 2 candidates. With no candidates, the second option is "Type an issue key in Other". Recommend a candidate only if it clearly matches, else "Create a new issue". |
-| 2–3 | Where it goes | If a new issue: where should it go? | The places the tracker's *Where a new issue goes* defines, one question per place, in its order. A tracker with no places to choose (Linear, or GitHub Issues with no open milestone) asks none. The **default** comes first: the config's value, else that of the most relevant candidate, else the first listed. |
+| 2–3 | Where it goes | If a new issue: where should it go? | The places the tracker's *Where a new issue goes* defines, one question per place, in its order. A tracker with no places to choose (Linear, GitHub Issues) asks none. Linear without its config section: the questions that draft it (*Where a new issue goes*: team, project, statuses) stand in this batch too. They do not begin "If a new issue", and their answers hold for an existing issue as well. The **default** comes first: the config's value, else that of the most relevant candidate, else the first listed. |
 | 4 | Related | If a new issue: relate it to an existing issue? (optional) | "No related issue", then the issue candidates (an issue can be related to the new one without being the one that tracks the work). With none found, the second option is "Type an issue key in Other". |
 
-Questions 2–4 begin "If a new issue" because they are ignored when 1 picks an
+Each question that begins "If a new issue" is ignored when 1 picks an
 existing issue or "No issue". Keep every question and answer in the
 conversation until the run's ledger exists (ship-plan creates its ledger with
 the branch), then write each as an `Asked:` line and a `Ruling: user <date>`.
 
 **After the answer, for a new issue:**
 
-1. Create the issue as the tracker's *Create an issue* says, with the place from 2–3. If the tracker rejects an optional place (for example an epic from another project), create the issue without it, record a `Lesson:`, and name it in the report.
+1. First what **Gather the options** leaves for after the answer: the list of a project or team picked only now and an epic that nobody judged, both through the agent, and one more question when an issue covers the work. Then create the issue as the tracker's *Create an issue* says, with the place from 2–3, and, filled and not asked, the open parent on its topic and the area that fit by placement.md (under Jira the epic is question 3's), after placement.md's *The look right before a write* at that parent, and the priority (the tracker's *Set the priority*) when the agent returned a grade with a quote. A text with words that are not the user's, a trusted author's or the run's own gets the line of [create-issue](../create-issue/SKILL.md)'s **Others' words are marked**, and the issue then goes under no parent, also no epic (question 3 is not asked), unless the config has `Issues from: anyone`. The report names them. A new parent or area is never made here. If the tracker rejects an optional place (for example an epic from another project), create the issue without it, record a `Lesson:`, and name it in the report. One refused by a call of its own after the create: the issue stays as it is, and nothing is created again.
 2. If 4 named an issue: link the two as the tracker's *Link two issues* says. A refusal is recorded, not retried another way.
 
 ## New issue
 
 Every tracker's *Create an issue* uses this. Fields: the place from "Issue
 question"; the issue type and fields from the config; assign it to the user;
-set a priority only if the plan states one. If the create is rejected for a
+set a priority only if the plan states one or the caller's rules give one. If the create is rejected for an
+optional field (a parent, an area, a label), create the issue without it and name the field in the report. If it ends
+with no answer or a server error, the issue may be there: look for its title in the open issues first (on GitHub `gh issue list`
+without `--search`, whose index lags behind), twice, 30 seconds apart, since a create can finish after its error. It is found only when the signed-in account
+opened it, not before the attempt: go on with that one. Not found: look again at a parent or epic that goes into the create call, then create the issue once more. The second create has no answer either, or the look for the title
+fails: do not create it again; the report, and for the run's own issue the parked item, says that it may be there, with its title, text and error. If it is rejected for a
 missing required field, do not guess its value: park it in the batch, with the
 field the error names. *Create an issue* sets no status: the issue stays in the tracker's
 default status. The run's own issue gets the start status when work starts

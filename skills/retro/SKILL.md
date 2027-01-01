@@ -25,7 +25,7 @@ Each candidate carries one quoted piece of evidence: a message, an error line, a
 | a missing or wrong step in a skill | the skill's source repo (for a plugin skill, the plugin's repo, never its installed cache) | that repo's workflow: its README or a memory |
 | a check that can run the same way every time | a hook or a permission in settings | the `update-config` skill |
 | a fact about the user, the project or an outside system | memory | the memory rules: update a file before adding one |
-| a defect in product code | a ticket | none: list it under "Not a tool change" |
+| a defect in product code | a ticket | none: list it under "Not a tool change", with the `/create-issue` command that files it |
 
 Choose the place the agent read at the moment it went wrong. When a written rule existed and was skipped, strengthen it in place: move it into the step where it is needed, or make it a required field in a template. Do not copy it somewhere else.
 
