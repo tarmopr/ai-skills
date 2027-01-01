@@ -589,7 +589,7 @@ const PHRASES = {
     'The comment fails: do not close it.', 'partly done by <PR> — comment not added <key>', 'and, without the error, in the comment'],
   'ship-plan/phase-close.md': [
     'compare what this close-out would tell with what the last one told', '**Anything of it is not in that line:** do all of this section', 'for a yes to a merge or a rerun that an override line wants',
-    "is the ledger's last `Told:` line (none: nothing)", 'It stays in the ledger', 'every close-out whose outcome is not Done, in every mode, writes `Told: <outcome> — ', // (#245)
+    "is the ledger's last `Told:` line (none: nothing)", 'The `Told:` line stays in the ledger', 'every close-out whose outcome is not Done, in every mode, writes `Told: <outcome> — ', // (#245)
     'is not asked, whatever a log entry or an override line says', 'What the run was allowed to do and could not is not settled',
     'one already asked only by **Asked before the entry was there** below it',
     'or that had a failed write',
