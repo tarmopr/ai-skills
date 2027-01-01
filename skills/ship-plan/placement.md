@@ -115,12 +115,12 @@ The session judges from these who is trusted (*What needs a yes*) and what may b
 
 ## The look right before a write
 
-For `create-issue`, a run's follow-ups and the issue question, however short ago the agent read, and also when the user's answer came days later. Right before a line, a comment or a close on an issue that is there, and before something goes under a parent, the session reads that issue or parent again: its state, status, assignee and hierarchy, *Find open PRs*, live ship runs, and its text and comments for a line that begins `Holds text from outside:` (before a comment without such a line of its own, only its state).
+For `create-issue`, a run's follow-ups and the issue question, however short ago the agent read, and also when the user's answer came days later. Right before a line, a comment or a close on an issue that is there, and before something goes under a parent, the session reads that issue or parent again: its state, status, assignee and hierarchy, *Find open PRs*, live ship runs, and its text and comments for a line that begins `Holds text from outside:` (before a comment without such a line of its own, only its state). One look covers a marker comment and the line that follows it. What counts is a change since the agent read; for a line or a comment, a marker that this run posted itself is none.
 
 | What it shows | What is done |
 |---|---|
 | It is closed by now | A line or a comment: not written, and the work is placed again by *Where work goes*. A parent: the new issue is made without one. An issue to be replaced: it only gets the link |
-| It may not be touched any more (*Who may be touched*, and groom-backlog's **Never touched**), or is not trusted any more | A line: the next row that fits. A parent: without one. An issue to be replaced: it stays open and gets the link. A comment is still fine |
+| It may not be touched any more (*Who may be touched*, and groom-backlog's **Never touched**), or is not trusted any more | A line: the next row that fits. A parent: without one. An issue to be replaced: it stays open and gets the link. A comment is still fine. A follow-up's **Add** does not go by this row: the triage allows one on an issue that is assigned or in work |
 | It has a parent or sub-issues by now, and the text is marked | Neither the line nor the comment (*What needs a yes*). A line: the next row that fits |
 | An issue to be replaced has an open line that the new one does not have word for word | It stays open, and the two are related |
 | The look fails | As one that may not be touched, and a marked comment is not posted |

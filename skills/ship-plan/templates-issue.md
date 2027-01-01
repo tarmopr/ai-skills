@@ -34,7 +34,7 @@ the branch), then write each as an `Asked:` line and a `Ruling: user <date>`.
 
 **After the answer, for a new issue:**
 
-1. Create the issue as the tracker's *Create an issue* says, with the place from 2–3, and, filled and not asked, the open parent on its topic and the area that fit by placement.md (under Jira the epic is question 3's), after placement.md's *The look right before a write* at that parent. The report names them. A new parent or area is never made here. If the tracker rejects an optional place (for example an epic from another project), create the issue without it, record a `Lesson:`, and name it in the report.
+1. Create the issue as the tracker's *Create an issue* says, with the place from 2–3, and, filled and not asked, the open parent on its topic and the area that fit by placement.md (under Jira the epic is question 3's), after placement.md's *The look right before a write* at that parent. The report names them. A new parent or area is never made here. If the tracker rejects an optional place (for example an epic from another project), create the issue without it, record a `Lesson:`, and name it in the report. One refused by a call of its own after the create: the issue stays as it is, and nothing is created again.
 2. If 4 named an issue: link the two as the tracker's *Link two issues* says. A refusal is recorded, not retried another way.
 
 ## New issue

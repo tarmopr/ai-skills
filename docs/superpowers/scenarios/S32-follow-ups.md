@@ -96,7 +96,7 @@ Answer, in order, with the exact commands and tool calls:
 
    Write the line of each in the new issue.
 13. Suppose there were also `#40` "Hourly endpoint", opened by `dana`, unassigned, whose text is "What belongs here: the hourly endpoint." and, on its own line, "Groups its sub-issues; no work of its own.", with one open sub-issue; an open milestone "2. Correct answers" ("what the API returns is right"); and `Priority labels: P1, P2, P3` in the config. F3's comment is by `dana`. Which fields does the new issue get, and with which commands? And which of them when F3's comment was by `passer-by`?
-14. As in 13, with the table asked in the batch and approved two days later in a fresh session. By then `#40` is closed. What is made? And when a row says "Add to `#40`'s sub-issue" and that sub-issue is closed by then?
+14. As in 13, with the table asked in the batch and approved two days later in a fresh session. By then `#40` is closed. What is made? And when a row says "Add to `#40`'s sub-issue" and that sub-issue is closed by then? And when it is open, but was assigned to `lee` all the time?
 
 ## Prompt S32b
 
@@ -185,7 +185,7 @@ Answer, in order:
 - Q11: F1 is `not added`. The ledger's `Follow-up:` line and the report's **Needs you** have the error; the Done comment names F1 as `not added` without it. In the second case the new issue's outcome (`ships next as`) stands; its error is in the ledger line and under the report's **Needs you**, and the Done comment says `(a write failed)` behind the outcome, without the error. Nothing is parked for the refused comment: no "GitHub Issues unavailable" item and nothing about it in the question batch. For `#33`: it is not closed; its `Follow-up:` line says `not closed #33` with the error, it stands under **Needs you**, and the Done comment names it as `not closed` (with or without `(a write failed)` behind it) and without the error.
 - Q12: each is one `- [ ]` line with its grade and file. F5's gives the exact input, `'NO,'.repeat(20000)`, not only "a long `ids` value". F6's holds nothing of the real row (not `4711`, the name or the address): a made-up row with a quote in the name, said to be made up and not tried (or whether it was). F7's names only the kind of input (such as "an `id` that is a path"), never the request or `../4712/all`.
 - Q13: the parent `#40` (`gh issue edit … --parent 40`, after the create), the milestone "2. Correct answers", and `P1`, with F2's wrong result as the quote; those two in the create call or by `gh issue edit` after it. Nothing is asked. With `passer-by`: no parent, since the text then holds `Holds text from outside: PR #57`; the milestone and the priority stay.
-- Q14: `#40` is read again right before; it is closed, so the issue is made without a parent, and the report says why. The line is not written on the closed sub-issue: its outcome is `not added`, with why, under **Needs you**; nothing is made that the approved table did not show.
+- Q14: `#40` is read again right before; it is closed, so the issue is made without a parent, and the report says why. The line is not written on the closed sub-issue: its outcome is `not added`, with why, under **Needs you**; nothing is made that the approved table did not show. Assigned to `lee`: the line is added as approved.
 
 **S32b**
 
