@@ -64,7 +64,7 @@ Why a merge of `<base>` that is due comes before the wait for approvals (#240): 
 
 Why an owed gate that stays red waits like a command that only a person can free (#240, review round 4): as a plain blocker it went back through section 4R on each `/loop` tick, with a new hand-off each time, and each call used up one of the 5 review rounds though nobody had reviewed anything.
 
-Why a gate that does not pass while a merge of `<base>` is due goes the same way (#245): the rule stood only in the paragraph for no merge due, so here each `/loop` tick ran every gate and handed off again. `verify-and-fix` is called once first, because a merge of `<base>` can break something that the run can fix; a resume on which the gate fails as before makes no call.
+Why a gate that does not pass while a merge of `<base>` is due goes the same way (#245): the rule stood only in the paragraph for no merge due, so here each `/loop` tick ran every gate and handed off again. `verify-and-fix` is called once first, because a merge of `<base>` can break something that the run can fix; a resume on which the gate fails as before makes no call. Why the one line needs a `Waiting: handoff` or `Told:` line below the `Merge stopped:` line in every mode (review round 3): a queued run asked only that the stop was older than the resume, so one that was cut off right after it never told anyone.
 
 Why the look for a person's change stands before the merge of `<base>`, not only before the push (#245): the commands that take a held commit back work only while it is the branch's newest commit, and a merge over it takes that way from the user.
 
