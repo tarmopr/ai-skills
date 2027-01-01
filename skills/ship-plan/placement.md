@@ -45,13 +45,13 @@ too, when it has sub-issues, its text has no open task line and it describes
 no change beyond them. Only a trusted one is used for its topic (*What needs a
 yes*). An untrusted one is still a parent that only groups: no milestone, and
 nothing takes it as work. Under Jira only an epic is a parent, and it is an area
-(*Milestones*), so nothing here but **One level** above holds for it.
-
-**Counts as a parent,** wherever a rule here or in a skill keeps others' words off a parent: an issue that has sub-issues, also with work of its own; one that only groups, also with no sub-issue yet; under Jira every epic; and one whose hierarchy is not known.
+(*Milestones*), so nothing here but **One level** above and **Counts as a parent** below holds for it.
 
 - It gets no milestone: each of its sub-issues has its own. When a new one is made, it gets the highest priority of its sub-issues.
 - With every sub-issue closed, and at least one there, it is done: that is the quote for its close.
 - In doubt whether a parent only groups: it gets no milestone, nothing takes it as work, and the report names it.
+
+**Counts as a parent,** wherever a rule here or in a skill keeps others' words off a parent: an issue that has sub-issues, also with work of its own; one that only groups, also with no sub-issue yet; under Jira every epic; and one whose hierarchy is not known. This is for that rule alone: it takes no milestone away and closes nothing.
 
 ## Milestones
 

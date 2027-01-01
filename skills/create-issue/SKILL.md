@@ -86,7 +86,7 @@ Several items at once are one pass: those with one cause or module that one PR c
 ## 2. Search
 
 1. **What is open,** once: the tracker's *List open issues*, **The whole list** (on GitHub **With its hierarchy**), which also shows the open parents, and the areas by *List areas*.
-2. **By words:** three to five short queries for each item, with the tracker's *Find an issue*, each query on its own (one for a security hole names its kind and the module, no more): the subject, the screen or module, the file or function, the error text. In each language that the issues are written in.
+2. **By words:** three to five short queries for each item, with the tracker's *Find an issue* (under Jira always in one project, the config's or the one of the answer), each query on its own (one for a security hole names its kind and the module, no more): the subject, the screen or module, the file or function, the error text. In each language that the issues are written in.
 3. **What was closed** in the last 90 days, by the same queries: on GitHub `--state closed` with `closed:>=<date>` in the `--search`; in Jira `statusCategory = Done AND resolved >= -90d`; in Linear the completed, canceled and duplicate ones that the search returns.
 
 Under Linear, whose search covers the whole team, and with a `Project:` in the config: an open hit that is not on the list of step 1 belongs to other work. The report may name it, but it covers nothing, is no parent, and nothing is written on it. A closed hit counts there only when its text names something in this repo.

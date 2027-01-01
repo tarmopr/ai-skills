@@ -101,7 +101,7 @@ and each blocking relation the read shows, in either direction (this issue
 blocks X, or waits for X; on GitHub only what *Set the priority* counts as one),
 with its quoted line and, when shown, X's status and priority. On further lines,
 which count toward no line cap, it also returns the issue's topic with the line
-that shows it, its parent, whether it is a parent that only groups, its
+that shows it, its parent, whether it is a parent that only groups, whether it **counts as a parent**, its
 milestone now, and the one that fits with both quotes (the milestone's and the
 issue's), or `fits none` with the area it is about; and the issue's author, with what
 **Its author** needs to judge them, the author of each open line that stands in a
