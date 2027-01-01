@@ -8,6 +8,7 @@ allowed-tools:
   - Bash(printenv SHIP_SPEC_ONLY)
   - Bash(printenv SHIP_RUNNER)
   - Bash(printenv SHIP_RUNNER_KEY)
+  - Bash(sleep 30)
   - Bash(git switch -c feature/*)
   - Bash(git switch -c fix/*)
   - Bash(git switch -c docs/*)

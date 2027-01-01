@@ -47,6 +47,8 @@ yes*). An untrusted one is still a parent that only groups: no milestone, and
 nothing takes it as work. Under Jira only an epic is a parent, and it is an area
 (*Milestones*), so nothing here but **One level** above holds for it.
 
+**Counts as a parent,** wherever a rule here or in a skill keeps others' words off a parent: an issue that has sub-issues, also with work of its own; one that only groups, also with no sub-issue yet; under Jira every epic; and one whose hierarchy is not known.
+
 - It gets no milestone: each of its sub-issues has its own. When a new one is made, it gets the highest priority of its sub-issues.
 - With every sub-issue closed, and at least one there, it is done: that is the quote for its close.
 - In doubt whether a parent only groups: it gets no milestone, nothing takes it as work, and the report names it.
@@ -105,7 +107,7 @@ issue alone, but for an empty priority.
 
 **It returns** the row of *Where work goes*, the open parent, the area and the grade that fit, and what blocks what, each with a quoted line of the issue or the code. And for each issue that it names, the parent too:
 
-- its state, status, assignee, parent and sub-issues, and whether it is a parent that only groups, also one with no sub-issue yet, or that its hierarchy is not known, with the error;
+- its state, status, assignee, parent and sub-issues, and whether it **counts as a parent** (*A parent that only groups*), or that its hierarchy is not known, with the error;
 - every open line of it, word for word, when the work would replace it or be added to it;
 - its author, and the author of each quoted line that stands in a comment, both with what **Its author** needs to judge them;
 - whether that comment is unclear, and whether all its comments could be read;
@@ -121,7 +123,7 @@ For `create-issue`, a run's follow-ups and the issue question, however short ago
 |---|---|
 | It is closed by now | A line or a comment: not written, and the work is placed again by *Where work goes*. A parent: the new issue is made without one. An issue to be replaced: it only gets the link |
 | It may not be touched any more (*Who may be touched*, and groom-backlog's **Never touched**), or is not trusted any more | A line: the next row that fits. A parent: without one. An issue to be replaced: it stays open and gets the link. A comment is still fine. A follow-up's **Add** does not go by this row: the triage allows one on an issue that is assigned or in work |
-| It has a parent, has sub-issues or only groups (*A parent that only groups*, also one with no sub-issue yet), by now or all the time, and the text is marked | Neither the line nor the comment (*What needs a yes*). A line: the next row that fits |
+| It has a parent or **counts as a parent**, by now or all the time, and the text is marked | Neither the line nor the comment (*What needs a yes*). A line: the next row that fits |
 | An issue to be replaced has an open line that the new one does not have word for word | It stays open, and the two are related |
 | The look fails | As one that may not be touched, and a marked comment is not posted |
 
@@ -144,7 +146,7 @@ that begins `Holds text from outside:`, nor gets one in this run, and all its co
 
 - **An issue** goes under a parent, a new one too, only when both are trusted. One that is not counts toward no new parent.
 - **A parent** that is not trusted is none for its topic. A new one may be made, with a title that no open issue has. A name that fits never makes an untrusted one usable.
-- **Lines from outside,** which need that marker, are not put on an issue that has a parent, has sub-issues or only groups: by no merge, fold, added line or comment.
+- **Lines from outside,** which need that marker, are not put on an issue that has a parent or **counts as a parent**: by no merge, fold, added line or comment.
 
 No yes and no flag changes that. The report names each, with whose it is, and
 the user can do it by hand. Only the config's `Issues from: anyone` lifts it.
