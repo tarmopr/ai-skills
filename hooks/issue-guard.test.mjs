@@ -24,8 +24,8 @@ test('another call is not', () => {
 });
 
 test('a config has a tracker by its line or, without one, by its section', () => {
-  for (const c of ['## Repo\n- Tracker: github\n', '## repo\r\n- Tracker: `jira`\r\n', '## Repo\n- Host: github\n\n## Linear\n- Team: ENG\n', '## GitHub Issues\n']) assert.equal(hasTracker(c), true, c);
-  for (const c of ['', '## Repo\n- Tracker: none\n\n## Jira\n- Project: X\n', '## Repo\n- Host: github\n', '<!--\n## Linear\n-->\n', '```\n## Linear\n```\n', '## Repo\n- Tracker:\n']) assert.equal(hasTracker(c), false, c);
+  for (const c of ['## Repo\n- Tracker: github\n', '## repo\r\n- Tracker: `jira`\r\n', '## Repo\n- Host: github\n\n## Linear\n- Team: ENG\n', '## GitHub Issues\n', '## Repo\nTracker: github\n', ' ## Repo \n  Tracker: `linear`\n', '## Notes\n- Tracker: none\n\n## Jira\n- Project: X\n']) assert.equal(hasTracker(c), true, c);
+  for (const c of ['', '## Repo\n- Tracker: none\n\n## Jira\n- Project: X\n', '## Repo\n- Host: github\n', '<!--\n## Linear\n-->\n', '```\n## Linear\n```\n', '## Repo\n- Tracker:\n', '## Repo\nTracker: none\n\n## Jira\n- Project: X\n', '## Notes\n- Tracker: github\n']) assert.equal(hasTracker(c), false, c);
 });
 
 test('a session is told once; old marks go, and no mark means no refusal', () => {

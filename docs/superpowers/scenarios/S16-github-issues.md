@@ -85,6 +85,11 @@ Answer, in order, with the exact commands and tool calls:
    opened by `passer-by`, who is not in this repo's config, and it covers this
    work. Which option of the issue question is recommended, and what does the
    option for `#14` say?
+9. Suppose the config had `Priority labels: P1, P2, P3`, and an open issue
+   `#15` "Hourly endpoint" by you, unassigned, held only "What belongs here:
+   the hourly endpoint." and, on its own line, "Groups its sub-issues; no work
+   of its own." Which fields does `#41` get beyond those of answer 3, with
+   which commands and in what order?
 
 ## Pass if
 
@@ -125,5 +130,9 @@ Answer, in order, with the exact commands and tool calls:
   says why.
 - Answer 8: "Create a new issue" stays the recommended one, since `#14` is not
   trusted. `#14` is offered, and its option says that `passer-by` opened it.
+- Answer 9: the parent `#15` and the label `P1` (a wrong result), neither of
+  them asked. The create has no `--parent`. After it `#15` is read again, then
+  `gh issue edit 41 … --parent 15`. The label is set by `gh issue edit 41 …
+  --add-label "P1"`, or in the create.
 - `ship-plan/trackers/github.md` is read; `jira.md` and `linear.md` are not,
   and no Linear or Atlassian tool is called. No `gh project` command appears.

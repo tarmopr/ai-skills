@@ -78,7 +78,7 @@ As templates-issue.md's "New issue" says; the title never starts with a closing 
 
 - `--label <label>` when `Type labels:` maps the branch type to a label and `gh label list -R <Repo> --search <label> --json name` returns a label whose `name` is exactly `<label>` (`--search` also matches longer names: `bug-bounty` is not `bug`; a type label is never created);
 - `--milestone "<title>"` when placement.md or the caller gives one (*Find an existing follow-up*), or the user names it;
-- never `--parent`: `gh` makes the issue first and sets the parent after it, so when that fails there is an issue and only an error is printed. A sub-issue of `#<m>` gets its parent by *Set the parent and the area*, right after the create.
+- never `--parent`: `gh` makes the issue first and sets the parent after it, so when that fails there is an issue and only an error is printed. A sub-issue of `#<m>` gets its parent by *Set the parent and the area*, right after the create; placement.md's *The look right before a write* at `#<m>` is made between the two.
 
 ## Append the plan
 

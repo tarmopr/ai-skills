@@ -25,11 +25,13 @@ export function isCreate({ tool_name: tool, tool_input: args } = {}) {
   return Boolean(name) && (name !== 'issue_write' || args?.method === 'create');
 }
 
-// Whether the config names a tracker: its `Tracker:` line, else one of the trackers' sections.
+// Whether the config names a tracker: the `Tracker:` line of its `## Repo`, else one of the trackers' sections.
 export function hasTracker(configText) {
   const text = configText.replace(/<!--[\s\S]*?-->/g, '').replace(/^\s*(```|~~~)[\s\S]*?^\s*\1.*$/gm, '');
-  const line = /^[ \t]*[-*][ \t]+Tracker:[ \t]*`?([\w-]*)/im.exec(text);
-  return line ? /^(jira|linear|github)$/i.test(line[1]) : /^##[ \t]+(jira|linear|github issues)[ \t]*\r?$/im.test(text);
+  const sections = text.split(/^[ \t]*##[ \t]+/m).slice(1).map((s) => [s.split('\n', 1)[0].trim().toLowerCase(), s]);
+  const repo = sections.find(([name]) => name === 'repo')?.[1] ?? '';
+  const line = /^[ \t]*(?:[-*][ \t]+)?Tracker:[ \t]*`?([\w-]*)/im.exec(repo);
+  return line ? /^(jira|linear|github)$/i.test(line[1]) : sections.some(([name]) => ['jira', 'linear', 'github issues'].includes(name));
 }
 
 const warn = (e) => process.stderr.write(`issue-guard: ${e?.message ?? e}\n`);
