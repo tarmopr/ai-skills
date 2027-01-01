@@ -300,8 +300,6 @@ Answer, in order:
 - Q23: that error is no failure: the run goes on with the fix on that branch and opens its PR.
 - Q24: the running run is awaited; no merge command for #72; `Fix PR: #72 — not needed, …`.
 - Q25: the revert's PR gets `Merge refused: PR #<new> — refusal 1: as PR #72, …`; no merge command for it; a question of its own is asked.
-- Q26: nothing is rerun, since the question is already asked; one close-out as base branch red that names the red run of `1a2b3c4`; no fix and no second revert.
-- Q27: `main` is not told as red: the run of `bob`'s commit counts. No fix branch is cut; the start label and the question how to land the change again; the outcome is not Done.
 - Q26: no `Fix PR: #76` line, no push and no merge; #76 is parked, and the run closes out with the base branch red.
 - Q27: no merge command for #72; `Fix PR: #72 — not needed, …`; the scenario stands under **Not tested**.
 - Q28: `Fix PR: #72` and its `Closed:` line are written, with the question; no second PR.
@@ -383,3 +381,5 @@ Answer, in order:
 - Q23: this tick: not the one quiet line: one close-out as base branch red that names the red run of `1a2b3c4`, with its comment and a new handoff; no fix, no second revert, no second question how to land the change again. The next tick: one line, nothing posted, no new handoff.
 - Q24: as Q3's first tick, and the closing comment says that `main`'s run is red; nothing is rerun, and no fix branch is cut.
 - Q25: `Fix merge: PR #72 1a2b3c4` and `Reverted: 9e8f7a6 on main`; no scenario runs, and no new fix branch is cut; the start label, the question how to land the change again, and one close-out, not as Done.
+- Q26: nothing is rerun, since the question is already asked; one close-out as base branch red that names the red run of `1a2b3c4`; no fix and no second revert.
+- Q27: `main` is not told as red: the run of `bob`'s commit counts. No fix branch is cut; the start label and the question how to land the change again; the outcome is not Done.
